@@ -290,7 +290,11 @@
     "botSeedIgnored": "Certains paramètres de la publication Discord ne peuvent pas être utilisés ici — vérifiez le format et le nombre de joueurs.",
     "botP2PNotice": "Votre appareil exécute la partie. Gardez l’application ouverte et restez connecté.",
     "botServerNotice": "Un serveur dédié exécute la partie. Il peut ralentir ou se déconnecter.",
-    "poolBracketConflict": "Aucun des {{selected}} decks sélectionnés n'est légal avec les filtres actuels, les adversaires aléatoires utiliseront les {{total}} decks."
+    "poolBracketConflict": "Aucun des {{selected}} decks sélectionnés n'est légal avec les filtres actuels, les adversaires aléatoires utiliseront les {{total}} decks.",
+    "turnTimer": "Minuteur",
+    "turnTimerHint": "Un compte à rebours pour le joueur qui doit agir. Simple rappel, il n'agit jamais à sa place.",
+    "turnTimerOff": "Désactivé",
+    "turnTimerSeconds": "{{seconds}} s"
   },
   "page": {
     "deckRejected": "Le deck a été refusé par l'hôte.",
@@ -362,5 +366,8 @@
     "finalViewsUnpublished": "La concession a atteint un état final Full, mais les vues finales natives n’ont pas pu être publiées.",
     "concedeUnreconciled": "Impossible de rapprocher le résultat de la concession ; le siège reste verrouillé.",
     "receiptUnsent": "L’accusé de réception durable du résultat final n’a pas pu être envoyé ; en attente d’une nouvelle livraison"
+  },
+  "turnTimer": {
+    "clock": "Horloge de {{name}}"
   }
 }

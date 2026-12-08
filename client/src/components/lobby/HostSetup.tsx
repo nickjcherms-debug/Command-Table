@@ -322,6 +322,10 @@ function BotGlyph({ className = "h-4 w-4" }: { className?: string }) {
  * for exactly this format. A failed lookup answers `"Bo1"` so Bo3 is never
  * offered on an unknown ceiling.
  */
+
+/** Host-selectable per-decision clock lengths (seconds); `null` = Off. */
+const TURN_TIMER_OPTIONS: readonly (number | null)[] = [null, 30, 60];
+
 export function useBestOfThreeCeiling(format: GameFormat | null): MatchType | null {
   const [answer, setAnswer] = useState<{ format: GameFormat; ceiling: MatchType } | null>(null);
   useEffect(() => {
@@ -501,6 +505,7 @@ export function HostSetup({
   const [matchType, setMatchType] = useState<MatchType>(remembered?.matchType ?? "Bo1");
   // CR 732.2a: combo (infinite-loop) detector opt-in, chosen at match creation and
   // immutable during play. Available at every player count (Commander infinites).
+  const [turnTimer, setTurnTimer] = useState<number | null>(null);
   const [loopDetection, setLoopDetection] = useState<LoopDetectionMode>(
     remembered?.loopDetection ?? { type: "Off" },
   );
@@ -956,7 +961,7 @@ export function HostSetup({
           displayName,
           public: isPublic,
           password: showPassword ? password : "",
-          timerSeconds: null,
+          timerSeconds: turnTimer,
           formatConfig: finalConfig,
           matchType: effectiveMatchType,
           loopDetection,
@@ -1281,6 +1286,22 @@ export function HostSetup({
                 >
                   {t("common:comboDetector.interactive")}
                 </button>
+              </div>
+            </Field>
+
+            {/* Per-decision clock shown to every seat; display only, never enforced. */}
+            <Field label={t("hostSetup.turnTimer")}>
+              <div className={segWrap} title={t("hostSetup.turnTimerHint")}>
+                {TURN_TIMER_OPTIONS.map((seconds) => (
+                  <button
+                    key={seconds ?? "off"}
+                    type="button"
+                    onClick={() => setTurnTimer(seconds)}
+                    className={seg(turnTimer === seconds)}
+                  >
+                    {seconds === null ? t("hostSetup.turnTimerOff") : t("hostSetup.turnTimerSeconds", { seconds })}
+                  </button>
+                ))}
               </div>
             </Field>
           </div>

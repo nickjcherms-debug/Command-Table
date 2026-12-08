@@ -142,7 +142,11 @@
     "useCustomFormat": "使用",
     "waitingForPlayer": "等待牌手",
     "youHost": "你（房主）",
-    "poolBracketConflict": "所选 {{selected}} 套牌在当前过滤器下均不可用，因此随机对手将从全部 {{total}} 套牌中选择。"
+    "poolBracketConflict": "所选 {{selected}} 套牌在当前过滤器下均不可用，因此随机对手将从全部 {{total}} 套牌中选择。",
+    "turnTimer": "回合计时",
+    "turnTimerHint": "为需要行动的玩家倒计时。仅作提醒，不会替任何人行动。",
+    "turnTimerOff": "关闭",
+    "turnTimerSeconds": "{{seconds}} 秒"
   },
   "joinErrorDialog": {
     "dismiss": "关闭"
@@ -362,5 +366,8 @@
     "finalViewsUnpublished": "认输已进入 Full 终局状态，但无法发布原生最终视图。",
     "concedeUnreconciled": "无法核对认输结果；该席位仍处于锁定状态。",
     "receiptUnsent": "无法发送持久的终局回执；正在等待重新投递"
+  },
+  "turnTimer": {
+    "clock": "{{name}} 的计时"
   }
 }

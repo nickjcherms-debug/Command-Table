@@ -773,6 +773,9 @@ export interface MatchConfig {
    *  immutable during play. Optional on the wire — omitted means `Off` (the engine's
    *  `#[serde(default)]`), so existing payloads are unchanged. */
   loop_detection?: LoopDetectionMode;
+  /** Per-decision clock in seconds chosen by the host; display only, never
+   *  enforced by the engine. Omitted = no clock. */
+  turn_timer_seconds?: number;
 }
 
 export interface MatchScore {

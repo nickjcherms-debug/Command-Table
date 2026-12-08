@@ -290,7 +290,11 @@
     "botSeedIgnored": "Alcune impostazioni del post su Discord non possono essere usate qui — controlla il formato e il numero di giocatori.",
     "botP2PNotice": "Il tuo dispositivo esegue la partita. Tieni l'app aperta e resta connesso.",
     "botServerNotice": "Un server dedicato esegue la partita. Potrebbe rallentare o andare offline.",
-    "poolBracketConflict": "Nessuno degli {{selected}} mazzi selezionati è legale con i filtri attuali, quindi gli avversari casuali pescano da tutti gli {{total}} mazzi."
+    "poolBracketConflict": "Nessuno degli {{selected}} mazzi selezionati è legale con i filtri attuali, quindi gli avversari casuali pescano da tutti gli {{total}} mazzi.",
+    "turnTimer": "Timer di turno",
+    "turnTimerHint": "Un conto alla rovescia per il giocatore che deve agire. Solo un promemoria, non agisce mai per nessuno.",
+    "turnTimerOff": "Disattivato",
+    "turnTimerSeconds": "{{seconds}} s"
   },
   "page": {
     "deckRejected": "Il mazzo è stato rifiutato dall'host.",
@@ -362,5 +366,8 @@
     "finalViewsUnpublished": "La concessione ha raggiunto uno stato finale Full, ma non è stato possibile pubblicare le viste finali native.",
     "concedeUnreconciled": "Impossibile riconciliare l'esito della concessione; il posto resta bloccato.",
     "receiptUnsent": "Impossibile inviare la ricevuta persistente del risultato finale; in attesa di una nuova consegna"
+  },
+  "turnTimer": {
+    "clock": "Orologio di {{name}}"
   }
 }

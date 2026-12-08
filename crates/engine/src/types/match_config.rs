@@ -35,6 +35,12 @@ pub struct MatchConfig {
     /// when the detector is `Off` (mirrors the `unbounded_resources` elision).
     #[serde(default, skip_serializing_if = "LoopDetectionMode::is_off")]
     pub loop_detection: LoopDetectionMode,
+    /// Per-decision clock in seconds, chosen by the host at match creation.
+    /// Display only: clients count down for the player the game is waiting on,
+    /// and the engine never acts on expiry (not a Comprehensive Rules concept).
+    /// `None` = no clock; elided when unset so existing serialized bytes match.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub turn_timer_seconds: Option<u32>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
@@ -107,6 +113,7 @@ mod tests {
         let on = MatchConfig {
             match_type: MatchType::Bo1,
             loop_detection: LoopDetectionMode::Interactive,
+            turn_timer_seconds: None,
         };
         let on_json = serde_json::to_value(on).expect("serialize Interactive");
         assert!(

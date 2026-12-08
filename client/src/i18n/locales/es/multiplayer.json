@@ -290,7 +290,11 @@
     "botSeedIgnored": "Algunos ajustes de la publicación de Discord no se pueden usar aquí — revisa el formato y el número de jugadores.",
     "botP2PNotice": "Tu dispositivo ejecuta la partida. Mantén la aplicación abierta y conectada.",
     "botServerNotice": "Un servidor dedicado ejecuta la partida. Puede ralentizarse o desconectarse.",
-    "poolBracketConflict": "Ninguno de los {{selected}} mazos elegidos es legal con los filtros actuales, así que los rivales aleatorios eligen entre los {{total}} mazos."
+    "poolBracketConflict": "Ninguno de los {{selected}} mazos elegidos es legal con los filtros actuales, así que los rivales aleatorios eligen entre los {{total}} mazos.",
+    "turnTimer": "Temporizador",
+    "turnTimerHint": "Una cuenta atrás para el jugador que debe actuar. Solo es un recordatorio y nunca actúa por nadie.",
+    "turnTimerOff": "Desactivado",
+    "turnTimerSeconds": "{{seconds}} s"
   },
   "page": {
     "deckRejected": "El anfitrión rechazó el mazo.",
@@ -362,5 +366,8 @@
     "finalViewsUnpublished": "La concesión alcanzó un estado final Full, pero no se pudieron publicar las vistas finales nativas.",
     "concedeUnreconciled": "No se pudo conciliar el resultado de la concesión; el asiento sigue bloqueado.",
     "receiptUnsent": "No se pudo enviar el acuse de recibo duradero del resultado final; esperando una nueva entrega"
+  },
+  "turnTimer": {
+    "clock": "Reloj de {{name}}"
   }
 }

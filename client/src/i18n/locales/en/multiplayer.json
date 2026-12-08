@@ -290,7 +290,11 @@
     "botSeedIgnored": "Some settings from the Discord post couldn't be used here — check the format and player count.",
     "botP2PNotice": "Your device runs the game. Keep the app open and stay connected.",
     "botServerNotice": "A dedicated server runs the game. It may slow down or go offline.",
-    "poolBracketConflict": "None of the {{selected}} selected decks are legal under the current filters, so Random seats draw from all {{total}} decks."
+    "poolBracketConflict": "None of the {{selected}} selected decks are legal under the current filters, so Random seats draw from all {{total}} decks.",
+    "turnTimer": "Turn timer",
+    "turnTimerHint": "A countdown every player sees for the player who must act. It's a reminder only and never acts for anyone.",
+    "turnTimerOff": "Off",
+    "turnTimerSeconds": "{{seconds}} s"
   },
   "page": {
     "deckRejected": "Deck was rejected by the host.",
@@ -362,5 +366,8 @@
     "finalViewsUnpublished": "Concede reached a Full terminal state, but the native final views could not be published.",
     "concedeUnreconciled": "Could not reconcile the Concede outcome; the seat remains fenced.",
     "receiptUnsent": "The durable terminal receipt could not be sent; waiting for redelivery"
+  },
+  "turnTimer": {
+    "clock": "{{name}}'s clock"
   }
 }

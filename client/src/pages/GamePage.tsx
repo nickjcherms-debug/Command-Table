@@ -172,6 +172,7 @@ import { ConcedeDialog } from "../components/multiplayer/ConcedeDialog.tsx";
 import { TakebackRequestDialog } from "../components/multiplayer/TakebackRequestDialog.tsx";
 import { ConnectionToast } from "../components/multiplayer/ConnectionToast.tsx";
 import { EmoteOverlay } from "../components/multiplayer/EmoteOverlay.tsx";
+import { TurnTimer } from "../components/hud/TurnTimer.tsx";
 import { ResolutionProgressOverlay } from "../components/board/ResolutionProgressOverlay.tsx";
 import { LobbyProgress } from "../components/multiplayer/LobbyProgress.tsx";
 import { DisconnectChoiceDialog } from "../components/hud/DisconnectChoiceDialog.tsx";
@@ -2482,6 +2483,7 @@ function GamePageContent({
                   receivedEmote={receivedEmote}
                 />
               )}
+              <TurnTimer />
               {/* Per-player timer display */}
               {Object.entries(timerRemaining).map(([pid, secs]) =>
                 secs > 0 ? (
