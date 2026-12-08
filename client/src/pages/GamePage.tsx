@@ -2908,7 +2908,7 @@ function CompanionRevealPrompt({
                 <button
                   key={`${choice.name}-${choice.source.type}`}
                   onClick={() => onChoose(choice)}
-                  className="min-h-11 rounded-[16px] bg-amber-500 px-5 py-3 text-sm font-semibold text-slate-950 shadow-[0_14px_34px_rgba(245,158,11,0.28)] transition hover:bg-amber-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 active:bg-amber-300 sm:text-base"
+                  className="min-h-11 rounded-[16px] bg-amber-500 px-5 py-3 text-sm font-semibold text-slate-950 shadow-[0_14px_34px_rgba(212, 163, 44,0.28)] transition hover:bg-amber-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 active:bg-amber-300 sm:text-base"
                 >
                   {t("gamePage.companion.reveal", { name: choice.name })}
                 </button>
@@ -2932,7 +2932,7 @@ function CompanionRevealPrompt({
             {eligibleCompanions.map((choice, index) => (
               <motion.div
                 key={`${choice.name}-${choice.source.type}`}
-                className="flex-shrink-0 rounded-[18px] transition-shadow duration-200 hover:z-50 hover:shadow-[0_0_24px_rgba(245,158,11,0.22)]"
+                className="flex-shrink-0 rounded-[18px] transition-shadow duration-200 hover:z-50 hover:shadow-[0_0_24px_rgba(212, 163, 44,0.22)]"
                 style={{
                   marginLeft: index === 0 ? 0 : "clamp(-26px, -3vw, -16px)",
                 }}

@@ -24,6 +24,9 @@ importers:
 
   .:
     dependencies:
+      '@fontsource-variable/cinzel':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource-variable/jetbrains-mono':
         specifier: ^5.2.8
         version: 5.2.8
@@ -1409,6 +1412,9 @@ packages:
   '@eslint/plugin-kit@0.4.1':
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
+  '@fontsource-variable/cinzel@5.3.1':
+    resolution: {integrity: sha512-EdOgkXcXp7MlKfFRgZlP3no40zPPrqKqj62BdAgs/Qs/WYbioooIbiRvZABodFpvTUvqmZVTRt61uacaudZHIg==}
 
   '@fontsource-variable/jetbrains-mono@5.2.8':
     resolution: {integrity: sha512-WBA9elru6Jdp5df2mES55wuOO0WIrn3kpXnI4+W2ek5u3ZgLS9XS4gmIlcQhiZOWEKl95meYdvK7xI+ETLCq/Q==}
@@ -6304,6 +6310,8 @@ snapshots:
     dependencies:
       '@eslint/core': 0.17.0
       levn: 0.4.1
+
+  '@fontsource-variable/cinzel@5.3.1': {}
 
   '@fontsource-variable/jetbrains-mono@5.2.8': {}
 

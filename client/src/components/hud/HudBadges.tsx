@@ -116,11 +116,11 @@ export function MonarchBadge({ touch }: BadgeTouchProps) {
       <span
         role="img"
         aria-label={t("badges.monarch")}
-        className="relative inline-flex h-6 min-w-6 shrink-0 items-center justify-center overflow-hidden rounded-full px-1 text-[12px] leading-none ring-1 bg-amber-400 ring-amber-200/80 shadow-[0_0_14px_rgba(251,191,36,0.55)]"
+        className="relative inline-flex h-6 min-w-6 shrink-0 items-center justify-center overflow-hidden rounded-full px-1 text-[12px] leading-none ring-1 bg-amber-400 ring-amber-200/80 shadow-[0_0_14px_rgba(221, 176, 66,0.55)]"
       >
         <span
           aria-hidden
-          className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_24%,rgba(255,255,255,0.95)_0_10%,transparent_12%),radial-gradient(circle_at_68%_30%,rgba(254,243,199,0.95)_0_7%,transparent_9%),radial-gradient(circle_at_38%_74%,rgba(180,83,9,0.7)_0_11%,transparent_13%),linear-gradient(135deg,#fffbeb_0%,#fcd34d_36%,#b45309_72%,#451a03_100%)]"
+          className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_24%,rgba(255,255,255,0.95)_0_10%,transparent_12%),radial-gradient(circle_at_68%_30%,rgba(254,243,199,0.95)_0_7%,transparent_9%),radial-gradient(circle_at_38%_74%,rgba(180,83,9,0.7)_0_11%,transparent_13%),linear-gradient(135deg,#fffbeb_0%,#e4bf65_36%,#b45309_72%,#451a03_100%)]"
         />
         <span
           aria-hidden
@@ -216,7 +216,7 @@ export function DayNightBadge() {
           aria-hidden
           className={`absolute inset-0 rounded-full ${
             isDay
-              ? "bg-[radial-gradient(circle_at_50%_40%,rgba(255,255,255,0.95)_0_18%,transparent_22%),linear-gradient(135deg,#fefce8_0%,#fbbf24_42%,#92400e_100%)]"
+              ? "bg-[radial-gradient(circle_at_50%_40%,rgba(255,255,255,0.95)_0_18%,transparent_22%),linear-gradient(135deg,#fefce8_0%,#ddb042_42%,#92400e_100%)]"
               : "bg-[radial-gradient(circle_at_68%_28%,rgba(226,232,240,0.9)_0_8%,transparent_10%),radial-gradient(circle_at_30%_70%,rgba(148,163,184,0.5)_0_6%,transparent_8%),linear-gradient(135deg,#1e293b_0%,#020617_100%)]"
           }`}
         />
@@ -472,12 +472,12 @@ export function CounterBadge({ kind, value, ringBearerName, touch }: CounterBadg
           className={`relative inline-flex h-6 min-w-6 shrink-0 items-center justify-center gap-px overflow-hidden rounded-full px-1 text-[11px] font-black leading-none tabular-nums text-amber-950 ring-1 ${
             value >= 8
               ? "bg-amber-300 ring-amber-100 shadow-[0_0_16px_rgba(252,211,77,0.55)]"
-              : "bg-amber-500 ring-amber-300/70 shadow-[0_0_12px_rgba(245,158,11,0.4)]"
+              : "bg-amber-500 ring-amber-300/70 shadow-[0_0_12px_rgba(212, 163, 44,0.4)]"
           }`}
         >
           <span
             aria-hidden
-            className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_24%,rgba(255,255,255,0.85)_0_9%,transparent_11%),radial-gradient(circle_at_68%_30%,rgba(254,243,199,0.9)_0_7%,transparent_9%),radial-gradient(circle_at_38%_74%,rgba(217,119,6,0.72)_0_11%,transparent_13%),linear-gradient(135deg,#fffbeb_0%,#fbbf24_36%,#b45309_72%,#451a03_100%)]"
+            className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_24%,rgba(255,255,255,0.85)_0_9%,transparent_11%),radial-gradient(circle_at_68%_30%,rgba(254,243,199,0.9)_0_7%,transparent_9%),radial-gradient(circle_at_38%_74%,rgba(217,119,6,0.72)_0_11%,transparent_13%),linear-gradient(135deg,#fffbeb_0%,#ddb042_36%,#b45309_72%,#451a03_100%)]"
           />
           <span
             aria-hidden
@@ -870,7 +870,7 @@ function RingChip({
     >
       <span
         aria-hidden
-        className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_50%_50%,transparent_0_30%,rgba(0,0,0,0.45)_32%,transparent_38%),linear-gradient(135deg,#fde68a_0%,#d97706_45%,#78350f_100%)]"
+        className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_50%_50%,transparent_0_30%,rgba(0,0,0,0.45)_32%,transparent_38%),linear-gradient(135deg,#edd59a_0%,#bb8f24_45%,#78350f_100%)]"
       />
       <span className="relative drop-shadow-[0_1px_1px_rgba(0,0,0,0.6)]">{value}</span>
     </span>
@@ -1004,11 +1004,11 @@ export function HordeRulesBadge({
         aria-label={t("badges.hordeRulesAriaLabel")}
         onMouseEnter={onEnter}
         onMouseLeave={onLeave}
-        className="relative inline-flex h-6 min-w-6 shrink-0 cursor-help items-center justify-center overflow-hidden rounded-full px-1 text-[12px] leading-none ring-1 bg-amber-500 ring-amber-200/80 shadow-[0_0_14px_rgba(245,158,11,0.5)]"
+        className="relative inline-flex h-6 min-w-6 shrink-0 cursor-help items-center justify-center overflow-hidden rounded-full px-1 text-[12px] leading-none ring-1 bg-amber-500 ring-amber-200/80 shadow-[0_0_14px_rgba(212, 163, 44,0.5)]"
       >
         <span
           aria-hidden
-          className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_24%,rgba(255,255,255,0.9)_0_10%,transparent_12%),linear-gradient(135deg,#fef3c7_0%,#f59e0b_45%,#78350f_100%)]"
+          className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_24%,rgba(255,255,255,0.9)_0_10%,transparent_12%),linear-gradient(135deg,#fef3c7_0%,#d4a32c_45%,#78350f_100%)]"
         />
         <span className="relative drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]">📜</span>
       </span>

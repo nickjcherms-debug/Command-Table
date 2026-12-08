@@ -1,7 +1,7 @@
 import type { ManaColor } from "../adapter/types";
 
 export const WUBRG_COLORS: Record<ManaColor | "Colorless", string> = {
-  White: "#fbbf24",
+  White: "#ddb042",
   Blue: "#06b6d4",
   Black: "#a855f7",
   Red: "#ef4444",

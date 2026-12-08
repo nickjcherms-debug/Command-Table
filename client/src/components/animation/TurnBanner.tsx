@@ -25,13 +25,13 @@ export function TurnBanner() {
 
   const colors = isYourTurn
     ? {
-        primary: "#fbbf24",
-        glow: "rgba(251, 191, 36, 0.7)",
-        glowStrong: "rgba(251, 191, 36, 0.9)",
-        line: "rgba(251, 191, 36, 0.6)",
-        lineFade: "rgba(251, 191, 36, 0)",
+        primary: "#ddb042",
+        glow: "rgba(221, 176, 66, 0.7)",
+        glowStrong: "rgba(221, 176, 66, 0.9)",
+        line: "rgba(221, 176, 66, 0.6)",
+        lineFade: "rgba(221, 176, 66, 0)",
         bg: "rgba(120, 80, 0, 0.25)",
-        ray: "rgba(251, 191, 36, 0.08)",
+        ray: "rgba(221, 176, 66, 0.08)",
       }
     : {
         primary: "#94a3b8",

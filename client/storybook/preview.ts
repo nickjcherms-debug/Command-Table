@@ -4,6 +4,7 @@ import type { Preview } from "@storybook/react-vite";
 // Tailwind and the design tokens (`--card-w`, `--surface-card`, the dark body
 // gradient) every component here is styled against. Mirrors src/main.tsx so a
 // story renders on the same foundation the app does.
+import "@fontsource-variable/cinzel";
 import "@fontsource-variable/newsreader";
 import "@fontsource-variable/jetbrains-mono";
 import "mana-font/css/mana.css";

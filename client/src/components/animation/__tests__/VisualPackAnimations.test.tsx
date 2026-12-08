@@ -503,7 +503,7 @@ describe("visual-pack animation consumers", () => {
         cards={cards.map((card) => ({
           objectId: card.id,
           snapshot: snapshot(card),
-          colors: ["#f59e0b"],
+          colors: ["#d4a32c"],
         }))}
         from={{ x: 0, y: 0 }}
         onComplete={complete}

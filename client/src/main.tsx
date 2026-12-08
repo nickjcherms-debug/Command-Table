@@ -1,7 +1,9 @@
 import "./polyfills/cryptoRandomUUID";
 import { createRoot } from "react-dom/client";
 // Self-hosted variable webfonts (served from node_modules by Vite — no Google
-// CDN). Newsreader = serif display; JetBrains Mono = codes / tabular numbers.
+// CDN). Cinzel = brand display/headings; Newsreader = serif fallback;
+// JetBrains Mono = codes / tabular numbers.
+import "@fontsource-variable/cinzel";
 import "@fontsource-variable/newsreader";
 import "@fontsource-variable/jetbrains-mono";
 // Mana/loyalty/counter iconography (Andrew Gioia's mana-font). The vendored

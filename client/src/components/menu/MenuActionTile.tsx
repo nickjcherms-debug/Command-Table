@@ -35,7 +35,7 @@ const TONE: Record<MenuTileTone, ToneStyle> = {
     text: "text-ember-text",
     border: "border-white/10",
     token: "border-ember/60 text-ember-soft",
-    wash: "bg-[radial-gradient(100%_120%_at_100%_0%,rgba(245,158,11,0.16),transparent_62%)]",
+    wash: "bg-[radial-gradient(100%_120%_at_100%_0%,rgba(212, 163, 44,0.16),transparent_62%)]",
     rgb: "245 158 11",
   },
 };

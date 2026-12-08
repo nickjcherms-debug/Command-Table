@@ -79,7 +79,7 @@ function RippleCardElement({
   timeScale: number;
   onComplete: () => void;
 }) {
-  const glowColor = card.colors.length > 0 ? card.colors[0] : "#f59e0b";
+  const glowColor = card.colors.length > 0 ? card.colors[0] : "#d4a32c";
   const delay = index * (STAGGER_MS / 1000) * timeScale;
   const holdSeconds = HOLD_MS / 1000;
   const totalSeconds = (FLIGHT_DURATION + holdSeconds) * timeScale;

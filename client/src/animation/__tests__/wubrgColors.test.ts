@@ -4,7 +4,7 @@ import { getCardColors, WUBRG_COLORS } from "../wubrgColors";
 
 describe("WUBRG_COLORS", () => {
   it("maps each mana color to its hex value", () => {
-    expect(WUBRG_COLORS.White).toBe("#fbbf24");
+    expect(WUBRG_COLORS.White).toBe("#ddb042");
     expect(WUBRG_COLORS.Blue).toBe("#06b6d4");
     expect(WUBRG_COLORS.Black).toBe("#a855f7");
     expect(WUBRG_COLORS.Red).toBe("#ef4444");
@@ -23,12 +23,12 @@ describe("getCardColors", () => {
   });
 
   it("returns multiple color hexes in order", () => {
-    expect(getCardColors(["White", "Blue"])).toEqual(["#fbbf24", "#06b6d4"]);
+    expect(getCardColors(["White", "Blue"])).toEqual(["#ddb042", "#06b6d4"]);
   });
 
   it("handles all five colors", () => {
     expect(getCardColors(["White", "Blue", "Black", "Red", "Green"])).toEqual([
-      "#fbbf24",
+      "#ddb042",
       "#06b6d4",
       "#a855f7",
       "#ef4444",

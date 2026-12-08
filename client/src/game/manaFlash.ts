@@ -1,7 +1,7 @@
 import type { GameEvent } from "../adapter/types";
 import { findCardElement, pulseCard } from "../components/animation/cardPulse";
 
-const MANA_FLASH_COLOR = "#fbbf24";
+const MANA_FLASH_COLOR = "#ddb042";
 
 /** CR 605.3b: mana abilities don't use the stack, so their activations are
  *  non-visual animation steps (no queued delay). The source still gets a brief

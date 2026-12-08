@@ -15,14 +15,28 @@
    semantic names deliberately diverge: radii use card/panel/row/chip/tile/badge
    (not sm/md/lg), the springy curve is `--ease-spring` (not --ease-out), and we
    register only the NEW `--font-display` (sans/mono stay Tailwind defaults).
-   No webfont: --font-display is the existing system-serif stack.
+   --font-display leads with Cinzel (the CommandTable brand face).
    ========================================================================== */
 @theme {
   /* ---- Display + mono fonts. Newsreader (self-hosted variable serif) leads the
      display stack with the former system serifs as fallbacks; JetBrains Mono
      leads the mono stack for codes / tabular numbers. ---- */
-  --font-display: "Newsreader Variable", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-display: "Cinzel Variable", "Newsreader Variable", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* ---- CommandTable: Tailwind's amber scale re-tuned to Relic gold, so every
+     amber-* utility follows the brand without touching each component. ---- */
+  --color-amber-50: #fcf8ee;
+  --color-amber-100: #f6ebcf;
+  --color-amber-200: #edd59a;
+  --color-amber-300: #e4bf65;
+  --color-amber-400: #ddb042;
+  --color-amber-500: #d4a32c;
+  --color-amber-600: #bb8f24;
+  --color-amber-700: #9c7821;
+  --color-amber-800: #806420;
+  --color-amber-900: #69531e;
+  --color-amber-950: #3c2e0c;
 
   /* ---- Accent tones → bg-ember, text-ember-text, border-ember/18, … ---- */
   --color-ember: #e9c46a;
@@ -78,8 +92,8 @@
   --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.26);
   --shadow-modal: 0 18px 48px rgba(0, 0, 0, 0.48);
   --shadow-tile-inset: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --shadow-ember-glow: 0 0 0 1px rgba(245, 158, 11, 0.28);
-  --shadow-ember-glow-strong: 0 0 0 1px rgba(251, 146, 60, 0.38), 0 10px 22px rgba(0, 0, 0, 0.25);
+  --shadow-ember-glow: 0 0 0 1px rgba(212, 163, 44, 0.28);
+  --shadow-ember-glow-strong: 0 0 0 1px rgba(233, 196, 106, 0.38), 0 10px 22px rgba(0, 0, 0, 0.25);
 
   /* ---- Springy entrance curve → ease-spring (NOT --ease-out, which is in use) ---- */
   --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
@@ -114,7 +128,7 @@
 @utility ty-display {
   font-family: var(--font-display);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.02em;
   font-size: clamp(2.2rem, 5vw, var(--text-display));
   line-height: 1.06;
   text-wrap: balance;
@@ -122,7 +136,7 @@
 @utility ty-title {
   font-family: var(--font-display);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.02em;
   font-size: var(--text-title);
   line-height: var(--text-title--line-height);
 }
@@ -189,6 +203,15 @@ html {
     border-radius: inherit;
     box-shadow: 0 0 18px 2px rgb(255 255 255 / 0.68);
     content: "";
+  }
+}
+
+/* CommandTable: every heading uses the brand display face (Cinzel). Utility
+   classes on a heading still win, since base styles sit in a lower layer. */
+@layer base {
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: 0.02em;
   }
 }
 
@@ -334,9 +357,9 @@ select.select-dark option {
 }
 
 .menu-display {
-  font-family: "Newsreader Variable", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-family: var(--font-display);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.02em;
 }
 
 .menu-kicker {
@@ -1178,12 +1201,12 @@ select.select-dark option {
 .debug-bounds [data-debug-label="Player HUD"]::after  { background: #3b82f6; }
 .debug-bounds [data-debug-label="Player Hand"]        { outline-color: #06b6d4; }
 .debug-bounds [data-debug-label="Player Hand"]::after { background: #06b6d4; }
-.debug-bounds [data-debug-label="Player Zones"]       { outline-color: #f59e0b; }
-.debug-bounds [data-debug-label="Player Zones"]::after { background: #f59e0b; }
-.debug-bounds [data-debug-label="Opp Top"]             { outline-color: #fb923c; }
-.debug-bounds [data-debug-label="Opp Top"]::after      { background: #fb923c; }
-.debug-bounds [data-debug-label="Opp Zones"]           { outline-color: #fbbf24; }
-.debug-bounds [data-debug-label="Opp Zones"]::after    { background: #fbbf24; }
+.debug-bounds [data-debug-label="Player Zones"]       { outline-color: #d4a32c; }
+.debug-bounds [data-debug-label="Player Zones"]::after { background: #d4a32c; }
+.debug-bounds [data-debug-label="Opp Top"]             { outline-color: #f2d48b; }
+.debug-bounds [data-debug-label="Opp Top"]::after      { background: #f2d48b; }
+.debug-bounds [data-debug-label="Opp Zones"]           { outline-color: #ddb042; }
+.debug-bounds [data-debug-label="Opp Zones"]::after    { background: #ddb042; }
 .debug-bounds [data-debug-label="Player Bottom"]       { outline-color: #818cf8; }
 .debug-bounds [data-debug-label="Player Bottom"]::after { background: #818cf8; }
 

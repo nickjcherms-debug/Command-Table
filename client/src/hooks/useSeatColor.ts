@@ -9,7 +9,7 @@ export const SEAT_COLORS = [
   "#22D3EE",
   "#F43F5E",
   "#A78BFA",
-  "#F59E0B",
+  "#d4a32c",
   "#34D399",
   "#60A5FA",
 ] as const;

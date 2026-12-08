@@ -67,9 +67,9 @@ export function CombatLine() {
                   "0 0 6px 1px rgba(239, 68, 68, 0.2), 0 0 14px 3px rgba(239, 68, 68, 0.1)",
                 ],
                 background: [
-                  "linear-gradient(90deg, transparent 5%, rgba(239, 68, 68, 0.25) 30%, rgba(251, 146, 60, 0.3) 50%, rgba(239, 68, 68, 0.25) 70%, transparent 95%)",
-                  "linear-gradient(90deg, transparent 5%, rgba(239, 68, 68, 0.45) 30%, rgba(251, 146, 60, 0.5) 50%, rgba(239, 68, 68, 0.45) 70%, transparent 95%)",
-                  "linear-gradient(90deg, transparent 5%, rgba(239, 68, 68, 0.25) 30%, rgba(251, 146, 60, 0.3) 50%, rgba(239, 68, 68, 0.25) 70%, transparent 95%)",
+                  "linear-gradient(90deg, transparent 5%, rgba(239, 68, 68, 0.25) 30%, rgba(233, 196, 106, 0.3) 50%, rgba(239, 68, 68, 0.25) 70%, transparent 95%)",
+                  "linear-gradient(90deg, transparent 5%, rgba(239, 68, 68, 0.45) 30%, rgba(233, 196, 106, 0.5) 50%, rgba(239, 68, 68, 0.45) 70%, transparent 95%)",
+                  "linear-gradient(90deg, transparent 5%, rgba(239, 68, 68, 0.25) 30%, rgba(233, 196, 106, 0.3) 50%, rgba(239, 68, 68, 0.25) 70%, transparent 95%)",
                 ],
               }
             : { boxShadow: "0 0 3px 1px rgba(148, 163, 184, 0.06)" }
@@ -108,7 +108,7 @@ export function CombatLine() {
             top: "50%",
             marginTop: -20,
             background:
-              "linear-gradient(90deg, transparent, rgba(239, 68, 68, 0.3) 30%, rgba(251, 146, 60, 0.4) 50%, rgba(239, 68, 68, 0.3) 70%, transparent)",
+              "linear-gradient(90deg, transparent, rgba(239, 68, 68, 0.3) 30%, rgba(233, 196, 106, 0.4) 50%, rgba(239, 68, 68, 0.3) 70%, transparent)",
             filter: "blur(8px)",
           }}
           animate={igniteControls}
@@ -123,8 +123,8 @@ export function CombatLine() {
             style={{
               width: 4,
               height: 4,
-              background: "rgba(251, 146, 60, 0.9)",
-              boxShadow: "0 0 8px rgba(251, 146, 60, 0.7)",
+              background: "rgba(233, 196, 106, 0.9)",
+              boxShadow: "0 0 8px rgba(233, 196, 106, 0.7)",
               top: "50%",
               marginTop: -2,
             }}

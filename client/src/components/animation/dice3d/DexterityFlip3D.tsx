@@ -95,7 +95,7 @@ function makeBackTexture(): CanvasTexture {
       ctx.stroke();
     }
 
-    ctx.strokeStyle = "rgba(251,191,36,0.55)";
+    ctx.strokeStyle = "rgba(221, 176, 66,0.55)";
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(width / 2, height / 2, height * 0.22, 0, Math.PI * 2);

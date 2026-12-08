@@ -345,7 +345,7 @@ export function HomeDashboard() {
       <img
         src="/wordmark.webp"
         alt="CommandTable"
-        className="h-10 w-auto drop-shadow-[0_0_16px_rgba(251,146,60,0.25)]"
+        className="h-10 w-auto drop-shadow-[0_0_16px_rgba(233, 196, 106,0.25)]"
       />
       <p className="mt-3 max-w-xl text-[1.02rem] leading-relaxed text-fg-muted">
         {t("home.dashboard.tagline")}

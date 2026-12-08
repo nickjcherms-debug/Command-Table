@@ -34,7 +34,7 @@ export function ScoreBadge({ score, player, size = "sm" }: ScoreBadgeProps) {
           key={i}
           className={`${dotSize} rounded-full ${
             i < wins
-              ? "bg-amber-400 shadow-[0_0_4px_rgba(251,191,36,0.6)]"
+              ? "bg-amber-400 shadow-[0_0_4px_rgba(221, 176, 66,0.6)]"
               : "border border-white/30 bg-transparent"
           }`}
         />

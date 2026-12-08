@@ -1021,7 +1021,7 @@ export const PermanentCard = memo(function PermanentCard({
       {isManaPaymentPreviewSource && (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 z-[70] rounded-lg outline outline-2 outline-orange-400 shadow-[0_0_12px_3px_rgba(251,146,60,0.55)]"
+          className="pointer-events-none absolute inset-0 z-[70] rounded-lg outline outline-2 outline-orange-400 shadow-[0_0_12px_3px_rgba(233, 196, 106,0.55)]"
         />
       )}
       {/* Attachments stagger out to the right of the host with their right

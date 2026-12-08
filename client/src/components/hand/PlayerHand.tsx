@@ -826,7 +826,7 @@ export function PlayerHand({ interactionDisabled = false }: PlayerHandProps) {
               strokeWidth={3}
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="stroke-ember-bright drop-shadow-[0_0_8px_rgba(251,146,60,0.9)]"
+              className="stroke-ember-bright drop-shadow-[0_0_8px_rgba(233, 196, 106,0.9)]"
             >
               {/* Downward arrow: stem + chevron head pointing into the slot. */}
               <path d="M12 3 V19 M5 12 l7 8 7-8" />
@@ -1079,12 +1079,12 @@ const HandCard = memo(function HandCard({
             the slid-apart edge and the fan tilt. */}
         <motion.div
           aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 w-[3px] rounded-full bg-ember-bright shadow-[0_0_10px_3px_rgba(251,146,60,0.85)]"
+          className="pointer-events-none absolute inset-y-0 left-0 w-[3px] rounded-full bg-ember-bright shadow-[0_0_10px_3px_rgba(233, 196, 106,0.85)]"
           style={{ opacity: leftEdgeOpacity }}
         />
         <motion.div
           aria-hidden
-          className="pointer-events-none absolute inset-y-0 right-0 w-[3px] rounded-full bg-ember-bright shadow-[0_0_10px_3px_rgba(251,146,60,0.85)]"
+          className="pointer-events-none absolute inset-y-0 right-0 w-[3px] rounded-full bg-ember-bright shadow-[0_0_10px_3px_rgba(233, 196, 106,0.85)]"
           style={{ opacity: rightEdgeOpacity }}
         />
         {/* @container overlay sized to the card (absolute inset-0 takes width

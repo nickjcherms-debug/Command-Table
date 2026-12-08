@@ -746,7 +746,7 @@ function CardPreviewInner({
       ? "playable"
       : undefined;
   const mobileHandHighlightClass = activeMobileHandGesture?.castReady
-    ? "ring-2 ring-amber-300 shadow-[0_0_22px_6px_rgba(251,191,36,0.72)]"
+    ? "ring-2 ring-amber-300 shadow-[0_0_22px_6px_rgba(221, 176, 66,0.72)]"
     : activeMobileHandGesture?.playable
       ? "ring-2 ring-cyan-400 shadow-[0_0_16px_4px_rgba(34,211,238,0.6)]"
       : "";

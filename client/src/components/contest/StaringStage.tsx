@@ -126,7 +126,7 @@ function StaringEye({ pose, strain }: { pose: StarePose; strain: number }) {
           <stop offset="100%" stopColor="#b91c1c" />
         </radialGradient>
         <radialGradient id="stare-iris">
-          <stop offset="30%" stopColor="#fbbf24" />
+          <stop offset="30%" stopColor="#ddb042" />
           <stop offset="62%" stopColor="#b45309" />
           <stop offset="100%" stopColor="#451a03" />
         </radialGradient>
