@@ -1,0 +1,16 @@
+// Web client for commandtable.win, served as Worker static assets.
+// commandtable.win and www.commandtable.win are custom domains attached to this
+// Worker in the dashboard; they persist across deploys, so no routes here.
+{
+  "name": "command-table",
+  "compatibility_date": "2026-12-07",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+  "observability": {
+    "enabled": true,
+    // Per-request log records add nothing for static assets and count against the free-tier log cap.
+    "logs": { "invocation_logs": false }
+  }
+}

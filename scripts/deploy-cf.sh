@@ -156,5 +156,8 @@ rm -f client/dist/coverage-summary.json client/dist/coverage-summary.json.br
 rm -f client/dist/audio/music/planeswalker-*.m4a
 
 # --- Deploy ---
-echo "Deploying to Cloudflare Pages ($PROJECT_NAME)..."
-(cd client && pnpm wrangler pages deploy dist --project-name="$PROJECT_NAME" --branch=main --commit-dirty=true)
+# Cache headers (Workers static assets honor _headers like Pages did).
+cp client/deploy/cloudflare-pages/_headers client/dist/_headers
+
+echo "Deploying web client to the command-table Worker (client/wrangler.jsonc)..."
+(cd client && pnpm wrangler deploy)

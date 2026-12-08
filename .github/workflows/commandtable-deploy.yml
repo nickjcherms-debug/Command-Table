@@ -4,7 +4,7 @@ name: Deploy CommandTable.win
 # printings and sets from Scryfall), the engine WASM and the web client, then
 # publishes:
 #   - card data + audio  -> R2 bucket `commandtable-data` (data.commandtable.win)
-#   - web client         -> Cloudflare Pages project `commandtable` (commandtable.win)
+#   - web client         -> Worker `command-table` static assets (commandtable.win)
 #   - lobby/deck Worker  -> `commandtable-lobby` (lobby.commandtable.win)
 #
 # Runs on every code push to main, weekly so new cards and rulings arrive on their own,
@@ -97,7 +97,7 @@ jobs:
       - name: Card data (Oracle text, abilities, rulings, coverage)
         run: ./scripts/gen-card-data.sh
 
-      - name: Publish data to R2 and web client to Pages
+      - name: Publish data to R2 and web client to the Worker
         run: ./scripts/deploy-cf.sh commandtable
 
       - name: Deploy lobby Worker
