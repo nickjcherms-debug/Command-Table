@@ -2,7 +2,7 @@
   <img src="client/public/logo.png" alt="CommandTable" width="240" />
 </p>
 
-<h1 align="center">CommandTable.win</h1>
+<h1 align="center">Command Table</h1>
 
 <p align="center"><strong>Play Magic: The Gathering in your browser — Commander pods, AI opponents, and games with friends, with the rules handled for you.</strong></p>
 
