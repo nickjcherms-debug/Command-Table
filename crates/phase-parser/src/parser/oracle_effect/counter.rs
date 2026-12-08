@@ -21,7 +21,7 @@ use super::super::oracle_nom::quantity as nom_quantity;
 use super::super::oracle_target::{
     parse_target, parse_target_with_ctx, parse_type_phrase_folding_with_ctx,
 };
-use super::super::oracle_util::{parse_count_expr, parse_number};
+use super::super::oracle_util::parse_count_expr;
 use super::lower::{
     parse_bounded_target_cardinality, parse_for_each_multiplier_prefix,
     strip_optional_target_prefix,
@@ -1160,8 +1160,10 @@ pub(super) fn try_parse_remove_counter(lower: &str, ctx: &mut ParseContext) -> O
         let (max, r) = parse_count_expr(rest.trim())?;
         (QuantityExpr::up_to(max), r)
     } else {
-        let (n, r) = parse_number(after_remove)?;
-        (QuantityExpr::Fixed { value: n as i32 }, r)
+        // CR 107.3a: the count is an effect quantity, so an announced X stays
+        // `Variable("X")` and multiplied counts ("twice X", Confront the Past)
+        // compose through the shared count grammar, as in the "up to" arm above.
+        parse_count_expr(after_remove)?
     };
 
     // Try matching "counter(s)" directly (untyped: "remove all counters from ...").
@@ -3309,6 +3311,35 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// CR 107.3a: a plain remove count is an effect quantity, so X stays a
+    /// variable and multipliers compose ("twice X", Confront the Past), while
+    /// fixed counts read as before.
+    #[test]
+    fn remove_counter_count_is_an_effect_quantity() {
+        let count_of = |input: &str| match try_parse_remove_counter(input, &mut default_ctx()) {
+            Some(Effect::RemoveCounter { count, .. }) => count,
+            other => panic!("expected RemoveCounter for {input:?}, got {other:?}"),
+        };
+        assert!(matches!(
+            count_of(
+                "remove twice x loyalty counters from target planeswalker an opponent controls"
+            ),
+            QuantityExpr::Multiply { factor: 2, .. }
+        ));
+        assert!(matches!(
+            count_of("remove x +1/+1 counters from target creature"),
+            QuantityExpr::Ref { .. }
+        ));
+        assert_eq!(
+            count_of("remove three +1/+1 counters from target creature"),
+            QuantityExpr::Fixed { value: 3 }
+        );
+        assert_eq!(
+            count_of("remove a counter from target nonland permanent"),
+            QuantityExpr::Fixed { value: 1 }
+        );
     }
 
     #[test]
