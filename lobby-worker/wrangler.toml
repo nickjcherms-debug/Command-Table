@@ -177,7 +177,7 @@ TURN_TTL_SECONDS = "86400"
 # Origin allowlist for the /turn-credentials fetch. "*" is fine during rollout
 # (TURN creds are short-lived; worst case is quota use). Tighten for prod, e.g.
 # "https://commandtable.win,http://localhost:5173".
-ALLOWED_ORIGINS = "*"
+ALLOWED_ORIGINS = "https://commandtable.win,https://www.commandtable.win,http://localhost:5173"
 
 # The TURN API token is a SECRET — never put it here. Set it with:
 #   npx wrangler secret put TURN_KEY_API_TOKEN

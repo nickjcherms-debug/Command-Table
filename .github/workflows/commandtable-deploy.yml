@@ -7,7 +7,7 @@ name: Deploy CommandTable.win
 #   - web client         -> Cloudflare Pages project `commandtable` (commandtable.win)
 #   - lobby/deck Worker  -> `commandtable-lobby` (lobby.commandtable.win)
 #
-# Runs on every push to main, daily so new cards and rulings arrive on their own,
+# Runs on every code push to main, weekly so new cards and rulings arrive on their own,
 # and on demand from the Actions tab.
 #
 # Required repository secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID.
@@ -15,8 +15,12 @@ name: Deploy CommandTable.win
 on:
   push:
     branches: [main]
+    # Docs-only pushes don't change the site; skip them to save Actions minutes.
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
   schedule:
-    - cron: "17 15 * * *" # daily, after MTGJSON's publish window
+    - cron: "17 15 * * 2" # weekly (Tuesday), after MTGJSON's publish window
   workflow_dispatch:
 
 concurrency:
