@@ -61,11 +61,8 @@ describe("AccountControl offline cloud controls", () => {
     expect(screen.queryByText("Syncing…")).not.toBeInTheDocument();
     expect(document.querySelector(".animate-spin")).toBeNull();
 
-    const discord = screen.getByRole("button", { name: "Sign in with Discord" });
     const google = screen.getByRole("button", { name: "Sign in with Google" });
-    expect(discord).toBeDisabled();
     expect(google).toBeDisabled();
-    fireEvent.click(discord);
     fireEvent.click(google);
     expect(actions.signIn).not.toHaveBeenCalled();
   });

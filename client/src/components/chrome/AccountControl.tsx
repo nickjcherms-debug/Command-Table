@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 
 import { menuButtonClass } from "../menu/buttonStyles";
-import { DiscordIcon, GoogleIcon } from "../ui/ProviderIcons";
+import { GoogleIcon } from "../ui/ProviderIcons";
 import { useCloudSyncStore } from "../../stores/cloudSyncStore";
 import { isSupabaseConfigured } from "../../services/cloudSync/supabaseClient";
 
@@ -254,18 +254,6 @@ export function AccountControl() {
           ) : !identity ? (
             <div className="mt-3 flex flex-col gap-2">
               {paused && <p className="text-xs text-slate-500">{statusLine}</p>}
-              <button
-                className={POPOVER_BTN}
-                disabled={paused}
-                onClick={() => void signIn("discord")}
-              >
-                <span className="flex items-center justify-center gap-2">
-                  <DiscordIcon className="h-4 w-4" />
-                  {t("sync.signInWith", {
-                    provider: t("sync.providerDiscord"),
-                  })}
-                </span>
-              </button>
               <button
                 className={POPOVER_BTN}
                 disabled={paused}

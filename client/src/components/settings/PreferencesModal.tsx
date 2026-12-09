@@ -58,7 +58,7 @@ import { attemptSavedDeckWrite } from "../../services/savedDeckWriteFailure.ts";
 import { isDesktopTauri } from "../../services/platform.ts";
 import { useCloudSyncStore } from "../../stores/cloudSyncStore.ts";
 import { useSetCatalog } from "../../hooks/useSetSymbols.ts";
-import { DiscordIcon, GoogleIcon } from "../ui/ProviderIcons";
+import { GoogleIcon } from "../ui/ProviderIcons";
 import { VisualPackManager } from "./visual-packs/VisualPackManager.tsx";
 import { OfflinePreparationSection } from "./OfflinePreparationSection.tsx";
 import { LlmOpponentsSection } from "./LlmOpponentsSection.tsx";
@@ -1116,16 +1116,6 @@ function CloudSyncSection() {
         <div className="flex flex-col gap-3">
           {paused && <p className="text-xs text-slate-500">{statusLine}</p>}
           <div className="flex flex-wrap gap-2">
-            <button
-              className={SYNC_BUTTON_CLASS}
-              disabled={paused}
-              onClick={() => void signIn("discord")}
-            >
-              <span className="flex items-center gap-2">
-                <DiscordIcon className="h-4 w-4" />
-                {t("sync.signInWith", { provider: t("sync.providerDiscord") })}
-              </span>
-            </button>
             <button
               className={SYNC_BUTTON_CLASS}
               disabled={paused}
