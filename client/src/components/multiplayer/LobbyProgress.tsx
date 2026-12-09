@@ -1,6 +1,10 @@
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 
+import { DEFAULT_SERVER, formatInviteUrl, isValidWebSocketUrl } from "../../services/serverDetection";
+import { useMultiplayerStore } from "../../stores/multiplayerStore";
+import { InviteLink } from "./InviteLink";
+
 interface LobbyProgressProps {
   joined: number;
   total: number;
@@ -17,6 +21,9 @@ interface LobbyProgressProps {
 export function LobbyProgress({ joined, total, roomCode }: LobbyProgressProps) {
   const { t } = useTranslation("multiplayer");
   const dots = Array.from({ length: total }, (_, i) => i < joined);
+  // Guests reach a P2P room through the lobby the host is hosting on.
+  const hostingServer = useMultiplayerStore((s) => s.hostingServer);
+  const lobbyUrl = hostingServer !== null && isValidWebSocketUrl(hostingServer) ? hostingServer : DEFAULT_SERVER;
   return (
     <div className="fixed inset-0 z-30 flex flex-col items-center justify-center gap-6 bg-black/85 text-white">
       <motion.div
@@ -43,9 +50,12 @@ export function LobbyProgress({ joined, total, roomCode }: LobbyProgressProps) {
         {t("lobbyProgress.playersReady", { joined, total })}
       </div>
       {roomCode ? (
-        <div className="mt-2 rounded-lg bg-gray-800 px-4 py-2 font-mono text-lg tracking-widest text-cyan-200">
-          {roomCode}
-        </div>
+        <>
+          <div className="mt-2 rounded-lg bg-gray-800 px-4 py-2 font-mono text-lg tracking-widest text-cyan-200">
+            {roomCode}
+          </div>
+          <InviteLink url={formatInviteUrl(roomCode, lobbyUrl, window.location.origin)} />
+        </>
       ) : null}
     </div>
   );

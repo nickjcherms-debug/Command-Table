@@ -66,6 +66,13 @@
     "waiting": "プレイヤーを待っています…",
     "playersReady": "{{joined}} / {{total}}人が準備完了"
   },
+  "invite": {
+    "label": "招待リンク",
+    "copy": "リンクをコピー",
+    "copied": "コピーしました！",
+    "share": "共有",
+    "shareTitle": "CommandTableのゲームに参加しよう"
+  },
   "serverOfflineDialog": {
     "title": "サーバーオフライン",
     "couldNotConnect": "専用マルチプレイヤーサーバーに接続できませんでした。",

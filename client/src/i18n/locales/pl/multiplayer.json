@@ -66,6 +66,13 @@
     "waiting": "Oczekiwanie na graczy…",
     "playersReady": "{{joined}} / {{total}} graczy gotowych"
   },
+  "invite": {
+    "label": "Link z zaproszeniem",
+    "copy": "Kopiuj link",
+    "copied": "Skopiowano!",
+    "share": "Udostępnij",
+    "shareTitle": "Dołącz do mojej gry w CommandTable"
+  },
   "serverOfflineDialog": {
     "title": "Serwer offline",
     "couldNotConnect": "Nie udało się połączyć z dedykowanym serwerem rozgrywki sieciowej.",

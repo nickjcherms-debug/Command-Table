@@ -279,7 +279,7 @@ describe("HostControlTile", () => {
           <HostControlTile />
         </MemoryRouter>,
       );
-      return screen.getByTitle(/ABCD1@play\.example\.com/);
+      return screen.getByTitle(/join=ABCD1%40wss%3A%2F%2Fplay\.example\.com%2Fws/);
     }
 
     afterEach(() => {
