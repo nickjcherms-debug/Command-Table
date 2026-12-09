@@ -4175,7 +4175,10 @@ mod lifecycle_tests {
     fn allowed_origin_accepts_matching_and_originless_clients() {
         let mut matching = HeaderMap::new();
         matching.insert(ORIGIN, HeaderValue::from_static("https://commandtable.win"));
-        assert!(origin_is_allowed(&matching, Some("https://commandtable.win")));
+        assert!(origin_is_allowed(
+            &matching,
+            Some("https://commandtable.win")
+        ));
 
         let mut mismatched = HeaderMap::new();
         mismatched.insert(ORIGIN, HeaderValue::from_static("https://attacker.example"));

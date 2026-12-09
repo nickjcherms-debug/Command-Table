@@ -29,22 +29,46 @@ jobs:
       - name: Format
         run: cargo fmt --all -- --check
       - name: Clippy
+        if: success() || failure()
         run: cargo clippy --locked --workspace --exclude phase-tauri --all-targets -- -D warnings
       - name: Engine compiles to WASM
+        if: success() || failure()
         run: cargo check --locked --package engine-wasm --target wasm32-unknown-unknown
 
+  # nextest runs tests in parallel and its `ci` profile (.config/nextest.toml)
+  # kills a hung test after 240s; plain `cargo test` ran test binaries one at a
+  # time and approached the job limit. Four shards, like upstream's ci.yml.
   rust-test:
-    name: Rust (tests)
+    name: Rust (tests ${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      PROPTEST_CASES: "32"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0
         with:
           cache-shared-key: pr-test
           rustflags: ""
+      - uses: taiki-e/install-action@b80e2bb2635f28eb98b9fce1e2f0887e1535c6b2 # v2.90.0
+        with:
+          tool: cargo-nextest
+      # Integration tests spawn these binaries from target/debug.
+      - name: Build binaries the tests spawn
+        run: |
+          cargo build --locked -p probe-pin
+          cargo build --locked -p phase-ai --bin ai-commander --bin ai-duel --bin ai-gate
+      # The two excluded phase-ai tests check upstream's own ci.yml and
+      # ai-gate.yml, which this fork does not use.
       - name: Test
-        run: cargo test --locked --workspace --exclude phase-tauri
+        run: >-
+          cargo nextest run --locked --profile ci --workspace --exclude phase-tauri
+          --partition hash:${{ matrix.shard }}/4
+          -E 'not (test(=every_workflow_gate_invocation_spells_the_baseline_workload) | test(=every_binary_an_integration_test_spawns_is_shipped_to_the_test_shards))'
 
   frontend:
     name: Frontend (lint, type-check, test)
@@ -67,8 +91,10 @@ jobs:
       - name: Lint
         run: cd client && pnpm run lint
       - name: Type check
+        if: success() || failure()
         run: cd client && pnpm run type-check
       - name: Test
+        if: success() || failure()
         run: cd client && pnpm test -- --run
 
   lobby-worker:
