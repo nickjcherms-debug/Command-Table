@@ -17,4 +17,9 @@
 //     supabaseUrl: "https://your-project.supabase.co",
 //     supabaseAnonKey: "sb_publishable_…",
 //   };
-window.__PHASE_CONFIG__ = {};
+// commandtable.win's Supabase project (cloud sync, Google sign-in). The
+// publishable key is public by design; Row-Level Security guards the data.
+window.__PHASE_CONFIG__ = {
+  supabaseUrl: "https://qqbnemcntgaycgfyesxg.supabase.co",
+  supabaseAnonKey: "sb_publishable_e0mmox7t_Fuelc5ZGI72wA_pdhaWJPW",
+};
