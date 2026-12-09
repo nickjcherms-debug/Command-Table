@@ -148,6 +148,8 @@ jobs:
       - name: Publish data to R2 and web client to the Worker
         env:
           SKIP_WASM_BUILD: ${{ steps.wasm-cache.outputs.cache-hit }}
+          # tsc -b ran out of Node's default ~2 GB heap (deploy of #13).
+          NODE_OPTIONS: --max-old-space-size=8192
         run: ./scripts/deploy-cf.sh commandtable
 
   # Separate job: runs alongside the site build (~10 min vs ~1 h), so a lobby
