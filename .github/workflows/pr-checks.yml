@@ -45,8 +45,14 @@ jobs:
         with:
           cache-shared-key: pr-test
           rustflags: ""
+      # --no-fail-fast reports every failing test in one run. The two skipped
+      # phase-ai tests check upstream's own ci.yml and ai-gate.yml, which this
+      # fork does not use (it deploys with commandtable-deploy.yml).
       - name: Test
-        run: cargo test --locked --workspace --exclude phase-tauri
+        run: >-
+          cargo test --locked --workspace --exclude phase-tauri --no-fail-fast --
+          --skip every_workflow_gate_invocation_spells_the_baseline_workload
+          --skip every_binary_an_integration_test_spawns_is_shipped_to_the_test_shards
 
   frontend:
     name: Frontend (lint, type-check, test)
