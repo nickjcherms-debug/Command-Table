@@ -1,0 +1,64 @@
+# Daily metagame deck feeds, published straight to R2 (feeds/*.json) where the
+# site reads them first, so no redeploy is needed. The bundled client/public/feeds
+# copies stay as the fallback. Adapted from upstream's refresh-feeds.yml, which
+# opens a PR per day instead.
+name: Refresh deck feeds
+
+on:
+  schedule:
+    - cron: "23 6 * * *" # daily, ~10:23 pm Pacific
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: refresh-feeds
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      TOPDECK_API_KEY: ${{ secrets.TOPDECK_API_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0
+        with:
+          cache-shared-key: feed-scraper
+          rustflags: ""
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+
+      - name: Scrape MTGGoldfish metagame feeds
+        run: |
+          cargo run --locked --release -p feed-scraper -- mtggoldfish \
+            --format standard,modern,pioneer,commander \
+            --output-dir client/public/feeds/ \
+            --top 10 \
+            --delay 1500
+
+      # Optional: needs a TOPDECK_API_KEY repository secret.
+      - name: Fetch TopDeck.gg cEDH feed
+        if: ${{ !cancelled() && env.TOPDECK_API_KEY != '' }}
+        run: |
+          cargo run --locked --release -p feed-scraper -- topdeck \
+            --output client/public/feeds/topdeck-cedh.json
+
+      # Uploads every feed file, so the first run also seeds R2 with the bundled
+      # ones (starter decks, legacy, pauper, vintage).
+      - name: Publish feeds to R2
+        if: ${{ !cancelled() }}
+        run: |
+          for f in client/public/feeds/*.json; do
+            jq -e '.decks | length > 0' "$f" >/dev/null || { echo "::error::$f has no decks; not publishing"; exit 1; }
+            npx --yes wrangler@4.113.0 r2 object put "commandtable-data/feeds/$(basename "$f")" \
+              --file "$f" --content-type application/json \
+              --cache-control "public, max-age=300, must-revalidate" --remote
+          done

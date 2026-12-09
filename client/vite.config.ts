@@ -215,6 +215,8 @@ function dataFileDefines(
       ? JSON.stringify(process.env.ENGINE_WASM_URL)
       : "undefined",
     __AUDIO_BASE_URL__: JSON.stringify(process.env.AUDIO_BASE_URL || ""),
+    // Bundled feeds are also served from R2 (refreshed daily by refresh-feeds.yml).
+    __FEEDS_BASE_URL__: JSON.stringify(base),
     __GIT_REPO_URL__: JSON.stringify("https://github.com/nickjcherms-debug/Command-Table"),
     __PREVIEW_SITE_URL__: JSON.stringify("https://preview.commandtable.win"),
     __RELEASE_SITE_URL__: JSON.stringify("https://commandtable.win"),
