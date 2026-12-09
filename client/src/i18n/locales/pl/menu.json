@@ -95,7 +95,8 @@
       "yourTurn": "Twoja tura",
       "opponentTurn": "Tura przeciwnika",
       "yourLife": "Ty {{life}}"
-    }
+    },
+    "credits": "Autorzy"
   },
   "loadState": {
     "title": "Wczytaj stan gry",

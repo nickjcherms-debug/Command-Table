@@ -95,7 +95,8 @@
       "yourTurn": "À toi de jouer",
       "opponentTurn": "Tour de l'adversaire",
       "yourLife": "Toi {{life}}"
-    }
+    },
+    "credits": "Crédits"
   },
   "loadState": {
     "title": "Charger un état de partie",

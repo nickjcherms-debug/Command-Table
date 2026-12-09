@@ -95,7 +95,8 @@
       "yourTurn": "你的回合",
       "opponentTurn": "对手的回合",
       "yourLife": "你 {{life}}"
-    }
+    },
+    "credits": "致谢"
   },
   "loadState": {
     "title": "载入对局状态",
