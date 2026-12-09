@@ -12,6 +12,7 @@ PROJECT_NAME="${1:-commandtable}"
 R2_BUCKET="commandtable-data"
 R2_PUBLIC="https://data.commandtable.win"
 
+export DATA_BASE_URL="${DATA_BASE_URL:-$R2_PUBLIC}"
 export CARD_DATA_URL="${CARD_DATA_URL:-$R2_PUBLIC/card-data.json}"
 export COVERAGE_DATA_URL="${COVERAGE_DATA_URL:-$R2_PUBLIC/coverage-data.json}"
 export COVERAGE_SUMMARY_URL="${COVERAGE_SUMMARY_URL:-$R2_PUBLIC/coverage-summary.json}"
@@ -39,24 +40,14 @@ upload_to_r2() {
   trap 'rm -rf "$BRDIR"' RETURN
   # Upload JSON data files in parallel, skipping unchanged
   local json_pids=()
-  for entry in \
-    "card-data.json:public/card-data.json" \
-    "card-data.de.json:public/card-data.de.json" \
-    "card-data.es.json:public/card-data.es.json" \
-    "card-data.fr.json:public/card-data.fr.json" \
-    "card-data.it.json:public/card-data.it.json" \
-    "card-data.ja.json:public/card-data.ja.json" \
-    "card-data.pt.json:public/card-data.pt.json" \
-    "scryfall-images.v2.de.json:public/scryfall-images.v2.de.json" \
-    "scryfall-images.v2.es.json:public/scryfall-images.v2.es.json" \
-    "scryfall-images.v2.fr.json:public/scryfall-images.v2.fr.json" \
-    "scryfall-images.v2.it.json:public/scryfall-images.v2.it.json" \
-    "scryfall-images.v2.ja.json:public/scryfall-images.v2.ja.json" \
-    "scryfall-images.v2.pt.json:public/scryfall-images.v2.pt.json" \
-    "coverage-data.json:public/coverage-data.json" \
-    "coverage-summary.json:public/coverage-summary.json"; do
-    key="${entry%%:*}"
-    file="${entry#*:}"
+  # Every data-files.json entry (plus the main card-data.json) is served from R2
+  # via DATA_BASE_URL; several are over the 25 MiB Workers per-asset limit.
+  for key in card-data.json $(jq -r '.[]' data-files.json); do
+    file="public/$key"
+    if [ ! -f "client/$file" ]; then
+      echo "  - $key (not generated, skipped)"
+      continue
+    fi
     (
       # The -br9 tag suffix versions the cache on encoding: a pre-existing entry
       # recorded as a bare md5 (uncompressed upload) won't match, so the file is
@@ -175,6 +166,19 @@ rm -f client/dist/coverage-summary.json client/dist/coverage-summary.json.br
 rm -f client/dist/audio/music/planeswalker-*.m4a
 
 # --- Deploy ---
+# Manifest data files live on R2 (DATA_BASE_URL), not in the Worker bundle.
+for key in $(jq -r '.[]' data-files.json); do
+  rm -f "client/dist/$key" "client/dist/$key.br"
+done
+
+# Fail with the full list rather than wrangler's first offender.
+OVERSIZE="$(find client/dist -type f -size +25M)"
+if [ -n "$OVERSIZE" ]; then
+  echo "ERROR: files over the 25 MiB Workers asset limit:"
+  echo "$OVERSIZE"
+  exit 1
+fi
+
 # Cache headers (Workers static assets honor _headers like Pages did).
 cp client/deploy/cloudflare-pages/_headers client/dist/_headers
 
