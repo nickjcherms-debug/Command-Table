@@ -171,7 +171,7 @@ invocation_logs = false
 [vars]
 # Cloudflare Realtime TURN key ID (NOT secret — useless without the API token,
 # which is set via `wrangler secret put TURN_KEY_API_TOKEN`).
-TURN_KEY_ID = ""  # set to your Cloudflare Realtime TURN key ID
+TURN_KEY_ID = "ca9be1bc41bc430400323d6d891aaf41"
 # Credential lifetime in seconds (Cloudflare max 48h). 24h covers any session.
 TURN_TTL_SECONDS = "86400"
 # Origin allowlist for the /turn-credentials fetch. "*" is fine during rollout
@@ -280,7 +280,7 @@ namespace_id = "1008"
 simple = { limit = 120, period = 60 }
 
 [env.preview.vars]
-TURN_KEY_ID = ""  # set to your Cloudflare Realtime TURN key ID
+TURN_KEY_ID = "ca9be1bc41bc430400323d6d891aaf41"
 TURN_TTL_SECONDS = "86400"
 ALLOWED_ORIGINS = "*"
 
