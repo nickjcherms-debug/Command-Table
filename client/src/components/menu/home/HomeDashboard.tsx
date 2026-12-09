@@ -341,14 +341,15 @@ export function HomeDashboard() {
   // the name without re-stating the sigil the rail already owns, so the brand
   // reads once (rail = sigil, masthead = wordmark) with no repeated shape.
   const masthead = (
-    <div className="flex w-full flex-col items-start">
-      <img
-        src="/wordmark.webp"
-        alt="CommandTable"
-        className="h-10 w-auto drop-shadow-[0_0_16px_rgba(251,146,60,0.25)]"
-      />
-      <p className="mt-3 max-w-xl text-[1.02rem] leading-relaxed text-fg-muted">
+    <div className="flex w-full flex-col items-center text-center">
+      <img src="/logo_only.webp" alt="" aria-hidden="true" className="h-24 w-auto" />
+      <h1 className="mt-4 font-display text-4xl font-bold tracking-[0.16em] text-ember sm:text-5xl">
+        COMMANDTABLE
+      </h1>
+      <p className="mt-3 flex max-w-2xl items-center gap-3 text-[0.95rem] leading-relaxed tracking-[0.06em] text-arcane-soft">
+        <span aria-hidden="true" className="hidden h-px w-12 shrink-0 bg-ember/50 sm:block" />
         {t("home.dashboard.tagline")}
+        <span aria-hidden="true" className="hidden h-px w-12 shrink-0 bg-ember/50 sm:block" />
       </p>
     </div>
   );
