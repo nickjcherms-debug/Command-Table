@@ -107,9 +107,31 @@ function throwIfAborted(signal?: AbortSignal): void {
   if (signal?.aborted) throw new DOMException("Feed initialization aborted", "AbortError");
 }
 
+declare const __FEEDS_BASE_URL__: string;
+const FEEDS_BASE_URL = typeof __FEEDS_BASE_URL__ !== "undefined" ? __FEEDS_BASE_URL__ : "";
+
+/** URLs to try for a feed, in order. Deploys serve the bundled `/feeds/` files
+ *  from R2 too, where a daily workflow refreshes them without a redeploy; the
+ *  bundled copy stays as the fallback. */
+export function feedFetchUrls(url: string, base: string = FEEDS_BASE_URL): string[] {
+  return base && url.startsWith("/feeds/") ? [`${base}${url}`, url] : [url];
+}
+
+async function fetchFeedResponse(url: string, signal?: AbortSignal): Promise<Response> {
+  const [preferred, fallback] = feedFetchUrls(url);
+  if (fallback === undefined) return fetch(preferred, { signal });
+  try {
+    const response = await fetch(preferred, { signal });
+    if (response.ok) return response;
+  } catch (err) {
+    if (signal?.aborted) throw err;
+  }
+  return fetch(fallback, { signal });
+}
+
 async function fetchFeed(url: string, signal?: AbortSignal): Promise<Feed> {
   throwIfAborted(signal);
-  const response = await fetch(url, { signal });
+  const response = await fetchFeedResponse(url, signal);
   throwIfAborted(signal);
   if (!response.ok) {
     throw new Error(`Failed to fetch feed: ${response.status} ${response.statusText}`);

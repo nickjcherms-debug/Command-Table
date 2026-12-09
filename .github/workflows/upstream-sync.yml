@@ -1,0 +1,80 @@
+# Weekly: bring new upstream phase-rs commits into a PR, rebranded, with
+# conflicts marked. A scheduled Claude task resolves conflicts and failing
+# checks on that PR afterwards; you review and merge. See scripts/upstream-sync.sh.
+name: Upstream sync
+
+on:
+  schedule:
+    - cron: "41 13 * * 1" # Mondays ~5:41 am Pacific, ahead of Tuesday's deploy
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write # start PR checks on the sync branch
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+
+      - name: Fetch upstream
+        run: |
+          git remote add upstream https://github.com/phase-rs/phase.git
+          git fetch --no-tags upstream main
+          git fetch --no-tags --depth=1 upstream "$(tr -d '[:space:]' < .upstream-sync)"
+
+      - name: Apply upstream changes
+        id: sync
+        run: |
+          set +e
+          SYNC_SUMMARY=/tmp/upstream-sync.md bash scripts/upstream-sync.sh upstream/main
+          status=$?
+          set -e
+          [ "$status" -le 2 ] || exit "$status"
+          [ "$status" -ne 1 ] || exit 1
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          echo "head=$(tr -d '[:space:]' < .upstream-sync)" >> "$GITHUB_OUTPUT"
+          git diff --quiet && git diff --cached --quiet && echo "changed=false" >> "$GITHUB_OUTPUT" || echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Open sync PR
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          HEAD_SHA: ${{ steps.sync.outputs.head }}
+          STATUS: ${{ steps.sync.outputs.status }}
+        run: |
+          branch="upstream-sync/${HEAD_SHA:0:10}"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            echo "$branch already exists; nothing to do."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add -A
+          title="Sync upstream phase-rs to ${HEAD_SHA:0:10}"
+          [ "$STATUS" = 2 ] && title="$title (conflicts to resolve)"
+          git commit -q -m "$title" -m "$(cat /tmp/upstream-sync.md)"
+          git push -q origin "$branch"
+          {
+            cat /tmp/upstream-sync.md
+            echo
+            echo "Opened by the weekly upstream-sync workflow. The scheduled Claude task resolves conflicts and failing checks here; merge when checks pass."
+          } > /tmp/pr-body.md
+          gh pr create --base main --head "$branch" --title "$title" --body-file /tmp/pr-body.md
+          # PRs opened with GITHUB_TOKEN do not trigger pull_request workflows.
+          gh workflow run pr-checks.yml --ref "$branch"

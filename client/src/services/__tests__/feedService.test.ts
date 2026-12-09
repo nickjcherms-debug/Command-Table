@@ -35,6 +35,7 @@ import {
   getCachedFeed,
   getFeedDecksByFeed,
   FEED_ERROR_KEYS,
+  feedFetchUrls,
 } from "../feedService";
 import { _resetFeedCacheForTests, setCachedFeed } from "../feedPersistence";
 import {
@@ -1601,4 +1602,20 @@ describe("validateFeed — a deck entry count must be a positive integer", () =>
       expect(validateFeed(feedWithMainCount(count))).toBeNull();
     },
   );
+});
+
+describe("feedFetchUrls", () => {
+  it("tries R2 first, then the bundled copy, for bundled feeds when a data base is set", () => {
+    expect(feedFetchUrls("/feeds/mtggoldfish-commander.json", "https://data.commandtable.win")).toEqual([
+      "https://data.commandtable.win/feeds/mtggoldfish-commander.json",
+      "/feeds/mtggoldfish-commander.json",
+    ]);
+  });
+
+  it("leaves remote feeds and builds without a data base unchanged", () => {
+    expect(feedFetchUrls("https://lobby.commandtable.win/deck-feed?archidekt_user=x", "https://data.commandtable.win")).toEqual([
+      "https://lobby.commandtable.win/deck-feed?archidekt_user=x",
+    ]);
+    expect(feedFetchUrls("/feeds/starter-decks.json", "")).toEqual(["/feeds/starter-decks.json"]);
+  });
 });
