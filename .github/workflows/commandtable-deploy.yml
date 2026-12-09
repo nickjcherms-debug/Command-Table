@@ -120,6 +120,19 @@ jobs:
           ./scripts/fetch-draft-sets.sh
           cargo run --profile tool --bin draft-pool-gen
 
+      # Combo table from the pinned Commander Spellbook snapshot, stored in R2 at
+      # snapshots/<pinned file name> (gitignored; see docs/decisions/0001).
+      # Missing snapshot = warning, not a failed deploy.
+      - name: Combo table (Commander Spellbook)
+        run: |
+          SNAP=$(grep -oP 'file: "\K[^"]+' crates/combo-table-gen/src/lib.rs)
+          if (cd client && pnpm wrangler r2 object get "commandtable-data/snapshots/$SNAP" --file "../$SNAP" --remote); then
+            cargo run --profile tool -p combo-table-gen -- build \
+              --pool client/public/card-data.json --out client/public/combo-table.json
+          else
+            echo "::warning::snapshots/$SNAP not in R2; combo detection stays off this deploy."
+          fi
+
       - name: Publish data to R2 and web client to the Worker
         run: ./scripts/deploy-cf.sh commandtable
 

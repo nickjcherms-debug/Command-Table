@@ -47,11 +47,11 @@ pub struct PinnedComboSnapshot {
 }
 
 pub const PINNED_SNAPSHOT: PinnedComboSnapshot = PinnedComboSnapshot {
-    file: "variants-2026-09-07.json.gz",
-    sha256: "9ca1faa56c0ab9362e195f83fefececf3272935267ad885c81b9669cf28d2f7c",
-    document_timestamp: "2026-09-07T21:09:01.925143+00:00",
-    builder: "6.3.3",
-    variant_count: 108_535,
+    file: "variants-2026-12-09.json.gz",
+    sha256: "24bc53244db30367fe9623149429aac122d838c1613a957821485b1a3222fbe3",
+    document_timestamp: "2026-12-09T16:16:37.324728+00:00",
+    builder: "7.4.4",
+    variant_count: 131_392,
 };
 
 #[derive(Debug, Clone)]
@@ -199,6 +199,16 @@ pub const EXCLUDED_FEATURE_NAMES: &[(FeatureClass, &str)] = &[
     (FeatureClass::InfiniteDamage, "Infinite damage to creatures"),
 ];
 
+/// Builder 7.x exports `null` (not an absent key) for these on some rows, which
+/// `#[serde(default)]` alone rejects.
+fn null_as_default<'de, D, T>(deserializer: D) -> Result<T, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: Default + serde::Deserialize<'de>,
+{
+    Ok(Option::<T>::deserialize(deserializer)?.unwrap_or_default())
+}
+
 #[derive(Debug, Deserialize)]
 struct Variant {
     #[serde(default)]
@@ -211,11 +221,19 @@ struct Variant {
     uses: Vec<Use>,
     #[serde(default)]
     produces: Vec<Produce>,
-    #[serde(rename = "manaValueNeeded", default)]
+    #[serde(
+        rename = "manaValueNeeded",
+        default,
+        deserialize_with = "null_as_default"
+    )]
     mana_value_needed: u64,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_default")]
     popularity: u32,
-    #[serde(rename = "notablePrerequisites", default)]
+    #[serde(
+        rename = "notablePrerequisites",
+        default,
+        deserialize_with = "null_as_default"
+    )]
     notable_prerequisites: String,
 }
 
