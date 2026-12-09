@@ -18,7 +18,12 @@ R2_BUCKET="commandtable-data"
 R2_PUBLIC="https://data.commandtable.win"
 
 export DATA_BASE_URL="${DATA_BASE_URL:-$R2_PUBLIC}"
-export CARD_DATA_URL="${CARD_DATA_URL:-$R2_PUBLIC/card-data.json}"
+# The client's service worker caches the card database CacheFirst, so it must
+# be the content-addressed copy from gen-card-data.sh: a plain card-data.json
+# URL kept returning visitors on stale card data after a deploy.
+CARD_DATA_HASHED="$(find client/public -maxdepth 1 -regex '.*/card-data-[0-9a-f]\{16\}\.json' | head -1)"
+[ -n "$CARD_DATA_HASHED" ] || { echo "ERROR: no content-addressed card-data-<hash>.json; run scripts/gen-card-data.sh"; exit 1; }
+export CARD_DATA_URL="${CARD_DATA_URL:-$R2_PUBLIC/$(basename "$CARD_DATA_HASHED")}"
 export COVERAGE_DATA_URL="${COVERAGE_DATA_URL:-$R2_PUBLIC/coverage-data.json}"
 export COVERAGE_SUMMARY_URL="${COVERAGE_SUMMARY_URL:-$R2_PUBLIC/coverage-summary.json}"
 export AUDIO_BASE_URL="${AUDIO_BASE_URL:-$R2_PUBLIC/audio}"
@@ -49,6 +54,10 @@ upload_to_r2() {
   brotli -q 9 -c client/public/card-data.json > "$BRDIR/card-data.json.br"
   client/node_modules/.bin/wrangler r2 object put "$R2_BUCKET/card-data.json" \
     --file "$BRDIR/card-data.json.br" --content-type application/json --content-encoding br --remote
+  # Content-addressed copy the client fetches: immutable, cached for a year.
+  client/node_modules/.bin/wrangler r2 object put "$R2_BUCKET/$(basename "$CARD_DATA_HASHED")" \
+    --file "$BRDIR/card-data.json.br" --content-type application/json --content-encoding br \
+    --cache-control "public, max-age=31536000, immutable" --remote
 
   # Upload audio files in parallel, skipping existing
   echo "Uploading audio to R2 (skipping existing)..."
