@@ -472,8 +472,8 @@ select.select-dark option {
   background: linear-gradient(
     180deg,
     transparent 0%,
-    rgba(5, 8, 18, 0.4) 55%,
-    rgba(3, 5, 12, 0.82) 100%
+    rgba(18, 10, 31, 0.4) 55%,
+    rgba(12, 6, 22, 0.82) 100%
   );
 }
 
@@ -487,8 +487,8 @@ select.select-dark option {
   opacity: 0.18;
   filter: blur(1px);
   background:
-    radial-gradient(circle, transparent 58%, rgba(255, 255, 255, 0.08) 59%, transparent 61%),
-    radial-gradient(circle, transparent 70%, rgba(255, 255, 255, 0.05) 71%, transparent 73%);
+    radial-gradient(circle, transparent 58%, rgba(233, 196, 106, 0.14) 59%, transparent 61%),
+    radial-gradient(circle, transparent 70%, rgba(233, 196, 106, 0.08) 71%, transparent 73%);
 }
 
 .menu-scene__sigil--left {
@@ -507,6 +507,7 @@ select.select-dark option {
    moon, vignette, sigils, and haze don't stack on top of the shell's. */
 .shell-content .menu-scene {
   background: none;
+  box-shadow: none; /* the shell's scene draws the gold frame once, at the viewport edge */
   isolation: auto;
 }
 .shell-content .menu-scene::before,
