@@ -134,6 +134,9 @@ $$;
 -- caller's own row); writes go only through the security-definer RPC, so the
 -- authenticated role needs no direct INSERT/UPDATE on the table.
 grant select on public.user_backups to authenticated;
+-- Postgres grants EXECUTE to PUBLIC by default; signed-out (anon) callers
+-- must not reach a security-definer function.
+revoke execute on function public.upsert_backup(jsonb, bigint) from public, anon;
 grant execute on function public.upsert_backup(jsonb, bigint) to authenticated;
 
 -- Backfill the realtime signal table for accounts that synced before it
