@@ -118,7 +118,9 @@ upload_to_r2() {
 
   # Verify uploads actually reached remote R2 (not local emulator)
   echo "Verifying R2 uploads are accessible..."
-  if ! curl -sf --head "$R2_PUBLIC/coverage-summary.json" >/dev/null 2>&1; then
+  # Read back through the authenticated R2 API, not the public URL: Bot Fight Mode
+  # challenges curl from CI runner IPs, which made this check fail on good uploads.
+  if ! (cd client && pnpm wrangler r2 object get "$R2_BUCKET/coverage-summary.json" --remote --pipe) >/dev/null 2>&1; then
     echo "ERROR: R2 upload verification failed — coverage-summary.json not accessible at $R2_PUBLIC"
     echo "  Uploads may have gone to local emulator. Ensure --remote flag is present on all r2 object put commands."
     exit 1
