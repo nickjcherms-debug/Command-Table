@@ -248,6 +248,7 @@ fn spell_cast_observer_fires_once_per_event() {
         cast_mana_value: None,
         cast_mana_spent: None,
         cast_incarnation: None,
+        linked_exile: Vec::new(),
     };
 
     process_triggers(&mut state, &[event]);
@@ -313,6 +314,7 @@ fn ezio_combat_damage_trigger_does_not_fire_when_damaged_player_above_10() {
         is_combat: true,
         excess: 0,
         source_incarnation: None,
+        target_incarnation: None,
     };
     process_triggers(&mut state, &[event]);
 
@@ -397,6 +399,7 @@ fn ezio_combat_damage_trigger_fires_when_damaged_player_at_or_below_10() {
         is_combat: true,
         excess: 0,
         source_incarnation: None,
+        target_incarnation: None,
     };
     process_triggers(&mut state, &[event]);
     super::drain_order_triggers_with_identity(&mut state);
@@ -467,6 +470,7 @@ fn ezio_verbatim_oracle_text_does_not_eliminate_damaged_player_above_10_life() {
         is_combat: true,
         excess: 0,
         source_incarnation: None,
+        target_incarnation: None,
     };
     process_triggers(&mut state, &[event]);
     super::drain_order_triggers_with_identity(&mut state);
@@ -587,6 +591,7 @@ fn ezio_verbatim_oracle_text_eliminates_damaged_player_when_optional_paid() {
         is_combat: true,
         excess: 0,
         source_incarnation: None,
+        target_incarnation: None,
     };
     process_triggers(&mut state, &[event]);
     super::drain_order_triggers_with_identity(&mut state);
@@ -701,6 +706,7 @@ fn vanilla_creature_combat_damage_does_not_seed_freerunning_ledger() {
         is_combat: true,
         excess: 0,
         source_incarnation: None,
+        target_incarnation: None,
     };
     process_triggers(&mut state, &[event]);
 
@@ -752,6 +758,7 @@ fn assassin_creature_combat_damage_seeds_freerunning_ledger() {
         is_combat: true,
         excess: 0,
         source_incarnation: None,
+        target_incarnation: None,
     };
     process_triggers(&mut state, &[event]);
 
@@ -791,6 +798,7 @@ fn typed_creature_combat_damage_seeds_prowl_creature_type_ledger() {
         is_combat: true,
         excess: 0,
         source_incarnation: None,
+        target_incarnation: None,
     };
     process_triggers(&mut state, &[event]);
 
@@ -825,6 +833,7 @@ fn noncombat_damage_does_not_seed_prowl_ledger() {
         is_combat: false,
         excess: 0,
         source_incarnation: None,
+        target_incarnation: None,
     };
     process_triggers(&mut state, &[event]);
 
@@ -864,6 +873,7 @@ fn damage_observer_fires_once_per_event() {
         is_combat: false,
         excess: 0,
         source_incarnation: None,
+        target_incarnation: None,
     };
 
     process_triggers(&mut state, &[event]);
@@ -1439,6 +1449,7 @@ fn veyran_doubles_trigger_caused_by_controller_casting_instant() {
         cast_mana_value: None,
         cast_mana_spent: None,
         cast_incarnation: None,
+        linked_exile: Vec::new(),
     };
 
     process_triggers(&mut state, &[event]);
@@ -1539,6 +1550,7 @@ fn veyran_does_not_double_opponent_cast_trigger() {
         cast_mana_value: None,
         cast_mana_spent: None,
         cast_incarnation: None,
+        linked_exile: Vec::new(),
     };
 
     process_triggers(&mut state, &[event]);
@@ -2041,6 +2053,7 @@ fn wayta_doubles_damage_caused_triggers() {
         is_combat: false,
         excess: 0,
         source_incarnation: None,
+        target_incarnation: None,
     };
 
     process_triggers(&mut state, &[event]);
@@ -3420,6 +3433,7 @@ fn order_triggers_distinct_event_context_still_prompt() {
             description: Some("Twin: draw a card.".to_string()),
             may_trigger_origin: None,
             subject_match_count: Some(count),
+            damage_total: None,
             die_result: None,
             provenance: None,
         })
@@ -3481,6 +3495,7 @@ fn order_triggers_event_context_ability_still_prompts_on_distinct_events() {
             description: Some("Twin: tap the triggering source.".to_string()),
             may_trigger_origin: None,
             subject_match_count: None,
+            damage_total: None,
             die_result: None,
             provenance: None,
         })
@@ -3533,6 +3548,7 @@ fn archenemy_hero_team_orders_triggers_from_multiple_heroes_together() {
             description: Some(description.to_string()),
             may_trigger_origin: None,
             subject_match_count: None,
+            damage_total: None,
             die_result: None,
             provenance: None,
         })
@@ -3797,6 +3813,7 @@ fn queued_context_for(event: GameEvent) -> PendingTriggerContext {
         description: None,
         may_trigger_origin: None,
         subject_match_count: None,
+        damage_total: None,
         die_result: None,
         provenance: None,
     })
@@ -3992,6 +4009,7 @@ fn owner_collected_filter_never_drops_non_zone_change_events() {
         player_id: PlayerId(0),
         amount: -1,
         new_total: crate::types::events::LifeTotalReading::default(),
+        damage_source: Default::default(),
     };
     let events = vec![zone_change.clone(), life.clone()];
     state
@@ -4209,6 +4227,7 @@ fn continuation_pending(
         description: Some(description.to_string()),
         may_trigger_origin: None,
         subject_match_count: None,
+        damage_total: None,
         die_result: None,
         provenance: None,
     }
@@ -4483,9 +4502,10 @@ fn begin_empty_continuation_batch(state: &mut GameState, ordinary: PendingTrigge
         outcome.fired,
         "the ordinary trigger fixture must reach trigger construction"
     );
-    state.waiting_for = crate::game::engine::begin_pending_trigger_target_selection(state)
-        .expect("a real pending trigger must begin construction")
-        .expect("the interactive trigger fixture must surface its public prompt");
+    state.waiting_for =
+        crate::game::engine::begin_pending_trigger_target_selection(state, &mut events)
+            .expect("a real pending trigger must begin construction")
+            .expect("the interactive trigger fixture must surface its public prompt");
     assert!(
         state.deferred_triggers.is_empty(),
         "the empty-tail control must begin with no deferred context"

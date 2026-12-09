@@ -37,8 +37,8 @@ use crate::types::ability::{
     AttackedYouScope, CardTypeSetSource, CastManaObjectScope, CastManaSpentMetric,
     CommanderOwnership, Comparator, ControllerRef, CountScope, CyclingHistoryWindow, DamageChannel,
     DamageGroupKey, DamageKindFilter, FilterProp, NumberQuality, ObjectProperty, ObjectScope,
-    Parity, PlayerFilter, PlayerRelation, PlayerScope, PropertyAggregate, QuantityExpr,
-    QuantityRef, SharedQuality, SharedQualityRelation, StaticCondition, TargetFilter,
+    Parity, PlayerFilter, PlayerRelation, PlayerScope, PropertyAggregate, PtStat, PtValueScope,
+    QuantityExpr, QuantityRef, SharedQuality, SharedQualityRelation, StaticCondition, TargetFilter,
     TrackedAnaphorSource, TypeFilter, TypedFilter, ZoneRef,
 };
 use crate::types::card_type::CoreType;
@@ -3030,7 +3030,10 @@ fn parse_source_state_conditions(input: &str) -> OracleResult<'_, StaticConditio
         ),
         value(StaticCondition::IsRingBearer, tag("~ is your ring-bearer")),
         parse_source_is_type,
-        parse_source_power_toughness_condition,
+        alt((
+            parse_attached_creature_pt_condition,
+            parse_source_power_toughness_condition,
+        )),
     ))
     .parse(input)
 }
@@ -3511,7 +3514,7 @@ fn parse_this_type_entered_this_turn(input: &str) -> OracleResult<'_, StaticCond
 ///
 /// Two grammar forms compose through a shared comparator suffix:
 /// - Possessive subject + linking verb: `its power is N`,
-///   `enchanted creature's toughness is N`, `equipped creature's power is N`.
+///   or `his toughness is N`.
 /// - Source subject + `has`: `~ has power N`, `this creature has toughness N`,
 ///   etc. — every subject accepted by `parse_source_subject`.
 ///
@@ -3532,7 +3535,61 @@ pub(crate) fn parse_source_power_toughness_condition(
     input: &str,
 ) -> OracleResult<'_, StaticCondition> {
     let (rest, qty) = alt((parse_possessive_property, parse_subject_has_property)).parse(input)?;
-    let (rest, (comparator, n)) = alt((
+    let (rest, (comparator, n)) = parse_pt_threshold(rest)?;
+    Ok((
+        rest,
+        StaticCondition::QuantityComparison {
+            lhs: QuantityExpr::Ref { qty },
+            comparator,
+            rhs: QuantityExpr::Fixed { value: n as i32 },
+        },
+    ))
+}
+
+/// CR 303.4b + CR 301.5f + CR 603.4: compare the source's current
+/// attachment host. With no creature host, the filtered population is empty.
+fn parse_attached_creature_pt_condition(input: &str) -> OracleResult<'_, StaticCondition> {
+    let (rest, _) = terminated(
+        verify(parse_attached_condition_subject_core, |subject| {
+            subject.type_filter == TypeFilter::Creature
+        }),
+        (parse_apostrophe_s, tag(" ")),
+    )
+    .parse(input)?;
+    let (rest, stat) = terminated(
+        alt((
+            value(PtStat::Power, tag("power")),
+            value(PtStat::Toughness, tag("toughness")),
+        )),
+        tag(" is "),
+    )
+    .parse(rest)?;
+    let (rest, (comparator, n)) = parse_pt_threshold(rest)?;
+    let mut creature = TypedFilter::creature();
+    creature.properties.push(FilterProp::PtComparison {
+        stat,
+        scope: PtValueScope::Current,
+        comparator,
+        value: QuantityExpr::Fixed { value: n as i32 },
+    });
+    Ok((
+        rest,
+        StaticCondition::QuantityComparison {
+            lhs: QuantityExpr::Ref {
+                qty: QuantityRef::ObjectCount {
+                    filter: TargetFilter::And {
+                        filters: vec![TargetFilter::AttachedTo, TargetFilter::Typed(creature)],
+                    },
+                },
+            },
+            comparator: Comparator::GT,
+            rhs: QuantityExpr::Fixed { value: 0 },
+        },
+    ))
+}
+
+fn parse_pt_threshold(input: &str) -> OracleResult<'_, (Comparator, u32)> {
+    alt((
         map(preceded(tag("greater than "), parse_number), |n| {
             (Comparator::GT, n)
         }),
@@ -3558,15 +3615,7 @@ pub(crate) fn parse_source_power_toughness_condition(
             Ok((rest, (comparator, n)))
         },
     ))
-    .parse(rest)?;
-    Ok((
-        rest,
-        StaticCondition::QuantityComparison {
-            lhs: QuantityExpr::Ref { qty },
-            comparator,
-            rhs: QuantityExpr::Fixed { value: n as i32 },
-        },
-    ))
+    .parse(input)
 }
 
 /// CR 208.1 + CR 603.4 + CR 603.10a: Intervening-if comparing the *triggering*
@@ -3680,7 +3729,13 @@ fn parse_pt_vs_source_comparison_tail(
 /// `QuantityRef` under the given object scope.
 fn parse_pt_ref_scoped(input: &str, scope: ObjectScope) -> OracleResult<'_, QuantityRef> {
     alt((
-        value(QuantityRef::Power { scope }, tag("power")),
+        value(
+            QuantityRef::Power {
+                scope,
+                target_slot: crate::types::ability::PowerTargetSlot::Derived,
+            },
+            tag("power"),
+        ),
         value(QuantityRef::Toughness { scope }, tag("toughness")),
     ))
     .parse(input)
@@ -3700,11 +3755,6 @@ fn parse_possessive_property(input: &str) -> OracleResult<'_, QuantityRef> {
         // ambiguous between a singular-they object and a player possessive.)
         tag("her "),
         tag("his "),
-        recognize((
-            alt((tag("enchanted creature"), tag("equipped creature"))),
-            parse_apostrophe_s,
-            tag(" "),
-        )),
     ))
     .parse(input)?;
     // CR 208.1: decouple the property axis (power/toughness) from the linking-
@@ -3719,6 +3769,7 @@ fn parse_possessive_property(input: &str) -> OracleResult<'_, QuantityRef> {
         value(
             QuantityRef::Power {
                 scope: crate::types::ability::ObjectScope::Source,
+                target_slot: crate::types::ability::PowerTargetSlot::Derived,
             },
             tag("power"),
         ),
@@ -3753,6 +3804,7 @@ fn parse_subject_has_property(input: &str) -> OracleResult<'_, QuantityRef> {
         value(
             QuantityRef::Power {
                 scope: crate::types::ability::ObjectScope::Source,
+                target_slot: crate::types::ability::PowerTargetSlot::Derived,
             },
             tag("power "),
         ),
@@ -4419,6 +4471,7 @@ fn build_superlative_comparison(
     let lhs_qty = match property {
         ObjectProperty::Power => QuantityRef::Power {
             scope: ObjectScope::EventSource,
+            target_slot: crate::types::ability::PowerTargetSlot::Derived,
         },
         ObjectProperty::Toughness => QuantityRef::Toughness {
             scope: ObjectScope::EventSource,
@@ -4482,6 +4535,7 @@ pub(crate) fn parse_spell_target_has_superlative(
     let lhs_qty = match property {
         ObjectProperty::Power => QuantityRef::Power {
             scope: ObjectScope::Target,
+            target_slot: crate::types::ability::PowerTargetSlot::Derived,
         },
         ObjectProperty::Toughness => QuantityRef::Toughness {
             scope: ObjectScope::Target,
@@ -9062,6 +9116,8 @@ fn parse_player_action_past_tense(input: &str) -> OracleResult<'_, PlayerActionK
             PlayerActionKind::SearchedLibrary,
             alt((tag("searched their library"), tag("searched a library"))),
         ),
+        // "Faced a dilemma" — chose one or more modes for a spell or ability.
+        value(PlayerActionKind::FaceDilemma, tag("faced a dilemma")),
     ))
     .parse(input)
 }
@@ -9456,6 +9512,7 @@ fn parse_mana_spent_vs_source_pt(input: &str) -> OracleResult<'_, StaticConditio
         value(
             QuantityRef::Power {
                 scope: crate::types::ability::ObjectScope::Source,
+                target_slot: crate::types::ability::PowerTargetSlot::Derived,
             },
             tag("power"),
         ),
@@ -9474,6 +9531,7 @@ fn parse_mana_spent_vs_source_pt(input: &str) -> OracleResult<'_, StaticConditio
             value(
                 QuantityRef::Power {
                     scope: crate::types::ability::ObjectScope::Source,
+                    target_slot: crate::types::ability::PowerTargetSlot::Derived,
                 },
                 tag("power"),
             ),
@@ -11286,24 +11344,7 @@ fn parse_there_are_conditions_with_quantity(
     parse_quantity: for<'a> fn(&'a str) -> OracleResult<'a, QuantityRef>,
 ) -> OracleResult<'_, StaticCondition> {
     let (rest, _) = tag("there are ").parse(input)?;
-    let (rest, prefix) = opt(parse_strict_comparator_prefix).parse(rest)?;
-    // CR 107.1: GE is `"N or more "` / `"at least N "` via `parse_ge_threshold`;
-    // a following space is already consumed there, so do not `tag(" ")` after a
-    // GE hit. Bare N (EQ / strict-prefix remainder) is `parse_number` + space
-    // only when GE fails.
-    let (rest, (n, ge)) = alt((
-        map(parse_ge_threshold, |n| (n, true)),
-        map(terminated(parse_number, tag(" ")), |n| (n, false)),
-    ))
-    .parse(rest)?;
-    let comparator = match (prefix, ge) {
-        // "fewer than N or more" / "fewer than at least N" is not English —
-        // refuse to guess.
-        (Some(_), true) => return Err(oracle_err(input)),
-        (Some(c), false) => c,
-        (None, true) => Comparator::GE,
-        (None, false) => Comparator::EQ,
-    };
+    let (rest, (comparator, n)) = parse_cardinality_threshold(rest)?;
     match parse_filtered_zone_card_count(rest) {
         Ok((rest, qty)) => return Ok((rest, make_quantity_comparison(qty, comparator, n))),
         Err(nom::Err::Error(_)) => {}
@@ -11337,6 +11378,28 @@ fn parse_there_are_conditions_with_quantity(
             n,
         ),
     ))
+}
+
+fn parse_cardinality_threshold(input: &str) -> OracleResult<'_, (Comparator, u32)> {
+    let (rest, prefix) = opt(parse_strict_comparator_prefix).parse(input)?;
+    // GE is `"N or more "` / `"at least N "` via `parse_ge_threshold`;
+    // a following space is already consumed there, so do not `tag(" ")` after a
+    // GE hit. Bare N (EQ / strict-prefix remainder) is `parse_number` + space
+    // only when GE fails.
+    let (rest, (n, ge)) = alt((
+        map(parse_ge_threshold, |n| (n, true)),
+        map(terminated(parse_number, tag(" ")), |n| (n, false)),
+    ))
+    .parse(rest)?;
+    let comparator = match (prefix, ge) {
+        // "fewer than N or more" / "fewer than at least N" is not English —
+        // refuse to guess.
+        (Some(_), true) => return Err(oracle_err(input)),
+        (Some(c), false) => c,
+        (None, true) => Comparator::GE,
+        (None, false) => Comparator::EQ,
+    };
+    Ok((rest, (comparator, n)))
 }
 
 /// CR 109.2a + CR 400.1: A card description with a named zone counts matching
@@ -11480,6 +11543,7 @@ fn parse_no_cards_in_that_graveyard(input: &str) -> OracleResult<'_, StaticCondi
 /// CR 406.6 + CR 607.2a + CR 603.4: presence/absence gate over the source's
 /// linked-exile pool. Two grammatical surfaces, one axis:
 ///   subject-first  — "a card is exiled with ~" / "one or more cards are exiled with ~"  → count >= 1
+///   counted        — "<threshold> cards have been exiled with ~"
 ///   existential    — "there are cards exiled with ~"                                    → count >= 1
 ///                    "there are no cards exiled with ~"                                 → count == 0
 /// The bare plural existential reads as "one or more" (GE 1); the "no" pole is
@@ -11492,6 +11556,10 @@ fn parse_card_exiled_with_source_condition(input: &str) -> OracleResult<'_, Stat
     let (rest, (comparator, n)) = alt((
         value((Comparator::GE, 1u32), tag("a card is ")),
         value((Comparator::GE, 1u32), tag("one or more cards are ")),
+        terminated(
+            parse_cardinality_threshold,
+            alt((tag("cards have been "), tag("card has been "))),
+        ),
         value((Comparator::EQ, 0u32), tag("there are no cards ")),
         value((Comparator::GE, 1u32), tag("there are cards ")),
     ))
@@ -11500,7 +11568,13 @@ fn parse_card_exiled_with_source_condition(input: &str) -> OracleResult<'_, Stat
     let (rest, _) = parse_exiled_with_source_self_ref(rest)?;
     Ok((
         rest,
-        make_quantity_comparison(QuantityRef::CardsExiledBySource, comparator, n),
+        make_quantity_comparison(
+            QuantityRef::CardsExiledBySource {
+                card_types: Vec::new(),
+            },
+            comparator,
+            n,
+        ),
     ))
 }
 
@@ -11529,7 +11603,9 @@ fn parse_all_cards_exiled_with_source_share_quality(
     let (rest, _) = tag(" share a ").parse(rest)?;
     let (rest, quality) = parse_shared_quality(rest)?;
     let pool = || QuantityExpr::Ref {
-        qty: QuantityRef::CardsExiledBySource,
+        qty: QuantityRef::CardsExiledBySource {
+            card_types: Vec::new(),
+        },
     };
     Ok((
         rest,
@@ -11643,7 +11719,7 @@ fn parse_single_card_type_before_zone(input: &str) -> OracleResult<'_, Vec<TypeF
     Ok((rest, parse_zone_card_type_text(type_text)))
 }
 
-fn parse_zone_card_type_text(type_text: &str) -> Vec<TypeFilter> {
+pub(crate) fn parse_zone_card_type_text(type_text: &str) -> Vec<TypeFilter> {
     fn collect_type_filters(filter: TargetFilter, out: &mut Vec<TypeFilter>) {
         match filter {
             TargetFilter::Typed(TypedFilter { type_filters, .. }) => out.extend(type_filters),
@@ -13430,10 +13506,7 @@ pub fn parse_you_put_counters_on_type_this_way_condition(
     ))
     .parse(rest)?;
     let (rest, _) = tag("on ").parse(rest)?;
-    let (count_expr, rest) =
-        crate::parser::oracle_util::parse_count_expr(rest).ok_or_else(|| {
-            nom::Err::Error(nom::error::Error::new(input, nom::error::ErrorKind::Fail))
-        })?;
+    let (rest, count_expr) = crate::parser::oracle_util::parse_count_expr_combinator(rest)?;
     let threshold = match count_expr {
         QuantityExpr::Fixed { value } => value,
         _ => {
@@ -13593,25 +13666,46 @@ pub fn parse_you_search_library_this_way_condition(
 /// `EffectOutcome::OptionalEffectPerformed` can be sound, while folding
 /// `WhenYouDo` would erase a CR 603.12 trigger. The negative set remains separate
 /// because discarding it would invert the branch.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum AffirmativeReflexiveConnector {
+    BareControllerIf,
+    OtherSubjectIf,
+    EchoedDiscardIf,
+    ControllerWhen,
+}
+
+impl AffirmativeReflexiveConnector {
+    fn condition(self) -> AbilityCondition {
+        match self {
+            Self::BareControllerIf | Self::OtherSubjectIf | Self::EchoedDiscardIf => {
+                AbilityCondition::effect_performed()
+            }
+            Self::ControllerWhen => AbilityCondition::WhenYouDo,
+        }
+    }
+}
+
 pub(crate) fn parse_affirmative_reflexive_connector(
     input: &str,
 ) -> OracleResult<'_, AbilityCondition> {
+    map(
+        parse_affirmative_reflexive_connector_form,
+        AffirmativeReflexiveConnector::condition,
+    )
+    .parse(input)
+}
+
+fn parse_affirmative_reflexive_connector_form(
+    input: &str,
+) -> OracleResult<'_, AffirmativeReflexiveConnector> {
+    use AffirmativeReflexiveConnector::{BareControllerIf, ControllerWhen, OtherSubjectIf};
     alt((
-        value(AbilityCondition::WhenYouDo, tag("when you do, ")),
-        value(
-            AbilityCondition::effect_performed(),
-            tag("if a player does, "),
-        ),
-        value(AbilityCondition::effect_performed(), tag("if they do, ")),
-        value(
-            AbilityCondition::effect_performed(),
-            tag("if that player does, "),
-        ),
-        value(
-            AbilityCondition::effect_performed(),
-            tag("if the player does, "),
-        ),
-        value(AbilityCondition::effect_performed(), tag("if you do, ")),
+        value(ControllerWhen, tag("when you do, ")),
+        value(OtherSubjectIf, tag("if a player does, ")),
+        value(OtherSubjectIf, tag("if they do, ")),
+        value(OtherSubjectIf, tag("if that player does, ")),
+        value(OtherSubjectIf, tag("if the player does, ")),
+        value(BareControllerIf, tag("if you do, ")),
         parse_discard_this_way_affirmative_connector,
     ))
     .parse(input)
@@ -13628,26 +13722,23 @@ pub(crate) fn parse_affirmative_reflexive_connector(
 /// that gate: its preceding optional discard publishes `OptionalEffectPerformed`,
 /// so the follow-up stays attached to the discard outcome rather than executing
 /// after the sacrifice alternative.
-fn parse_discard_this_way_affirmative_connector(input: &str) -> OracleResult<'_, AbilityCondition> {
+fn parse_discard_this_way_affirmative_connector(
+    input: &str,
+) -> OracleResult<'_, AffirmativeReflexiveConnector> {
+    use AffirmativeReflexiveConnector::EchoedDiscardIf;
     alt((
+        value(EchoedDiscardIf, tag("if you discard a card this way, ")),
         value(
-            AbilityCondition::effect_performed(),
-            tag("if you discard a card this way, "),
-        ),
-        value(
-            AbilityCondition::effect_performed(),
+            EchoedDiscardIf,
             tag("if a player discards a card this way, "),
         ),
+        value(EchoedDiscardIf, tag("if they discard a card this way, ")),
         value(
-            AbilityCondition::effect_performed(),
-            tag("if they discard a card this way, "),
-        ),
-        value(
-            AbilityCondition::effect_performed(),
+            EchoedDiscardIf,
             tag("if that player discards a card this way, "),
         ),
         value(
-            AbilityCondition::effect_performed(),
+            EchoedDiscardIf,
             tag("if the player discards a card this way, "),
         ),
     ))
@@ -13714,9 +13805,25 @@ fn parse_discard_this_way_negated_connector(input: &str) -> OracleResult<'_, Abi
 pub(crate) fn parse_reflexive_conditional_connector(
     input: &str,
 ) -> OracleResult<'_, AbilityCondition> {
+    map(
+        parse_reflexive_conditional_connector_with_form,
+        |(condition, _)| condition,
+    )
+    .parse(input)
+}
+
+/// The connector form stays parser-local. The `AbilityCondition` alone cannot
+/// distinguish the several affirmative forms that mean a performed instruction.
+pub(crate) fn parse_reflexive_conditional_connector_with_form(
+    input: &str,
+) -> OracleResult<'_, (AbilityCondition, Option<AffirmativeReflexiveConnector>)> {
     alt((
-        parse_affirmative_reflexive_connector,
-        parse_negated_reflexive_connector,
+        map(parse_affirmative_reflexive_connector_form, |form| {
+            (form.condition(), Some(form))
+        }),
+        map(parse_negated_reflexive_connector, |condition| {
+            (condition, None)
+        }),
     ))
     .parse(input)
 }
@@ -14461,10 +14568,12 @@ mod tests {
                 "controller pinned to You via inject_controller_you for {text:?}"
             );
             assert!(
-                tf.properties.contains(&FilterProp::Owned {
-                    controller: ControllerRef::Opponent,
+                tf.properties.contains(&FilterProp::Not {
+                    prop: Box::new(FilterProp::Owned {
+                        controller: ControllerRef::You
+                    }),
                 }),
-                "filter must carry Owned{{Opponent}} (\"you don't own it\") for {text:?}, \
+                "filter must negate Owned{{You}} (\"you don't own it\") for {text:?}, \
                  got {:?}",
                 tf.properties
             );
@@ -14912,27 +15021,84 @@ mod tests {
     // --- parse_reflexive_conditional_connector (CR 603.12 / 608.2c) ---
 
     #[test]
-    fn reflexive_connector_all_nine_variants() {
+    fn reflexive_connector_preserves_form_condition_and_remainder() {
+        use AffirmativeReflexiveConnector::{
+            BareControllerIf, ControllerWhen, EchoedDiscardIf, OtherSubjectIf,
+        };
         let effect = AbilityCondition::effect_performed();
         let not_effect = AbilityCondition::Not {
-            condition: Box::new(AbilityCondition::effect_performed()),
+            condition: Box::new(effect.clone()),
         };
-        let cases: &[(&str, AbilityCondition)] = &[
-            ("when you do, rest", AbilityCondition::WhenYouDo),
-            ("if a player does, rest", effect.clone()),
-            ("if they do, rest", effect.clone()),
-            ("if that player does, rest", effect.clone()),
-            ("if the player does, rest", effect.clone()),
-            ("if that player doesn't, rest", not_effect.clone()),
-            ("if the player doesn't, rest", not_effect.clone()),
-            ("if they don't, rest", not_effect.clone()),
-            ("if you do, rest", effect.clone()),
+        let cases = [
+            (
+                "when you do, ",
+                Some(ControllerWhen),
+                &AbilityCondition::WhenYouDo,
+            ),
+            ("if you do, ", Some(BareControllerIf), &effect),
+            ("if a player does, ", Some(OtherSubjectIf), &effect),
+            ("if they do, ", Some(OtherSubjectIf), &effect),
+            ("if that player does, ", Some(OtherSubjectIf), &effect),
+            ("if the player does, ", Some(OtherSubjectIf), &effect),
+            (
+                "if you discard a card this way, ",
+                Some(EchoedDiscardIf),
+                &effect,
+            ),
+            (
+                "if a player discards a card this way, ",
+                Some(EchoedDiscardIf),
+                &effect,
+            ),
+            (
+                "if they discard a card this way, ",
+                Some(EchoedDiscardIf),
+                &effect,
+            ),
+            (
+                "if that player discards a card this way, ",
+                Some(EchoedDiscardIf),
+                &effect,
+            ),
+            (
+                "if the player discards a card this way, ",
+                Some(EchoedDiscardIf),
+                &effect,
+            ),
+            ("if that player doesn't, ", None, &not_effect),
+            ("if the player doesn't, ", None, &not_effect),
+            ("if they don't, ", None, &not_effect),
+            (
+                "if that player doesn't discard a card this way, ",
+                None,
+                &not_effect,
+            ),
+            (
+                "if the player doesn't discard a card this way, ",
+                None,
+                &not_effect,
+            ),
+            ("if they don't discard a card this way, ", None, &not_effect),
         ];
-        for (input, expected) in cases {
-            let (rest, cond) = parse_reflexive_conditional_connector(input)
-                .unwrap_or_else(|_| panic!("connector must parse: {input:?}"));
-            assert_eq!(&cond, expected, "condition mismatch for {input:?}");
-            assert_eq!(rest, "rest", "remainder mismatch for {input:?}");
+        let body = "draw a card";
+        for (connector, form, expected) in cases {
+            let input = format!("{connector}{body}");
+            assert_eq!(
+                parse_reflexive_conditional_connector_with_form(&input).unwrap(),
+                (body, (expected.clone(), form))
+            );
+            assert_eq!(
+                parse_reflexive_conditional_connector(&input).unwrap(),
+                (body, expected.clone())
+            );
+            if form.is_some() {
+                assert_eq!(
+                    parse_affirmative_reflexive_connector(&input).unwrap(),
+                    (body, expected.clone())
+                );
+            } else {
+                assert!(parse_affirmative_reflexive_connector(&input).is_err());
+            }
         }
     }
 
@@ -16911,7 +17077,10 @@ mod tests {
     fn test_bare_card_exiled_with_source_still_parses() {
         let (rest, c) = parse_inner_condition("a card is exiled with ~").unwrap();
         assert_eq!(rest, "");
-        assert_eq!(c, make_quantity_ge(QuantityRef::CardsExiledBySource, 1));
+        assert_eq!(
+            c,
+            make_quantity_ge(QuantityRef::CardsExiledBySource { card_types: vec![] }, 1)
+        );
     }
 
     #[test]
@@ -18321,22 +18490,43 @@ mod tests {
         assert_eq!(c, StaticCondition::EnchantedIsFaceDown);
     }
 
-    // CR 406.6 + CR 607.1: Veteran Survivor — threshold over linked-exile pile.
+    // CR 406.6 + CR 607.2a: Both word orders count the same linked-exile pile.
     #[test]
-    fn test_there_are_three_or_more_cards_exiled_with_source() {
+    fn test_counted_cards_exiled_with_source() {
+        for text in [
+            "there are three or more cards exiled with this creature",
+            "three or more cards have been exiled with this artifact",
+        ] {
+            let (rest, condition) = parse_inner_condition(text).unwrap();
+            assert_eq!(rest, "", "{text}");
+            assert_eq!(
+                condition,
+                make_quantity_ge(QuantityRef::CardsExiledBySource { card_types: vec![] }, 3),
+                "{text}"
+            );
+        }
+    }
+
+    // CR 406.6 + CR 607.2a + CR 205.2a: Negative Zone Portal — a type infix
+    // narrows the linked-exile threshold ("four or more creature cards
+    // exiled with ~" counts only creatures).
+    #[test]
+    fn test_there_are_four_or_more_creature_cards_exiled_with_source() {
         let (rest, c) =
-            parse_inner_condition("there are three or more cards exiled with ~").unwrap();
+            parse_inner_condition("there are four or more creature cards exiled with ~").unwrap();
         assert_eq!(rest, "");
         match c {
             StaticCondition::QuantityComparison {
                 lhs:
                     QuantityExpr::Ref {
-                        qty: QuantityRef::CardsExiledBySource,
+                        qty: QuantityRef::CardsExiledBySource { card_types },
                     },
                 comparator: Comparator::GE,
-                rhs: QuantityExpr::Fixed { value: 3 },
-            } => {}
-            other => panic!("expected CardsExiledBySource GE 3, got {other:?}"),
+                rhs: QuantityExpr::Fixed { value: 4 },
+            } => {
+                assert_eq!(card_types, vec![TypeFilter::Creature]);
+            }
+            other => panic!("expected filtered CardsExiledBySource GE 4, got {other:?}"),
         }
     }
 
@@ -18351,7 +18541,7 @@ mod tests {
             StaticCondition::QuantityComparison {
                 lhs:
                     QuantityExpr::Ref {
-                        qty: QuantityRef::CardsExiledBySource,
+                        qty: QuantityRef::CardsExiledBySource { .. },
                     },
                 comparator: Comparator::GE,
                 rhs: QuantityExpr::Fixed { value: 2 },
@@ -18368,7 +18558,7 @@ mod tests {
             StaticCondition::QuantityComparison {
                 lhs:
                     QuantityExpr::Ref {
-                        qty: QuantityRef::CardsExiledBySource,
+                        qty: QuantityRef::CardsExiledBySource { .. },
                     },
                 comparator: Comparator::GE,
                 rhs: QuantityExpr::Fixed { value: 1 },
@@ -18388,7 +18578,7 @@ mod tests {
             StaticCondition::QuantityComparison {
                 lhs:
                     QuantityExpr::Ref {
-                        qty: QuantityRef::CardsExiledBySource,
+                        qty: QuantityRef::CardsExiledBySource { .. },
                     },
                 comparator: Comparator::GE,
                 rhs: QuantityExpr::Fixed { value: 1 },
@@ -18414,7 +18604,7 @@ mod tests {
             StaticCondition::QuantityComparison {
                 lhs:
                     QuantityExpr::Ref {
-                        qty: QuantityRef::CardsExiledBySource,
+                        qty: QuantityRef::CardsExiledBySource { .. },
                     },
                 comparator: Comparator::EQ,
                 rhs: QuantityExpr::Fixed { value: 0 },
@@ -22102,6 +22292,7 @@ mod tests {
                         qty:
                             QuantityRef::Power {
                                 scope: crate::types::ability::ObjectScope::Source,
+                                ..
                             },
                     },
                 comparator: Comparator::LE,
@@ -22124,6 +22315,7 @@ mod tests {
                 lhs: QuantityExpr::Ref {
                     qty: QuantityRef::Power {
                         scope: crate::types::ability::ObjectScope::Source,
+                        target_slot: crate::types::ability::PowerTargetSlot::Derived,
                     },
                 },
                 comparator: Comparator::EQ,
@@ -22163,6 +22355,7 @@ mod tests {
                 lhs: QuantityExpr::Ref {
                     qty: QuantityRef::Power {
                         scope: crate::types::ability::ObjectScope::Source,
+                        target_slot: crate::types::ability::PowerTargetSlot::Derived,
                     },
                 },
                 comparator: Comparator::GE,
@@ -22223,7 +22416,8 @@ mod tests {
                         matches!(
                             qty,
                             QuantityRef::Power {
-                                scope: crate::types::ability::ObjectScope::Source
+                                scope: crate::types::ability::ObjectScope::Source,
+                                ..
                             } | QuantityRef::Toughness {
                                 scope: crate::types::ability::ObjectScope::Source
                             }
@@ -22242,20 +22436,32 @@ mod tests {
         let (rest, c) =
             parse_inner_condition("enchanted creature's power is four or greater").unwrap();
         assert_eq!(rest, "");
-        match c {
-            StaticCondition::QuantityComparison {
-                lhs:
-                    QuantityExpr::Ref {
-                        qty:
-                            QuantityRef::Power {
-                                scope: crate::types::ability::ObjectScope::Source,
-                            },
-                    },
+        let StaticCondition::QuantityComparison {
+            lhs:
+                QuantityExpr::Ref {
+                    qty:
+                        QuantityRef::ObjectCount {
+                            filter: TargetFilter::And { filters },
+                        },
+                },
+            comparator: Comparator::GT,
+            rhs: QuantityExpr::Fixed { value: 0 },
+        } = c
+        else {
+            panic!("expected existence of a matching attachment host, got {c:?}");
+        };
+        let [TargetFilter::AttachedTo, TargetFilter::Typed(creature)] = filters.as_slice() else {
+            panic!("expected a source-bound creature filter, got {filters:?}");
+        };
+        assert!(matches!(
+            creature.properties.as_slice(),
+            [FilterProp::PtComparison {
+                stat: PtStat::Power,
+                scope: PtValueScope::Current,
                 comparator: Comparator::GE,
-                rhs: QuantityExpr::Fixed { value: 4 },
-            } => {}
-            other => panic!("expected SelfPower GE 4, got {other:?}"),
-        }
+                value: QuantityExpr::Fixed { value: 4 },
+            }]
+        ));
     }
 
     /// CR 208.1: The `~ has power N or greater` form is the canonical
@@ -22274,6 +22480,7 @@ mod tests {
                         qty:
                             QuantityRef::Power {
                                 scope: crate::types::ability::ObjectScope::Source,
+                                ..
                             },
                     },
                 comparator: Comparator::GE,
@@ -22295,6 +22502,7 @@ mod tests {
                         qty:
                             QuantityRef::Power {
                                 scope: crate::types::ability::ObjectScope::Source,
+                                ..
                             },
                     },
                 comparator: Comparator::GE,
@@ -23978,7 +24186,7 @@ mod tests {
             let (rest, c) = parse_inner_condition(text).unwrap();
             assert_eq!(rest, "", "{text}");
             let pool = QuantityExpr::Ref {
-                qty: QuantityRef::CardsExiledBySource,
+                qty: QuantityRef::CardsExiledBySource { card_types: vec![] },
             };
             assert_eq!(
                 c,
@@ -24977,7 +25185,8 @@ mod tests {
                     })
                     .collect();
                 assert!(pt_refs.contains(&QuantityRef::Power {
-                    scope: crate::types::ability::ObjectScope::Source
+                    scope: crate::types::ability::ObjectScope::Source,
+                    target_slot: crate::types::ability::PowerTargetSlot::Derived,
                 }));
                 assert!(pt_refs.contains(&QuantityRef::Toughness {
                     scope: crate::types::ability::ObjectScope::Source
@@ -25020,6 +25229,7 @@ mod tests {
                 rhs: QuantityExpr::Ref {
                     qty: QuantityRef::Power {
                         scope: crate::types::ability::ObjectScope::Source,
+                        target_slot: crate::types::ability::PowerTargetSlot::Derived,
                     },
                 },
             }
@@ -25600,7 +25810,8 @@ mod tests {
                     rhs,
                     &QuantityExpr::Ref {
                         qty: QuantityRef::Power {
-                            scope: crate::types::ability::ObjectScope::Source
+                            scope: crate::types::ability::ObjectScope::Source,
+                            target_slot: crate::types::ability::PowerTargetSlot::Derived,
                         }
                     }
                 );
@@ -25621,7 +25832,8 @@ mod tests {
             StaticCondition::QuantityComparison {
                 rhs: QuantityExpr::Ref {
                     qty: QuantityRef::Power {
-                        scope: crate::types::ability::ObjectScope::Source
+                        scope: crate::types::ability::ObjectScope::Source,
+                        ..
                     }
                 },
                 ..
@@ -25641,6 +25853,7 @@ mod tests {
                 Comparator::LT,
                 QuantityRef::Power {
                     scope: ObjectScope::EventSource,
+                    target_slot: crate::types::ability::PowerTargetSlot::Derived,
                 },
             ),
             (
@@ -25648,6 +25861,7 @@ mod tests {
                 Comparator::GT,
                 QuantityRef::Power {
                     scope: ObjectScope::EventSource,
+                    target_slot: crate::types::ability::PowerTargetSlot::Derived,
                 },
             ),
             (
@@ -25675,7 +25889,8 @@ mod tests {
                 matches!(
                     rhs,
                     QuantityRef::Power {
-                        scope: ObjectScope::Source
+                        scope: ObjectScope::Source,
+                        ..
                     } | QuantityRef::Toughness {
                         scope: ObjectScope::Source
                     }
@@ -25691,7 +25906,10 @@ mod tests {
     /// stat-first "power greater than ~'s power" order are refused.
     #[test]
     fn test_parse_has_comparative_pt_vs_source_accepted_shapes() {
-        let power = |scope| QuantityRef::Power { scope };
+        let power = |scope| QuantityRef::Power {
+            scope,
+            target_slot: crate::types::ability::PowerTargetSlot::Derived,
+        };
         let toughness = |scope| QuantityRef::Toughness { scope };
         for (text, comparator, lhs, rhs) in [
             (
@@ -25757,7 +25975,8 @@ mod tests {
                 StaticCondition::QuantityComparison {
                     lhs: QuantityExpr::Ref {
                         qty: QuantityRef::Power {
-                            scope: ObjectScope::EventSource
+                            scope: ObjectScope::EventSource,
+                            ..
                         }
                     },
                     ..
@@ -25796,7 +26015,7 @@ mod tests {
                     StaticCondition::QuantityComparison {
                         rhs: QuantityExpr::Ref {
                             qty: QuantityRef::Power {
-                                scope: crate::types::ability::ObjectScope::Source
+                                scope: crate::types::ability::ObjectScope::Source, ..
                             },
                         },
                         ..
@@ -27525,6 +27744,7 @@ mod tests {
                     QuantityExpr::Ref {
                         qty: QuantityRef::Power {
                             scope: ObjectScope::EventSource,
+                            target_slot: crate::types::ability::PowerTargetSlot::Derived,
                         },
                     }
                 );
@@ -27597,6 +27817,7 @@ mod tests {
                     QuantityExpr::Ref {
                         qty: QuantityRef::Power {
                             scope: ObjectScope::Source,
+                            target_slot: crate::types::ability::PowerTargetSlot::Derived,
                         },
                     }
                 );

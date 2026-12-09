@@ -15,6 +15,9 @@ import {
 } from "../../stores/preferencesStore.ts";
 import { useUiStore } from "../../stores/uiStore.ts";
 import { useIsCompactHeight } from "../../hooks/useIsCompactHeight.ts";
+import { useSeatColor } from "../../hooks/useSeatColor.ts";
+import { useStateDisplay } from "../../hooks/useStateDisplay.ts";
+import { seatTurnTone } from "../../viewmodel/stateDisplay.ts";
 import type { GroupedPermanent } from "../../viewmodel/battlefieldProps.ts";
 import type { PlayerBattlefieldView } from "../../viewmodel/gameStateView.ts";
 import { BattlefieldRow } from "./BattlefieldRow.tsx";
@@ -241,6 +244,7 @@ function OpponentRowsScroller({ children, gap }: { children: ReactNode; gap: str
     <div
       ref={viewportRef}
       data-opponent-rows-scroller
+      data-opponent-rows
       role={overflows ? "region" : undefined}
       tabIndex={overflows ? 0 : -1}
       aria-label={overflows ? t("cardReport.zone.Battlefield") : undefined}
@@ -305,6 +309,14 @@ export function PlayerArea({
   // User-chosen per-cell content alignment (read here, above any early return,
   // to satisfy rules-of-hooks; the derived justify classes live further down).
   const cellAlign = usePreferencesStore((s) => s.flexLayout.cellAlign);
+  // Turn mark: the engine's turn seats (CR 805.4a), never raw `active_player`,
+  // so a shared team turn marks every teammate's area.
+  const stateDisplay = useStateDisplay();
+  const seatColor = useSeatColor(playerId);
+  const turnActive = seatTurnTone(stateDisplay, playerId) !== null;
+  // A live turn always has at least one seat. Before the first turn (or on a
+  // live no-owner turn, CR 800.4j) nothing is dimmed.
+  const turnInProgress = stateDisplay.turn !== "beforeGame" && stateDisplay.turnSeats.length > 0;
   // Combined support cluster: artifacts/enchantments then planeswalkers, in ONE
   // wrapping row (like the lands column) so it stays a single line until crowded.
   // Keeping it one row keeps the middle-row band ~one card tall so the flex-1
@@ -551,7 +563,13 @@ export function PlayerArea({
         ))}
       </Reorder.Group>
     ) : (
-      <div className={middleRowClass} data-debug-label="Middle Row">
+      <div
+        className={middleRowClass}
+        data-debug-label="Middle Row"
+        // A split pane's opponent rows have no rows viewport: the hint keeps clear
+        // of the cards in this row (the focused viewport is protected whole).
+        data-opponent-cards={isMirrored && !constrainOpponentRows ? "" : undefined}
+      >
         {middleOrder.map((key) => {
           const cell = middleCells[key];
           return (
@@ -591,6 +609,14 @@ export function PlayerArea({
       className={`absolute left-1/2 z-20 -translate-x-1/2 ${isMirrored ? "bottom-[130%] translate-y-full" : "top-[165%] -translate-y-full"}`}
       data-debug-label="HUD"
       {...(mode === "full" ? { "data-player-hud-anchor": "" } : {})}
+      // The local plate is centred on the hand, which reserves the corner
+      // column on its right and the pile cluster on its left, so the plate
+      // moves by half the difference. On a narrow board (the docked game log)
+      // it stops short of half, so the phase row stays inside the left edge.
+      // Opponent HUDs keep the board centre.
+      style={mode === "full"
+        ? { marginLeft: "calc(max(calc((var(--hand-piles-reserve, 0px) - var(--corner-hand-reserve, 0px)) / 2), min(0px, calc(14rem - 50vw + var(--game-log-width, 0px) / 2))))" }
+        : undefined}
     >
       {/* Inner node owns the drag offset so the outer `-translate-x-1/2`
           centering transform is never clobbered. */}
@@ -613,18 +639,34 @@ export function PlayerArea({
 
   return (
     <div
-      className={`relative flex min-h-0 min-w-0 flex-1 overflow-visible ${
-        isEliminated ? "opacity-40 grayscale" : isPhasedOut ? "opacity-70" : ""
+      className={`relative flex min-h-0 min-w-0 flex-1 overflow-visible transition-[box-shadow,opacity] duration-300 motion-reduce:transition-none ${
+        isEliminated
+          ? "opacity-40 grayscale"
+          : isPhasedOut
+            ? "opacity-70"
+            : turnInProgress && !turnActive
+              ? "opacity-[0.82]"
+              : ""
       }`}
       data-testid={`player-area-${playerId}`}
+      data-turn-active={turnActive ? "true" : undefined}
       data-phased-out={isPhasedOut ? "true" : undefined}
+      // Turn mark: a soft glow in the seat's own colour, with no hard line, as an
+      // inset shadow. Shadow-only, so the frame never eats a card click. In split
+      // view the enclosing `OpponentSeatPane` draws the frame around the whole
+      // seat (header included). The viewer's own area carries none: the hand
+      // reaches up over its bottom edge, and the plate and table wash say whose
+      // turn it is.
+      style={turnActive && !splitOverview && mode !== "full"
+        ? { boxShadow: `inset 0 0 34px 6px ${seatColor}40`, borderRadius: "10px" }
+        : undefined}
     >
       <div
         className={`flex min-w-0 flex-1 flex-col px-1 ${constrainOpponentRows ? "min-h-0 " : ""}${areaGap} ${verticalPlacement}`}
       >
         {isMirrored ? (
           <>
-            {!constrainOpponentRows && <BattlefieldRow groups={partitioned?.other ?? []} rowType="other" />}
+            {!constrainOpponentRows && <BattlefieldRow groups={partitioned?.other ?? []} rowType="other" opponentCards />}
             <div
               className={`relative ${constrainOpponentRows ? "flex min-h-0 flex-col" : isCompactHeight ? "min-h-0 max-h-[40%]" : "shrink-0"}`}
               style={constrainOpponentRows ? { maxHeight: `${opponentRowsHeightFraction * 100}%` } : undefined}
@@ -651,6 +693,7 @@ export function PlayerArea({
                 side="left"
                 className="w-full"
                 splitOverview={splitOverview}
+                opponentCards
               />
             </div>
           </>

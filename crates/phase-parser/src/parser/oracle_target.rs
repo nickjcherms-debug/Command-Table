@@ -17,6 +17,7 @@ use crate::types::ability::{
     ParitySource, PlayerFilter, PlayerRelation, PropertyAggregate, ProtectionSourceRead, PtStat,
     PtValueScope, QuantityExpr, QuantityRef, SeatDirection, SharedQuality, SharedQualityRelation,
     TargetFilter, TargetSelectionMode, ThisWayCause, TypeFilter, TypedFilter,
+    ZoneChoiceCandidateSource,
 };
 use crate::types::card_type::{noncreature_subtype_set, SubtypeSet, Supertype};
 use crate::types::counter::{CounterMatch, CounterType};
@@ -31,12 +32,15 @@ use super::oracle_effect::{
 };
 use super::oracle_ir::ast::AnaphorNumber;
 use super::oracle_ir::context::{
-    bind_controller_phrase, ChainPriorPublishers, ChosenColorQualifierScope, ParseContext,
-    SpellAnaphorBinding, TriggerConditionObjects,
+    bind_controller_phrase, ChainPriorPublishers, ChosenColorQualifierScope, DeclaredSlotRegistry,
+    DemonstrativeObjectPin, ParseContext, PriorZoneChoicePartition, SpellAnaphorBinding,
+    TriggerConditionObjects,
 };
 use super::oracle_ir::diagnostic::OracleDiagnostic;
+use super::oracle_nom::condition::parse_apostrophe;
 use super::oracle_nom::error::{oracle_err, OracleError, OracleResult};
 use super::oracle_nom::filter as nom_filter;
+pub(crate) use super::oracle_nom::filter::parse_zone_word;
 use super::oracle_nom::primitives as nom_primitives;
 use super::oracle_nom::quantity as nom_quantity;
 use super::oracle_nom::target as nom_target;
@@ -587,6 +591,22 @@ pub fn parse_target(text: &str) -> (TargetFilter, &str) {
     parse_target_with_ctx(text, &mut ParseContext::default())
 }
 
+/// Parse a descriptor whose caller added a synthetic "target" prefix to reuse
+/// the target noun grammar. Its thresholds keep their source-relative scope.
+pub(super) fn parse_synthetic_target(text: &str) -> (TargetFilter, &str) {
+    parse_synthetic_target_with_ctx(text, &mut ParseContext::default())
+}
+
+/// [`parse_synthetic_target`] for a caller that reads the context's diagnostics
+/// or selection mode.
+pub(super) fn parse_synthetic_target_with_ctx<'a>(
+    text: &'a str,
+    ctx: &mut ParseContext,
+) -> (TargetFilter, &'a str) {
+    let (filter, rest, _) = parse_target_with_referent(text, ctx, ThresholdReferent::Source);
+    (filter, rest)
+}
+
 /// Parse a target noun phrase, additionally consuming an optional trailing
 /// heterogeneous relative-clause disjunction that the base grammar cannot fold
 /// into one typed filter — a card type ("that's an artifact") OR a mana-value
@@ -1054,6 +1074,14 @@ pub fn parse_target_with_syntax<'a>(
     text: &'a str,
     ctx: &mut ParseContext,
 ) -> (TargetFilter, &'a str, TargetSyntax) {
+    parse_target_with_referent(text, ctx, ThresholdReferent::Candidate)
+}
+
+fn parse_target_with_referent<'a>(
+    text: &'a str,
+    ctx: &mut ParseContext,
+    referent: ThresholdReferent,
+) -> (TargetFilter, &'a str, TargetSyntax) {
     let mut syntax = TargetSyntax::Descriptor;
     let text = text.trim_start();
     let lower = text.to_lowercase();
@@ -1079,7 +1107,7 @@ pub fn parse_target_with_syntax<'a>(
             // allow-noncombinator: TextPair::strip_suffix is the dual-string structural API for postnominal qualifier stripping (PATTERNS.md §9).
             if let Some(prefix) = trimmed.strip_suffix(suffix) {
                 ctx.target_selection_mode = TargetSelectionMode::Random;
-                let (filter, _, _) = parse_target_with_syntax(prefix.original, ctx);
+                let (filter, _, _) = parse_target_with_referent(prefix.original, ctx, referent);
                 let filter = use_owner_for_random_non_battlefield_zone(filter);
                 // Return empty remainder — the entire input has been consumed
                 // (prefix + stripped suffix + any trailing punctuation).
@@ -1102,7 +1130,7 @@ pub fn parse_target_with_syntax<'a>(
             let before_original = &text[..before_random.len()];
             let after_original = &text[lower.len() - after_random.len()..];
             let rewritten = format!("{before_original} {after_original}");
-            let (filter, _, _) = parse_target_with_syntax(&rewritten, ctx);
+            let (filter, _, _) = parse_target_with_referent(&rewritten, ctx, referent);
             let filter = use_owner_for_random_non_battlefield_zone(filter);
             return (filter, &text[text.len()..], syntax);
         }
@@ -1136,7 +1164,7 @@ pub fn parse_target_with_syntax<'a>(
         .is_ok()
         {
             let original_rest = &text[lower.len() - after_article.len()..];
-            return parse_target_with_syntax(original_rest, ctx);
+            return parse_target_with_referent(original_rest, ctx, referent);
         }
         // CR 115.1: Bare-trailing "target" with no following type word — the
         // recipient is the multi-target chain's terminal slot ("a third
@@ -1147,7 +1175,7 @@ pub fn parse_target_with_syntax<'a>(
         {
             if rest_after_target.is_empty() || rest_after_target.starts_with([',', '.']) {
                 let original_rest = &text[lower.len() - after_article.len()..];
-                return parse_target_with_syntax(original_rest, ctx);
+                return parse_target_with_referent(original_rest, ctx, referent);
             }
         }
     }
@@ -1167,7 +1195,7 @@ pub fn parse_target_with_syntax<'a>(
     {
         ctx.target_selection_mode = TargetSelectionMode::Random;
         let original_rest = &text[lower.len() - rest.len()..];
-        return parse_target_with_syntax(original_rest, ctx);
+        return parse_target_with_referent(original_rest, ctx, referent);
     }
 
     // Quantified target phrases routed here from callers that only need the filter,
@@ -1212,7 +1240,7 @@ pub fn parse_target_with_syntax<'a>(
                 || (!matches!(*prefix, "one " | "up to one ") && trimmed_rest.starts_with("of "));
             if quantified_target {
                 let original_rest = &text[lower.len() - rest.len()..];
-                return parse_target_with_syntax(original_rest, ctx);
+                return parse_target_with_referent(original_rest, ctx, referent);
             }
         }
     }
@@ -1220,7 +1248,7 @@ pub fn parse_target_with_syntax<'a>(
     for prefix in ["or untap ", "untap ", "or tap ", "tap "] {
         if let Ok((rest, _)) = tag::<_, _, OracleError<'_>>(prefix).parse(lower.as_str()) {
             let original_rest = &text[lower.len() - rest.len()..];
-            return parse_target_with_syntax(original_rest, ctx);
+            return parse_target_with_referent(original_rest, ctx, referent);
         }
     }
 
@@ -1314,7 +1342,7 @@ pub fn parse_target_with_syntax<'a>(
             rest,
             "it" | "them" | "him" | "her" | "enchanted permanent" | "enchanted creature"
         ) {
-            return parse_target_with_syntax(original_rest, ctx);
+            return parse_target_with_referent(original_rest, ctx, referent);
         }
     }
     // CR 608.2k: Bare "that spell" defaults to the triggering spell object
@@ -1373,7 +1401,12 @@ pub fn parse_target_with_syntax<'a>(
             // Goliath Daydreamer) is a replacement clause whose demonstrative is
             // consumed by its own grammar, and binding it to the cast spell
             // reclassifies the clause into a silently swallowed replacement.
-            if let Some(pinned) = ctx.demonstrative_object_ref.clone() {
+            if let Some(pinned) = ctx
+                .demonstrative_object_ref
+                .as_deref()
+                .and_then(DemonstrativeObjectPin::object_filter)
+                .cloned()
+            {
                 return (pinned, rem, syntax);
             }
             // CR 608.2c + CR 701.21a: a gated "If you do," clause whose
@@ -1434,15 +1467,8 @@ pub fn parse_target_with_syntax<'a>(
         );
     }
 
-    // "any target" — matches any legal target
-    if let Some((_, rest)) = nom_on_lower(text, &lower, |input| {
-        value(
-            TargetFilter::Any,
-            tag::<_, _, OracleError<'_>>("any target"),
-        )
-        .parse(input)
-    }) {
-        return (TargetFilter::Any, rest, syntax);
+    if let Some((filter, rest)) = parse_any_target(text, &lower) {
+        return (filter, rest, syntax);
     }
 
     // CR 610.3 / CR 406.6: linked exile and counter-marked exile phrases are
@@ -1737,8 +1763,14 @@ pub fn parse_target_with_syntax<'a>(
         // is recognized as a typed-phrase prefix inside `parse_type_phrase_folding_with_ctx`
         // — it pushes `IsCommander` and composes uniformly with the existing
         // suffix machinery (ownership, control, counters, "with X", etc.).
+        let (filter, rest_after_type_phrase) = parse_type_phrase_folding_with_referent(
+            &text[target_offset..],
+            ctx,
+            referent,
+            ProvenanceTime::Optional,
+        );
         let (filter, rest_after_type_phrase) =
-            parse_type_phrase_folding_with_ctx(&text[target_offset..], ctx);
+            fold_cross_zone_target_leg(filter, rest_after_type_phrase, ctx, referent);
         let type_phrase_end = lower.len() - rest_after_type_phrase.len();
         let (filter, rest) = parse_target_not_named_suffix(filter, rest_after_type_phrase);
         // CR 109.2b: a "spell" reference targets a spell on the stack. An
@@ -1821,6 +1853,33 @@ pub fn parse_target_with_syntax<'a>(
         .parse(input)
     }) {
         return (filter, rest, syntax);
+    }
+
+    // CR 608.2c + CR 608.2d: "the other" after a single-card pick among the
+    // targets the preceding instruction announced (Cannibalize: "Exile one of
+    // those creatures and put two +1/+1 counters on the other") is the target
+    // NOT picked. The pick publishes the unchosen complement on the
+    // continuation's immediate `sub_ability` targets (`ParentTarget`); the
+    // bare tracked-set reading below would name the picked (exiled) object.
+    if matches!(
+        ctx.prior_zone_choice_partition,
+        Some(PriorZoneChoicePartition {
+            candidate_source: ZoneChoiceCandidateSource::ParentTargets,
+            zone: Zone::Battlefield,
+        })
+    ) {
+        if let Some((filter, rest)) = nom_on_lower(text, &lower, |input| {
+            value(
+                TargetFilter::ParentTarget,
+                terminated(
+                    tag::<_, _, OracleError<'_>>("the other"),
+                    not(satisfy(|c: char| c.is_alphanumeric())),
+                ),
+            )
+            .parse(input)
+        }) {
+            return (filter, rest, syntax);
+        }
     }
 
     // CR 603.7: Anaphoric tracked-set pronouns
@@ -2519,6 +2578,14 @@ pub fn parse_target_with_syntax<'a>(
     // Handles "other nonland permanents you own and control" after quantifier stripping.
     let (filter, rest) = parse_type_phrase_folding_with_ctx(text, ctx);
     if target_filter_has_meaningful_content(&filter) {
+        // CR 115.1d, CR 115.10a: “other target” declares a target even though
+        // the typed noun reader consumes the qualifier together with the noun.
+        let (filter, rest) = if nom_target::parse_declared_target_prefix(&lower).is_ok() {
+            syntax = TargetSyntax::TargetKeyword;
+            fold_cross_zone_target_leg(filter, rest, ctx, ThresholdReferent::Source)
+        } else {
+            (filter, rest)
+        };
         let consumed_end = lower.len() - rest.len();
         (
             scope_target_spell_phrase(filter, &lower[..consumed_end]),
@@ -2898,6 +2965,16 @@ fn parse_named_filter_terminator(input: &str) -> Result<(&str, ()), nom::Err<Ora
         value((), tag(" you own")),
         value((), tag(" an opponent controls")),
         value((), tag(" your opponents control")),
+        value(
+            (),
+            preceded(
+                tag(" "),
+                verify(
+                    nom_target::parse_controller_phrase,
+                    is_population_player_anaphor,
+                ),
+            ),
+        ),
         // Relative-pronoun clause leads (CR 201.2 descriptive clauses).
         value((), tag(" that ")),
         value((), tag(" with ")),
@@ -3559,8 +3636,27 @@ pub fn parse_type_phrase_folding_with_ctx<'a>(
     text: &'a str,
     ctx: &mut ParseContext,
 ) -> (TargetFilter, &'a str) {
-    let (mut filter, rest) =
-        parse_type_phrase_folding_unbound(text, ctx, AttackDefenderMatch::DefendingSide);
+    parse_type_phrase_folding_with_referent(
+        text,
+        ctx,
+        ThresholdReferent::Source,
+        ProvenanceTime::Optional,
+    )
+}
+
+fn parse_type_phrase_folding_with_referent<'a>(
+    text: &'a str,
+    ctx: &mut ParseContext,
+    referent: ThresholdReferent,
+    provenance_time: ProvenanceTime,
+) -> (TargetFilter, &'a str) {
+    let (mut filter, rest) = parse_type_phrase_folding_unbound(
+        text,
+        ctx,
+        AttackDefenderMatch::DefendingSide,
+        referent,
+        provenance_time,
+    );
     exclude_parent_target_from_its_controllers_others(&mut filter);
     (filter, rest)
 }
@@ -3619,6 +3715,8 @@ pub(crate) fn parse_direct_attacker_target(input: &str) -> OracleResult<'_, Targ
         phrase,
         &mut ParseContext::default(),
         AttackDefenderMatch::DirectPlayer,
+        ThresholdReferent::Source,
+        ProvenanceTime::Optional,
     );
     if matches!(&filter, TargetFilter::Typed(typed)
     if typed.type_filters == [TypeFilter::Creature]
@@ -3633,12 +3731,38 @@ pub(crate) fn parse_direct_attacker_target(input: &str) -> OracleResult<'_, Targ
     }
 }
 
+// Keep the combinator's filter temporaries off the recursive type-phrase frame.
+#[inline(never)]
+fn parse_ability_or_cost_suffix(input: &str) -> OracleResult<'_, FilterProp> {
+    preceded(
+        terminated(tag("with"), space1),
+        alt((
+            nom_filter::parse_mana_ability,
+            value(
+                FilterProp::HasXInManaCost,
+                verify(nom_filter::parse_x_in_cost_predicate, |slot| {
+                    *slot == nom_filter::CostSlot::Mana
+                }),
+            ),
+            nom_filter::parse_no_abilities,
+            nom_filter::parse_has_abilities,
+        )),
+    )
+    .parse(input)
+}
+
 fn parse_type_phrase_folding_unbound<'a>(
     text: &'a str,
     ctx: &mut ParseContext,
     attack_defender_scope: AttackDefenderMatch,
+    referent: ThresholdReferent,
+    provenance_time: ProvenanceTime,
 ) -> (TargetFilter, &'a str) {
     let lower = text.to_lowercase();
+    let pair = TextPair {
+        original: text,
+        lower: &lower,
+    };
     let mut pos = 0;
     let mut properties = Vec::new();
     let mut property_disjunction_ranges: Vec<(usize, usize)> = Vec::new();
@@ -4381,6 +4505,9 @@ fn parse_type_phrase_folding_unbound<'a>(
     for separator in TYPE_SEPARATORS {
         if let Ok((after_sep, _)) = tag::<_, _, OracleError<'_>>(*separator).parse(rest_lower) {
             let after_trimmed = after_sep.trim_start();
+            let right_is_bare_card = is_article_led_bare_card(after_trimmed);
+            let qualified_card_candidate =
+                *separator == "or " && left_card_suffix && right_is_bare_card;
             let can_recurse = if separator.starts_with(',') {
                 starts_with_or_article_type_segment(after_trimmed)
             } else {
@@ -4399,9 +4526,9 @@ fn parse_type_phrase_folding_unbound<'a>(
                 // condition layer (`parse_you_control_a`) folds one level up, so it
                 // must remain as remainder (asserted by
                 // `parse_type_phrase_leaves_article_led_or_rhs_as_remainder`).
-                // A BARE-card RHS ("or a card with disturb" — Shipwreck Sifters)
-                // is a keyword-membership branch folded at the trigger layer, not a
-                // type union, so it is excluded even though the left carried "card".
+                // A bare-card RHS needs a parsed object qualifier. Keyword-only
+                // alternatives such as "or a card with disturb" remain with
+                // their existing grammar.
                 starts_with_type_word(after_trimmed)
                     // CR 205.4a + CR 205.2a: a disjunct may lead with a SUPERTYPE
                     // before its type word — "legendary creature", "basic land",
@@ -4442,12 +4569,30 @@ fn parse_type_phrase_folding_unbound<'a>(
                     || nom_target::parse_supertype_prefix(after_trimmed)
                         .is_ok_and(|(rest, _)| starts_with_type_phrase_lead(rest))
                     || (left_card_suffix
-                        && !is_article_led_bare_card(after_trimmed)
+                        && !right_is_bare_card
                         && starts_with_or_article_type_segment(after_trimmed))
             };
-            if can_recurse {
-                let sep_text = &text[pos + rest_offset + separator.len()..];
-                let (other_filter, final_rest) = parse_type_phrase_folding_with_ctx(sep_text, ctx);
+            if let Some(original_rest) = (can_recurse || qualified_card_candidate)
+                .then(|| pair.original_remainder(&lower[pos + rest_offset + separator.len()..]))
+                .flatten()
+            {
+                let sep_text = &text[text.len() - original_rest.len()..];
+                let (other_filter, final_rest) = parse_type_phrase_folding_with_referent(
+                    sep_text,
+                    ctx,
+                    ThresholdReferent::Source,
+                    provenance_time,
+                );
+                if qualified_card_candidate
+                    && !matches!(&other_filter, TargetFilter::Typed(typed)
+                    if typed.type_filters.as_slice() == [TypeFilter::Card]
+                    && typed.properties.iter().any(|prop| !matches!(
+                        prop,
+                        FilterProp::WithKeyword { .. } | FilterProp::HasKeywordKind { .. }
+                    )))
+                {
+                    continue;
+                }
                 if *separator == "or "
                     && card_type.is_none()
                     && subtype.is_none()
@@ -4501,6 +4646,11 @@ fn parse_type_phrase_folding_unbound<'a>(
                     left_extras,
                 );
                 let combined = merge_or_filters(left, other_filter);
+                // CR 608.2c: An explicitly qualified bare-card leg describes its
+                // own objects. Its suffix does not bind the left leg.
+                if qualified_card_candidate {
+                    return (combined, final_rest);
+                }
                 // CR 105.1 + CR 205.2: an article-led disjunct ("… or *an*
                 // artifact creature card") is a syntactically self-contained noun
                 // phrase, so the left leg's leading adjective properties
@@ -4576,7 +4726,9 @@ fn parse_type_phrase_folding_unbound<'a>(
     }
 
     // Check "with power N or less/greater" suffix
-    if let Some((prop, consumed)) = parse_mana_value_suffix(&lower[pos..], ctx) {
+    if let Some((prop, consumed)) =
+        parse_mana_value_suffix_with_referent(&lower[pos..], ctx, referent, &mut properties)
+    {
         properties.push(prop);
         pos += consumed;
     }
@@ -4662,22 +4814,11 @@ fn parse_type_phrase_folding_unbound<'a>(
     // this arm supplies the "with " lead + offset handling, mirroring
     // parse_counter_suffix. The predicates have disjoint heads
     // ("a ..."/"mana ..." vs "no ..." vs "abilities"), so alt order is
-    // immaterial.
-    {
-        let after_ws = lower[pos..].trim_start();
-        let ws = lower[pos..].len() - after_ws.len();
-        if let Ok((with_rest, _)) = (tag::<_, _, OracleError<'_>>("with"), space1).parse(after_ws) {
-            if let Ok((rest, prop)) = alt((
-                nom_filter::parse_mana_ability,
-                nom_filter::parse_no_abilities,
-                nom_filter::parse_has_abilities,
-            ))
-            .parse(with_rest)
-            {
-                properties.push(prop);
-                pos += ws + (after_ws.len() - rest.len());
-            }
-        }
+    // immaterial for the ability predicates. A mana-cost predicate describes
+    // the object itself (CR 202.1); activation-cost predicates require an event.
+    if let Ok((rest, prop)) = parse_ability_or_cost_suffix(lower[pos..].trim_start()) {
+        properties.push(prop);
+        pos = lower.len() - rest.len();
     }
 
     if let Some((keyword_props, consumed)) = parse_without_keyword_suffix(&lower[pos..]) {
@@ -4812,8 +4953,11 @@ fn parse_type_phrase_folding_unbound<'a>(
 
     // "that share(s) a creature type" / "that has/have [keyword]" relative clause.
     if let Some((that_props, consumed)) = parse_that_clause_suffix(&lower[pos..], Some(ctx)) {
-        properties.extend(that_props);
-        pos += consumed;
+        let has_cast_origin = filter_props_include_cast_origin(&that_props);
+        if !has_cast_origin || card_type == Some(TypeFilter::Card) {
+            properties.extend(that_props);
+            pos += consumed;
+        }
     }
 
     // CR 608.2c: "<type> except those that <relative-clause>" / "other than those
@@ -4842,23 +4986,27 @@ fn parse_type_phrase_folding_unbound<'a>(
         {
             let prefix_len = rem.len() - after_those.len();
             if let Some((excl_props, consumed)) = parse_that_clause_suffix(after_those, Some(ctx)) {
-                let negated: Vec<FilterProp> = excl_props
-                    .into_iter()
-                    .map(|prop| FilterProp::Not {
-                        prop: Box::new(prop),
-                    })
-                    .collect();
-                match negated.len() {
-                    0 => {}
-                    1 => properties.push(
-                        negated
-                            .into_iter()
-                            .next()
-                            .expect("len checked to be exactly 1"),
-                    ),
-                    _ => properties.push(FilterProp::AnyOf { props: negated }),
+                if !filter_props_include_cast_origin(&excl_props)
+                    || card_type == Some(TypeFilter::Card)
+                {
+                    let negated: Vec<FilterProp> = excl_props
+                        .into_iter()
+                        .map(|prop| FilterProp::Not {
+                            prop: Box::new(prop),
+                        })
+                        .collect();
+                    match negated.len() {
+                        0 => {}
+                        1 => properties.push(
+                            negated
+                                .into_iter()
+                                .next()
+                                .expect("len checked to be exactly 1"),
+                        ),
+                        _ => properties.push(FilterProp::AnyOf { props: negated }),
+                    }
+                    pos += ws + prefix_len + consumed;
                 }
-                pos += ws + prefix_len + consumed;
             }
         }
     }
@@ -4897,8 +5045,8 @@ fn parse_type_phrase_folding_unbound<'a>(
         if let Ok((after_that, _)) =
             tag::<_, _, OracleError<'_>>("that ").parse(remaining_that_ctrl)
         {
-            if let Some((ctrl, consumed)) = parse_controller_suffix(after_that, ctx) {
-                controller = Some(ctrl);
+            if let Some((ctrl, consumed)) = bind_population_controller_suffix(after_that, ctx) {
+                controller = ctrl;
                 pos += that_ctrl_offset + "that ".len() + consumed;
 
                 // A predicate relative clause can follow the controller clause —
@@ -4951,30 +5099,20 @@ fn parse_type_phrase_folding_unbound<'a>(
         pos += consumed;
     }
 
-    // Check zone suffix: "card from a graveyard", "card in your graveyard", "from exile", etc.
-    if let Some((zone_props, zone_ctrl, consumed)) =
-        parse_zone_suffix_with_ownership(&lower[pos..], noun_phrase_ownership(&properties))
-    {
-        extend_zone_properties(&mut properties, zone_props);
-        pos += consumed;
-        // Apply zone-derived controller if we don't already have one
-        if controller.is_none() {
-            controller = zone_ctrl;
-        }
-    }
-
-    if let Some((prop, consumed)) =
-        parse_zone_changed_this_turn_suffix(&lower[pos..], zone_for_scope(&properties))
-    {
+    // CR 601.2a: "spell cast from <zone>" names the spell's cast origin,
+    // not its current stack zone. Consume this before the generic "from
+    // <zone>" suffix so the latter cannot misclassify the origin as InZone.
+    if let Some((prop, consumed)) = parse_cast_from_zone_suffix(&lower[pos..]) {
         properties.push(prop);
         pos += consumed;
     }
 
-    // CR 608.2c: "that weren't put there this way" names the complement of the objects the preceding instruction in the same ability moved (Bringer of the Last Gift: "…returns all creature cards from their graveyard that weren't put there this way…"). Lowered to Not(InTrackedSet(0)); the sentinel binds at resolution to the chain set the sacrifice published.
-    if let Some((prop, consumed)) = parse_not_put_there_this_way_suffix(&lower[pos..]) {
-        properties.push(prop);
-        pos += consumed;
-    }
+    pos += fold_type_phrase_zone(
+        &lower[pos..],
+        &mut properties,
+        &mut controller,
+        provenance_time,
+    );
 
     // Check "of the chosen type" / "of that type" suffix (Cavern of Souls,
     // Metallic Mimic; Selfless Safewright). CR 205.3m + CR 608.2c: "of that
@@ -5108,7 +5246,9 @@ fn parse_type_phrase_folding_unbound<'a>(
     // `game/ability_utils.rs`: `collect_target_slots_inner` +
     // `additional_cost_instead_spell_has_legal_targets`; `game/casting.rs`'s
     // pre-target deferral gates.
-    if let Some((prop, consumed)) = parse_mana_value_suffix(&lower[pos..], ctx) {
+    if let Some((prop, consumed)) =
+        parse_mana_value_suffix_with_referent(&lower[pos..], ctx, referent, &mut properties)
+    {
         properties.push(prop);
         pos += consumed;
     }
@@ -5351,12 +5491,25 @@ fn parse_type_phrase_folding_unbound<'a>(
         let raw_name = name_text[..name_end].trim();
         if !raw_name.is_empty() {
             // Reconstruct original-case name from the same position in `text`
-            let orig_offset = pos + named_offset + "named ".len();
-            let orig_name = text[orig_offset..orig_offset + raw_name.len()].trim();
+            let Some(original_name) = pair.original_remainder(name_text) else {
+                return (TargetFilter::None, text);
+            };
+            let Some(after_name) = pair.original_remainder(&name_text[name_end..]) else {
+                return (TargetFilter::None, text);
+            };
+            let orig_name = original_name[..original_name.len() - after_name.len()].trim();
             properties.push(FilterProp::Named {
                 name: orig_name.to_string(),
             });
             pos += named_offset + "named ".len() + name_end;
+            if ctx.population_controller_binding.is_some() && controller.is_none() {
+                if let Some((ctrl, consumed)) =
+                    bind_population_controller_suffix(&lower[pos..], ctx)
+                {
+                    controller = ctrl;
+                    pos += consumed;
+                }
+            }
 
             // CR 201.2 + CR 400.1: Re-run the zone-suffix pass now that the name
             // is consumed, so a trailing locative constraint ("named X in your
@@ -5576,7 +5729,10 @@ fn parse_type_phrase_folding_unbound<'a>(
         filter
     };
 
-    (filter, &text[pos..])
+    match pair.original_remainder(&lower[pos..]) {
+        Some(rest) => (filter, &text[text.len() - rest.len()..]),
+        None => (TargetFilter::None, text),
+    }
 }
 
 /// Result of classifying a negated word — routes to `type_filters` or `properties`.
@@ -5842,10 +5998,8 @@ fn starts_with_or_article_type_segment(text: &str) -> bool {
 
 /// True when `text` is an article-led BARE-card segment: "a/an card(s) …" with
 /// no type word before the "card" noun (e.g. "a card with disturb", Shipwreck
-/// Sifters). Such a disjunct is a keyword/predicate-membership branch folded at
-/// the trigger layer, NOT a card-*type* union like Overlord of the Balemurk's
-/// "a planeswalker card" (#5331) — so the type-disjunction splitter must not
-/// swallow it. `parse_card_or_cards_word` word-bounds "card"/"cards", so a typed
+/// Sifters). Callers decide whether a following qualifier belongs to this
+/// disjunct. `parse_card_or_cards_word` word-bounds "card"/"cards", so a typed
 /// lead ("a planeswalker card") returns false here.
 fn is_article_led_bare_card(text: &str) -> bool {
     alt((tag::<_, _, OracleError<'_>>("an "), tag("a ")))
@@ -6593,6 +6747,7 @@ fn prop_reads_creature_pt(prop: &FilterProp) -> bool {
         | FilterProp::ControllerChoseLabel { .. }
         | FilterProp::ControllerMatches { .. }
         | FilterProp::WasPlayed
+        | FilterProp::CastFromZone { .. }
         | FilterProp::CastThisTurn { .. }
         | FilterProp::Attacking { .. }
         | FilterProp::Blocking
@@ -7348,6 +7503,11 @@ pub(crate) fn distribute_core_type_to_or(filter: TargetFilter) -> TargetFilter {
 /// sorcery" would match any sorcery, including Lessons (issue #1163, Iroh,
 /// Grand Lotus).
 ///
+/// CR 109.2b + CR 205.2a + CR 205.2b + CR 205.3m: Spell descriptions can combine
+/// card-type and creature-subtype criteria. In "noncreature or Otter spell",
+/// the negation supplies the entire first type arm, so an Otter creature
+/// spell satisfies the second arm.
+///
 /// Guarded to a single shared negation: if any OTHER leg already carries its
 /// own `Non(_)` type filter, the legs are independently negated ("non-Equipment
 /// artifact and non-Aura enchantment" — Bello, Bard of the Brambles) and must
@@ -7363,8 +7523,12 @@ pub(crate) fn distribute_neg_type_filters_to_or(filter: TargetFilter) -> TargetF
 
     let neg_filters: Vec<TypeFilter> = filters
         .first()
-        .and_then(|f| {
-            if let TargetFilter::Typed(TypedFilter { type_filters, .. }) = f {
+        .and_then(|f| match f {
+            TargetFilter::Typed(TypedFilter { type_filters, .. })
+                if type_filters
+                    .iter()
+                    .any(|tf| !matches!(tf, TypeFilter::Any | TypeFilter::Non(_))) =>
+            {
                 Some(
                     type_filters
                         .iter()
@@ -7372,9 +7536,8 @@ pub(crate) fn distribute_neg_type_filters_to_or(filter: TargetFilter) -> TargetF
                         .cloned()
                         .collect(),
                 )
-            } else {
-                None
             }
+            _ => None,
         })
         .unwrap_or_default();
 
@@ -7411,14 +7574,89 @@ pub(crate) fn distribute_neg_type_filters_to_or(filter: TargetFilter) -> TargetF
 /// `bind_controller_phrase`, and applies this reader's named anaphor seeds only
 /// when the binder finds no antecedent.
 fn parse_controller_suffix(text: &str, ctx: &ParseContext) -> Option<(ControllerRef, usize)> {
-    let trimmed = text.trim_start();
-    let leading_ws = text.len() - trimmed.len();
-    let (rest, phrase) = verify(nom_target::parse_controller_phrase, legacy_reader_admits)
-        .parse(trimmed)
-        .ok()?;
+    let (phrase, consumed) = read_controller_suffix(text)?;
     let ctrl = bind_controller_phrase(&phrase, &ctx.player_antecedents())
         .or_else(|| legacy_reader_anaphor_seed(&phrase))?;
-    Some((ctrl, leading_ws + trimmed.len() - rest.len()))
+    Some((ctrl, consumed))
+}
+
+fn read_controller_suffix(text: &str) -> Option<(nom_target::ControllerPhrase, usize)> {
+    let (rest, phrase) = verify(nom_target::parse_controller_phrase, legacy_reader_admits)
+        .parse(text.trim_start())
+        .ok()?;
+    Some((phrase, text.len() - rest.len()))
+}
+
+fn is_population_player_anaphor(phrase: &nom_target::ControllerPhrase) -> bool {
+    matches!(
+        (&phrase.subject, phrase.tense),
+        (
+            ControllerSubject::Anaphoric(PlayerAnaphor::They | PlayerAnaphor::ThatPlayer),
+            ControllerTense::Present,
+        )
+    )
+}
+
+fn bind_population_controller_suffix(
+    text: &str,
+    ctx: &mut ParseContext,
+) -> Option<(Option<ControllerRef>, usize)> {
+    if let Some(binding) = &mut ctx.population_controller_binding {
+        let (phrase, consumed) = read_controller_suffix(text)?;
+        if is_population_player_anaphor(&phrase) {
+            let controller = bind_controller_phrase(&phrase, &binding.antecedents);
+            binding.resolved = Some(
+                controller
+                    .as_ref()
+                    .map(|_| ())
+                    .ok_or(super::oracle_nom::quantity::InvalidWhereXPlayerPopulation),
+            );
+            return Some((controller, consumed));
+        }
+    }
+    parse_controller_suffix(text, ctx).map(|(controller, len)| (Some(controller), len))
+}
+
+#[cfg(test)]
+#[test]
+fn demonstrative_controller_suffix_requires_an_antecedent_for_that_opponent() {
+    let unbound = ParseContext::default();
+    let bound = ParseContext {
+        relative_player_scope: Some(ControllerRef::TriggeringPlayer),
+        ..ParseContext::default()
+    };
+    for text in [
+        " that opponent controls",
+        " that opponent controlled",
+        " controlled by that opponent",
+    ] {
+        assert_eq!(parse_controller_suffix(text, &unbound), None, "{text}");
+        assert_eq!(
+            parse_controller_suffix(text, &bound),
+            Some((ControllerRef::TriggeringPlayer, text.len())),
+            "{text}",
+        );
+    }
+    let legacy = " that player controls";
+    assert_eq!(
+        parse_controller_suffix(legacy, &unbound),
+        Some((ControllerRef::You, legacy.len())),
+    );
+
+    let speculative = ParseContext {
+        relative_player_scope: Some(ControllerRef::TargetPlayer),
+        ..ParseContext::default()
+    };
+    let text = " that opponent controls";
+    assert_eq!(parse_controller_suffix(text, &speculative), None);
+    let declared = ParseContext {
+        declared_player_scope: Some(ControllerRef::TargetOpponent),
+        ..speculative
+    };
+    assert_eq!(
+        parse_controller_suffix(text, &declared),
+        Some((ControllerRef::TargetOpponent, text.len())),
+    );
 }
 
 /// The controller phrases this reader admits.
@@ -7434,7 +7672,9 @@ fn legacy_reader_admits(phrase: &nom_target::ControllerPhrase) -> bool {
             admits_past_direct_controller(controller)
         }
         (
-            ControllerSubject::Anaphoric(PlayerAnaphor::ThatPlayer | PlayerAnaphor::They),
+            ControllerSubject::Anaphoric(
+                PlayerAnaphor::ThatPlayer | PlayerAnaphor::ThatOpponent | PlayerAnaphor::They,
+            ),
             ControllerTense::Present | ControllerTense::Past,
         ) => true,
         // Present tense only; a past-tense look-back ("its controller
@@ -7498,7 +7738,9 @@ fn interim_you_anaphor_seed(phrase: &nom_target::ControllerPhrase) -> Option<Con
         )
         | (
             ControllerSubject::Direct(_)
-            | ControllerSubject::Anaphoric(PlayerAnaphor::ItsController),
+            | ControllerSubject::Anaphoric(
+                PlayerAnaphor::ItsController | PlayerAnaphor::ThatOpponent,
+            ),
             ControllerTense::Present | ControllerTense::Past,
         ) => None,
     }
@@ -7524,7 +7766,9 @@ fn look_back_scoped_player_seed(phrase: &nom_target::ControllerPhrase) -> Option
         )
         | (
             ControllerSubject::Direct(_)
-            | ControllerSubject::Anaphoric(PlayerAnaphor::ItsController),
+            | ControllerSubject::Anaphoric(
+                PlayerAnaphor::ItsController | PlayerAnaphor::ThatOpponent,
+            ),
             ControllerTense::Present | ControllerTense::Past,
         ) => None,
     }
@@ -8015,26 +8259,30 @@ fn resolve_relation_subject(
     kind: CombatClauseKind,
     ctx: &ParseContext,
 ) -> Option<CombatRelationSubject> {
-    let names_earlier_target = |pin: &Option<TargetFilter>| {
+    let names_earlier_target = |pin: Option<&TargetFilter>| {
         kind == CombatClauseKind::History && matches!(pin, Some(TargetFilter::ParentTarget))
     };
     match word {
         CombatRelationSubjectWord::SelfName => Some(CombatRelationSubject::Source),
-        CombatRelationSubjectWord::Pronoun if names_earlier_target(&ctx.object_pronoun_ref) => {
+        CombatRelationSubjectWord::Pronoun
+            if names_earlier_target(ctx.object_pronoun_ref.as_ref()) =>
+        {
             Some(CombatRelationSubject::AnaphoricTarget)
         }
         CombatRelationSubjectWord::Pronoun => {
             bare_pronoun_names_ability_source(ctx).then_some(CombatRelationSubject::Source)
         }
-        CombatRelationSubjectWord::Demonstrative => {
-            names_earlier_target(&ctx.demonstrative_object_ref)
-                .then_some(CombatRelationSubject::AnaphoricTarget)
-        }
+        CombatRelationSubjectWord::Demonstrative => names_earlier_target(
+            ctx.demonstrative_object_ref
+                .as_deref()
+                .and_then(DemonstrativeObjectPin::object_filter),
+        )
+        .then_some(CombatRelationSubject::AnaphoricTarget),
         // CR 608.2c + CR 601.2c: "those creatures" names the creatures the earlier
         // instruction announced as targets when they are the nearest antecedent;
         // the relation holds for any of them.
         CombatRelationSubjectWord::OneOfThose => {
-            names_earlier_target(&ctx.plural_demonstrative_object_ref)
+            names_earlier_target(ctx.plural_demonstrative_object_ref.as_ref())
                 .then_some(CombatRelationSubject::AnaphoricTarget)
         }
         CombatRelationSubjectWord::TargetCreature => Some(CombatRelationSubject::ParentTarget),
@@ -8422,6 +8670,7 @@ fn parse_power_suffix(
             qty: match stat {
                 PtStat::Power => QuantityRef::Power {
                     scope: ObjectScope::CostPaidObject,
+                    target_slot: crate::types::ability::PowerTargetSlot::Derived,
                 },
                 PtStat::Toughness => QuantityRef::Toughness {
                     scope: ObjectScope::CostPaidObject,
@@ -8618,7 +8867,7 @@ fn phrase_denotes_battlefield_permanents(
 /// CR 205: exhaustive over every `TypeFilter` variant so a negated or disjunctive
 /// `Card` leg cannot slip past the CR 109.2a carve-out, and so a future variant
 /// forces a CR 109.2a decision rather than defaulting to "battlefield".
-fn type_filter_includes_card(filter: &TypeFilter) -> bool {
+pub(crate) fn type_filter_includes_card(filter: &TypeFilter) -> bool {
     match filter {
         TypeFilter::Card => true,
         TypeFilter::Non(inner) => type_filter_includes_card(inner),
@@ -8644,7 +8893,7 @@ fn type_filter_includes_card(filter: &TypeFilter) -> bool {
 /// battlefield disqualifies the CR 109.2 battlefield default. The `_ => false`
 /// wildcard is deliberate — `FilterProp` has ~180 variants and enumerating them
 /// all in a zone predicate would be pure noise.
-fn filter_prop_names_non_battlefield_zone(prop: &FilterProp) -> bool {
+pub(crate) fn filter_prop_names_non_battlefield_zone(prop: &FilterProp) -> bool {
     match prop {
         FilterProp::InZone { zone } => *zone != Zone::Battlefield,
         FilterProp::InAnyZone { zones } => zones.iter().any(|z| *z != Zone::Battlefield),
@@ -8681,13 +8930,47 @@ pub(crate) fn parse_mana_value_suffix(
     text: &str,
     ctx: &mut ParseContext,
 ) -> Option<(FilterProp, usize)> {
+    parse_mana_value_suffix_with_referent(text, ctx, ThresholdReferent::Source, &mut [])
+}
+
+#[derive(Clone, Copy)]
+enum ThresholdReferent {
+    Candidate,
+    Source,
+}
+
+#[cfg(test)]
+fn parse_candidate_mana_value_suffix(
+    text: &str,
+    ctx: &mut ParseContext,
+) -> Option<(FilterProp, usize)> {
+    parse_mana_value_suffix_with_referent(text, ctx, ThresholdReferent::Candidate, &mut [])
+}
+
+fn parse_mana_value_suffix_with_referent(
+    text: &str,
+    ctx: &mut ParseContext,
+    referent: ThresholdReferent,
+    properties: &mut [FilterProp],
+) -> Option<(FilterProp, usize)> {
+    fn candidate_quantity(
+        phrase: &str,
+        referent: ThresholdReferent,
+    ) -> Option<(&str, QuantityRef)> {
+        match referent {
+            ThresholdReferent::Candidate => {
+                nom_quantity::parse_recipient_controller_graveyard_count(phrase).ok()
+            }
+            ThresholdReferent::Source => None,
+        }
+    }
     let trimmed = text.trim_start();
     // CR 202.3: try the more specific superlative head ("with the
     // greatest/highest mana value among ...") before the comparator forms.
     if let Some((prop, consumed)) = parse_superlative_property_suffix(text, ctx) {
         return Some((prop, consumed));
     }
-    if let Some((prop, after)) = parse_relative_mana_value_suffix(trimmed) {
+    if let Some((prop, after)) = parse_relative_mana_value_suffix(trimmed, ctx) {
         return Some((prop, text.len() - after.len()));
     }
 
@@ -8871,8 +9154,10 @@ pub(crate) fn parse_mana_value_suffix(
                                 | ObjectScope::Source,
                         },
                 },
-            ) = crate::parser::oracle_quantity::parse_event_context_quantity(phrase.trim())
-            {
+            ) = crate::parser::oracle_quantity::parse_event_context_quantity_with_context(
+                phrase.trim(),
+                ctx,
+            ) {
                 return Some((
                     FilterProp::Cmc {
                         comparator: Comparator::EQ,
@@ -8897,12 +9182,11 @@ pub(crate) fn parse_mana_value_suffix(
 
     // CR 202.3 + CR 120.3: Dynamic comparisons referencing the triggering event.
     // "that damage" → `EventContextAmount` (damage amount captured at trigger).
-    // "that <type>" (e.g. "that creature", "that spell") →
-    // `ObjectManaValue { CostPaidObject }` (mana value of the triggering /
-    // cost-paid source object per CR 608.2k).
+    // "that <type>" reads the trigger event's object when the antecedent is
+    // established, with the legacy cost-paid binding for other contexts.
     // Staged checks: first detect "less than" / "greater than", then check for "or equal to".
     type Vbe<'a> = OracleError<'a>;
-    let try_dynamic = |rest: &str, is_le: bool| -> Option<(FilterProp, usize)> {
+    let mut try_dynamic = |rest: &str, is_le: bool| -> Option<(FilterProp, usize)> {
         let kw_tag = if is_le { "less than" } else { "greater than" };
         let (a, _) = tag::<_, _, Vbe>(kw_tag).parse(rest).ok()?;
         let a = a.trim_start();
@@ -8917,7 +9201,41 @@ pub(crate) fn parse_mana_value_suffix(
         // "the number of cards in your graveyard", "the amount of life you
         // gained this turn", etc.). The two forms are mutually exclusive at
         // this position; try anaphoric first, then fall through.
-        let (qty, after) = if let Ok((a2, _)) = tag::<_, _, Vbe>("that ").parse(a) {
+        let departure_quantity = ctx.departure_subject_noun().and_then(|noun| {
+            let (after, qty) =
+                crate::parser::oracle_quantity::parse_demonstrative_counter_count(a, Some(noun))
+                    .ok()?;
+            let tail = after.trim_start();
+            (matches!(
+                qty,
+                QuantityRef::CountersOn {
+                    scope: ObjectScope::EventSource,
+                    ..
+                }
+            ) && (nom_primitives::peek_clause_terminator(tail).is_ok()
+                || parse_zone_suffix(tail).is_some()))
+            .then_some((after, qty))
+        });
+        let (qty, after) = if let Some((after, qty)) = departure_quantity {
+            // CR 115.1d + CR 400.7e: in this noun phrase the positively
+            // identified departure subject is the referent of "another".
+            if let Some(other) = properties
+                .iter_mut()
+                .find(|prop| **prop == FilterProp::Another)
+            {
+                *other = FilterProp::OtherThanTriggerObject;
+            }
+            (qty, after)
+        } else if let Some((after, qty)) = candidate_quantity(a, referent).filter(|(after, _)| {
+            nom_primitives::peek_clause_terminator(after.trim_start()).is_ok()
+                || parse_zone_suffix(after.trim_start()).is_some()
+        }) {
+            (qty, after)
+        } else if let Ok((after, (qty, _))) =
+            crate::parser::oracle_quantity::parse_event_context_mana_value(a, ctx)
+        {
+            (qty, after)
+        } else if let Ok((a2, _)) = tag::<_, _, Vbe>("that ").parse(a) {
             // CR 120.3: "that damage" — the damage amount captured by the trigger
             // (DamageDone events stamp `EventContextAmount`).
             if let Ok((a3, _)) = tag::<_, _, Vbe>("damage").parse(a2) {
@@ -9021,14 +9339,19 @@ pub(crate) fn parse_mana_value_suffix(
                 .ok()?;
         let parse_value = |phrase: &str| -> Option<QuantityExpr> {
             let phrase = phrase.trim();
-            crate::parser::oracle_quantity::parse_cda_quantity_with_context(
-                phrase,
-                &mut ctx.clone_player_antecedents(),
-            )
-            .or_else(|| {
-                parse_mana_value_reference_expr(phrase)
-                    .and_then(|(value, after)| after.trim().is_empty().then_some(value))
-            })
+            candidate_quantity(phrase, referent)
+                .filter(|(after, _)| after.trim().is_empty())
+                .map(|(_, qty)| QuantityExpr::Ref { qty })
+                .or_else(|| {
+                    crate::parser::oracle_quantity::parse_cda_quantity_with_context(
+                        phrase,
+                        &mut ctx.clone_player_antecedents(),
+                    )
+                })
+                .or_else(|| {
+                    parse_mana_value_reference_expr(phrase)
+                        .and_then(|(value, after)| after.trim().is_empty().then_some(value))
+                })
         };
         // CR 119.3 + CR 400.1 + CR 108.3: Resolve the dynamic quantity, preferring
         // the FULL phrase first. A quantity whose own grammar already includes a
@@ -9201,7 +9524,7 @@ fn rebind_compound_slot_referent_in_prop(prop: &mut FilterProp) {
 fn rebind_compound_slot_referent_in_quantity(expr: &mut QuantityExpr) {
     fn rebind_ref(qty: &mut QuantityRef) {
         let scope = match qty {
-            QuantityRef::Power { scope }
+            QuantityRef::Power { scope, .. }
             | QuantityRef::BasePower { scope }
             | QuantityRef::Toughness { scope }
             | QuantityRef::ObjectManaValue { scope }
@@ -9245,7 +9568,27 @@ fn rebind_compound_slot_referent_in_quantity(expr: &mut QuantityExpr) {
     }
 }
 
-fn parse_relative_mana_value_suffix(text: &str) -> Option<(FilterProp, &str)> {
+/// CR 202.3 + CR 603.10a + CR 608.2h: a return's bare comparison can use
+/// the permanent identified by a dies event if the body has no nearer object.
+pub(crate) fn parse_return_target_with_syntax<'a>(
+    text: &'a str,
+    ctx: &mut ParseContext,
+) -> (TargetFilter, &'a str, TargetSyntax) {
+    let comparand = (ctx.trigger_zone_change.parsed_pair()
+        == Some((Zone::Battlefield, Zone::Graveyard))
+        && ctx.current_ability_cost_components.is_empty()
+        && !ctx.parent_target_available)
+        .then_some(ObjectScope::EventSource);
+    let previous = std::mem::replace(&mut ctx.return_mana_value_comparand, comparand);
+    let parsed = parse_target_with_syntax(text, ctx);
+    ctx.return_mana_value_comparand = previous;
+    parsed
+}
+
+fn parse_relative_mana_value_suffix<'a>(
+    text: &'a str,
+    ctx: &ParseContext,
+) -> Option<(FilterProp, &'a str)> {
     type Vbe<'a> = OracleError<'a>;
     let (rest, comparator) = nom::sequence::preceded(
         tag::<_, _, Vbe>("with "),
@@ -9260,17 +9603,28 @@ fn parse_relative_mana_value_suffix(text: &str) -> Option<(FilterProp, &str)> {
     .parse(text)
     .ok()?;
 
+    let parse_reference = |input| {
+        if let Ok((rest, (qty, _))) =
+            crate::parser::oracle_quantity::parse_event_context_mana_value(input, ctx)
+        {
+            let expr = apply_mana_value_reference_offset(QuantityExpr::Ref { qty }, rest);
+            return Some((expr, consume_mana_value_reference_offset(rest)));
+        }
+        parse_mana_value_reference_expr(input)
+    };
     let rest = rest.trim_start();
     let (value, after) = if matches!(comparator, Comparator::EQ) {
         let (after_as, _) = tag::<_, _, Vbe>("as ").parse(rest).ok()?;
-        parse_mana_value_reference_expr(after_as)?
+        parse_reference(after_as)?
     } else if let Ok((after_than, _)) = tag::<_, _, Vbe>("than ").parse(rest) {
-        parse_mana_value_reference_expr(after_than)?
+        parse_reference(after_than)?
     } else {
         (
             QuantityExpr::Ref {
                 qty: QuantityRef::ObjectManaValue {
-                    scope: ObjectScope::CostPaidObject,
+                    scope: ctx
+                        .return_mana_value_comparand
+                        .unwrap_or(ObjectScope::CostPaidObject),
                 },
             },
             rest,
@@ -9833,7 +10187,7 @@ fn parse_ownership_or_controller_suffix(
     text: &str,
     properties: &mut Vec<FilterProp>,
     controller: &mut Option<ControllerRef>,
-    ctx: &ParseContext,
+    ctx: &mut ParseContext,
 ) -> usize {
     let own_ctrl = text.trim_start();
     let own_ctrl_offset = text.len() - own_ctrl.len();
@@ -9859,35 +10213,29 @@ fn parse_ownership_or_controller_suffix(
         });
         return own_ctrl_offset + "you own".len();
     }
-    // CR 108.3 + CR 109.4: bare "you don't own"/"you do not own" — negated
-    // ownership with no "but" lead (distinct from the "but don't own" block in
-    // `parse_type_phrase_folding`, which requires a controller already set). Placed after
-    // the affirmative "you own"/"you own and control" arms ("you own" is not a
-    // prefix of "you don't own", so no shadowing) and before the anaphoric
-    // subject×action block. `Owned { Opponent }` is runtime-evaluated as
-    // owner != controller (filter.rs), i.e. "you don't own it". Does NOT set
-    // *controller — ownership is independent of control; for "you control N
-    // permanents you don't own" the controller is supplied upstream by
-    // `inject_controller_you`. (Agent of Treachery #3304.)
+    // CR 108.3 + CR 102.3: "you don't own" includes teammate-owned cards.
+    // Ownership leaves the independent controller axis untouched.
     if let Ok((rest, _)) = alt((
         tag::<_, _, OracleError<'_>>("you don't own"),
         tag::<_, _, OracleError<'_>>("you do not own"),
     ))
     .parse(own_ctrl)
     {
+        properties.push(super::oracle_util::not_owned_by(ControllerRef::You));
+        return own_ctrl_offset + (own_ctrl.len() - rest.len());
+    }
+    // CR 108.3 + CR 102.2 + CR 102.3: Ownership by an opponent is independent of control.
+    if let Ok((rest, _)) = alt((
+        tag::<_, _, OracleError<'_>>("an opponent owns"),
+        tag("your opponents own"),
+        tag("opponents own"),
+    ))
+    .parse(own_ctrl)
+    {
         properties.push(FilterProp::Owned {
             controller: ControllerRef::Opponent,
         });
-        return own_ctrl_offset + (own_ctrl.len() - rest.len());
-    }
-    // CR 108.3: "an opponent owns" — the card belongs to an opponent, used by Eldrazi Processors.
-    for phrase in ["an opponent owns", "opponents own"] {
-        if tag::<_, _, OracleError<'_>>(phrase).parse(own_ctrl).is_ok() {
-            properties.push(FilterProp::Owned {
-                controller: ControllerRef::Opponent,
-            });
-            return own_ctrl_offset + phrase.len();
-        }
+        return text.len() - rest.len();
     }
     // CR 108.3 + CR 109.4: anaphoric ownership suffix, composed as subject ×
     // action so the whole class is one combinator rather than a per-phrase tag.
@@ -10001,8 +10349,7 @@ fn parse_ownership_or_controller_suffix(
         return own_ctrl_offset + (own_ctrl.len() - rest.len());
     }
 
-    let (ctrl, ctrl_len) =
-        parse_controller_suffix(text, ctx).map_or((None, 0), |(ctrl, len)| (Some(ctrl), len));
+    let (ctrl, ctrl_len) = bind_population_controller_suffix(text, ctx).unwrap_or((None, 0));
     if ctrl.is_some() {
         *controller = ctrl;
     }
@@ -10189,7 +10536,36 @@ pub(crate) fn parse_shared_quality_reference<'a>(
         // Throwaway (`ChosenColorQualifierScope` rule 1) — only the resolved
         // filter is kept.
         let mut ctx_mut = ctx.clone_throwaway();
-        return Ok((rest, resolve_pronoun_target(&mut ctx_mut, "it")));
+        // CR 608.2k: a self-trigger's shares-"it" names the trigger event's
+        // subject — the source's own firing incarnation — when the body
+        // declares no target for "it" to name instead (Titan of Littjara,
+        // Tajuru Paragon). The event-context branch reads the firing
+        // incarnation live, else its exit LKI (CR 608.2h). CR 608.2c: any
+        // declared-target signal keeps the compound-instruction `ParentTarget`
+        // anaphor (Daring Thief class); a pinned `object_pronoun_ref` likewise
+        // keeps the resolver's existing answer. `Indeterminate` slot
+        // registries fail closed (they record announced slots the walk could
+        // not number, so they still indicate a declared target).
+        let no_declared_slots = matches!(
+            &ctx.chain_declared_slots,
+            DeclaredSlotRegistry::Known(slots) if slots.is_empty()
+        );
+        let filter = match (
+            &ctx.subject,
+            ctx.object_pronoun_ref.is_some(),
+            ctx.parent_target_available,
+            ctx.parent_target_is_chosen,
+            ctx.chain_prior_chosen_target.is_some(),
+            ctx.chain_declared_object_target.is_some(),
+            ctx.declared_target_slots.is_empty(),
+            no_declared_slots,
+        ) {
+            (Some(TargetFilter::SelfRef), false, false, false, false, false, true, true) => {
+                TargetFilter::TriggeringSource
+            }
+            _ => resolve_pronoun_target(&mut ctx_mut, "it"),
+        };
+        return Ok((rest, filter));
     }
 
     // CR 608.2k: a singular demonstrative back-reference ("that creature" /
@@ -10346,6 +10722,102 @@ pub(crate) fn parse_exile_cost_paid_object<'a>(
     parse_cost_paid_object_noun(rest)
 }
 
+/// Whether a "that were put there from <zone>" history suffix may stand
+/// without its "this turn" time. Mass graveyard populations require the time,
+/// since the zone-change history the filter reads only covers this turn.
+#[derive(Clone, Copy)]
+enum ProvenanceTime {
+    Optional,
+    Required,
+}
+
+/// CR 608.2c: whether the clause ends in a zone-qualified population whose
+/// "that was put there from <zone> this turn" history owns the trailing
+/// "this turn", read with the same zone-suffix and provenance grammar
+/// `fold_type_phrase_zone` applies, so the duration stripper leaves it there.
+pub(crate) fn zone_provenance_suffix_at_end(lower: &str) -> bool {
+    nom_primitives::scan_at_word_boundaries(lower, |suffix| {
+        let (history, (props, _, _)) =
+            parse_zone_suffix_nom(suffix, NounPhraseOwnership::Unestablished)?;
+        let zone = zone_for_scope(&props).ok_or_else(|| oracle_err(suffix))?;
+        let consumed = if zone == Zone::Graveyard {
+            parse_graveyard_pool_provenance_suffix(history, Some(zone))
+                .map(|(_, consumed)| consumed)
+        } else {
+            parse_zone_changed_this_turn_suffix(history, Some(zone)).map(|(_, consumed)| consumed)
+        }
+        .ok_or_else(|| oracle_err(history))?;
+        all_consuming((multispace0, opt(alt((tag("."), tag(",")))), multispace0))
+            .parse(&history[consumed..])
+    })
+    .is_some()
+}
+
+fn fold_type_phrase_zone(
+    input: &str,
+    properties: &mut Vec<FilterProp>,
+    controller: &mut Option<ControllerRef>,
+    provenance_time: ProvenanceTime,
+) -> usize {
+    let mut pos = 0;
+    // Check zone suffix: "card from a graveyard", "card in your graveyard", "from exile", etc.
+    if let Some((zone_props, zone_ctrl, consumed)) =
+        parse_zone_suffix_with_ownership(&input[pos..], noun_phrase_ownership(properties))
+    {
+        extend_zone_properties(properties, zone_props);
+        pos += consumed;
+        // Apply zone-derived controller if we don't already have one
+        if controller.is_none() {
+            *controller = zone_ctrl;
+        }
+    }
+
+    let zone = zone_for_scope(properties);
+    if let Some((provenance, consumed)) = (zone == Some(Zone::Graveyard))
+        .then(|| parse_graveyard_pool_provenance_suffix(&input[pos..], zone))
+        .flatten()
+    {
+        properties.extend(provenance);
+        pos += consumed;
+    } else if let Some((prop, consumed)) = match provenance_time {
+        ProvenanceTime::Optional => parse_zone_changed_this_turn_suffix(&input[pos..], zone),
+        ProvenanceTime::Required => None,
+    } {
+        properties.push(prop);
+        pos += consumed;
+    }
+
+    // CR 608.2c: "that weren't put there this way" names the complement of the objects the preceding instruction in the same ability moved (Bringer of the Last Gift: "…returns all creature cards from their graveyard that weren't put there this way…"). Lowered to Not(InTrackedSet(0)); the sentinel binds at resolution to the chain set the sacrifice published.
+    if let Some((prop, consumed)) = parse_not_put_there_this_way_suffix(&input[pos..]) {
+        properties.push(prop);
+        pos += consumed;
+    }
+
+    pos
+}
+
+/// CR 404.1: a mass move out of graveyards applies to a noun phrase qualified
+/// by graveyard ownership and, optionally, the provenance of its occupants.
+pub(crate) fn parse_mass_graveyard_population(
+    text: &str,
+    ctx: &mut ParseContext,
+) -> Option<TargetFilter> {
+    let (filter, rest) = parse_type_phrase_folding_with_referent(
+        text,
+        ctx,
+        ThresholdReferent::Source,
+        ProvenanceTime::Required,
+    );
+    all_consuming((
+        multispace0,
+        opt(tag::<_, _, OracleError<'_>>(".")),
+        multispace0,
+    ))
+    .parse(rest)
+    .ok()?;
+    (filter.population_zones() == [Zone::Graveyard]).then_some(filter)
+}
+
 /// CR 400.7: The origin zone named by a "put there from <zone>" provenance
 /// clause. Factored out of [`parse_zone_changed_this_turn_suffix`] so the
 /// affirmative form and the "anywhere other than" negated form below read the
@@ -10363,6 +10835,9 @@ fn parse_zone_change_origin_zone(input: &str) -> nom::IResult<&str, Zone, Oracle
         value(Zone::Hand, tag("hand")),
         value(Zone::Library, tag("a library")),
         value(Zone::Library, tag("your library")),
+        // CR 400.3 + CR 400.7: The owner's library is the only library the
+        // card can have come from before entering that owner's graveyard.
+        value(Zone::Library, tag("their library")),
         value(Zone::Library, tag("library")),
     ))
     .parse(input)
@@ -10460,21 +10935,24 @@ fn parse_zone_change_provenance(
         alt((tag("were "), tag("was "))),
         alt((tag("put "), tag("placed "), tag("moved "))),
         tag("there from "),
-        parse_zone_change_origin_zone,
+        alt((
+            map(parse_zone_change_origin_zone, Some),
+            value(None, tag("anywhere")),
+        )),
     )
         .map(|(_, _, _, _, from)| from)
         .parse(trimmed)
         .ok()?;
+    if from.is_none() && !require_this_turn {
+        return None;
+    }
     let rest = match tag::<_, _, OracleError<'_>>(" this turn").parse(rest) {
         Ok((after, _)) => after,
         Err(_) if require_this_turn => return None,
         Err(_) => rest,
     };
     Some((
-        FilterProp::ZoneChangedThisTurn {
-            from: Some(from),
-            to,
-        },
+        FilterProp::ZoneChangedThisTurn { from, to },
         offset + trimmed.len() - rest.len(),
     ))
 }
@@ -10578,6 +11056,44 @@ pub(crate) fn parse_attachment_kind_disjunction(
         value(vec![AttachmentKind::Equipment], tag("equipped")),
     ))
     .parse(input)
+}
+
+/// CR 303.4e + CR 301.5d: The controller qualifier applies to the Aura or
+/// Equipment independently of the host's controller.
+pub(crate) fn parse_controlled_attachment_body(input: &str) -> OracleResult<'_, FilterProp> {
+    let (input, kind) = alt((
+        value(
+            AttachmentKind::Aura,
+            preceded(tag("enchanted by "), alt((tag("an aura"), tag("auras")))),
+        ),
+        value(AttachmentKind::Equipment, tag("equipped by an equipment")),
+    ))
+    .parse(input)?;
+    let (input, _) = tag(" you control").parse(input)?;
+    let (input, _) = verify(peek(nom::combinator::rest), attachment_word_end).parse(input)?;
+    Ok((
+        input,
+        attachment_kinds_filter_prop(vec![kind], Some(ControllerRef::You)),
+    ))
+}
+
+fn attachment_word_end(rest: &&str) -> bool {
+    rest.chars()
+        .next()
+        .is_none_or(|c| !c.is_alphanumeric() && c != '_')
+}
+
+fn parse_bare_attachment_body(input: &str) -> OracleResult<'_, FilterProp> {
+    let (rest, kinds) = parse_attachment_kind_disjunction(input)?;
+    let (rest, _) = verify(peek(nom::combinator::rest), attachment_word_end).parse(rest)?;
+    let (rest, _) = not(preceded(space1, tag("by "))).parse(rest)?;
+    Ok((rest, attachment_kinds_filter_prop(kinds, None)))
+}
+
+pub(crate) fn starts_attachment_relative_clause(input: &str) -> bool {
+    parse_relative_clause_intro(input.trim_start()).is_some_and(|(body, _, _)| {
+        parse_attachment_kind_disjunction(body).is_ok_and(|(rest, _)| attachment_word_end(&rest))
+    })
 }
 
 /// CR 303.4b + CR 301.5a: "other than <referent>" exclusion suffix of a typed
@@ -10783,6 +11299,159 @@ pub(crate) fn parse_whose_controller_suffix(text: &str) -> Option<(FilterProp, u
     ))
 }
 
+/// CR 115.1 + CR 701.3a + CR 303.4b: is this parsed referent phrase a real
+/// OBJECT host filter? `TargetFilter::Any` is the target grammar's fallback for
+/// an unrecognized phrase and an all-empty `Typed` carries no information — either
+/// would widen the clause to "attached to anything", so both fail closed.
+///
+/// The player axis is object-incompatible by construction: `game::filter`'s
+/// `attached_to_host_filter` resolves `Host` against battlefield HOSTS, so a
+/// player filter (`Player`, a controller/owner projection, `PlayerMatching`, …)
+/// can never match there and would make the whole clause inert while coverage
+/// reports it supported. Every player read therefore declines, including a
+/// mixed `Or`/`And` leg (`Or[Typed(Creature), Player]`).
+pub(crate) fn is_object_host_filter(filter: &TargetFilter) -> bool {
+    if super::oracle_effect::player_filter_as_controller_ref(filter).is_some()
+        || is_player_axis_filter(filter)
+    {
+        return false;
+    }
+    match filter {
+        TargetFilter::Any => false,
+        TargetFilter::Typed(tf) => {
+            !(tf.type_filters.is_empty() && tf.properties.is_empty() && tf.controller.is_none())
+        }
+        TargetFilter::Or { filters } | TargetFilter::And { filters } => {
+            !filters.is_empty() && filters.iter().all(is_object_host_filter)
+        }
+        _ => true,
+    }
+}
+
+/// CR 303.4b + CR 701.3a + CR 109.5: the player-axis reads of [`TargetFilter`] —
+/// every variant that resolves to a player (or a player-and-permanents set)
+/// rather than to a battlefield object, plus [`TargetFilter::Not`] and the
+/// boolean combinators that can hide one. `Player`-typed `Typed` filters and the
+/// controller references already caught by
+/// `super::oracle_effect::player_filter_as_controller_ref` are checked there; this match names
+/// the remaining player projections explicitly so a new player variant cannot be
+/// admitted silently by `is_object_host_filter`'s `_ => true` object fallback.
+pub(crate) fn is_player_axis_filter(filter: &TargetFilter) -> bool {
+    match filter {
+        TargetFilter::Player
+        | TargetFilter::Controller
+        | TargetFilter::SourceController
+        | TargetFilter::ControllerAndControlledPermanents { .. }
+        | TargetFilter::Opponent
+        | TargetFilter::SpecificPlayer { .. }
+        | TargetFilter::PlayerWhoChoseLabel { .. }
+        | TargetFilter::PlayerMatching { .. }
+        | TargetFilter::Neighbor { .. }
+        | TargetFilter::ScopedPlayer
+        | TargetFilter::TriggeringSpellController
+        | TargetFilter::TriggeringSpellOwner
+        | TargetFilter::TriggeringPlayer
+        | TargetFilter::TriggeringSourceController
+        | TargetFilter::EventTargetController
+        | TargetFilter::DeclaredPlayer { .. }
+        | TargetFilter::ParentTargetController
+        | TargetFilter::ParentTargetOwner
+        | TargetFilter::SourceChosenPlayer
+        | TargetFilter::OriginalController
+        | TargetFilter::PostReplacementSourceController
+        | TargetFilter::PostReplacementDamageTarget
+        | TargetFilter::PostReplacementDamageTargetOwner
+        | TargetFilter::DefendingPlayer { .. }
+        // CR 508.1b + CR 601.2c: "the attacked player or planeswalker" can name
+        // a player, so it is not a plain object host filter — fail closed here
+        // rather than admitting it through the object default.
+        | TargetFilter::AttackedPlayerOrPlaneswalker
+        | TargetFilter::Owner
+        | TargetFilter::AffectedObjectOwner
+        | TargetFilter::AllPlayers => true,
+        TargetFilter::Not { filter } => is_player_axis_filter(filter),
+        TargetFilter::Or { filters } | TargetFilter::And { filters } => {
+            filters.iter().any(is_player_axis_filter)
+        }
+        // Every remaining variant denotes an OBJECT (or a resolution-local
+        // object reference), never a player. Listed exhaustively: a new
+        // player-axis variant must fail to compile here instead of falling to
+        // `is_object_host_filter`'s object default and being admitted as a Host
+        // (the inert-green failure this gate exists to prevent).
+        TargetFilter::None
+        | TargetFilter::Any
+        | TargetFilter::SelfRef
+        | TargetFilter::GrantingObject { .. }
+        | TargetFilter::SourceOrPaired
+        | TargetFilter::Typed(_)
+        | TargetFilter::StackAbility { .. }
+        | TargetFilter::StackSpell
+        | TargetFilter::SpecificObject { .. }
+        | TargetFilter::AttachedTo
+        | TargetFilter::LastCreated
+        | TargetFilter::LastRevealed
+        | TargetFilter::LastZoneChanged
+        | TargetFilter::CostPaidObject
+        | TargetFilter::AmassedArmy
+        | TargetFilter::ChosenCard
+        | TargetFilter::TrackedSet { .. }
+        | TargetFilter::TrackedSetFiltered { .. }
+        | TargetFilter::ChoiceAssignment { .. }
+        | TargetFilter::ExiledBySource
+        | TargetFilter::ExiledCardByIndex { .. }
+        | TargetFilter::TriggeringSource
+        | TargetFilter::CastingSpell
+        | TargetFilter::EventTarget
+        | TargetFilter::ParentTarget
+        | TargetFilter::ParentTargetSlot { .. }
+        | TargetFilter::OriginalSource
+        | TargetFilter::PostReplacementDamageSource
+        | TargetFilter::HasChosenName
+        | TargetFilter::ChosenDamageSource { .. }
+        | TargetFilter::Named { .. } => false,
+    }
+}
+
+/// CR 303.4b + CR 701.3a: an indefinite type phrase describes a class of
+/// attached-to objects. Contextual and player referents use their own grammar.
+fn parse_descriptive_attachment_host<'a>(
+    input: &'a str,
+    ctx: &ParseContext,
+) -> Option<(TargetFilter, &'a str)> {
+    let (phrase, _) = alt((tag::<_, _, OracleError<'_>>("a "), tag("an ")))
+        .parse(input)
+        .ok()?;
+    if !starts_with_type_phrase_lead(phrase) {
+        return None;
+    }
+
+    // Leave punctuation, conjunctions and subsequent relative clauses to
+    // the enclosing grammar.
+    let (_, head) = take_till::<_, _, OracleError<'_>>(|c: char| matches!(c, ',' | '.'))
+        .parse(phrase)
+        .ok()?;
+    let end = nom_primitives::scan_at_word_boundaries_with_offset(head, |input| {
+        alt((tag("and "), tag("that "), tag("that's "))).parse(input)
+    })
+    .map_or(head.len(), |(offset, _, _)| offset);
+    let end = head[..end].trim_end().len();
+    let (filter, rest) =
+        parse_type_phrase_folding_with_ctx(&phrase[..end], &mut ctx.clone_throwaway());
+    (matches!(filter, TargetFilter::Typed(_)) && is_object_host_filter(&filter))
+        .then(|| (filter, &phrase[end - rest.len()..]))
+}
+
+fn filter_props_include_cast_origin(props: &[FilterProp]) -> bool {
+    props.iter().any(|prop| {
+        matches!(prop, FilterProp::CastFromZone { zone: _ })
+            || matches!(
+                prop,
+                FilterProp::Not { prop }
+                    if matches!(prop.as_ref(), FilterProp::CastFromZone { zone: _ })
+            )
+    })
+}
+
 /// Parse "that [verb phrase]" relative clause suffix on target noun phrases.
 ///
 /// Handles multiple pattern classes:
@@ -10806,32 +11475,52 @@ pub(crate) fn parse_that_clause_suffix<'a>(
     let trimmed = text.trim_start();
     let leading_ws = text.len() - trimmed.len();
 
+    // CR 303.4b + CR 701.3a: "that's attached to a creature" tests the
+    // object the attachment is on, independently of the attachment's type.
+    if let Some(((filter, rest), negated)) =
+        parse_relative_clause_intro(trimmed).and_then(|(after_intro, _, negated)| {
+            let (after_relation, _) = tag::<_, _, OracleError<'_>>("attached to ")
+                .parse(after_intro)
+                .ok()?;
+            Some((
+                parse_descriptive_attachment_host(after_relation, ctx)?,
+                negated,
+            ))
+        })
+    {
+        let prop = FilterProp::AttachedTo {
+            to: AttachmentReferent::Host {
+                filter: Box::new(filter),
+            },
+        };
+        let prop = if negated {
+            FilterProp::Not {
+                prop: Box::new(prop),
+            }
+        } else {
+            prop
+        };
+        return Some((vec![prop], text.len() - rest.len()));
+    }
+
     // CR 303.4b + CR 301.5a: "that's enchanted or equipped" / "that's enchanted" /
     // "that's equipped" — relative clause attaching an attachment-presence
     // predicate to the enclosing type phrase. Covers the compound-subject grant
     // class (Reyav, Master Smith; Dogmeat, Ever Loyal). Composes with disjunction
     // via `FilterProp::HasAnyAttachmentOf` (kinds.len() == 2 for the "or" form).
     if let Some((after_intro, intro_len, negated)) = parse_relative_clause_intro(trimmed) {
-        if let Ok((rest, kinds)) = parse_attachment_kind_disjunction(after_intro) {
-            // Word-boundary check: the next char must terminate the adjective so
-            // we don't false-match e.g. "that's enchanted by something else".
-            // Accept end-of-string or any non-alphanumeric terminator.
-            let next_char_is_boundary = rest
-                .chars()
-                .next()
-                .is_none_or(|c| !c.is_alphanumeric() && c != '_');
-            if next_char_is_boundary {
-                let consumed = leading_ws + intro_len + after_intro.len() - rest.len();
-                let prop = attachment_kinds_filter_prop(kinds, None);
-                let prop = if negated {
-                    FilterProp::Not {
-                        prop: Box::new(prop),
-                    }
-                } else {
-                    prop
-                };
-                return Some((vec![prop], consumed));
-            }
+        if let Ok((rest, prop)) =
+            alt((parse_controlled_attachment_body, parse_bare_attachment_body)).parse(after_intro)
+        {
+            let consumed = leading_ws + intro_len + after_intro.len() - rest.len();
+            let prop = if negated {
+                FilterProp::Not {
+                    prop: Box::new(prop),
+                }
+            } else {
+                prop
+            };
+            return Some((vec![prop], consumed));
         }
     }
 
@@ -10934,6 +11623,28 @@ pub(crate) fn parse_that_clause_suffix<'a>(
 
     let (after_that, _) = tag::<_, _, OracleError<'_>>("that ").parse(trimmed).ok()?;
     let that_len = leading_ws + "that ".len();
+
+    // CR 601.2a: a spell's cast-origin stamp records the zone from which it
+    // was proposed, independently of its current position on the stack. The
+    // shared cast-origin suffix owns the zone vocabulary; this relative clause
+    // only supplies the negated verb frame. Cleave removes this bracketed
+    // clause before this parser sees it.
+    if let Ok((after_verb, verb_len)) = alt((
+        value("wasn't ".len(), tag::<_, _, OracleError<'_>>("wasn't ")),
+        value("wasn’t ".len(), tag("wasn’t ")),
+        value("was not ".len(), tag("was not ")),
+    ))
+    .parse(after_that)
+    {
+        if let Some((FilterProp::CastFromZone { zone }, suffix_len)) =
+            parse_cast_from_zone_suffix(after_verb)
+        {
+            let prop = FilterProp::Not {
+                prop: Box::new(FilterProp::CastFromZone { zone }),
+            };
+            return Some((vec![prop], that_len + verb_len + suffix_len));
+        }
+    }
 
     // --- CR 115.9c: "that targets only [filter]" ---
     if let Ok((rest, _)) = tag::<_, _, OracleError<'_>>("targets only ").parse(after_that) {
@@ -11190,6 +11901,26 @@ pub(crate) fn parse_that_clause_suffix<'a>(
     }
 
     None
+}
+
+/// CR 601.2a: Parse the reduced passive target suffix "cast from <zone>".
+/// This is distinct from the ordinary zone suffix: a spell remains in the
+/// shared Stack zone after casting, while this predicate reads its origin
+/// stamp. The zone vocabulary is intentionally composable and shared across
+/// the printed possessive forms.
+fn parse_cast_from_zone_suffix(input: &str) -> Option<(FilterProp, usize)> {
+    let trimmed = input.trim_start();
+    let leading_ws = input.len() - trimmed.len();
+    let (rest, _) = tag::<_, _, OracleError<'_>>("cast from ")
+        .parse(trimmed)
+        .ok()?;
+    let (rest, _) = parse_zone_qual(rest).ok()?;
+    let (rest, zone) = parse_zone_word(rest).ok()?;
+    let (rest, _) = not::<_, OracleError<'_>, _>(satisfy(|c| c.is_alphanumeric() || c == '_'))
+        .parse(rest)
+        .ok()?;
+    let consumed = leading_ws + trimmed.len() - rest.len();
+    Some((FilterProp::CastFromZone { zone }, consumed))
 }
 
 fn parse_color_relative_clause_suffix(
@@ -11883,6 +12614,31 @@ fn parse_that_isnt_subtype_suffix(text: &str) -> Option<(Vec<TypeFilter>, usize)
     ))
 }
 
+#[inline(never)]
+fn parse_any_target<'a>(text: &'a str, lower: &str) -> Option<(TargetFilter, &'a str)> {
+    // "any target" — matches any legal target, optionally narrowed by a trailing
+    // "that isn't a <Subtype>" clause (Wrathful Red Dragon, Wrathful Raptors).
+    let (negated_suffix, rest) = nom_on_lower(text, lower, |input| {
+        let (rest, _) = tag::<_, _, OracleError<'_>>("any target").parse(input)?;
+        Ok((rest, parse_that_isnt_subtype_suffix(rest)))
+    })?;
+    if let Some((negated_types, consumed)) = negated_suffix {
+        // CR 115.4 + CR 205.3: spell "any target" out as a player or a
+        // creature, planeswalker or battle, and exclude the subtype from the
+        // permanents only; a player has no subtypes, so every player stays
+        // legal.
+        let mut permanent = TypedFilter::any_target_permanent();
+        permanent.type_filters.extend(negated_types);
+        return Some((
+            TargetFilter::Or {
+                filters: vec![TargetFilter::Player, TargetFilter::Typed(permanent)],
+            },
+            &rest[consumed..],
+        ));
+    }
+    Some((TargetFilter::Any, rest))
+}
+
 /// One "[a/an] <Subtype>" leg of a relative-clause subtype list. Returns the
 /// canonical subtype and the text after it.
 fn parse_relative_subtype_leg(input: &str) -> Option<(String, &str)> {
@@ -12494,10 +13250,22 @@ fn parse_zone_position_ref<'a>(text: &'a str, lower: &str) -> Option<(TargetFilt
     None
 }
 
+pub(super) fn parse_zone_in_or_from(input: &str) -> OracleResult<'_, ZonePrep> {
+    alt((
+        value(ZonePrep::From, tag("from ")),
+        value(ZonePrep::In, tag("in ")),
+    ))
+    .parse(input)
+}
+
+pub(super) fn parse_opponents_possessive(input: &str) -> OracleResult<'_, ()> {
+    value((), (tag("opponents"), parse_apostrophe, tag(" "))).parse(input)
+}
+
 /// Preposition introducing a zone phrase. `On` is only legal for `Zone::Battlefield`
 /// (CR 400.1: "on the battlefield"); other zones use `From` / `In`.
 #[derive(Copy, Clone, PartialEq)]
-enum ZonePrep {
+pub(super) enum ZonePrep {
     From,
     In,
     On,
@@ -12505,7 +13273,7 @@ enum ZonePrep {
 
 /// Qualifier preceding the zone word. Distinguishes ownership-bearing qualifiers
 /// ("an opponent's", "your") from plain determiners ("a", "the") and bare forms.
-/// The `Bare` variant is a zero-width match, so `parse_zone_qual` always succeeds.
+/// The bare form is a zero-width match, so `parse_zone_qual` always succeeds.
 #[derive(Clone, PartialEq)]
 enum ZoneQual {
     /// A possessive that binds the zone's owner — produces `Owned{owner}`
@@ -12818,12 +13586,7 @@ fn extend_zone_properties(properties: &mut Vec<FilterProp>, zone_props: Vec<Filt
 fn parse_zone_phrase_entry(
     i: &str,
 ) -> super::oracle_nom::error::OracleResult<'_, (ZoneQual, Zone)> {
-    let (i, prep) = alt((
-        value(ZonePrep::From, tag("from ")),
-        value(ZonePrep::In, tag("in ")),
-        value(ZonePrep::On, tag("on ")),
-    ))
-    .parse(i)?;
+    let (i, prep) = alt((parse_zone_in_or_from, value(ZonePrep::On, tag("on ")))).parse(i)?;
     let (i, qual) = parse_zone_qual(i)?;
     let (i, zone) = parse_zone_word(i)?;
     let (i, _) = peek_zone_boundary(i)?;
@@ -12996,30 +13759,222 @@ fn parse_zone_suffix_nom(
     } else {
         FilterProp::InAnyZone { zones }
     };
-    let out = match &qual {
+    let (props, controller) = lower_zone_qual(zone_prop, &qual);
+
+    Ok((i, (props, controller, qual)))
+}
+
+/// Lower a zone phrase's qualifier onto its zone property: the zone's owner
+/// property, or the controller the qualifier names.
+fn lower_zone_qual(
+    zone_prop: FilterProp,
+    qual: &ZoneQual,
+) -> (Vec<FilterProp>, Option<ControllerRef>) {
+    match qual {
         // CR 108.3: cards in a player's zone are owned by that player.
-        ZoneQual::Owner(owner) => (
-            vec![
-                FilterProp::Owned {
-                    controller: owner.clone(),
-                },
-                zone_prop,
-            ],
-            None,
-        ),
+        ZoneQual::Owner(owner) => (owned_zone_props(zone_prop, owner.clone()).into(), None),
         ZoneQual::You => (vec![zone_prop], Some(ControllerRef::You)),
         ZoneQual::ChosenPlayer => (vec![zone_prop], Some(ControllerRef::SourceChosenPlayer)),
         ZoneQual::OtherPoss | ZoneQual::Plain => (vec![zone_prop], None),
-    };
+    }
+}
 
-    Ok((i, (out.0, out.1, qual)))
+/// One zone phrase with no list continuation ("card in a graveyard", "on the
+/// battlefield"), lowered through [`lower_zone_qual`]. A zone list stays
+/// [`parse_zone_suffix`]'s job.
+///
+/// "card"/"cards" is optional because the type-phrase reader consumes the noun
+/// in some shapes and stops before it in others.
+fn parse_single_zone_entry(i: &str) -> OracleResult<'_, (Vec<FilterProp>, Option<ControllerRef>)> {
+    let (i, (qual, zone)) = preceded(
+        multispace0,
+        preceded(
+            opt(alt((tag("cards "), tag("card ")))),
+            parse_zone_phrase_entry,
+        ),
+    )
+    .parse(i)?;
+    Ok((i, lower_zone_qual(FilterProp::InZone { zone }, &qual)))
+}
+
+/// CR 109.2 + CR 110.1: a zone-less leg is a battlefield permanent. A union of
+/// legs is cross-zone only when the legs, bare ones counted as battlefield, name
+/// at least two distinct zones; then each bare leg gains an explicit
+/// InZone(Battlefield), so zone-union consumers (extract_zones /
+/// extract_explicit_zones) see it.
+pub(crate) fn scope_cross_zone_legs(mut legs: Vec<TypedFilter>) -> Option<TargetFilter> {
+    let leg_zones: Vec<Vec<Zone>> = legs
+        .iter()
+        .map(|leg| TargetFilter::Typed(leg.clone()).extract_zones())
+        .collect();
+    let mut zones: Vec<Zone> = vec![];
+    for leg in &leg_zones {
+        let effective = if leg.is_empty() {
+            &[Zone::Battlefield][..]
+        } else {
+            leg.as_slice()
+        };
+        for zone in effective {
+            if !zones.contains(zone) {
+                zones.push(*zone);
+            }
+        }
+    }
+    if zones.len() < 2 {
+        return None;
+    }
+    for (leg, zones) in legs.iter_mut().zip(&leg_zones) {
+        if zones.is_empty() {
+            extend_zone_properties(
+                &mut leg.properties,
+                vec![FilterProp::InZone {
+                    zone: Zone::Battlefield,
+                }],
+            );
+        }
+    }
+    Some(TargetFilter::Or {
+        filters: legs.into_iter().map(TargetFilter::Typed).collect(),
+    })
+}
+
+/// CR 115.2 + CR 109.2 + CR 109.2a: a declared target whose "or" legs name
+/// different zones (one may be zone-less, i.e. on the battlefield) is one target
+/// drawn from either zone ("target artifact card in a graveyard or artifact on
+/// the battlefield").
+///
+/// Declines — returning its input unchanged, with no `ctx` side effects — unless
+/// both legs are typed and [`scope_cross_zone_legs`] finds two effective zones.
+fn fold_cross_zone_target_leg<'a>(
+    head: TargetFilter,
+    rest: &'a str,
+    ctx: &mut ParseContext,
+    referent: ThresholdReferent,
+) -> (TargetFilter, &'a str) {
+    let TargetFilter::Typed(head_typed) = &head else {
+        return (head, rest);
+    };
+    if head_typed.type_filters.is_empty() {
+        return (head, rest);
+    }
+    let lower = rest.to_lowercase();
+    let mut leg1 = head_typed.clone();
+    let mut after_leg1 = lower.as_str();
+    if head.extract_zones().is_empty() {
+        if let Ok((after, (props, controller))) = parse_single_zone_entry(&lower) {
+            extend_zone_properties(&mut leg1.properties, props);
+            if leg1.controller.is_none() {
+                leg1.controller = controller;
+            }
+            after_leg1 = after;
+        }
+    }
+    let disjunction: OracleResult<'_, &str> =
+        preceded(multispace0, alt((tag("or "), tag(", or ")))).parse(after_leg1);
+    let Ok((after_or, _)) = disjunction else {
+        return (head, rest);
+    };
+    if !starts_with_type_word(after_or) {
+        return (head, rest);
+    }
+    let mut tentative = ctx.clone();
+    let (leg2, after_leg2) = parse_type_phrase_folding_with_referent(
+        &rest[lower.len() - after_or.len()..],
+        &mut tentative,
+        referent,
+        ProvenanceTime::Optional,
+    );
+    let TargetFilter::Typed(leg2) = leg2 else {
+        return (head, rest);
+    };
+    if leg2.type_filters.is_empty() {
+        return (head, rest);
+    }
+    let Some(folded) = scope_cross_zone_legs(vec![leg1, leg2]) else {
+        return (head, rest);
+    };
+    *ctx = tentative;
+    (folded, after_leg2)
+}
+
+/// CR 115.1: text that still belongs to the declared target's noun phrase — a
+/// further "or" leg, a zone phrase, a relative clause, a qualifier, a
+/// controller phrase, a count modifier, or a coordinated declared target. A
+/// consumer that cannot carry it must not drop it silently.
+pub(crate) fn continues_target_noun_phrase(remainder: &str) -> bool {
+    fn quantifier(i: &str) -> OracleResult<'_, ()> {
+        alt((
+            value((), tag("any number of ")),
+            value((), (tag("up to "), nom_primitives::parse_number, tag(" "))),
+        ))
+        .parse(i)
+    }
+    let lower = remainder.trim_start().to_lowercase();
+    let continuation: OracleResult<'_, ()> = alt((
+        // A further disjunctive leg or a zone phrase.
+        value(
+            (),
+            preceded(opt(tag(", ")), alt((tag("or "), tag("and/or ")))),
+        ),
+        value((), parse_zone_phrase_entry),
+        // A relative clause.
+        value(
+            (),
+            alt((
+                tag("that "),
+                tag("that's "),
+                tag("that\u{2019}s "),
+                tag("who "),
+                tag("whose "),
+                tag("which "),
+            )),
+        ),
+        // A participial or prepositional qualifier.
+        value(
+            (),
+            alt((
+                tag("with "),
+                tag("without "),
+                tag("other than "),
+                tag("controlled by "),
+                tag("owned by "),
+            )),
+        ),
+        value((), nom_target::parse_controller_phrase),
+        // A count modifier.
+        value((), tag("for each ")),
+        // A coordinated declared target.
+        value(
+            (),
+            preceded(
+                tag("and "),
+                preceded(opt(quantifier), nom_target::parse_declared_target_prefix),
+            ),
+        ),
+    ))
+    .parse(lower.as_str());
+    continuation.is_ok()
+}
+
+pub(crate) fn parse_demonstrative_player_possessive(
+    i: &str,
+) -> super::oracle_nom::error::OracleResult<'_, ()> {
+    value((), alt((tag("that player's "), tag("that player’s ")))).parse(i)
+}
+
+pub(crate) fn owned_zone_props(zone: FilterProp, controller: ControllerRef) -> [FilterProp; 2] {
+    [FilterProp::Owned { controller }, zone]
 }
 
 fn parse_zone_qual(i: &str) -> super::oracle_nom::error::OracleResult<'_, ZoneQual> {
     alt((
         value(
             ZoneQual::Owner(ControllerRef::Opponent),
-            alt((tag("an opponent's "), tag("each opponent's "))),
+            alt((
+                preceded(tag("your "), parse_opponents_possessive),
+                value((), tag("an opponent's ")),
+                value((), tag("each opponent's ")),
+            )),
         ),
         value(ZoneQual::You, tag("your ")),
         // Must precede the `Plain` "the " arm so "the chosen player's " isn't
@@ -13047,11 +14002,14 @@ fn parse_zone_qual(i: &str) -> super::oracle_nom::error::OracleResult<'_, ZoneQu
             ZoneQual::OtherPoss,
             alt((
                 tag("its owner's "),
-                tag("that player's "),
+                tag("its owner’s "),
+                nom::combinator::recognize(parse_demonstrative_player_possessive),
                 tag("each player's "),
+                tag("each player’s "),
                 // CR 404.1: "a player's graveyard" names a zone without binding an
                 // owner (Lodestone Bauble), so it contributes `InZone` alone.
                 tag("a player's "),
+                tag("a player’s "),
             )),
         ),
         // CR 400.7: Adjective- and quantity-qualified zone references — "all
@@ -13072,38 +14030,6 @@ fn parse_zone_qual(i: &str) -> super::oracle_nom::error::OracleResult<'_, ZoneQu
         ),
         // Bare form (e.g., "from exile"): zero-width match so the zone_word combinator runs next.
         value(ZoneQual::Plain, tag("")),
-    ))
-    .parse(i)
-}
-
-/// Recognize a bare zone word (lowercased). Returns the typed `Zone`.
-///
-/// Canonical entry for zone-token parsing — shared by `parse_zone_suffix_nom`
-/// (origin/destination zone phrases in target filters) and by the
-/// source-referential condition parser in `oracle_nom/condition.rs`. New zone
-/// tokens MUST be added here, not duplicated at call sites.
-///
-/// "command zone" (CR 408) is recognized as a two-word token — `Zone::Command`
-/// is a shared zone that always appears with the qualifier "the " in printed
-/// Oracle text ("the command zone"), so it composes the same way as the
-/// bare-word zones at every call site that already strips a `ZoneQual`.
-pub(crate) fn parse_zone_word(i: &str) -> super::oracle_nom::error::OracleResult<'_, Zone> {
-    // Longer (plural / multi-word) variants precede shorter ones so `tag` doesn't
-    // prefix-match "graveyard" out of "graveyards" and leave a stray "s" that
-    // peek_zone_boundary would reject.
-    alt((
-        value(
-            Zone::Battlefield,
-            alt((tag("battlefields"), tag("battlefield"))),
-        ),
-        // CR 408: the command zone — multi-word zone token. Placed before the
-        // bare-word arms because it has no shared prefix with them and the
-        // longest-prefix-first convention keeps additions ordered by length.
-        value(Zone::Command, tag("command zone")),
-        value(Zone::Graveyard, alt((tag("graveyards"), tag("graveyard")))),
-        value(Zone::Exile, alt((tag("exiles"), tag("exile")))),
-        value(Zone::Hand, alt((tag("hands"), tag("hand")))),
-        value(Zone::Library, alt((tag("libraries"), tag("library")))),
     ))
     .parse(i)
 }
@@ -13134,6 +14060,344 @@ mod tests {
     use crate::types::ability::{PtStat, PtValueScope};
     use crate::types::counter::CounterType;
     use crate::types::keywords::Keyword;
+
+    /// CR 115.4 + CR 205.3: "any target" with a trailing subtype exclusion. The
+    /// single-subtype case is printed (Wrathful Red Dragon). The list case is
+    /// synthetic: no printed "any target" clause excludes a subtype list, but the
+    /// shared list grammar it reuses is printed (Summon: Leviathan's "that isn't a
+    /// Kraken, Leviathan, Merfolk, Octopus, or Serpent"), so the arm must accept it
+    /// and leave the rest of the sentence, in its original case, unconsumed.
+    #[test]
+    fn any_target_subtype_exclusion_consumes_only_the_suffix() {
+        for (text, excluded, remainder) in [
+            ("any target that isn't a Dragon", &["Dragon"][..], ""),
+            (
+                "Any Target that isn't a Kraken, Leviathan, or Serpent. Keep This",
+                &["Kraken", "Leviathan", "Serpent"][..],
+                ". Keep This",
+            ),
+        ] {
+            let (filter, rest) = parse_target(text);
+            let mut permanent = TypedFilter::new(TypeFilter::AnyOf(vec![
+                TypeFilter::Creature,
+                TypeFilter::Planeswalker,
+                TypeFilter::Battle,
+            ]));
+            permanent
+                .type_filters
+                .extend(excluded.iter().map(|subtype| {
+                    TypeFilter::Non(Box::new(TypeFilter::Subtype((*subtype).to_string())))
+                }));
+            assert_eq!(
+                filter,
+                TargetFilter::Or {
+                    filters: vec![TargetFilter::Player, TargetFilter::Typed(permanent)],
+                }
+            );
+            assert_eq!(rest, remainder);
+        }
+    }
+
+    #[test]
+    fn unrestricted_any_target_forms_preserve_their_filters_and_remainders() {
+        assert_eq!(parse_target("any target"), (TargetFilter::Any, ""));
+        assert_eq!(
+            parse_target("any target that isn't a commander"),
+            (TargetFilter::Any, " that isn't a commander")
+        );
+        assert_eq!(
+            parse_target("any other target"),
+            (
+                TargetFilter::Typed(TypedFilter::default().properties(vec![FilterProp::Another])),
+                "",
+            )
+        );
+    }
+
+    #[test]
+    fn mass_reanimation_riders_reject_unknown_unicode_graveyard_nouns() {
+        // U+212A KELVIN SIGN lowercases to a shorter ASCII "k", shifting the
+        // lowercase offset into the original's multi-byte "é".
+        for descriptor in [
+            "\u{212A}é in all graveyards",
+            "Ké in all graveyards",
+            "İé in all graveyards",
+        ] {
+            assert_eq!(
+                parse_mass_graveyard_population(descriptor, &mut ParseContext::default()),
+                None,
+                "{descriptor}"
+            );
+        }
+    }
+
+    #[test]
+    fn opponents_graveyard_zone_qualifier_binds_opponent_ownership() {
+        for apostrophe in ["'", "’"] {
+            let text = format!("target cards from your opponents{apostrophe} graveyards");
+            let (filter, rest) = parse_target(&text);
+            assert!(rest.is_empty(), "{rest:?}");
+            assert_eq!(filter.extract_in_zone(), Some(Zone::Graveyard));
+            let TargetFilter::Typed(typed) = filter else {
+                panic!("expected typed cards, got {filter:?}");
+            };
+            assert!(typed.properties.contains(&FilterProp::Owned {
+                controller: ControllerRef::Opponent,
+            }));
+        }
+    }
+
+    #[test]
+    fn recipient_graveyard_threshold_is_licensed_at_target_mana_value() {
+        use crate::types::ability::PlayerScope;
+
+        let quantity = "the number of cards in its controller's graveyard";
+        let modifier = format!("with mana value less than or equal to {quantity}");
+        let target = format!("target spell {modifier}");
+        let (filter, rest) = parse_target(&target);
+        assert!(rest.is_empty(), "{rest}");
+        let bound = QuantityRef::GraveyardSize {
+            player: PlayerScope::RecipientController,
+        };
+        assert!(crate::types::ability::filter_grammar_any(
+            &filter,
+            &|node| {
+                matches!(node, crate::types::ability::FilterGrammarNode::Prop(FilterProp::Cmc { comparator: Comparator::LE, value: QuantityExpr::Ref { qty } }) if qty == &bound)
+            }
+        ));
+        assert!(parse_mana_value_suffix(&modifier, &mut ParseContext::default()).is_none());
+        assert!(parse_candidate_mana_value_suffix(
+            "with mana value less than or equal to the number of creature cards in its controller's graveyard",
+            &mut ParseContext::default(),
+        ).is_none());
+
+        let serialized_scope = serde_json::to_string(&PlayerScope::RecipientController)
+            .expect("serializable player scope");
+        for (text, card_type) in [
+            (format!("You may cast spells {modifier} without paying their mana costs."), "Enchantment"),
+            (format!("Whenever you cast a spell {modifier}, draw a card."), "Enchantment"),
+            ("Whenever a creature dies, exile cards from the top of your library equal to the number of cards in that creature's controller's graveyard.".to_string(), "Creature"),
+        ] {
+            let parsed = crate::parser::oracle::parse_oracle_text(
+                &text, "Test Source", &[], &[card_type.to_string()], &[],
+            );
+            let output = serde_json::to_string(&parsed).expect("serializable parser AST");
+            assert!(!output.contains(&serialized_scope), "{text}: {output}");
+        }
+        let (_, hand_count) = nom_quantity::parse_quantity_ref
+            .parse("the number of cards in that creature's controller's hand")
+            .expect("Flunk's hand quantity parses");
+        assert_eq!(
+            hand_count,
+            QuantityRef::HandSize {
+                player: PlayerScope::RecipientController
+            }
+        );
+        assert!(parse_mana_value_suffix(
+            "with mana value less than or equal to the number of lands you control",
+            &mut ParseContext::default(),
+        )
+        .is_some());
+    }
+
+    #[test]
+    fn qualified_target_declarations_preserve_filter_and_remainder() {
+        use TargetSyntax::{Descriptor, TargetKeyword};
+        for (phrase, syntax, kind, another, tail) in [
+            (
+                "other target permanent you control",
+                TargetKeyword,
+                TypeFilter::Permanent,
+                true,
+                "",
+            ),
+            (
+                "another target creature you control",
+                TargetKeyword,
+                TypeFilter::Creature,
+                true,
+                "",
+            ),
+            (
+                "target creature you control",
+                TargetKeyword,
+                TypeFilter::Creature,
+                false,
+                "",
+            ),
+            (
+                "another creature you control",
+                Descriptor,
+                TypeFilter::Creature,
+                true,
+                "",
+            ),
+            (
+                "Other Target Creature You Control to Its Owner's Hand",
+                TargetKeyword,
+                TypeFilter::Creature,
+                true,
+                " to Its Owner's Hand",
+            ),
+            (
+                "another creature you control to target player",
+                Descriptor,
+                TypeFilter::Creature,
+                true,
+                " to target player",
+            ),
+        ] {
+            let (filter, rest, actual) =
+                parse_target_with_syntax(phrase, &mut ParseContext::default());
+            assert_eq!(actual, syntax, "{phrase}");
+            assert_eq!(rest, tail, "{phrase}");
+            let TargetFilter::Typed(typed) = filter else {
+                panic!("expected typed filter for {phrase}")
+            };
+            assert_eq!(typed.type_filters, [kind], "{phrase}");
+            assert_eq!(typed.controller, Some(ControllerRef::You), "{phrase}");
+            assert_eq!(
+                typed.properties.contains(&FilterProp::Another),
+                another,
+                "{phrase}"
+            );
+        }
+    }
+
+    #[test]
+    fn mirkwood_nurturer_declares_optional_bounce_and_conditional_self_counter() {
+        use crate::types::ability::{
+            AbilityCondition, BounceSelection, Effect, EffectOutcomeSignal, MultiTargetSpec,
+        };
+        let card = crate::parser::oracle::parse_oracle_text(
+            "When this creature enters, return up to one other target permanent you control to its owner's hand. If you do, put a +1/+1 counter on this creature.",
+            "Mirkwood Nurturer", &[], &[], &[],
+        );
+        let root = card.triggers[0].execute.as_ref().unwrap();
+        assert_eq!(root.multi_target, Some(MultiTargetSpec::fixed(0, 1)));
+        let Effect::Bounce {
+            target: TargetFilter::Typed(typed),
+            selection: BounceSelection::Targeted,
+            ..
+        } = &*root.effect
+        else {
+            panic!("expected a declared bounce, got {:?}", root.effect)
+        };
+        assert_eq!(typed.type_filters, [TypeFilter::Permanent]);
+        assert_eq!(typed.controller, Some(ControllerRef::You));
+        assert_eq!(typed.properties, [FilterProp::Another]);
+        let rider = root.sub_ability.as_ref().unwrap();
+        assert!(matches!(
+            rider.condition,
+            Some(AbilityCondition::EffectOutcome {
+                signal: EffectOutcomeSignal::OptionalEffectPerformed
+            })
+        ));
+        assert!(matches!(
+            &*rider.effect,
+            Effect::PutCounter {
+                target: TargetFilter::SelfRef,
+                counter_type: CounterType::Plus1Plus1,
+                count: QuantityExpr::Fixed { value: 1 },
+                ..
+            }
+        ));
+    }
+
+    #[test]
+    fn pr_a_opponent_ownership_suffix_preserves_zone_and_control_axes() {
+        for subject in ["an opponent owns", "your opponents own", "opponents own"] {
+            let phrase = format!("card {subject} in exile");
+            let (filter, rest) = parse_type_phrase_folding(&phrase);
+            assert_eq!(rest, "", "{phrase}");
+            let TargetFilter::Typed(typed) = filter else {
+                panic!("expected a typed filter for {phrase}, got {filter:?}");
+            };
+            assert_eq!(typed.controller, None);
+            assert!(typed.properties.contains(&FilterProp::Owned {
+                controller: ControllerRef::Opponent,
+            }));
+            assert_eq!(
+                TargetFilter::Typed(typed).extract_in_zone(),
+                Some(Zone::Exile)
+            );
+        }
+    }
+
+    #[test]
+    fn pr_a_descriptive_attachment_host_and_clause_boundaries() {
+        let expected = FilterProp::AttachedTo {
+            to: AttachmentReferent::Host {
+                filter: Box::new(TargetFilter::Typed(TypedFilter::creature())),
+            },
+        };
+        for intro in ["that's", "that is", "that are", "that isn't"] {
+            for tail in ["", ",", ".", " and artifact", " that is tapped"] {
+                let phrase = format!(" {intro} attached to a creature{tail}");
+                let (props, consumed) = parse_that_clause_suffix(&phrase, None).expect(&phrase);
+                let property = if intro == "that isn't" {
+                    FilterProp::Not {
+                        prop: Box::new(expected.clone()),
+                    }
+                } else {
+                    expected.clone()
+                };
+                assert_eq!(props, vec![property]);
+                assert_eq!(&phrase[consumed..], tail);
+            }
+        }
+        for referent in [
+            "it",
+            "that creature",
+            "the creature",
+            "~",
+            "enchanted creature",
+            "equipped creature",
+            "a player",
+            "an opponent",
+        ] {
+            let phrase = format!("that's attached to {referent}");
+            assert!(
+                parse_that_clause_suffix(&phrase, None).is_none(),
+                "{phrase}"
+            );
+        }
+        let (filter, rest) =
+            parse_type_phrase_folding("Aura you control that's attached to a creature");
+        assert_eq!(rest, "");
+        let TargetFilter::Typed(typed) = filter else {
+            panic!("expected a typed Aura filter, got {filter:?}");
+        };
+        assert_eq!(typed.controller, Some(ControllerRef::You));
+        assert!(typed.properties.contains(&expected));
+    }
+
+    #[test]
+    fn pr_a_aura_graft_keeps_attachment_host_in_the_announcement() {
+        let parsed = super::super::oracle::parse_oracle_text(
+            "Gain control of target Aura that's attached to a permanent. Attach it to another permanent it can enchant.",
+            "Aura Graft",
+            &[],
+            &["Instant".to_owned()],
+            &[],
+        );
+        let gain_control = parsed
+            .abilities
+            .iter()
+            .find_map(|ability| match ability.effect.as_ref() {
+                crate::types::ability::Effect::GainControl { target } => Some(target),
+                _ => None,
+            })
+            .expect("Aura Graft must gain control");
+        let TargetFilter::Typed(typed) = gain_control else {
+            panic!("expected a typed Aura filter, got {gain_control:?}");
+        };
+        assert!(typed.properties.contains(&FilterProp::AttachedTo {
+            to: AttachmentReferent::Host {
+                filter: Box::new(TargetFilter::Typed(TypedFilter::permanent())),
+            },
+        }));
+    }
 
     const CHAIN_STATES: [ChainPriorPublishers; 3] = [
         ChainPriorPublishers::Absent,
@@ -13682,6 +14946,202 @@ mod tests {
                 ..
             }
         )));
+    }
+
+    fn cross_zone_leg(
+        type_filter: TypeFilter,
+        controller: Option<ControllerRef>,
+        properties: Vec<FilterProp>,
+    ) -> TargetFilter {
+        let typed = TypedFilter::new(type_filter).properties(properties);
+        TargetFilter::Typed(match controller {
+            Some(controller) => typed.controller(controller),
+            None => typed,
+        })
+    }
+
+    /// CR 115.2 + CR 109.2 + CR 109.2a: a declared target whose "or" legs name
+    /// different zones folds into one `Or` of zone-scoped legs, at both
+    /// declared-target sites (the `"target "` arm and the bare fallback that
+    /// reads "other target"). A zone-less leg is a battlefield permanent and
+    /// carries an explicit `InZone{Battlefield}` (CR 109.2), and a possessive on
+    /// the graveyard names its owner, not its controller (CR 108.3).
+    ///
+    /// Printed: Daretti, Ingenious Iconoclast; Taskmaster, Mercenary Mimic;
+    /// Kami of Mourning; Savior of Ollenbock. The owner/controller split
+    /// ("creature card in an opponent's graveyard or creature an opponent
+    /// controls") is synthetic: no printed card has that phrase (MTGJSON
+    /// 5.3.0+20261208). The nearest printed card is Kami of Mourning ("target
+    /// creature you control or creature card in your graveyard"); the row is
+    /// building-block coverage of `lower_zone_qual`'s `Owner` arm, which the
+    /// printed class reaches only through `Plain`/`You`.
+    #[test]
+    fn cross_zone_target_disjunction_folds_into_zone_scoped_legs() {
+        let graveyard = FilterProp::InZone {
+            zone: Zone::Graveyard,
+        };
+        let battlefield = FilterProp::InZone {
+            zone: Zone::Battlefield,
+        };
+        for (text, expected) in [
+            (
+                "target artifact card in a graveyard or artifact on the battlefield",
+                vec![
+                    cross_zone_leg(TypeFilter::Artifact, None, vec![graveyard.clone()]),
+                    cross_zone_leg(TypeFilter::Artifact, None, vec![battlefield.clone()]),
+                ],
+            ),
+            (
+                "up to one target creature on the battlefield or creature card in a graveyard",
+                vec![
+                    cross_zone_leg(TypeFilter::Creature, None, vec![battlefield.clone()]),
+                    cross_zone_leg(TypeFilter::Creature, None, vec![graveyard.clone()]),
+                ],
+            ),
+            (
+                "target creature you control or creature card in your graveyard",
+                vec![
+                    cross_zone_leg(
+                        TypeFilter::Creature,
+                        Some(ControllerRef::You),
+                        vec![battlefield.clone()],
+                    ),
+                    cross_zone_leg(
+                        TypeFilter::Creature,
+                        Some(ControllerRef::You),
+                        vec![graveyard.clone()],
+                    ),
+                ],
+            ),
+            (
+                "target creature card in an opponent's graveyard or creature an opponent controls",
+                vec![
+                    cross_zone_leg(
+                        TypeFilter::Creature,
+                        None,
+                        vec![
+                            FilterProp::Owned {
+                                controller: ControllerRef::Opponent,
+                            },
+                            graveyard.clone(),
+                        ],
+                    ),
+                    cross_zone_leg(
+                        TypeFilter::Creature,
+                        Some(ControllerRef::Opponent),
+                        vec![battlefield.clone()],
+                    ),
+                ],
+            ),
+            (
+                "up to one other target creature from the battlefield or creature card from a graveyard",
+                vec![
+                    cross_zone_leg(
+                        TypeFilter::Creature,
+                        None,
+                        vec![FilterProp::Another, battlefield.clone()],
+                    ),
+                    cross_zone_leg(TypeFilter::Creature, None, vec![graveyard.clone()]),
+                ],
+            ),
+        ] {
+            let (filter, rest) = parse_target(text);
+            assert_eq!(rest, "", "{text:?}");
+            assert_eq!(filter, TargetFilter::Or { filters: expected }, "{text:?}");
+        }
+    }
+
+    /// The cross-zone fold declines a disjunction whose legs, bare ones counted
+    /// as battlefield, name one zone: that is a same-zone disjunction, outside
+    /// the CR 109.2 cross-zone class, and the declined fold keeps no zone it read
+    /// for leg 1. An adjective-list disjunction sharing one "card in your
+    /// graveyard" head is folded by the type reader before the fold sees it.
+    ///
+    /// The two declined phrases are synthetic hostile pins: no printed card has
+    /// either (MTGJSON 5.3.0+20261208). The nearest printed cards are Angelic
+    /// Intervention ("Target creature or planeswalker you control gains
+    /// protection ...") for the same-zone "or" leg, and Taskmaster, Mercenary
+    /// Mimic ("up to one target creature on the battlefield or creature card in
+    /// a graveyard") for the explicit-battlefield first leg. The adjective-list
+    /// phrase is printed on Jolted Awake.
+    #[test]
+    fn cross_zone_target_fold_declines_same_zone_disjunctions() {
+        for (text, expected, remainder) in [
+            (
+                "target creature you control or planeswalker you control",
+                cross_zone_leg(TypeFilter::Creature, Some(ControllerRef::You), vec![]),
+                " or planeswalker you control",
+            ),
+            (
+                "target creature on the battlefield or creature you control",
+                cross_zone_leg(TypeFilter::Creature, None, vec![]),
+                " on the battlefield or creature you control",
+            ),
+        ] {
+            let (filter, rest) = parse_target(text);
+            assert_eq!(filter, expected, "{text:?}");
+            assert_eq!(rest, remainder, "{text:?}");
+        }
+
+        let graveyard = FilterProp::InZone {
+            zone: Zone::Graveyard,
+        };
+        let (filter, rest) = parse_target("target artifact or creature card in your graveyard");
+        assert_eq!(rest, "");
+        assert_eq!(
+            filter,
+            TargetFilter::Or {
+                filters: vec![
+                    cross_zone_leg(
+                        TypeFilter::Artifact,
+                        Some(ControllerRef::You),
+                        vec![graveyard.clone()],
+                    ),
+                    cross_zone_leg(
+                        TypeFilter::Creature,
+                        Some(ControllerRef::You),
+                        vec![graveyard]
+                    ),
+                ],
+            }
+        );
+    }
+
+    /// CR 115.1: the recognizer for a remainder that still belongs to the
+    /// declared target's noun phrase, one case per arm, and the new
+    /// instructions and non-continuations it must leave alone.
+    #[test]
+    fn continues_target_noun_phrase_recognizes_each_arm() {
+        for remainder in [
+            " or suspended card you own",
+            ", or artifact",
+            "in a graveyard or artifact on the battlefield",
+            " that was discarded",
+            " who has more life than they do",
+            " whose controller controls an Island",
+            " with mana value less than X",
+            " other than a basic land card",
+            " controlled by the same opponent",
+            " they control",
+            " for each time this spell was kicked",
+            " and up to two target nonland permanents you don't control",
+            " and any number of target attacking creatures",
+        ] {
+            assert!(continues_target_noun_phrase(remainder), "{remainder:?}");
+        }
+        for remainder in [
+            " and flip a coin",
+            "",
+            ".",
+            " and sacrifices it",
+            ", where X is the number of times this spell was kicked",
+            " target for the copy",
+            " one at a time",
+            "on an adventure",
+            "from it",
+        ] {
+            assert!(!continues_target_noun_phrase(remainder), "{remainder:?}");
+        }
     }
 
     /// Issue #3677 (Flare of Denial): "sacrifice a nontoken blue creature" must
@@ -14705,7 +16165,9 @@ mod tests {
             ..Default::default()
         };
         let demonstrative_pin = || ParseContext {
-            demonstrative_object_ref: Some(TargetFilter::ParentTarget),
+            demonstrative_object_ref: Some(DemonstrativeObjectPin::object(
+                TargetFilter::ParentTarget,
+            )),
             ..Default::default()
         };
 
@@ -14790,7 +16252,9 @@ mod tests {
                     "TriggeringSource pin",
                     ParseContext {
                         object_pronoun_ref: Some(TargetFilter::TriggeringSource),
-                        demonstrative_object_ref: Some(TargetFilter::TriggeringSource),
+                        demonstrative_object_ref: Some(DemonstrativeObjectPin::object(
+                            TargetFilter::TriggeringSource,
+                        )),
                         ..Default::default()
                     },
                 ),
@@ -19329,6 +20793,87 @@ mod tests {
         }
 
         assert!(parse_that_clause_suffix(" that has an adventures", None).is_none());
+    }
+
+    fn filter_has_property(filter: &TargetFilter, expected: &FilterProp) -> bool {
+        crate::types::ability::filter_contains_filter_prop(filter, &|prop| prop == expected)
+    }
+
+    /// CR 601.2a: cast-origin target qualifiers must not be lowered to the
+    /// current-zone InZone property.
+    #[test]
+    fn parse_target_cast_origin_is_distinct_from_current_zone() {
+        for (text, zone) in [
+            ("target spell cast from a graveyard", Zone::Graveyard),
+            ("target spell cast from your hand", Zone::Hand),
+            ("target spell cast from their library", Zone::Library),
+            ("target spell cast from the command zone", Zone::Command),
+        ] {
+            let (filter, remainder) = parse_target(text);
+            assert_eq!(remainder.trim(), "", "{text}");
+            assert!(filter_has_property(
+                &filter,
+                &FilterProp::CastFromZone { zone }
+            ));
+            assert!(
+                !filter_has_property(&filter, &FilterProp::InZone { zone }),
+                "{text}"
+            );
+        }
+    }
+
+    #[test]
+    fn parse_that_clause_cast_origin_is_zone_parameterized() {
+        for (text, zone) in [
+            (
+                "target spell that wasn't cast from its owner's hand",
+                Zone::Hand,
+            ),
+            (
+                "target spell that wasn’t cast from a graveyard",
+                Zone::Graveyard,
+            ),
+            (
+                "target spell that was not cast from your library",
+                Zone::Library,
+            ),
+        ] {
+            let (filter, remainder) = parse_target(text);
+            assert_eq!(remainder.trim(), "", "{text}");
+            assert!(filter_has_property(
+                &filter,
+                &FilterProp::Not {
+                    prop: Box::new(FilterProp::CastFromZone { zone }),
+                }
+            ));
+        }
+    }
+
+    /// CR 601.2a + CR 707.10: Wash Away's base mode excludes hand-cast
+    /// spells but still admits a spell copy, while cleave removes the bracketed
+    /// restriction before the second parse.
+    #[test]
+    fn parse_wash_away_base_and_cleave_target_modes() {
+        for text in [
+            "target spell that wasn't cast from its owner's hand",
+            "target spell that wasn’t cast from its owner’s hand",
+        ] {
+            let (base, base_remainder) = parse_target(text);
+            assert_eq!(base_remainder.trim(), "");
+            assert!(filter_has_property(
+                &base,
+                &FilterProp::Not {
+                    prop: Box::new(FilterProp::CastFromZone { zone: Zone::Hand }),
+                }
+            ));
+        }
+
+        let (cleave, cleave_remainder) = parse_target("target spell");
+        assert_eq!(cleave_remainder.trim(), "");
+        assert!(!filter_has_property(
+            &cleave,
+            &FilterProp::CastFromZone { zone: Zone::Hand }
+        ));
     }
 
     #[test]
@@ -26360,15 +27905,10 @@ mod tests {
         }
     }
 
-    /// CR 108.3 + CR 109.4: bare "permanents you don't own" — the new
-    /// negated-ownership suffix in `parse_ownership_or_controller_suffix`. With
-    /// no controller and no "but" lead it pushes `Owned { Opponent }` directly
-    /// onto a single `Typed` filter (runtime: owner != controller, i.e. "you
-    /// don't own it"). Distinct from the "but don't own" `And[Typed, Not(..)]`
-    /// shape below, which is left UNCHANGED — proving the bare arm is additive.
-    /// (Agent of Treachery #3304.)
+    /// CR 108.3 + CR 102.3: the bare negated ownership clause includes
+    /// cards owned by your teammates and by opponents.
     #[test]
-    fn parse_type_phrase_permanents_you_dont_own_pushes_owned_opponent() {
+    fn parse_type_phrase_permanents_you_dont_own_negates_owned_you() {
         for text in ["permanents you don't own", "permanents you do not own"] {
             let (filter, rest) = parse_type_phrase_folding(text);
             assert_eq!(rest, "", "fully consumed for {text:?}");
@@ -26376,10 +27916,12 @@ mod tests {
                 panic!("expected single Typed filter for {text:?}, got {filter:?}");
             };
             assert!(
-                tf.properties.contains(&FilterProp::Owned {
-                    controller: ControllerRef::Opponent
+                tf.properties.contains(&FilterProp::Not {
+                    prop: Box::new(FilterProp::Owned {
+                        controller: ControllerRef::You
+                    }),
                 }),
-                "{text:?} must push Owned{{Opponent}}, got {:?}",
+                "{text:?} must negate Owned{{You}}, got {:?}",
                 tf.properties
             );
             // Ownership is independent of control: the bare suffix must NOT pin
@@ -26616,6 +28158,132 @@ mod tests {
             }
         );
         assert_eq!(&input[consumed..], " from among the milled cards");
+    }
+
+    #[test]
+    fn hammerhead_tyrant_compares_its_target_to_the_cast_spell() {
+        let parsed = crate::parser::parse_oracle_text(
+            "Flying\nWhenever you cast a spell, return up to one target nonland permanent an opponent controls with mana value less than or equal to that spell's mana value to its owner's hand.",
+            "Hammerhead Tyrant",
+            &[],
+            &["Creature".to_string()],
+            &[],
+        );
+        let bounce = parsed.triggers[0].execute.as_deref().expect("cast trigger");
+        let crate::types::ability::Effect::Bounce {
+            target: TargetFilter::Typed(filter),
+            ..
+        } = bounce.effect.as_ref()
+        else {
+            panic!(
+                "expected bounce with a filtered target, got {:?}",
+                bounce.effect
+            );
+        };
+        assert!(filter.properties.contains(&FilterProp::Cmc {
+            comparator: Comparator::LE,
+            value: QuantityExpr::Ref {
+                qty: QuantityRef::ObjectManaValue {
+                    scope: ObjectScope::EventSource,
+                },
+            },
+        }));
+    }
+
+    #[test]
+    fn arni_metalbrow_compares_to_each_triggering_creature() {
+        use crate::types::ability::Effect;
+        use crate::types::triggers::TriggerMode;
+
+        let parsed = crate::parser::parse_oracle_text(
+            "Whenever a creature you control attacks or enters attacking, you may pay {1}{R}. If you do, you may put a creature card with mana value less than that creature's mana value from your hand onto the battlefield tapped and attacking.",
+            "Arni Metalbrow",
+            &[],
+            &["Creature".to_string()],
+            &[],
+        );
+        assert_eq!(parsed.triggers.len(), 2);
+        for mode in [TriggerMode::Attacks, TriggerMode::ChangesZone] {
+            let trigger = parsed
+                .triggers
+                .iter()
+                .find(|trigger| trigger.mode == mode)
+                .unwrap_or_else(|| panic!("missing {mode:?} trigger"));
+            if mode == TriggerMode::ChangesZone {
+                assert_eq!(trigger.destination, Some(Zone::Battlefield));
+            }
+            let filter = std::iter::successors(trigger.execute.as_deref(), |node| {
+                node.sub_ability.as_deref()
+            })
+            .find_map(|node| match node.effect.as_ref() {
+                Effect::ChangeZone {
+                    origin: Some(Zone::Hand),
+                    destination: Zone::Battlefield,
+                    target: TargetFilter::Typed(filter),
+                    ..
+                } => Some(filter),
+                _ => None,
+            })
+            .unwrap_or_else(|| panic!("missing filtered hand-to-battlefield effect for {mode:?}"));
+            // A strict upper bound on an integer mana value is encoded as <= MV - 1.
+            assert!(
+                filter.properties.contains(&FilterProp::Cmc {
+                    comparator: Comparator::LE,
+                    value: QuantityExpr::Offset {
+                        inner: Box::new(QuantityExpr::Ref {
+                            qty: QuantityRef::ObjectManaValue {
+                                scope: ObjectScope::EventSource,
+                            },
+                        }),
+                        offset: -1,
+                    },
+                }),
+                "{mode:?} must use the triggering creature's mana value as the exclusive upper bound: {:?}",
+                filter.properties
+            );
+        }
+    }
+
+    #[test]
+    fn nightmares_and_daydreams_delayed_mill_reads_the_cast_spell() {
+        use crate::types::ability::{DelayedTriggerCondition, Effect};
+        use crate::types::triggers::TriggerMode;
+
+        let parsed = crate::parser::parse_oracle_text(
+            "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after IV.)\nI, II, III — Until your next turn, whenever you cast an instant or sorcery spell, target player mills cards equal to that spell's mana value.\nIV — Draw a card. If a graveyard has twenty or more cards in it, draw three cards instead.",
+            "Nightmares and Daydreams",
+            &[],
+            &["Enchantment".to_string()],
+            &["Saga".to_string()],
+        );
+        let chapter = parsed.triggers[0].execute.as_deref().expect("chapter I");
+        let Effect::CreateDelayedTrigger {
+            condition: DelayedTriggerCondition::WheneverEvent { trigger, .. },
+            effect,
+            ..
+        } = chapter.effect.as_ref()
+        else {
+            panic!(
+                "expected the delayed cast trigger, got {:?}",
+                chapter.effect
+            );
+        };
+        assert_eq!(trigger.mode, TriggerMode::SpellCast);
+        assert!(
+            matches!(
+                effect.effect.as_ref(),
+                Effect::Mill {
+                    count: QuantityExpr::Ref {
+                        qty: QuantityRef::ObjectManaValue {
+                            scope: ObjectScope::EventSource
+                        }
+                    },
+                    ..
+                }
+            ),
+            "{:?}",
+            effect.effect
+        );
     }
 
     /// CR 202.3: guard — the fixed-parity head must not shadow the RELATIVE
@@ -27121,6 +28789,106 @@ mod tests {
                 tf.type_filters
             );
         }
+    }
+
+    #[test]
+    fn bare_noncreature_or_subtype_spell_filter_shape() {
+        use crate::parser::oracle::parse_oracle_text;
+        use crate::types::ability::StaticCondition;
+        use crate::types::statics::{CastFreeOrigin, CastFrequency, StaticMode};
+        use crate::types::triggers::TriggerMode;
+
+        // SHAPE: compare complete filters at each production reader's output.
+        let expected = |subtype: &str| TargetFilter::Or {
+            filters: vec![
+                TargetFilter::Typed(TypedFilter {
+                    type_filters: vec![
+                        TypeFilter::Any,
+                        TypeFilter::Non(Box::new(TypeFilter::Creature)),
+                    ],
+                    ..TypedFilter::default()
+                }),
+                TargetFilter::Typed(TypedFilter::new(TypeFilter::Subtype(subtype.into()))),
+            ],
+        };
+        for (name, text, subtype) in [
+            (
+                "Harnesser of Storms",
+                "Whenever you cast a noncreature or Otter spell, you may exile the top card of your library. Until end of turn, you may play that card. This ability triggers only once each turn.",
+                "Otter",
+            ),
+            (
+                "Firespitter Whelp",
+                "Flying\nWhenever you cast a noncreature or Dragon spell, this creature deals 1 damage to each opponent.",
+                "Dragon",
+            ),
+        ] {
+            let parsed = parse_oracle_text(text, name, &[], &["Creature".into()], &[]);
+            let [trigger] = parsed.triggers.as_slice() else {
+                panic!("{name}: expected one trigger, got {:?}", parsed.triggers);
+            };
+            assert_eq!(trigger.mode, TriggerMode::SpellCast, "{name}");
+            assert_eq!(trigger.valid_card, Some(expected(subtype)), "{name}");
+        }
+
+        let parsed = parse_oracle_text(
+            "Flying\nOnce during each of your turns, you may cast a noncreature or Robot spell from your hand without paying its mana cost.",
+            "Vision, Spectral Synthezoid",
+            &[],
+            &["Artifact".into(), "Creature".into()],
+            &[],
+        );
+        let [permission] = parsed.statics.as_slice() else {
+            panic!(
+                "Vision: expected one static ability, got {:?}",
+                parsed.statics
+            );
+        };
+        assert_eq!(
+            permission.mode,
+            StaticMode::CastFromHandFree {
+                frequency: CastFrequency::OncePerTurn,
+                origin: CastFreeOrigin::Hand,
+            }
+        );
+        assert_eq!(permission.affected, Some(expected("Robot")));
+        assert_eq!(permission.condition, Some(StaticCondition::DuringYourTurn));
+    }
+
+    #[test]
+    fn haywire_mite_keeps_a_negated_type_in_both_target_arms() {
+        use crate::types::ability::Effect;
+
+        let parsed = crate::parser::oracle::parse_oracle_text(
+            "When this creature dies, you gain 2 life.\n{G}, Sacrifice this creature: Exile target noncreature artifact or noncreature enchantment.",
+            "Haywire Mite",
+            &[],
+            &["Artifact".into(), "Creature".into()],
+            &["Insect".into()],
+        );
+        let [ability] = parsed.abilities.as_slice() else {
+            panic!("expected one activated ability: {:?}", parsed.abilities);
+        };
+        let Effect::ChangeZone { target, .. } = ability.effect.as_ref() else {
+            panic!("expected exile effect: {:?}", ability.effect);
+        };
+        assert_eq!(
+            target,
+            &TargetFilter::Or {
+                filters: [TypeFilter::Artifact, TypeFilter::Enchantment]
+                    .into_iter()
+                    .map(|head| {
+                        TargetFilter::Typed(TypedFilter {
+                            type_filters: vec![
+                                head,
+                                TypeFilter::Non(Box::new(TypeFilter::Creature)),
+                            ],
+                            ..TypedFilter::default()
+                        })
+                    })
+                    .collect(),
+            }
+        );
     }
 
     #[test]

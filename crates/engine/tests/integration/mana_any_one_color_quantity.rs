@@ -27,8 +27,9 @@ use engine::types::game_state::{
 use engine::types::identifiers::ObjectId;
 use engine::types::mana::{
     parse_mtgjson_mana_cost, ActivationManaColorConstraint, CostPermissionContext,
-    LifePaymentColors, ManaColor, ManaCost, ManaPipId, ManaPool, ManaRestriction, ManaSourceOutput,
-    ManaSourceQuantity, ManaSupertype, ManaType, ManaUnit, PaymentContext, SpellMeta,
+    CouldProduceMeasure, LifePaymentColors, ManaColor, ManaCost, ManaPipId, ManaPool,
+    ManaRestriction, ManaSourceOutput, ManaSourceQuantity, ManaSupertype, ManaType, ManaUnit,
+    PaymentContext, SpellMeta,
 };
 use engine::types::phase::Phase;
 use engine::types::zones::Zone;
@@ -995,6 +996,13 @@ fn snow_mana_echo_multiple_occurrences_keep_selected_aura_and_ordinary_observer(
         .expect("the live row retains each independent selected producer")
         .clone();
     let actual = r.act(selected).unwrap();
+    assert!(
+        !actual.events.iter().any(|event| matches!(
+            event,
+            engine::types::events::GameEvent::StackResolved { .. }
+        )),
+        "tapping the land and resolving its triggered mana abilities creates no stack receipt"
+    );
     // CR 106.3 + CR 608.2d: two echoes choose different actual base types;
     // the Aura independently chooses R, which the base did not produce.
     for (source, color) in [
@@ -6832,7 +6840,10 @@ fn incubation_druid_counts_all_three_of_its_selected_type() {
         .any(|ability| matches!(
             &*ability.effect,
             Effect::Mana {
-                produced: ManaProduction::AnyTypeProduceableBy { .. },
+                produced: ManaProduction::AnyProduceableBy {
+                    measure: CouldProduceMeasure::Types,
+                    ..
+                },
                 ..
             }
         )));
@@ -6880,7 +6891,10 @@ fn counted_color_sets_preserve_one_unit_and_empty_choice_controls() {
             };
             assert!(match name {
                 "Mox Amber" => matches!(produced, ManaProduction::AnyOneColorAmongPermanents { .. }),
-                "Exotic Orchard" => matches!(produced, ManaProduction::OpponentLandColors { .. }),
+                "Exotic Orchard" => matches!(
+                    produced,
+                    ManaProduction::AnyProduceableBy { measure: CouldProduceMeasure::Colors, .. }
+                ),
                 "Arcane Signet" => matches!(produced, ManaProduction::AnyInCommandersColorIdentity { .. }),
                 _ => unreachable!(),
             });

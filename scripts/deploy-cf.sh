@@ -8,6 +8,11 @@ cd "$(dirname "$0")/.."
 # which decodes transparently). Fail early if brotli is missing.
 command -v brotli >/dev/null || { echo "ERROR: brotli required (brew install brotli)"; exit 1; }
 
+# Every declared locale card-art shard must be present and no stale whole map
+# may ride into dist. External mode: the client reads the shards from R2
+# (DATA_BASE_URL), where the manifest upload loop below puts them.
+bash scripts/lib/require-locale-art-shards.sh external data-files.json client/public
+
 PROJECT_NAME="${1:-commandtable}"
 R2_BUCKET="commandtable-data"
 R2_PUBLIC="https://data.commandtable.win"
@@ -20,8 +25,6 @@ export AUDIO_BASE_URL="${AUDIO_BASE_URL:-$R2_PUBLIC/audio}"
 # Per-locale content-i18n sidecars are offloaded to R2 like card-data.json;
 # the {lng} template resolves to where the upload loop below PUTs them.
 export CARD_DATA_LOCALE_URL_TEMPLATE="${CARD_DATA_LOCALE_URL_TEMPLATE:-$R2_PUBLIC/card-data.{lng}.json}"
-# Per-locale card-art maps, same lifecycle as the content sidecars above.
-export SCRYFALL_IMAGES_LOCALE_URL_TEMPLATE="${SCRYFALL_IMAGES_LOCALE_URL_TEMPLATE:-$R2_PUBLIC/scryfall-images.v2.{lng}.json}"
 
 DEPLOY_CACHE=".deploy-cache"
 touch "$DEPLOY_CACHE"
@@ -159,8 +162,7 @@ rm -f client/dist/card-data.json client/dist/card-data.json.br
 rm -f client/dist/card-data-[0-9a-f]*.json client/dist/card-data-[0-9a-f]*.json.br  # not card-data-meta.json
 # Locale sidecars (card-data.<lng>.json) — served from R2, strip from bundle.
 rm -f client/dist/card-data.??.json client/dist/card-data.??.json.br
-# Locale card-art maps (scryfall-images.v2.<lng>.json) — same, served from R2.
-rm -f client/dist/scryfall-images.v2.??.json client/dist/scryfall-images.v2.??.json.br
+# Locale card-art shards are manifest entries: uploaded to R2 above and stripped from dist below.
 rm -f client/dist/coverage-data.json client/dist/coverage-data.json.br
 rm -f client/dist/coverage-summary.json client/dist/coverage-summary.json.br
 rm -f client/dist/audio/music/ct-*.m4a

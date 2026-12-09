@@ -971,7 +971,7 @@ pub(crate) fn unanchored_defending_player_deferral(
 /// true exactly where the original `check_static_ability` loop reached
 /// `return true` for a matching-mode definition. Callers pre-check
 /// `def.mode == *mode`.
-fn static_ability_match_applies(
+pub(crate) fn static_ability_match_applies(
     state: &GameState,
     mode: &StaticMode,
     context: &StaticCheckContext,
@@ -2195,8 +2195,7 @@ pub fn player_cannot_be_targeted_by_with_source_name(
     use crate::game::keywords::ProtectionSourceRef;
 
     let source = state
-        .objects
-        .get(&source_id)
+        .targeting_source_object(source_id)
         .map_or(ProtectionSourceRef::NameOnly, ProtectionSourceRef::Live);
     player_cannot_be_targeted_from(
         state,
@@ -2281,7 +2280,7 @@ pub fn player_protection_from_with_source_name(
     player_protection_from_object_with_source_name(
         state,
         player_id,
-        source.and_then(|id| state.objects.get(&id)),
+        source.and_then(|id| state.targeting_source_object(id)),
         source_name,
     )
 }
@@ -5215,6 +5214,7 @@ mod tests {
                 description: None,
                 source_name: String::new(),
                 subject_match_count: None,
+                damage_total: None,
                 die_result: None,
                 provenance: None,
             },

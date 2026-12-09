@@ -1,4 +1,9 @@
 {
+  "priorZoneChoices": {
+    "heading": "先前的选择",
+    "declined": "未选择",
+    "object": "物件 #{{id}}"
+  },
   "abilityBlock": {
     "badge": "已阻止",
     "cantActivateDuring": "现在无法起动",
@@ -18,7 +23,8 @@
     "confirmAttackers": "确认攻击者（{{count}}）",
     "confirmBlockers": "确认阻挡者（{{count}}）",
     "endContinuousEffect": "结束{{source}}的效应 ——",
-    "pass": "让过",
+    "pass": "让过本回合",
+    "stopPassing": "停止自动让过",
     "passToEndTooltip": "自动让过直到结束步骤，除非被选择、停止点或完全操控中断。快捷键：Enter。",
     "priorityTooltip": "让过优先权。若堆叠为空，则推进至当前优先权窗口之后。快捷键：空格。",
     "resetBlocks": "重置阻挡",
@@ -32,7 +38,7 @@
   "advance": {
     "passPriority": "让过优先权",
     "resolve": "结算",
-    "toPhase": "前往{{phase}}"
+    "toNextTurn": "下一回合"
   },
   "adventureCast": {
     "adventureFallback": "历险",
@@ -891,6 +897,7 @@
       "title": "将其余的按顺序置于牌库底"
     },
     "sacrifice": {
+      "subtitleRange": "选择{{min}}至{{max}}个要牺牲的永久物",
       "subtitle_one": "选择{{count}}个要牺牲的永久物",
       "subtitle_other": "选择{{count}}个要牺牲的永久物",
       "title": "牺牲"
@@ -940,8 +947,9 @@
       }
     },
     "spellCopyOrder": {
-      "subtitle": "选择其复制品将下一个进入堆叠的咒语",
-      "title": "排列复制品顺序"
+      "subtitle": "选择接下来要将其复制品放上堆叠的咒语或异能",
+      "title": "排列复制品顺序",
+      "unknownEntry": "咒语或异能"
     },
     "memberOrder": {
       "title": "排列牌张顺序",
@@ -1413,6 +1421,7 @@
     "simulate": "模拟（进入战场效应、触发式异能 + 状态动作）"
   },
   "debugPanel": {
+    "checkpointOutsideActiveGame": "此检查点不属于当前对局。",
     "aiDecisionUnavailable": "本局游戏无法使用 AI 决策诊断。",
     "aiDecisionVisibility": "显示 AI 决策"
   },
@@ -1524,12 +1533,6 @@
     "title": "免费施放一个咒语",
     "titlePlay": "免费使用牌"
   },
-  "fullControl": {
-    "label": "控制",
-    "off": "完全控制已关闭",
-    "on": "完全控制已开启",
-    "tooltip": "在无操作的时机保留优先权窗口，而不是自动让过。快捷键：F。"
-  },
   "gamePage": {
     "abilityChoice": {
       "subtitleActivate": "起动此异能？",
@@ -1629,10 +1632,14 @@
       "defeat": "失败",
       "draw": "平局",
       "duration": "时长：{{time}}",
+      "finalBoardUnavailable": "最终战场不可用",
       "lifeSummary": "你：<player>{{playerLife}}</player> <sep>/</sep> 对手：<opponent>{{opponentLife}}</opponent>",
       "rematch": "再战一局",
+      "reviewBanner": "游戏结束：正在查看战场",
+      "showResults": "查看结果",
       "turns": "回合数：{{count}}",
-      "victory": "胜利"
+      "victory": "胜利",
+      "viewBoard": "查看战场"
     },
     "manaRestrictions": {
       "anySpell": "任意",
@@ -1785,7 +1792,8 @@
     "toasts": {
       "connectionFailed": "连接失败。请在设置中重试或更改服务器。",
       "eliminatedSpectating": "你已被淘汰。现在进入观战。",
-      "retainedTerminalUnreadable": "无法读取已保留的终局投递"
+      "retainedTerminalUnreadable": "无法读取已保留的终局投递",
+      "localSaveFailed": "无法保存当前对局。"
     }
   },
   "gameSetup": {
@@ -1906,12 +1914,14 @@
   },
   "lifeTotal": {
     "playerLabel": "P{{seat}}",
+    "sharedTeam": "共享团队生命",
     "libraryLabel": "CARDS",
     "libraryTooltip": "Horde没有生命总值——伤害改为磨其牌库。当Horde牌库为空且未操控生物时落败（此套牌：{{library}}张牌，{{creatures}}个生物）。",
     "creaturesLeft_one": "剩余{{count}}个生物",
     "creaturesLeft_few": "剩余{{count}}个生物",
     "creaturesLeft_many": "剩余{{count}}个生物",
-    "creaturesLeft_other": "剩余{{count}}个生物"
+    "creaturesLeft_other": "剩余{{count}}个生物",
+    "surplus": "{{life}} 点生命，比初始总值多 {{surplus}}"
   },
   "log": {
     "abilityActivated": "异能已起动（来源 {{sourceId}}）",
@@ -2273,10 +2283,6 @@
     "fromCompanion": "来自伙伴",
     "fromSideboard": "来自备牌"
   },
-  "passButton": {
-    "done": "完成",
-    "resolve": "结算"
-  },
   "permanent": {
     "attackingCount": "攻击{{count}}",
     "blockedBy": "被{{names}}阻挡",
@@ -2427,6 +2433,7 @@
     "landsAbbr": "地",
     "manaAvailable": "{{untapped}}/{{total}}块地未横置",
     "opponent": "对手{{seat}}",
+    "seat": "座位 {{seat}}",
     "otherAbbr": "其他",
     "out": "出局",
     "phasedOut": "已跃离",
@@ -2569,6 +2576,7 @@
     "cost": {
       "card": "牌",
       "cards": "牌",
+      "countAnyNumber": "任意",
       "discard": "弃{{count}}张{{cards}}",
       "exile": "从{{zone}}放逐{{count}}张{{cards}}",
       "filteredCard": "{{types}}牌",
@@ -2713,6 +2721,8 @@
     "readAbility": "Read ability and printed card text",
     "activated": "起动式",
     "casting": "正在施放…",
+    "hideAbilityText": "隐藏异能文字",
+    "showAbilityText": "显示异能文字",
     "collapsePanel": "折叠堆叠面板",
     "dockLeft": "将堆叠停靠在左侧",
     "dockRight": "将堆叠停靠在右侧",
@@ -2729,6 +2739,7 @@
     "paidKicked": "已增幅",
     "paidKickedTimes": "增幅 ×{{count}}",
     "paidManaSpent": "{{amount}}点法术力",
+    "paidXValueWithMana": "{{x}} · {{mana}}",
     "paidXValue": "X={{value}}",
     "revealedCards": "已展示：{{cards}}",
     "selectedModes": "已选模式",
@@ -2950,7 +2961,7 @@
     "zoneTitle": "{{zone}}（{{count}}）"
   },
   "zoneOpponentChooser": {
-    "orderSubtitle": "选择接下来由谁进行选择。",
+    "orderSubtitle": "请选择接下来处理哪位玩家的选择。",
     "orderTitle": "选择下一位牌手",
     "substituteSubtitle": "选择由谁做出此选择。",
     "substituteTitle": "选择牌手",
@@ -3172,5 +3183,36 @@
   },
   "triggerTag": {
     "more": "另有{{n}}个"
+  },
+  "priorityControl": {
+    "label": "优先权设置",
+    "FullControl": "完全控制",
+    "Standard": "普通",
+    "SkipLowUseWindows": "减少停顿",
+    "AutoPass": "自动让过",
+    "description": {
+      "FullControl": "每次获得优先权时都停下。",
+      "Standard": "当你可以行动时或在指定的停顿点停下。",
+      "SkipLowUseWindows": "堆叠为空时，每个回合都会在维持、抓牌和结束步骤让过，即使你有可用的瞬间或异能。你的停顿点仍然有效。",
+      "AutoPass": "在每个获得优先权的时机都让过，包括对对手的咒语和异能的应对。仅在游戏要求你作出决定时停下，直到你关闭此模式。"
+    }
+  },
+  "playerBar": {
+    "detailsTitle": "栏详情",
+    "moreAria": "显示更多栏详情"
+  },
+  "stateDisplay": {
+    "turn": {
+      "beforeGame": "第1回合前",
+      "named": "{{player}}的回合",
+      "noOwner": "回合继续（无主动牌手）",
+      "teamNamed": "{{team}}的回合",
+      "theirs": "对手的回合",
+      "yourTeam": "你队伍的回合",
+      "yours": "你的回合"
+    },
+    "status": {
+      "openingHands": "起手牌"
+    }
   }
 }

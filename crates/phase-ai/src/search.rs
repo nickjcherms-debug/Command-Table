@@ -33,8 +33,8 @@ use engine::types::zones::Zone;
 use crate::card_value::{cmp_keep, intrinsic_value, keep_key};
 use crate::cast_facts::cast_facts_for_action;
 use crate::combat_ai::{
-    choose_attackers_with_targets_with_profile_and_deadline_and_threat,
-    choose_blockers_with_profile, AttackTargetingContext, CombatLookahead,
+    choose_attackers_with_targets_with_profile_and_deadline_and_threat, choose_blocker_declaration,
+    AttackTargetingContext, CombatLookahead,
 };
 use crate::config::{AiConfig, PlannerMode, ThreatAwareness};
 use crate::context::AiContext;
@@ -5398,44 +5398,18 @@ pub(crate) fn deterministic_choice(
         ..
     } = &state.waiting_for
     {
-        if let Some(combat) = &state.combat {
-            // CR 509.1: Blockers may only be declared against attackers attacking
-            // the defending player or a planeswalker/battle they control. In a
-            // multi-defender pod, `combat.attackers` carries attackers heading to
-            // every defender — filter to those targeting the AI before evaluating
-            // block objective and assignments.
-            let attacker_ids: Vec<_> = combat
-                .attackers
-                .iter()
-                .filter(|a| a.defending_player == ai_player)
-                .map(|a| a.object_id)
-                .collect();
-            let assignments = choose_blockers_with_profile(
-                state,
-                ai_player,
-                &attacker_ids,
-                &config.profile,
-                Some(valid_block_targets),
-            );
-            // CR 509.1c: a block tax is an offer the defender may
-            // take. Accepting keeps the taxed blockers; refusing lets the engine
-            // substitute its tax-free witness, which drops every one of them.
-            let default_features = crate::features::DeckFeatures::default();
-            let features = context
-                .and_then(|context| context.session.features.get(&ai_player))
-                .unwrap_or(&default_features);
-            let posture =
-                crate::combat_tax::plan_block_tax(state, ai_player, features, &assignments);
-            return Some(engine::game::combat::complete_blocker_proposal(
-                state,
-                ai_player,
-                &assignments,
-                posture,
-            ));
-        }
-        return Some(GameAction::DeclareBlockers {
-            assignments: Vec::new(),
-        });
+        let default_features = DeckFeatures::default();
+        let features = context
+            .map(|context| context.session.as_ref())
+            .and_then(|session| session.features.get(&ai_player))
+            .unwrap_or(&default_features);
+        return Some(choose_blocker_declaration(
+            state,
+            ai_player,
+            &config.profile,
+            valid_block_targets,
+            features,
+        ));
     }
 
     None
@@ -5495,40 +5469,17 @@ fn deterministic_combat_choice(
         ..
     } = &state.waiting_for
     {
-        if let Some(combat) = &state.combat {
-            // CR 509.1: Filter to attackers targeting the AI; see deterministic_choice.
-            let attacker_ids: Vec<_> = combat
-                .attackers
-                .iter()
-                .filter(|a| a.defending_player == ai_player)
-                .map(|a| a.object_id)
-                .collect();
-            let assignments = choose_blockers_with_profile(
-                state,
-                ai_player,
-                &attacker_ids,
-                profile,
-                Some(valid_block_targets),
-            );
-            // CR 509.1c: a block tax is an offer the defender may
-            // take. Accepting keeps the taxed blockers; refusing lets the engine
-            // substitute its tax-free witness, which drops every one of them.
-            let default_features = crate::features::DeckFeatures::default();
-            let features = session
-                .and_then(|session| session.features.get(&ai_player))
-                .unwrap_or(&default_features);
-            let posture =
-                crate::combat_tax::plan_block_tax(state, ai_player, features, &assignments);
-            return Some(engine::game::combat::complete_blocker_proposal(
-                state,
-                ai_player,
-                &assignments,
-                posture,
-            ));
-        }
-        return Some(GameAction::DeclareBlockers {
-            assignments: Vec::new(),
-        });
+        let default_features = DeckFeatures::default();
+        let features = session
+            .and_then(|session| session.features.get(&ai_player))
+            .unwrap_or(&default_features);
+        return Some(choose_blocker_declaration(
+            state,
+            ai_player,
+            profile,
+            valid_block_targets,
+            features,
+        ));
     }
 
     None
@@ -6411,6 +6362,7 @@ mod tests {
             PactTerminalOutcome::Draw => Effect::DamageEachPlayer {
                 amount: QuantityExpr::Fixed { value: 20 },
                 player_filter: PlayerFilter::All,
+                damage_source: None,
             },
         };
         let mut trigger = TriggerDefinition::new(TriggerMode::Phase)
@@ -7900,7 +7852,7 @@ mod tests {
         state.waiting_for = WaitingFor::UnlessPayment {
             player: payer,
             cost,
-            pending_effect: Box::new(pending_effect),
+            pending_effect: Box::new(pending_effect.into()),
             trigger_event: None,
             effect_description: None,
             remaining,
@@ -10286,6 +10238,7 @@ mod tests {
                 current_slot: 0,
                 selected_slots: Vec::new(),
                 current_legal_targets: vec![TargetRef::Object(opp_creature)],
+                repair: None,
             },
             source_id: None,
             description: None,
@@ -11291,6 +11244,7 @@ mod tests {
                 current_slot: 0,
                 selected_slots: Vec::new(),
                 current_legal_targets,
+                repair: None,
             },
         };
         state
@@ -14131,6 +14085,7 @@ mod tests {
                     TargetRef::Player(PlayerId(0)),
                     TargetRef::Player(PlayerId(1)),
                 ],
+                repair: None,
             },
             source_id: None,
             description: None,
@@ -15267,6 +15222,7 @@ mod tests {
             picks: Some(Vec::new()),
             can_keep_rest: true,
             announcer_election: None,
+            announcement_repair: None,
         };
 
         let action = fallback_action_default(&state).expect("fallback returns an action");
@@ -15298,6 +15254,7 @@ mod tests {
             picks: Some(Vec::new()),
             can_keep_rest: false,
             announcer_election: None,
+            announcement_repair: None,
         };
 
         let action = fallback_action_default(&state).expect("fallback returns an action");
@@ -15331,6 +15288,7 @@ mod tests {
             picks: Some(Vec::new()),
             can_keep_rest: false,
             announcer_election: None,
+            announcement_repair: None,
         };
 
         let action = fallback_action_default(&state).expect("fallback returns an action");
@@ -18657,6 +18615,7 @@ mod tests {
             library_owner: ai,
             cards: pool.clone(),
             keep_count: 1,
+            public_keep_count: Some(1),
             up_to: true,
             selectable_cards: pool,
             kept_destination: None,
@@ -18667,6 +18626,9 @@ mod tests {
             source_id: None,
             enter_tapped: false,
             enters_attacking: false,
+            enter_with_counters: vec![],
+            second_keep: None,
+            prior_kept: vec![],
         };
 
         let config = create_config(AiDifficulty::VeryHard, Platform::Native);
@@ -18785,6 +18747,7 @@ mod tests {
                 // Filter matched one of three while `keep_count` is 2 — the
                 // shape Step 6's handler clamp makes answerable at all.
                 keep_count: 2,
+                public_keep_count: Some(2),
                 up_to: false,
                 selectable_cards: vec![pool[0]],
                 kept_destination: None,
@@ -18795,6 +18758,9 @@ mod tests {
                 source_id: None,
                 enter_tapped: false,
                 enters_attacking: false,
+                enter_with_counters: vec![],
+                second_keep: None,
+                prior_kept: vec![],
             }
         });
         push("SurveilChoice", &|state| WaitingFor::SurveilChoice {
@@ -18858,6 +18824,7 @@ mod tests {
         push("ChooseFromZoneChoice", &|state| {
             let source = vanilla_in_hand(state, PlayerId(0));
             WaitingFor::ChooseFromZoneChoice {
+                prior_choices: Default::default(),
                 player: PlayerId(0),
                 cards: hand_pool(state, PlayerId(0), 3),
                 count: 1,
@@ -18878,6 +18845,9 @@ mod tests {
                 up_to: false,
                 unless_filter: None,
                 discard_frame: None,
+                occurrence_owner: Some(
+                    engine::types::game_state::DiscardOccurrenceOwner::EnclosingAction,
+                ),
             }
         });
         push("EffectZoneChoice", &|state| {
@@ -18956,7 +18926,8 @@ mod tests {
             WaitingFor::WardDiscardChoice {
                 player: PlayerId(0),
                 cards: hand_pool(state, PlayerId(0), 3),
-                pending_effect: stub_pending_effect(source, PlayerId(1)),
+                pending_effect: stub_pending_effect(source, PlayerId(1)).into(),
+                trigger_event: None,
                 remaining: 1,
                 filter: None,
             }
@@ -18969,7 +18940,7 @@ mod tests {
             WaitingFor::WardSacrificeChoice {
                 player: PlayerId(0),
                 permanents,
-                pending_effect: stub_pending_effect(source, PlayerId(1)),
+                pending_effect: stub_pending_effect(source, PlayerId(1)).into(),
                 remaining: 1,
                 min_total_power: None,
                 trigger_event: None,
@@ -18983,7 +18954,7 @@ mod tests {
             WaitingFor::UnlessBounceChoice {
                 player: PlayerId(0),
                 permanents,
-                pending_effect: stub_pending_effect(source, PlayerId(1)),
+                pending_effect: stub_pending_effect(source, PlayerId(1)).into(),
                 remaining: 1,
             }
         });
@@ -19461,6 +19432,7 @@ mod tests {
         let source = vanilla_in_hand(&mut state, ai);
         let cards = hand_pool(&mut state, ai, 3);
         state.waiting_for = WaitingFor::ChooseFromZoneChoice {
+            prior_choices: Default::default(),
             player: ai,
             cards,
             count: 2,
@@ -19583,7 +19555,8 @@ mod tests {
         state.waiting_for = WaitingFor::WardDiscardChoice {
             player: ai,
             cards: cards.clone(),
-            pending_effect: stub_pending_effect(source, PlayerId(1)),
+            pending_effect: stub_pending_effect(source, PlayerId(1)).into(),
+            trigger_event: None,
             remaining: 1,
             filter: None,
         };
@@ -20083,6 +20056,8 @@ mod tests {
             enter_tapped: false,
             enters_attacking: false,
             source: engine::types::ability::DigSource::Library,
+            enter_with_counters: vec![],
+            second_keep: None,
         });
         let spell_id = builder.id();
         let mut runner = scenario.build();

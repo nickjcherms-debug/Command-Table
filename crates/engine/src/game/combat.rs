@@ -6,11 +6,12 @@ use serde::{Deserialize, Serialize};
 use super::game_object::GameObject;
 use super::players;
 use crate::game::filter::{matches_target_filter, type_filter_matches, FilterContext};
-use crate::game::functioning_abilities::static_kind_present;
+use crate::game::functioning_abilities::{battlefield_active_statics, static_kind_present};
 use crate::game::game_object::ObjectIncarnationRefExt;
 use crate::types::ability::{
     AttackRelationReading, AttackerBlockStatus, ContinuousModification, ControllerRef,
-    StaticCondition, StaticDefinition, TargetFilter, TargetRef,
+    GameRestriction, ProhibitedActivity, StaticCondition, StaticDefinition, TargetFilter,
+    TargetRef,
 };
 use crate::types::card_type::{CoreType, Supertype};
 use crate::types::events::GameEvent;
@@ -53,10 +54,10 @@ pub use crate::types::attack_target::AttackTarget;
 ///
 /// Representation: named compile-time presence flags, NOT a no-bool-flags
 /// anti-pattern — these are independent existence facts, not one
-/// choice-encoding bool — plus ONE lazily-resolved carrier list
-/// (`can_attack_with_defender_carriers`), which is a resolved object set rather
-/// than an existence fact; see its own doc comment for why it is cached, why it
-/// is lazy, and why it carries no presence gate of its own. An `EnumSet` is
+/// choice-encoding bool — plus TWO lazily-resolved object sets
+/// (`can_attack_with_defender_carriers`, `cant_be_attacked`), which are
+/// resolved object sets rather than existence facts; see their own doc comments
+/// for why they are cached and why they are lazy. An `EnumSet` is
 /// rejected because `enumset` is not a workspace dependency and `StaticMode` is
 /// not fieldless (it carries data variants such as `MaxUntapPerType { filter,
 /// max }` and `Other(String)`). Named flags read clearer than a runtime set
@@ -92,6 +93,12 @@ struct CombatStaticGates {
     /// `anchored_remote_permission_does_not_scale_static_scans_with_the_defender_universe`
     /// is revert-failing on the cache.
     can_attack_with_defender_carriers: OnceCell<Vec<ObjectId>>,
+    /// CR 506.3 + CR 508.1b/c: planeswalkers and battles an active
+    /// `CantBeAttacked` static removes from the legal destinations. Resolved
+    /// lazily by [`permanent_cant_be_attacked`] on the first permanent
+    /// destination a query asks about, so a player-only query (and every
+    /// board without the static, via its presence gate) never sweeps.
+    cant_be_attacked: OnceCell<HashSet<ObjectId>>,
 }
 
 impl CombatStaticGates {
@@ -116,6 +123,7 @@ impl CombatStaticGates {
                 StaticModeKind::AttackOnlyNeighbor,
             ),
             can_attack_with_defender_carriers: OnceCell::new(),
+            cant_be_attacked: OnceCell::new(),
         }
     }
 
@@ -1498,6 +1506,14 @@ pub fn choose_entry_attack_target_or_enter(
     object_id: ObjectId,
     controller: PlayerId,
 ) -> Option<PlayerId> {
+    // CR 506.3a + CR 800.4a: a departure can remove the continuous effect
+    // that made this entrant a creature when its choice was first offered.
+    super::layers::flush_layers(state);
+    let entrant = state.objects.get(&object_id)?;
+    if !entrant.card_types.core_types.contains(&CoreType::Creature) {
+        return None;
+    }
+
     let valid_targets = valid_entry_attack_targets(
         state,
         controller,
@@ -3391,6 +3407,7 @@ const MAX_ADVISORY_BLOCK_DECLARATION_PRODUCT: usize = 64;
 /// the exact candidate-pair universe used to find the tax-free maximum.
 struct BlockDeclarationConstraints {
     player: PlayerId,
+    max_new_blockers: usize,
     /// Legal per-blocker declarations, including the empty choice. Enumerating
     /// this product respects each blocker's capacity before search rather than
     /// exploring every raw pair subset and rejecting almost all of them at a
@@ -3594,6 +3611,7 @@ impl BlockDeclarationConstraints {
 
         Self {
             player,
+            max_new_blockers: distinct_blocker_allowance(state, player),
             choices,
             requirements,
             future_requirement_satisfaction,
@@ -3659,19 +3677,75 @@ impl BlockDeclarationConstraints {
         let mut best = (Vec::new(), 0);
         let mut chosen = Vec::new();
         let mut upper_bound_memo = HashMap::new();
-        self.search_free(state, 0, &mut chosen, &mut best, &mut upper_bound_memo);
+        self.search_free(
+            state,
+            0,
+            self.max_new_blockers,
+            &mut chosen,
+            &mut best,
+            &mut upper_bound_memo,
+        );
         best
+    }
+
+    fn find_declaration(
+        &self,
+        start: usize,
+        remaining_blockers: usize,
+        chosen: &mut Vec<(ObjectId, ObjectId)>,
+        budget: &mut usize,
+        accept: &mut impl FnMut(&[(ObjectId, ObjectId)]) -> bool,
+    ) -> bool {
+        #[cfg(feature = "test-support")]
+        crate::game::perf_counters::record_preferred_blocker_search_node();
+
+        let Some(left) = budget.checked_sub(1) else {
+            return false;
+        };
+        *budget = left;
+        if accept(chosen) {
+            return true;
+        }
+        if remaining_blockers == 0 {
+            return false;
+        }
+        for (index, choices) in self.choices.iter().enumerate().skip(start) {
+            for choice in choices.iter().filter(|choice| !choice.is_empty()) {
+                if *budget == 0 {
+                    return false;
+                }
+                let len = chosen.len();
+                chosen.extend_from_slice(choice);
+                if self.find_declaration(index + 1, remaining_blockers - 1, chosen, budget, accept)
+                {
+                    return true;
+                }
+                chosen.truncate(len);
+            }
+        }
+        false
     }
 
     fn search_free(
         &self,
         state: &GameState,
         index: usize,
+        remaining_blockers: usize,
         chosen: &mut Vec<(ObjectId, ObjectId)>,
         best: &mut (Vec<(ObjectId, ObjectId)>, u32),
         upper_bound_memo: &mut HashMap<(usize, Vec<bool>), u32>,
     ) {
-        let upper_bound = self.partial_score_upper_bound(state, index, chosen, upper_bound_memo);
+        #[cfg(feature = "test-support")]
+        crate::game::perf_counters::record_blocker_requirement_search_node();
+
+        // CR 509.1b: Each nonempty choice uses one distinct blocker. Once the
+        // cap is filled, the only remaining legal choices are empty.
+        let complete = index == self.choices.len() || remaining_blockers == 0;
+        let upper_bound = if complete {
+            self.score_with_state(state, chosen)
+        } else {
+            self.partial_score_upper_bound(state, index, chosen, upper_bound_memo)
+        };
         // A final declaration can only grow from this prefix. When the best
         // possible score merely ties the incumbent, a longer prefix cannot
         // improve the shortest-witness tie break; an equal-length prefix can
@@ -3685,25 +3759,27 @@ impl BlockDeclarationConstraints {
         {
             return;
         }
-        if index == self.choices.len() {
+        if complete {
             if validate_blockers_core(state, self.player, chosen).is_ok()
                 && compute_block_tax(state, chosen).is_none()
             {
-                let score = self.score_with_state(state, chosen);
-                let better = score > best.1
-                    || (score == best.1
-                        && (chosen.len() < best.0.len()
-                            || (chosen.len() == best.0.len() && *chosen < best.0)));
-                if better {
-                    *best = (chosen.clone(), score);
-                }
+                // The bound is exact here, and the tie-break check above has
+                // already established that this declaration improves on best.
+                *best = (chosen.clone(), upper_bound);
             }
             return;
         }
         for choice in &self.choices[index] {
             let start = chosen.len();
             chosen.extend(choice.iter().copied());
-            self.search_free(state, index + 1, chosen, best, upper_bound_memo);
+            self.search_free(
+                state,
+                index + 1,
+                remaining_blockers - usize::from(!choice.is_empty()),
+                chosen,
+                best,
+                upper_bound_memo,
+            );
             chosen.truncate(start);
         }
     }
@@ -3843,6 +3919,20 @@ fn blocker_assignment_choices(
     output
 }
 
+/// CR 509.1b: Maximum number of distinct blockers this defender can declare
+/// under the player-scoped and combat-wide caps. Uncapped returns `usize::MAX`.
+pub fn distinct_blocker_allowance(state: &GameState, player: PlayerId) -> usize {
+    max_blockers_for_player(state, player)
+        .map(|max| max as usize)
+        .into_iter()
+        .chain(
+            max_blockers_each_combat(state)
+                .map(|max| (max as usize).saturating_sub(declared_blocker_count(state))),
+        )
+        .min()
+        .unwrap_or(usize::MAX)
+}
+
 /// CR 509.1c: complete an AI/generated blocker proposal through the same
 /// maximum-requirement authority as a player declaration. A valid maximum
 /// proposal whose tax (if any) `posture` admits is preserved; every other
@@ -3856,15 +3946,56 @@ pub fn complete_blocker_proposal(
 ) -> crate::types::actions::GameAction {
     let constraints = BlockDeclarationConstraints::build(state, player);
     let required = constraints.max_free_score(state);
-    let valid = validate_blockers_core(state, player, proposed).is_ok()
-        && constraints.score_with_state(state, proposed) >= required
-        && !block_tax_rejects(state, player, proposed, posture);
+    let valid = blocker_proposal_is_accepted(state, &constraints, required, proposed, posture);
     let assignments = if valid {
         proposed.to_vec()
     } else {
         constraints.best_free_declaration(state).0
     };
     crate::types::actions::GameAction::DeclareBlockers { assignments }
+}
+
+/// Upper bound on candidate declarations `find_blocker_proposal` examines, so a
+/// wide board with no preferred declaration stays bounded.
+pub const MAX_PREFERRED_BLOCKER_PROPOSALS: usize = 1024;
+
+/// CR 509.1b + CR 509.1c: the first legal declaration within the distinct-blocker
+/// allowance (in choice order) that satisfies the caller's preference and the
+/// same acceptance check as `complete_blocker_proposal`. Examines at most
+/// `MAX_PREFERRED_BLOCKER_PROPOSALS` candidates.
+pub fn find_blocker_proposal(
+    state: &GameState,
+    player: PlayerId,
+    posture: CombatTaxPosture,
+    mut prefer: impl FnMut(&[(ObjectId, ObjectId)]) -> bool,
+) -> Option<crate::types::actions::GameAction> {
+    let constraints = BlockDeclarationConstraints::build(state, player);
+    let required = constraints.max_free_score(state);
+    let mut assignments = Vec::new();
+    let mut budget = MAX_PREFERRED_BLOCKER_PROPOSALS;
+    let found = constraints.find_declaration(
+        0,
+        constraints.max_new_blockers,
+        &mut assignments,
+        &mut budget,
+        &mut |proposed| {
+            prefer(proposed)
+                && blocker_proposal_is_accepted(state, &constraints, required, proposed, posture)
+        },
+    );
+    found.then_some(crate::types::actions::GameAction::DeclareBlockers { assignments })
+}
+
+fn blocker_proposal_is_accepted(
+    state: &GameState,
+    constraints: &BlockDeclarationConstraints,
+    required: u32,
+    proposed: &[(ObjectId, ObjectId)],
+    posture: CombatTaxPosture,
+) -> bool {
+    validate_blockers_core(state, constraints.player, proposed).is_ok()
+        && constraints.score_with_state(state, proposed) >= required
+        && !block_tax_rejects(state, constraints.player, proposed, posture)
 }
 
 /// CR 509.1c + CR 509.1f: does this proposal's block tax disqualify it under `posture`?
@@ -3902,9 +4033,8 @@ pub fn complete_blocker_proposals(
     proposals
         .iter()
         .map(|proposal| {
-            let valid = validate_blockers_core(state, player, proposal).is_ok()
-                && constraints.score_with_state(state, proposal) >= required
-                && !block_tax_rejects(state, player, proposal, posture);
+            let valid =
+                blocker_proposal_is_accepted(state, &constraints, required, proposal, posture);
             crate::types::actions::GameAction::DeclareBlockers {
                 assignments: if valid {
                     proposal.clone()
@@ -3945,17 +4075,12 @@ fn validate_blockers_core(
 ) -> Result<(), String> {
     // CR 509.1b: Block restrictions make the declaration illegal if disobeyed.
     if let Some(max) = max_blockers_each_combat(state) {
-        let already_declared = state
-            .combat
-            .as_ref()
-            .map(|combat| combat.blocker_to_attacker.keys().count())
-            .unwrap_or(0);
         let newly_declared = assignments
             .iter()
             .map(|(blocker_id, _)| *blocker_id)
             .collect::<std::collections::HashSet<_>>()
             .len();
-        if (already_declared + newly_declared) as u32 > max {
+        if declared_blocker_count(state) + newly_declared > max as usize {
             return Err(format!(
                 "No more than {} creature(s) can block each combat",
                 max
@@ -4218,6 +4343,16 @@ fn validate_blockers_core(
             .or_default()
             .push(blocker_id);
         *attackers_per_blocker.entry(blocker_id).or_default() += 1;
+    }
+
+    // CR 509.1b + CR 805.10d: Count distinct blockers under their controller's
+    // cap, including creatures blocking attackers aimed at a teammate.
+    if let Some(max) = max_blockers_for_player(state, player) {
+        if attackers_per_blocker.len() > max as usize {
+            return Err(format!(
+                "You can't block with more than {max} creature(s) this combat"
+            ));
+        }
     }
 
     // CR 506.5 + CR 509.1b: CombatAlone(Block, NeedsCompanion) — creature must
@@ -5887,6 +6022,43 @@ struct AttackDeclarationConstraints {
     must_be_sole: HashSet<ObjectId>,
 }
 
+/// CR 506.3 + CR 508.1b/c: Resolve permanent destination restrictions once
+/// per enumeration or pairing query, when it first needs a permanent verdict.
+fn permanent_cant_be_attacked(
+    state: &GameState,
+    id: ObjectId,
+    restricted: &OnceCell<HashSet<ObjectId>>,
+) -> bool {
+    restricted
+        .get_or_init(|| {
+            let mut restricted = HashSet::new();
+            if !static_kind_present(state, StaticModeKind::CantBeAttacked) {
+                return restricted;
+            }
+            crate::game::perf_counters::record_static_full_scan();
+            for (source, def) in battlefield_active_statics(state) {
+                if def.mode != StaticMode::CantBeAttacked {
+                    continue;
+                }
+                let Some(filter) = def.affected.as_ref() else {
+                    restricted.insert(source.id);
+                    continue;
+                };
+                let context = FilterContext::from_source(state, source.id);
+                restricted.extend(state.battlefield.iter().copied().filter(|&candidate| {
+                    state.objects.get(&candidate).is_some_and(|object| {
+                        let types = &object.card_types.core_types;
+                        (types.contains(&CoreType::Planeswalker)
+                            || types.contains(&CoreType::Battle))
+                            && matches_target_filter(state, candidate, filter, &context)
+                    })
+                }));
+            }
+            restricted
+        })
+        .contains(&id)
+}
+
 /// CR 508.1c/d: whether `attacker_id` may HARD-legally attack `target` (target
 /// validity + scoped `CantAttack`/`CantAttackOrBlock` + `AttackOnlyNeighbor` +
 /// player-scoped temporary attack prohibition). Requirements (`MustAttack*`,
@@ -5916,12 +6088,14 @@ fn attacker_can_attack_target(
             let Some(pw) = state.objects.get(&pw_id) else {
                 return false;
             };
-            if pw.zone != crate::types::zones::Zone::Battlefield
+            // CR 702.26b: A phased-out permanent is treated as though it does not exist.
+            if !pw.is_phased_in_permanent()
                 || !pw
                     .card_types
                     .core_types
                     .contains(&crate::types::card_type::CoreType::Planeswalker)
                 || active_team.contains(&pw.controller)
+                || permanent_cant_be_attacked(state, pw_id, &gates.cant_be_attacked)
             {
                 return false;
             }
@@ -5930,7 +6104,8 @@ fn attacker_can_attack_target(
             let Some(battle) = state.objects.get(&battle_id) else {
                 return false;
             };
-            if battle.zone != crate::types::zones::Zone::Battlefield
+            // CR 702.26b: A phased-out permanent is treated as though it does not exist.
+            if !battle.is_phased_in_permanent()
                 || !battle
                     .card_types
                     .core_types
@@ -5938,6 +6113,7 @@ fn attacker_can_attack_target(
                 || battle
                     .protector()
                     .is_some_and(|protector| active_team.contains(&protector))
+                || permanent_cant_be_attacked(state, battle_id, &gates.cant_be_attacked)
             {
                 return false;
             }
@@ -8143,6 +8319,15 @@ pub fn declare_blockers_for_player(
 
     let event = GameEvent::BlockersDeclared {
         assignments: assignments.to_vec(),
+        blocker_incarnations: assignments
+            .iter()
+            .map(|(blocker_id, _)| {
+                state
+                    .objects
+                    .get(blocker_id)
+                    .map(|object| object.incarnation)
+            })
+            .collect(),
     };
     combat
         .pending_blocker_declaration_events
@@ -8173,6 +8358,44 @@ pub fn declare_blockers_for_player(
     }
 
     Ok(())
+}
+
+fn declared_blocker_count(state: &GameState) -> usize {
+    state
+        .combat
+        .as_ref()
+        .map_or(0, |combat| combat.blocker_to_attacker.len())
+}
+
+/// CR 509.1b + CR 611.2a: Use the tightest in-force cap affecting this defender.
+fn max_blockers_for_player(state: &GameState, player: PlayerId) -> Option<u32> {
+    state
+        .restrictions
+        .iter()
+        .filter_map(|restriction| {
+            let GameRestriction::ProhibitActivity {
+                source,
+                affected_players,
+                expiry,
+                activity: ProhibitedActivity::BlockWithMoreThan { max },
+            } = restriction
+            else {
+                return None;
+            };
+            (super::turns::restriction_is_in_force(state, expiry)
+                && super::restrictions::restriction_scope_matches_player(
+                    affected_players,
+                    player,
+                    || {
+                        // CR 102.3: A source controller's teammates are outside this scope.
+                        state.objects.get(source).is_some_and(|object| {
+                            players::is_opponent(state, object.controller, player)
+                        })
+                    },
+                ))
+            .then_some(*max)
+        })
+        .min()
 }
 
 fn max_blockers_each_combat(state: &GameState) -> Option<u32> {
@@ -9950,6 +10173,7 @@ pub fn get_valid_attack_targets(state: &GameState) -> Vec<AttackTarget> {
             .is_some_and(|p| p.is_phased_out())
     };
     let mut targets = Vec::new();
+    let cant_be_attacked = OnceCell::new();
 
     // All non-eliminated, phased-in opponents (excluding teammates).
     // CR 702.16j: Protection from everything does not make a player an illegal
@@ -9965,11 +10189,12 @@ pub fn get_valid_attack_targets(state: &GameState) -> Vec<AttackTarget> {
         }
     }
 
-    // All planeswalkers controlled by opponents (excluding teammates' and
-    // controllers that are phased out)
+    // CR 702.26b: Phased-out permanents are treated as though they do not exist.
+    // All phased-in planeswalkers controlled by phased-in opponents.
     for &id in &state.battlefield {
         if let Some(obj) = state.objects.get(&id) {
-            if obj.controller != active
+            if obj.is_phased_in()
+                && obj.controller != active
                 && !allies.contains(&obj.controller)
                 && obj
                     .card_types
@@ -9977,6 +10202,7 @@ pub fn get_valid_attack_targets(state: &GameState) -> Vec<AttackTarget> {
                     .contains(&crate::types::card_type::CoreType::Planeswalker)
                 && !state.eliminated_players.contains(&obj.controller)
                 && !phased_out(obj.controller)
+                && !permanent_cant_be_attacked(state, id, &cant_be_attacked)
             {
                 targets.push(AttackTarget::Planeswalker(id));
             }
@@ -9991,10 +10217,12 @@ pub fn get_valid_attack_targets(state: &GameState) -> Vec<AttackTarget> {
     // attack it").
     for &id in &state.battlefield {
         if let Some(obj) = state.objects.get(&id) {
-            if !obj
-                .card_types
-                .core_types
-                .contains(&crate::types::card_type::CoreType::Battle)
+            // CR 702.26b: Phased-out battles do not exist for attack declaration.
+            if !obj.is_phased_in()
+                || !obj
+                    .card_types
+                    .core_types
+                    .contains(&crate::types::card_type::CoreType::Battle)
             {
                 continue;
             }
@@ -10012,6 +10240,9 @@ pub fn get_valid_attack_targets(state: &GameState) -> Vec<AttackTarget> {
             if phased_out(protector) {
                 continue;
             }
+            if permanent_cant_be_attacked(state, id, &cant_be_attacked) {
+                continue;
+            }
             targets.push(AttackTarget::Battle(id));
         }
     }
@@ -10023,6 +10254,7 @@ pub fn get_valid_attack_targets(state: &GameState) -> Vec<AttackTarget> {
 /// attacking. This intentionally does not call attack-declaration legality:
 /// requirements, restrictions, costs, protection, goad, summoning sickness,
 /// and taxes do not apply to an object that was never declared as an attacker.
+/// CR 508.4c: A permanent with `CantBeAttacked` remains eligible here.
 pub fn valid_entry_attack_targets(
     state: &GameState,
     controller: PlayerId,
@@ -19681,6 +19913,7 @@ mod tests {
                     lhs: QuantityExpr::Ref {
                         qty: QuantityRef::Power {
                             scope: ObjectScope::Recipient,
+                            target_slot: crate::types::ability::PowerTargetSlot::Derived,
                         },
                     },
                     comparator: Comparator::LE,
@@ -20255,6 +20488,7 @@ mod tests {
                             value: QuantityExpr::Ref {
                                 qty: QuantityRef::Power {
                                     scope: ObjectScope::Source,
+                                    target_slot: crate::types::ability::PowerTargetSlot::Derived,
                                 },
                             },
                         },
@@ -20668,7 +20902,7 @@ mod tests {
             options: vec!["Left".into(), "Right".into()],
         };
         let mut source = exact_choice_source(&state, pramikon);
-        bind_named_choice(&mut state, &labeled, "Right", Some(&mut source), None);
+        bind_named_choice(&mut state, &labeled, "Right", Some(&mut source), None, None);
 
         // Exactly one Direction persists, and it is Right.
         assert_eq!(
@@ -20773,7 +21007,7 @@ mod tests {
             options: vec!["Left".into(), "Right".into()],
         };
         let mut source = exact_choice_source(&state, teyo);
-        bind_named_choice(&mut state, &labeled, "Left", Some(&mut source), None);
+        bind_named_choice(&mut state, &labeled, "Left", Some(&mut source), None, None);
         assert_eq!(
             state.objects.get(&teyo).unwrap().chosen_direction(),
             Some(SeatDirection::Left),
@@ -25795,6 +26029,131 @@ mod tests {
             "protected PlayerId(1) must remain a valid attack target, got {:?}",
             targets
         );
+    }
+
+    #[test]
+    fn phased_out_permanents_cannot_be_attacked() {
+        use crate::game::{game_object::PhaseOutCause, phasing::phase_out_object};
+
+        let mut state = setup();
+        let active = PlayerId(0);
+        let defender = PlayerId(1);
+        let attacker = create_creature(&mut state, active, "Attacker", 2, 2);
+        let walker = create_planeswalker(&mut state, defender, "Walker");
+        let battle = create_battle(&mut state, active, "Battle", defender);
+        let permanent_targets = [
+            AttackTarget::Planeswalker(walker),
+            AttackTarget::Battle(battle),
+        ];
+        let targets = get_valid_attack_targets(&state);
+        let gates = CombatStaticGates::compute(&state);
+        for target in permanent_targets {
+            assert!(targets.contains(&target));
+            assert!(attacker_can_attack_target(
+                &state,
+                attacker,
+                target,
+                &gates,
+                &[active]
+            ));
+        }
+        for id in [walker, battle] {
+            phase_out_object(&mut state, id, PhaseOutCause::Directly, &mut Vec::new());
+            assert!(!state.objects[&id].is_phased_in());
+        }
+        let targets = get_valid_attack_targets(&state);
+        assert!(targets.contains(&AttackTarget::Player(defender)));
+        let gates = CombatStaticGates::compute(&state);
+        for target in permanent_targets {
+            assert!(!targets.contains(&target));
+            assert!(!attacker_can_attack_target(
+                &state,
+                attacker,
+                target,
+                &gates,
+                &[active]
+            ));
+        }
+    }
+
+    /// Synthetic sources: The Aetherspark ("The Aetherspark can't be attacked")
+    /// is the only printed permanent with this restriction, and it protects only
+    /// itself. The battle and the second planeswalker pin that the `affected`
+    /// filter, rather than the static's source, decides what is protected.
+    #[test]
+    fn get_valid_attack_targets_omits_prohibited_permanents() {
+        use crate::game::{layers::evaluate_layers, perf_counters};
+
+        let mut state = setup();
+        let defender = PlayerId(1);
+        let walker = create_planeswalker(&mut state, defender, "Walker");
+        let other_walker = create_planeswalker(&mut state, defender, "Other walker");
+        let battle = create_battle(&mut state, PlayerId(0), "Battle", defender);
+        evaluate_layers(&mut state);
+
+        perf_counters::reset();
+        let targets = get_valid_attack_targets(&state);
+        assert_eq!(perf_counters::snapshot().static_full_scans, 0);
+        assert!(targets.contains(&AttackTarget::Planeswalker(walker)));
+        assert!(targets.contains(&AttackTarget::Battle(battle)));
+
+        dp_push_static(
+            &mut state,
+            walker,
+            StaticDefinition::new(StaticMode::CantBeAttacked),
+        );
+        dp_push_static(
+            &mut state,
+            other_walker,
+            StaticDefinition::new(StaticMode::CantBeAttacked)
+                .affected(TargetFilter::SpecificObject { id: battle }),
+        );
+        evaluate_layers(&mut state);
+
+        perf_counters::reset();
+        let targets = get_valid_attack_targets(&state);
+        assert_eq!(perf_counters::snapshot().static_full_scans, 1);
+        assert!(!targets.contains(&AttackTarget::Planeswalker(walker)));
+        assert!(!targets.contains(&AttackTarget::Battle(battle)));
+        assert!(targets.contains(&AttackTarget::Planeswalker(other_walker)));
+        assert!(targets.contains(&AttackTarget::Player(defender)));
+    }
+
+    /// The static has The Aetherspark's shape ("As long as The Aetherspark is
+    /// attached to a creature, The Aetherspark can't be attacked").
+    #[test]
+    fn attacker_can_attack_target_rejects_prohibited_permanent() {
+        let mut state = setup();
+        let active = PlayerId(0);
+        let defender = PlayerId(1);
+        let attacker = create_creature(&mut state, active, "Attacker", 2, 2);
+        let host = create_creature(&mut state, defender, "Host", 2, 2);
+        let walker = create_planeswalker(&mut state, defender, "Walker");
+        let other_walker = create_planeswalker(&mut state, defender, "Other walker");
+        let can_attack = |state: &GameState, target| {
+            attacker_can_attack_target(
+                state,
+                attacker,
+                target,
+                &CombatStaticGates::compute(state),
+                &[active],
+            )
+        };
+
+        dp_push_static(
+            &mut state,
+            walker,
+            StaticDefinition::new(StaticMode::CantBeAttacked)
+                .affected(TargetFilter::SelfRef)
+                .condition(StaticCondition::SourceAttachedToCreature),
+        );
+        crate::game::layers::evaluate_layers(&mut state);
+
+        assert!(can_attack(&state, AttackTarget::Planeswalker(walker)));
+        state.objects.get_mut(&walker).unwrap().attached_to = Some(host.into());
+        assert!(!can_attack(&state, AttackTarget::Planeswalker(walker)));
+        assert!(can_attack(&state, AttackTarget::Planeswalker(other_walker)));
+        assert!(can_attack(&state, AttackTarget::Player(defender)));
     }
 
     /// Issue #944 — Caesar, Legion's Emperor: reflexive Soldier tokens must

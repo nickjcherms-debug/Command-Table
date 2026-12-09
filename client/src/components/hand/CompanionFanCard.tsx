@@ -1,3 +1,4 @@
+import { CardFoilImage } from "../animation/cardVfx/CardFoilOverlay.tsx";
 import { memo, useRef } from "react";
 import { motion } from "framer-motion";
 import type { PanInfo } from "framer-motion";
@@ -50,7 +51,7 @@ const CompanionFanCard = memo(function CompanionFanCard({
   const { t } = useTranslation("game");
   const setDragging = useUiStore((s) => s.setDragging);
   const cardName = companion.card.card.name;
-  const { src, rungs, advanceFailedSource } = useCardImage(cardName, {
+  const { src, rungs, advanceFailedSource, ownerFace } = useCardImage(cardName, {
     size: "normal",
     // The hook admits an owner printing only with the face's Oracle id, so the
     // name-only companion relies on the id the engine mirrored on the face.
@@ -104,10 +105,11 @@ const CompanionFanCard = memo(function CompanionFanCard({
       }
     >
       <div
-        className={`relative overflow-hidden rounded-lg border ${theme.cardBorder}`}
+        className="relative overflow-hidden rounded-lg"
       >
         {src ? (
-          <img
+          <CardFoilImage
+            ownerFace={ownerFace}
             src={src}
             {...getCardImageSrcSetProps(src, rungs)}
             alt={cardName}
@@ -118,8 +120,9 @@ const CompanionFanCard = memo(function CompanionFanCard({
         ) : (
           <div className="h-[var(--hand-card-h)] w-[var(--hand-card-w)] bg-gray-700" />
         )}
-        {/* Translucent wash marking the companion affordance. */}
-        <div className={`pointer-events-none absolute inset-0 transition-colors ${theme.overlayCard}`} />
+        {/* Translucent wash marking the companion affordance, with the border
+            drawn over the face so the card keeps a hand card's width. */}
+        <div className={`pointer-events-none absolute inset-0 rounded-lg border transition-colors ${theme.cardBorder} ${theme.overlayCard}`} />
       </div>
       {/* Identity badge — required so the purple companion card never reads as
           just another purple exile wing. */}

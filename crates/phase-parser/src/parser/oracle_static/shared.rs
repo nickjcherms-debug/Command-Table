@@ -5,8 +5,11 @@ use super::anthem::{rewrite_self_pronoun_subject, PrintedSubject};
 use super::prelude::*;
 #[allow(unused_imports)]
 use super::support::*;
+use crate::parser::oracle_target::{filter_prop_names_non_battlefield_zone, is_object_host_filter};
+use crate::types::ability::AttachmentReferent;
 use crate::types::ability::AttackRelationReading;
 use crate::types::ability::{BlockPairDirection, PlayerScope};
+use crate::types::text_grammar::starts_with_type_phrase_lead;
 use nom::bytes::complete::is_not;
 use nom::character::complete::anychar;
 use nom::combinator::{map_opt, not, peek, success, value};
@@ -1384,6 +1387,7 @@ fn prop_zone_truth(prop: &FilterProp, zone: Zone) -> SourceZoneTruth {
         | FilterProp::ControllerChoseLabel { .. }
         | FilterProp::ControllerMatches { .. }
         | FilterProp::WasPlayed
+        | FilterProp::CastFromZone { .. }
         | FilterProp::CastThisTurn { .. }
         | FilterProp::Attacking { .. }
         | FilterProp::Blocking
@@ -1480,6 +1484,15 @@ fn prop_zone_truth(prop: &FilterProp, zone: Zone) -> SourceZoneTruth {
         | FilterProp::SharesCreatureTypeWithCommander
         | FilterProp::Other { .. } => SourceZoneTruth::Undetermined,
     }
+}
+
+// An unqualified object type denotes a battlefield permanent. Keep the
+// default only if the properties allow it and name no other zone.
+pub(crate) fn properties_allow_only_battlefield(properties: &[FilterProp]) -> bool {
+    properties.iter().all(|prop| {
+        prop_zone_truth(prop, Zone::Battlefield) != SourceZoneTruth::False
+            && !filter_prop_names_non_battlefield_zone(prop)
+    })
 }
 
 /// CR 400.1: whether the source can match `filter` while in `zone`, as far as
@@ -1624,8 +1637,9 @@ pub(crate) fn attached_subject_filter<'a>(tp: &TextPair<'a>) -> Option<(TargetFi
     None
 }
 
-/// CR 605.1a: Match the mana-ability exemption suffix " unless they're mana
-/// abilities" with either the ASCII (`'`) or typographic (U+2019) apostrophe.
+/// CR 605.1a: Match the mana-ability exemption suffix `" unless they're mana
+/// abilities"` / `" that aren't mana abilities"` with either the ASCII (`'`) or
+/// typographic (U+2019) apostrophe.
 ///
 /// MTGJSON oracle text carries the U+2019 form, and there is no global apostrophe
 /// normalization in the parser pipeline — which is exactly why the `can't be
@@ -1634,12 +1648,30 @@ pub(crate) fn attached_subject_filter<'a>(tp: &TextPair<'a>) -> Option<(TargetFi
 /// The exemption suffix must accept both glyphs too, or a U+2019 printing silently
 /// loses the carve-out and the runtime wrongly blocks mana abilities that CR 605.1a
 /// requires to stay activatable. Single authority shared by every "can't be
-/// activated" / "cost {N} more to activate" exemption site.
+/// activated" / "can't ... activate abilities" / "cost {N} more to activate"
+/// exemption site.
 pub(crate) fn parse_mana_ability_exemption_suffix(input: &str) -> OracleResult<'_, ()> {
     value(
         (),
         (
-            alt((tag(" unless they're "), tag(" unless they\u{2019}re "))),
+            alt((
+                value(
+                    (),
+                    (
+                        tag(" unless they"),
+                        nom_condition::parse_apostrophe_re,
+                        tag(" "),
+                    ),
+                ),
+                value(
+                    (),
+                    (
+                        tag(" that aren"),
+                        nom_condition::parse_apostrophe,
+                        tag("t "),
+                    ),
+                ),
+            )),
             tag("mana abilities"),
         ),
     )
@@ -3454,6 +3486,14 @@ fn parse_static_line_multi_dispatch(text: &str) -> Vec<StaticDefinition> {
         return defs;
     }
 
+    // CR 101.2 + CR 601.3 + CR 602.5: Temporal-prefix cast+activate prohibitions
+    // (Yuriko, Blade of the Mighty; Hand to Hand; Grand Abolisher; Myrel, Shield
+    // of Argive) — "During [your turn | combat], [subject] can't cast [type]
+    // spells [or activate abilities [of <types>] [that aren't mana abilities]]."
+    if let Some(defs) = parse_temporal_prefix_cant_cast_or_activate(&tp, &stripped) {
+        return defs;
+    }
+
     if let Some(defs) = parse_cost_payment_prohibition_statics(&tp, &stripped) {
         return defs;
     }
@@ -4278,8 +4318,10 @@ pub(crate) fn rebind_source_object_quantity_ref_to_recipient(qty: QuantityRef) -
     match qty {
         QuantityRef::Power {
             scope: ObjectScope::Source,
+            ..
         } => QuantityRef::Power {
             scope: ObjectScope::Recipient,
+            target_slot: crate::types::ability::PowerTargetSlot::Derived,
         },
         QuantityRef::BasePower {
             scope: ObjectScope::Source,
@@ -5187,7 +5229,7 @@ pub(crate) fn find_continuous_predicate_start(lower: &str) -> Option<usize> {
 /// creatures you control `) consume the `you control` controller anchor before
 /// the predicate, so a trailing "but don't own" qualifier would otherwise be
 /// silently dropped from the affected filter. Returns the
-/// `FilterProp::Owned { Opponent }` property ("controller doesn't own it") and
+/// negation of `FilterProp::Owned { You }` and
 /// the remaining predicate text when the qualifier is present. The companion
 /// "but don't own" handling in `parse_type_phrase_folding` covers the full-subject path
 /// (Laughing Jasper Flint's "Creatures you control but don't own are
@@ -5202,9 +5244,7 @@ pub(crate) fn strip_negated_ownership_qualifier(after_prefix: &str) -> Option<(F
     ] {
         if let Ok((rest, _)) = tag::<_, _, VE>(qualifier).parse(after_prefix) {
             return Some((
-                FilterProp::Owned {
-                    controller: ControllerRef::Opponent,
-                },
+                crate::parser::oracle_util::not_owned_by(ControllerRef::You),
                 rest,
             ));
         }
@@ -5565,6 +5605,43 @@ fn parse_bare_compound_subtype_subject_filter(subject: &TextPair<'_>) -> Option<
     Some(TargetFilter::Or { filters })
 }
 
+/// CR 303.4b + CR 701.3a + CR 611.3a: "Auras attached to <object class>"
+/// (Umbra Mystic: "Auras attached to permanents you control have umbra armor.")
+/// — every Aura whose current host matches the class, re-evaluated as hosts and
+/// their controllers change. Only the printed shape is admitted: the subject is
+/// exactly the bare "Auras" class (no controller or other qualifier), and the
+/// host is a bare type phrase with no article or determiner ("permanents you
+/// control"), fully consumed and naming objects (never players). Anything else
+/// ("Auras attached to it", "each Aura attached to a creature") returns `None`
+/// and falls through to the other subject grammars.
+fn parse_attached_to_host_subject_filter(tp: &TextPair<'_>) -> Option<TargetFilter> {
+    let (_, (base_lower, host_lower)) =
+        nom_primitives::split_once_on(tp.lower, " attached to ").ok()?;
+    let base_original = lower_subslice_to_original(tp, base_lower)?.trim();
+    let (base, base_rest) = parse_type_phrase_folding(base_original);
+    if !base_rest.trim().is_empty()
+        || base != TargetFilter::Typed(TypedFilter::default().subtype("Aura".to_string()))
+    {
+        return None;
+    }
+    if !starts_with_type_phrase_lead(host_lower) {
+        return None;
+    }
+    let host_original = lower_subslice_to_original(tp, host_lower)?.trim();
+    let (host, host_rest) = parse_type_phrase_folding(host_original);
+    if !host_rest.trim().is_empty() || !is_object_host_filter(&host) {
+        return None;
+    }
+    Some(add_property(
+        base,
+        FilterProp::AttachedTo {
+            to: AttachmentReferent::Host {
+                filter: Box::new(host),
+            },
+        },
+    ))
+}
+
 pub(crate) fn parse_continuous_subject_filter(subject: &str) -> Option<TargetFilter> {
     let trimmed = subject.trim();
     let lower = trimmed.to_lowercase();
@@ -5666,6 +5743,10 @@ pub(crate) fn parse_continuous_subject_filter(subject: &str) -> Option<TargetFil
 
     if let Some(rest_tp) = nom_tag_tp(&tp, "other ") {
         return parse_continuous_subject_filter(rest_tp.original.trim()).map(add_another_filter);
+    }
+
+    if let Some(filter) = parse_attached_to_host_subject_filter(&tp) {
+        return Some(filter);
     }
 
     // CR 105.4 / CR 205.3m: "Creatures [you control] of the chosen color/type [opponent control]"
@@ -6143,6 +6224,26 @@ pub(crate) fn parse_modified_creature_subject_filter(subject: &str) -> Option<Ta
     }
 
     None
+}
+
+/// An attachment relative clause must end where the static predicate begins.
+/// An absent clause leaves the suffix alone, while a partial clause declines
+/// the static before a predicate parser can scan past its remaining qualifiers.
+pub(crate) fn parse_attachment_static_boundary<'a>(
+    suffix: &TextPair<'a>,
+) -> Result<Option<(Vec<FilterProp>, &'a str)>, ()> {
+    if !crate::parser::oracle_target::starts_attachment_relative_clause(suffix.lower) {
+        return Ok(None);
+    }
+    let (properties, consumed) = parse_that_clause_suffix(suffix.lower, None).ok_or(())?;
+    let predicate = suffix.lower[consumed..].trim_start();
+    alt((
+        parse_continuous_predicate_verb,
+        value((), alt((tag("are "), tag("is ")))),
+    ))
+    .parse(predicate)
+    .map_err(|_| ())?;
+    Ok(Some((properties, suffix.original[consumed..].trim_start())))
 }
 
 pub(crate) fn parse_creatures_you_control_that_clause<'a>(
@@ -6721,37 +6822,21 @@ pub(crate) fn strip_rule_static_subject<'a>(
 
 /// CR 303.4 + CR 301.5: Strip "that is/are/'s enchanted/equipped by <kind> you control"
 /// from a subject phrase and return the corresponding `FilterProp`.
-fn parse_attachment_relative_clause_nom(input: &str) -> OracleResult<'_, (&str, AttachmentKind)> {
+fn parse_attachment_relative_clause_nom(input: &str) -> OracleResult<'_, (&str, FilterProp)> {
     let (input, before) = take_until(" that").parse(input)?;
     let (input, _) = tag(" that").parse(input)?;
     let (input, _) = opt(alt((tag("'s"), tag(" is"), tag(" are")))).parse(input)?;
-    let (input, kind) = alt((
-        value(AttachmentKind::Aura, tag(" enchanted by an aura")),
-        value(AttachmentKind::Equipment, tag(" equipped by an equipment")),
-    ))
-    .parse(input)?;
-    let (input, _) = tag(" you control").parse(input)?;
-    if !input.is_empty() {
-        return Err(nom::Err::Error(OracleError::new(
-            input,
-            nom::error::ErrorKind::Verify,
-        )));
-    }
-    Ok((input, (before.trim_end(), kind)))
+    let (input, _) = tag(" ").parse(input)?;
+    let (input, prop) =
+        all_consuming(crate::parser::oracle_target::parse_controlled_attachment_body)
+            .parse(input)?;
+    Ok((input, (before.trim_end(), prop)))
 }
 
 pub(crate) fn strip_attachment_relative_clause(subject: &str) -> (&str, Option<FilterProp>) {
     let lower = subject.to_lowercase();
-    let Ok((rest, (before, kind))) = parse_attachment_relative_clause_nom(&lower) else {
+    let Ok((_, (before, prop))) = parse_attachment_relative_clause_nom(&lower) else {
         return (subject, None);
-    };
-    if !rest.is_empty() {
-        return (subject, None);
-    }
-    let prop = FilterProp::HasAttachment {
-        kind,
-        controller: Some(ControllerRef::You),
-        exclude_source: crate::types::ability::SourceExclusion::Include,
     };
     (&subject[..before.len()], Some(prop))
 }
