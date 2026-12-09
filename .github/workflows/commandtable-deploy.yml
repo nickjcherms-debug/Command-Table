@@ -42,6 +42,19 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # Private-repo runners have ~7 GB RAM; the fat-LTO, single-codegen-unit
+      # engine WASM build exhausts it and the runner is shut down mid-compile.
+      # Add swap on the scratch disk and clear unused preinstalled SDKs.
+      - name: Free disk space and add swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo fallocate -l 12G /mnt/ct-swapfile
+          sudo chmod 600 /mnt/ct-swapfile
+          sudo mkswap /mnt/ct-swapfile
+          sudo swapon /mnt/ct-swapfile
+          free -h
+          df -h / /mnt
+
       - name: Check Cloudflare secrets
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
