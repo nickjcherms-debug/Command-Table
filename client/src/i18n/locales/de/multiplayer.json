@@ -66,6 +66,13 @@
     "waiting": "Warten auf Spieler…",
     "playersReady": "{{joined}} / {{total}} Spieler bereit"
   },
+  "invite": {
+    "label": "Einladungslink",
+    "copy": "Link kopieren",
+    "copied": "Kopiert!",
+    "share": "Teilen",
+    "shareTitle": "Tritt meinem CommandTable-Spiel bei"
+  },
   "serverOfflineDialog": {
     "title": "Server offline",
     "couldNotConnect": "Verbindung zum dedizierten Mehrspielerserver fehlgeschlagen.",

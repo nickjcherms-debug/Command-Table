@@ -19,7 +19,13 @@ import {
 import { applyPoolSelection, withCatalogSavedNames } from "../../services/randomPoolSelection";
 import { usePoolFolderIndex } from "../../hooks/usePoolFolderIndex";
 import { usePreferencesStore } from "../../stores/preferencesStore";
-import { formatJoinShare } from "../../services/serverDetection";
+import {
+  DEFAULT_SERVER,
+  formatInviteUrl,
+  formatJoinShare,
+  isValidWebSocketUrl,
+  parseJoinCode,
+} from "../../services/serverDetection";
 import { expandParsedDeck } from "../../services/deckParser";
 import { captureSubmissionArtPreferences } from "../../services/deckSubmission";
 import { deckListIdentityKey } from "../../multiplayer/deckListData";
@@ -313,13 +319,15 @@ export function HostControlTile() {
   const location = useLocation();
   const { t } = useTranslation(["common", "menu"]);
 
-  // The reachable `<code>@<host>` join string, available only when the server
-  // advertised a public URL (server-run hosting). P2P/broker hosts have no
-  // such URL and share the bare code instead (handled below).
-  const joinShare =
-    hostGameCode && serverInfo?.publicUrl
-      ? formatJoinShare(hostGameCode, serverInfo.publicUrl)
-      : null;
+  // The clickable invite URL. Server-run hosts advertise a public URL; P2P
+  // hosts are reached through the lobby they host on.
+  const hostingServer = useMultiplayerStore((s) => s.hostingServer);
+  const publicShare = hostGameCode && serverInfo?.publicUrl
+    ? formatJoinShare(hostGameCode, serverInfo.publicUrl)
+    : null;
+  const inviteServer = (publicShare ? parseJoinCode(publicShare).serverAddress : undefined)
+    ?? (hostingServer !== null && isValidWebSocketUrl(hostingServer) ? hostingServer : DEFAULT_SERVER);
+  const joinShare = hostGameCode ? formatInviteUrl(hostGameCode, inviteServer, window.location.origin) : null;
   const aiDeckCatalog = useAiDeckCatalog({
     selectedFormat: hostSession?.formatConfig.format,
     selectedMatchType: hostSession?.matchType,
@@ -545,13 +553,9 @@ export function HostControlTile() {
             type="button"
             onClick={() => {
               if (joinShare) {
-                // Server-run host: copy the reachable `<code>@<host>` join link.
                 void copyText(joinShare).then((copied) => {
                   if (copied) showToast(t("hostControl.joinLinkCopied"));
                 });
-              } else if (location.pathname.startsWith("/game/") && hostGameCode) {
-                // P2P host in-game: the bare code (friends join via direct code).
-                void copyText(hostGameCode);
               } else {
                 navigate("/multiplayer");
               }

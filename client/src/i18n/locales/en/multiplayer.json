@@ -66,6 +66,13 @@
     "waiting": "Waiting for players…",
     "playersReady": "{{joined}} / {{total}} players ready"
   },
+  "invite": {
+    "label": "Invite link",
+    "copy": "Copy link",
+    "copied": "Copied!",
+    "share": "Share",
+    "shareTitle": "Join my CommandTable game"
+  },
   "serverOfflineDialog": {
     "title": "Server Offline",
     "couldNotConnect": "Couldn't connect to the dedicated multiplayer server.",

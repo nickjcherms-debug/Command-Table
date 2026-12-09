@@ -190,6 +190,13 @@
     "playersReady": "{{joined}} / {{total}} 名牌手已准备",
     "waiting": "正在等待牌手…"
   },
+  "invite": {
+    "label": "邀请链接",
+    "copy": "复制链接",
+    "copied": "已复制！",
+    "share": "分享",
+    "shareTitle": "加入我的 CommandTable 对局"
+  },
   "lobbyView": {
     "allFormats": "所有赛制",
     "format": "赛制",

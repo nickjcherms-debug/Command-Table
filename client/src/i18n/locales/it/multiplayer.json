@@ -66,6 +66,13 @@
     "waiting": "In attesa dei giocatori…",
     "playersReady": "{{joined}} / {{total}} giocatori pronti"
   },
+  "invite": {
+    "label": "Link di invito",
+    "copy": "Copia link",
+    "copied": "Copiato!",
+    "share": "Condividi",
+    "shareTitle": "Unisciti alla mia partita su CommandTable"
+  },
   "serverOfflineDialog": {
     "title": "Server offline",
     "couldNotConnect": "Impossibile connettersi al server multigiocatore dedicato.",

@@ -177,6 +177,17 @@ export function formatJoinShare(code: string, publicUrl: string): string | null 
 }
 
 /**
+ * A clickable invite: opening it on this site joins game `code` on the lobby
+ * at `serverUrl`. `parseBotLink`'s `?join=<code>@<ws url>` guest grammar reads
+ * it back, so it works for server-run and broker-hosted P2P games alike.
+ */
+export function formatInviteUrl(code: string, serverUrl: string, siteOrigin: string): string {
+  const url = new URL("/multiplayer", siteOrigin);
+  url.searchParams.set("join", `${code}@${serverUrl}`);
+  return url.href;
+}
+
+/**
  * Returns an actionable error message if connecting to `serverAddress` would be
  * blocked by the browser's mixed-content policy, or `null` if it is allowed.
  *

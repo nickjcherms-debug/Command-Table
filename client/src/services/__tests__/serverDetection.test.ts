@@ -267,3 +267,17 @@ describe("parseJoinCode — bracketed IPv6 host", () => {
     );
   });
 });
+
+describe("formatInviteUrl", () => {
+  it("round-trips through the guest join-link parser", async () => {
+    const { formatInviteUrl } = await import("../serverDetection");
+    const { parseBotLink } = await import("../../pages/multiplayerPageState");
+    const url = new URL(formatInviteUrl("AB12CD", "wss://lobby.commandtable.win/ws", "https://commandtable.win"));
+    expect(url.origin + url.pathname).toBe("https://commandtable.win/multiplayer");
+    expect(parseBotLink(url.search)).toEqual({
+      kind: "join",
+      code: "AB12CD",
+      serverUrl: "wss://lobby.commandtable.win/ws",
+    });
+  });
+});
