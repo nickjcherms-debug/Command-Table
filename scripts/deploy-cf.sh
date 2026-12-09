@@ -139,6 +139,21 @@ echo "Building WASM (release)..."
 wait $R2_PID
 echo "All R2 uploads finished."
 
+# --- Engine WASM -> R2 ---
+# The engine WASM (~50 MB) is over the 25 MiB per-asset limit for Workers static
+# assets. Host it on R2 under a content hash (immutable) and have Vite point the
+# wasm-bindgen glue at it instead of bundling it (externalEngineWasm in vite.config.ts).
+ENGINE_WASM="client/src/wasm/engine_wasm_bg.wasm"
+ENGINE_KEY="wasm/engine_wasm_bg-$(shasum -a 256 "$ENGINE_WASM" | cut -c1-16).wasm"
+ENGINE_BR="$(mktemp)"
+brotli -q 9 -c "$ENGINE_WASM" > "$ENGINE_BR"
+echo "Uploading engine WASM to R2 as $ENGINE_KEY..."
+(cd client && pnpm wrangler r2 object put "$R2_BUCKET/$ENGINE_KEY" --file "$ENGINE_BR" \
+  --content-type application/wasm --content-encoding br \
+  --cache-control "public, max-age=31536000, immutable" --remote)
+rm -f "$ENGINE_BR"
+export ENGINE_WASM_URL="$R2_PUBLIC/$ENGINE_KEY"
+
 # --- Frontend build ---
 echo "Building frontend..."
 echo "  CARD_DATA_URL=$CARD_DATA_URL"
@@ -149,6 +164,8 @@ echo "  AUDIO_BASE_URL=$AUDIO_BASE_URL"
 
 # Remove large data/audio files and their compressed variants — served from R2
 rm -f client/dist/card-data.json client/dist/card-data.json.br
+# Content-addressed copy from gen-card-data.sh (~100 MB); the client fetches CARD_DATA_URL on R2.
+rm -f client/dist/card-data-[0-9a-f]*.json client/dist/card-data-[0-9a-f]*.json.br  # not card-data-meta.json
 # Locale sidecars (card-data.<lng>.json) — served from R2, strip from bundle.
 rm -f client/dist/card-data.??.json client/dist/card-data.??.json.br
 # Locale card-art maps (scryfall-images.v2.<lng>.json) — same, served from R2.
