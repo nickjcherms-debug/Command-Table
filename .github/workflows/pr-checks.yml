@@ -1,0 +1,84 @@
+# Checks every pull request before it can reach the deploy. Free and unlimited
+# on this public repo's standard runners. A lean subset of upstream's ci.yml:
+# the same lint, type-check and test entry points, without its merge queue,
+# staging, Android and browser-e2e jobs.
+name: PR checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  rust-lint:
+    name: Rust (fmt, clippy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0
+        with:
+          cache-shared-key: pr-lint
+          rustflags: ""
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --locked --workspace --exclude phase-tauri --all-targets -- -D warnings
+      - name: Engine compiles to WASM
+        run: cargo check --locked --package engine-wasm --target wasm32-unknown-unknown
+
+  rust-test:
+    name: Rust (tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0
+        with:
+          cache-shared-key: pr-test
+          rustflags: ""
+      - name: Test
+        run: cargo test --locked --workspace --exclude phase-tauri
+
+  frontend:
+    name: Frontend (lint, type-check, test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        with:
+          version: 9
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: client/pnpm-lock.yaml
+      - name: Install dependencies
+        run: cd client && pnpm install --frozen-lockfile
+      - name: Lint
+        run: cd client && pnpm run lint
+      - name: Type check
+        run: cd client && pnpm run type-check
+      - name: Test
+        run: cd client && pnpm test -- --run
+
+  lobby-worker:
+    name: Lobby worker (tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: lobby-worker/package-lock.json
+      - name: Install and test
+        run: cd lobby-worker && npm ci && npm test
