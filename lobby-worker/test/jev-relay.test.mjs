@@ -100,17 +100,17 @@ function stubUpstream(reply = () => new Response('{"answers":{}}', { status: 200
   return calls;
 }
 
-// The URL the preview build is configured to use as its official server. Read
-// from the workflow rather than restated, so a change to the deployed default
-// moves this test with it.
-const DEPLOY_YML = readFileSync(resolve(REPO_ROOT, ".github/workflows/deploy.yml"), "utf8");
-const PREVIEW_WS_URL = DEPLOY_YML.match(/OFFICIAL_MULTIPLAYER_SERVER_URL:\s*"(wss:\/\/[^"]+)"/)?.[1];
+// The URL the client uses as its official server. Read from the client config
+// rather than restated, so a change to the deployed default moves this test
+// with it. (CommandTable has no preview deploy; upstream read deploy.yml.)
+const SERVER_URLS_TS = readFileSync(resolve(REPO_ROOT, "client/src/config/multiplayerServerUrls.ts"), "utf8");
+const PRODUCTION_WS_URL = SERVER_URLS_TS.match(/PRODUCTION_MULTIPLAYER_SERVER_URL = "(wss:\/\/[^"]+)"/)?.[1];
 
-test("the configured preview default is served by the Worker's relay route", async () => {
-  assert.ok(PREVIEW_WS_URL, "deploy.yml configures the preview OFFICIAL_MULTIPLAYER_SERVER_URL");
+test("the configured production default is served by the Worker's relay route", async () => {
+  assert.ok(PRODUCTION_WS_URL, "multiplayerServerUrls.ts declares PRODUCTION_MULTIPLAYER_SERVER_URL");
   // The client derives the relay as the same host over https (`serverHttpOrigin`).
-  const origin = new URL(PREVIEW_WS_URL.replace(/^wss:/, "https:")).origin;
-  assert.equal(origin, "https://lobby-preview.commandtable.win");
+  const origin = new URL(PRODUCTION_WS_URL.replace(/^wss:/, "https:")).origin;
+  assert.equal(origin, "https://lobby.commandtable.win");
 
   const upstream = stubUpstream();
   const { env, reachedDo } = fakeEnv();

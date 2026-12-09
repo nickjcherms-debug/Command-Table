@@ -29,8 +29,10 @@ jobs:
       - name: Format
         run: cargo fmt --all -- --check
       - name: Clippy
+        if: success() || failure()
         run: cargo clippy --locked --workspace --exclude phase-tauri --all-targets -- -D warnings
       - name: Engine compiles to WASM
+        if: success() || failure()
         run: cargo check --locked --package engine-wasm --target wasm32-unknown-unknown
 
   rust-test:
@@ -67,8 +69,10 @@ jobs:
       - name: Lint
         run: cd client && pnpm run lint
       - name: Type check
+        if: success() || failure()
         run: cd client && pnpm run type-check
       - name: Test
+        if: success() || failure()
         run: cd client && pnpm test -- --run
 
   lobby-worker:
