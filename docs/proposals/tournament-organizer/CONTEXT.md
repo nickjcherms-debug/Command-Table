@@ -183,7 +183,7 @@ file:line evidence.
 7. **All seven of #4615's review findings are real bugs in the actual closed
    PR diff, not a summary embellishment.** Fetched via `gh api
    repos/nickjcherms-debug/Command-Table/pulls/4615/reviews` and `.../comments` (the real
-   review, from human reviewer `matthewevans` plus an automated Gemini
+   review, from human reviewer `reviewer` plus an automated Gemini
    pass) — not just the discussion's paraphrase. Cross-checked each against
    `gh pr diff 4615`:
    - **Backtracking base case bug — confirmed exactly.** The diff's

@@ -55494,7 +55494,7 @@ mod plot_from_library {
         (runner, src, top)
     }
 
-    /// matthewevans [MED] split — discriminating revert-probe: plot-from-
+    /// reviewer [MED] split — discriminating revert-probe: plot-from-
     /// library requires BOTH the CR 702.170a grant AND the CR 702.170f
     /// permission. A runtime that regresses to treating one mode as both (the
     /// pre-split conflation) would offer plot with only one role present, so

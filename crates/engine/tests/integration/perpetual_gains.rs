@@ -1197,7 +1197,7 @@ fn last_created_rider_with_empty_created_set_hits_nothing() {
     );
 }
 
-/// Matthewevans PR review (multiplicity): repeated independent perpetual
+/// Reviewer PR review (multiplicity): repeated independent perpetual
 /// trigger grants on the same physical card must each install one occurrence
 /// (CR 113.2c: "If an object has multiple instances of the same ability, each
 /// instance functions independently"). Oglor-driven end to end: grant the same

@@ -12005,7 +12005,7 @@ mod tests {
             let entry = state.stack.back().expect("Psionic Entity's ability");
             let reaches = engine::game::effects::stack_reach::stack_entry_node_reach(&state, entry);
             if protected {
-                // CR 702.16e via the candidate authority (Matt R15): the
+                // CR 702.16e via the candidate authority (review R15): the
                 // Entity's own protection proposes into the replacement
                 // pipeline, so the stack_reach replacement query claims the
                 // 3-damage node and it acts on nothing — while the

@@ -706,7 +706,7 @@ pub struct ParseContext {
     /// card text or a DELAYED trigger created from a resolving effect chain. Gates
     /// delayed-only anaphoric subject resolution; see [`TriggerConditionScope`].
     pub trigger_condition_scope: TriggerConditionScope,
-    /// CR 603.7a + CR 109.4 (Matt R7-F5): while parsing a delayed-trigger
+    /// CR 603.7a + CR 109.4 (review R7-F5): while parsing a delayed-trigger
     /// BODY whose temporal binding will stamp `ChosenPlayer { index }` as
     /// the body's first player target at creation (delayed_trigger.rs), the
     /// index the attack-endpoint bridge may resolve against that stamp.

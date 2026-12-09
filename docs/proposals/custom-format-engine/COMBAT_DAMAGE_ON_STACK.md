@@ -1280,7 +1280,7 @@ so adding the controller to the projection later is a three-site edit.
 
 | Finding | Change |
 |---|---|
-| **MED** (matthewevans): an empty or zero assignment still needs the historical stack object; a 0- or negative-power creature assigns under 310.2a | Always one object per step (§3.2); zero-amount assignments recorded under `OnStack`; §1.4 row; Q1 resolved; tests 3c-10, 3c-12 and new 3c-19. This also removes round 3's C1 empty-branch hazard: there is no longer an empty branch. |
+| **MED** (reviewer): an empty or zero assignment still needs the historical stack object; a 0- or negative-power creature assigns under 310.2a | Always one object per step (§3.2); zero-amount assignments recorded under `OnStack`; §1.4 row; Q1 resolved; tests 3c-10, 3c-12 and new 3c-19. This also removes round 3's C1 empty-branch hazard: there is no longer an empty branch. |
 
 **Review loop closed** at the three-round cap. The final architecture verdict is
 APPROVE WITH CHANGES, and all changes are applied above. Each implementation

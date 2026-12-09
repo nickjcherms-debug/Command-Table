@@ -8684,7 +8684,7 @@ fn parse_normalized_oracle_ir(
                     // composed with an adopted static sibling (the whole-line fallback
                     // keeps the sibling and drops the leaf). Carry the refusal as the
                     // same typed `static_structure` residual 14a would have emitted —
-                    // Matt review 5564241267 MED. Exactly-once: 14a owns empty-defs
+                    // review 5564241267 MED. Exactly-once: 14a owns empty-defs
                     // lines, so this arm and 14a are mutually exclusive.
                     if let Some(refused) = find_refused_loyalty_grant_sentence(&static_line) {
                         emitter.unsupported_ir_at(

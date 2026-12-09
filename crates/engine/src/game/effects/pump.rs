@@ -271,7 +271,7 @@ pub fn resolve_double_pt_all(
 
     let dur = ability.duration.clone().unwrap_or(Duration::UntilEndOfTurn);
 
-    // CR 701.10a + CR 611.2c (Matt R7-F4): select through the shared
+    // CR 701.10a + CR 611.2c (review R7-F4): select through the shared
     // authority, exactly as `resolve_pump_all` does — so the doubled set and
     // the published tracked set are one population, never two that can
     // disagree. (Identical to the inline scan it replaces: contextual

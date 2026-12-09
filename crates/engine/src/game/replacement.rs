@@ -2414,7 +2414,7 @@ fn replacement_choice_label_for_rid(state: &GameState, rid: ReplacementId) -> St
                 .to_string(),
         };
     }
-    // CR 616.1 (Matt R10-F1): a virtual protection candidate has no
+    // CR 616.1 (review R10-F1): a virtual protection candidate has no
     // object-carried definition to describe it — the label is rebuilt from
     // the quality on the rid alone, so co-firing qualities read distinctly
     // in a CR 616.1 ordering prompt.
@@ -4297,7 +4297,7 @@ fn damage_done_applier(
             } else {
                 false
             };
-            // CR 615.13 (Matt R15): inside a batch, the aggregate publisher
+            // CR 615.13 (review R15): inside a batch, the aggregate publisher
             // owns the public event — one per (shield, recipient) — so a
             // per-portion emit here would fragment the application into one
             // trigger per portion. Emit per portion only outside a batch
@@ -4918,7 +4918,7 @@ fn apply_shield_counter_replacement(
             // CR 510.2 + CR 122.1c: one shield counter prevents all simultaneous
             // combat damage dealt to the permanent in the batch. Defer counter
             // removal until the post-batch aggregation fires exactly once.
-            // CR 615.13 + CR 616.1e (Matt C3): route through the shared
+            // CR 615.13 + CR 616.1e (review C3): route through the shared
             // accumulation authority — a resumed batch reopens the prevention
             // it parked, so the resumed entry joins the SAME aggregate
             // application (one counter at drain) instead of burning a counter
@@ -4947,7 +4947,7 @@ fn apply_shield_counter_replacement(
     }
 }
 
-/// CR 702.16e + CR 615.1 (Matt R10-F1): apply one virtual protection
+/// CR 702.16e + CR 615.1 (review R10-F1): apply one virtual protection
 /// candidate. Protection prevents ALL remaining damage from a matching
 /// source — the quality on the rid only records WHICH protection the
 /// affected player ordered first, never a partial amount. Publication
@@ -11338,7 +11338,7 @@ fn clear_replacement_index_pipeline(state: &mut GameState) {
     state.replacement_index.pipeline_active = false;
 }
 
-/// CR 616.1 (Matt R10-F1): the virtual-candidate rid for one applicable
+/// CR 616.1 (review R10-F1): the virtual-candidate rid for one applicable
 /// protection quality. The source selects the quality variant's sentinel;
 /// the index carries the minor word whole. The index is `u64` on every
 /// target (never `usize`), so 64-bit fingerprint qualities survive the pack
@@ -11352,7 +11352,7 @@ fn protection_replacement_id(quality: MatchedProtectionQuality) -> ReplacementId
     }
 }
 
-/// CR 616.1 (Matt R10-F1): the quality named by a protection
+/// CR 616.1 (review R10-F1): the quality named by a protection
 /// virtual-candidate rid, or `None` when `rid` is not one (or names a
 /// foreign quality — never our own writes; callers fail contained).
 fn protection_quality_from_rid(rid: ReplacementId) -> Option<MatchedProtectionQuality> {
@@ -11360,7 +11360,7 @@ fn protection_quality_from_rid(rid: ReplacementId) -> Option<MatchedProtectionQu
     MatchedProtectionQuality::from_replacement_parts(discriminant, rid.index)
 }
 
-/// CR 616.1 (Matt R10-F1): English tail for a protection candidate label,
+/// CR 616.1 (review R10-F1): English tail for a protection candidate label,
 /// rendered from the rid alone (no state, no event). Exact for the seven
 /// denotable variants; the three fingerprint variants name their class plus
 /// the low 32 hash bits so overlapping members still read distinctly.
@@ -11533,7 +11533,7 @@ fn find_applicable_replacements_for_batch(
         _ => {}
     }
 
-    // CR 616.1 (Matt R10-F1, R14-MED): applicable protections are virtual
+    // CR 616.1 (review R10-F1, R14-MED): applicable protections are virtual
     // candidates — one rid per applicable quality — so the affected player
     // orders them against each other, any shields, and any amount-changers
     // instead of the gate's scan order deciding silently. A separate `if let`
@@ -13929,7 +13929,7 @@ fn apply_single_replacement(
         return apply_shield_counter_replacement(state, proposed, rid, kind, events);
     }
 
-    // CR 616.1 (Matt R10-F1): a virtual protection candidate applies its
+    // CR 616.1 (review R10-F1): a virtual protection candidate applies its
     // recorded quality — total prevention of the remaining damage.
     if let Some(quality) = protection_quality_from_rid(rid) {
         return apply_protection_replacement(state, proposed, rid, quality, events);
@@ -16650,7 +16650,7 @@ fn candidate_materiality(
         None => {}
     }
 
-    // CR 616.1 (Matt R10-F1): a virtual protection candidate prevents all
+    // CR 616.1 (review R10-F1): a virtual protection candidate prevents all
     // damage — a Damage-field write exactly like the shield-counter damage
     // replacement, non-commuting with it and with sibling qualities, so any
     // overlap forces the CR 616.1e player ordering choice.
@@ -18982,7 +18982,7 @@ pub(crate) fn drain_damage_rider(
 /// CR 615.8). Definitions stay consumed immediately; a later damage batch
 /// starts empty. `ShieldKind::PreventionOneShot` (Awe Strike) accumulates
 /// like every other arm and publishes one aggregate `DamagePrevented` per
-/// (shield, recipient) at the rider boundary (Matt R15).
+/// (shield, recipient) at the rider boundary (review R15).
 /// `Prevention { All }` with `consume_on_apply` (Impulsive Maneuvers' lose
 /// branch) uses the continuous-All path, whose aggregate event is emitted at
 /// the rider boundary.
@@ -26995,7 +26995,7 @@ mod tests {
         );
 
         // Decline unit 2's offer as well — both units now draw normally. This
-        // is the exact regression matthewevans's review flagged on PR #5360:
+        // is the exact regression the review flagged on PR #5360:
         // unit 1's actually-drawn count is folded into `pending_multi_draw`
         // directly in `handle_replacement_choice`'s `Draw` arm (NOT inside
         // `resume_multi_draw`'s own closure, since that arm resolves the
@@ -28138,7 +28138,7 @@ mod tests {
         }
     }
 
-    /// CR 616.1 (Matt R11-F2): the virtual-candidate rid pack/unpack
+    /// CR 616.1 (review R11-F2): the virtual-candidate rid pack/unpack
     /// round-trips every protection quality through the REAL `ReplacementId`
     /// — including 64-bit fingerprints with high bits set — so candidate
     /// identities survive pause records on every target. The halves-only test
@@ -28212,7 +28212,7 @@ mod tests {
         );
     }
 
-    /// CR 616.1 (Matt R11-F2): a parked protection-overlap choice serializes
+    /// CR 616.1 (review R11-F2): a parked protection-overlap choice serializes
     /// its candidate rids losslessly — high-bit fingerprint minors survive a
     /// JSON round trip and still decode to their qualities. JSON numbers
     /// carry `u64` exactly, so this holds on 32- and 64-bit targets alike;
@@ -38036,7 +38036,7 @@ mod tests {
         );
     }
 
-    /// CR 616.1 (Matt R11-F1): `replace_combat_damage_batch` reports a pause
+    /// CR 616.1 (review R11-F1): `replace_combat_damage_batch` reports a pause
     /// instead of dropping the event. The paused event is consumed from the
     /// iterator, so it is in NEITHER `decided` NOR `remaining`: the caller
     /// reads it as `entries[decided.len()]`, and `pending_replacement` stays

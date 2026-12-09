@@ -942,7 +942,7 @@ fn austere_command_returns_kharn_between_its_two_destroys() {
     assert_eq!(library_size(&runner, P0), p0_lib);
 }
 
-/// Matt's witness board: P0 controls Opalescence, Risky Move (a 6/6 under it)
+/// the reviewer's witness board: P0 controls Opalescence, Risky Move (a 6/6 under it)
 /// and a 2/2; P1's Vedalken Shackles and six Islands take Risky Move, and P1's
 /// gain trigger resolves as a won flip. P0 has a free Austere Command.
 struct ShacklesHoldRiskyMove<T> {
@@ -1067,7 +1067,7 @@ fn austere_returns_then_destroys_risky_move<T>(
         .collect()
 }
 
-/// Matt's F1 witness (CR 603.10 + CR 113.7a), and the control for the
+/// the reviewer's F1 witness (CR 603.10 + CR 113.7a), and the control for the
 /// Fractured Realm row below: Risky Move existed immediately after it returned,
 /// so P0's gain trigger triggered then, and it survives its source's
 /// destruction. With no trigger doubler, exactly one P0 trigger, which resolves.
@@ -1100,7 +1100,7 @@ fn shackles_destroyed_before_risky_move_still_fires_its_gain_trigger_for_p0() {
     );
 }
 
-/// Matt's round-2 witness (CR 603.2d + CR 603.10): the same board, plus P0's
+/// the reviewer's round-2 witness (CR 603.2d + CR 603.10): the same board, plus P0's
 /// Mirror Room // Fractured Realm cast as Fractured Realm ("If a triggered
 /// ability of a permanent you control triggers, that ability triggers an
 /// additional time."). Fractured Realm still functions when Risky Move returns

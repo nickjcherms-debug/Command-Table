@@ -19151,7 +19151,7 @@ impl StaticCondition {
     /// nesting under `And`/`Or`/`Not` cannot bypass). The refusal covers
     /// the resolution-scoped endpoint, the target-relative pair (see the
     /// LEGALITY-SCOPE PAIR note on `ControllerRef`), and the group-tagged
-    /// endpoint (Matt R9-LOW: `DeclaredPlayer` reads live targeting state,
+    /// endpoint (review R9-LOW: `DeclaredPlayer` reads live targeting state,
     /// so a hand-built leaf naming it would be admitted with no producer to
     /// answer it); chain/event endpoints fail closed in the layer arm but
     /// have no producer for this leaf and stay out of the predicate.
@@ -19329,7 +19329,7 @@ impl StaticCondition {
         self.requires_unavailable_continuation(mode)
             || self
                 .has_unanswerable_designation_anchor(|_, scope| mode.binds_designation_scope(scope))
-            // CR 109.4 (Matt R2-F4, widened by R7-F2): a resolution-scoped
+            // CR 109.4 (review R2-F4, widened by R7-F2): a resolution-scoped
             // `ChosenPlayer` or target-relative endpoint has no answer inside
             // the layer pipeline (no resolving ability), so the runtime entry
             // gate refuses the whole tree — the admission predicate must
@@ -23660,7 +23660,7 @@ impl TryFrom<ContinuousModification> for PerpetualGrantModification {
             // are unaffected.
             //
             // The predicate also checks `d.cost` for `AbilityCost::Unimplemented`
-            // (review follow-up, PR #8494, matthewevans): the catch-all's
+            // (review follow-up, PR #8494, reviewer): the catch-all's
             // activated-ability path (`parse_quoted_ability`'s cost-separator
             // branch, `oracle_static/grammar.rs`) sets `def.cost =
             // Some(parse_oracle_cost(cost_text))`, and `parse_oracle_cost`
@@ -23680,7 +23680,7 @@ impl TryFrom<ContinuousModification> for PerpetualGrantModification {
             {
                 Err(ContinuousModification::GrantAbility { definition })
             }
-            // Fail-closed (Blocker 2, PR #8494, matthewevans): a `GrantAbility`
+            // Fail-closed (Blocker 2, PR #8494, reviewer): a `GrantAbility`
             // whose tree carries a nested `Effect::GenericEffect` with populated
             // `static_abilities` describes a RESOLUTION-TIME continuous-effect
             // grant (the Chromatic-Orrery shape: "when this ability resolves,
@@ -45147,7 +45147,7 @@ impl TriggerDefinition {
         self
     }
 
-    /// CR 615.13 (Matt M5): whether this `DamagePreventedOnce` def carries
+    /// CR 615.13 (review M5): whether this `DamagePreventedOnce` def carries
     /// qualifiers the engine cannot honor. `GameEvent::DamagePrevented`
     /// carries no combat flag and its `source_id` names the aggregate
     /// shield host (or the floating-shield sentinel), never the actual
@@ -49899,7 +49899,7 @@ mod tests {
     }
 
     /// B1b — VERDICT (the target-player carve-out is direct-controller-only).
-    /// Matt's witness: a power sum over `TrackedSet{ChainSet, filter:
+    /// the reviewer's witness: a power sum over `TrackedSet{ChainSet, filter:
     /// Typed{properties:[Owned{TargetPlayer}]}}` reads 5 live but 0 resumed,
     /// because the `Owned` property evaluator resolves only through the live
     /// ability with no parked equivalent. The shape must refuse both at the
@@ -52736,7 +52736,7 @@ mod tests {
         assert_eq!(mods, deserialized);
     }
 
-    /// Non-blocking item 3 (review round on PR #8494, matthewevans): the
+    /// Non-blocking item 3 (review round on PR #8494, reviewer): the
     /// `AbilityCost::Unimplemented` half of `PerpetualGrantModification::
     /// try_from`'s `ContinuousModification::GrantAbility` fail-closed gate
     /// (see its doc comment) had no dedicated test -- only the
@@ -55961,11 +55961,11 @@ mod static_condition_traversal_tests {
     /// CR 109.4: a `PlayerAttackedPlayer` leaf naming a resolution-scoped
     /// `ChosenPlayer` on either endpoint is unanswerable in the layer
     /// pipeline — at full nesting depth, like the designation view above.
-    /// CR 109.4 + CR 115.1 (Matt R7-F2): the target-relative endpoints
+    /// CR 109.4 + CR 115.1 (review R7-F2): the target-relative endpoints
     /// (`TargetPlayer`/`TargetOpponent`) are unanswerable too — layer
     /// evaluation passes no resolving ability, so they read no declared
     /// target. Pre-fix the target-relative rows are admitted.
-    /// (Matt R9-LOW): the group-tagged `DeclaredPlayer` endpoint reads live
+    /// (review R9-LOW): the group-tagged `DeclaredPlayer` endpoint reads live
     /// targeting state, so it is refused on both endpoints as well — no
     /// parser emits it today, but a hand-built leaf would be admitted.
     #[test]
@@ -56023,13 +56023,13 @@ mod static_condition_traversal_tests {
         );
     }
 
-    /// CR 109.4 (Matt R2-F4): the canonical admission predicate refuses a
+    /// CR 109.4 (review R2-F4): the canonical admission predicate refuses a
     /// `PlayerAttackedPlayer` naming a resolution-scoped `ChosenPlayer` —
     /// bare or nested under `Not` — because the layer pipeline has no
     /// resolving ability to answer it (the runtime entry gate refuses the
-    /// whole tree). CR 109.4 + CR 115.1 (Matt R7-F2): the same refusal
+    /// whole tree). CR 109.4 + CR 115.1 (review R7-F2): the same refusal
     /// covers the target-relative endpoints (`TargetPlayer`/`TargetOpponent`),
-    /// bare or nested. (Matt R9-LOW): the group-tagged `DeclaredPlayer`
+    /// bare or nested. (review R9-LOW): the group-tagged `DeclaredPlayer`
     /// endpoint is refused too — it reads live targeting state with no
     /// producer for this leaf. The same gate with bindable endpoints stays
     /// admissible. Pre-fix the target-relative shapes are admitted.

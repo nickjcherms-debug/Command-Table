@@ -3107,7 +3107,7 @@ fn derived_slot_reading_an_illegal_declared_slot_is_illegal() {
 }
 
 // ---------------------------------------------------------------------------
-// Matt's M2: a partial retarget keeps an old, now-illegal target (CR 115.7d)
+// the reviewer's M2: a partial retarget keeps an old, now-illegal target (CR 115.7d)
 // ---------------------------------------------------------------------------
 
 /// Fiery Annihilation at `[A, Equipment 1]`; Equipment 1 then leaves and

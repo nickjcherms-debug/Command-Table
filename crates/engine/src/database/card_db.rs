@@ -1581,11 +1581,11 @@ mod tests {
         );
     }
 
-    /// CR 109.4 (Matt R2-F4): the corpus-wide export gate refuses a typed
+    /// CR 109.4 (review R2-F4): the corpus-wide export gate refuses a typed
     /// Continuous static gated on a `PlayerAttackedPlayer` with a
     /// resolution-scoped `ChosenPlayer` endpoint — bare or nested under
     /// `Not` — because the layer pipeline has no resolving ability to
-    /// answer it. CR 109.4 + CR 115.1 (Matt R7-F2): the same refusal
+    /// answer it. CR 109.4 + CR 115.1 (review R7-F2): the same refusal
     /// covers the target-relative endpoints (`TargetPlayer`/`TargetOpponent`).
     /// The same gate with bindable endpoints ships clean.
     /// Pre-fix the target-relative shapes pass the export.

@@ -284,7 +284,7 @@ describe("CommandZone emblem chip activation gate", () => {
 /**
  * GROUPED-EMBLEM ACTIVATION IDENTITY.
  *
- * Maintainer review (matthewevans, CHANGES_REQUESTED, 2026-08-04) `[MED]
+ * Maintainer review (reviewer, CHANGES_REQUESTED, 2026-08-04) `[MED]
  * Grouped emblem actions can make legal nonrepresentative emblems unreachable`,
  * independently reported by CodeRabbit as `Preserve activation identity for
  * every grouped emblem`. CR 114.1: each emblem is its own object and

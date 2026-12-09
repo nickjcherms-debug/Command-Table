@@ -1006,7 +1006,7 @@ pub enum ProtectionColorSet {
     ColorsOf(TargetFilter),
 }
 
-/// CR 105.2 + CR 105.4 (Matt R8-F1): the resolved color-count quality of a
+/// CR 105.2 + CR 105.4 (review R8-F1): the resolved color-count quality of a
 /// matched `ProtectionTarget::Quality`. Only the three spellings the matcher
 /// accepts can appear here — every other quality string fails to match, so it
 /// never resolves. Kept distinct from [`MatchedProtectionQuality::Multicolored`]
@@ -1019,7 +1019,7 @@ pub enum ProtectionColorlessness {
     Multicolored,
 }
 
-/// CR 702.16k (Matt R8-F1): the resolved player scope of a matched
+/// CR 702.16k (review R8-F1): the resolved player scope of a matched
 /// `ProtectionTarget::FromPlayer`. The statically-scoped arms resolve
 /// directly; `SpecificPlayer` resolves relative to the bearer controller.
 /// Other target/chosen refs fail closed in the gate, so they never resolve.
@@ -1029,7 +1029,7 @@ pub enum ProtectionPlayerScope {
     You,
 }
 
-/// CR 702.16g + CR 615.13 (Matt R8-F1): the resolved quality of the
+/// CR 702.16g + CR 615.13 (review R8-F1): the resolved quality of the
 /// protection ability that matched one damage event. The damage gate claims
 /// each event for the FIRST matching ability (short-circuit), and the batch
 /// tally keys protection prevention by this quality plus the recipient — so
@@ -1136,7 +1136,7 @@ impl MatchedProtectionQuality {
         }
     }
 
-    /// CR 616.1 (Matt R10-F1): the virtual-candidate rid parts for this
+    /// CR 616.1 (review R10-F1): the virtual-candidate rid parts for this
     /// quality — the variant discriminant (selects one of the eleven
     /// `PROTECTION_REPLACEMENT_SOURCE_*` sentinels) plus the minor word
     /// (rides whole in the rid index). Shares the ordinal table with
@@ -1146,7 +1146,7 @@ impl MatchedProtectionQuality {
         (discriminant, minor)
     }
 
-    /// CR 616.1 (Matt R10-F1): inverse of
+    /// CR 616.1 (review R10-F1): inverse of
     /// [`replacement_rid_parts`](Self::replacement_rid_parts). Total over
     /// packed values but partial over arbitrary input: unknown discriminants
     /// or out-of-range minor ordinals (only reachable from corrupt or
@@ -5974,7 +5974,7 @@ mod tests {
         );
     }
 
-    /// CR 616.1 (Matt R10-F1): the rid codec is lossless on every variant
+    /// CR 616.1 (review R10-F1): the rid codec is lossless on every variant
     /// (fingerprints ride whole) and fails contained on foreign input, so
     /// virtual-candidate rids survive pause records without a state lookup.
     #[test]

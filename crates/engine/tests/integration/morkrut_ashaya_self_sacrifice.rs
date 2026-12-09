@@ -9,7 +9,7 @@
 //! `game/filter.rs`), NOT a type exclusion — it removes the *source permanent*
 //! from the legal set regardless of what types that permanent currently has.
 //!
-//! The maintainer's (matthewevans) scenario: Ashaya, Soul of the Wild makes
+//! The maintainer's (reviewer) scenario: Ashaya, Soul of the Wild makes
 //! "Nontoken creatures you control are Forest lands in addition to their other
 //! types." Under Ashaya, Morkrut is simultaneously a Creature AND a Land, so it
 //! matches the *land* leg of its own disjunctive trigger. An earlier fix put

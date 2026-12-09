@@ -3021,7 +3021,7 @@ pub(super) fn rewrite_two_target_counter_chain(def: &mut AbilityDefinition) {
     // rekey fire on any future >= 2-target chain that happens to route an unscoped
     // buff here. Requiring the `Fight` node makes the guard encode the two-target
     // FIGHT class the function is named for, so the rekey is safe by construction
-    // rather than by the current pool happening not to trip it (matthewevans
+    // rather than by the current pool happening not to trip it (reviewer
     // review, #4751). All six class cards (Malamet Battle Glyph, Longstalk Brawl,
     // Duel for Dominance, Tail Swipe, Joust, Blizzard Brawl) carry "those
     // creatures fight each other" as a later node in the same chain.

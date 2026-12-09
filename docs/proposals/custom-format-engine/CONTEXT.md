@@ -36,7 +36,7 @@ do **not** hardcode four new `GameFormat` variants.
 
 ## Maintainer input — resolves the delivery-surface question (Open item 1)
 
-A maintainer (matthewevans), given an informal, non-technical description of
+A maintainer (reviewer), given an informal, non-technical description of
 this proposal, independently converged on: *"Something like 'FFA that's super
 flexible and you can save a configuration as a custom format?'"* — i.e., start
 from the existing flexible multiplayer format (Free-for-All), let a host tune
@@ -154,7 +154,7 @@ proven end-to-end by something smaller and testable.
 
 ## Maintainer review round 2 — CHANGES_REQUESTED, addressed
 
-matthewevans reviewed the previous head and requested changes on five
+reviewer reviewed the previous head and requested changes on five
 design-correctness grounds. All five are addressed in this revision; see the
 cited PLAN.md sections for the actual schema/wiring changes.
 
@@ -247,7 +247,7 @@ cited PLAN.md sections for the actual schema/wiring changes.
 
 ## Maintainer review round 3 — CHANGES_REQUESTED, addressed
 
-matthewevans re-reviewed round 2's fix (commit `b6cf09b89`) and found the
+reviewer re-reviewed round 2's fix (commit `b6cf09b89`) and found the
 round-2 fix itself incomplete or wrong on five points. All five are addressed
 below, each re-verified directly against the cited engine source this
 session (not from memory, and not just accepting the review at face value —
@@ -439,7 +439,7 @@ being treated as correct).
 
 ## Maintainer review round 4 — CHANGES_REQUESTED, addressed
 
-matthewevans re-reviewed round 3's fix (commit `e1c6c1912`) and opened with
+reviewer re-reviewed round 3's fix (commit `e1c6c1912`) and opened with
 "several earlier design issues are improved" — none of round 3's five points
 were re-flagged, confirming each was genuinely resolved rather than
 resurfacing. Four new/deeper points were raised. Per direct instruction this
@@ -520,7 +520,7 @@ additional real gap (`deck_validation.rs`'s `DeckCompatibilityRequest
 
 ## Automated review pass (CodeRabbit) on the round-4 commit, addressed
 
-Between round 4 and round 5, CodeRabbit (automated, not matthewevans) found
+Between round 4 and round 5, CodeRabbit (automated, not reviewer) found
 5 things on the round-4 commit, at least 3 real: (1) round 4's own rename to
 `wish_scope: WishOutsideGameScope` didn't propagate to the
 `search_outside_game` pseudocode, which still read the round-1
@@ -540,12 +540,12 @@ combat damage as a triggered ability rather than damage-as-a-stack-object
 preset-readiness gate from a documented convention into an actual
 `custom_format_registry()`-level technical check, addressing a stricter
 CodeRabbit reading without fully adopting its more extreme "remove
-`ReprintPolicy`" suggestion, which went beyond what matthewevans himself had
+`ReprintPolicy`" suggestion, which went beyond what reviewer himself had
 asked for. See PLAN.md for the actual fixes.
 
 ## Maintainer review round 5 — CHANGES_REQUESTED, addressed
 
-matthewevans re-reviewed the commit that included both round-4's fixes and
+reviewer re-reviewed the commit that included both round-4's fixes and
 the CodeRabbit-finding fixes above (head `4ce7df01e`) and opened with: "The
 proposal now resolves the previously-requested custom-context, typed-policy,
 compatibility, and no-caveated-preset concerns" — confirming round 4 in full.
@@ -587,7 +587,7 @@ Two new, narrower points remained:
 
 ## Maintainer review round 6 — CHANGES_REQUESTED, addressed
 
-matthewevans re-reviewed round 5's fix (commit `21a0a03b`) and confirmed the
+reviewer re-reviewed round 5's fix (commit `21a0a03b`) and confirmed the
 singleton fix landed correctly — "now correctly use the existing
 parameterized copy-limit helper" — with one remaining architecture
 contract flagged as ambiguous, correctly:
@@ -608,7 +608,7 @@ contract flagged as ambiguous, correctly:
    described in prose as "display metadata + CustomFormatRules," which is
    exactly the ambiguity that let this happen — round 6 gives it an actual
    type), alongside `label`/`short_label`/`description`. This is one of the
-   two resolutions matthewevans offered ("move the declared intent to
+   two resolutions reviewer offered ("move the declared intent to
    preset/document metadata outside `CustomFormatRules`/`LegalityRules`"),
    chosen over the other (building real engine-owned printing enforcement
    and gating registration on it) for the same reason round 5 already
@@ -624,7 +624,7 @@ contract flagged as ambiguous, correctly:
 
 ## Maintainer review round 7 — CHANGES_REQUESTED, addressed
 
-matthewevans re-reviewed round 6's fix (commit `5098e4bd`) and confirmed:
+reviewer re-reviewed round 6's fix (commit `5098e4bd`) and confirmed:
 "Moving `ReprintPolicy` out of the resolved rules payload correctly resolves
 the prior semantic contradiction" — the structural move itself was right.
 One construction gap remained:
@@ -650,7 +650,7 @@ One construction gap remained:
 
 ## Maintainer review round 8 — CHANGES_REQUESTED, addressed
 
-matthewevans re-reviewed round 7's fix (commit `83eabc081`) and confirmed
+reviewer re-reviewed round 7's fix (commit `83eabc081`) and confirmed
 `Option<ReprintPolicy>` "correctly gives lobby saves an honest `None`
 value," with one construction gap remaining:
 
@@ -671,7 +671,7 @@ value," with one construction gap remaining:
 
 ## Maintainer review round 9 — CHANGES_REQUESTED, addressed
 
-matthewevans re-reviewed round 8's fix (commit `9698d1ac5`) and found the
+reviewer re-reviewed round 8's fix (commit `9698d1ac5`) and found the
 round-8 fix incomplete at a deeper level:
 
 1. **`CustomFormatDef`'s display metadata never reaches a running game
@@ -702,7 +702,7 @@ round-8 fix incomplete at a deeper level:
 
 ## Maintainer review round 10 — CHANGES_REQUESTED, addressed
 
-matthewevans re-reviewed round 9's fix (commit `6ec2f2adc`) and raised a
+reviewer re-reviewed round 9's fix (commit `6ec2f2adc`) and raised a
 different, deeper-history finding:
 
 1. **The rollout registers Old School 93-94/95 with no gate tied to their
@@ -725,7 +725,7 @@ different, deeper-history finding:
 
 ## Maintainer review round 11 — CHANGES_REQUESTED, addressed
 
-matthewevans re-reviewed round 10's fix (commit `673e22366`) and rejected
+reviewer re-reviewed round 10's fix (commit `673e22366`) and rejected
 its resolution directly:
 
 1. **A display default cannot resolve a legality claim (real, confirmed —
@@ -738,7 +738,7 @@ its resolution directly:
    it's cosmetic — nothing stops a player from submitting a deck with a
    wrong-printing card regardless of what the client renders.
    **Resolved directly in discussion, not by picking one of the two options
-   matthewevans offered (gate on future enforcement, or explicitly downgrade
+   reviewer offered (gate on future enforcement, or explicitly downgrade
    the claim) — a third answer grounded in existing precedent:** confirmed
    this round that `GameFormat::Premodern`'s legality
    (`LegalityFormat::Premodern`, `format.rs:243`) is oracle-card-level

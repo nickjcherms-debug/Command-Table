@@ -149,7 +149,7 @@ fn sun_droplet_with_counter_prompts_and_gains_life_on_accept() {
     );
 }
 
-/// Review regression (matthewevans, #6022): a charge counter IS present but a
+/// Review regression (reviewer, #6022): a charge counter IS present but a
 /// `CountersCantBeRemoved(charge)` static (Fear of Sleep Paralysis class) makes
 /// its removal impossible. The optional prompt must STILL be suppressed — a
 /// removal the rules forbid is an impossible option (CR 608.2d), so accepting it

@@ -26,9 +26,9 @@ Evidence (high confidence): source review traced the real production authority (
 ## Verification
 
 - Starting charter state was confirmed: clean `ff7fc1781b5aca2181da66cb84d7b7be3135738a` on `cr733/resolved-commands`.
-- CR annotations were rechecked against `/Users/matt/dev/forge.rs/docs/MagicCompRules.txt`: CR 104.4b, 106.4, 118.3a, 605.3b, and 605.4a.
+- CR annotations were rechecked against `~/dev/forge.rs/docs/MagicCompRules.txt`: CR 104.4b, 106.4, 118.3a, 605.3b, and 605.4a.
 - `cargo fmt --all` and `git diff --check` passed immediately before the implementation commit. The commit's parser-combinator pre-commit gate passed.
-- No Cargo build, check, clippy, or test command was run, per the charter. `./scripts/tilt-wait.sh clippy test-engine` returned `3`: Tilt watches `/Users/matt/dev/forge.rs/crates`, outside this checkout, so its green state cannot verify this worktree.
+- No Cargo build, check, clippy, or test command was run, per the charter. `./scripts/tilt-wait.sh clippy test-engine` returned `3`: Tilt watches `~/dev/forge.rs/crates`, outside this checkout, so its green state cannot verify this worktree.
 
 ## Continuation boundary
 

@@ -2,7 +2,7 @@
 
 ## Starting state
 
-Confirmed before edits: `/Users/matt/dev/forge.rs-cr733`, branch
+Confirmed before edits: `~/dev/forge.rs-cr733`, branch
 `cr733/resolved-commands`, `HEAD` `d571b0c25cacd890a5ef22f223fb4c99551c5cfc`, and no
 tracked modifications. The prior run's exact-pip/producer/payment provenance was read and
 retained.
@@ -67,7 +67,7 @@ the existing turn-boundary truncation remains unchanged.
 
 ## Rules evidence
 
-Verified against `/Users/matt/dev/forge.rs/docs/MagicCompRules.txt` before editing:
+Verified against `~/dev/forge.rs/docs/MagicCompRules.txt` before editing:
 
 - CR 106.4 — mana enters a player's pool.
 - CR 118.3a — paying mana removes the indicated mana from that pool.

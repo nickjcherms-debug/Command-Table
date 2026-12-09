@@ -166,7 +166,7 @@ fn forced_retarget_of_both_mana_preserves_untouched_count_source_slot() {
     );
 }
 
-/// CR 115.7a (Matt #6056 follow-up): with OVERLAPPING role filters and current
+/// CR 115.7a (review #6056 follow-up): with OVERLAPPING role filters and current
 /// targets [P1, P2], forcing P1 must change the COUNT-SOURCE slot (P2 -> P1)
 /// rather than no-op on the recipient slot that already holds P1. "Each target
 /// can be changed only to ANOTHER legal target" -- a slot already holding the

@@ -9005,7 +9005,7 @@ fn try_parse_earthbend_clause(tp: TextPair<'_>, ctx: &ParseContext) -> Option<Pa
     // ability) would report the card as supported while applying the wrong
     // counter count — a well-typed lie. Surface an honest strict-failure gap so
     // coverage counts the card as unsupported until the quantity is handled.
-    // (matthewevans review, PR #5881.)
+    // (reviewer review, PR #5881.)
     let Some((target, counter_count)) =
         imperative::parse_earthbend_count_expr(tp.original, &lower_rest, ctx)
     else {
@@ -56182,7 +56182,7 @@ fn parse_effect_chain_ir_body(
                         .is_some()
                         .then_some(ControllerRef::ScopedPlayer)
                 }),
-            // CR 603.7a + CR 109.4 (Matt R7-F5): a chunk parsed as part of a
+            // CR 603.7a + CR 109.4 (review R7-F5): a chunk parsed as part of a
             // stamped delayed-trigger body inherits the stamp index, so a
             // leading "if" inside the body resolves against the same stamp
             // as a trailing guard. `None` for ordinary chunks (the temporal
@@ -56765,7 +56765,7 @@ fn parse_effect_chain_ir_body(
                 .and_then(|expr| expr.clone())
         });
         if let Some(prefix_condition) = prefix_delayed {
-            // CR 603.7a + CR 109.4 (Matt R7-F5): publish the stamp index
+            // CR 603.7a + CR 109.4 (review R7-F5): publish the stamp index
             // while the inner body parses, so the attack-endpoint bridge
             // resolves `ChosenPlayer` endpoints against the target creation
             // will stamp. Save/set/restore: siblings after this chunk (and
@@ -57055,7 +57055,7 @@ fn parse_effect_chain_ir_body(
             }
             other => (text_no_temporal, other),
         };
-        // CR 603.7a + CR 109.4 (Matt R7-F5): the suffix twin of the prefix
+        // CR 603.7a + CR 109.4 (review R7-F5): the suffix twin of the prefix
         // stamp publication above — the body parses inline below, so the
         // window covers the clause alternatives and restores right after
         // (tight on purpose: the `continue` exits further down must never

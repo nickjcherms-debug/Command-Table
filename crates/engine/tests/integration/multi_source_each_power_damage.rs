@@ -240,7 +240,7 @@ fn terrific_team_up_same_resolution_pump_is_read_before_damage() {
 }
 
 // ---------------------------------------------------------------------------
-// PR #3898 review (matthewevans, HIGH): `DamageSource::EachTarget` is a PUBLIC
+// PR #3898 review (reviewer, HIGH): `DamageSource::EachTarget` is a PUBLIC
 // damage primitive that targets ARBITRARY creatures, so a chosen source can have
 // granted deathtouch/lifelink/wither/infect and the recipient can have combined-
 // damage interactions. The variant must deal all per-source damage as a true

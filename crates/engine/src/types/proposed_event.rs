@@ -160,7 +160,7 @@ pub enum AppliedReplacementKey {
         index: u64,
         controller: PlayerId,
     },
-    /// CR 702.16e + CR 615.13 (Matt F4, keyed by ability in R8-F1):
+    /// CR 702.16e + CR 615.13 (review F4, keyed by ability in R8-F1):
     /// prevention by player/object protection inside a simultaneous batch.
     /// Protection has no registry shield (and no rider), so it aggregates
     /// under its own key — one application per (quality, recipient) per
@@ -305,7 +305,7 @@ impl AppliedReplacementKey {
     }
 
     pub fn for_event(event: &ProposedEvent, id: ReplacementId) -> Self {
-        // CR 616.1 (Matt R10-F1): protection virtual candidates key by
+        // CR 616.1 (review R10-F1): protection virtual candidates key by
         // their quality (pure unpack — no state needed, so the applied-set
         // path stays total). The rid index carries the minor word whole on
         // every target (`u64`, never `usize`), so our own writes always
@@ -2289,7 +2289,7 @@ mod tests {
         assert!(!set.contains(&id3));
     }
 
-    /// CR 702.16e + CR 615.13 (Matt F4, keyed by ability in R8-F1): the
+    /// CR 702.16e + CR 615.13 (review F4, keyed by ability in R8-F1): the
     /// protection tally key round-trips through the tagged mirror with its
     /// matched quality, so paused-batch frames carrying protection
     /// prevention survive save/load. The pre-quality shape (PR heads only,

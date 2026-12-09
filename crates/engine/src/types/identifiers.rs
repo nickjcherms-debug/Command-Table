@@ -6,7 +6,7 @@ use super::game_state::{LKISnapshot, ZoneChangeRecord};
 use super::zones::Zone;
 use crate::game::game_object::GameObject;
 
-/// CR 616.1 (Matt R10-F1): source-id range for protection virtual-candidate
+/// CR 616.1 (review R10-F1): source-id range for protection virtual-candidate
 /// rids. One sentinel per matched-protection-quality variant, in explicit
 /// discriminant order (`BASE + 0` = Color through `BASE + 10` = RingBearers,
 /// matching `MatchedProtectionQuality::replacement_rid_parts` — never `as`
@@ -21,7 +21,7 @@ pub(crate) const PROTECTION_REPLACEMENT_SOURCE_COUNT: u64 = 11;
 /// The protection virtual-candidate decoding of an [`ObjectId`], defined here
 /// beside the engine-owned source range it reads.
 pub(crate) trait ProtectionReplacementSourceExt {
-    /// CR 616.1 (Matt R10-F1): the quality-variant discriminant when `self`
+    /// CR 616.1 (review R10-F1): the quality-variant discriminant when `self`
     /// is a protection virtual-candidate source, else `None`.
     fn protection_source_discriminant(self) -> Option<u8>;
 }

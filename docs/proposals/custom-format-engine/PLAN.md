@@ -402,7 +402,7 @@ LegalityRules {
 //     already has an entry for (see (a)/(b) above), so a real name IS
 //     resolvable there without transporting anything extra.
 //
-// RESOLUTION — axis-differentiated, no new wire surface (Matt's option (b),
+// RESOLUTION — axis-differentiated, no new wire surface (the reviewer's option (b),
 // not (a) — deliberately, not by default): adding a `custom_label` field to
 // `FormatConfig` would re-open the exact wire-compatibility/version-skew
 // surface round 1's CodeRabbit pass and this section's VERSION SKEW note
@@ -491,7 +491,7 @@ LegalityRules {
 // FIELD inside `LegalityRules` while saying so in a comment is an
 // unresolved contradiction: the struct's own shape says "this is part of
 // the resolved, engine-consumed ruleset," and the prose says the opposite.
-// Round 6 picks the first of matthewevans's two offered resolutions
+// Round 6 picks the first of the reviewer's two offered resolutions
 // (rather than the alternative — building real engine-owned printing
 // enforcement and gating registration on it): the field MOVES to
 // `CustomFormatDef` (display/authoring metadata), fully OUT of
@@ -524,7 +524,7 @@ LegalityRules {
 // CONTEXT.md open item #2 by pairing "legal_sets is the whole legality
 // check" with a display-only fix (`ArtChainEntry` becoming legal-set-aware)
 // framed as resolving the source rules' printing-fidelity requirement.
-// matthewevans's round-11 review correctly rejected this: "an optional
+// the reviewer's round-11 review correctly rejected this: "an optional
 // rendering preference [is not] a legality resolution" — a cosmetic default
 // cannot satisfy a rules-correctness claim, and the rollout still registered
 // Old School 93-94/95 without addressing that the schema literally cannot
@@ -532,7 +532,7 @@ LegalityRules {
 //
 // The actual resolution, reached in direct discussion rather than picked
 // unilaterally, is simpler than either round 10's or the two options
-// matthewevans offered (gate on future enforcement, or explicitly downgrade
+// reviewer offered (gate on future enforcement, or explicitly downgrade
 // the claim) — it's a THIRD answer, grounded in existing precedent rather
 // than a new policy call:
 //
@@ -784,7 +784,7 @@ metadata a lobby host didn't provide:
   from round 2 above.
 - `description`: generated from `StructuralRules` alone via a new
   `derive_structural_description(&StructuralRules) -> String` helper —
-  Matt's suggested "engine-provided structural description" option. Mirrors
+  the reviewer's suggested "engine-provided structural description" option. Mirrors
   the existing built-in phrasing style (`"100-card singleton, 2–4 players"`
   for Commander, `"Tournament 1v1 Commander, 30 life"` for DuelCommander —
   both short comma-joined structural fragments, no terminal punctuation)
@@ -1121,7 +1121,7 @@ actual fix is structural, not documentary: `reprint_policy` MOVED to
 `CustomFormatDef` (§1's struct sketch) — the display/authoring-metadata side
 that already exists for `label`/`short_label`/`description` — fully out of
 `CustomFormatRules`, which now contains only genuinely behavior-bearing
-fields. This is one of the two resolutions matthewevans offered (move it to
+fields. This is one of the two resolutions reviewer offered (move it to
 metadata outside `CustomFormatRules`/`LegalityRules`) rather than the other
 (build real engine-owned printing enforcement and gate registration on it).
 
@@ -1501,7 +1501,7 @@ legality logic on the client.
     only) rejects a 60-card deck sized to the default `for_format` would
     otherwise silently fall back to — the concrete regression test for the
     deck-size correctness bug this round's audit found, not just the
-    display-label issue Matt's review text quoted.
+    display-label issue the review text quoted.
 - **NEW — maintainer review round 11 (§1's Premodern-precedent
   resolution)**: a dedicated test asserting `old_school_93_94()`/
   `old_school_95()`'s legality evaluation path is the SAME function

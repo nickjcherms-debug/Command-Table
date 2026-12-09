@@ -2,7 +2,7 @@
 
 ## Starting state
 
-Confirmed before edits: `/Users/matt/dev/forge.rs-cr733`, branch
+Confirmed before edits: `~/dev/forge.rs-cr733`, branch
 `cr733/resolved-commands`, `HEAD`
 `039983da1ec679a49fb6362c8ba3fb0a4f7d47b3`, and no tracked modifications.
 Only untracked `.agents/` material was permitted by the charter; none affected the starting
@@ -82,7 +82,7 @@ new legacy-shape sentinel migration was needed.
 
 ## Rules evidence
 
-Verified against `/Users/matt/dev/forge.rs/docs/MagicCompRules.txt` before annotations:
+Verified against `~/dev/forge.rs/docs/MagicCompRules.txt` before annotations:
 
 - CR 107.14 and CR 122.1 — energy/player counters.
 - CR 119.2, CR 119.3, CR 119.4, and CR 119.5 — damage, gain/loss, paying life, and setting life.

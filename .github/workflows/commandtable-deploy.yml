@@ -110,6 +110,12 @@ jobs:
       - name: Card data (Oracle text, abilities, rulings, coverage)
         run: ./scripts/gen-card-data.sh
 
+      # Draft mode's set pools (needs SetList.json from the card-data step).
+      - name: Draft pools
+        run: |
+          ./scripts/fetch-draft-sets.sh
+          cargo run --profile tool --bin draft-pool-gen
+
       - name: Publish data to R2 and web client to the Worker
         run: ./scripts/deploy-cf.sh commandtable
 

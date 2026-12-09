@@ -713,7 +713,7 @@ mod tests {
         );
     }
 
-    /// Runtime regression (PR #8494 Blocker 2, matthewevans): Agent of
+    /// Runtime regression (PR #8494 Blocker 2, reviewer): Agent of
     /// Raffine's exact granted body -- verified against MTGJSON's
     /// `AtomicCards.json` -- "{2}, {T}: Choose target opponent. Conjure a
     /// duplicate of the top card of their library into your hand. It
@@ -913,7 +913,7 @@ mod tests {
         );
     }
 
-    /// Required runtime test (review round on PR #8494, matthewevans, Blocker
+    /// Required runtime test (review round on PR #8494, reviewer, Blocker
     /// 1 + Blocker 2 combined): the maintainer's coupling explanation says the
     /// two blockers must land TOGETHER, in order -- gate the bare-"it"
     /// anaphor closed FIRST (Blocker 2), so a bare "it" with NO antecedent

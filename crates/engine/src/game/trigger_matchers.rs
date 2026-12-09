@@ -5609,7 +5609,7 @@ pub(super) fn match_damage_prevented(
     if *amount == 0 {
         return false;
     }
-    // CR 615.13 (Matt M5): qualifier-bearing defs never fire — the event
+    // CR 615.13 (review M5): qualifier-bearing defs never fire — the event
     // carries no combat flag and names the shield host, not the damage
     // source, so neither qualifier has a true reading. Shared authority
     // with the three coverage gates (see `TriggerDefinition::
@@ -7345,7 +7345,7 @@ mod tests {
         );
     }
 
-    /// CR 615.13 (Matt M5): qualifier-bearing `DamagePreventedOnce` defs never
+    /// CR 615.13 (review M5): qualifier-bearing `DamagePreventedOnce` defs never
     /// fire — the event names the shield host (or sentinel), not the damage
     /// source, and carries no combat flag, so neither a kind qualifier nor a
     /// source filter can be honored. The source filter below deliberately

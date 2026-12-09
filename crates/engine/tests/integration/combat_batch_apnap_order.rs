@@ -1,4 +1,4 @@
-//! Matt R15-3: simultaneous replacement prompts are made in APNAP order
+//! review R15-3: simultaneous replacement prompts are made in APNAP order
 //! (CR 101.4 + CR 616.1), not attack-declaration order.
 //!
 //! Fixture (3-player, P0 active): P0 attacks P1 with A and P2 with B (2/2s,

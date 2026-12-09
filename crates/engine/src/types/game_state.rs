@@ -58937,7 +58937,7 @@ mod tests {
         );
     }
 
-    /// #7799 review follow-up (matthewevans, review 5012075716): `PayCostKind::
+    /// #7799 review follow-up (reviewer, review 5012075716): `PayCostKind::
     /// TapCreatures::mode` (added by the selection-mode-discriminator fix) has no
     /// `#[serde(default)]`, replacing the prior `aggregate: Option<..>` field.
     /// This is a deliberate wire-compatibility break, backed by
@@ -59005,7 +59005,7 @@ mod tests {
         );
     }
 
-    /// #8698 review follow-up (matthewevans): `PendingManaAbility::chosen_tappers`
+    /// #8698 review follow-up (reviewer): `PendingManaAbility::chosen_tappers`
     /// changed from `Vec<ObjectId>` to `Option<Vec<ObjectId>>` so an ANSWERED
     /// zero-tapper selection of the CR 107.3a X-sentinel form (Hazel of the
     /// Rootbloom's `Tap X untapped tokens you control` with X=0) is

@@ -1,7 +1,7 @@
 # 0001 — Use the Commander Spellbook bulk combo export
 
 - **Status:** accepted
-- **Decided by:** Erckdd (repository owner)
+- **Decided by:** the repository owner
 - **Date:** 2026-09-27
 - **Answers:** the Gate in plan 61-08 (P7), "May CommandTable generate, host and ship a
   derived artifact from the Commander Spellbook bulk combo export?"

@@ -2690,7 +2690,7 @@ mod tests {
         ));
     }
 
-    /// V10 (matthewevans regression for PR #4638) — CR 608.2d + CR 613.1f: A
+    /// V10 (reviewer regression for PR #4638) — CR 608.2d + CR 613.1f: A
     /// source that makes a REPEATED single-keyword choice over time (Angelic
     /// Skirmisher: "At the beginning of each combat, choose first strike,
     /// vigilance, or lifelink. Creatures you control gain that ability until end

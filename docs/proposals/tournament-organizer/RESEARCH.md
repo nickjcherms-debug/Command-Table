@@ -74,7 +74,7 @@ how discussion #5314 summarized them.
    in the pairing algorithm for odd-sized brackets, missing winner validation
    on unequal game wins, premature tournament expiration due to static
    creation timestamps, and multiple WebSocket connection leaks."
-2. `matthewevans` (human), state `CHANGES_REQUESTED` — the substantive
+2. `reviewer` (human), state `CHANGES_REQUESTED` — the substantive
    review, with a body containing exactly seven numbered findings tagged
    HIGH/MED/LOW. This is the review #5314's "What #4615's review already
    surfaced" section is summarizing. Verified the discussion's summary is

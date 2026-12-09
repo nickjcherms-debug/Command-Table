@@ -365,7 +365,7 @@ fn fealty_monarch_eliminated_successor_takes_control() {
     );
 }
 
-/// CR 800.4a + CR 611.2a + CR 725.5 (Matt R7-F3): a designation-anchored
+/// CR 800.4a + CR 611.2a + CR 725.5 (review R7-F3): a designation-anchored
 /// control transient gives control to the LIVE holder, not the installer, so
 /// the installer's departure must not end it while the holder survives.
 /// P0 installs the transient on P2's host; monarch P1 holds it. P0 leaves:
@@ -403,7 +403,7 @@ fn designation_control_survives_installer_departure_when_holder_survives() {
     );
 }
 
-/// CR 800.4a + CR 725.4/725.5 (Matt R7-F3, symmetric case): when the HOLDER
+/// CR 800.4a + CR 725.4/725.5 (review R7-F3, symmetric case): when the HOLDER
 /// leaves, the transient ends even though the installer survives — at
 /// departure it was giving the leaver control. P2 installs the transient on
 /// its own host; monarch P0 holds it. P0 leaves: succession crowns P1, but
@@ -447,7 +447,7 @@ fn designation_control_ends_when_holder_leaves_despite_surviving_installer() {
     );
 }
 
-/// CR 800.4a (Matt R7-F3 pin): installer and holder are the same leaving
+/// CR 800.4a (review R7-F3 pin): installer and holder are the same leaving
 /// player — the transient ends either way the authority reads it, before
 /// AND after the fix.
 #[test]
@@ -472,7 +472,7 @@ fn designation_control_ends_when_installer_and_holder_leave_together() {
     assert_eq!(controller_of(&runner, host), P2);
 }
 
-/// CR 800.4a + CR 611.2a + CR 725.5 (Matt R7-F3, vacant case): with no
+/// CR 800.4a + CR 611.2a + CR 725.5 (review R7-F3, vacant case): with no
 /// monarch the transient gives NOBODY control, so no departure ends it — it
 /// persists for its stated duration and a later crowning applies with no
 /// reinstall. P0 installs on P2's host with the throne vacant, then leaves:

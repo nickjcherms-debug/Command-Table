@@ -1415,7 +1415,7 @@ mod tests {
         }
     }
 
-    /// Issue #4961 (matthewevans review): the no-candidate no-op must be scoped
+    /// Issue #4961 (reviewer review): the no-candidate no-op must be scoped
     /// to the "not enough legal targets" empty-pool case. `resolve_multi_target_bounds`
     /// *also* errors earlier — before the legal-target-count check — when the
     /// target count still needs a resolved quantity (an unresolved `X`). That

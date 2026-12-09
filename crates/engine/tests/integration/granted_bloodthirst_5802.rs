@@ -1,4 +1,4 @@
-//! #5802 review (matthewevans): the granted-as-enters-keyword virtual candidate
+//! #5802 review (reviewer): the granted-as-enters-keyword virtual candidate
 //! must generalize beyond Sunburst to Bloodthirst.
 //!
 //! Bloodlord of Vaasgoth's "Whenever you cast a Vampire creature spell, it gains

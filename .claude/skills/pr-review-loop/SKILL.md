@@ -56,8 +56,8 @@ Import legacy state once:
 
 ```bash
 python3 scripts/pr_review.py import \
-  --tracker /Users/matt/dev/forge.rs-pr-tracker.tsv \
-  --quality /Users/matt/dev/forge.rs-contributor-quality.md
+  --tracker ~/dev/forge.rs-pr-tracker.tsv \
+  --quality ~/dev/forge.rs-contributor-quality.md
 python3 scripts/pr_review.py compact
 ```
 

@@ -3316,7 +3316,7 @@ fn boros_battleshaper_dual_target_combat_compound_splits_both_halves() {
 
 /// CR 601.2c + CR 508.1d + CR 509.1c: the same dual-target combat compound in
 /// its UNNUMBERED form — bare `"target creature …"` on both conjuncts, with no
-/// `"up to <n>"` count. matthewevans/gemini review: the splitter must model the
+/// `"up to <n>"` count. review: the splitter must model the
 /// whole target-combat clause class, not just the counted Boros shape, so an
 /// unnumbered second conjunct ("… and target creature can't attack or block …")
 /// is a fresh independently-targeted clause and both halves must parse. This is
@@ -31076,7 +31076,7 @@ fn self_disjunctive_delayed_trigger_binds_both_events_and_parent_target() {
 /// arm was removed from `parse_self_event_verb` because `scan_at_word_boundaries`
 /// discards the remainder after a match — so "leaves your graveyard" would
 /// have matched "leaves" and produced a false LeavesBattlefield trigger
-/// (PR #4475 review comment by @matthewevans). The disjunctive parser must
+/// (PR #4475 review comment by @reviewer). The disjunctive parser must
 /// fall through to `Effect::Unimplemented` for unsupported zone qualifiers.
 #[test]
 fn self_disjunctive_trigger_with_non_battlefield_leaves_is_unimplemented() {
@@ -31098,7 +31098,7 @@ fn self_disjunctive_trigger_with_non_battlefield_leaves_is_unimplemented() {
 /// the first disjunct to fail and `parse_self_disjunctive_event_trigger`
 /// returns `None`. The result must NOT be a `WhenNextEvent` with `Untaps` as
 /// the first trigger — that was the false match the `all_consuming` guard
-/// prevents. (PR #4475 round-2 review comment by @matthewevans.)
+/// prevents. (PR #4475 round-2 review comment by @reviewer.)
 #[test]
 fn self_disjunctive_trigger_trailing_qualifier_does_not_produce_false_untaps() {
     use crate::types::triggers::TriggerMode;
@@ -53688,7 +53688,7 @@ fn perpetual_parser_maps_grant_keywords() {
         } if keywords == vec![Keyword::Flying]
     ));
 
-    // Regression (Blocker 2, review round on PR #8494, matthewevans): a bare
+    // Regression (Blocker 2, review round on PR #8494, reviewer): a bare
     // "it" with NO antecedent (fresh/default ParseContext, as parse_effect
     // supplies here -- no chain-created object, no same-chain typed/chosen
     // referent, no non-self trigger subject) must fail the whole clause
@@ -54531,7 +54531,7 @@ fn perpetual_grant_ability_rejects_resolution_time_generic_effect_body() {
     );
 }
 
-/// Regression (PR #8494 blocker, ntindle/matthewevans): Boareskyr Tollkeeper's
+/// Regression (PR #8494 blocker, ntindle/reviewer): Boareskyr Tollkeeper's
 /// full Oracle text (verified against MTGJSON's `AtomicCards.json`) is "When
 /// this creature enters, target opponent reveals all creature and land cards
 /// in their hand. Choose one of them. That card perpetually gains \"This
@@ -54554,7 +54554,7 @@ fn perpetual_grant_ability_rejects_resolution_time_generic_effect_body() {
 /// as a green `Effect::ApplyPerpetual` wrapping a no-op nested ability (the
 /// coverage-invisible gap the blocker described); the fail-closed gate must now
 /// reject it exactly like the sibling triggered-ability rejection above.
-/// Regression (Blocker 2, review round on PR #8494, matthewevans): a bare
+/// Regression (Blocker 2, review round on PR #8494, reviewer): a bare
 /// "it" with NO antecedent at all -- no chain-created object, no earlier
 /// same-chain typed/chosen referent, and no non-self trigger subject -- must
 /// fail the clause closed rather than silently default to
