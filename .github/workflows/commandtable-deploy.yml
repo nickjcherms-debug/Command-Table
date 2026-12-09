@@ -37,6 +37,10 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # Cloud sync (Google sign-in). Repository *variables*, not secrets: the
+      # anon key is public by design (Row-Level Security does access control).
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
       # Scheduled runs always pull the newest MTGJSON/Scryfall data.
       PHASE_REFRESH_MTGJSON: ${{ github.event_name == 'schedule' && '1' || '0' }}
     steps:
