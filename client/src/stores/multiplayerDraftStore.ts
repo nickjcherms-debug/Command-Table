@@ -1,3 +1,4 @@
+import { activateOwnGameSleeve } from "../services/gameSleeves";
 /**
  * Zustand store for multiplayer P2P draft state.
  *
@@ -30,7 +31,7 @@ import { MAX_MATERIALIZED_VIRTUAL_BASICS } from "../components/draft/workspace/t
 import type { DraftCardPlacement, DraftWorkspaceState } from "../components/draft/workspace/types";
 import { BASIC_LAND_NAMES } from "../constants/game";
 import { autosaveDraftDeck } from "../services/draftDeckAutosave";
-import { captureSubmissionArtPreferences, submitDeckList } from "../services/deckSubmission";
+import { captureSubmissionArtPreferences, captureSeatSleeve, submitDeckList } from "../services/deckSubmission";
 import {
   appendWorkspaceInstanceToResolvedDestination,
   createDraftWorkspaceState,
@@ -47,6 +48,7 @@ import {
   projectWorkspaceLandCounts,
   projectWorkspaceMainDeck,
   projectWorkspacePartition,
+  projectWorkspaceSubmission,
   removeVirtualBasic,
   type DraftWorkspacePartition,
 } from "../components/draft/workspace/workspaceProjection";
@@ -2123,9 +2125,8 @@ function installDraftOwner(
       });
       break;
     case "native":
-      // The participant's role keeps the held-session predicates true for a
-      // native seat; no workspace, pick or host path reaches its adapter,
-      // since each compares the owner's `role` with this one.
+      // Keep the participant role for the held-session predicates. Native
+      // commands select the adapter by its installed owner's role.
       replaceDraftSession(set, {
         role: owner.participant,
         transport: "native",
@@ -3255,6 +3256,28 @@ export const useMultiplayerDraftStore = create<
     const { role, view, workspaceState } = get();
     if (!view || !workspaceState) return;
     const workspace = reconcileWorkspaceState(workspaceState, view.pool);
+    const owner = installedDraftOwner;
+    if (owner?.role === "native") {
+      if (!view.deck_submission_open || view.commanders_required > 0) return;
+      const { mainCopySelection, ...partition } = projectWorkspaceSubmission(workspace, view.pool);
+      const capturedCommanders = [...commanders];
+      const generation = lifecycleGeneration;
+      const nextView = await owner.adapter.submitDeck(
+        partition.mainDeck, capturedCommanders, companion ?? undefined, mainCopySelection,
+      );
+      if (installedDraftOwner !== owner || lifecycleGeneration !== generation) return;
+      // A pod update can already have installed a newer view in the meantime.
+      if (get().view === view) installEventView(nextView);
+      recordAcceptedSubmission({
+        view,
+        mainDeck: partition.mainDeck,
+        partition,
+        workspace,
+        commanders: capturedCommanders,
+        companion,
+      });
+      return;
+    }
     const partition = projectWorkspacePartition(workspace, view.pool);
 
     const host = installedHost();
@@ -3394,6 +3417,8 @@ export const useMultiplayerDraftStore = create<
     let matchController: GameLoopController | undefined;
     try {
       const artSnapshot = captureSubmissionArtPreferences();
+      const { presentation, localSleeve } = captureSeatSleeve();
+      activateOwnGameSleeve(gameId, 0, localSleeve);
       // `startMatch`'s local precedent: the transport modules load through
       // `await import()` so the P2P bundle stays out of the pod's chunk. This
       // is a deliberate code-split, not a CLAUDE.md inline-import violation —
@@ -3428,7 +3453,7 @@ export const useMultiplayerDraftStore = create<
       // same snapshot: the host adapter, not this function, decides which seats are
       // engine-piloted once the room is open. `decks` stays name-only for launch
       // messages and persisted handoffs.
-      const hostDeck = await submitDeckList(decks.hostDeck, artSnapshot);
+      const hostDeck = await submitDeckList({ ...decks.hostDeck, ...presentation }, artSnapshot);
 
       // The host-only source accessor may yield. It must settle before the
       // final abort check and synchronous constructor below, otherwise a cancel
@@ -3685,6 +3710,7 @@ export const useMultiplayerDraftStore = create<
     let matchController: GameLoopController | undefined;
     try {
       const artSnapshot = captureSubmissionArtPreferences();
+      const { presentation, localSleeve } = captureSeatSleeve();
       // The same deliberate code-split as `launchCommanderGame`: the P2P bundle
       // stays out of the pod's chunk. Both modules' TYPE imports are static at
       // file top, so this is not a CLAUDE.md inline-import violation.
@@ -3697,7 +3723,7 @@ export const useMultiplayerDraftStore = create<
       // parks on it for the whole PeerJS round-trip — the longest span in the
       // join, and the one worth making cancellable.
       join = await joinRoom(launch.roomCode, abort.signal);
-      const localDeck = await submitDeckList(launch.localDeck, artSnapshot);
+      const localDeck = await submitDeckList({ ...launch.localDeck, ...presentation }, artSnapshot);
       abort.signal.throwIfAborted();
 
       matchAdapter = new P2PGuestAdapter(
@@ -3751,6 +3777,7 @@ export const useMultiplayerDraftStore = create<
           // land on game seat 1 — which is why the launch payload carries no
           // seat index to derive it from.
           set({ commanderSeat: event.playerId });
+          if (!abort.signal.aborted) activateOwnGameSleeve(launch.gameId, event.playerId, localSleeve);
         }
         if (event.type === "stateChanged") {
           processRemoteUpdate(event.snapshot, event.events, event.logEntries).catch((err) => {
@@ -3907,6 +3934,8 @@ export const useMultiplayerDraftStore = create<
       // Draft handoffs stay name-only: bind pins/chain here, never pool art.
       // The local owner also configures Bot seats, but never a human opponent.
       const artSnapshot = captureSubmissionArtPreferences();
+      const { presentation, localSleeve } = captureSeatSleeve();
+      if (matchPairing.type !== "HumanGuest") activateOwnGameSleeve(gameId, 0, localSleeve);
       let runtime: { adapter: EngineAdapter; initResult: SubmitResult; mode: "ai" | "online" };
       if (matchPairing.type === "HumanHost") {
         // Lower seat# hosts the match (D-09).
@@ -3920,7 +3949,7 @@ export const useMultiplayerDraftStore = create<
         });
         unowned = host;
         // Only the host's own seat is ours to select; the guest stays name-only.
-        const player = await submitDeckList(matchPairing.deckPayload.player, artSnapshot);
+        const player = await submitDeckList({ ...matchPairing.deckPayload.player, ...presentation }, artSnapshot);
         abort.signal.throwIfAborted();
 
         const matchAdapter = new P2PHostAdapter(
@@ -4032,7 +4061,7 @@ export const useMultiplayerDraftStore = create<
 
         const { conn, peer, destroyPeer } = await joinRoom(matchPairing.matchRoomCode, abort.signal);
         unowned = { destroy: destroyPeer };
-        const localDeck = await submitDeckList(matchPairing.localDeck, artSnapshot);
+        const localDeck = await submitDeckList({ ...matchPairing.localDeck, ...presentation }, artSnapshot);
         abort.signal.throwIfAborted();
 
         const matchAdapter = new P2PGuestAdapter(
@@ -4053,6 +4082,9 @@ export const useMultiplayerDraftStore = create<
         unowned = undefined;
 
         matchAdapter.onEvent((event) => {
+          if (event.type === "playerIdentity" && !abort.signal.aborted) {
+            activateOwnGameSleeve(gameId, event.playerId, localSleeve);
+          }
           if (event.type === "stateChanged") {
             processRemoteUpdate(event.snapshot, event.events, event.logEntries).catch((err) => {
               // A rejected delivery is otherwise gone and the screen freezes
@@ -4089,7 +4121,7 @@ export const useMultiplayerDraftStore = create<
       } else {
         const { WasmAdapter } = await import("../adapter/wasm-adapter");
         const [player, opponent, aiDecks] = await Promise.all([
-          submitDeckList(matchPairing.deckPayload.player, artSnapshot),
+          submitDeckList({ ...matchPairing.deckPayload.player, ...presentation }, artSnapshot),
           submitDeckList(matchPairing.deckPayload.opponent, artSnapshot),
           Promise.all(matchPairing.deckPayload.ai_decks.map((deck) => submitDeckList(deck, artSnapshot))),
         ]);
@@ -4885,8 +4917,8 @@ function handleGuestEvent(event: DraftPodGuestEvent, set: SetFn, owner: Installe
 }
 
 /**
- * A native owner's adapter events. Native picks, decisions, deck submission
- * and match play do not run through this store, so their events write nothing.
+ * A native owner's adapter events. Deck submission is recorded by its
+ * awaiting caller, while pod updates carry the view to every participant.
  */
 function handleNativeEvent(event: ServerDraftAdapterEvent, set: SetFn): void {
   switch (event.type) {

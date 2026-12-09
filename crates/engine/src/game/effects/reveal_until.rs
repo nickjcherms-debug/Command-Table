@@ -354,6 +354,7 @@ fn resolve_reveal(
                         kept_delivery: Default::default(),
                         continuation_targets: Vec::new(),
                         rest_delivery: Default::default(),
+                        second_keep: None,
                     },
                 );
                 return Ok(());
@@ -483,6 +484,7 @@ fn resolve_reveal(
                         continuation_targets: Vec::new(),
                         rest_delivery: Default::default(),
                         rest_remainder: crate::types::ability::DigRestRemainder::Route,
+                        second_keep: None,
                     },
                 );
                 return Ok(());
@@ -551,6 +553,7 @@ fn resolve_reveal(
                     continuation_targets: Vec::new(),
                     rest_delivery: Default::default(),
                     rest_remainder: crate::types::ability::DigRestRemainder::Route,
+                    second_keep: None,
                 },
             );
             return Ok(());
@@ -683,6 +686,9 @@ fn resolve_choose_any_number(
         library_owner: revealing_player,
         cards: revealed,
         keep_count: matched.len(),
+        // CR 701.20a + CR 608.2h: the revealed pile is public, so the
+        // matched count is already public — carry it through.
+        public_keep_count: Some(matched.len()),
         up_to: true,
         selectable_cards: matched,
         kept_destination: Some(kept_destination),
@@ -693,6 +699,9 @@ fn resolve_choose_any_number(
         source_id: Some(ability.source_id),
         enter_tapped: enter_tapped.is_tapped(),
         enters_attacking: false,
+        enter_with_counters: vec![],
+        second_keep: None,
+        prior_kept: vec![],
     };
 
     events.push(GameEvent::EffectResolved {
@@ -2132,8 +2141,8 @@ mod tests {
     /// the top of your library until you reveal a nonland permanent card. You may
     /// put that card onto the battlefield."); the runner is at the kept choice.
     /// The ability is built by hand (creature filter, preserved rest order; neither
-    /// changes the route) because the parsed Genesis Storm carries a stray
-    /// bottom-placement sub-ability, a known parser defect.
+    /// changes the route) so the test pins the kept-choice route independently of
+    /// Genesis Storm's parse.
     fn accepted_jammer_board(seed: u64) -> (crate::game::scenario::GameRunner, ObjectId) {
         const HAMMER_JAMMER: &str = "As this creature enters, roll a six-sided die. This creature enters with a number of +1/+1 counters on it equal to the result.\nWhenever you roll a die, remove all +1/+1 counters from this creature, then put a number of +1/+1 counters on it equal to the result.";
         const BARBARIAN_CLASS_L1: &str = "If you would roll one or more dice, instead roll that many dice plus one and ignore the lowest roll.";

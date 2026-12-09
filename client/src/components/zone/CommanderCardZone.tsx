@@ -1,3 +1,5 @@
+import { CardFoilImage } from "../animation/cardVfx/CardFoilOverlay.tsx";
+import { AbilityChoiceRing } from "../card/AbilityChoiceRing.tsx";
 import { useCallback, useMemo, useRef } from "react";
 import { motion } from "framer-motion";
 import type { PanInfo } from "framer-motion";
@@ -12,6 +14,7 @@ import { useLocalizedCardName } from "../../hooks/useEngineCardData.ts";
 import { useIsCompactHeight } from "../../hooks/useIsCompactHeight.ts";
 import { getPlayerId, useCanActForWaitingState } from "../../hooks/usePlayerId.ts";
 import { useDragToCast } from "../../hooks/useDragToCast.ts";
+import { useStateDisplay } from "../../hooks/useStateDisplay.ts";
 import { objectImageProps } from "../../services/cardImageLookup.ts";
 import { useGameStore } from "../../stores/gameStore.ts";
 import { useUiStore } from "../../stores/uiStore.ts";
@@ -89,7 +92,7 @@ function CommanderCard({
   // one — and it indexes faces numerically, so a leader whose active face is
   // not Scryfall's front resolved to the wrong face's art.
   const imageProps = objectImageProps(commander);
-  const { src, isLoading, rungs, advanceFailedSource } = useCardImage(imageProps.cardName, {
+  const { src, isLoading, rungs, advanceFailedSource, ownerFace } = useCardImage(imageProps.cardName, {
     size: "normal",
     faceIndex: imageProps.faceIndex,
     isToken: imageProps.isToken,
@@ -135,6 +138,7 @@ function CommanderCard({
   const waitingFor = useGameStore((s) => s.waitingFor);
   const objects = useGameStore((s) => s.gameState?.objects);
   const canActForWaitingState = useCanActForWaitingState();
+  const { priorityPauseLit } = useStateDisplay();
   const affordances = useMemo(
     () =>
       deriveActivationAffordances(waitingFor, canActForWaitingState, legalActionsByObject, objects),
@@ -148,8 +152,8 @@ function CommanderCard({
   // CR 702.49d: commander ninjutsu returns an unblocked attacker and puts this
   // commander onto the battlefield tapped and attacking. The engine emits one
   // ActivateNinjutsu per returnable attacker; route through the shared dispatch
-  // authority so a lone option fires immediately and multiple options surface
-  // the choice modal — mirroring hand-zone ninjutsu (PlayerHand.playCard).
+  // authority so a lone option fires only when confirmation is off, mirroring
+  // hand-zone ninjutsu (PlayerHand.playCard).
   const activateNinjutsu = () => {
     const auto = resolveSingleActionDispatch(ninjutsuActions, commander);
     if (auto) {
@@ -261,6 +265,7 @@ function CommanderCard({
       }
       style={{ width: "var(--card-w)", height: "var(--card-h)" }}
     >
+      <AbilityChoiceRing objectId={commander.id} />
       {/* Card image */}
       <div className="relative h-full w-full overflow-hidden rounded-lg border border-amber-400/60 shadow-md">
         {/* Three-state art contract, mirroring StackEntry: a pulsing skeleton
@@ -272,7 +277,9 @@ function CommanderCard({
         {isLoading ? (
           <div className="h-full w-full animate-pulse bg-gray-700" />
         ) : src ? (
-          <img
+          <CardFoilImage
+            ownerFace={ownerFace}
+            foilObjectId={commander.id}
             src={src}
             {...getCardImageSrcSetProps(src, rungs)}
             alt={displayName}
@@ -306,7 +313,7 @@ function CommanderCard({
       )}
 
       {/* Actionable glow ring — castable or commander-ninjutsu available */}
-      {(canCast || canNinjutsu) && (
+      {(canCast || canNinjutsu) && priorityPauseLit && (
         <div className={`absolute inset-0 rounded-lg ${CASTABLE_AFFORDANCE_ACTIVE}`} />
       )}
 
@@ -379,7 +386,7 @@ function ConspiracyCard({
   const inspectObject = useUiStore((s) => s.inspectObject);
 
   const imageProps = objectImageProps(conspiracy);
-  const { src, isLoading, rungs, advanceFailedSource } = useCardImage(imageProps.cardName, {
+  const { src, isLoading, rungs, advanceFailedSource, ownerFace } = useCardImage(imageProps.cardName, {
     size: "normal",
     faceIndex: imageProps.faceIndex,
     isToken: imageProps.isToken,
@@ -447,7 +454,9 @@ function ConspiracyCard({
         {isLoading ? (
           <div className="h-full w-full animate-pulse bg-gray-700" />
         ) : src ? (
-          <img
+          <CardFoilImage
+            ownerFace={ownerFace}
+            foilObjectId={conspiracy.id}
             src={src}
             {...getCardImageSrcSetProps(src, rungs)}
             alt={displayName}
@@ -525,7 +534,7 @@ function BossCard({
   const displayName = useLocalizedCardName(boss.name) ?? boss.name;
   const inspectObject = useUiStore((s) => s.inspectObject);
   const imageProps = objectImageProps(boss);
-  const { src, isLoading, rungs, advanceFailedSource } = useCardImage(imageProps.cardName, {
+  const { src, isLoading, rungs, advanceFailedSource, ownerFace } = useCardImage(imageProps.cardName, {
     size: "normal",
     faceIndex: imageProps.faceIndex,
     isToken: imageProps.isToken,
@@ -565,7 +574,9 @@ function BossCard({
         {isLoading ? (
           <div className="h-full w-full animate-pulse bg-gray-700" />
         ) : src ? (
-          <img
+          <CardFoilImage
+            ownerFace={ownerFace}
+            foilObjectId={boss.id}
             src={src}
             {...getCardImageSrcSetProps(src, rungs)}
             alt={displayName}

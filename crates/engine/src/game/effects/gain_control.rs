@@ -1347,6 +1347,7 @@ mod tests {
         );
         state.current_trigger_event = Some(GameEvent::BlockersDeclared {
             assignments: vec![(source, event_context_target)],
+            blocker_incarnations: Vec::new(),
         });
         let ability = ResolvedAbility::new(
             Effect::GiveControl {
@@ -1983,6 +1984,7 @@ mod tests {
             is_combat: true,
             excess: 0,
             source_incarnation: None,
+            target_incarnation: None,
         });
         let ability = ResolvedAbility::new(
             Effect::GiveControl {
@@ -2062,6 +2064,7 @@ then lose that much life.";
             is_combat: true,
             excess: 0,
             source_incarnation: None,
+            target_incarnation: None,
         });
 
         let resolved = build_resolved_from_def(execute, kain, PlayerId(0));

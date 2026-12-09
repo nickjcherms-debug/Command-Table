@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { act, createElement } from "react";
 
-import type { GameObject, GameState } from "../../../adapter/types.ts";
+import type { GameObject, GameState, ReportedLife } from "../../../adapter/types.ts";
 import { COMBAT_STRIKE_BANDS } from "../../combatStrike.ts";
 import { audioManager } from "../../../audio/AudioManager.ts";
 import type { CardVfxLayerHandle } from "../../../components/animation/cardVfx/CardVfxLayer.tsx";
@@ -8,13 +10,16 @@ import type { CardVfxSpec } from "../../../components/animation/cardVfx/cardVfxS
 import { useAnimationStore } from "../../../stores/animationStore.ts";
 import { useGameStore } from "../../../stores/gameStore.ts";
 import { buildGameObject, buildObjectMap } from "../../../test/factories/gameObjectFactory.ts";
-import { buildGameState, buildStackEntry } from "../../../test/factories/gameStateFactory.ts";
-import type { AnimationEvent, StepEffect } from "../../types.ts";
+import { buildGameState, buildStackEntry, gameStateFactory } from "../../../test/factories/gameStateFactory.ts";
+import { type AnimationEvent, type StepEffect } from "../../types.ts";
 import type { BatchTiming } from "../../batchTiming.ts";
 import { FLIGHT_BATCH_MAX } from "../../../components/animation/cardVfx/cardFlightSpecs.ts";
 import { createCardVfxPresenter } from "../../presenters/cardVfx.ts";
 import type { ChoreographyContext, ClassicPresenter } from "../../presenters/types.ts";
 import { presentEffect } from "../index.ts";
+import { stepLandings } from "../../stepLandings.ts";
+import { normalizeEvents } from "../../eventNormalizer.ts";
+import { formatLifeReadout, useDisplayedLife } from "../../../hooks/useDisplayedLife.ts";
 
 const slams = vi.hoisted(() => ({
   impact: null as (() => void) | null,
@@ -441,14 +446,16 @@ describe("a combat pair's returning hit", () => {
     strikeBand: band,
   });
 
-  function present(cardElement: (objectId: number) => HTMLElement | null) {
-    const out = strike(X, Y);
-    const back = strike(Y, X);
+  function present(
+    cardElement: (objectId: number) => HTMLElement | null,
+    effects: StepEffect[] = [strike(X, Y), strike(Y, X)],
+  ) {
+    const [out, back] = effects;
     const calls: string[] = [];
     const scheduled: { callback: () => void; delay: number }[] = [];
     const sfx = vi.spyOn(audioManager, "playSfx").mockImplementation(() => {});
     const context: ChoreographyContext = {
-      stepEffects: [out, back],
+      stepEffects: effects,
       owningStepMs: 900,
       snapshotSeq: 1,
       pace: 0.5,
@@ -466,7 +473,7 @@ describe("a combat pair's returning hit", () => {
     const afterSlamStart = calls.length;
     presentEffect(back, context);
     sfx.mockRestore();
-    const floats = () => calls.slice(afterSlamStart).filter((call) => call.startsWith("float"));
+    const floats = () => calls.slice(afterSlamStart).filter((call) => /^(landDamageHit|float):/.test(call));
     return { calls, scheduled, floats };
   }
 
@@ -474,17 +481,33 @@ describe("a combat pair's returning hit", () => {
     const { scheduled, floats } = present(() => boardObjectElement());
 
     expect(floats()).toEqual([]);
-    // The heavy band flies 540 ms; at pace 0.5 the return lands at 270 ms.
-    expect(scheduled.map((timer) => timer.delay)).toEqual([270]);
-    scheduled[0].callback();
-    expect(floats()).toEqual(["float:-3:#ef4444"]);
+    expect(scheduled).toEqual([]);
+    slams.impact!();
+    // The return shows its number; only the lead hit shakes the board.
+    expect(floats()).toEqual(["landDamageHit:3:false", "float:-3:#ef4444"]);
+  });
+
+  it("a noncombat pair beside a life change waits for the slam too", () => {
+    // A fight whose returning fighter has lifelink (CR 120.3f).
+    const fight = (source: number, target: number): StepEffect => effectFor({
+      type: "DamageDealt",
+      data: { source_id: source, target: { Object: target }, amount: 3, is_combat: false },
+    });
+    const gain = effectFor({ type: "LifeChanged", data: { player_id: 0, amount: 3 } });
+    const { scheduled, floats } = present(() => boardObjectElement(), [fight(X, Y), fight(Y, X), gain]);
+
+    expect(floats()).toEqual([]);
+    expect(scheduled).toEqual([]);
+    slams.impact!();
+    // The return shows its number; only the lead hit shakes the board.
+    expect(floats()).toEqual(["landDamageHit:3:false", "float:-3:#ef4444"]);
   });
 
   it("shows both numbers at once when no card can slam", () => {
     const { calls, scheduled } = present(() => null);
 
     expect(scheduled).toEqual([]);
-    expect(calls.filter((call) => call.startsWith("float"))).toHaveLength(2);
+    expect(calls.filter((call) => call.startsWith("float") || call.startsWith("landDamageHit"))).toHaveLength(2);
   });
 });
 
@@ -530,7 +553,7 @@ describe("DamageDealt under reduced motion", () => {
   it("lands the hit and the life total on the same frame", () => {
     const lifeEffect = effectFor({
       type: "LifeChanged",
-      data: { player_id: 1, amount: -3, new_total: 17 },
+      data: { player_id: 1, amount: -3, new_total: { total: 17 }, damage_source: X },
     });
     const effects = [slamAtPlayer, lifeEffect];
     seed(gameState(damageSource), gameState(damageSource));
@@ -556,15 +579,12 @@ describe("DamageDealt under reduced motion", () => {
 
     for (const effect of effects) presentEffect(effect, context);
 
-    // The number, sound and vignette keep the hit's landing clock; the life
-    // total and its flash resolve the same delay, so the two cannot drift.
-    expect(delays).toHaveLength(2);
-    expect(new Set(delays).size).toBe(1);
-    expect(delays[0]).toBeGreaterThan(0);
+    // Only the still hit owns a timer. Its report lands the total and feedback.
+    expect(delays).toEqual([200]);
 
     vi.runAllTimers();
     expect(calls).toContain("landDamageHit:3:true");
-    expect(useAnimationStore.getState().displayedLife?.totals.get(1)).toBe(17);
+    expect(useAnimationStore.getState().displayedLife?.totals.get(1)?.total).toBe(17);
   });
 });
 
@@ -726,5 +746,121 @@ describe("a step's mill batch", () => {
     expect(lastFlightDelay).toBeCloseTo((lastFlightIndex * (STEP_MS / 2)) / (count - 1), 8);
     expect(lastFlightDelay).toBeLessThanOrEqual(STEP_MS / 2);
     expect(timings[timings.length - 1]?.index).toBe(count - 1);
+  });
+});
+
+function SharedLifeReadout({ playerId }: { playerId: number }) {
+  return createElement("span", { "data-testid": `shared-life-${playerId}` }, formatLifeReadout(useDisplayedLife(playerId)));
+}
+
+describe("engine-published shared-life impacts", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    useAnimationStore.getState().clearQueue();
+    useGameStore.setState({
+      engineCommitEpoch: 4,
+      gameState: gameStateFactory.withPlayers(
+        { id: 0, life: 15 }, { id: 1, life: 15 },
+        { id: 2, life: 15 }, { id: 3, life: 15 },
+      ).build({
+        derived: { shared_life: [
+          { members: [0, 1], current: 30, starting: 30 },
+          { members: [2, 3], current: 30, starting: 30 },
+        ] },
+      }),
+    });
+  });
+  afterEach(() => {
+    cleanup();
+    useAnimationStore.getState().clearQueue();
+    useGameStore.getState().reset();
+    vi.clearAllTimers();
+    vi.useRealTimers();
+  });
+
+  it.each([[-3, 27], [3, 37]])("publishes amount %i's supplied total atomically to its whole side", (amount, total) => {
+    render(createElement("div", null, ...[0, 1, 2, 3].map((id) => createElement(SharedLifeReadout, { key: id, playerId: id }))));
+    const notifications: Array<Array<[number, ReportedLife]>> = [];
+    const unsubscribe = useAnimationStore.subscribe((state, previous) => {
+      if (state.displayedLife !== previous.displayedLife) {
+        notifications.push([...state.displayedLife!.totals]);
+      }
+    });
+    act(() => {
+      run(effectFor({ type: "LifeChanged", data: { player_id: 0, amount, new_total: { total } } }), "none");
+    });
+    unsubscribe();
+    expect(notifications).toEqual([[[0, { total }], [1, { total }]]]);
+    for (const id of [0, 1]) expect(screen.getByTestId(`shared-life-${id}`).textContent).toBe(String(total));
+    for (const id of [2, 3]) expect(screen.getByTestId(`shared-life-${id}`).textContent).toBe("30");
+    expect(useGameStore.getState().gameState?.derived?.shared_life?.[0].current).toBe(30);
+  });
+
+  it("binds members and epoch at scheduling and discards an older callback", () => {
+    const callbacks: Array<() => void> = [];
+    const calls: string[] = [];
+    const context: ChoreographyContext = {
+      stepEffects: [], owningStepMs: 500, snapshotSeq: 1, pace: 1,
+      vfxQuality: "full", reduceMotion: false,
+      classic: { ...recordingClassic(calls), scheduleStepTimeout: (callback) => callbacks.push(callback) },
+      cardVfx: createCardVfxPresenter(() => null),
+    };
+    const effect = effectFor({ type: "LifeChanged", data: { player_id: 0, amount: -3, new_total: { total: 27 } } });
+    const hit = effectFor({ type: "DamageDealt", data: { source_id: X, target: { Player: 0 }, amount: 3, is_combat: true } });
+    const effects = [hit, effect];
+    const landings = stepLandings(effects);
+    callbacks.push(landings.registerHit(hit, () => {}));
+    presentEffect(effect, { ...context, stepEffects: effects });
+    expect(callbacks).toHaveLength(1);
+    // Same-epoch membership is latched, not reselected from a different snapshot.
+    useGameStore.setState({ gameState: gameStateFactory.withPlayers(0, 1, 2, 3).build() });
+    callbacks[0]();
+    expect([...useAnimationStore.getState().displayedLife!.totals]).toEqual([[0, { total: 27 }], [1, { total: 27 }]]);
+    // A different hit is still pending under epoch 4 when epoch 5 commits.
+    const pendingStep = [hit, effect];
+    callbacks.push(stepLandings(pendingStep).registerHit(hit, () => {}));
+    presentEffect(effect, { ...context, stepEffects: pendingStep });
+    useGameStore.setState({ engineCommitEpoch: 5 });
+    useAnimationStore.getState().recordDisplayedLife([0, 1], { total: 35 }, 5, 0, 1);
+    callbacks[1]();
+    expect([...useAnimationStore.getState().displayedLife!.totals]).toEqual([[0, { total: 35 }], [1, { total: 35 }]]);
+  });
+
+  it.each([false, true])("ignores a late same-epoch callback for a shared side: %s", (shared) => {
+    if (!shared) {
+      useGameStore.setState({ gameState: gameStateFactory.withPlayers(0, 1, 2).build() });
+    }
+    render(createElement("div", null, ...[0, 1, 2].map((id) =>
+      createElement(SharedLifeReadout, { key: id, playerId: id }))));
+    const callbacks: Array<() => void> = [];
+    const context: ChoreographyContext = {
+      stepEffects: [], owningStepMs: 500, snapshotSeq: 1, pace: 1,
+      vfxQuality: "full", reduceMotion: false,
+      classic: { ...recordingClassic([]), scheduleStepTimeout: (callback) => callbacks.push(callback) },
+      cardVfx: createCardVfxPresenter(() => null),
+    };
+    const effects = normalizeEvents([
+      { type: "LifeChanged", data: { player_id: 0, amount: -3, new_total: { total: shared ? 27 : 17 } } },
+      { type: "LifeChanged", data: { player_id: shared ? 1 : 0, amount: -1, new_total: { total: shared ? 26 : 16 } } },
+    ]).flatMap((step) => step.effects);
+    for (const effect of effects) {
+      const hit = effectFor({ type: "DamageDealt", data: { source_id: X, target: { Player: 0 }, amount: 3, is_combat: true } });
+      const step = [hit, effect];
+      callbacks.push(stepLandings(step).registerHit(hit, () => {}));
+      presentEffect(effect, { ...context, stepEffects: step });
+    }
+    expect(callbacks).toHaveLength(2);
+    act(() => { callbacks[1](); });
+    expect(screen.getByTestId("shared-life-0").textContent).toBe(shared ? "26" : "16");
+    act(() => { callbacks[0](); });
+    expect(screen.getByTestId("shared-life-0").textContent).toBe(shared ? "26" : "16");
+    expect(screen.getByTestId("shared-life-1").textContent).toBe(shared ? "26" : "20");
+    expect(screen.getByTestId("shared-life-2").textContent).toBe(shared ? "30" : "20");
+  });
+
+  it("still presents an old event without inventing a total", () => {
+    const { calls } = run(effectFor({ type: "LifeChanged", data: { player_id: 0, amount: 3 } }), "none");
+    expect(calls).toContain("float:3:#22c55e");
+    expect(useAnimationStore.getState().displayedLife).toBeNull();
   });
 });

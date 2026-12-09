@@ -2905,7 +2905,7 @@ pub fn candidate_actions_broad_with_probe(
                 .filter(|back_face| {
                     legal_faces.is_none_or(|faces| faces.face(*back_face).is_some())
                         && (!library_spell_choice
-                            || crate::game::casting::library_spell_face_is_castable(
+                            || crate::game::casting::spell_face_is_castable(
                                 state,
                                 *player,
                                 *object_id,
@@ -3691,8 +3691,9 @@ pub fn candidate_actions_broad_with_probe(
         // CR 510.1d + CR 702.22k: A banded blocker's damage is divided by the
         // ACTIVE player among the attackers it blocks. AI heuristic: dump the
         // blocker's full power onto the first (lowest-ObjectId, deterministic)
-        // blocked attacker. The handler validates only total conservation and
-        // blocked-attacker membership (no lethal rule), so this is always legal.
+        // blocked attacker. The handler validates total conservation,
+        // blocked-attacker membership and distinct recipients (no lethal
+        // rule), so this is always legal.
         WaitingFor::AssignBlockerDamage {
             player,
             total_damage,
@@ -4640,11 +4641,13 @@ pub fn retarget_actions(
     )
     .into_iter()
     .filter(|new_targets| {
+        let Some(entry) = state.stack.get(stack_entry_index) else {
+            return false;
+        };
         crate::game::engine::validate_retarget_submission(
             state,
+            entry,
             &crate::game::engine::RetargetProposal {
-                stack_entry_index,
-                stack_entry_id: state.stack.get(stack_entry_index).map(|entry| entry.id),
                 scope,
                 current_targets,
                 slots,
@@ -4683,11 +4686,13 @@ pub(crate) fn retarget_response_exists(
     )
     .iter()
     .any(|new_targets| {
+        let Some(entry) = state.stack.get(stack_entry_index) else {
+            return false;
+        };
         crate::game::engine::validate_retarget_submission(
             state,
+            entry,
             &crate::game::engine::RetargetProposal {
-                stack_entry_index,
-                stack_entry_id: state.stack.get(stack_entry_index).map(|entry| entry.id),
                 scope,
                 current_targets,
                 slots,
@@ -5282,6 +5287,13 @@ pub(crate) fn priority_actions_with_probe(
                 if obj.controller == player {
                     for kw in &obj.keywords {
                         if let crate::types::keywords::Keyword::Crew { once_per_turn, .. } = kw {
+                            // CR 602.5 + CR 702.122a: Do not offer Crew when a
+                            // `CantActivateDuring` static blocks this Vehicle's abilities.
+                            if casting::is_non_mana_activation_blocked_by_cant_activate_during(
+                                state, player, obj_id,
+                            ) {
+                                break;
+                            }
                             // CR 602.5b: "Activate only once each turn" — don't offer a
                             // second crew candidate for a Vehicle already crewed this turn.
                             if matches!(
@@ -5330,6 +5342,13 @@ pub(crate) fn priority_actions_with_probe(
                     {
                         continue;
                     }
+                    // CR 602.5 + CR 702.171a: Do not offer Saddle when blocked by
+                    // a `CantActivateDuring` static.
+                    if casting::is_non_mana_activation_blocked_by_cant_activate_during(
+                        state, player, obj_id,
+                    ) {
+                        continue;
+                    }
                     // CR 702.171a: Saddle taps "any number of OTHER untapped
                     // creatures", so the Mount can't saddle itself — preserve the
                     // `cid != obj_id` self-skip.
@@ -5363,6 +5382,13 @@ pub(crate) fn priority_actions_with_probe(
                         .iter()
                         .any(|k| matches!(k, crate::types::keywords::Keyword::Station))
                     {
+                        continue;
+                    }
+                    // CR 602.5 + CR 702.184a: Do not offer Station when blocked by
+                    // a `CantActivateDuring` static.
+                    if casting::is_non_mana_activation_blocked_by_cant_activate_during(
+                        state, player, obj_id,
+                    ) {
                         continue;
                     }
                     // CR 702.184a: Station taps "ANOTHER untapped creature you
@@ -5429,6 +5455,15 @@ pub(crate) fn priority_actions_with_probe(
     if !split_second_active && is_active {
         let family_cards = keywords::ninjutsu_family_activatable_sources(state, player);
         for (ninjutsu_object_id, _card_id, variant, cost) in &family_cards {
+            // CR 602.5 + CR 702.49a: Do not offer Ninjutsu when blocked by a
+            // `CantActivateDuring` static.
+            if casting::is_non_mana_activation_blocked_by_cant_activate_during(
+                state,
+                player,
+                *ninjutsu_object_id,
+            ) {
+                continue;
+            }
             let returnable = keywords::returnable_creatures_for_variant(state, player, variant);
             let timing_ok = keywords::ninjutsu_timing_ok(&state.phase, variant);
             if timing_ok {
@@ -9381,6 +9416,7 @@ mod tests {
         let mut state = GameState::new_two_player(42);
         let cards: Vec<ObjectId> = (1..=30).map(ObjectId).collect();
         state.waiting_for = WaitingFor::ChooseFromZoneChoice {
+            prior_choices: Default::default(),
             player: PlayerId(0),
             cards,
             count: 4,

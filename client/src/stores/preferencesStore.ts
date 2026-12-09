@@ -1,3 +1,4 @@
+import { readProfileSleeve, type ProfileSleeve } from "../services/sleeves.ts";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
@@ -41,6 +42,22 @@ export const AI_DECK_RANDOM = "Random" as const;
 export type AiDeckSelection = typeof AI_DECK_RANDOM | string;
 export type AiArchetypeFilter = "Any" | DeckArchetype;
 export const DEFAULT_AI_COVERAGE_FLOOR = 90;
+
+/** Every standing priority-passing mode, in the order the Priority control shows
+ *  them. The persisted preference is one of these; hydration rejects anything else. */
+export const PRIORITY_PASSING_MODES: readonly PriorityPassingMode[] = [
+  "FullControl",
+  "Standard",
+  "SkipLowUseWindows",
+  "AutoPass",
+];
+
+/** CR 117.1: Full Control is the standing refusal to let any priority window
+ *  pass, so the client's own auto-pass loop and attention cues stand down for it.
+ *  The selected preference is the single source; there is no separate toggle. */
+export function holdsFullControl(state: { priorityPassingMode: PriorityPassingMode }): boolean {
+  return state.priorityPassingMode === "FullControl";
+}
 
 /** Per-seat AI preferences. Index 0 = first AI opponent. The `aiSeats` array
  *  grows to `playerCount - 1` via `ensureAiSeatCount` whenever the user changes
@@ -316,6 +333,7 @@ function buildDefaultPreferences(): PreferencesState {
     priorityAlertSound: true,
     priorityAlertTitle: true,
     unCardActionsEnabled: false,
+    confirmActivations: false,
     experimentalTournamentsEnabled: false,
     masterVolume: 100,
     sfxVolume: 70,
@@ -343,6 +361,9 @@ function buildDefaultPreferences(): PreferencesState {
     cardPreviewHoverDelayMs: 0,
     showCardPreviewFooter: true,
     showOwnerPrintings: true,
+    showFoilEffects: true,
+    showOpponentsSleeves: true,
+    defaultSleeve: null,
     stackDockSide: "right",
     logDockSide: "right",
     opponentHudDensity: "comfortable",
@@ -410,6 +431,12 @@ interface PreferencesState {
    *  Gotcha! button and the Un-actions menu. Mirrored to the engine, which
    *  never prompts or offers anything to a player who has not opted in. */
   unCardActionsEnabled: boolean;
+  /** Ask before firing a lone non-mana activated ability: the ability chooser
+   *  opens so a second tap commits, and Esc/close pays nothing. Mana abilities
+   *  get no extra step (a land that must ask which mana to make still asks).
+   *  Off by default — with it off the lone-action
+   *  click auto-dispatches exactly as before. */
+  confirmActivations: boolean;
   /** Whether the in-progress tournament UI appears in app navigation. */
   experimentalTournamentsEnabled: boolean;
   masterVolume: number;
@@ -465,6 +492,9 @@ interface PreferencesState {
   showCardPreviewFooter: boolean;
   /** The viewer's display choice, not an owner's submitted printing. */
   showOwnerPrintings: boolean;
+  showFoilEffects: boolean;
+  showOpponentsSleeves: boolean;
+  defaultSleeve: ProfileSleeve;
   /** Screen edge the stack panel docks to and collapses toward. */
   stackDockSide: StackDockSide;
   /** Screen edge the game-log panel docks to. */
@@ -548,6 +578,7 @@ interface PreferencesActions {
   setPriorityAlertSound: (enabled: boolean) => void;
   setPriorityAlertTitle: (enabled: boolean) => void;
   setUnCardActionsEnabled: (enabled: boolean) => void;
+  setConfirmActivations: (enabled: boolean) => void;
   setExperimentalTournamentsEnabled: (enabled: boolean) => void;
   setMasterVolume: (vol: number) => void;
   setSfxVolume: (vol: number) => void;
@@ -577,6 +608,9 @@ interface PreferencesActions {
   setCardPreviewHoverDelayMs: (ms: number) => void;
   setShowCardPreviewFooter: (show: boolean) => void;
   setShowOwnerPrintings: (show: boolean) => void;
+  setShowFoilEffects: (show: boolean) => void;
+  setShowOpponentsSleeves: (show: boolean) => void;
+  setDefaultSleeve: (design: ProfileSleeve) => void;
   setAiSeatDifficulty: (index: number, difficulty: AIDifficulty) => void;
   setAiSeatDeckId: (index: number, id: AiDeckSelection) => void;
   /** Grow or shrink `aiSeats` to `count` slots. New slots inherit defaults;
@@ -714,6 +748,7 @@ export const usePreferencesStore = create<PreferencesState & PreferencesActions>
       setPriorityAlertSound: (enabled) => set({ priorityAlertSound: enabled }),
       setPriorityAlertTitle: (enabled) => set({ priorityAlertTitle: enabled }),
       setUnCardActionsEnabled: (enabled) => set({ unCardActionsEnabled: enabled }),
+      setConfirmActivations: (enabled) => set({ confirmActivations: enabled }),
       setExperimentalTournamentsEnabled: (enabled) => set({ experimentalTournamentsEnabled: enabled }),
       setMasterVolume: (vol) => set({ masterVolume: vol }),
       setSfxVolume: (vol) => set({ sfxVolume: vol }),
@@ -761,7 +796,10 @@ export const usePreferencesStore = create<PreferencesState & PreferencesActions>
           ),
         }),
       setShowCardPreviewFooter: (show) => set({ showCardPreviewFooter: show }),
+      setShowOpponentsSleeves: (show) => set({ showOpponentsSleeves: show }),
+      setDefaultSleeve: (design) => set({ defaultSleeve: design }),
       setShowOwnerPrintings: (show) => set({ showOwnerPrintings: show }),
+      setShowFoilEffects: (show) => set({ showFoilEffects: show }),
       setAiSeatDifficulty: (index, difficulty) =>
         set((state) => {
           if (index < 0 || index >= state.aiSeats.length) return state;
@@ -916,7 +954,7 @@ export const usePreferencesStore = create<PreferencesState & PreferencesActions>
     }),
     {
       name: "phase-preferences",
-      version: 41,
+      version: 42,
       // v0 → v1: flat aiDifficulty + aiDeckName become aiSeats[0].
       // v1 → v2: discrete animationSpeed/combatPacing enums become numeric
       //          animationSpeedMultiplier/combatPacingMultiplier.
@@ -1018,6 +1056,7 @@ export const usePreferencesStore = create<PreferencesState & PreferencesActions>
       //          picking New again afterwards sticks.
       // v40 → v41: Add showOwnerPrintings; absent fields default to true via
       //          the shallow merge, while a saved false remains authoritative.
+      // v41 → v42: Convert gallery IDs and local images to public patterns with optional overlays.
       migrate: (persisted: unknown, version: number) => {
         if (!persisted || typeof persisted !== "object") return persisted;
         let migrated = persisted as Record<string, unknown>;
@@ -1254,6 +1293,7 @@ export const usePreferencesStore = create<PreferencesState & PreferencesActions>
 
         return {
           ...migrated,
+          defaultSleeve: readProfileSleeve(migrated.defaultSleeve),
           language: normalizeSupportedLng(migrated.language, detectInitialLanguage()),
         };
       },
@@ -1284,9 +1324,17 @@ export const usePreferencesStore = create<PreferencesState & PreferencesActions>
             },
           },
           language: normalizeSupportedLng(saved.language, current.language),
+          defaultSleeve: readProfileSleeve(saved.defaultSleeve),
+          showOpponentsSleeves: typeof saved.showOpponentsSleeves === "boolean"
+            ? saved.showOpponentsSleeves
+            : current.showOpponentsSleeves,
+          showFoilEffects: typeof saved.showFoilEffects === "boolean" ? saved.showFoilEffects : true,
           logDockSide: saved.logDockSide === "left" || saved.logDockSide === "right"
             ? saved.logDockSide
             : "right",
+          priorityPassingMode: saved.priorityPassingMode !== undefined && PRIORITY_PASSING_MODES.includes(saved.priorityPassingMode)
+            ? saved.priorityPassingMode
+            : current.priorityPassingMode,
           humanPoolSelection: saved.humanPoolSelection === undefined
             ? current.humanPoolSelection
             : normalizePoolSelection(saved.humanPoolSelection),

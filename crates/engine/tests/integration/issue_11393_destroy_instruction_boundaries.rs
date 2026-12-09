@@ -244,7 +244,7 @@ fn fight_to_the_death_reaches_both_combat_roles_in_one_occurrence() {
         .expect("P0 declares the blocker");
     assert!(block.events.iter().any(|event| matches!(
         event,
-        GameEvent::BlockersDeclared { assignments }
+        GameEvent::BlockersDeclared { assignments, ..}
             if assignments.as_slice() == [(blocker, attacker)]
     )));
     assert_eq!(runner.state().phase, Phase::DeclareBlockers);
@@ -382,7 +382,7 @@ fn assert_staged_umbra_prompt(state: &GameState, spell: ObjectId, host: ObjectId
     assert_eq!(staged.asking, Some(member.identity));
     assert!(matches!(
         member.operation,
-        StagedMemberOperation::Destroy(destroy) if destroy.source == spell
+        StagedMemberOperation::Destroy(destroy) if destroy.source == Some(spell)
     ));
 }
 

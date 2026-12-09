@@ -854,6 +854,7 @@ Wilson, Subtle Bear can't be blocked.
                 current_slot: 0,
                 selected_slots: Vec::new(),
                 current_legal_targets: legal_targets,
+                repair: None,
             },
         };
     }
@@ -1850,7 +1851,7 @@ Wilson, Subtle Bear can't be blocked.
     /// begun) combat phase penalises a creature it excludes, even though the
     /// current phase's own declare-attackers step is closed. Cast Last Night
     /// Together through the real pipeline — the `attacker_restriction` this
-    /// row depends on is only produced by `additional_phase.rs::resolve`
+    /// row depends on is only produced by `additional_CommandTable::resolve`
     /// concretizing the spell's chosen targets into a `TrackedSet`, not by any
     /// hand-built `ExtraPhase`.
     #[test]
@@ -2175,6 +2176,7 @@ Wilson, Subtle Bear can't be blocked.
                 current_slot: 0,
                 selected_slots: Vec::new(),
                 current_legal_targets: targets,
+                repair: None,
             },
         };
         let candidate = CandidateAction {

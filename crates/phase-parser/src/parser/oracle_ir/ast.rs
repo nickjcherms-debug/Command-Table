@@ -24,11 +24,20 @@ use crate::types::mana::ManaCost;
 use crate::types::player::PlayerCounterKind;
 use crate::types::zones::Zone;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub(crate) enum DamageSourceSubject {
+    DeclaredTarget,
+    ObjectAnaphor,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub(crate) struct ParsedEffectClause {
     /// Lowering-only clause ownership; never part of the AST trace or gameplay data.
     #[serde(skip)]
     pub(crate) history: Vec<super::history_provenance::PendingHistory>,
+    /// How the prevention instruction names its damage source.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) damage_source_subject: Option<DamageSourceSubject>,
     pub(crate) effect: Effect,
     pub(crate) duration: Option<Duration>,
     /// Compound "and" remainder parsed into a sub_ability chain.
@@ -607,6 +616,18 @@ pub(crate) enum ContinuationAst {
         /// randomizes the unchosen library remainder.
         #[serde(default, skip_serializing_if = "DigRestOrder::is_preserve")]
         rest_order: DigRestOrder,
+        /// CR 608.2c + CR 701.20a: `Some(zone)` when the clause names this pile as
+        /// "all cards revealed this way that weren't put <zone>" (Genesis Wave,
+        /// Genesis Storm) instead of "the rest". The clause that puts cards into
+        /// `zone` is absorbed into the antecedent and patches it only at lowering,
+        /// so detection cannot compare zones; lowering binds the antecedent and
+        /// fails closed unless its put partition went to `zone`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        complement_of_put: Option<Zone>,
+        /// CR 401.4: the library position the rest clause names; Top lowers to
+        /// the Dig's all-top remainder split.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        rest_library_position: Option<Box<LibraryPosition>>,
     },
     /// CR 701.20e + CR 608.2c: "Put up to N [filter] from among them onto the battlefield/into
     /// your hand" after Dig — patches the Dig's keep_count, filter, destination, and rest_destination.
@@ -691,10 +712,24 @@ pub(crate) enum ContinuationAst {
         /// action-agnostic (`None`).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         caused_by: Option<ThisWayCause>,
+        /// CR 122.6 + CR 614.1c: entry counters from a "with [N] [type]
+        /// counter(s) on it" tail on the keep clause ("... onto the
+        /// battlefield with an indestructible counter on it" — Wakanda
+        /// Forever!). Patched onto the Dig's `enter_with_counters` (first
+        /// keep) or the second keep's, matching the clause that carried it.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        enter_with_counters: Vec<(CounterType, QuantityExpr)>,
     },
+    /// A bounded selection filter could not be read completely.
+    DigFromAmongFilterUnreadable { fragment: String },
     /// CR 708.2a + CR 205.1a: "They're N/M [types] [subtypes] creatures." after a
     /// put-face-down clause — refines the preceding face-down move's profile.
     FaceDownProfileSpec { profile: FaceDownProfile },
+    /// CR 303.4f + CR 109.2: "Only <permanents> can be enchanted this way." after a
+    /// put-onto-the-battlefield `ChangeZoneAll` (Retether) — narrows the hosts an Aura
+    /// that move puts onto the battlefield may be attached to. Patched onto the
+    /// preceding `ChangeZoneAll.host_restriction`.
+    ChangeZoneHostRestriction { filter: TargetFilter },
     /// CR 508.4 / CR 614.1: "It/The token enters tapped and attacking [that player]"
     /// Absorbs into preceding CopyTokenOf, Token, or ChangeZone by setting
     /// enters_attacking and tapped/enter_tapped flags.
@@ -1157,6 +1192,10 @@ pub(crate) enum ImperativeFamilyAst {
     /// CR 701.56a: Time travel — add or remove time counters.
     TimeTravel,
     GainKeyword(Effect),
+    SourcePrevention {
+        effect: Effect,
+        subject: DamageSourceSubject,
+    },
     LoseKeyword(Effect),
     /// CR 104.3a: "[target player] lose(s) the game"
     LoseTheGame,
@@ -1276,6 +1315,7 @@ impl ImperativeFamilyAst {
             | Self::Proliferate
             | Self::TimeTravel
             | Self::GainKeyword(..)
+            | Self::SourcePrevention { .. }
             | Self::LoseKeyword(..)
             | Self::LoseTheGame
             | Self::WinTheGame
@@ -1881,6 +1921,8 @@ pub(crate) enum UtilityImperativeAst {
     },
     Copy {
         target: TargetFilter,
+        /// CR 601.2c + CR 115.6: announced target cardinality.
+        multi_target: Option<MultiTargetSpec>,
         /// CR 707.10c: set when the imperative remainder is a copy-retarget grant.
         retarget: CopyRetargetPermission,
         /// CR 707.9a + CR 707.10: typed modifications declared by a trailing
@@ -2202,6 +2244,12 @@ pub(crate) enum PutImperativeAst {
         /// (e.g., "with two additional +1/+1 counters on it"). Each entry is
         /// `(counter_type, count)`.
         enter_with_counters: Vec<(CounterType, QuantityExpr)>,
+        /// CR 303.4i + CR 608.2c: the object the moved permanent enters
+        /// attached to ("… onto the battlefield attached to it"), mirroring
+        /// `TargetedImperativeAst::ReturnToBattlefield.attach_host`. `Some`
+        /// only for the iteration member of a per-member for-each
+        /// (`ParseContext::iterated_member_ref`); lowered as an `Attach` sub.
+        attach_host: Option<TargetFilter>,
     },
     /// CR 400.7 + CR 110.2a: Mass put effects ("put all creature cards from all
     /// graveyards onto the battlefield") lower to `Effect::ChangeZoneAll`.
@@ -2621,6 +2669,7 @@ pub(crate) fn assert_no_compound_remainder(rem: &str, context: &str) {
 pub(crate) fn parsed_clause(effect: Effect) -> ParsedEffectClause {
     ParsedEffectClause {
         history: Vec::new(),
+        damage_source_subject: None,
         head_text: None,
         optional_targeting: false,
         effect,
@@ -3976,9 +4025,12 @@ pub(crate) struct ModalHeaderAst {
     /// CR 700.2e: The player who chooses the mode(s). `Controller` (CR 700.2a)
     /// for standard `Choose one —` headers and the `you choose —` alias.
     pub(crate) chooser: PlayerFilter,
-    /// CR 700.2b (override) + CR 701.9b (analogous): `Random` for "choose one at
-    /// random" headers (Cult of Skaro) — the game selects the mode(s), not the
-    /// chooser. `Chosen` for all standard modal headers.
+    /// CR 701.9b (analogous): `Random` for "choose one at random"
+    /// headers (Cult of Skaro) — the game draws the mode(s). Ruling 2025-06-06
+    /// (Umaro, Raging Yeti; Summon: Magus Sisters): "you choose a mode at
+    /// random", so the controller is the mode chooser and the choice faces a
+    /// dilemma. `Chosen` for all
+    /// standard modal headers.
     pub(crate) selection: crate::types::ability::TargetSelectionMode,
     /// CR 700.2 + CR 107.3m: Dynamic max ("choose up to X —") — `Some` carries
     /// the cost {X} reference resolved live at runtime; `None` for fixed caps.

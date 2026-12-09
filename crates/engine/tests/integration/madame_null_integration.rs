@@ -61,6 +61,7 @@ fn build_madame_null_pay_chain(source_id: ObjectId, controller: PlayerId) -> Res
                 amount: QuantityExpr::Ref {
                     qty: QuantityRef::Power {
                         scope: ObjectScope::CostPaidObject,
+                        target_slot: engine::types::ability::PowerTargetSlot::Derived,
                     },
                 },
             },
@@ -98,6 +99,7 @@ fn set_etb_event(state: &mut GameState, entering: ObjectId) {
             mana_value: 0,
             controller: PlayerId(0),
             owner: PlayerId(0),
+            library_pile_seat: Default::default(),
             arrival: engine::types::game_state::ArrivalIdentity {
                 owner: PlayerId(0),
                 controller: PlayerId(0),
@@ -113,6 +115,7 @@ fn set_etb_event(state: &mut GameState, entering: ObjectId) {
             block_pairs: Vec::new(),
             trigger_definitions: Vec::new(),
             trigger_source_context: None,
+            departure_copy: None,
             co_departed: Vec::new(),
             co_entered: Vec::new(),
             instruction_lead: None,

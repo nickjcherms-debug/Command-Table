@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { ChoreographyContext } from "../../presenters/types.ts";
+import type { Choreography } from "../../presenters/types.ts";
 import type { StepEffect } from "../../types.ts";
+import { stepLandings } from "../../stepLandings.ts";
 import { presentAbilityActivated } from "../abilityActivated.ts";
 
 function context() {
@@ -11,7 +12,7 @@ function context() {
     particles: { summonBurst: vi.fn() },
     spawnFloat: vi.fn(),
   };
-  return { classic, ctx: { classic, vfxQuality: "full" } as unknown as ChoreographyContext };
+  return { classic, ctx: { classic, vfxQuality: "full", landings: stepLandings([]) } as unknown as Parameters<Choreography>[1] };
 }
 
 const activation = (data: Record<string, unknown>) =>

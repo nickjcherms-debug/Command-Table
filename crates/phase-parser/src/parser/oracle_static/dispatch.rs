@@ -11,6 +11,7 @@ use super::{
 use crate::parser::oracle_nom::target::{controller_phrase_among, ControllerPhrase};
 use crate::types::ability::Designation;
 use crate::types::statics::ProhibitionScope;
+use nom::combinator::peek;
 
 /// CR 201.5: Consume a self-reference subject — `~` (produced by
 /// `normalize_card_name_refs` for "text that refers to the object it's on by
@@ -27,6 +28,38 @@ fn parse_self_reference_subject(input: &str) -> OracleResult<'_, ()> {
         }
     }
     Err(oracle_err(input))
+}
+
+/// CR 611.3a: Keep a self-referential restriction and its accompanying
+/// continuous modifications under the same leading condition.
+fn try_parse_inverted_self_restriction(
+    split: &InvertedSplit,
+    description: &str,
+) -> Option<StaticDefinition> {
+    let lower = split.effect_text.to_lowercase();
+    let ((), predicate) = nom_on_lower(&split.effect_text, &lower, |input| {
+        terminated(
+            parse_self_reference_subject,
+            (space1, peek(alt((tag("can't "), tag("cannot "))))),
+        )
+        .parse(input)
+    })?;
+    let condition = parse_static_condition(&split.condition_text)?;
+    // Every restriction the gate recognizes must survive into the emitted
+    // static; only grant-propagated modes do (`parse_continuous_modifications`).
+    let (modes, continuation) = split_leading_restriction(predicate)?;
+    if !modes.iter().all(static_mode_needs_grant_propagation)
+        || parse_continuous_modifications(continuation).is_empty()
+    {
+        return None;
+    }
+
+    let mut def = StaticDefinition::continuous()
+        .affected(TargetFilter::SelfRef)
+        .modifications(parse_continuous_modifications(predicate))
+        .description(description.to_string());
+    attach_leading_condition(&mut def, condition);
+    Some(def)
 }
 
 /// CR 613.1f + CR 611.3a: a self-referential keyword grant with a trailing
@@ -120,6 +153,7 @@ fn parse_where_x_is_self_stat(input: &str) -> OracleResult<'_, QuantityRef> {
         value(
             QuantityRef::Power {
                 scope: ObjectScope::Source,
+                target_slot: crate::types::ability::PowerTargetSlot::Derived,
             },
             tag("'s power"),
         ),
@@ -1081,6 +1115,17 @@ pub(crate) fn parse_static_line_inner(
     if let Some(def) = parse_per_player_conditional_prohibition(&tp, &text) {
         return Some(def);
     }
+    // A leading-if combat restriction whose subject is not the controller is
+    // not owned by the generic subject-combat parser. Decline it here so a
+    // failed subject parse cannot turn a conditional printed clause into an
+    // unconditional SelfRef restriction (Unstickerify is the printed witness).
+    let (leading_condition, leading_body) = split_leading_if_gate(&tp);
+    if leading_condition.is_some()
+        && (nom_primitives::scan_contains(leading_body.lower, "can't attack")
+            || nom_primitives::scan_contains(leading_body.lower, "can't block"))
+    {
+        return None;
+    }
     if let Some(def) = parse_every_creature_type_static(&tp, &text) {
         return Some(def);
     }
@@ -1190,6 +1235,9 @@ pub(crate) fn parse_static_line_inner(
     // impossible: the rewrite target cannot begin with "as long as ".
     if matches!(inverted, InvertedAsLongAs::Allow) {
         if let Some(split) = try_split_inverted_as_long_as(&tp) {
+            if let Some(def) = try_parse_inverted_self_restriction(&split, &text) {
+                return Some(def);
+            }
             if let Some(def) = try_parse_inverted_attached_subject_grant(&split, &text) {
                 return Some(def);
             }
@@ -1201,6 +1249,18 @@ pub(crate) fn parse_static_line_inner(
             // where no permission grammar reads it, and the generic fallback
             // would keep only the gate.
             if let Some(def) = try_parse_persistent_exile_play_permission(&text, &lower) {
+                return Some(def);
+            }
+            // CR 508.1c + CR 611.3a: Read the combat cap and its gate separately.
+            if let Some(mode) = parse_max_combat_creatures_static(&split.effect_text.to_lowercase())
+            {
+                let condition = parse_static_condition(&split.condition_text).unwrap_or(
+                    StaticCondition::Unrecognized {
+                        text: split.condition_text,
+                    },
+                );
+                let mut def = StaticDefinition::new(mode).description(text.to_string());
+                attach_leading_condition(&mut def, condition);
                 return Some(def);
             }
             // CR 400.2 + CR 701.20a: "As long as <condition>, all players
@@ -2051,9 +2111,18 @@ pub(crate) fn parse_static_line_inner(
     // "Creatures" from falling through to the subtype path (A1 fix: 162+ cards).
     if let Some(rest_tp) = nom_tag_tp(&tp, "creatures you control ") {
         let after_prefix = rest_tp.original;
-        let (filter, predicate_text) = if let Some((owned_prop, rest)) =
-            strip_negated_ownership_qualifier(after_prefix)
+        let (filter, predicate_text) = if let Some((properties, predicate)) =
+            parse_attachment_static_boundary(&rest_tp).ok()?
         {
+            (
+                TargetFilter::Typed(
+                    TypedFilter::creature()
+                        .controller(ControllerRef::You)
+                        .properties(properties),
+                ),
+                predicate,
+            )
+        } else if let Some((owned_prop, rest)) = strip_negated_ownership_qualifier(after_prefix) {
             // CR 108.3 + CR 109.4: "Creatures you control but don't own …"
             // (Laughing Jasper Flint). Preserve the negated-ownership axis the
             // controller-prefix arm would otherwise drop.
@@ -2132,12 +2201,22 @@ pub(crate) fn parse_static_line_inner(
     }
 
     // --- "Other creatures you control [with counter condition] get/have ..." ---
-    // CR 613.7: "Other" excludes the source permanent itself via FilterProp::Another.
+    // CR 611.3a: "Other" excludes the source permanent itself via FilterProp::Another.
     if let Some(rest_tp) = nom_tag_tp(&tp, "other creatures you control ") {
         let after_prefix = rest_tp.original;
-        let (filter, predicate_text) = if let Some((mut props, rest)) =
-            strip_with_qualifier_prefix(after_prefix)
+        let (filter, predicate_text) = if let Some((mut properties, predicate)) =
+            parse_attachment_static_boundary(&rest_tp).ok()?
         {
+            properties.push(FilterProp::Another);
+            (
+                TargetFilter::Typed(
+                    TypedFilter::creature()
+                        .controller(ControllerRef::You)
+                        .properties(properties),
+                ),
+                predicate,
+            )
+        } else if let Some((mut props, rest)) = strip_with_qualifier_prefix(after_prefix) {
             props.push(FilterProp::Another);
             (
                 TargetFilter::Typed(
@@ -2917,6 +2996,14 @@ pub(crate) fn parse_static_line_inner(
 
     // --- "~ can't attack" ---
     if nom_primitives::scan_contains(tp.lower, "can't attack") {
+        // A leading-if restriction is owned by the typed per-player prohibition
+        // parser above. If that parser declines an unsupported gate or tail,
+        // fail closed here instead of turning the line into unconditional
+        // `CantAttack(SelfRef)`; ordinary unconditional attack restrictions
+        // still use the generic fallback below.
+        if split_leading_if_gate(&tp).0.is_some() {
+            return None;
+        }
         // CR 508.1d: Subject-led lines ("Each creature ... can't attack you") must not
         // collapse to SelfRef — `parse_subject_combat_rule_static` handles them above.
         if let Some((subject_lower, _, rest)) =
@@ -3274,10 +3361,11 @@ pub(crate) fn parse_static_line_inner(
     }
 
     // --- CR 101.2: Temporal-prefix casting prohibitions ---
-    // e.g., "During your turn, your opponents can't cast spells or activate abilities..."
-    // e.g., "During combat, players can't cast instant spells or activate abilities..."
-    // Handles "During [time], [subject] can't cast [type] spells" with leading temporal clause.
-    if let Some(def) = parse_temporal_prefix_cant_cast(tp.lower, &text) {
+    // Cast-only fallback ("During [time], [subject] can't cast [type] spells.").
+    // Compound cast+activate lines are handled by `parse_static_line_multi_dispatch`
+    // and declined here so single-return `parse_static_line` never drops the
+    // activation half.
+    if let Some(def) = parse_temporal_prefix_cant_cast(&tp, &text) {
         return Some(def);
     }
 
@@ -4469,6 +4557,48 @@ fn parse_counters_cant_be_removed_static(
 #[cfg(test)]
 mod structural_marker_tests {
     use super::*;
+
+    /// Synthetic line: no printed permanent joins a targeting restriction to a
+    /// grant under this condition. The nearest printed cards are The Aetherspark
+    /// (the conditional shape) and Karplusan Strider ("This creature can't be the
+    /// target of blue or black spells."). It pins that an unparsed restriction
+    /// declines the whole line instead of keeping only the grants after it.
+    #[test]
+    fn inverted_self_restriction_declines_unsupported_prefix_before_quoted_grant() {
+        let continuation = r#"has "{T}: Draw a card." and is goaded."#;
+        let prefix = "can't be the target of blue spells";
+        assert!(parse_restriction_modes(prefix).is_none());
+        assert!(parse_continuous_modifications(continuation)
+            .iter()
+            .any(|modification| matches!(
+                modification,
+                ContinuousModification::GrantAbility { .. }
+            )));
+
+        let text = format!("As long as ~ is attached to a creature, ~ {prefix} and {continuation}");
+        let lower = text.to_lowercase();
+        let split = try_split_inverted_as_long_as(&TextPair::new(&text, &lower))
+            .expect("expected an inverted conditional");
+        // The old count-based gate could use the unrelated goad modification.
+        assert!(try_parse_inverted_self_restriction(&split, &text).is_none());
+    }
+
+    /// Synthetic line: no printed permanent joins a sacrifice restriction to a
+    /// grant under this condition. The nearest printed cards are The Aetherspark
+    /// (the conditional shape) and Assault Suit ("Equipped creature gets +2/+2,
+    /// has haste, can't attack you or planeswalkers you control, and can't be
+    /// sacrificed.").
+    #[test]
+    fn inverted_self_restriction_declines_a_restriction_it_cannot_carry() {
+        // `CantBeSacrificed` is not grant-propagated, so the shared modification
+        // parser would drop it; the branch must decline rather than keep only
+        // the flying grant.
+        let text = "As long as ~ is attached to a creature, ~ can't be sacrificed and has flying.";
+        let lower = text.to_lowercase();
+        let split = try_split_inverted_as_long_as(&TextPair::new(text, &lower))
+            .expect("expected an inverted conditional");
+        assert!(try_parse_inverted_self_restriction(&split, text).is_none());
+    }
 
     #[test]
     fn attacking_defender_scope_marker() {
