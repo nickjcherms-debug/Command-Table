@@ -126,8 +126,14 @@ upload_to_r2 &
 R2_PID=$!
 
 # --- WASM build (foreground) ---
-echo "Building WASM (release)..."
-./scripts/build-wasm.sh release
+# The deploy workflow restores client/src/wasm from cache when no Rust input
+# changed and sets SKIP_WASM_BUILD=true.
+if [ "${SKIP_WASM_BUILD:-}" = "true" ] && [ -f client/src/wasm/engine_wasm_bg.wasm ]; then
+  echo "Engine WASM unchanged (cache hit); skipping release build."
+else
+  echo "Building WASM (release)..."
+  ./scripts/build-wasm.sh release
+fi
 
 # --- Wait for R2 uploads before frontend build ---
 wait $R2_PID

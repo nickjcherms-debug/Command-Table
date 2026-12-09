@@ -46,8 +46,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Private-repo runners have ~7 GB RAM; the fat-LTO, single-codegen-unit
-      # engine WASM build exhausts it and the runner is shut down mid-compile.
+      # The fat-LTO, single-codegen-unit engine WASM build ran out of memory when
+      # the repo was private (~7 GB runners); swap stays as headroom.
       # Add swap on the scratch disk and clear unused preinstalled SDKs.
       - name: Free disk space and add swap
         run: |
@@ -133,7 +133,23 @@ jobs:
             echo "::warning::snapshots/$SNAP not in R2; combo detection stays off this deploy."
           fi
 
+      # The release WASM build is ~20+ minutes; reuse it when no Rust input
+      # changed (frontend-only and data-only deploys).
+      - name: Cache engine WASM
+        id: wasm-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            client/src/wasm/*.js
+            client/src/wasm/*.wasm
+            client/src/wasm/*.d.ts
+          key: wasm-${{ hashFiles('crates/**', 'Cargo.lock', 'Cargo.toml', 'rust-toolchain.toml', '.cargo/**', 'protocol/**', 'scripts/build-wasm.sh', '.github/actions/binaryen/**', '.github/workflows/commandtable-deploy.yml') }}
+
       - name: Publish data to R2 and web client to the Worker
+        env:
+          SKIP_WASM_BUILD: ${{ steps.wasm-cache.outputs.cache-hit }}
+          # tsc -b ran out of Node's default ~2 GB heap (deploy of #13).
+          NODE_OPTIONS: --max-old-space-size=8192
         run: ./scripts/deploy-cf.sh commandtable
 
   # Separate job: runs alongside the site build (~10 min vs ~1 h), so a lobby
