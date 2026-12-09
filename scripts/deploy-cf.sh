@@ -26,9 +26,6 @@ export AUDIO_BASE_URL="${AUDIO_BASE_URL:-$R2_PUBLIC/audio}"
 # the {lng} template resolves to where the upload loop below PUTs them.
 export CARD_DATA_LOCALE_URL_TEMPLATE="${CARD_DATA_LOCALE_URL_TEMPLATE:-$R2_PUBLIC/card-data.{lng}.json}"
 
-DEPLOY_CACHE=".deploy-cache"
-touch "$DEPLOY_CACHE"
-
 # --- Generate lightweight coverage summary for menu page ---
 echo "Generating coverage summary..."
 jq '{total_cards, supported_cards, coverage_pct, coverage_by_format, token_coverage}' \
@@ -41,40 +38,17 @@ upload_to_r2() {
   local BRDIR
   BRDIR="$(mktemp -d)"
   trap 'rm -rf "$BRDIR"' RETURN
-  # Upload JSON data files in parallel, skipping unchanged
-  local json_pids=()
-  # Every data-files.json entry (plus the main card-data.json) is served from R2
-  # via DATA_BASE_URL; several are over the 25 MiB Workers per-asset limit.
-  for key in card-data.json $(jq -r '.[]' data-files.json); do
-    file="public/$key"
-    if [ ! -f "client/$file" ]; then
-      echo "  - $key (not generated, skipped)"
-      continue
-    fi
-    (
-      # The -br9 tag suffix versions the cache on encoding: a pre-existing entry
-      # recorded as a bare md5 (uncompressed upload) won't match, so the file is
-      # re-uploaded compressed exactly once, then stays cached.
-      local_tag="$( (md5 -q "client/$file" 2>/dev/null || md5sum "client/$file" | cut -d" " -f1) )-br9"
-      cached_tag=$(grep "^$key:" "$DEPLOY_CACHE" 2>/dev/null | cut -d: -f2 || true)
-      if [ "$local_tag" = "$cached_tag" ]; then
-        echo "  = $key (unchanged)"
-      else
-        echo "  ^ $key (compress + upload)"
-        brotli -q 9 -c "client/$file" > "$BRDIR/$key.br"
-        (cd client && pnpm wrangler r2 object put "$R2_BUCKET/$key" \
-          --file "$BRDIR/$key.br" --content-type application/json --content-encoding br --remote)
-        # Record the tag in a private per-key file instead of editing
-        # $DEPLOY_CACHE here. Every entry in this loop runs in its own
-        # background subshell, so a read-modify-write through one shared
-        # "$DEPLOY_CACHE.tmp" path drops entries whenever two workers interleave:
-        # both read the old cache, both write the same temp name, and the last
-        # `mv` wins. The merge after the wait loop is the single writer.
-        echo "$key:$local_tag" > "$BRDIR/$key.cachetag"
-      fi
-    ) &
-    json_pids+=($!)
-  done
+  # Every data-files.json entry is served from R2 via DATA_BASE_URL; several are
+  # over the 25 MiB Workers per-asset limit. Upstream's helper uploads at most 8
+  # at a time: ~150 simultaneous puts failed with wrangler "fetch failed".
+  # semantic-audit.json is never generated here; combo-table.json is skipped
+  # when the Spellbook snapshot is missing from R2.
+  BEST_EFFORT_DATA_FILES="semantic-audit.json combo-table.json" \
+    bash scripts/lib/upload-data-files.sh data-files.json client/public "$R2_BUCKET" "$BRDIR" client/node_modules/.bin/wrangler
+  # card-data.json is not a manifest entry.
+  brotli -q 9 -c client/public/card-data.json > "$BRDIR/card-data.json.br"
+  client/node_modules/.bin/wrangler r2 object put "$R2_BUCKET/card-data.json" \
+    --file "$BRDIR/card-data.json.br" --content-type application/json --content-encoding br --remote
 
   # Upload audio files in parallel, skipping existing
   echo "Uploading audio to R2 (skipping existing)..."
@@ -94,21 +68,10 @@ upload_to_r2() {
   done
 
   # Wait for all uploads
-  for pid in "${json_pids[@]}" "${audio_pids[@]}"; do
+  for pid in "${audio_pids[@]}"; do
     wait "$pid"
   done
   echo "R2 uploads complete."
-
-  # Fold the workers' recorded tags into $DEPLOY_CACHE. Every worker has exited
-  # by now, so this is the only process touching the file — the read-modify-write
-  # below is safe here in a way it was not inside the loop.
-  for tagfile in "$BRDIR"/*.cachetag; do
-    [ -e "$tagfile" ] || continue          # no glob match => nothing was uploaded
-    tag_entry=$(cat "$tagfile")
-    grep -v "^${tag_entry%%:*}:" "$DEPLOY_CACHE" > "$DEPLOY_CACHE.tmp" 2>/dev/null || true
-    echo "$tag_entry" >> "$DEPLOY_CACHE.tmp"
-    mv "$DEPLOY_CACHE.tmp" "$DEPLOY_CACHE"
-  done
 
   # Verify uploads actually reached remote R2 (not local emulator)
   echo "Verifying R2 uploads are accessible..."
