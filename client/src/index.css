@@ -21,7 +21,7 @@
   /* ---- Display + mono fonts. Newsreader (self-hosted variable serif) leads the
      display stack with the former system serifs as fallbacks; JetBrains Mono
      leads the mono stack for codes / tabular numbers. ---- */
-  --font-display: "Newsreader Variable", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-display: "Cinzel Variable", "Newsreader Variable", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
   /* ---- Accent tones → bg-ember, text-ember-text, border-ember/18, … ---- */
@@ -45,34 +45,50 @@
   --color-rose: #fb7185;
   --color-teal: #2dd4bf;
 
+
+  /* ---- Gilded Sanctum: Tailwind's slate ramp re-hued to violet (same
+     lightness/chroma as the defaults, so contrast is unchanged) — retints
+     every bg/text/border-slate-* utility at once. ---- */
+  --color-slate-50: oklch(98.4% 0.003 300);
+  --color-slate-100: oklch(96.8% 0.007 300);
+  --color-slate-200: oklch(92.9% 0.013 300);
+  --color-slate-300: oklch(86.9% 0.022 300);
+  --color-slate-400: oklch(70.4% 0.04 300);
+  --color-slate-500: oklch(55.4% 0.046 300);
+  --color-slate-600: oklch(44.6% 0.043 300);
+  --color-slate-700: oklch(37.2% 0.044 300);
+  --color-slate-800: oklch(27.9% 0.041 300);
+  --color-slate-900: oklch(20.8% 0.042 300);
+  --color-slate-950: oklch(12.9% 0.042 300);
+
   /* ---- Foreground ramp → text-fg, text-fg-muted, … ---- */
   --color-fg: #ffffff;
   --color-fg-card-body: rgba(255, 255, 255, 0.50);
-  --color-fg-muted: #94a3b8;
-  --color-fg-meta: #64748b;
-  --color-fg-faint: #475569;
+  --color-fg-muted: #b9aed0;
+  --color-fg-meta: #9d92b4;
+  --color-fg-faint: #6f6588;
   --color-fg-dim: rgba(255, 255, 255, 0.42);
 
   /* ---- Hairline borders → border-hairline, border-hairline-hover, … ---- */
-  --color-hairline: rgba(255, 255, 255, 0.10);
-  --color-hairline-hover: rgba(255, 255, 255, 0.18);
-  --color-hairline-faint: rgba(255, 255, 255, 0.06);
-  --color-hairline-strong: rgba(255, 255, 255, 0.08);
+  --color-hairline: rgba(233, 196, 106, 0.30);
+  --color-hairline-hover: rgba(233, 196, 106, 0.60);
+  --color-hairline-faint: rgba(233, 196, 106, 0.14);
+  --color-hairline-strong: rgba(233, 196, 106, 0.22);
 
   /* ---- Solid glass surfaces → bg-surface-panel, bg-surface-modal, …
          (the gradient card surface can't be a color token — see :root below) ---- */
   --color-surface-panel: rgba(0, 0, 0, 0.18);
   --color-surface-panel-strong: rgba(0, 0, 0, 0.24);
   --color-surface-wash: rgba(255, 255, 255, 0.04);
-  --color-surface-modal: rgba(26, 15, 46, 0.96);
+  --color-surface-modal: rgba(23, 14, 40, 0.97);
 
   /* ---- Radii → rounded-card/panel/row/chip/tile/badge (pill = rounded-full) ---- */
-  --radius-card: 10px;
-  --radius-panel: 14px;
-  --radius-row: 12px;
-  --radius-chip: 10px;
-  --radius-tile: 10px;
-  --radius-badge: 6px;
+  --radius-card: 2px;
+  --radius-panel: 2px;
+  --radius-row: 2px;
+  --radius-chip: 2px;
+  --radius-tile: 2px;
+  --radius-badge: 2px;
 
   /* ---- Shadows → shadow-panel, shadow-modal, shadow-ember-glow, … ---- */
   --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.26);
@@ -97,9 +113,8 @@
 
 /* Background tokens. Tabular numerals use Tailwind's built-in `tabular-nums`. */
 :root {
-  --surface-card: linear-gradient(180deg, rgba(33, 20, 58, 0.88), rgba(24, 14, 43, 0.92));
-  --bg-app: radial-gradient(circle at top, rgba(167, 139, 250, 0.14), transparent 32%),
-    linear-gradient(180deg, #1a0f2e 0%, #140b24 36%, #0c0616 100%);
+  --surface-card: #1c1130;
+  --bg-app: #120a1f;
   --measure: 66ch;
   --measure-tight: 48ch;
 }
@@ -114,7 +129,7 @@
 @utility ty-display {
   font-family: var(--font-display);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.06em;
   font-size: clamp(2.2rem, 5vw, var(--text-display));
   line-height: 1.06;
   text-wrap: balance;
@@ -122,7 +137,7 @@
 @utility ty-title {
   font-family: var(--font-display);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.04em;
   font-size: var(--text-title);
   line-height: var(--text-title--line-height);
 }
