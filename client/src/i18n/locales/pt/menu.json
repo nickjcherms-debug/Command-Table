@@ -95,7 +95,8 @@
       "yourTurn": "Sua vez",
       "opponentTurn": "Vez do oponente",
       "yourLife": "Você {{life}}"
-    }
+    },
+    "credits": "Créditos"
   },
   "loadState": {
     "title": "Carregar Estado do Jogo",

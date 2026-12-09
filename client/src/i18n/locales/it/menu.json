@@ -95,7 +95,8 @@
       "yourTurn": "Il tuo turno",
       "opponentTurn": "Turno avversario",
       "yourLife": "Tu {{life}}"
-    }
+    },
+    "credits": "Crediti"
   },
   "loadState": {
     "title": "Carica stato di gioco",

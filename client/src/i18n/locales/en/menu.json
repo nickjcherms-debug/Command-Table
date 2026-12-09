@@ -95,7 +95,8 @@
       "yourTurn": "Your turn",
       "opponentTurn": "Opponent's turn",
       "yourLife": "You {{life}}"
-    }
+    },
+    "credits": "Credits"
   },
   "loadState": {
     "title": "Load Game State",

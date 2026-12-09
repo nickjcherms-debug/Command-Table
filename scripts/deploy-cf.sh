@@ -76,7 +76,7 @@ upload_to_r2() {
   # Upload audio files in parallel, skipping existing
   echo "Uploading audio to R2 (skipping existing)..."
   local audio_pids=()
-  for f in client/public/audio/music/planeswalker-*.m4a; do
+  for f in client/public/audio/music/ct-*.m4a; do
     (
       name=$(basename "$f")
       if curl -sf --head "$R2_PUBLIC/audio/$name" >/dev/null 2>&1; then
@@ -163,7 +163,7 @@ rm -f client/dist/card-data.??.json client/dist/card-data.??.json.br
 rm -f client/dist/scryfall-images.v2.??.json client/dist/scryfall-images.v2.??.json.br
 rm -f client/dist/coverage-data.json client/dist/coverage-data.json.br
 rm -f client/dist/coverage-summary.json client/dist/coverage-summary.json.br
-rm -f client/dist/audio/music/planeswalker-*.m4a
+rm -f client/dist/audio/music/ct-*.m4a
 
 # --- Deploy ---
 # Manifest data files live on R2 (DATA_BASE_URL), not in the Worker bundle.

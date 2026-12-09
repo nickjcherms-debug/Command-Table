@@ -95,7 +95,8 @@
       "yourTurn": "あなたのターン",
       "opponentTurn": "対戦相手のターン",
       "yourLife": "あなた {{life}}"
-    }
+    },
+    "credits": "クレジット"
   },
   "loadState": {
     "title": "ゲーム状態を読み込む",

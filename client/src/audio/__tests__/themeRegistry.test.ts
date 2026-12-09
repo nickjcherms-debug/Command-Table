@@ -26,7 +26,7 @@ describe("themeRegistry", () => {
       expect(PLANESWALKER_THEME.id).toBe("planeswalker");
       expect(PLANESWALKER_THEME.name).toBe("Planeswalker");
       expect(PLANESWALKER_THEME.sfx.length).toBe(15);
-      expect(PLANESWALKER_THEME.music.battlefield.length).toBe(8);
+      expect(PLANESWALKER_THEME.music.battlefield.length).toBe(4);
     });
 
     it("maps all expected event types", () => {
@@ -39,9 +39,9 @@ describe("themeRegistry", () => {
 
     it("has tracks for all audio contexts", () => {
       expect(PLANESWALKER_THEME.music.menu?.length).toBe(2);
-      expect(PLANESWALKER_THEME.music.deck_builder?.length).toBe(2);
+      expect(PLANESWALKER_THEME.music.deck_builder?.length).toBe(1);
       expect(PLANESWALKER_THEME.music.lobby?.length).toBe(1);
-      expect(PLANESWALKER_THEME.music.battlefield.length).toBe(8);
+      expect(PLANESWALKER_THEME.music.battlefield.length).toBe(4);
       expect(PLANESWALKER_THEME.music.victory?.length).toBe(1);
       expect(PLANESWALKER_THEME.music.defeat?.length).toBe(1);
     });
@@ -78,10 +78,10 @@ describe("themeRegistry", () => {
 
     it("resolves battlefield tracks with baseUrl", () => {
       const resolved = resolveTheme(PLANESWALKER_THEME);
-      expect(resolved.musicByContext.battlefield.length).toBe(8);
+      expect(resolved.musicByContext.battlefield.length).toBe(4);
       // Relative URLs should be resolved against baseUrl
       for (const track of resolved.musicByContext.battlefield) {
-        expect(track.url).toMatch(/planeswalker-/);
+        expect(track.url).toMatch(/ct-/);
         expect(track.url).toMatch(/\.m4a$/);
       }
     });

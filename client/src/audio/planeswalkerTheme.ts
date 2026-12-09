@@ -9,24 +9,24 @@ declare const __AUDIO_BASE_URL__: string;
 const AUDIO_BASE_URL =
   typeof __AUDIO_BASE_URL__ !== "undefined" ? __AUDIO_BASE_URL__ : "";
 
-/** Battle-phase track helper. Uses relative URLs resolved against baseUrl. */
-function track(id: string, name: string, phase: GamePhaseTag) {
-  return {
-    id,
-    url: `planeswalker-${id}.m4a`,
-    phase,
-    label: name,
-  };
+/** One music slot. `file` names a CC-BY track in /audio/music (credits: CREDITS.md). */
+function track(id: string, file: string, name: string, phase: GamePhaseTag) {
+  return { id, url: `ct-${file}.m4a`, phase, label: name };
 }
 
-/** Planeswalker theme — AI-generated orchestral soundtrack with phase-aware battlefield music. */
+const CASTLECALL = "castlecall";
+const FANTASY_ARMIES = "fantasy-armies";
+const DARKNESS_MARCH = "darkness-march";
+const BLACKMOOR = "blackmoor-colossus";
+
+/** Planeswalker theme — CC-BY orchestral fantasy music (Alexandr Zhelanov, Matthew Pablo). */
 export const PLANESWALKER_THEME: AudioThemeManifest = {
   id: "planeswalker",
   name: "Planeswalker",
-  version: 1,
-  author: "CommandTable (AI-generated via Suno)",
+  version: 2,
+  author: "Alexandr Zhelanov & Matthew Pablo (CC-BY)",
   description:
-    "Epic fantasy orchestral soundtrack with phase-aware battlefield music that intensifies as the game progresses",
+    "Orchestral fantasy soundtrack with phase-aware battlefield music that intensifies as the game progresses",
   baseUrl: AUDIO_BASE_URL || "/audio/music",
   phaseBreakpoints: { mid: 5, late: 10 },
   sfx: [
@@ -48,25 +48,18 @@ export const PLANESWALKER_THEME: AudioThemeManifest = {
   ],
   music: {
     menu: [
-      track("menu-main", "Hall of the Planeswalkers", "any"),
-      track("menu-alt", "Between the Planes", "any"),
+      track("menu-main", CASTLECALL, "Castlecall", "any"),
+      track("menu-alt", FANTASY_ARMIES, "Fantasy Armies", "any"),
     ],
-    deck_builder: [
-      track("deck-builder", "The Artificer's Workshop", "any"),
-      track("deck-builder-alt", "Tome of Strategies", "any"),
-    ],
-    lobby: [track("lobby-waiting", "The Summoning Circle", "any")],
+    deck_builder: [track("deck-builder", CASTLECALL, "Castlecall", "any")],
+    lobby: [track("lobby-waiting", CASTLECALL, "Castlecall", "any")],
     battlefield: [
-      track("battle-early-1", "Opening Gambit", "early"),
-      track("battle-early-2", "First Draw", "early"),
-      track("battle-mid-1", "Clash of Wills", "mid"),
-      track("battle-mid-2", "Arcane Escalation", "mid"),
-      track("battle-mid-3", "Creatures of the Aether", "mid"),
-      track("battle-late-1", "Final Reckoning", "late"),
-      track("battle-late-2", "The Last Stand", "late"),
-      track("battle-any-1", "Duelist's Resolve", "any"),
+      track("battle-early-1", FANTASY_ARMIES, "Fantasy Armies", "early"),
+      track("battle-mid-1", DARKNESS_MARCH, "Darkness March", "mid"),
+      track("battle-late-1", BLACKMOOR, "Blackmoor Colossus", "late"),
+      track("battle-any-1", DARKNESS_MARCH, "Darkness March", "any"),
     ],
-    victory: [track("victory", "Triumphant Ascension", "any")],
-    defeat: [track("defeat", "Ashes of Defeat", "any")],
+    victory: [track("victory", FANTASY_ARMIES, "Fantasy Armies", "any")],
+    defeat: [track("defeat", DARKNESS_MARCH, "Darkness March", "any")],
   },
 };

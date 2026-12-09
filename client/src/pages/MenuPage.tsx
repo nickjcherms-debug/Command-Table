@@ -95,6 +95,9 @@ export function MenuPage() {
         <p className="max-w-2xl text-balance text-center text-[0.68rem] leading-5 text-slate-500/70">
           {t("shell.disclaimer")}
         </p>
+        <a href="/credits.html" className="text-[0.68rem] text-fg-meta underline-offset-2 hover:text-ember hover:underline">
+          {t("home.credits")}
+        </a>
       </div>
 
       <LoadGameStateModal

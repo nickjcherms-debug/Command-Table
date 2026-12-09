@@ -95,7 +95,8 @@
       "yourTurn": "Du bist dran",
       "opponentTurn": "Gegner ist dran",
       "yourLife": "Du {{life}}"
-    }
+    },
+    "credits": "Credits"
   },
   "loadState": {
     "title": "Spielzustand laden",
