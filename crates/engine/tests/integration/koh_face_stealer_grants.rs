@@ -458,7 +458,7 @@ fn resolve_remember_card(state: &mut GameState, koh: ObjectId, card: ObjectId) {
 
 // ─── Maintainer HIGH (PR #4611): Koh can choose OPPONENT-owned exiled cards ────
 
-/// CR 400.1 + CR 607.2a (PR #4611, maintainer matthewevans): Koh exiles
+/// CR 400.1 + CR 607.2a (PR #4611, maintainer reviewer): Koh exiles
 /// *opponents'* creatures, so "Choose a creature card exiled with Koh" must
 /// offer opponent-OWNED exiled cards. The activated ability lowers to
 /// `ChooseFromZone { zone_owner: AllOwners, filter: And[Creature, ExiledBySource] }`,

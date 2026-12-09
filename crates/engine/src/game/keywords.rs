@@ -939,7 +939,7 @@ pub fn protection_prevents_from(
     protection_prevents_from_with_source_name(state, target, Some(source), None)
 }
 
-/// CR 702.16b + CR 615.13 (Matt R8-F1): the resolved quality of the FIRST
+/// CR 702.16b + CR 615.13 (review R8-F1): the resolved quality of the FIRST
 /// protection ability on `target` that prevents interaction from `source`.
 /// First-match-wins: the damage gate claims each event for this ability, and
 /// the batch tally keys protection prevention by this quality plus the
@@ -960,7 +960,7 @@ pub fn preventing_protection_quality(
     .next()
 }
 
-/// CR 616.1 (Matt R10-F1): EVERY resolved quality whose protection ability
+/// CR 616.1 (review R10-F1): EVERY resolved quality whose protection ability
 /// on `target` prevents interaction from `source`, in keyword order,
 /// deduplicated. Same-quality abilities from different grantors collapse to
 /// one entry: the distinction is unobservable (both key the same tally
@@ -1288,7 +1288,7 @@ impl ProtectionMatch<'_> {
     }
 }
 
-/// CR 702.16g + CR 615.13 (Matt R8-F1): the resolved quality when
+/// CR 702.16g + CR 615.13 (review R8-F1): the resolved quality when
 /// `protection` matches `source`, or `None` when it does not. This is the
 /// single match authority — the bool matchers above delegate, so a match and
 /// its resolution can never disagree. Every arm resolves match-time choices
@@ -1601,7 +1601,7 @@ pub(crate) fn source_ref_matches_card_type(
     match_card_type_quality(source.core_types(), source.subtypes(), type_name).is_some()
 }
 
-/// CR 702.16g + CR 615.13 (Matt R8-F1): resolve the card-type quality
+/// CR 702.16g + CR 615.13 (review R8-F1): resolve the card-type quality
 /// `type_name` against a source's core types and subtypes, live or last-known.
 /// Core-type spellings resolve to the matched
 /// [`CoreType`](crate::types::card_type::CoreType) (case/plural folded); the
@@ -1659,7 +1659,7 @@ pub fn source_matches_quality(source: &GameObject, quality: &str) -> bool {
     source.with_effective_colors(|colors| matching_colorlessness_quality(colors, quality).is_some())
 }
 
-/// CR 702.16g + CR 615.13 (Matt R8-F1): resolve the color-count quality
+/// CR 702.16g + CR 615.13 (review R8-F1): resolve the color-count quality
 /// `quality` against a source's colors, live or last-known. Only the three
 /// spellings below can resolve — anything else fails the match, so it never
 /// reaches a key. The bool matcher above delegates, so this match is the one

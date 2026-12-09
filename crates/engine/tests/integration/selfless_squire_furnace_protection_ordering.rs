@@ -1,4 +1,4 @@
-//! Matt R14 MED: one applicable protection quality must still flow through
+//! review R14 MED: one applicable protection quality must still flow through
 //! the full replacement-candidate authority when it competes with an
 //! amount-changing replacement (CR 616.1 + CR 616.1f).
 //!

@@ -1783,7 +1783,7 @@ fn rakdos_charm_nonempty_prefix_pause_keeps_one_prevention_application() {
     );
 }
 
-/// CR 615.13 + CR 615.5 + CR 616.1e (Matt C1): the completed batch's
+/// CR 615.13 + CR 615.5 + CR 616.1e (review C1): the completed batch's
 /// accumulation scope must be deactivated BEFORE its riders dispatch. Same
 /// nonempty-prefix pause as above, but the final Bear event is answered with
 /// New Way Forward: the batch publishes TWO aggregate applications
@@ -1934,7 +1934,7 @@ fn pass_priority_to(runner: &mut GameRunner, player: PlayerId) {
     panic!("priority never reached {player:?}");
 }
 
-/// CR 615.13 + CR 616.1e + CR 117.2e (Matt C2): aggregate drainage must
+/// CR 615.13 + CR 616.1e + CR 117.2e (review C2): aggregate drainage must
 /// return completion versus a FRESH rider-created choice, and the drain hooks
 /// must propagate it instead of the cached Priority.
 ///
@@ -2110,7 +2110,7 @@ fn rakdos_charm_rider_draw_choice_propagates_through_drain_hooks() {
     );
 }
 
-/// CR 615.13 + CR 616.1e persistence (Matt C2): the rider-draw control above,
+/// CR 615.13 + CR 616.1e persistence (review C2): the rider-draw control above,
 /// save/loaded THROUGH Abundance's child prompt with the remainder parked —
 /// the remainder, the paused rider dispatch, and the child prompt all survive
 /// the authoritative round trip, and declining after restore completes
@@ -2369,7 +2369,7 @@ fn rakdos_charm_paused_prefix_survives_save_load() {
     );
 }
 
-/// CR 615.13 + CR 615.5 + CR 616.1e (Matt M1): parked prevention batches bind
+/// CR 615.13 + CR 615.5 + CR 616.1e (review M1): parked prevention batches bind
 /// to their owning continuation, and the nested child's application publishes
 /// at the child's batch boundary — BEFORE the outer tail resumes.
 ///
@@ -2691,7 +2691,7 @@ fn typed_nested_batch_publishes_child_before_outer_tail() {
     );
 }
 
-/// CR 615.13 + CR 616.1e (Matt F3): a nested batch that opens synchronously
+/// CR 615.13 + CR 616.1e (review F3): a nested batch that opens synchronously
 /// while an OUTER batch resumes must accumulate into its own application —
 /// never into the outer batch's. The existing nested control starts its
 /// child from the replacement answer and misses this branch.
@@ -2986,7 +2986,7 @@ fn typed_nested_batch_inside_a_resumed_batch_keeps_its_own_application() {
     );
 }
 
-/// CR 615.13 + CR 608.2c (Matt R2-F1): a genuine downstream instruction must
+/// CR 615.13 + CR 608.2c (review R2-F1): a genuine downstream instruction must
 /// NOT join the simultaneous batch's prevention application. Typed root:
 /// EachSource batch (two Bears, 1 each to P0) with a real `sub_ability`
 /// dealing 3 to P0. The batch pauses once (Squire shield + NWF-Bear1 shield
@@ -3194,7 +3194,7 @@ fn typed_batch_downstream_instruction_publishes_separate_application() {
         "every parked record must be consumed by the completion cascade"
     );
 }
-/// CR 616.1f + CR 615.13 + CR 616.1e (Matt R2-F2): a second ordering choice
+/// CR 616.1f + CR 615.13 + CR 616.1e (review R2-F2): a second ordering choice
 /// for the same event keeps it in its batch's application. The nested fixture
 /// plus a Bat2-only mandatory Double: the nested Bat2 prompt offers [Double,
 /// Squire, NWF-Bat2]; answering Double re-parks a second same-event prompt
@@ -3518,7 +3518,7 @@ fn typed_nested_batch_second_ordering_keeps_the_child_application() {
     );
 }
 
-/// CR 615.13 + CR 608.2c (Matt F1): the empty-remainder branch of the
+/// CR 615.13 + CR 608.2c (review F1): the empty-remainder branch of the
 /// batch/downstream boundary. One Bear (1 to P0) with the same genuine
 /// downstream 3: the pause parks no other portion, and the downstream parks
 /// beneath the batch. The answered member publishes (P0,1) when its batch
@@ -3720,7 +3720,7 @@ fn typed_single_batch_downstream_instruction_publishes_separate_application() {
     );
 }
 
-/// CR 615.5 + CR 616.1e (Matt F2): a fresh rider-created choice on the
+/// CR 615.5 + CR 616.1e (review F2): a fresh rider-created choice on the
 /// UNPAUSED aggregate path must stop the drainage — later groups park
 /// behind it instead of overwriting it. P0/P1 each control a Bear and
 /// Abundance; each resolves NWF naming their own Bear (P0's shield first);
@@ -3892,7 +3892,7 @@ fn aggregate_rider_choice_parks_later_groups_behind_it() {
     );
 }
 
-/// CR 702.16e + CR 615.13 (Matt F4): player-protection prevention joins
+/// CR 702.16e + CR 615.13 (review F4): player-protection prevention joins
 /// the simultaneous batch's aggregate instead of emitting one event per
 /// damage event. P0 controls Squire, two 1/1 Bears, and Scales; casts The
 /// One Ring (protection from everything until next turn); then Rakdos Charm
@@ -3901,7 +3901,7 @@ fn aggregate_rider_choice_parks_later_groups_behind_it() {
 /// counters. Pre-fix the gate fragments into three (P0,1) events and Squire
 /// triggers three times for 6 counters.
 ///
-/// Matt R14-MED: the cast Squire's live ETB shield now competes with the Ring
+/// review R14-MED: the cast Squire's live ETB shield now competes with the Ring
 /// protection per event (CR 616.1 — two applicable preventions), so each of
 /// the three 1s parks an ordering choice where the old eager gate claimed
 /// protection silently. The test answers protection each time — the pre-fix
@@ -3948,7 +3948,7 @@ fn protection_prevention_aggregates_at_batch_boundary() {
     let mut log: Vec<GameEvent> = Vec::new();
     let outcome = runner.cast(charm).modes(&[2]).resolve();
     log.extend(outcome.events().iter().cloned());
-    // Matt R14-MED: each of the three 1s pauses for the Ring-protection vs
+    // review R14-MED: each of the three 1s pauses for the Ring-protection vs
     // Squire-shield CR 616.1 order. Answer protection every time (the pre-fix
     // outcome); exactly three prompts — no more, no fewer.
     let mut answers = 0;
@@ -4017,7 +4017,7 @@ fn protection_prevention_aggregates_at_batch_boundary() {
     );
 }
 
-/// CR 702.16e + CR 510.2 + CR 615.13 (Matt R7-F1): combat protection
+/// CR 702.16e + CR 510.2 + CR 615.13 (review R7-F1): combat protection
 /// prevention joins the simultaneous damage step's aggregate instead of
 /// emitting one event per source. P1 attacks P0 with two 1/1s; P0 controls a
 /// seeded Squire (no ETB shield — the seed never triggers), Scales, and a cast
@@ -4079,7 +4079,7 @@ fn combat_protection_aggregates_simultaneous_damage() {
     );
 }
 
-/// CR 702.16g + CR 615.13 (Matt R8-F1): two DISJOINT protection abilities
+/// CR 702.16g + CR 615.13 (review R8-F1): two DISJOINT protection abilities
 /// publish two prevention applications, not one. P0 controls a seeded Squire,
 /// Scales, and two Emissary-pattern grantors — one choosing artifact, one
 /// enchantment ("You ... have protection from the chosen card type" as a
@@ -4286,7 +4286,7 @@ fn overlap_setup() -> (GameRunner, ObjectId, ObjectId, ObjectId) {
     (runner, squire, brute, charm)
 }
 
-/// CR 616.1 + CR 615.13 (Matt R10-F1): overlapping protections prompt the
+/// CR 616.1 + CR 615.13 (review R10-F1): overlapping protections prompt the
 /// affected player, and the chosen application survives the batch
 /// continuation. P0 has artifact + creature Emissary-pattern protection;
 /// Rakdos Charm mode 2 makes the Squire (creature only) and the Brute
@@ -4393,7 +4393,7 @@ fn overlapping_protections_prompt_and_merge_on_creature_answer() {
     );
 }
 
-/// CR 616.1 + CR 615.13 (Matt R10-F1, second leg): same overlap, answering
+/// CR 616.1 + CR 615.13 (review R10-F1, second leg): same overlap, answering
 /// artifact-protection instead. The Brute's 1 lands under the artifact key
 /// while the Squire's 1 stays under creature: TWO (P0,1) applications, two
 /// Squire triggers, (1+1)*2 = 4 counters. Together with the merge leg this
@@ -4446,7 +4446,7 @@ fn overlapping_protections_split_on_artifact_answer() {
     );
 }
 
-/// CR 702.7 + CR 510.4 (Matt R7-F1 pin): the aggregate fix must not merge the
+/// CR 702.7 + CR 510.4 (review R7-F1 pin): the aggregate fix must not merge the
 /// two combat damage steps. A first-striker and a regular 1/1 attack into the
 /// same protection; each step is its own simultaneity, so prevention publishes
 /// TWO (P0,1) applications and Squire triggers twice for 2+2 = 4 counters,
@@ -4506,7 +4506,7 @@ fn combat_protection_keeps_first_strike_steps_separate() {
     );
 }
 
-/// CR 120.3e (Matt R7-F1 pin): sequential events stay sequential under
+/// CR 120.3e (review R7-F1 pin): sequential events stay sequential under
 /// protection. Two separate 1-damage pings to P0, each fully resolved before
 /// the next, publish TWO (P0,1) applications and Squire triggers twice for
 /// 2+2 = 4 counters, before AND after the fix. A tally that leaked across

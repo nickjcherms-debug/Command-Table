@@ -39,7 +39,7 @@ malformed-drop + cap on hydrate, and v6→v7 (and v5→v7) credential strip.
 
 The original plan also added the `RenewTournamentCredential` client sender + a proactive
 near-expiry rotation trigger. That was implemented and reviewed on #8782, and a **[HIGH]** review
-finding (matthewevans, corroborated by CodeRabbit) showed it is **unsafe on the current server
+finding (reviewer, corroborated by CodeRabbit) showed it is **unsafe on the current server
 protocol** — so it is removed from this PR and deferred.
 
 ---

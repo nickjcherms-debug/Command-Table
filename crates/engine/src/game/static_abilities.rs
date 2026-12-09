@@ -2442,7 +2442,7 @@ fn player_protection_from_source(
     false
 }
 
-/// CR 702.16 + CR 615.13 (Matt R8-F1): the resolved quality of the FIRST
+/// CR 702.16 + CR 615.13 (review R8-F1): the resolved quality of the FIRST
 /// player-scope protection ability sheltering `player_id` from `source`.
 /// First-match-wins like the object path: the damage gate claims each event
 /// for this ability, and the batch tally keys by this quality plus the
@@ -2467,7 +2467,7 @@ pub fn preventing_player_protection_quality(
     .next()
 }
 
-/// CR 616.1 (Matt R10-F1): EVERY resolved quality sheltering `player_id`
+/// CR 616.1 (review R10-F1): EVERY resolved quality sheltering `player_id`
 /// from `source`, in scan order, deduplicated. Same-quality grants from the
 /// SAME opponent collapse to one entry (unobservable distinction — both key
 /// the same tally entry); CR 702.16i resolves different opponents to distinct

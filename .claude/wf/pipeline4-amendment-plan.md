@@ -1,7 +1,7 @@
 # Pipeline 4 — Round-4 AMENDMENT plan: make the `cargo ai-perf-gate` counter gate shippable under cross-process nondeterminism
 
 **Status of the base:** the round-3 plan is fully implemented and CLEAN in worktree
-`/Users/matt/dev/forge.rs/.claude/worktrees/agent-ab012b2369009baa4` (`duel_suite/perf.rs`,
+`~/dev/forge.rs/.claude/worktrees/agent-ab012b2369009baa4` (`duel_suite/perf.rs`,
 `bin/ai_perf_gate.rs`, `drive_game` extraction in `run.rs`, `scripts/{ai-perf-gate.sh,refresh-ai-perf-baseline.sh}`,
 two `ai-gate.yml` jobs, 11 unit tests green, clippy clean). The baseline JSON was deliberately **not** generated
 because the determinism gate failed. This amendment is surgical: it touches only the compare/aggregation layer,

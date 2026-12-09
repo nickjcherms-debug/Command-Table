@@ -1828,7 +1828,7 @@ fn grant_clause_probe_lower(text: &str) -> String {
 /// CR 606.2 + CR 607.5: locate the first refused by-reference loyalty sentence
 /// (`:1360` shape) on an adopted static line, so the Priority-7 gate can carry
 /// the recognized refusal as the same typed `static_structure` residual 14a
-/// would have emitted (Matt review 5564241267 MED).
+/// would have emitted (review 5564241267 MED).
 ///
 /// Exact-mirror contract: the verdict runs the EXACT clause parser
 /// ([`parse_grant_all_abilities_clause`]) over the EXACT emission-site clause

@@ -310,7 +310,7 @@ fn part_in_friendship_token_death_does_not_trigger() {
     );
 }
 
-/// T5/T6 (PR #8008 review — matthewevans): a chained production consumer
+/// T5/T6 (PR #8008 review — reviewer): a chained production consumer
 /// targeting the reveal's `TrackedSet` — the same runtime construct a printed
 /// "…put a +1/+1 counter on each of those creatures" continuation would
 /// compile to — must resolve against whichever hit actually landed: the

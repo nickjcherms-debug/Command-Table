@@ -391,7 +391,7 @@ fn install_optional_player_counter_prevention(state: &mut engine::types::game_st
     obj.base_replacement_definitions = Arc::new(reps);
 }
 
-/// Regression for reviewer matthewevans's finding on PR #6662: a Ward
+/// Regression for reviewer the reviewer's finding on PR #6662: a Ward
 /// player-counter cost whose `AddCounter` event needs a CR 616.1 replacement
 /// choice (as opposed to Solemnity's unconditional, mandatory prevention
 /// above) must not orphan the unless-payment continuation. Before this fix,

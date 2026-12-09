@@ -250,7 +250,7 @@ fn springheart_bestowed_decline_creates_insect_token() {
 ///
 /// This is the structural anti-regression for PR #3439's first attempt, which
 /// added `TriggerCondition::SourceAttachedToCreature` and the matching
-/// `extract_if_condition` arm. The maintainer's review (matthewevans) asked
+/// `extract_if_condition` arm. The maintainer's review (reviewer) asked
 /// for the gate to live at the optional sub-ability seam instead.
 #[test]
 fn springheart_landfall_trigger_condition_is_none() {

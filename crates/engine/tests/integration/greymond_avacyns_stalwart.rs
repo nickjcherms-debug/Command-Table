@@ -361,7 +361,7 @@ fn add_human_after_build(runner: &mut GameRunner, player: PlayerId, name: &str) 
 // V8 (off-zone plural read) lives as a unit test inside the engine crate
 // (`off_zone_characteristics.rs`) because that module is `pub(crate)`.
 
-// V10 (matthewevans regression for PR #4638 — repeated single-keyword choice
+// V10 (reviewer regression for PR #4638 — repeated single-keyword choice
 // REPLACES the prior answer) lives as an inline unit test inside the engine crate
 // (`game/effects/choose.rs`), because it parses Angelic Skirmisher's real
 // choose+grant chain via the `pub(crate)` `parser::oracle_trigger::parse_trigger_line`

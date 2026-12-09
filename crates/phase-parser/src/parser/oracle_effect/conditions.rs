@@ -7831,7 +7831,7 @@ fn player_attack_endpoint_to_scope(scope: &ControllerRef) -> Option<PlayerScope>
         // `None` (listed explicitly so a new `ControllerRef` breaks the
         // build here instead of silently rebinding).
         //
-        // CR 508.6 + CR 608.2c (Matt M2): `SpecificPlayer` is refused here
+        // CR 508.6 + CR 608.2c (review M2): `SpecificPlayer` is refused here
         // too, even though the names line up. `PlayerScope::SpecificPlayer`
         // is duration-timing-only — never produced by the parser, carrying
         // no value reading — and the condition authority rejects it before
@@ -7936,14 +7936,14 @@ pub(crate) fn static_condition_to_ability_condition(
         // `ScopedPlayer` are scalar-identical on both axes. Aggregates
         // (`Opponent`), event- and parent-relative anchors,
         // `ActivePlayer`/`TriggeringPlayer`/`EnchantedPlayer`, and
-        // `SpecificPlayer` (Matt M2: its `PlayerScope` namesake is
+        // `SpecificPlayer` (review M2: its `PlayerScope` namesake is
         // duration-timing-only and the condition authority rejects it,
         // so mapping it would yield false despite a matching ledger)
         // have no scalar counterpart -- lowering them would silently
         // rebind (cf. `IsMonarch` below), so the whole condition stays
         // unrepresented and coverage stays honest.
         StaticCondition::PlayerAttackedPlayer { attacker, defender } => {
-            // CR 603.7a + CR 109.4 (Matt R7-F5): a `ChosenPlayer` endpoint
+            // CR 603.7a + CR 109.4 (review R7-F5): a `ChosenPlayer` endpoint
             // resolves against the target delayed-trigger creation stamps —
             // and ONLY there. Outside the matching stamped body (an immediate
             // Choose→conditional has no stamp; ordinary choice completion
@@ -19149,12 +19149,12 @@ mod tests {
         assert_eq!(colors, ManaColor::ALL.to_vec());
     }
 
-    /// CR 508.6 + CR 608.2c (Matt M2): the `SpecificPlayer` attack endpoint
+    /// CR 508.6 + CR 608.2c (review M2): the `SpecificPlayer` attack endpoint
     /// is refused by the initial-verb bridge on either side.
     /// `PlayerScope::SpecificPlayer` is duration-timing-only and the
     /// condition authority rejects it, so mapping the endpoint would bridge
     /// a matching ledger entry to a condition that still yields false (or
-    /// true under `Not`). CR 603.7a + CR 109.4 (Matt R7-F5): the
+    /// true under `Not`). CR 603.7a + CR 109.4 (review R7-F5): the
     /// `ChosenPlayer` endpoint bridges only with the matching stamped
     /// delayed context (creation stamps the temporal binding's player);
     /// without it — or with a mismatched index — it stays unrepresented.
@@ -19175,7 +19175,7 @@ mod tests {
                 None
             );
         }
-        // CR 603.7a + CR 109.4 (Matt R7-F5): a `ChosenPlayer` endpoint
+        // CR 603.7a + CR 109.4 (review R7-F5): a `ChosenPlayer` endpoint
         // resolves only against the target delayed-trigger creation stamps,
         // so without the stamped context the bridge refuses it (the
         // immediate Choose→conditional misfire). A non-matching index is

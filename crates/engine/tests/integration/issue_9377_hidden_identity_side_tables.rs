@@ -3200,7 +3200,7 @@ fn frost_titan_pili_pala_payment_window_blanks_hidden_mana_source() {
         // Public spine: with the payment vector restored, the activation (resume,
         // retained ability and cost-move resume included) equals the raw one.
         let mut spine = window_parts(&view).0.clone();
-        // B4 redaction (Matt review 5895578196): the viewer boundary clears the
+        // B4 redaction (review 5895578196): the viewer boundary clears the
         // engine-only announced key; trusted save/restore retains it.
         assert_eq!(
             spine.announced_usage_key, None,
@@ -3256,7 +3256,7 @@ fn frost_titan_pili_pala_payment_window_blanks_hidden_mana_source() {
 
     let p0 = filter_state_for_viewer(&raw, P0);
     assert_eq!(p0.objects[&island_a].name, "Island", "owner sees own hand");
-    // B4 redaction (Matt review 5895578196) applies to every viewer, owner
+    // B4 redaction (review 5895578196) applies to every viewer, owner
     // included: the engine-only announced key is cleared while the activation
     // itself stays intact.
     assert_eq!(

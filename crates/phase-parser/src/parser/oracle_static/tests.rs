@@ -12452,7 +12452,7 @@ fn parse_grant_all_activated_abilities_legendary_creatures_you_control() {
 /// by-reference grants are emitted, and exactly ONE `static_structure` gap
 /// records the refused leaf (the non-empty defs adopt at Priority 7, and the
 /// recognized refusal is carried across the fallback boundary as the same
-/// typed residual 14a would have emitted — Matt review 5564241267 MED).
+/// typed residual 14a would have emitted — review 5564241267 MED).
 /// Coupling trap: re-admitting the `:1360` loyalty emission makes the finder
 /// a false positive, so the finder and the early return must change together.
 #[test]

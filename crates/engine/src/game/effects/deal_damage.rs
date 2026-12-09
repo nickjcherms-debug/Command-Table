@@ -536,7 +536,7 @@ pub(crate) enum DamageResult {
 /// Classifies the damage without emitting: `Proposed` proceeds into the
 /// replacement pipeline (protections included — the pipeline publishes one
 /// virtual candidate per applicable quality and lets materiality choose or
-/// auto-apply, Matt R14-MED), and `Gated` drops fully gated damage silently.
+/// auto-apply, review R14-MED), and `Gated` drops fully gated damage silently.
 /// Shared by the single-source `apply_damage_to_target` path and the
 /// combat-damage batch path so both run identical pre-pipeline gating.
 ///
@@ -589,7 +589,7 @@ pub(crate) fn pre_replacement_damage_gate(
         }
     }
 
-    // CR 616.1 (Matt R10-F1, R11-F1, R14-MED): applicable protections —
+    // CR 616.1 (review R10-F1, R11-F1, R14-MED): applicable protections —
     // one quality or many — route through the replacement-candidate/choice
     // authority in combat exactly as out of it; the gate never claims a
     // protection directly. A lone quality used to return `Protected` here,
@@ -615,7 +615,7 @@ pub(crate) fn pre_replacement_damage_gate(
     })
 }
 
-/// CR 702.16e + CR 615.13 (Matt F4, keyed by ability in R8-F1): publish
+/// CR 702.16e + CR 615.13 (review F4, keyed by ability in R8-F1): publish
 /// one protection prevention the gate classified. Inside a simultaneous
 /// batch (live tally) it joins the batch aggregate under the protection key
 /// for the matched quality, so one application per (quality, recipient)
@@ -2419,7 +2419,7 @@ fn run_damage_batch_phases(
                 amount,
             } => {
                 // CR 120.8 / CR 702.16: the per-portion pre-replacement gate.
-                // CR 702.16e + CR 615.13 (Matt F4, R14-MED): protections propose
+                // CR 702.16e + CR 615.13 (review F4, R14-MED): protections propose
                 // into the pipeline, whose applier joins the live batch tally.
                 let proposed =
                     match pre_replacement_damage_gate(state, &ctx, &target, amount, false) {
@@ -8783,7 +8783,7 @@ mod tests {
         );
     }
 
-    /// CR 616.1 (Matt R11-F1): overlapping protections (two-plus applicable
+    /// CR 616.1 (review R11-F1): overlapping protections (two-plus applicable
     /// qualities) route through the replacement-candidate/choice authority in
     /// combat exactly as out of it — the gate PROPOSES. A single applicable
     /// quality still claims directly everywhere: no choice exists.
@@ -8836,7 +8836,7 @@ mod tests {
             "a two-quality combat overlap must propose into the pipeline"
         );
 
-        // Object scope, one quality: propose in combat (Matt R14-MED). The
+        // Object scope, one quality: propose in combat (review R14-MED). The
         // pipeline publishes the lone quality as a virtual candidate and
         // auto-applies it when nothing competes; the gate never claims it
         // directly, so a competing amount-changer still gets its CR 616.1
@@ -8903,7 +8903,7 @@ mod tests {
             "a two-quality player-scope combat overlap must propose into the pipeline"
         );
 
-        // Player scope, one quality: propose in combat (Matt R14-MED). The
+        // Player scope, one quality: propose in combat (review R14-MED). The
         // pipeline publishes the lone quality as a virtual candidate and
         // auto-applies it when nothing competes; the gate never claims it
         // directly, so a competing amount-changer still gets its CR 616.1

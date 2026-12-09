@@ -525,7 +525,7 @@ fn a_cancelled_cast_triggers_nothing_and_its_announcement_is_never_reused() {
     assert!(second > first, "a fresh, never-reused announcement");
 }
 
-/// Matt's board: P1 controls a Mountain P0 owns and taps it for mana; Royal
+/// the reviewer's board: P1 controls a Mountain P0 owns and taps it for mana; Royal
 /// Decree triggers; P0 returns the Mountain to its owner's hand in response.
 /// CR 608.2h: "that permanent's controller" is P1, its last controller.
 #[test]

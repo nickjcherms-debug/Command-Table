@@ -27555,7 +27555,7 @@ Escape—{4}{B}{G}, Exile six other cards from your graveyard.";
     /// from anywhere, exile that card instead." The "your graveyard" scope must
     /// bind the redirect to YOU-owned cards; without it the anaphor recognizer
     /// (which now makes this card parse) would exile opponents' cards too. Review
-    /// finding on #5443 (matthewevans).
+    /// finding on #5443 (reviewer).
     #[test]
     fn forbidden_crypt_your_graveyard_scopes_to_you() {
         let def = parse_replacement_line(

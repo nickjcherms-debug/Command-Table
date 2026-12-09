@@ -1,4 +1,4 @@
-//! DoublePTAll → "They" tracked-set publication (Matt R7-F4).
+//! DoublePTAll → "They" tracked-set publication (review R7-F4).
 //!
 //! Synthetic composition (no printed-card parse claim): "Double the power and
 //! toughness of each creature you control. They gain haste until end of
@@ -97,7 +97,7 @@ fn assert_doubling_they_shape() {
     assert_eq!(haste_grants, 1, "exactly one haste grant: {parsed:#?}");
 }
 
-/// CR 701.10a + CR 611.2c + CR 608.2c (Matt R7-F4): the doubling head
+/// CR 701.10a + CR 611.2c + CR 608.2c (review R7-F4): the doubling head
 /// publishes its selected population, so "They" reaches exactly the doubled
 /// members — two 2/2s become 4/4s with haste, while P1's adjacent 2/2 (not
 /// "you control") is untouched. Pre-fix the head doubles but publishes
@@ -141,7 +141,7 @@ fn doubling_they_grant_reaches_exactly_the_doubled_members() {
     );
 }
 
-/// CR 611.2c (Matt R7-F4 pin): the published population is frozen at
+/// CR 611.2c (review R7-F4 pin): the published population is frozen at
 /// resolution — a creature arriving after the cry resolved matches the head
 /// filter but was never doubled, so it gains no haste either. Fails pre-fix
 /// on the member leg (same root cause as the control above); post-fix it

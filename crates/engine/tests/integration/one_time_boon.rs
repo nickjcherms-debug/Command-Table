@@ -2109,7 +2109,7 @@ fn dunbarrow_stale_incarnation_answer_rejected() {
     assert!(held_boons(&runner).is_empty());
 }
 
-/// F1-gap (Matt): a stamped entrant that ceases to be a creature before the
+/// F1-gap (review): a stamped entrant that ceases to be a creature before the
 /// boon resolves must be excluded from the "one of them" offer — the Role's
 /// "enchant creature" filter no longer admits it (CR 303.4). Song of the
 /// Dryads is a sorcery-speed Aura, uncastable with the trigger stacked, so it

@@ -1979,7 +1979,7 @@ mod tests {
         );
     }
 
-    /// CR 705.2 + CR 608.2c (matt's blocker on #5682): the resolution-scoped flip
+    /// CR 705.2 + CR 608.2c (the reviewer's blocker on #5682): the resolution-scoped flip
     /// result must NOT outlive its resolution. A stale winning flip left over
     /// from a prior resolution must be cleared at the authoritative
     /// resolution-lifetime boundary (top-level `resolve_ability_chain` entry), so
@@ -2036,7 +2036,7 @@ mod tests {
         );
     }
 
-    /// CR 705.2 + CR 608.2c (matt's required runtime scenario for #5682): drive
+    /// CR 705.2 + CR 608.2c (the reviewer's required runtime scenario for #5682): drive
     /// the real Unleash the Flux process end-to-end through the action pipeline.
     /// Each player sacrifices a nonland permanent of their choice, then the
     /// controller flips a coin, and "if you lose the flip, repeat this process."

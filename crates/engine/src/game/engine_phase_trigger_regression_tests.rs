@@ -6905,7 +6905,7 @@ fn kitt_kanto_fires_every_turn() {
     );
 }
 
-/// CR 507.2 + CR 603.2 (Matt R2-F3): Overencumbered fires on the enchanted
+/// CR 507.2 + CR 603.2 (review R2-F3): Overencumbered fires on the enchanted
 /// opponent's turn — its Oracle licenses only that turn, and the trigger
 /// event must match. The controller-turn leg is deliberately NOT pinned
 /// here: whether it fires there today is an inherited timing gap outside

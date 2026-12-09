@@ -1,4 +1,4 @@
-//! Matt R15-1: the combat batch parks the live one-shot ledger in its record,
+//! review R15-1: the combat batch parks the live one-shot ledger in its record,
 //! so a mid-batch save/load into a re-prompt neither loses the record nor
 //! duplicates it.
 //!
@@ -441,7 +441,7 @@ fn drive(save_load: bool) -> Outcome {
     }
 }
 
-/// Matt R15 item 1's verbatim example: Stampeding Rhino with Impulsive
+/// review R15 item 1's verbatim example: Stampeding Rhino with Impulsive
 /// Maneuvers' doubling, split 1/1/2, with the SECOND blocker's protection
 /// choice pausing the batch. Portion 1 auto-applies the doubling (consuming
 /// it); the portion-2 [doubling, protection] pause parks the one-entry

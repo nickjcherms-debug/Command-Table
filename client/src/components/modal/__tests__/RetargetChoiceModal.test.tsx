@@ -113,7 +113,7 @@ describe("RetargetChoiceModal (via CardChoiceModal)", () => {
   });
 
   // CR 115.7d: every position starts kept; KEEP is sent as `null` and a
-  // chosen target as itself (Matt's partial retarget: change one target,
+  // chosen target as itself (the reviewer's partial retarget: change one target,
   // keep another even if it is illegal now).
   it("sends a kept position as null and a chosen one as its target", () => {
     setUp({

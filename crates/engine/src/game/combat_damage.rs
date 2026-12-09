@@ -3615,7 +3615,7 @@ pub(crate) fn sorted_prevention_entries(
     entries
 }
 
-/// CR 615.13 + CR 608.2c (Matt C2): what one aggregate drainage produced.
+/// CR 615.13 + CR 608.2c (review C2): what one aggregate drainage produced.
 /// Either every group dispatched, or a rider left its prompt standing:
 /// `published_entries` is the leading entry count fully resolved (events
 /// pushed, riders dispatched-or-skipped), so the caller can park the
@@ -3648,7 +3648,7 @@ fn aggregate_prevention_definition(
 ///
 /// Each `DamagePrevented` event for the batch is emitted here (the per-source
 /// applier suppressed them so the rider sees one un-fragmented amount), ONE per
-/// (shield, recipient) — `ShieldKind::PreventionOneShot` included (Matt R15:
+/// (shield, recipient) — `ShieldKind::PreventionOneShot` included (review R15:
 /// the applier suppresses its per-portion emit inside a batch). CR 615.13 and
 /// CR 120.3 pull in different directions and
 /// both are honored: the prevention APPLICATION is the trigger unit and the
@@ -3661,7 +3661,7 @@ fn aggregate_prevention_definition(
 /// "for each 1 damage prevented this way") resolves against the whole batch
 /// total.
 ///
-/// CR 615.5 + CR 608.2c (Matt C2): the drain stops after the first rider that
+/// CR 615.5 + CR 608.2c (review C2): the drain stops after the first rider that
 /// leaves its prompt standing and reports it, so later groups do not execute
 /// ahead of the pending prompt; both callers (the combat batch and the
 /// noncombat two-phase batch) park the unpublished remainder beneath it.
@@ -3694,7 +3694,7 @@ pub(crate) fn fire_batch_prevention_riders(
             continue;
         }
 
-        // CR 702.16e + CR 615.13 (Matt F4): protection prevention aggregates
+        // CR 702.16e + CR 615.13 (review F4): protection prevention aggregates
         // under its own key — no registry shield, no rider, never a
         // `ReplacementId`. Publish the aggregate application and resolve the
         // group without dispatch. Sourceless like any floating prevention.
@@ -3741,7 +3741,7 @@ pub(crate) fn fire_batch_prevention_riders(
             .and_then(shield_specific_source);
         let runtime = state.replacement_rider(repl_def).cloned();
 
-        // CR 615.13 (Matt R15): one per (shield, recipient) — one-shots
+        // CR 615.13 (review R15): one per (shield, recipient) — one-shots
         // publish here like every other shield (the applier suppresses its
         // per-portion emit inside a batch), so one application covering
         // several simultaneous portions is one trigger, not one per portion.
@@ -3784,7 +3784,7 @@ pub(crate) fn fire_batch_prevention_riders(
                 drain.event_source = Some(source);
             }
         }
-        // CR 608.2c (Matt C2): a rider that left its prompt standing ends the
+        // CR 608.2c (review C2): a rider that left its prompt standing ends the
         // drain here — later groups must not execute ahead of it. The pause is
         // read from the drain's own result, never from `state.waiting_for`: at
         // combat Phase D that still holds the caller's earlier wait (an
@@ -10559,7 +10559,7 @@ mod tests {
     }
 
     /// R3 with a non-empty Phase-B prefix: a singly-protected hit is an
-    /// entry now (Matt R14-MED retired the Phase-A eager claim), decided
+    /// entry now (review R14-MED retired the Phase-A eager claim), decided
     /// inline during the Phase-B drain, while an overlap pauses in Phase B.
     /// The installs merge the parked Phase-B prefix with the answer's
     /// accumulation, so BOTH preventions publish once with correct

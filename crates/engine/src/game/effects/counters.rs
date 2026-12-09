@@ -4772,7 +4772,7 @@ mod tests {
         )
     }
 
-    /// Non-blocking item 5 (review round on PR #8494, matthewevans): Hangarback
+    /// Non-blocking item 5 (review round on PR #8494, reviewer): Hangarback
     /// Assembler ("When this artifact enters, conjure a card named Hangarback
     /// Walker onto the battlefield, then put a +1/+1 counter on it.") was
     /// pinned at the AST level only (`counter_anaphor_after_conjure_binds_last_created`

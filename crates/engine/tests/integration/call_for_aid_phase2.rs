@@ -887,7 +887,7 @@ fn call_for_aid_bar_does_not_follow_control_change() {
     );
 }
 
-/// CR 109.5 + CR 701.21a (Matt M4): the later-controller control driven
+/// CR 109.5 + CR 701.21a (review M4): the later-controller control driven
 /// through REAL-CARD loading. The committed fixture's Call for Aid row must
 /// carry the parser-emitted `bound_actor: You` so the bar binds the
 /// installer, not the object. Fails on the stale row: an absent binding

@@ -7,7 +7,7 @@ description: "Use when triaging Phase Discord bug reports, syncing reports into 
 
 ## Quick Commands
 
-**Working directory — run everything from the repo root** (`/Users/matt/dev/forge.rs`),
+**Working directory — run everything from the repo root** (`~/dev/forge.rs`),
 NOT from this skill directory. The triage script lives at `./scripts/sync-bug-reports.ts`
 and every path it reads/writes (`triage/…`, `client/public/card-data.json`) is resolved
 relative to the current working directory. Running from `.claude/skills/bug-triage/`

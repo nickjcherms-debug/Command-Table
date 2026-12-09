@@ -2,7 +2,7 @@
 
 ## Starting state
 
-Confirmed before edits: `/Users/matt/dev/forge.rs-cr733`, branch
+Confirmed before edits: `~/dev/forge.rs-cr733`, branch
 `cr733/resolved-commands`, `HEAD`
 `a1984d3c5b2e830819812d2dc90f4810c79fd741`, and no tracked modifications.
 The required prerequisite plan, Run 5/6 reports, P2 mana/scalar-status commits,
@@ -104,7 +104,7 @@ and CR733 authority matrix were read before implementation.
 ## Rules evidence
 
 Verified before annotations against
-`/Users/matt/dev/forge.rs/docs/MagicCompRules.txt`:
+`~/dev/forge.rs/docs/MagicCompRules.txt`:
 
 - CR 122.1, 122.1a-g, 122.2, and 122.6/a — counters and counters put on an
   object.

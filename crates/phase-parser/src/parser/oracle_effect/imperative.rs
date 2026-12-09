@@ -841,7 +841,7 @@ pub(super) fn parse_earthbend_count_expr(
         // the wrong counter count — a well-typed lie. The caller
         // (`try_parse_earthbend_clause`) turns that `None` into an honest
         // `Effect::unimplemented` gap so coverage counts the card as unsupported.
-        // (matthewevans review, PR #5881.)
+        // (reviewer review, PR #5881.)
         if let Ok((where_body, _)) = tag::<_, _, OracleError<'_>>(", where x is ").parse(rem) {
             let antecedents = ctx.player_antecedents();
             let count = WhereXBinding::new(Some(where_body), &antecedents)
@@ -25452,7 +25452,7 @@ mod tests {
     /// report the card as supported while applying the wrong counter count — a
     /// well-typed lie. The caller turns this `None` into an honest
     /// `Effect::unimplemented` gap so coverage counts the card as unsupported.
-    /// (matthewevans review, PR #5881.) The genuine bare-`earthbend X` spell-cost
+    /// (reviewer review, PR #5881.) The genuine bare-`earthbend X` spell-cost
     /// path is unaffected — see `earthbend_count_expr_bare_x_falls_through_to_variable`.
     #[test]
     fn earthbend_count_expr_unrecognized_where_clause_is_strict_failure() {

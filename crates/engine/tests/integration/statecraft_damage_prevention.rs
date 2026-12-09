@@ -1333,7 +1333,7 @@ fn shield_counters_on(runner: &GameRunner, object: ObjectId) -> u32 {
         .unwrap_or(0)
 }
 
-/// CR 122.1c + CR 615.13 + CR 616.1e (Matt C3): the answer to a parked batch's
+/// CR 122.1c + CR 615.13 + CR 616.1e (review C3): the answer to a parked batch's
 /// choice reopens the batch's prevention before the shield-counter applier
 /// runs, so the answered portion joins the batch's application.
 ///
@@ -1462,7 +1462,7 @@ fn gateway_express_pause_consumes_exactly_one_shield_counter() {
     );
 }
 
-/// CR 122.1c + CR 615.13 + CR 616.1e persistence (Matt C3): the
+/// CR 122.1c + CR 615.13 + CR 616.1e persistence (review C3): the
 /// shield-counter control above, save/loaded THROUGH the ordering prompt —
 /// the parked prefix and the prompt survive the authoritative round trip, and
 /// selecting shield prevention after restore still consumes exactly one

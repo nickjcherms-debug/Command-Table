@@ -3115,7 +3115,7 @@ fn altar_mana_made_before_the_cast_pays_the_floor() {
     assert_eq!((life(&runner), pool(&runner)), (14, 0));
 }
 
-/// CR 601.2g-h: Matt's board. Four Walking Corpses and Scathe Zombies, Ashnod's
+/// CR 601.2g-h: the reviewer's board. Four Walking Corpses and Scathe Zombies, Ashnod's
 /// Altar, two tapped Swamps and an empty pool, under Trinisphere: three
 /// creatures pay the leg and the other two fuel two Altar activations during
 /// payment, which pay the floored {3} with {C} left over.

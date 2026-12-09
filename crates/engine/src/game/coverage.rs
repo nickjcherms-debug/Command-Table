@@ -6431,7 +6431,7 @@ fn build_trigger_item(
 ) -> ParsedItem {
     // CR 603.8: StateCondition triggers use the priority pipeline, not the
     // event-based trigger registry — they are supported.
-    // CR 615.13 (Matt M5): qualifier-bearing prevention defs are refused —
+    // CR 615.13 (review M5): qualifier-bearing prevention defs are refused —
     // the runtime matcher cannot honor the qualifiers (shared authority on
     // `TriggerDefinition`).
     let mode_supported = trigger_mode_is_supported(&trig.mode, trigger_registry)
@@ -9530,7 +9530,7 @@ fn check_trigger(
     }
     // CR 603.8: StateCondition triggers are handled by the priority pipeline
     // (collect_state_triggers), not the event-based trigger registry. They are supported.
-    // CR 615.13 (Matt M5): qualifier-bearing prevention defs surface the same
+    // CR 615.13 (review M5): qualifier-bearing prevention defs surface the same
     // gap — the def AS SPECIFIED cannot fire (shared refusal authority on
     // `TriggerDefinition`).
     if !trigger_mode_is_supported(&trigger.mode, trigger_registry)
@@ -11036,7 +11036,7 @@ fn is_static_definition_supported(
             .condition
             .as_ref()
             .is_some_and(StaticCondition::contains_unrecognized)
-        // CR 109.4 (Matt R2-F4, widened by R7-F2): a resolution-scoped
+        // CR 109.4 (review R2-F4, widened by R7-F2): a resolution-scoped
         // `ChosenPlayer` or target-relative endpoint has no answer inside the
         // layer pipeline, so the runtime entry gate refuses the whole tree —
         // coverage must refuse it too (shared authority on `StaticCondition`).
@@ -11104,7 +11104,7 @@ fn is_trigger_supported(
     if !trigger_mode_is_supported(&trigger.mode, trigger_registry) {
         return false;
     }
-    // CR 615.13 (Matt M5): qualifier-bearing prevention defs are refused —
+    // CR 615.13 (review M5): qualifier-bearing prevention defs are refused —
     // the runtime matcher cannot honor the qualifiers (shared authority on
     // `TriggerDefinition`).
     if trigger.unsupported_damage_prevention_qualifiers() {
@@ -18158,7 +18158,7 @@ mod tests {
         );
     }
 
-    /// CR 615.13 (Matt M5): qualifier-bearing `DamagePreventedOnce` defs are
+    /// CR 615.13 (review M5): qualifier-bearing `DamagePreventedOnce` defs are
     /// refused at ALL THREE coverage authorities — parse-details items,
     /// missing parts, and carrier support — because the runtime matcher
     /// cannot honor the qualifiers. The unqualified Squire shape stays
@@ -20390,7 +20390,7 @@ mod tests {
         // `valid_card` but still left other parse-time semantic axes
         // (`enters_under`, `token_owner_scope`, `mana_modification`, etc.)
         // unprojected, so a fix that only changes one of those still produced
-        // a byte-identical signature. Guard the two axes matthewevans called
+        // a byte-identical signature. Guard the two axes reviewer called
         // out by name so this class of omission cannot silently recur.
         let details = |enters_under: Option<ControllerRef>| -> Vec<(String, String)> {
             let mut repl = ReplacementDefinition::new(ReplacementEvent::Moved)
@@ -29525,11 +29525,11 @@ have been revealed, Aggressive Detective deals 2 damage to each opponent.";
         );
     }
 
-    /// CR 109.4 (Matt R2-F4): a typed Continuous static gated on a
+    /// CR 109.4 (review R2-F4): a typed Continuous static gated on a
     /// `PlayerAttackedPlayer` with a resolution-scoped `ChosenPlayer`
     /// endpoint is UNSUPPORTED — the layer pipeline has no resolving
     /// ability to answer it, so the runtime entry gate refuses the whole
-    /// tree. CR 109.4 + CR 115.1 (Matt R7-F2): the same refusal covers the
+    /// tree. CR 109.4 + CR 115.1 (review R7-F2): the same refusal covers the
     /// target-relative endpoints (`TargetPlayer`/`TargetOpponent`), which
     /// read no declared target without a resolving ability. The `Not`
     /// wrapper must not bypass the refusal (the leaf view recurses), while

@@ -1,4 +1,4 @@
-//! Matt R15-2: a consumed one-shot prevention covering several simultaneous
+//! review R15-2: a consumed one-shot prevention covering several simultaneous
 //! combat portions publishes ONE aggregate `DamagePrevented` per (shield,
 //! recipient) — one application is one trigger (CR 615.13), not one per
 //! portion.

@@ -1,4 +1,4 @@
-//! Immediate chosen-player attack conditions (Matt R7-F5).
+//! Immediate chosen-player attack conditions (review R7-F5).
 //!
 //! The attack-endpoint bridge maps every indexed `ChosenPlayer` to
 //! `PlayerScope::Target`, but only delayed-trigger creation stamps the
@@ -113,7 +113,7 @@ fn choose_opponent(runner: &mut GameRunner, who: PlayerId) {
         .expect("the choice must succeed");
 }
 
-/// CR 109.4 + CR 608.2c (Matt R7-F5): an immediate Choose→conditional with
+/// CR 109.4 + CR 608.2c (review R7-F5): an immediate Choose→conditional with
 /// NO declared targets consults no player — `Target` reads nothing, the
 /// leaf is false for the wrong reason, and `Not` draws. P1 attacked P0, so
 /// a working condition would withhold the draw; pre-fix the spell draws
@@ -159,7 +159,7 @@ fn immediate_chosen_player_condition_with_no_target_fails_closed() {
     );
 }
 
-/// CR 109.4 + CR 608.2c (Matt R7-F5, distinct players): the same immediate
+/// CR 109.4 + CR 608.2c (review R7-F5, distinct players): the same immediate
 /// composition WITH a declared player target consults the UNRELATED target.
 /// Chosen P1 attacked but declared P2 is clean: pre-fix the condition reads
 /// P2's clean record (leaf false → `Not` true) and draws — crediting P1
