@@ -15,9 +15,9 @@ interface Particle {
 }
 
 const PARTICLE_COLORS = [
-  "99, 102, 241", // indigo
-  "34, 211, 238", // cyan
-  "251, 191, 36", // amber
+  "233, 196, 106", // gold
+  "167, 139, 250", // arcane violet
+  "247, 231, 189", // pale gold
 ];
 
 const PARTICLE_COUNT = 50;
