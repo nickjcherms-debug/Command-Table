@@ -76,7 +76,7 @@ export function MenuPage() {
           {t("home.load.title")}
         </button>
 
-        <div className="max-w-md rounded-[10px] border border-ember/20 bg-amber-950/20 px-4 py-2.5 text-center text-sm text-ember-text/70">
+        <div className="max-w-md rounded-tile border border-ember/40 bg-surface-panel px-4 py-2.5 text-center text-sm text-ember-text/70">
           <span className="font-semibold text-ember-soft/90">{t("home.alpha.label")}</span>
           {t("home.alpha.message")}
         </div>

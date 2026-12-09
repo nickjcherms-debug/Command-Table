@@ -369,11 +369,13 @@ select.select-dark option {
 .menu-scene {
   position: relative;
   isolation: isolate;
-  background:
-    radial-gradient(circle at 50% 18%, rgba(255, 161, 72, 0.16), transparent 22%),
-    radial-gradient(circle at 20% 24%, rgba(72, 163, 255, 0.12), transparent 28%),
-    radial-gradient(circle at 80% 24%, rgba(31, 201, 152, 0.1), transparent 24%),
-    linear-gradient(180deg, rgba(6, 10, 24, 0.96) 0%, rgba(4, 7, 17, 0.96) 58%, rgba(2, 3, 10, 1) 100%);
+  /* Gilded Sanctum: flat near-black violet inside a double gold hairline frame. */
+  background: #120a1f;
+  box-shadow:
+    inset 0 0 0 20px #120a1f,
+    inset 0 0 0 21px rgba(233, 196, 106, 0.33),
+    inset 0 0 0 26px #120a1f,
+    inset 0 0 0 27px rgba(233, 196, 106, 0.14);
 }
 
 .menu-scene::before,

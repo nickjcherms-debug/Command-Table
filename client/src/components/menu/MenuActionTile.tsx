@@ -19,23 +19,23 @@ interface ToneStyle {
 const TONE: Record<MenuTileTone, ToneStyle> = {
   arcane: {
     text: "text-arcane-text",
-    border: "border-white/10",
+    border: "border-ember/45",
     token: "border-arcane/60 text-arcane-soft",
-    wash: "bg-[radial-gradient(100%_120%_at_100%_0%,rgba(56,189,248,0.14),transparent_62%)]",
+    wash: "",
     rgb: "56 189 248",
   },
   jade: {
     text: "text-jade-text",
-    border: "border-white/10",
+    border: "border-ember/45",
     token: "border-jade/60 text-jade-soft",
-    wash: "bg-[radial-gradient(100%_120%_at_100%_0%,rgba(52,211,153,0.14),transparent_62%)]",
+    wash: "",
     rgb: "52 211 153",
   },
   ember: {
     text: "text-ember-text",
-    border: "border-white/10",
+    border: "border-ember/45",
     token: "border-ember/60 text-ember-soft",
-    wash: "bg-[radial-gradient(100%_120%_at_100%_0%,rgba(245,158,11,0.16),transparent_62%)]",
+    wash: "",
     rgb: "245 158 11",
   },
 };
@@ -80,7 +80,7 @@ export function MenuActionTile({
       initial="rest"
       animate="rest"
       whileHover={disabled ? undefined : "hover"}
-      className={`group relative isolate flex min-h-[178px] overflow-hidden rounded-[12px] border text-left shadow-[0_12px_30px_rgba(0,0,0,0.22)] transition-all duration-200 surface-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35 focus-visible:ring-offset-2 focus-visible:ring-offset-[#060a16] ${
+      className={`group relative isolate flex min-h-[178px] overflow-hidden rounded-tile border text-left shadow-[0_12px_30px_rgba(0,0,0,0.22)] transition-all duration-200 surface-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35 focus-visible:ring-offset-2 focus-visible:ring-offset-[#060a16] ${
         disabled ? "cursor-not-allowed opacity-50" : `cursor-pointer ${t.border} hover:-translate-y-0.5 hover:border-hairline-hover hover:shadow-[0_18px_38px_rgba(0,0,0,0.32)]`
       }`}
     >
@@ -90,11 +90,11 @@ export function MenuActionTile({
         {showMotif && <TileMotifLayer className="inset-0" motif={motif!} color={`rgb(${t.rgb})`} />}
       </div>
       <div className="relative z-10 flex w-full flex-col items-start px-5 py-5">
-        <span className={`flex h-10 w-10 items-center justify-center rounded-[9px] border bg-black/28 shadow-[inset_0_1px_rgba(255,255,255,0.07)] ${t.token}`}>
+        <span className={`flex h-10 w-10 items-center justify-center rounded-badge border bg-black/28 shadow-[inset_0_1px_rgba(255,255,255,0.07)] ${t.token}`}>
           {renderIcon("h-5 w-5")}
         </span>
         <div className="mt-auto max-w-[15.5rem] pt-5">
-          <h2 className="font-display text-[1.35rem] font-semibold leading-none tracking-[-0.025em] text-fg">
+          <h2 className="font-display text-[1.25rem] font-semibold leading-tight tracking-[0.06em] text-ember">
             {title}
           </h2>
           <p className="mt-2 text-[0.84rem] leading-snug text-fg-card-body">{description}</p>
