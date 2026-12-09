@@ -5,7 +5,7 @@ name: Deploy CommandTable.win
 # publishes:
 #   - card data + audio  -> R2 bucket `commandtable-data` (data.commandtable.win)
 #   - web client         -> Worker `command-table` static assets (commandtable.win)
-#   - lobby/deck Worker  -> `commandtable-lobby` (lobby.commandtable.win)
+#   - lobby/deck Worker  -> `commandtable-lobby` (lobby.commandtable.win), own job
 #
 # Runs on every code push to main, weekly so new cards and rulings arrive on their own,
 # and on demand from the Actions tab.
@@ -113,8 +113,37 @@ jobs:
       - name: Publish data to R2 and web client to the Worker
         run: ./scripts/deploy-cf.sh commandtable
 
+  # Separate job: runs alongside the site build (~10 min vs ~1 h), so a lobby
+  # failure neither blocks the site nor costs a full rebuild to retry
+  # ("Re-run failed jobs" reruns only this).
+  lobby:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0
+        with:
+          target: wasm32-unknown-unknown
+          cache-shared-key: commandtable-lobby
+          rustflags: ""
+
+      - uses: taiki-e/install-action@e67fa11c4b9316fa714ddf0abed07a0c3143b95b # v2.87.4
+        with:
+          tool: wasm-bindgen-cli@0.2.121
+
+      - name: Set up Binaryen
+        uses: ./.github/actions/binaryen
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+
       - name: Deploy lobby Worker
         run: |
           cd lobby-worker
           npm ci --no-audit --no-fund
-          npx wrangler deploy
+          npx wrangler deploy --env=""
