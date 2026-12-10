@@ -21,8 +21,10 @@ export DATA_BASE_URL="${DATA_BASE_URL:-$R2_PUBLIC}"
 # The client's service worker caches the card database CacheFirst, so it must
 # be the content-addressed copy from gen-card-data.sh: a plain card-data.json
 # URL kept returning visitors on stale card data after a deploy.
-CARD_DATA_HASHED="$(find client/public -maxdepth 1 -regex '.*/card-data-[0-9a-f]\{16\}\.json' | head -1)"
-[ -n "$CARD_DATA_HASHED" ] || { echo "ERROR: no content-addressed card-data-<hash>.json; run scripts/gen-card-data.sh"; exit 1; }
+# Same name gen-card-data.sh writes: the first 16 hex chars of card-data.json's
+# SHA-256. (An earlier `find -regex '...{16}'` never matched with GNU find.)
+CARD_DATA_HASHED="client/public/card-data-$(sha256sum client/public/card-data.json | cut -c1-16).json"
+[ -f "$CARD_DATA_HASHED" ] || { echo "ERROR: $CARD_DATA_HASHED missing; run scripts/gen-card-data.sh"; exit 1; }
 export CARD_DATA_URL="${CARD_DATA_URL:-$R2_PUBLIC/$(basename "$CARD_DATA_HASHED")}"
 export COVERAGE_DATA_URL="${COVERAGE_DATA_URL:-$R2_PUBLIC/coverage-data.json}"
 export COVERAGE_SUMMARY_URL="${COVERAGE_SUMMARY_URL:-$R2_PUBLIC/coverage-summary.json}"
