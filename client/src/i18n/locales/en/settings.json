@@ -146,7 +146,13 @@
       "classic": "Classic"
     },
     "cardAnimationPreviewHintHover": "Hover to preview",
-    "cardAnimationPreviewHintTap": "Tap to preview"
+    "cardAnimationPreviewHintTap": "Tap to preview",
+    "hudStyle": "Player HUD",
+    "hudStyleOptions": {
+      "classic": "Classic",
+      "grimoire": "Grimoire"
+    },
+    "hudStyleHint": "Grimoire adds a ledger beside your HUD that lists every tracker. Classic is the original HUD."
   },
   "flexLayout": {
     "title": "Flex Layout",

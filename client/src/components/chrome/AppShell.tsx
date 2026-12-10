@@ -87,10 +87,11 @@ export function AppShell() {
 
         <CardDataLoadingBar />
 
-        {/* Rail (≥820px) + body column. Both the rail and the top chrome row
-            occupy real layout space (sticky), so page content can never slide
-            under them — no ml/pt reserves, no z-index races for in-flow chrome. */}
-        <div className={`relative z-10 flex ${responsiveDraftChrome ? "h-full min-h-0" : "min-h-screen"}`}>
+        {/* Top bar (≥820px, the `Rail` component) stacked over the body column.
+            Both the top bar and the mobile top chrome row occupy real layout
+            space (sticky), so page content can never slide under them — no
+            pt reserves, no z-index races for in-flow chrome. */}
+        <div className={`relative z-10 flex flex-col ${responsiveDraftChrome ? "h-full min-h-0" : "min-h-screen"}`}>
           {!phoneDraftChrome && (
             <Rail
               onSettings={(launcher) => openSettings("gameplay", launcher)}
@@ -101,10 +102,12 @@ export function AppShell() {
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             {/* Sticky top chrome row: hosts the social strip and reserves the
                 vertical band the fixed top-right ChromeControls occupy (44px
-                mobile / 56px desktop), so page content clears both. */}
+                mobile / 56px desktop), so page content clears both. On desktop
+                outside the responsive draft chrome the top bar already carries
+                the social strip and that band, so the row is hidden there. */}
             <div className={phoneDraftChrome
               ? "sticky top-0 z-30 flex min-h-[calc(env(safe-area-inset-top)+52px)] items-center gap-2 px-2 pb-1 pt-[calc(env(safe-area-inset-top)+1rem)]"
-              : "sticky top-0 z-30 flex min-h-[calc(env(safe-area-inset-top)+44px)] items-center px-2 pb-1 pt-[calc(env(safe-area-inset-top)+0.5rem)] min-[820px]:min-h-[calc(env(safe-area-inset-top)+56px)] min-[820px]:px-4 min-[820px]:pt-[calc(env(safe-area-inset-top)+0.75rem)]"}
+              : `sticky top-0 z-30 flex min-h-[calc(env(safe-area-inset-top)+44px)] items-center px-2 pb-1 pt-[calc(env(safe-area-inset-top)+0.5rem)] min-[820px]:min-h-[calc(env(safe-area-inset-top)+56px)] min-[820px]:px-4 min-[820px]:pt-[calc(env(safe-area-inset-top)+0.75rem)]${responsiveDraftChrome ? "" : " min-[820px]:hidden"}`}
             >
               {draftTopRowChrome && (
                 <>

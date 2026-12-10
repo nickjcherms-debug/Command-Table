@@ -5,6 +5,11 @@ import { createRoot } from "react-dom/client";
 import "@fontsource-variable/newsreader";
 import "@fontsource-variable/cinzel";
 import "@fontsource-variable/jetbrains-mono";
+// Cormorant Garamond = the grimoire's themed section names and headings
+// (Latin 600/700 only; other scripts fall back through --font-grimoire).
+import "@fontsource/cormorant-garamond/latin-600.css";
+import "@fontsource/cormorant-garamond/latin-700.css";
+import "@fontsource/cormorant-garamond/latin-600-italic.css";
 // Mana/loyalty/counter iconography (Andrew Gioia's mana-font). The vendored
 // mana.css ships legacy eot/woff/ttf/svg faces for "Mana" plus an unused
 // "MPlantin" serif; the `trimManaFont` Vite plugin rewrites this import at build

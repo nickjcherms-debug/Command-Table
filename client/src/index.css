@@ -41,6 +41,8 @@
      leads the mono stack for codes / tabular numbers. ---- */
   --font-display: "Cinzel Variable", "Newsreader Variable", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  /* Grimoire themed names and headings (font-grimoire). */
+  --font-grimoire: "Cormorant Garamond", "Newsreader Variable", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
 
   /* ---- Accent tones → bg-ember, text-ember-text, border-ember/18, … ---- */
   --color-ember: #e9c46a;
@@ -566,8 +568,16 @@ select.select-dark option {
 }
 @media (min-width: 820px) {
   .deck-builder-shell {
-    height: calc(100dvh - env(safe-area-inset-top) - 56px - env(safe-area-inset-bottom));
+    height: calc(100dvh - env(safe-area-inset-top) - var(--shell-top-bar) - env(safe-area-inset-bottom));
   }
+}
+
+/* Desktop top bar (chrome/Rail.tsx): its fixed height, and the right-hand space
+   it leaves for the fixed ChromeControls cluster (volume, account, language,
+   settings) in the top-right corner. */
+:root {
+  --shell-top-bar: 72px;
+  --shell-chrome-reserve: 15rem;
 }
 
 /* Desktop (Tailwind `lg`): the hand's fan budget is the remaining viewport after

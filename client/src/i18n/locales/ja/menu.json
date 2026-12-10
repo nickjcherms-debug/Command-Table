@@ -96,7 +96,15 @@
       "opponentTurn": "対戦相手のターン",
       "yourLife": "あなた {{life}}"
     },
-    "credits": "クレジット"
+    "credits": "クレジット",
+    "arcana": {
+      "eyebrow": "運命を引け",
+      "title": "アルカナを選べ。",
+      "lede": "どの道も完全なルールエンジンで動くので、あなたは判断に集中するだけです。"
+    },
+    "tournament": {
+      "description": "プレイグループ向けのスイス式またはシングルエリミネーション大会。"
+    }
   },
   "loadState": {
     "title": "ゲーム状態を読み込む",
@@ -390,5 +398,25 @@
   "pileSource": {
     "label": "山札",
     "default": "デフォルトの山札"
+  },
+  "navThemed": {
+    "home": "聖域",
+    "play": "試練の場",
+    "online": "召喚の円",
+    "draft": "封印解除",
+    "decks": "呪文書",
+    "tournament": "評議会",
+    "whatsNew": "年代記",
+    "settings": "守護結界"
+  },
+  "navThemedShort": {
+    "home": "聖域",
+    "play": "試練",
+    "online": "召喚",
+    "draft": "開封",
+    "decks": "呪文書",
+    "tournament": "評議会",
+    "whatsNew": "年代記",
+    "settings": "結界"
   }
 }

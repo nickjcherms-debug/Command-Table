@@ -6,12 +6,11 @@ import { useNavigate } from "react-router";
 import { isAiDifficulty } from "../../../constants/ai";
 import { ACTIVE_DECK_KEY, isRandomDeckSelection } from "../../../constants/storage";
 import { MenuShell } from "../MenuShell";
-import { MenuActionTile, type MenuTileTone } from "../MenuActionTile";
-import type { TileMotif } from "../TileMotif";
 import { ManaSymbol } from "../../mana/ManaSymbol";
 import { useCardImage } from "../../../hooks/useCardImage";
 import { useResumables } from "../../../hooks/useResumables";
 import { useCardDataStore } from "../../../stores/cardDataStore";
+import { usePreferencesStore } from "../../../stores/preferencesStore";
 import { evaluateDeckCompatibility } from "../../../services/deckCompatibility";
 import {
   getDeckCardCount,
@@ -21,41 +20,67 @@ import {
   loadDeck,
 } from "../deckHelpers";
 
-interface ActionDef {
+interface ArcanaDef {
   key: string;
+  /** Roman numeral printed at the head of the card. */
+  numeral: string;
   to: string;
-  tone: MenuTileTone;
+  /** Section icon file under `/icons/sections/`. */
   icon: string;
-  motif: TileMotif;
-  titleKey: ParseKeys<"menu">;
+  /** Grimoire name (`navThemed.*`). */
+  themedKey: ParseKeys<"menu">;
+  /** Plain word for the destination. */
+  plainKey: ParseKeys<"menu">;
   descKey: ParseKeys<"menu">;
+  /** Needs card data loaded before it can be entered. */
   gated: boolean;
 }
-const ACTIONS: ActionDef[] = [
-  { key: "setup", to: "/setup", tone: "arcane", icon: "play", motif: "swords", titleKey: "home.setup.title", descKey: "home.setup.description", gated: true },
-  { key: "online", to: "/multiplayer", tone: "jade", icon: "online", motif: "network", titleKey: "home.online.title", descKey: "home.online.description", gated: true },
-  { key: "draft", to: "/draft", tone: "ember", icon: "draft", motif: "pack", titleKey: "home.draft.title", descKey: "home.draft.description", gated: false },
+
+const ARCANA: ArcanaDef[] = [
+  { key: "setup", numeral: "I", to: "/setup", icon: "play", themedKey: "navThemed.play", plainKey: "home.setup.title", descKey: "home.setup.description", gated: true },
+  { key: "online", numeral: "II", to: "/multiplayer", icon: "online", themedKey: "navThemed.online", plainKey: "home.online.title", descKey: "home.online.description", gated: true },
+  { key: "draft", numeral: "III", to: "/draft", icon: "draft", themedKey: "navThemed.draft", plainKey: "home.draft.title", descKey: "home.draft.description", gated: false },
+  { key: "decks", numeral: "IV", to: "/my-decks", icon: "decks", themedKey: "navThemed.decks", plainKey: "home.decks.title", descKey: "home.decks.description", gated: false },
 ];
 
-/** Home action tile: adapts an ActionDef (section-icon PNG + route) onto the
- *  shared MenuActionTile bento grammar. */
-function CardActionButton({ action, disabled }: { action: ActionDef; disabled: boolean }) {
+/** Tournaments are experimental: the fifth arcana appears only when opted in. */
+const TOURNAMENT_ARCANA: ArcanaDef = {
+  key: "tournament", numeral: "V", to: "/tournament", icon: "tournament", themedKey: "navThemed.tournament", plainKey: "nav.tournament", descKey: "home.tournament.description", gated: false,
+};
+
+/** One tarot-style arcana card: numeral, illustrated seal, grimoire name over
+ *  the plain word, a one-line description, and an Enter footer. */
+function ArcanaCard({ arcana, disabled }: { arcana: ArcanaDef; disabled: boolean }) {
   const { t } = useTranslation("menu");
   const navigate = useNavigate();
-  const src = `/icons/sections/${action.icon}.png`;
   return (
-    <MenuActionTile
-      tone={action.tone}
-      title={t(action.titleKey)}
-      description={t(action.descKey)}
-      enterLabel={t("home.dashboard.enter")}
+    <button
+      type="button"
+      onClick={() => navigate(arcana.to)}
       disabled={disabled}
-      motif={action.motif}
-      onClick={() => navigate(action.to)}
-      renderIcon={(className) => (
-        <img src={src} alt="" aria-hidden="true" draggable={false} className={className} />
-      )}
-    />
+      className="group flex w-full rounded-[18px] border border-ember/55 bg-[#1b1229] p-1.5 text-left transition-all duration-150 hover:-translate-y-1 hover:border-ember hover:shadow-[0_18px_40px_rgba(0,0,0,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember/70 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 sm:min-h-[440px] sm:w-auto sm:min-w-[200px] sm:flex-1 sm:basis-[200px] sm:p-2"
+    >
+      {/* Phone: a compact row (seal beside the words). ≥640px: the full
+          tarot card, numeral on top and the seal centered. */}
+      <span className="flex flex-1 items-center gap-4 rounded-[12px] border border-ember/25 px-3 py-3 sm:flex-col sm:gap-2.5 sm:px-4 sm:pb-5 sm:pt-4 sm:text-center">
+        <span className="hidden font-grimoire text-[26px] font-semibold italic text-ember sm:block">{arcana.numeral}</span>
+        <img
+          src={`/icons/sections/${arcana.icon}.png`}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className="h-16 w-16 shrink-0 transition-transform duration-200 group-hover:scale-105 sm:my-1 sm:h-32 sm:w-32"
+        />
+        <span className="flex min-w-0 flex-1 flex-col gap-1 sm:items-center sm:gap-2.5">
+          <span className="font-grimoire text-[22px] font-bold leading-[1.05] text-ember-text sm:text-[27px]">{t(arcana.themedKey)}</span>
+          <span className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-arcane-soft">{t(arcana.plainKey)}</span>
+          <span className="hidden text-sm leading-relaxed text-fg-muted min-[420px]:block">{t(arcana.descKey)}</span>
+        </span>
+        <span className="mt-auto hidden pt-2 text-[11.5px] font-bold uppercase tracking-[0.16em] text-ember sm:block">
+          {t("home.dashboard.enter")}
+        </span>
+      </span>
+    </button>
   );
 }
 
@@ -129,22 +154,21 @@ function ResumeHero() {
     <button
       type="button"
       onClick={primary.onResume}
-      className="group relative w-full overflow-hidden rounded-card border border-ember/25 p-5 text-left transition-all duration-150 surface-card hover:-translate-y-[3px] hover:border-ember/40"
+      className="group relative w-full rounded-[14px] border border-ember/45 bg-[#2a1a3a] px-6 py-4 text-left transition-all duration-150 hover:-translate-y-[2px] hover:border-ember/70"
     >
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(130%_120%_at_92%_0%,rgba(180,83,30,0.28),transparent_46%)]" />
-      <img src="/logo_only.webp" alt="" aria-hidden="true" className="pointer-events-none absolute -right-10 top-1/2 w-44 -translate-y-1/2 -rotate-6 opacity-[0.06] grayscale" />
       <div className="relative flex flex-col gap-3">
-        <div className="flex flex-col gap-3 min-[480px]:flex-row min-[480px]:items-center min-[480px]:gap-4">
+        <div className="flex flex-col gap-3 min-[480px]:flex-row min-[480px]:items-center min-[480px]:gap-5">
+          <img src="/icons/sections/resume.png" alt="" aria-hidden="true" draggable={false} className="hidden h-14 w-14 shrink-0 min-[480px]:block" />
           <div className="min-w-0 flex-1">
-            <div className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-ember-soft">
+            <div className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-ember">
               {t("home.dashboard.continue")}
             </div>
-            <div className="mt-1 font-display text-[clamp(1.35rem,2.4vw,1.7rem)] font-semibold leading-tight tracking-[-0.02em] text-fg min-[480px]:truncate">
+            <div className="mt-1 font-grimoire text-[clamp(1.4rem,2.4vw,1.75rem)] font-bold leading-tight text-ember-text min-[480px]:truncate">
               {primary.title}
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-fg-muted">
               {primary.chip && (
-                <span className="rounded-badge border border-ember-soft/20 bg-ember/[0.12] px-2 py-0.5 font-medium text-ember-soft">
+                <span className="rounded-badge border border-arcane/40 bg-arcane/[0.14] px-2 py-0.5 font-medium text-arcane-text">
                   {primary.chip}
                 </span>
               )}
@@ -153,8 +177,7 @@ function ResumeHero() {
               )}
             </div>
           </div>
-          <span className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-full border border-ember-soft/30 bg-ember/[0.12] px-4 py-2.5 text-sm font-medium text-ember-text transition-colors group-hover:border-ember-soft/50 min-[480px]:w-auto">
-            <img src="/icons/sections/resume.png" alt="" aria-hidden="true" className="h-4 w-4 opacity-80" />
+          <span className="inline-flex min-h-11 w-full shrink-0 items-center justify-center rounded-full bg-ember px-6 text-sm font-bold uppercase tracking-[0.1em] text-[#1a1029] transition-colors group-hover:bg-ember-bright min-[480px]:w-auto">
             {primary.cta}
           </span>
         </div>
@@ -316,7 +339,7 @@ function CoverageCard() {
   return (
     <button type="button" onClick={() => navigate("/coverage")} className={`${INFO_CARD} cursor-pointer text-left transition-colors hover:border-hairline-hover`}>
       <div className={`${SECTION_LABEL} mb-3 flex items-center gap-2`}>
-        <img src="/icons/sections/coverage.png" alt="" aria-hidden="true" className="h-3.5 w-3.5 opacity-70" />
+        <img src="/icons/sections/coverage.png" alt="" aria-hidden="true" className="h-6 w-6" />
         {t("home.coverage.heading")}
       </div>
       <div className="grid grid-cols-2 gap-x-5 gap-y-1.5">
@@ -336,34 +359,35 @@ export function HomeDashboard() {
   const { t } = useTranslation("menu");
   const cardStatus = useCardDataStore((s) => s.status);
   const cardsPending = cardStatus !== "ready" && cardStatus !== "error";
+  const experimentalTournamentsEnabled = usePreferencesStore((s) => s.experimentalTournamentsEnabled);
+  const arcana = experimentalTournamentsEnabled ? [...ARCANA, TOURNAMENT_ARCANA] : ARCANA;
 
-  // Left-aligned wordmark masthead at the grid's left edge. The wordmark carries
-  // the name without re-stating the sigil the rail already owns, so the brand
-  // reads once (rail = sigil, masthead = wordmark) with no repeated shape.
+  // The top bar owns the logo + wordmark, so the page opens on the Arcana
+  // heading: an eyebrow, the title, and a one-line lede beside it.
   const masthead = (
-    <div className="flex w-full flex-col items-center text-center">
-      <img src="/logo_only.webp" alt="" aria-hidden="true" className="h-24 w-auto" />
-      <h1 className="mt-4 font-display text-4xl font-bold tracking-[0.16em] text-ember sm:text-5xl">
-        COMMANDTABLE
-      </h1>
-      <p className="mt-3 flex max-w-2xl items-center gap-3 text-[0.95rem] leading-relaxed tracking-[0.06em] text-arcane-soft">
-        <span aria-hidden="true" className="hidden h-px w-12 shrink-0 bg-ember/50 sm:block" />
-        {t("home.dashboard.tagline")}
-        <span aria-hidden="true" className="hidden h-px w-12 shrink-0 bg-ember/50 sm:block" />
-      </p>
+    <div className="flex w-full flex-wrap items-end justify-between gap-x-8 gap-y-3">
+      <div className="flex flex-col gap-2">
+        <span className="text-xs font-semibold uppercase tracking-[0.22em] text-ember">
+          {t("home.arcana.eyebrow")}
+        </span>
+        <h1 className="font-grimoire text-[clamp(2.4rem,5vw,3.4rem)] font-semibold leading-none text-ember-text">
+          {t("home.arcana.title")}
+        </h1>
+      </div>
+      <p className="max-w-md text-base italic leading-relaxed text-fg-muted">{t("home.arcana.lede")}</p>
     </div>
   );
 
   return (
     <MenuShell header={masthead} layout="stacked">
-      <div className="flex w-full flex-col gap-4">
+      <div className="flex w-full flex-col gap-6">
         <ResumeHero />
-        <div className="grid grid-cols-1 gap-4 min-[680px]:grid-cols-3">
-          {ACTIONS.map((a) => (
-            <CardActionButton key={a.key} action={a} disabled={a.gated && cardsPending} />
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-5">
+          {arcana.map((a) => (
+            <ArcanaCard key={a.key} arcana={a} disabled={a.gated && cardsPending} />
           ))}
         </div>
-        <div className="grid grid-cols-1 gap-4 min-[760px]:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 min-[760px]:grid-cols-2">
           <ActiveDeckCard />
           <CoverageCard />
         </div>

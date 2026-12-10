@@ -146,7 +146,13 @@
       "classic": "クラシック"
     },
     "cardAnimationPreviewHintHover": "ホバーでプレビュー",
-    "cardAnimationPreviewHintTap": "タップでプレビュー"
+    "cardAnimationPreviewHintTap": "タップでプレビュー",
+    "hudStyle": "プレイヤーHUD",
+    "hudStyleOptions": {
+      "classic": "クラシック",
+      "grimoire": "グリモワール"
+    },
+    "hudStyleHint": "グリモワールはHUDの横にすべての記録を一覧する台帳を追加します。クラシックは元のHUDです。"
   },
   "flexLayout": {
     "title": "フレックスレイアウト",

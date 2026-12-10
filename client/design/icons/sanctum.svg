@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96"><defs>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#fbeccb"/><stop offset="0.45" stop-color="#e9c46a"/><stop offset="1" stop-color="#a97a26"/>
+</linearGradient>
+<linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#3d2a66"/><stop offset="1" stop-color="#1a1029"/>
+</linearGradient>
+<linearGradient id="arc" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ddd6fe"/><stop offset="1" stop-color="#8b6cf0"/>
+</linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#a78bfa" stop-opacity="0.55"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<circle cx="48" cy="50" r="40" fill="url(#glow)"/>
+<path d="M22 86 V44 Q22 18 48 14 Q74 18 74 44 V86 Z" fill="url(#ink)" stroke="url(#gold)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M32 86 V52 Q32 34 48 31 Q64 34 64 52 V86" fill="#241838" stroke="url(#gold)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M40 86 V50 M48 86 V46 M56 86 V50" stroke="#5b4690" stroke-width="1.4"/>
+<circle cx="57" cy="66" r="2.2" fill="url(#gold)"/>
+<path d="M16 86 H80" stroke="url(#gold)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M48 15 L49.96 20.04 L55 22 L49.96 23.96 L48 29 L46.04 23.96 L41 22 L46.04 20.04 Z" fill="url(#arc)"/>
+<circle cx="48" cy="22" r="1.8" fill="#e9c46a"/>
+</svg>

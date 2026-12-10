@@ -96,7 +96,15 @@
       "opponentTurn": "Turno avversario",
       "yourLife": "Tu {{life}}"
     },
-    "credits": "Crediti"
+    "credits": "Crediti",
+    "arcana": {
+      "eyebrow": "Pesca il tuo destino",
+      "title": "Scegli un arcano.",
+      "lede": "Ogni via verso il tavolo usa un motore di regole completo: tu prendi solo le decisioni."
+    },
+    "tournament": {
+      "description": "Eventi svizzeri o a eliminazione diretta per il tuo gruppo di gioco."
+    }
   },
   "loadState": {
     "title": "Carica stato di gioco",
@@ -390,5 +398,25 @@
   "pileSource": {
     "label": "Mazzo",
     "default": "Mazzo predefinito"
+  },
+  "navThemed": {
+    "home": "Il Santuario",
+    "play": "Terreno di Prova",
+    "online": "Cerchio d'Evocazione",
+    "draft": "La Dissigillazione",
+    "decks": "Grimori",
+    "tournament": "Il Conclave",
+    "whatsNew": "La Cronaca",
+    "settings": "Protezioni"
+  },
+  "navThemedShort": {
+    "home": "Santuario",
+    "play": "Prova",
+    "online": "Cerchio",
+    "draft": "Sigilli",
+    "decks": "Grimori",
+    "tournament": "Conclave",
+    "whatsNew": "Cronaca",
+    "settings": "Protezioni"
   }
 }

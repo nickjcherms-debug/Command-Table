@@ -96,7 +96,15 @@
       "opponentTurn": "Turno del rival",
       "yourLife": "Tú {{life}}"
     },
-    "credits": "Créditos"
+    "credits": "Créditos",
+    "arcana": {
+      "eyebrow": "Roba tu destino",
+      "title": "Elige un arcano.",
+      "lede": "Cada camino a la mesa funciona con un motor de reglas completo: tú solo tomas las decisiones."
+    },
+    "tournament": {
+      "description": "Eventos suizos o de eliminación directa para tu grupo de juego."
+    }
   },
   "loadState": {
     "title": "Cargar estado de la partida",
@@ -390,5 +398,25 @@
   "pileSource": {
     "label": "Pila",
     "default": "Pila predeterminada"
+  },
+  "navThemed": {
+    "home": "El Santuario",
+    "play": "Campo de Pruebas",
+    "online": "Círculo de Invocación",
+    "draft": "El Desellado",
+    "decks": "Grimorios",
+    "tournament": "El Cónclave",
+    "whatsNew": "La Crónica",
+    "settings": "Guardas"
+  },
+  "navThemedShort": {
+    "home": "Santuario",
+    "play": "Pruebas",
+    "online": "Círculo",
+    "draft": "Desellado",
+    "decks": "Grimorios",
+    "tournament": "Cónclave",
+    "whatsNew": "Crónica",
+    "settings": "Guardas"
   }
 }

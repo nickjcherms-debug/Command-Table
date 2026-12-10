@@ -96,7 +96,15 @@
       "opponentTurn": "Tour de l'adversaire",
       "yourLife": "Toi {{life}}"
     },
-    "credits": "Crédits"
+    "credits": "Crédits",
+    "arcana": {
+      "eyebrow": "Pioche ton destin",
+      "title": "Choisis un arcane.",
+      "lede": "Chaque chemin vers la table repose sur un moteur de règles complet : tu ne prends que les décisions."
+    },
+    "tournament": {
+      "description": "Rondes suisses ou élimination directe pour ton groupe de jeu."
+    }
   },
   "loadState": {
     "title": "Charger un état de partie",
@@ -390,5 +398,25 @@
   "pileSource": {
     "label": "Pile",
     "default": "Pile par défaut"
+  },
+  "navThemed": {
+    "home": "Le Sanctuaire",
+    "play": "Terrain d'épreuve",
+    "online": "Cercle d'invocation",
+    "draft": "Le Descellement",
+    "decks": "Grimoires",
+    "tournament": "Le Conclave",
+    "whatsNew": "La Chronique",
+    "settings": "Protections"
+  },
+  "navThemedShort": {
+    "home": "Sanctuaire",
+    "play": "Épreuve",
+    "online": "Cercle",
+    "draft": "Descellé",
+    "decks": "Grimoires",
+    "tournament": "Conclave",
+    "whatsNew": "Chronique",
+    "settings": "Protections"
   }
 }

@@ -2456,6 +2456,15 @@ export interface Player {
   graveyard: ObjectId[];
   has_drawn_this_turn: boolean;
   lands_played_this_turn: number;
+  /** Life this player gained / lost this turn (engine-tracked, reset each turn). */
+  life_gained_this_turn?: number;
+  life_lost_this_turn?: number;
+  /** Cards this player has drawn this turn. */
+  cards_drawn_this_turn?: number;
+  /** CR 700.13: crimes this player has committed this turn. */
+  crimes_committed_this_turn?: number;
+  /** Whether this player descended this turn. */
+  descended_this_turn?: boolean;
   /** CR 500: per-player turn count, excluding skipped turns. */
   turns_taken: number;
   can_look_at_top_of_library?: boolean;

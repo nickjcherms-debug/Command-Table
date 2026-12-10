@@ -146,7 +146,13 @@
       "classic": "Klasyczne"
     },
     "cardAnimationPreviewHintHover": "Najedź, aby zobaczyć podgląd",
-    "cardAnimationPreviewHintTap": "Dotknij, aby zobaczyć podgląd"
+    "cardAnimationPreviewHintTap": "Dotknij, aby zobaczyć podgląd",
+    "hudStyle": "HUD gracza",
+    "hudStyleOptions": {
+      "classic": "Klasyczny",
+      "grimoire": "Grimuar"
+    },
+    "hudStyleHint": "Grimuar dodaje obok HUD rejestr ze wszystkimi licznikami. Klasyczny to oryginalny HUD."
   },
   "flexLayout": {
     "title": "Elastyczny układ",

@@ -146,7 +146,13 @@
       "classic": "Clássicas"
     },
     "cardAnimationPreviewHintHover": "Passe o cursor para pré-visualizar",
-    "cardAnimationPreviewHintTap": "Toque para pré-visualizar"
+    "cardAnimationPreviewHintTap": "Toque para pré-visualizar",
+    "hudStyle": "HUD do jogador",
+    "hudStyleOptions": {
+      "classic": "Clássico",
+      "grimoire": "Grimório"
+    },
+    "hudStyleHint": "Grimório acrescenta ao lado do teu HUD um registo com todos os contadores. Clássico é o HUD original."
   },
   "flexLayout": {
     "title": "Layout flexível",

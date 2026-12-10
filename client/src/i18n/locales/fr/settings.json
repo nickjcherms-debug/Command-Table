@@ -146,7 +146,13 @@
       "classic": "Classiques"
     },
     "cardAnimationPreviewHintHover": "Survolez pour prévisualiser",
-    "cardAnimationPreviewHintTap": "Touchez pour prévisualiser"
+    "cardAnimationPreviewHintTap": "Touchez pour prévisualiser",
+    "hudStyle": "HUD du joueur",
+    "hudStyleOptions": {
+      "classic": "Classique",
+      "grimoire": "Grimoire"
+    },
+    "hudStyleHint": "Grimoire ajoute à côté de ton HUD un registre de tous les compteurs. Classique est le HUD d'origine."
   },
   "flexLayout": {
     "title": "Disposition flexible",

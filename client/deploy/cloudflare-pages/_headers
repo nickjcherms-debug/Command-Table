@@ -1,9 +1,9 @@
-# Cloudflare Pages cache headers.
+# Cache headers for the commandtable.win static assets (Workers static assets,
+# which honor _headers the same way Pages did).
 #
 # Lives outside client/public/ so GitHub Pages (preview) does not serve this
-# file at /_headers — it is consumed only by the production Cloudflare Pages
-# deploy, which copies it into the dist/ root before `pages deploy`. See
-# .github/workflows/release.yml (deploy-production job).
+# file at /_headers. scripts/deploy-cf.sh copies it into the dist/ root just
+# before `wrangler deploy` (client/wrangler.jsonc).
 #
 # Strategy:
 # - Service worker, registration shim, manifest, and entry HTML MUST revalidate
@@ -17,6 +17,11 @@
 #   browser to skip revalidation entirely — even on reload — which both
 #   tightens the post-deploy story (no chance of mixed-version assets sneaking
 #   through) and reduces request volume.
+# - Unhashed static media from public/ (nav icons, battlefield art, sound
+#   effects, preview clips) changes rarely but keeps its file name, so it gets
+#   a one-day cache plus a week of stale-while-revalidate: repeat visits skip
+#   the round trip, and an updated file still reaches everyone within a day.
+#   Rename the file instead if a change must show up immediately.
 #
 # When a new entry-point file is added (e.g. a new top-level worker script),
 # add its path here too.
@@ -47,3 +52,15 @@
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+/icons/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/battlefield/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/audio/sfx/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/card-animation-previews/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

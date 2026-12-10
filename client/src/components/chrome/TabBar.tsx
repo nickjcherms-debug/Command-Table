@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router";
 
 import { BuildBadge } from "./BuildBadge";
 import { activeNavKey, navItemsFor } from "./navItems";
-import { SparkleIcon } from "./SparkleIcon";
+import { WhatsNewNavIcon } from "./navIcons";
 import { usePreferencesStore } from "../../stores/preferencesStore";
 
 interface TabBarProps {
@@ -25,7 +25,7 @@ export function TabBar({ onWhatsNew, hasUnread }: TabBarProps) {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-50 flex items-stretch justify-around gap-0.5 border-t border-hairline-strong bg-[rgba(6,10,22,0.96)] px-1.5 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] min-[820px]:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 flex items-stretch justify-around gap-0.5 border-t border-ember/30 bg-[rgba(22,15,34,0.97)] px-1.5 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] min-[820px]:hidden"
       aria-label={t("nav.label")}
     >
       {/* Version/update chip, anchored just above the bar's real top edge
@@ -33,38 +33,44 @@ export function TabBar({ onWhatsNew, hasUnread }: TabBarProps) {
           bar's height. Absolutely positioned so it stays out of the nav's flex
           flow. */}
       <BuildBadge inline className="absolute bottom-full left-2 mb-2" />
-      {navItems.map(({ key, path, labelKey, Icon }) => {
+      {navItems.map(({ key, path, labelKey, themedShortKey, Icon }) => {
         const on = active === key;
         return (
           <Link
             key={key}
             to={path}
             aria-current={on ? "page" : undefined}
-            className={`flex flex-1 flex-col items-center gap-1 rounded-[8px] border px-0.5 py-1.5 text-[10.5px] font-semibold transition-colors ${
-              on ? "border-white/12 bg-slate-900 text-white" : "border-transparent text-fg-meta"
+            className={`flex min-w-0 flex-1 flex-col items-center gap-1 rounded-[8px] border px-0.5 py-1.5 text-[10.5px] font-semibold transition-colors ${
+              on ? "border-ember/45 bg-[#241838] text-ember-text" : "border-transparent text-fg"
             }`}
           >
             <Icon
               className={`h-7 w-7 transition-opacity ${on ? "opacity-100" : "opacity-50"}`}
             />
-            <span>{t(labelKey)}</span>
+            <span className="flex min-w-0 max-w-full flex-col items-center leading-none">
+              <span className="max-w-full truncate font-grimoire text-[11.5px] font-bold leading-tight">{t(themedShortKey)}</span>
+              <span className="mt-0.5 text-[8.5px] font-semibold uppercase tracking-[0.1em] text-fg-meta">{t(labelKey)}</span>
+            </span>
           </Link>
         );
       })}
 
       <button
         onClick={onWhatsNew}
-        className="flex flex-1 flex-col items-center gap-1 rounded-[8px] border border-transparent px-0.5 py-1.5 text-[10.5px] font-semibold text-fg-meta transition-colors"
+        className="flex min-w-0 flex-1 flex-col items-center gap-1 rounded-[8px] border border-transparent px-0.5 py-1.5 text-[10.5px] font-semibold text-fg-meta transition-colors"
       >
         <span className="relative">
-          <SparkleIcon className="h-7 w-7 opacity-50" />
+          <WhatsNewNavIcon className="h-7 w-7 opacity-80" />
           {hasUnread && (
             <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-amber-400 ring-2 ring-[rgba(6,10,22,0.92)]">
               <span className="sr-only">{t("whatsNew.unread")}</span>
             </span>
           )}
         </span>
-        <span>{t("nav.whatsNew")}</span>
+        <span className="flex min-w-0 max-w-full flex-col items-center leading-none">
+          <span className="max-w-full truncate font-grimoire text-[11.5px] font-bold leading-tight text-fg">{t("navThemedShort.whatsNew")}</span>
+          <span className="mt-0.5 text-[8.5px] font-semibold uppercase tracking-[0.1em]">{t("nav.whatsNew")}</span>
+        </span>
       </button>
     </nav>
   );

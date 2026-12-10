@@ -100,6 +100,10 @@ export const CARD_PREVIEW_HOVER_DELAY_MIN = 0;
 export const CARD_PREVIEW_HOVER_DELAY_MAX = 1000;
 export const CARD_PREVIEW_HOVER_DELAY_STEP = 50;
 export type HudLayout = "inline" | "floating";
+/** Which player HUD the table shows: the original plate (`"classic"`), or the
+ *  plate plus the grimoire ledger listing every tracker (`"grimoire"`). */
+export type HudStyle = "classic" | "grimoire";
+export const HUD_STYLES: HudStyle[] = ["classic", "grimoire"];
 export type LogPanelVisibility = "open" | "closed";
 export type BattlefieldCardDisplay = "art_crop" | "full_card";
 /** How the command zone (commander card, tax, emblems, commander damage) is laid
@@ -335,6 +339,7 @@ function buildDefaultPreferences(): PreferencesState {
     unCardActionsEnabled: false,
     confirmActivations: false,
     experimentalTournamentsEnabled: false,
+    hudStyle: "classic",
     masterVolume: 100,
     sfxVolume: 70,
     musicVolume: 40,
@@ -439,6 +444,8 @@ interface PreferencesState {
   confirmActivations: boolean;
   /** Whether the in-progress tournament UI appears in app navigation. */
   experimentalTournamentsEnabled: boolean;
+  /** Classic HUD or the grimoire ledger HUD. Classic stays the default. */
+  hudStyle: HudStyle;
   masterVolume: number;
   sfxVolume: number;
   musicVolume: number;
@@ -580,6 +587,7 @@ interface PreferencesActions {
   setUnCardActionsEnabled: (enabled: boolean) => void;
   setConfirmActivations: (enabled: boolean) => void;
   setExperimentalTournamentsEnabled: (enabled: boolean) => void;
+  setHudStyle: (style: HudStyle) => void;
   setMasterVolume: (vol: number) => void;
   setSfxVolume: (vol: number) => void;
   setMusicVolume: (vol: number) => void;
@@ -750,6 +758,7 @@ export const usePreferencesStore = create<PreferencesState & PreferencesActions>
       setUnCardActionsEnabled: (enabled) => set({ unCardActionsEnabled: enabled }),
       setConfirmActivations: (enabled) => set({ confirmActivations: enabled }),
       setExperimentalTournamentsEnabled: (enabled) => set({ experimentalTournamentsEnabled: enabled }),
+      setHudStyle: (style) => set({ hudStyle: style }),
       setMasterVolume: (vol) => set({ masterVolume: vol }),
       setSfxVolume: (vol) => set({ sfxVolume: vol }),
       setMusicVolume: (vol) => set({ musicVolume: vol }),
@@ -954,7 +963,7 @@ export const usePreferencesStore = create<PreferencesState & PreferencesActions>
     }),
     {
       name: "phase-preferences",
-      version: 42,
+      version: 43,
       // v0 → v1: flat aiDifficulty + aiDeckName become aiSeats[0].
       // v1 → v2: discrete animationSpeed/combatPacing enums become numeric
       //          animationSpeedMultiplier/combatPacingMultiplier.
@@ -1057,6 +1066,9 @@ export const usePreferencesStore = create<PreferencesState & PreferencesActions>
       // v40 → v41: Add showOwnerPrintings; absent fields default to true via
       //          the shallow merge, while a saved false remains authoritative.
       // v41 → v42: Convert gallery IDs and local images to public patterns with optional overlays.
+      // v42 → v43: Add hudStyle. Existing users get "classic" (the original
+      //          HUD) through the shallow merge, the same as fresh stores, so
+      //          no migrate block is needed.
       migrate: (persisted: unknown, version: number) => {
         if (!persisted || typeof persisted !== "object") return persisted;
         let migrated = persisted as Record<string, unknown>;

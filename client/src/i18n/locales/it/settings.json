@@ -146,7 +146,13 @@
       "classic": "Classiche"
     },
     "cardAnimationPreviewHintHover": "Passa il mouse per l'anteprima",
-    "cardAnimationPreviewHintTap": "Tocca per l'anteprima"
+    "cardAnimationPreviewHintTap": "Tocca per l'anteprima",
+    "hudStyle": "HUD del giocatore",
+    "hudStyleOptions": {
+      "classic": "Classico",
+      "grimoire": "Grimorio"
+    },
+    "hudStyleHint": "Grimorio aggiunge accanto al tuo HUD un registro con ogni contatore. Classico è l'HUD originale."
   },
   "flexLayout": {
     "title": "Layout flessibile",

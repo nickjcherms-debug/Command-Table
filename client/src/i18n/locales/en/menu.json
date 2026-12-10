@@ -96,7 +96,15 @@
       "opponentTurn": "Opponent's turn",
       "yourLife": "You {{life}}"
     },
-    "credits": "Credits"
+    "credits": "Credits",
+    "arcana": {
+      "eyebrow": "Draw your fate",
+      "title": "Choose an arcana.",
+      "lede": "Every path to the table runs on a full rules engine, so you only make the decisions."
+    },
+    "tournament": {
+      "description": "Swiss or single-elimination events for your playgroup."
+    }
   },
   "loadState": {
     "title": "Load Game State",
@@ -390,5 +398,25 @@
   "pileSource": {
     "label": "Pile",
     "default": "Default pile"
+  },
+  "navThemed": {
+    "home": "The Sanctum",
+    "play": "Proving Grounds",
+    "online": "Summoning Circle",
+    "draft": "The Unsealing",
+    "decks": "Spellbooks",
+    "tournament": "The Conclave",
+    "whatsNew": "The Chronicle",
+    "settings": "Wards"
+  },
+  "navThemedShort": {
+    "home": "Sanctum",
+    "play": "Proving",
+    "online": "Circle",
+    "draft": "Unsealing",
+    "decks": "Spellbooks",
+    "tournament": "Conclave",
+    "whatsNew": "Chronicle",
+    "settings": "Wards"
   }
 }

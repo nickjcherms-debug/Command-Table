@@ -398,7 +398,13 @@
       "full": "完整",
       "minimal": "最低",
       "reduced": "精简"
-    }
+    },
+    "hudStyle": "玩家界面",
+    "hudStyleOptions": {
+      "classic": "经典",
+      "grimoire": "魔典"
+    },
+    "hudStyleHint": "魔典会在你的界面旁加入一本列出所有计数的账簿。经典为原始界面。"
   },
   "visualPacks": {
     "actions": {

@@ -20,6 +20,7 @@ import {
   CARD_PREVIEW_HOVER_DELAY_MAX,
   CARD_PREVIEW_HOVER_DELAY_MIN,
   CARD_PREVIEW_HOVER_DELAY_STEP,
+  HUD_STYLES,
   usePreferencesStore,
 } from "../../stores/preferencesStore.ts";
 import { ESCALATE_AFTER_MS } from "../../game/priorityAttention.ts";
@@ -210,6 +211,8 @@ export function PreferencesModal({
   const boardBackground = usePreferencesStore((s) => s.boardBackground);
   const vfxQuality = usePreferencesStore((s) => s.vfxQuality);
   const cardAnimationStyle = usePreferencesStore((s) => s.cardAnimationStyle);
+  const hudStyle = usePreferencesStore((s) => s.hudStyle);
+  const setHudStyle = usePreferencesStore((s) => s.setHudStyle);
   const animationSpeedMultiplier = usePreferencesStore((s) => s.animationSpeedMultiplier);
   const pacingMultipliers = usePreferencesStore((s) => s.pacingMultipliers);
   const setCardSize = usePreferencesStore((s) => s.setCardSize);
@@ -631,6 +634,18 @@ export function PreferencesModal({
 
                   <SettingGroup label={t("visual.cardAnimationStyle")}>
                     <CardAnimationStylePicker value={cardAnimationStyle} onChange={setCardAnimationStyle} />
+                  </SettingGroup>
+
+                  <SettingGroup label={t("visual.hudStyle")}>
+                    <SegmentedControl
+                      options={HUD_STYLES}
+                      value={hudStyle}
+                      onChange={setHudStyle}
+                      renderLabel={(opt) => t(`visual.hudStyleOptions.${opt}`)}
+                    />
+                    <p className="mt-1.5 text-xs text-slate-400">
+                      {t("visual.hudStyleHint")}
+                    </p>
                   </SettingGroup>
 
                   <SettingGroup label={t("visual.keywordStrip")}>

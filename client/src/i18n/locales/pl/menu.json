@@ -96,7 +96,15 @@
       "opponentTurn": "Tura przeciwnika",
       "yourLife": "Ty {{life}}"
     },
-    "credits": "Autorzy"
+    "credits": "Autorzy",
+    "arcana": {
+      "eyebrow": "Dobierz swój los",
+      "title": "Wybierz arkanę.",
+      "lede": "Każda droga do stołu działa na pełnym silniku zasad – ty podejmujesz tylko decyzje."
+    },
+    "tournament": {
+      "description": "Turnieje systemem szwajcarskim lub pucharowym dla twojej grupy."
+    }
   },
   "loadState": {
     "title": "Wczytaj stan gry",
@@ -390,5 +398,25 @@
   "pileSource": {
     "label": "Stos",
     "default": "Domyślny stos"
+  },
+  "navThemed": {
+    "home": "Sanktuarium",
+    "play": "Pole Próby",
+    "online": "Krąg Przyzwania",
+    "draft": "Odpieczętowanie",
+    "decks": "Księgi Zaklęć",
+    "tournament": "Konklawe",
+    "whatsNew": "Kronika",
+    "settings": "Osłony"
+  },
+  "navThemedShort": {
+    "home": "Sanktuarium",
+    "play": "Próba",
+    "online": "Krąg",
+    "draft": "Pieczęć",
+    "decks": "Księgi",
+    "tournament": "Konklawe",
+    "whatsNew": "Kronika",
+    "settings": "Osłony"
   }
 }

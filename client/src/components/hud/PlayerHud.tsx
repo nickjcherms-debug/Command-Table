@@ -24,6 +24,7 @@ import { ManaPoolSummary } from "./ManaPoolSummary.tsx";
 import { PhaseIndicatorLeft, PhaseIndicatorRight, CombatPhaseIndicator } from "../controls/PhaseStopBar.tsx";
 import { CityBlessingBadge, ConditionBadge, CounterBadge, DungeonBadge, EnduringStoryBadge, InitiativeBadge, MonarchBadge, PendingSpellBadge, PoisonCounterBadge, RingBenefitsBadge, StatusBadge, UnboundedBadge } from "./HudBadges.tsx";
 import { EnchantmentsBadge } from "./EnchantmentsBadge.tsx";
+import { GrimoireLedger } from "./GrimoireLedger.tsx";
 import { HudPlate } from "./HudPlate.tsx";
 import { NextUpBadge } from "./NextUpBadge.tsx";
 import { PlayerBar } from "./PlayerBar.tsx";
@@ -141,6 +142,9 @@ export function PlayerHud({ ref, sideControlsHost, railMaxScale = Infinity }: Pl
   // starting total) must not reserve the bar row or the plate's bar minimum width.
   const { model: lifeBarModelForSeat } = useLifeBarModel(playerId);
   const compact = isMobile || isCompactHeight;
+  // "Grimoire" adds the ledger above the HUD; "Classic" (the default) leaves
+  // the original HUD exactly as it was.
+  const hudStyle = usePreferencesStore((s) => s.hudStyle);
 
   const canActForWaitingState = useCanActForWaitingState();
   // CR 115.1: the engine's legal set can name this seat. `getWaitingForPlayerChoiceIds`
@@ -261,6 +265,12 @@ export function PlayerHud({ ref, sideControlsHost, railMaxScale = Infinity }: Pl
     </div>
   );
 
+  const ledger = hudStyle === "grimoire" ? (
+    <div className="pointer-events-none absolute bottom-full left-0 z-40 mb-2">
+      <GrimoireLedger playerId={playerId} defaultOpen={!compact} />
+    </div>
+  ) : null;
+
   return (
     <div
       ref={ref}
@@ -292,6 +302,7 @@ export function PlayerHud({ ref, sideControlsHost, railMaxScale = Infinity }: Pl
           />
           <div ref={setSideControlsAnchor} className="contents" />
           {createPortal(sideControls, sideControlsNode)}
+          {ledger}
         </>
       ) : (
         <>
@@ -329,6 +340,7 @@ export function PlayerHud({ ref, sideControlsHost, railMaxScale = Infinity }: Pl
             {mana}
           </HudPlate>
           {sideControls}
+          {ledger}
         </>
       )}
     </div>

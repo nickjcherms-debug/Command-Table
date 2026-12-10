@@ -3,14 +3,21 @@ import { Link, useLocation, useNavigate } from "react-router";
 
 import { BuildBadge } from "./BuildBadge";
 import { activeNavKey, navItemsFor } from "./navItems";
-import { SparkleIcon } from "./SparkleIcon";
+import { SettingsNavIcon, WhatsNewNavIcon } from "./navIcons";
+import { SocialBar } from "./SocialBar";
 import { usePreferencesStore } from "../../stores/preferencesStore";
 
 /**
- * Desktop navigation rail (≥820px). Logo → the five primary destinations, and a
- * footer with Settings and the build/version chip. Social badges live in the
- * shell's top-left SocialBar (not the rail). Hidden below 820px, where TabBar +
- * SocialBar take over.
+ * Desktop navigation bar (≥820px) — the "Arcana" top bar. Logo + wordmark, the
+ * primary destinations (each a grimoire name over its plain word), then the
+ * social strip, What's New and Settings. Sticky at the top of the document and
+ * exactly `--shell-top-bar` tall, so the deck builder's fixed-height shell can
+ * subtract it. The right padding (`--shell-chrome-reserve`) keeps everything
+ * clear of the fixed ChromeControls cluster in the top-right corner. Hidden
+ * below 820px, where the top chrome row + TabBar take over.
+ *
+ * Kept under the `Rail` name so the shell's wiring (and its tests) are
+ * unchanged by the move from a side rail to a top bar.
  */
 interface RailProps {
   onSettings: (launcher: HTMLButtonElement) => void;
@@ -18,6 +25,9 @@ interface RailProps {
   /** When true, an unread dot rides the "What's New" button. */
   hasUnread: boolean;
 }
+
+const UTILITY_BUTTON =
+  "group relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-ember/30 transition-colors hover:border-ember/60 hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember/60";
 
 export function Rail({ onSettings, onWhatsNew, hasUnread }: RailProps) {
   const { t } = useTranslation("menu");
@@ -28,82 +38,80 @@ export function Rail({ onSettings, onWhatsNew, hasUnread }: RailProps) {
 
   return (
     <nav
-      // Structural left column (≥820px): a sticky, full-viewport-height cell that
-      // pins as the document scrolls and scrolls INTERNALLY when its own content
-      // exceeds the viewport (e.g. landscape phones ~390px tall). At short heights
-      // it also compacts (icon-only, tighter spacing) so scrolling is rarely
-      // needed; `overflow-y-auto` is the safety net for the very shortest devices.
-      className="sticky top-0 z-30 hidden h-[100dvh] w-[96px] shrink-0 self-start flex-col items-center gap-2 overflow-y-auto border-r border-white/[0.08] bg-[linear-gradient(180deg,rgba(9,14,27,0.94),rgba(4,7,17,0.90))] px-2 py-[18px] shadow-[8px_0_28px_rgba(0,0,0,0.12)] backdrop-blur-xl min-[820px]:flex [@media(max-height:540px)]:gap-1 [@media(max-height:540px)]:py-2"
+      className="sticky top-0 z-30 hidden h-[var(--shell-top-bar)] w-full shrink-0 items-center gap-3 border-b border-ember/25 bg-[rgba(22,15,34,0.94)] pl-4 pr-[var(--shell-chrome-reserve)] shadow-[0_8px_28px_rgba(0,0,0,0.25)] backdrop-blur-xl min-[820px]:flex"
       aria-label={t("nav.label")}
     >
       <button
+        type="button"
         onClick={() => navigate("/")}
-        className="mb-2.5 flex h-14 w-full cursor-pointer items-center justify-center rounded-[10px] border border-white/[0.08] bg-white/[0.025] p-0 transition-colors hover:border-white/[0.14] hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35 [@media(max-height:540px)]:mb-1 [@media(max-height:540px)]:h-10"
+        className="flex shrink-0 cursor-pointer items-center gap-3 rounded-[10px] px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember/60"
         aria-label={t("nav.home")}
       >
-        <img
-          src="/logo_only.webp"
-          alt="CommandTable"
-          className="w-10 [@media(max-height:540px)]:w-8"
-        />
+        <img src="/logo_only.webp" alt="" aria-hidden="true" className="h-10 w-10" />
+        <img src="/wordmark.webp" alt="CommandTable" className="hidden h-3.5 w-auto 2xl:block" />
       </button>
 
-      <div className="flex w-full flex-col gap-1">
-        {navItems.map(({ key, path, labelKey, Icon }) => {
+      <div className="flex min-w-0 flex-1 items-stretch gap-1 overflow-x-auto">
+        {navItems.map(({ key, path, labelKey, themedKey, themedShortKey, Icon }) => {
           const on = active === key;
           return (
             <Link
               key={key}
               to={path}
               aria-current={on ? "page" : undefined}
-              className={`group relative flex flex-col items-center gap-1.5 rounded-[9px] border px-1 py-[11px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35 [@media(max-height:540px)]:gap-0.5 [@media(max-height:540px)]:py-1.5 ${
+              className={`group flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-[10px] border px-2.5 py-1 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember/60 xl:flex-row xl:gap-2.5 xl:px-3 ${
                 on
-                  ? "border-white/[0.10] bg-white/[0.065] text-fg shadow-[inset_0_1px_rgba(255,255,255,0.05)]"
-                  : "border-transparent text-fg-meta hover:border-white/[0.08] hover:bg-white/[0.035] hover:text-slate-300"
+                  ? "border-ember/50 bg-[#241838]"
+                  : "border-transparent hover:border-ember/25 hover:bg-white/[0.03]"
               }`}
             >
               <Icon
-                className={`h-7 w-7 transition-opacity duration-150 ${
-                  on
-                    ? "opacity-100"
-                    : "opacity-50 group-hover:opacity-100"
-                }`}
+                className={`h-8 w-8 transition-opacity duration-150 ${on ? "opacity-100" : "opacity-75 group-hover:opacity-100"}`}
               />
-              <span className="text-[10.5px] font-semibold tracking-[0.02em]">
-                {t(labelKey)}
+              <span className="flex flex-col items-center leading-none xl:items-start">
+                {/* Short grimoire name until the bar has room (xl), then the full one. */}
+                <span className={`whitespace-nowrap font-grimoire text-[15px] font-bold leading-tight xl:text-[17px] ${on ? "text-ember-text" : "text-fg"}`}>
+                  <span className="xl:hidden">{t(themedShortKey)}</span>
+                  <span className="hidden xl:inline">{t(themedKey)}</span>
+                </span>
+                <span className="mt-0.5 whitespace-nowrap text-[9.5px] font-semibold uppercase tracking-[0.14em] text-fg-meta">
+                  {t(labelKey)}
+                </span>
               </span>
             </Link>
           );
         })}
       </div>
 
-      <div className="mt-auto flex w-full flex-col items-center gap-2 border-t border-white/[0.07] pt-2.5 [@media(max-height:540px)]:gap-1 [@media(max-height:540px)]:pt-1.5">
+      <div className="flex shrink-0 items-center gap-2">
+        <div className="hidden xl:block">
+          <SocialBar />
+        </div>
         <button
+          type="button"
           onClick={onWhatsNew}
-          className="relative flex w-full flex-col items-center gap-1 rounded-[9px] border border-transparent px-1 py-2 text-fg-meta transition-colors hover:border-white/[0.08] hover:bg-white/[0.035] hover:text-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35 [@media(max-height:540px)]:py-1"
+          aria-label={t("nav.whatsNew")}
+          title={`${t("navThemed.whatsNew")} · ${t("nav.whatsNew")}`}
+          className={UTILITY_BUTTON}
         >
-          <span className="relative">
-            <SparkleIcon className="h-6 w-6 opacity-50" />
-            {hasUnread && (
-              <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-amber-400 ring-2 ring-[rgba(6,10,22,0.9)]">
-                <span className="sr-only">{t("whatsNew.unread")}</span>
-              </span>
-            )}
-          </span>
-          <span className="text-[10.5px] font-semibold tracking-[0.02em]">{t("nav.whatsNew")}</span>
+          <WhatsNewNavIcon className="h-8 w-8 opacity-80 group-hover:opacity-100" />
+          {hasUnread && (
+            <span className="absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-[#160f22]">
+              <span className="sr-only">{t("whatsNew.unread")}</span>
+            </span>
+          )}
         </button>
-
         <button
+          type="button"
           onClick={(event) => onSettings(event.currentTarget)}
-          className="flex w-full flex-col items-center gap-1 rounded-[9px] border border-transparent px-1 py-2 text-fg-meta transition-colors hover:border-white/[0.08] hover:bg-white/[0.035] hover:text-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35 [@media(max-height:540px)]:py-1"
+          aria-label={t("nav.settings")}
+          title={`${t("navThemed.settings")} · ${t("nav.settings")}`}
+          className={UTILITY_BUTTON}
         >
-          <img src="/icons/sections/settings.png" alt="" aria-hidden="true" draggable={false} className="h-6 w-6 opacity-50" />
-          <span className="text-[10.5px] font-semibold tracking-[0.02em]">{t("nav.settings")}</span>
+          <SettingsNavIcon className="h-8 w-8 opacity-80 group-hover:opacity-100" />
         </button>
-
-        {/* Version/update chip is non-essential during landscape play; hide it at
-            short heights to keep the rail fully visible without scrolling. */}
-        <div className="[@media(max-height:540px)]:hidden">
+        {/* The version chip yields its space to the destinations below lg. */}
+        <div className="hidden lg:block">
           <BuildBadge compact />
         </div>
       </div>

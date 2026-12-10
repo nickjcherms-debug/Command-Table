@@ -146,7 +146,13 @@
       "classic": "Klassisch"
     },
     "cardAnimationPreviewHintHover": "Zum Ansehen darüberfahren",
-    "cardAnimationPreviewHintTap": "Zum Ansehen tippen"
+    "cardAnimationPreviewHintTap": "Zum Ansehen tippen",
+    "hudStyle": "Spieler-HUD",
+    "hudStyleOptions": {
+      "classic": "Klassisch",
+      "grimoire": "Grimoire"
+    },
+    "hudStyleHint": "Grimoire ergänzt dein HUD um ein Register mit jedem Zähler. Klassisch ist das ursprüngliche HUD."
   },
   "flexLayout": {
     "title": "Flexibles Layout",

@@ -96,7 +96,15 @@
       "opponentTurn": "Vez do oponente",
       "yourLife": "Você {{life}}"
     },
-    "credits": "Créditos"
+    "credits": "Créditos",
+    "arcana": {
+      "eyebrow": "Compra o teu destino",
+      "title": "Escolhe um arcano.",
+      "lede": "Cada caminho até à mesa corre num motor de regras completo: tu só tomas as decisões."
+    },
+    "tournament": {
+      "description": "Eventos suíços ou de eliminação direta para o teu grupo de jogo."
+    }
   },
   "loadState": {
     "title": "Carregar Estado do Jogo",
@@ -390,5 +398,25 @@
   "pileSource": {
     "label": "Pilha",
     "default": "Pilha padrão"
+  },
+  "navThemed": {
+    "home": "O Santuário",
+    "play": "Campo de Provas",
+    "online": "Círculo de Invocação",
+    "draft": "A Deslacração",
+    "decks": "Grimórios",
+    "tournament": "O Conclave",
+    "whatsNew": "A Crónica",
+    "settings": "Proteções"
+  },
+  "navThemedShort": {
+    "home": "Santuário",
+    "play": "Provas",
+    "online": "Círculo",
+    "draft": "Selos",
+    "decks": "Grimórios",
+    "tournament": "Conclave",
+    "whatsNew": "Crónica",
+    "settings": "Proteções"
   }
 }

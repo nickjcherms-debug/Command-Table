@@ -96,7 +96,15 @@
       "opponentTurn": "Gegner ist dran",
       "yourLife": "Du {{life}}"
     },
-    "credits": "Credits"
+    "credits": "Credits",
+    "arcana": {
+      "eyebrow": "Zieh dein Schicksal",
+      "title": "Wähle eine Arkana.",
+      "lede": "Jeder Weg an den Tisch läuft über eine vollständige Regel-Engine – du triffst nur die Entscheidungen."
+    },
+    "tournament": {
+      "description": "Schweizer System oder K.-o.-Turniere für deine Spielgruppe."
+    }
   },
   "loadState": {
     "title": "Spielzustand laden",
@@ -390,5 +398,25 @@
   "pileSource": {
     "label": "Stapel",
     "default": "Standardstapel"
+  },
+  "navThemed": {
+    "home": "Das Sanktum",
+    "play": "Prüfstätte",
+    "online": "Beschwörungskreis",
+    "draft": "Die Entsiegelung",
+    "decks": "Zauberbücher",
+    "tournament": "Das Konklave",
+    "whatsNew": "Die Chronik",
+    "settings": "Schutzzauber"
+  },
+  "navThemedShort": {
+    "home": "Sanktum",
+    "play": "Prüfung",
+    "online": "Kreis",
+    "draft": "Entsiegeln",
+    "decks": "Bücher",
+    "tournament": "Konklave",
+    "whatsNew": "Chronik",
+    "settings": "Schutz"
   }
 }
