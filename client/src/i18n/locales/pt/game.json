@@ -1435,7 +1435,7 @@
   },
   "gameSetup": {
     "eyebrow": "Configuração da Partida",
-    "title": "Inicie uma partida.",
+    "title": "Prepara a mesa.",
     "startMatch": "Iniciar Partida",
     "startMatchWithOpponents": "Iniciar Partida ({{count}} op.)",
     "deckNotLegal": "O deck não é válido em {{format}}.",

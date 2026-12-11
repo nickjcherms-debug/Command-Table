@@ -1435,7 +1435,7 @@
   },
   "gameSetup": {
     "eyebrow": "Configuración de la partida",
-    "title": "Empieza una partida.",
+    "title": "Prepara la mesa.",
     "startMatch": "Empezar partida",
     "startMatchWithOpponents": "Empezar partida ({{count}} op.)",
     "deckNotLegal": "El mazo no es legal en {{format}}.",

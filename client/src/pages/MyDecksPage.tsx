@@ -6,10 +6,12 @@ import { useAudioContext } from "../audio/useAudioContext";
 import { ScreenChrome } from "../components/chrome/ScreenChrome";
 import { MenuParticles } from "../components/menu/MenuParticles";
 import { MenuShell } from "../components/menu/MenuShell";
+import { useSectionEyebrow } from "../components/chrome/sectionEyebrow";
 import { MyDecks } from "../components/menu/MyDecks";
 import { useCardDataStore } from "../stores/cardDataStore";
 
 export function MyDecksPage() {
+  const sectionEyebrow = useSectionEyebrow("decks");
   const navigate = useNavigate();
   const { t } = useTranslation("menu");
   useAudioContext("deck_builder");
@@ -30,7 +32,8 @@ export function MyDecksPage() {
       <div className="menu-scene__haze" />
 
       <MenuShell
-        eyebrow={t("myDecksPage.eyebrow")}
+        eyebrow={sectionEyebrow}
+        sigil="decks"
         title={t("myDecksPage.title")}
         description={t("myDecksPage.description")}
         layout="stacked"

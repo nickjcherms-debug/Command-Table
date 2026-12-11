@@ -1849,7 +1849,7 @@
     "selectDeckPrompt": "选择套牌",
     "startMatch": "开始对局",
     "startMatchWithOpponents": "开始对局（{{count}}名对手）",
-    "title": "开始一场对局。",
+    "title": "布置牌桌。",
     "hordeDeck": {
       "title": "Horde Deck",
       "subtitle": "The self-piloting deck your team faces. The engine supplies it — you don't need an AI deck.",

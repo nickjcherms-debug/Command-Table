@@ -1476,7 +1476,7 @@
   },
   "gameSetup": {
     "eyebrow": "対戦設定",
-    "title": "対戦を開始",
+    "title": "卓を整えよ。",
     "startMatch": "対戦を開始",
     "startMatchWithOpponents": "対戦を開始（対戦相手{{count}}人）",
     "deckNotLegal": "{{format}}ではデッキが適正ではありません。",

@@ -1,7 +1,7 @@
 {
   "page": {
     "eyebrow": "Tornei",
-    "landingTitle": "Tornei.",
+    "landingTitle": "Convoca il Conclave.",
     "landingDescription": "Crea un torneo, unisciti con un codice o segui uno già in corso.",
     "detailDescription": "Torneo {{code}}",
     "backToList": "Tutti i tornei"

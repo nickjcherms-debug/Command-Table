@@ -384,7 +384,7 @@
     "grantedFiller": "Dein Pool enthält außerdem bis zu {{maximum}} × {{name}}, nur als Kommandeur verwendbar."
   },
   "landing": {
-    "title": "Draft",
+    "title": "Brich die Siegel.",
     "eyebrow": "Draft",
     "description": "Schneller Draft gegen die KI, baue einen Cube oder veranstalte einen Pod mit Freunden.",
     "startNew": "Neu starten",

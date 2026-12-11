@@ -1,7 +1,7 @@
 {
   "page": {
     "eyebrow": "大会",
-    "landingTitle": "大会",
+    "landingTitle": "評議会を招集せよ。",
     "landingDescription": "大会を作成したり、コードで参加したり、開催中の大会を観戦できます。",
     "detailDescription": "大会 {{code}}",
     "backToList": "大会一覧"

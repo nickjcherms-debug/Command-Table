@@ -6,7 +6,8 @@ import { useNavigate } from "react-router";
 import { ScreenChrome } from "../components/chrome/ScreenChrome";
 import { COMMANDER_DRAFT_ENTRY, WINSTON_DRAFT_ENTRY, draftKindLabels } from "../components/draft/draftKind";
 import { MenuShell } from "../components/menu/MenuShell";
-import { MenuActionTile } from "../components/menu/MenuActionTile";
+import { useSectionEyebrow } from "../components/chrome/sectionEyebrow";
+import { GrimoireModeCard } from "../components/menu/GrimoireModeCard";
 import { PodIcon } from "../components/draft/PodIcon";
 import {
   loadActiveQuickDraft,
@@ -73,6 +74,7 @@ function formatRelativeTime(timestamp: number, t: TFunction<"draft">): string {
 }
 
 export function DraftLandingPage() {
+  const sectionEyebrow = useSectionEyebrow("draft");
   const { t } = useTranslation("draft");
   // The shared bento tile's "Enter" CTA lives in the menu namespace; reuse it
   // rather than duplicating the string into draft locales.
@@ -96,11 +98,11 @@ export function DraftLandingPage() {
       <div className="menu-scene__haze" />
 
       <MenuShell
-        eyebrow={t("landing.eyebrow")}
+        eyebrow={sectionEyebrow}
+        sigil="draft"
         title={t("landing.title")}
         description={t("landing.description")}
         layout="stacked"
-        contentWidthClass="max-w-3xl"
       >
         <div className="flex w-full flex-col">
           {activeDraft && <ActiveDraftCard meta={activeDraft} />}
@@ -112,69 +114,62 @@ export function DraftLandingPage() {
               {t("landing.startNew")}
             </h2>
 
-            {/* Same bento action tiles as the home dashboard — one accent tone
-                per mode — so the draft landing shares the home card grammar. */}
-            <div className="grid grid-cols-1 gap-4 min-[640px]:grid-cols-2">
-              <MenuActionTile
-                tone="arcane"
-                motif="pack"
+            {/* Grimoire mode cards, numbered like the home arcana. */}
+            <div className="grid grid-cols-1 gap-4 min-[640px]:grid-cols-2 min-[1024px]:grid-cols-3">
+              <GrimoireModeCard
+                numeral="i"
                 title={t("landing.quickDraft.title")}
                 description={t("landing.quickDraft.description")}
                 enterLabel={tMenu("home.dashboard.enter")}
-                renderIcon={(cls) => <BotIcon className={cls} />}
+                icon={<BotIcon className="h-6 w-6" />}
                 onClick={() => navigate("/draft/quick")}
               />
-              <MenuActionTile
-                tone="ember"
-                motif="pack"
+              <GrimoireModeCard
+                numeral="ii"
                 title={t("landing.sealed.title")}
                 description={t("landing.sealed.description")}
                 enterLabel={tMenu("home.dashboard.enter")}
-                renderIcon={(cls) => <PackIcon className={cls} />}
+                icon={<PackIcon className="h-6 w-6" />}
                 onClick={() => navigate("/draft/quick?mode=sealed")}
               />
-              <MenuActionTile
-                tone="ember"
-                motif="pack"
+              <GrimoireModeCard
+                numeral="iii"
                 title={t("landing.cubeDraft.title")}
                 description={t("landing.cubeDraft.description")}
                 enterLabel={tMenu("home.dashboard.enter")}
-                renderIcon={(cls) => <CubeIcon className={cls} />}
+                icon={<CubeIcon className="h-6 w-6" />}
                 onClick={() => navigate("/draft/quick?mode=cube")}
               />
-              <MenuActionTile
-                tone="jade"
-                motif="network"
+              <GrimoireModeCard
+                numeral="iv"
                 title={t("landing.podDraft.title")}
                 description={effectiveOffline
                   ? t("offline.startUnavailable")
                   : t("landing.podDraft.description")}
                 enterLabel={tMenu("home.dashboard.enter")}
-                renderIcon={(cls) => <PodIcon className={cls} />}
+                icon={<PodIcon className="h-6 w-6" />}
                 onClick={() => navigate("/draft-pod")}
                 disabled={effectiveOffline}
               />
-              <MenuActionTile
-                tone="arcane"
-                motif="network"
+              <GrimoireModeCard
+                numeral="v"
                 title={t("landing.commanderDraft.title")}
                 description={effectiveOffline
                   ? t("offline.startUnavailable")
                   : t("landing.commanderDraft.description")}
                 enterLabel={tMenu("home.dashboard.enter")}
-                renderIcon={(cls) => <CrownIcon className={cls} />}
+                icon={<CrownIcon className="h-6 w-6" />}
                 onClick={() => navigate(`/draft-pod?kind=${COMMANDER_DRAFT_ENTRY}`)}
                 disabled={effectiveOffline}
               />
-              <MenuActionTile
-                tone="ember"
-                motif="network"
+              <GrimoireModeCard
+                numeral="vi"
                 title={t("landing.winstonDraft.title")}
                 description={effectiveOffline
                   ? t("offline.startUnavailable")
                   : t("landing.winstonDraft.description")}
                 enterLabel={tMenu("home.dashboard.enter")}
-                renderIcon={(cls) => <PilesIcon className={cls} />}
+                icon={<PilesIcon className="h-6 w-6" />}
                 onClick={() => navigate(`/draft-pod?kind=${WINSTON_DRAFT_ENTRY}`)}
                 disabled={effectiveOffline}
               />

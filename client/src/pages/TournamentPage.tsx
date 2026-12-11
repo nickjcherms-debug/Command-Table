@@ -13,6 +13,7 @@ import { formatMetadata } from "../data/formatRegistry";
 import { useInShell } from "../components/chrome/ShellContext";
 import { MenuParticles } from "../components/menu/MenuParticles";
 import { MenuPanel, MenuShell } from "../components/menu/MenuShell";
+import { useSectionEyebrow } from "../components/chrome/sectionEyebrow";
 import { menuButtonClass } from "../components/menu/buttonStyles";
 import { PairingsList } from "../components/tournament/PairingsList";
 import { ReportResultDialog } from "../components/tournament/ReportResultDialog";
@@ -61,6 +62,7 @@ type BusyKind = "start" | "end" | "drop" | "report";
  * ever writes `view` from an RPC return value — see the note above `run`.
  */
 export function TournamentPage() {
+  const sectionEyebrow = useSectionEyebrow("tournament");
   const { code = "" } = useParams<{ code: string }>();
   const { t } = useTranslation("tournament");
   const navigate = useNavigate();
@@ -376,11 +378,11 @@ export function TournamentPage() {
       <ScreenChrome onBack={() => navigate("/tournament")} />
 
       <MenuShell
-        eyebrow={t("page.eyebrow")}
+        eyebrow={sectionEyebrow}
+        sigil="tournament"
         title={view?.summary.name}
         description={t("page.detailDescription", { code })}
         layout="stacked"
-        contentWidthClass="max-w-4xl"
       >
         <div className="flex w-full flex-col gap-6">
           <button

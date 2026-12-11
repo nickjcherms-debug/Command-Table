@@ -28,6 +28,7 @@ import { PileSourceChoice } from "../components/menu/PileSourceChoice";
 import { FormatPicker } from "../components/menu/FormatPicker";
 import { MenuParticles } from "../components/menu/MenuParticles";
 import { MenuPanel, MenuShell } from "../components/menu/MenuShell";
+import { useSectionEyebrow } from "../components/chrome/sectionEyebrow";
 import { MyDecks, StatusBadge } from "../components/menu/MyDecks";
 import { IntegerField } from "../components/ui/IntegerField";
 import { ModalPanelShell } from "../components/ui/ModalPanelShell";
@@ -82,6 +83,7 @@ function setupDefaults(format: GameFormat): FormatConfig | null {
 // --- Component ---
 
 export function GameSetupPage() {
+  const sectionEyebrow = useSectionEyebrow("play");
   const { t } = useTranslation(["game", "common"]);
   const navigate = useNavigate();
   const location = useLocation();
@@ -383,7 +385,8 @@ export function GameSetupPage() {
       <div className="menu-scene__haze" />
 
       <MenuShell
-        eyebrow={t("gameSetup.eyebrow")}
+        eyebrow={sectionEyebrow}
+        sigil="play"
         title={t("gameSetup.title")}
         layout="stacked"
         aside={(() => {

@@ -1,7 +1,7 @@
 {
   "page": {
     "eyebrow": "Turniere",
-    "landingTitle": "Turniere.",
+    "landingTitle": "Rufe das Konklave ein.",
     "landingDescription": "Erstelle ein Turnier, tritt mit einem Code bei oder verfolge ein laufendes.",
     "detailDescription": "Turnier {{code}}",
     "backToList": "Alle Turniere"

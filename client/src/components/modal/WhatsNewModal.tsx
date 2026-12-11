@@ -129,7 +129,13 @@ export function WhatsNewModal({
 
   return (
     <DialogShell
-      eyebrow="CommandTable"
+      eyebrow={
+        <span className="flex items-center gap-2">
+          <img src="/icons/sections/whats-new.png" alt="" aria-hidden="true" className="h-7 w-7" />
+          {t("navThemed.whatsNew")}
+        </span>
+      }
+      eyebrowClassName="text-ember"
       title={t("whatsNew.title")}
       size="lg"
       onClose={onClose}
@@ -139,7 +145,7 @@ export function WhatsNewModal({
         // scrolls beneath them, so the user can re-search or page without
         // scrolling back up. Matches the dialog's own surface colour so the
         // pinned bar reads as chrome, not content.
-        <div className="sticky top-0 z-10 border-b border-white/5 bg-[#0b1020]/96 px-3 py-3 backdrop-blur lg:px-5">
+        <div className="sticky top-0 z-10 border-b border-ember/20 bg-[#1b1229]/96 px-3 py-3 backdrop-blur lg:px-5">
           <div className="relative">
             <input
               type="search"

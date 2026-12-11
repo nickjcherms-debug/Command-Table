@@ -1435,7 +1435,7 @@
   },
   "gameSetup": {
     "eyebrow": "Configuration du match",
-    "title": "Démarrez un match.",
+    "title": "Dresse la table.",
     "startMatch": "Démarrer le match",
     "startMatchWithOpponents": "Démarrer le match ({{count}} adv.)",
     "deckNotLegal": "Le deck n'est pas légal en {{format}}.",

@@ -13,6 +13,9 @@ interface ModalPanelShellProps {
   onClose: () => void;
   children: React.ReactNode;
   eyebrow?: string;
+  /** Optional section seal beside the title: a file name under
+   *  `/icons/sections/` (e.g. `"settings"`). */
+  sigil?: string;
   maxWidthClassName?: string;
   bodyClassName?: string;
   /** Override the outer overlay z-index/stacking (default `z-50`). */
@@ -28,6 +31,7 @@ export function ModalPanelShell({
   onClose,
   children,
   eyebrow,
+  sigil,
   maxWidthClassName = "max-w-4xl",
   bodyClassName = "",
   overlayClassName = "z-50",
@@ -73,33 +77,44 @@ export function ModalPanelShell({
                   aria-modal="true"
                   aria-labelledby={titleId}
                   tabIndex={-1}
-                  className={`card-scale-reset relative z-10 flex h-full w-full flex-col overflow-hidden border-white/10 bg-[#0b1020] pt-[env(safe-area-inset-top)] shadow-[0_18px_48px_rgba(0,0,0,0.48)] lg:h-auto lg:max-h-[calc(100vh_-_3rem_-_env(safe-area-inset-top)_-_env(safe-area-inset-bottom))] lg:rounded-[12px] lg:border lg:pt-0 ${maxWidthClassName}`}
+                  className={`card-scale-reset relative z-10 flex h-full w-full flex-col overflow-hidden border-ember/45 bg-[#1b1229] pt-[env(safe-area-inset-top)] shadow-[0_18px_48px_rgba(0,0,0,0.48)] lg:h-auto lg:max-h-[calc(100vh_-_3rem_-_env(safe-area-inset-top)_-_env(safe-area-inset-bottom))] lg:rounded-[12px] lg:border lg:pt-0 ${maxWidthClassName}`}
                   initial={{ scale: 0.97, opacity: 0, y: 10 }}
                   animate={{ scale: 1, opacity: 1, y: 0 }}
                   exit={{ scale: 0.97, opacity: 0, y: 10 }}
                   transition={{ duration: 0.2, ease: "easeOut" }}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className="flex items-start justify-between gap-3 border-b border-white/10 px-4 py-4 lg:gap-4 lg:px-6 lg:py-5">
-                    <div className="min-w-0">
-                      {resolvedEyebrow && (
-                        <div className="text-[0.62rem] uppercase tracking-[0.22em] text-slate-500 lg:text-[0.68rem]">
-                          {resolvedEyebrow}
-                        </div>
+                  <div className="flex items-start justify-between gap-3 border-b border-ember/25 bg-[#160f22] px-4 py-4 lg:gap-4 lg:px-6 lg:py-5">
+                    <div className="flex min-w-0 items-center gap-3 lg:gap-4">
+                      {sigil && (
+                        <img
+                          src={`/icons/sections/${sigil}.png`}
+                          alt=""
+                          aria-hidden="true"
+                          draggable={false}
+                          className="h-10 w-10 shrink-0 lg:h-12 lg:w-12"
+                        />
                       )}
-                      <h2
-                        id={titleId}
-                        className="mt-1 text-lg font-semibold text-white lg:text-xl"
-                      >
-                        {title}
-                      </h2>
-                      {subtitle && (
-                        <p className="mt-1 text-sm text-slate-400">{subtitle}</p>
-                      )}
+                      <div className="min-w-0">
+                        {resolvedEyebrow && (
+                          <div className="text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-ember lg:text-[0.68rem]">
+                            {resolvedEyebrow}
+                          </div>
+                        )}
+                        <h2
+                          id={titleId}
+                          className="mt-1 font-grimoire text-2xl font-bold leading-tight text-ember-text lg:text-[1.75rem]"
+                        >
+                          {title}
+                        </h2>
+                        {subtitle && (
+                          <p className="mt-1 text-sm text-fg-muted">{subtitle}</p>
+                        )}
+                      </div>
                     </div>
                     <button
                       onClick={onClose}
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border border-white/10 bg-slate-950/80 text-slate-400 transition hover:bg-slate-900 hover:text-white lg:h-11 lg:w-11"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-ember/40 bg-transparent text-ember-text transition hover:border-ember hover:bg-white/[0.04] lg:h-11 lg:w-11"
                       aria-label={t("actions.closeNamed", { name: title })}
                     >
                       <svg

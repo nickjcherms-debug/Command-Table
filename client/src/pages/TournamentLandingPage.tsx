@@ -7,6 +7,7 @@ import { ScreenChrome } from "../components/chrome/ScreenChrome";
 import { useInShell } from "../components/chrome/ShellContext";
 import { MenuParticles } from "../components/menu/MenuParticles";
 import { MenuPanel, MenuShell } from "../components/menu/MenuShell";
+import { useSectionEyebrow } from "../components/chrome/sectionEyebrow";
 import { menuButtonClass } from "../components/menu/buttonStyles";
 import { CreateTournamentForm } from "../components/tournament/CreateTournamentForm";
 import { TournamentListItem } from "../components/tournament/TournamentListItem";
@@ -31,6 +32,7 @@ import {
  * given, never sorted, filtered or re-ranked here.
  */
 export function TournamentLandingPage() {
+  const sectionEyebrow = useSectionEyebrow("tournament");
   const { t } = useTranslation("tournament");
   const navigate = useNavigate();
   const embedded = useInShell();
@@ -181,11 +183,11 @@ export function TournamentLandingPage() {
       <ScreenChrome onBack={() => navigate("/")} />
 
       <MenuShell
-        eyebrow={t("page.eyebrow")}
+        eyebrow={sectionEyebrow}
+        sigil="tournament"
         title={t("page.landingTitle")}
         description={t("page.landingDescription")}
         layout="stacked"
-        contentWidthClass="max-w-3xl"
       >
         <div className="flex w-full flex-col gap-6">
           {(failure !== null || offline) && (
@@ -203,100 +205,108 @@ export function TournamentLandingPage() {
             </div>
           )}
 
-          <section className="flex w-full flex-col gap-3">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-400">
-              {t("list.heading")}
-            </h2>
-            {tournaments === null ? (
-              <p className="text-sm text-gray-500">{t("list.loading")}</p>
-            ) : tournaments.length === 0 ? (
-              <p className="text-sm text-gray-500">{t("list.empty")}</p>
-            ) : (
-              <ul className="flex flex-col gap-2">
-                {tournaments.map((summary) => {
-                  // The badge lives in this `<li>`, not inside
-                  // `TournamentListItem` — that component's props are frozen.
-                  // `"spectating"` is suppressed because a list where every
-                  // row reads "Spectating" is noise; "Organizer"/"Entered" is
-                  // the at-a-glance fact the badge exists for.
-                  const relation = viewerRelation(
-                    viewerRoles(tournamentCredentials[summary.code]),
-                  );
-                  return (
-                    <li
-                      key={summary.code}
-                      className="flex items-center gap-2"
-                    >
-                      {relation !== "spectating" && (
-                        <span className="flex-shrink-0 rounded-[5px] border border-amber-300/20 bg-amber-500/15 px-1.5 py-0.5 text-xs font-semibold text-amber-200">
-                          {t(`labels.${relation}`)}
-                        </span>
-                      )}
-                      <TournamentListItem
-                        summary={summary}
-                        onOpen={(code) => navigate(`/tournament/${code}`)}
-                      />
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
+          {/* Open tournaments and join-by-code on the left; the create form
+              stands beside them, as in the grimoire design. */}
+          <div className="flex w-full flex-wrap items-start gap-6">
+            <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-6">
+              <MenuPanel>
+                <form
+                  className="flex flex-col gap-3"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void handleJoin();
+                  }}
+                >
+                  <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-400">
+                    {t("join.heading")}
+                  </h2>
+                  <label className="flex flex-col gap-1 text-xs text-slate-400">
+                    <span id={joinCodeId}>{t("join.codeLabel")}</span>
+                    <input
+                      aria-labelledby={joinCodeId}
+                      value={joinCode}
+                      onChange={(event) => setJoinCode(event.target.value)}
+                      placeholder={t("join.codePlaceholder")}
+                      className="rounded-[8px] border border-white/10 bg-black/30 px-3 py-2 text-sm text-white"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1 text-xs text-slate-400">
+                    <span id={joinNameId}>{t("join.displayNameLabel")}</span>
+                    <input
+                      aria-labelledby={joinNameId}
+                      value={joinName}
+                      onChange={(event) => setJoinName(event.target.value)}
+                      placeholder={t("join.displayNamePlaceholder")}
+                      className="rounded-[8px] border border-white/10 bg-black/30 px-3 py-2 text-sm text-white"
+                    />
+                  </label>
+                  <button
+                    type="submit"
+                    disabled={busy === "join"}
+                    className={menuButtonClass({
+                      tone: "emerald",
+                      size: "sm",
+                      disabled: busy === "join",
+                      className: "self-start",
+                    })}
+                  >
+                    {busy === "join" ? t("join.submitting") : t("join.submit")}
+                  </button>
+                </form>
+              </MenuPanel>
+              <section className="flex w-full flex-col gap-3">
+                <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-400">
+                  {t("list.heading")}
+                </h2>
+                {tournaments === null ? (
+                  <p className="text-sm text-gray-500">{t("list.loading")}</p>
+                ) : tournaments.length === 0 ? (
+                  <p className="text-sm text-gray-500">{t("list.empty")}</p>
+                ) : (
+                  <ul className="flex flex-col gap-2">
+                    {tournaments.map((summary) => {
+                      // The badge lives in this `<li>`, not inside
+                      // `TournamentListItem` — that component's props are frozen.
+                      // `"spectating"` is suppressed because a list where every
+                      // row reads "Spectating" is noise; "Organizer"/"Entered" is
+                      // the at-a-glance fact the badge exists for.
+                      const relation = viewerRelation(
+                        viewerRoles(tournamentCredentials[summary.code]),
+                      );
+                      return (
+                        <li
+                          key={summary.code}
+                          className="flex items-center gap-2"
+                        >
+                          {relation !== "spectating" && (
+                            <span className="flex-shrink-0 rounded-[5px] border border-amber-300/20 bg-amber-500/15 px-1.5 py-0.5 text-xs font-semibold text-amber-200">
+                              {t(`labels.${relation}`)}
+                            </span>
+                          )}
+                          <TournamentListItem
+                            summary={summary}
+                            onOpen={(code) => navigate(`/tournament/${code}`)}
+                          />
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </section>
 
-          <MenuPanel>
-            <CreateTournamentForm
-              submitting={busy === "create"}
-              onSubmit={(req) => {
-                void handleCreate(req);
-              }}
-            />
-          </MenuPanel>
+            </div>
+            <div className="flex min-w-0 flex-[1_1_340px] flex-col gap-6">
+              <MenuPanel>
+                <CreateTournamentForm
+                  submitting={busy === "create"}
+                  onSubmit={(req) => {
+                    void handleCreate(req);
+                  }}
+                />
+              </MenuPanel>
 
-          <MenuPanel>
-            <form
-              className="flex flex-col gap-3"
-              onSubmit={(event) => {
-                event.preventDefault();
-                void handleJoin();
-              }}
-            >
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-400">
-                {t("join.heading")}
-              </h2>
-              <label className="flex flex-col gap-1 text-xs text-slate-400">
-                <span id={joinCodeId}>{t("join.codeLabel")}</span>
-                <input
-                  aria-labelledby={joinCodeId}
-                  value={joinCode}
-                  onChange={(event) => setJoinCode(event.target.value)}
-                  placeholder={t("join.codePlaceholder")}
-                  className="rounded-[8px] border border-white/10 bg-black/30 px-3 py-2 text-sm text-white"
-                />
-              </label>
-              <label className="flex flex-col gap-1 text-xs text-slate-400">
-                <span id={joinNameId}>{t("join.displayNameLabel")}</span>
-                <input
-                  aria-labelledby={joinNameId}
-                  value={joinName}
-                  onChange={(event) => setJoinName(event.target.value)}
-                  placeholder={t("join.displayNamePlaceholder")}
-                  className="rounded-[8px] border border-white/10 bg-black/30 px-3 py-2 text-sm text-white"
-                />
-              </label>
-              <button
-                type="submit"
-                disabled={busy === "join"}
-                className={menuButtonClass({
-                  tone: "emerald",
-                  size: "sm",
-                  disabled: busy === "join",
-                  className: "self-start",
-                })}
-              >
-                {busy === "join" ? t("join.submitting") : t("join.submit")}
-              </button>
-            </form>
-          </MenuPanel>
+            </div>
+          </div>
         </div>
       </MenuShell>
     </div>

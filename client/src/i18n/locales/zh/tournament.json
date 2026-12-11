@@ -1,7 +1,7 @@
 {
   "page": {
     "eyebrow": "赛事",
-    "landingTitle": "赛事。",
+    "landingTitle": "召集议会。",
     "landingDescription": "创建赛事、使用代码加入，或关注正在进行的赛事。",
     "detailDescription": "赛事 {{code}}",
     "backToList": "全部赛事"

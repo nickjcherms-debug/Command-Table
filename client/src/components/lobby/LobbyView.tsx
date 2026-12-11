@@ -444,7 +444,7 @@ export function LobbyView({
   const serverHost = (hostingServer ?? "").replace(/^wss?:\/\//, "").split("/")[0];
 
   return (
-    <MenuPanel className="relative z-10 flex w-full max-w-3xl flex-col gap-6 px-3 py-6 sm:px-5">
+    <MenuPanel className="relative z-10 flex w-full flex-col gap-6 px-3 py-6 sm:px-5">
       <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="text-[0.68rem] uppercase tracking-[0.22em] text-slate-500">
           {t("lobbyView.onlineLobby")}
@@ -481,154 +481,163 @@ export function LobbyView({
         </div>
       </div>
 
-      {/* Format filter — MenuSelect opens a bottom sheet below 820px (shell tab
-          bar width) so the long format roster never covers the lobby form.
-          Desktop keeps the anchored dropdown. min-h-44px + text-base meet the
-          44/48px touch-target rule and prevent iOS focus-zoom. */}
-      <div className="flex min-h-[44px] w-full items-center gap-2 self-stretch rounded-[10px] border border-white/10 bg-black/25 px-3 py-1 shadow-[0_8px_22px_rgba(0,0,0,0.18)] backdrop-blur-sm sm:w-auto sm:self-start">
-        <span className="shrink-0 text-[0.62rem] font-medium uppercase tracking-[0.18em] text-gray-500">
-          {t("lobbyView.format")}
-        </span>
-        <MenuSelect
-          ariaLabel={t("lobbyView.format")}
-          label={formatMenuLabel}
-          selectedValue={formatFilter ?? FILTER_ALL_SENTINEL}
-          items={[{ value: FILTER_ALL_SENTINEL, label: t("lobbyView.allFormats") }]}
-          groups={formatMenuGroups}
-          onSelect={(value) =>
-            setFormatFilter(
-              value === FILTER_ALL_SENTINEL ? null : (value as GameFormat),
-            )
-          }
-          wrapperClassName="min-w-0 flex-1 sm:min-w-[10rem]"
-          className="min-h-[44px] rounded-none border-0 bg-transparent px-0 py-1.5 text-base font-medium text-white shadow-none hover:bg-transparent focus-visible:ring-white/20"
-        />
-      </div>
-
-      {showRoomTypeFilter && (
-        <div className="grid grid-cols-2 rounded-[10px] border border-white/10 bg-black/25 p-1 shadow-[0_8px_22px_rgba(0,0,0,0.18)] backdrop-blur-sm sm:flex">
-          {ROOM_TYPE_FILTERS.map((opt) => (
-            <button
-              key={opt.value}
-              onClick={() => setRoomTypeFilter(opt.value)}
-              className={`min-h-11 rounded-[7px] px-3 py-1 text-xs font-medium transition-colors ${
-                roomTypeFilter === opt.value
-                  ? "bg-white/12 text-white"
-                  : "text-gray-400 hover:bg-white/5 hover:text-gray-200"
-              }`}
-            >
-              {t(opt.labelKey)}
-            </button>
-          ))}
-        </div>
-      )}
-
-      <div className="w-full space-y-3">
-        <div className="text-[0.68rem] uppercase tracking-[0.22em] text-slate-500">{t("lobbyView.openTables")}</div>
-        {filteredEntries.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 rounded-[10px] border border-dashed border-white/10 bg-black/12 px-4 py-6 text-center backdrop-blur-sm">
-            <p className="text-sm text-gray-400">
-              {formatFilter
-                ? t("lobbyView.noFormatGames", { format: formatFilter })
-                : t("lobbyView.noOpenGames")}
-            </p>
-            {formatFilter && (
-              <button
-                type="button"
-                onClick={() => setFormatFilter(null)}
-                className={menuButtonClass({ tone: "neutral", size: "sm" })}
-              >
-                {t("lobbyView.showAllFormats")}
-              </button>
-            )}
+      {/* Open tables (with their filters) on the left; joining by code and
+          hosting stand beside them on wide screens, stacking below on phones. */}
+      <div className="flex w-full flex-wrap items-start gap-6">
+        <div className="flex min-w-0 flex-[999_1_480px] flex-col gap-6">
+          {/* Format filter — MenuSelect opens a bottom sheet below 820px (shell tab
+              bar width) so the long format roster never covers the lobby form.
+              Desktop keeps the anchored dropdown. min-h-44px + text-base meet the
+              44/48px touch-target rule and prevent iOS focus-zoom. */}
+          <div className="flex min-h-[44px] w-full items-center gap-2 self-stretch rounded-[10px] border border-white/10 bg-black/25 px-3 py-1 shadow-[0_8px_22px_rgba(0,0,0,0.18)] backdrop-blur-sm sm:w-auto sm:self-start">
+            <span className="shrink-0 text-[0.62rem] font-medium uppercase tracking-[0.18em] text-gray-500">
+              {t("lobbyView.format")}
+            </span>
+            <MenuSelect
+              ariaLabel={t("lobbyView.format")}
+              label={formatMenuLabel}
+              selectedValue={formatFilter ?? FILTER_ALL_SENTINEL}
+              items={[{ value: FILTER_ALL_SENTINEL, label: t("lobbyView.allFormats") }]}
+              groups={formatMenuGroups}
+              onSelect={(value) =>
+                setFormatFilter(
+                  value === FILTER_ALL_SENTINEL ? null : (value as GameFormat),
+                )
+              }
+              wrapperClassName="min-w-0 flex-1 sm:min-w-[10rem]"
+              className="min-h-[44px] rounded-none border-0 bg-transparent px-0 py-1.5 text-base font-medium text-white shadow-none hover:bg-transparent focus-visible:ring-white/20"
+            />
           </div>
-        ) : (
-          <div className="flex flex-col gap-2 min-[820px]:max-h-64 min-[820px]:overflow-y-auto">
-            {filteredEntries.map((entry) => (
-              <GameListItem
-                // Keyed by source too: `game_code` is unique per authority,
-                // not across the merged multi-source list.
-                key={`${entry.source.url}:${entry.game.game_code}`}
-                entry={entry}
-                onJoin={handleJoinFromList}
-                hostGameCode={hostGameCode}
-                healthHint={hintByUrl.get(entry.source.url) ?? null}
-              />
-            ))}
-          </div>
-        )}
-      </div>
 
-      <div className="w-full space-y-3">
-        <div className="text-[0.68rem] uppercase tracking-[0.22em] text-slate-500">
-          {t("lobbyView.joinATable")}
-        </div>
-        <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center">
-          <input
-            type="text"
-            value={joinCode}
-            onChange={(e) => setJoinCode(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleJoinByCode()}
-            placeholder={t("lobbyView.serverCodePlaceholder")}
-            className="min-w-0 flex-1 rounded-[8px] border border-white/10 bg-black/25 px-4 py-2 font-mono text-sm tracking-wider text-white placeholder-gray-500 outline-none backdrop-blur-sm focus:border-white/20"
-          />
-          <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
-            <button
-              onClick={handleJoinByCode}
-              disabled={!joinCode.trim()}
-              className={menuButtonClass({
-                tone: "cyan",
-                size: "sm",
-                disabled: !joinCode.trim(),
-                className: "flex-1 sm:flex-none",
-              })}
-            >
-              {t("lobbyView.join")}
-            </button>
-            {onSpectate && (
-              <button
-                type="button"
-                onClick={handleSpectateByCode}
-                disabled={!joinCode.trim()}
-                className={menuButtonClass({
-                  tone: "neutral",
-                  size: "sm",
-                  disabled: !joinCode.trim(),
-                  className: "flex-1 sm:flex-none",
-                })}
-              >
-                {t("lobbyView.watch")}
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="flex w-full flex-col gap-3 border-t border-white/8 pt-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <div className="text-[0.68rem] uppercase tracking-[0.22em] text-slate-500">{t("lobbyView.host")}</div>
-          <div className="mt-1 text-sm text-slate-400">
-            {t("lobbyView.hostServerDescription")}
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          {onHostDraft && (
-            <button
-              onClick={onHostDraft}
-              className={menuButtonClass({ tone: "purple", size: "md" })}
-            >
-              {t("lobbyView.hostDraft")}
-            </button>
+          {showRoomTypeFilter && (
+            <div className="grid grid-cols-2 rounded-[10px] border border-white/10 bg-black/25 p-1 shadow-[0_8px_22px_rgba(0,0,0,0.18)] backdrop-blur-sm sm:flex">
+              {ROOM_TYPE_FILTERS.map((opt) => (
+                <button
+                  key={opt.value}
+                  onClick={() => setRoomTypeFilter(opt.value)}
+                  className={`min-h-11 rounded-[7px] px-3 py-1 text-xs font-medium transition-colors ${
+                    roomTypeFilter === opt.value
+                      ? "bg-white/12 text-white"
+                      : "text-gray-400 hover:bg-white/5 hover:text-gray-200"
+                  }`}
+                >
+                  {t(opt.labelKey)}
+                </button>
+              ))}
+            </div>
           )}
-          {/* One entry point into Host Game, which is where the P2P /
-              Official Server choice is made. Seeds host-setup with the lobby's
-              active format filter on the way. */}
-          <button
-            onClick={handleHost}
-            className={menuButtonClass({ tone: "emerald", size: "md" })}
-          >
-            {t("lobbyView.hostGame")}
-          </button>
+
+          <div className="w-full space-y-3">
+            <div className="text-[0.68rem] uppercase tracking-[0.22em] text-slate-500">{t("lobbyView.openTables")}</div>
+            {filteredEntries.length === 0 ? (
+              <div className="flex flex-col items-center gap-3 rounded-[10px] border border-dashed border-white/10 bg-black/12 px-4 py-6 text-center backdrop-blur-sm">
+                <p className="text-sm text-gray-400">
+                  {formatFilter
+                    ? t("lobbyView.noFormatGames", { format: formatFilter })
+                    : t("lobbyView.noOpenGames")}
+                </p>
+                {formatFilter && (
+                  <button
+                    type="button"
+                    onClick={() => setFormatFilter(null)}
+                    className={menuButtonClass({ tone: "neutral", size: "sm" })}
+                  >
+                    {t("lobbyView.showAllFormats")}
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="flex flex-col gap-2">
+                {filteredEntries.map((entry) => (
+                  <GameListItem
+                    // Keyed by source too: `game_code` is unique per authority,
+                    // not across the merged multi-source list.
+                    key={`${entry.source.url}:${entry.game.game_code}`}
+                    entry={entry}
+                    onJoin={handleJoinFromList}
+                    hostGameCode={hostGameCode}
+                    healthHint={hintByUrl.get(entry.source.url) ?? null}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+
+        </div>
+        <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-6 rounded-[14px] border border-ember/30 bg-[#1b1229]/80 p-4">
+          <div className="w-full space-y-3">
+            <div className="text-[0.68rem] uppercase tracking-[0.22em] text-slate-500">
+              {t("lobbyView.joinATable")}
+            </div>
+            <div className="flex w-full flex-col gap-2">
+              <input
+                type="text"
+                value={joinCode}
+                onChange={(e) => setJoinCode(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleJoinByCode()}
+                placeholder={t("lobbyView.serverCodePlaceholder")}
+                className="min-w-0 flex-1 rounded-[8px] border border-white/10 bg-black/25 px-4 py-2 font-mono text-sm tracking-wider text-white placeholder-gray-500 outline-none backdrop-blur-sm focus:border-white/20"
+              />
+              <div className="flex w-full shrink-0 items-center gap-2">
+                <button
+                  onClick={handleJoinByCode}
+                  disabled={!joinCode.trim()}
+                  className={menuButtonClass({
+                    tone: "cyan",
+                    size: "sm",
+                    disabled: !joinCode.trim(),
+                    className: "flex-1",
+                  })}
+                >
+                  {t("lobbyView.join")}
+                </button>
+                {onSpectate && (
+                  <button
+                    type="button"
+                    onClick={handleSpectateByCode}
+                    disabled={!joinCode.trim()}
+                    className={menuButtonClass({
+                      tone: "neutral",
+                      size: "sm",
+                      disabled: !joinCode.trim(),
+                      className: "flex-1",
+                    })}
+                  >
+                    {t("lobbyView.watch")}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex w-full flex-col gap-3 border-t border-ember/20 pt-4">
+            <div className="min-w-0">
+              <div className="text-[0.68rem] uppercase tracking-[0.22em] text-slate-500">{t("lobbyView.host")}</div>
+              <div className="mt-1 text-sm text-slate-400">
+                {t("lobbyView.hostServerDescription")}
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {onHostDraft && (
+                <button
+                  onClick={onHostDraft}
+                  className={menuButtonClass({ tone: "purple", size: "md" })}
+                >
+                  {t("lobbyView.hostDraft")}
+                </button>
+              )}
+              {/* One entry point into Host Game, which is where the P2P /
+                  Official Server choice is made. Seeds host-setup with the lobby's
+                  active format filter on the way. */}
+              <button
+                onClick={handleHost}
+                className={menuButtonClass({ tone: "emerald", size: "md" })}
+              >
+                {t("lobbyView.hostGame")}
+              </button>
+            </div>
+          </div>
+
         </div>
       </div>
 

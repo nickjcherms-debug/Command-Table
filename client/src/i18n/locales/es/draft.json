@@ -384,7 +384,7 @@
     "grantedFiller": "Tu reserva también incluye hasta {{maximum}} × {{name}}, utilizable solo como tu comandante."
   },
   "landing": {
-    "title": "Draft",
+    "title": "Rompe los sellos.",
     "eyebrow": "Draft",
     "description": "Haz un draft rápido contra la IA, crea un cubo o organiza un pod con amigos.",
     "startNew": "Empezar nuevo",

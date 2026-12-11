@@ -1,7 +1,7 @@
 {
   "page": {
     "eyebrow": "Torneos",
-    "landingTitle": "Torneos.",
+    "landingTitle": "Convoca el Cónclave.",
     "landingDescription": "Crea un torneo, únete con un código o sigue uno que ya esté en marcha.",
     "detailDescription": "Torneo {{code}}",
     "backToList": "Todos los torneos"

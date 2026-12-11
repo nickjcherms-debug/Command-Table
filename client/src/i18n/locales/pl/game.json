@@ -1435,7 +1435,7 @@
   },
   "gameSetup": {
     "eyebrow": "Konfiguracja meczu",
-    "title": "Rozpocznij mecz.",
+    "title": "Przygotuj stół.",
     "startMatch": "Rozpocznij mecz",
     "startMatchWithOpponents": "Rozpocznij mecz ({{count}} przec.)",
     "deckNotLegal": "Talia nie jest dozwolona w formacie {{format}}.",

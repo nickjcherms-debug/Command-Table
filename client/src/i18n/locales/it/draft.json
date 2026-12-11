@@ -384,7 +384,7 @@
     "grantedFiller": "La tua riserva include anche fino a {{maximum}} × {{name}}, utilizzabile solo come comandante."
   },
   "landing": {
-    "title": "Draft",
+    "title": "Spezza i sigilli.",
     "eyebrow": "Draft",
     "description": "Fai un draft veloce contro l’IA, crea un cube oppure ospita un pod con gli amici.",
     "startNew": "Inizia nuovo",

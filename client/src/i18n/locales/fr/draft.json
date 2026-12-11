@@ -384,7 +384,7 @@
     "grantedFiller": "Votre réserve comprend également jusqu'à {{maximum}} × {{name}}, utilisable uniquement comme commandant."
   },
   "landing": {
-    "title": "Draft",
+    "title": "Brise les sceaux.",
     "eyebrow": "Draft",
     "description": "Draftez rapidement contre l’IA, créez un cube ou organisez un pod entre amis.",
     "startNew": "Démarrer un nouveau",

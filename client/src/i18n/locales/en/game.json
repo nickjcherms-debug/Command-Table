@@ -1476,7 +1476,7 @@
   },
   "gameSetup": {
     "eyebrow": "Match Setup",
-    "title": "Start a match.",
+    "title": "Set the table.",
     "startMatch": "Start Match",
     "startMatchWithOpponents": "Start Match ({{count}} opp.)",
     "deckNotLegal": "Deck is not legal in {{format}}.",

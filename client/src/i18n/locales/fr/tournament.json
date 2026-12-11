@@ -1,7 +1,7 @@
 {
   "page": {
     "eyebrow": "Tournois",
-    "landingTitle": "Tournois.",
+    "landingTitle": "Réunis le Conclave.",
     "landingDescription": "Créez un tournoi, rejoignez-en un avec un code, ou suivez-en un déjà en cours.",
     "detailDescription": "Tournoi {{code}}",
     "backToList": "Tous les tournois"

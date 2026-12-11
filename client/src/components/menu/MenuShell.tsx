@@ -6,6 +6,9 @@ import { useInShell } from "../chrome/ShellContext";
 interface MenuShellProps {
   eyebrow?: string;
   title?: string;
+  /** Section seal shown beside the eyebrow and title: a file name under
+   *  `/icons/sections/` (e.g. `"play"`), the grimoire icon for that section. */
+  sigil?: string;
   description?: string;
   /** Custom header node, rendered in place of the eyebrow/title/description for
    *  panes whose masthead doesn't fit that model (e.g. the home dashboard's
@@ -27,6 +30,7 @@ interface MenuShellProps {
 export function MenuShell({
   eyebrow,
   title,
+  sigil,
   description,
   header,
   aside,
@@ -79,34 +83,45 @@ export function MenuShell({
         {hasHeader && (
           <section className={`flex w-full flex-col ${centered ? "items-center" : "items-start"}`}>
             {header ?? (
-              <>
-                {eyebrow && (
-                  <div className="menu-kicker text-amber-100/58">
-                    {eyebrow}
-                  </div>
+              <div className={`flex w-full flex-col gap-4 sm:flex-row sm:items-center sm:gap-5 ${centered ? "items-center sm:justify-center" : ""}`}>
+                {sigil && (
+                  <img
+                    src={`/icons/sections/${sigil}.png`}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    className="h-14 w-14 shrink-0 sm:h-[72px] sm:w-[72px]"
+                  />
                 )}
-                {title && (
-                  <h1
-                    className={[
-                      "menu-display text-balance text-[2.4rem] leading-[1.02] text-white sm:text-[3.1rem]",
-                      eyebrow ? "mt-4" : "",
-                      centered ? "max-w-3xl text-center" : "max-w-xl",
-                    ].join(" ")}
-                  >
-                    {title}
-                  </h1>
-                )}
-                {description && (
-                  <p
-                    className={[
-                      "mt-4 text-[0.97rem] leading-7 text-slate-400",
-                      centered ? "max-w-3xl text-center" : "max-w-2xl",
-                    ].join(" ")}
-                  >
-                    {description}
-                  </p>
-                )}
-              </>
+                <div className={`flex min-w-0 flex-col ${centered ? "items-center" : "items-start"}`}>
+                  {eyebrow && (
+                    <div className="text-xs font-semibold uppercase tracking-[0.22em] text-ember">
+                      {eyebrow}
+                    </div>
+                  )}
+                  {title && (
+                    <h1
+                      className={[
+                        "text-balance font-grimoire text-[2.4rem] font-semibold leading-[1.02] text-ember-text sm:text-[3.1rem]",
+                        eyebrow ? "mt-2" : "",
+                        centered ? "max-w-3xl text-center" : "max-w-2xl",
+                      ].join(" ")}
+                    >
+                      {title}
+                    </h1>
+                  )}
+                  {description && (
+                    <p
+                      className={[
+                        "mt-3 text-[0.97rem] italic leading-7 text-fg-muted",
+                        centered ? "max-w-3xl text-center" : "max-w-2xl",
+                      ].join(" ")}
+                    >
+                      {description}
+                    </p>
+                  )}
+                </div>
+              </div>
             )}
             {aside && (
               <div className={`mt-6 w-full ${centered ? "max-w-4xl" : ""}`}>

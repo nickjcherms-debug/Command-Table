@@ -25,6 +25,7 @@ import { ServerOfflinePrompt } from "../components/lobby/ServerOfflinePrompt";
 import { ConnectionToast } from "../components/multiplayer/ConnectionToast";
 import { MenuParticles } from "../components/menu/MenuParticles";
 import { MenuPanel, MenuShell } from "../components/menu/MenuShell";
+import { useSectionEyebrow } from "../components/chrome/sectionEyebrow";
 import { menuButtonClass } from "../components/menu/buttonStyles";
 import { MyDecks } from "../components/menu/MyDecks";
 import {
@@ -202,6 +203,7 @@ function MultiplayerPageContent({
   setView: Dispatch<SetStateAction<MultiplayerView>>;
   pendingLobbyJoins: MutableRefObject<Set<AbortController>>;
 }) {
+  const sectionEyebrow = useSectionEyebrow("online");
   // Only the current page attempt may hand prepared decks to a transport.
   const preparationAttempt = useRef(0);
   useEffect(() => () => { preparationAttempt.current += 1; }, []);
@@ -1270,11 +1272,12 @@ function MultiplayerPageContent({
       <div className="menu-scene__haze" />
 
       <MenuShell
-        eyebrow={t("page.eyebrow")}
+        eyebrow={sectionEyebrow}
+        sigil="online"
         title={title}
         description={description}
         layout="stacked"
-        contentWidthClass={view === "host-setup" ? "max-w-4xl" : "max-w-3xl"}
+        contentWidthClass={view === "host-setup" ? "max-w-4xl" : view === "lobby" ? undefined : "max-w-3xl"}
       >
         <div className="flex w-full flex-col items-start">
         {/* Player identity — always available on lobby/host-setup so users
@@ -1511,6 +1514,7 @@ function MultiplayerPageContent({
 }
 
 function MultiplayerOfflineUnavailable({ onHome }: { onHome: () => void }) {
+  const sectionEyebrow = useSectionEyebrow("online");
   const { t } = useTranslation(["multiplayer", "menu"]);
   const embedded = useInShell();
 
@@ -1522,7 +1526,8 @@ function MultiplayerOfflineUnavailable({ onHome }: { onHome: () => void }) {
       <div className="menu-scene__sigil menu-scene__sigil--right" />
       <div className="menu-scene__haze" />
       <MenuShell
-        eyebrow={t("page.eyebrow", { ns: "multiplayer" })}
+        eyebrow={sectionEyebrow}
+        sigil="online"
         title={t("page.offlineUnavailableTitle", { ns: "multiplayer" })}
         description={t("page.offlineUnavailableDescription", { ns: "multiplayer" })}
         layout="stacked"

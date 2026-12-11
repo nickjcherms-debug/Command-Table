@@ -1435,7 +1435,7 @@
   },
   "gameSetup": {
     "eyebrow": "Partie-Einrichtung",
-    "title": "Starte eine Partie.",
+    "title": "Deck den Tisch.",
     "startMatch": "Partie starten",
     "startMatchWithOpponents": "Partie starten ({{count}} Geg.)",
     "deckNotLegal": "Das Deck ist nicht legal in {{format}}.",

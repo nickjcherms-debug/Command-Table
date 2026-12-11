@@ -445,7 +445,7 @@
     "grantedFiller": "カードプールには{{name}}も最大{{maximum}}枚含まれます。統率者としてのみ使用できます。"
   },
   "landing": {
-    "title": "ドラフト",
+    "title": "封印を解け。",
     "eyebrow": "ドラフト",
     "description": "AIとのクイック・ドラフト、キューブの作成、友人との卓でドラフトを楽しめます。",
     "startNew": "新しく開始",
