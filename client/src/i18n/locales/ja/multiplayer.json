@@ -238,7 +238,13 @@
     "passwordRequired": "パスワードが必要です",
     "passwordPlaceholder": "パスワードを入力",
     "sourcesDegraded": "一部のロビーソースに接続できません",
-    "invalidJoinServer": "参加コードのサーバーアドレスが無効です。"
+    "invalidJoinServer": "参加コードのサーバーアドレスが無効です。",
+    "inviteTitle": "友達を招待",
+    "inviteActive": "テーブルが開いています。このコードかリンクを友達に送ってください。",
+    "inviteStepHost": "テーブルを開く。",
+    "inviteStepShare": "表示されたコードかリンクを共有する。",
+    "inviteStepJoin": "友達がリンクを開いて参加する。",
+    "inviteHostButton": "開いて招待"
   },
   "hostSetup": {
     "dedicatedUnavailable": "現在利用できる専用サーバーがありません。P2Pでホストできます。",

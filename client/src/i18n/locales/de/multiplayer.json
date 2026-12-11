@@ -238,7 +238,13 @@
     "passwordPlaceholder": "Passwort eingeben",
     "watch": "Watch",
     "sourcesDegraded": "Einige Lobby-Quellen sind nicht erreichbar",
-    "invalidJoinServer": "Die Serveradresse in diesem Beitrittscode ist ungültig."
+    "invalidJoinServer": "Die Serveradresse in diesem Beitrittscode ist ungültig.",
+    "inviteTitle": "Freund einladen",
+    "inviteActive": "Dein Tisch ist offen. Schicke diesen Code oder Link an einen Freund.",
+    "inviteStepHost": "Eröffne einen Tisch.",
+    "inviteStepShare": "Teile den angezeigten Code oder Link.",
+    "inviteStepJoin": "Dein Freund öffnet den Link und tritt bei.",
+    "inviteHostButton": "Hosten & einladen"
   },
   "hostSetup": {
     "dedicatedUnavailable": "Derzeit ist kein dedizierter Server verfügbar. Du kannst ein Spiel per P2P hosten.",

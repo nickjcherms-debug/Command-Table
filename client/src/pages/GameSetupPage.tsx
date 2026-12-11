@@ -29,30 +29,29 @@ import { FormatPicker } from "../components/menu/FormatPicker";
 import { MenuParticles } from "../components/menu/MenuParticles";
 import { MenuPanel, MenuShell } from "../components/menu/MenuShell";
 import { useSectionEyebrow } from "../components/chrome/sectionEyebrow";
-import { MyDecks, StatusBadge } from "../components/menu/MyDecks";
+import { MyDecks } from "../components/menu/MyDecks";
+import { QuickDeckList } from "../components/setup/QuickDeckList";
+import { getRepresentativeDeckVisual } from "../components/menu/deckHelpers";
+import { useCardImage } from "../hooks/useCardImage";
 import { IntegerField } from "../components/ui/IntegerField";
 import { ModalPanelShell } from "../components/ui/ModalPanelShell";
-import {
-  getRepresentativeDeckVisual,
-  getDeckCardCount,
-  getDeckColorIdentityPips,
-} from "../components/menu/deckHelpers";
-import { ManaSymbol } from "../components/mana/ManaSymbol";
 import { cappedMatchType, useBestOfThreeCeiling } from "../components/lobby/HostSetup";
 import { menuButtonClass } from "../components/menu/buttonStyles";
 import {
   ACTIVE_DECK_KEY,
+  getDeckMeta,
   isRandomDeckSelection,
   loadSavedDeckBracket,
   touchDeckPlayed,
 } from "../constants/storage";
 import { withSavedDeckLibraryOrSkip } from "../services/savedDeckTransaction";
-import { useCardImage } from "../hooks/useCardImage";
+import { noteDeckLaunch } from "../services/deckRecords";
 import { BRACKET_LABEL } from "../types/bracket";
 import { effectiveAiDifficulty, isDeckCedhLegal } from "../services/cedhLock";
 import { canAttemptNativeEngine } from "../services/nativeEngine";
 import { FORMAT_DEFAULTS } from "../stores/multiplayerStore";
 import { usePreferencesStore } from "../stores/preferencesStore";
+import type { SelectableAiDifficulty } from "../constants/ai";
 import { useCardDataStore } from "../stores/cardDataStore";
 import { saveActiveGame, useGameStore } from "../stores/gameStore";
 import type { DeckCompatibilityResult } from "../services/deckCompatibility";
@@ -74,6 +73,22 @@ const GROUP_DOT_TONE: Record<FormatGroup, string> = {
   Multiplayer: "bg-emerald-300",
 };
 
+/** One-click table setups. `players` is clamped to the format's own range;
+ *  `difficulty` (when set) applies to every AI seat. */
+interface SetupPreset {
+  id: "commanderPod" | "standardDuel" | "brawlDuel" | "practice";
+  format: GameFormat | null;
+  players: number;
+  difficulty?: SelectableAiDifficulty;
+}
+
+const SETUP_PRESETS: readonly SetupPreset[] = [
+  { id: "commanderPod", format: "Commander", players: 4 },
+  { id: "standardDuel", format: "Standard", players: 2 },
+  { id: "brawlDuel", format: "Brawl", players: 2 },
+  { id: "practice", format: null, players: 2, difficulty: "Easy" },
+];
+
 function setupDefaults(format: GameFormat): FormatConfig | null {
   const metadata = formatMetadata(format);
   if (!metadata || !isSetupFormat(metadata)) return null;
@@ -84,7 +99,7 @@ function setupDefaults(format: GameFormat): FormatConfig | null {
 
 export function GameSetupPage() {
   const sectionEyebrow = useSectionEyebrow("play");
-  const { t } = useTranslation(["game", "common"]);
+  const { t } = useTranslation(["game", "common", "menu"]);
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -101,6 +116,8 @@ export function GameSetupPage() {
   // Format picker modal -- opened by the hero chip below the title. Mobile
   // gets a full-screen sheet via <ModalPanelShell>; desktop centers it.
   const [formatPickerOpen, setFormatPickerOpen] = useState(false);
+  const [browseAllDecks, setBrowseAllDecks] = useState(false);
+  const [moreRulesOpen, setMoreRulesOpen] = useState(false);
   const formatPickerTriggerRef = useRef<HTMLButtonElement>(null);
 
   // Format & config state
@@ -237,6 +254,29 @@ export function GameSetupPage() {
     }
   }
 
+  function applyPreset(preset: SetupPreset) {
+    const format = preset.format ?? selectedFormat;
+    if (!format) return;
+    if (preset.format) applyFormat(preset.format);
+    const defaults = setupDefaults(format);
+    if (!defaults) return;
+    const count = Math.min(defaults.max_players, Math.max(defaults.min_players, preset.players));
+    setPlayerCount(count);
+    setLastPlayerCount(count);
+    if (count !== 2) {
+      setMatchType("Bo1");
+      setLastMatchType("Bo1");
+    }
+    if (preset.difficulty) {
+      const prefs = usePreferencesStore.getState();
+      prefs.ensureAiSeatCount(Math.max(1, count - 1));
+      for (let seat = 0; seat < Math.max(1, count - 1); seat++) {
+        prefs.setAiSeatDifficulty(seat, preset.difficulty);
+      }
+      if (prefs.cedhMode) prefs.setCedhMode(false);
+    }
+  }
+
   // useCallback so the prop identity passed to MyDecks/SavedDeckTile2 stays
   // stable across this component's re-renders. Without it, every commit here
   // creates fresh closures, which React 19's profiler explicitly flags on
@@ -268,6 +308,8 @@ export function GameSetupPage() {
     if (!activeDeckName && !suppliesDeck) return;
     if (!pile.legal) return;
     if (activeDeckName && !isRandomDeckSelection(activeDeckName)) void withSavedDeckLibraryOrSkip((txn) => touchDeckPlayed(txn, activeDeckName), "run-unguarded");
+    // Fixed-deck formats play a supplied deck, not the saved one.
+    noteDeckLaunch(suppliesDeck ? null : activeDeckName);
     const gameId = crypto.randomUUID();
     // Snapshot the per-seat AI config from preferences into the active-game
     // record. `AiOpponentConfig`'s `ensureAiSeatCount` effect normally syncs
@@ -365,15 +407,49 @@ export function GameSetupPage() {
     () => (activeDeckName && !isRandomDeckSelection(activeDeckName) ? getRepresentativeDeckVisual(activeDeckName) : null),
     [activeDeckName],
   );
-  const deckCardCount = useMemo(
-    () => (activeDeckName && !isRandomDeckSelection(activeDeckName) ? getDeckCardCount(activeDeckName) : 0),
-    [activeDeckName],
-  );
   const { src: deckArtSrc, advanceFailedSource: advanceFailedDeckArtSource } = useCardImage(
     representativeVisual?.name ?? "",
     { size: "art_crop", sourcePrinting: representativeVisual?.sourcePrinting },
   );
-  const colorPips = getDeckColorIdentityPips(selectedCompat?.color_identity ?? null);
+
+  // Display-only summaries of the choices already made on this page.
+  const aiSeats = usePreferencesStore((s) => s.aiSeats);
+  const opponentCount = Math.max(1, playerCount - 1);
+  const formatLabel = selectedFormat ? (formatMetadata(selectedFormat)?.label ?? selectedFormat) : "";
+  const deckLabel = randomDeckSelected ? t("gameSetup.quick.randomDeck") : (activeDeckName ?? "");
+  const opponentsPhrase = (() => {
+    const levels = new Set(
+      aiSeats.slice(0, opponentCount).map((seat) => effectiveAiDifficulty(seat.difficulty, cedhMode)),
+    );
+    if (levels.size !== 1) return t("gameSetup.quick.opponentsMixed", { count: opponentCount });
+    const [level] = levels;
+    return t("gameSetup.quick.opponents", {
+      count: opponentCount,
+      difficulty: t(`menu:aiDifficulty.levels.${level}`),
+    });
+  })();
+  const beginSummary = noDeckSelected
+    ? t("gameSetup.quick.summaryNoDeck")
+    : t("gameSetup.quick.summary", {
+        deck: suppliesDeck ? t("gameSetup.quick.suppliedDeck") : deckLabel,
+        opponents: opponentsPhrase,
+        format: formatLabel,
+        life: formatConfig?.starting_life ?? "",
+        match: effectiveMatchType === "Bo3" ? t("gameSetup.quick.bestOfThree") : t("gameSetup.quick.bestOfOne"),
+      });
+  // Rematch: offered once the active saved deck has been played before.
+  const activeDeckMeta = activeDeckName && !randomDeckSelected ? getDeckMeta(activeDeckName) : null;
+  const activeRecord = activeDeckMeta?.record;
+  const rematch = activeDeckMeta?.lastPlayedAt && formatConfig && !suppliesDeck
+    ? {
+        title: t("gameSetup.quick.rematchTitle", { format: formatLabel, deck: deckLabel, opponents: opponentsPhrase }),
+        record: activeRecord && activeRecord.wins + activeRecord.losses + activeRecord.draws > 0
+          ? activeRecord.draws > 0
+            ? t("menu:deckTile.recordWithDraws", { wins: activeRecord.wins, losses: activeRecord.losses, draws: activeRecord.draws })
+            : t("menu:deckTile.record", { wins: activeRecord.wins, losses: activeRecord.losses })
+          : null,
+      }
+    : null;
 
   return (
     <div className="menu-scene relative flex min-h-screen flex-col overflow-hidden">
@@ -389,215 +465,221 @@ export function GameSetupPage() {
         sigil="play"
         title={t("gameSetup.title")}
         layout="stacked"
-        aside={(() => {
-          const meta = selectedFormat ? formatMetadata(selectedFormat) : null;
-          const dotTone = meta ? GROUP_DOT_TONE[meta.group] : "bg-white/30";
-          return (
-            <div className="flex justify-center">
+        aside={
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="mr-1 text-[0.66rem] font-semibold uppercase tracking-[0.16em] text-slate-400">
+              {t("gameSetup.quick.presetsLabel")}
+            </span>
+            {SETUP_PRESETS.map((preset) => (
               <button
-                ref={formatPickerTriggerRef}
+                key={preset.id}
                 type="button"
-                onClick={() => setFormatPickerOpen(true)}
-                aria-haspopup="dialog"
-                aria-expanded={formatPickerOpen}
-                aria-label={
-                  meta
-                    ? t("gameSetup.formatChip.ariaLabel", { label: meta.label, group: meta.group })
-                    : t("gameSetup.formatChip.ariaLabelEmpty")
-                }
-                className="group flex min-h-[48px] items-center gap-3 rounded-[8px] border border-white/10 bg-slate-950/72 px-4 py-2.5 transition-colors hover:border-white/20 hover:bg-slate-900/88"
+                onClick={() => applyPreset(preset)}
+                className="min-h-[44px] rounded-full border border-ember/40 bg-[#1b1229] px-4 text-sm font-semibold text-ember-text transition-colors hover:border-ember hover:bg-ember/10"
               >
-                <span className="text-[0.62rem] font-medium uppercase tracking-[0.22em] text-slate-500">
-                  {t("gameSetup.formatChip.kicker")}
-                </span>
-                <span className="flex items-center gap-2">
-                  <span
-                    className={`h-2 w-2 rounded-full ${dotTone}`}
-                    aria-hidden="true"
-                  />
-                  <span className="text-base font-medium text-white">
-                    {meta?.label ?? t("gameSetup.formatChip.choosePlaceholder")}
-                  </span>
-                </span>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                  className="h-4 w-4 text-slate-500 transition-colors group-hover:text-slate-300"
-                  aria-hidden="true"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z"
-                    clipRule="evenodd"
-                  />
-                </svg>
+                {t(`gameSetup.quick.preset.${preset.id}`)}
               </button>
-            </div>
-          );
-        })()}
+            ))}
+          </div>
+        }
       >
-        {/* `grid-cols-1` (= minmax(0,1fr)) is REQUIRED at mobile: without an
-            explicit base template the grid falls back to an auto column that
-            sizes to the deck grid's min-content (~628px) and overflows the
-            viewport (clipped by the scene's overflow-hidden). The md template
-            takes over for the deck-grid + sidebar split — splitting at md
-            (768px) rather than lg keeps tablets on the compact 280px sidebar
-            instead of ballooning the deck-preview art into a full-width hero. */}
-        <div className="grid w-full grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_280px]">
-          {/* Deck grid */}
-          <MyDecks
-            mode="select"
-            selectedFormat={selectedFormat ?? undefined}
-            selectedMatchType={effectiveMatchType}
-            onSelectDeck={handleSelectDeck}
-            onEditDeck={handleEditDeck}
-            activeDeckName={activeDeckName}
-            randomSelectionMode="defer"
-            bare
-            onActiveDeckCompatChange={setSelectedCompat}
-            aiCatalog={settledAiCatalog}
-          />
-
-          {/* Sidebar */}
-          <div className="order-first md:sticky md:top-8 md:order-last md:self-start">
-            <MenuPanel className="flex flex-col gap-4 px-4 py-4">
-              {/* Primary CTA — single dominant action on this page */}
+        {/* Option B · one-screen quick start: an optional Rematch card, then the
+            three decisions side by side (deck, opponents, rules), then one
+            Begin bar. Every control below is the same one the page always had;
+            only the arrangement changed. */}
+        <div className="flex w-full flex-col gap-6">
+          {rematch && (
+            <section
+              aria-labelledby="setup-rematch"
+              className="flex flex-wrap items-center justify-between gap-5 rounded-[18px] border border-ember/55 bg-[#2a1a3a] px-6 py-5"
+            >
+              <div className="flex min-w-0 flex-col gap-1.5">
+                <span className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-ember">
+                  {t("gameSetup.quick.rematchEyebrow")}
+                </span>
+                <h2 id="setup-rematch" className="font-grimoire text-2xl font-semibold text-ember-text sm:text-[1.75rem]">
+                  {rematch.title}
+                </h2>
+                {rematch.record && (
+                  <span className="text-sm text-fg-muted">{t("gameSetup.quick.rematchRecord", { record: rematch.record })}</span>
+                )}
+              </div>
               <button
+                type="button"
                 onClick={handleStartAI}
                 disabled={cannotStartAi}
-                className={menuButtonClass({
-                  tone: "emerald",
-                  size: "lg",
-                  disabled: cannotStartAi,
-                  // No `whitespace-nowrap`: the "Start Match (N opponents)" label
-                  // grows with player count and would overflow the fixed 280px
-                  // sidebar track, forcing page-wide horizontal scroll. Allow it
-                  // to wrap within the column instead.
-                  className: "w-full px-6 text-center",
-                })}
+                className={menuButtonClass({ tone: "emerald", size: "lg", disabled: cannotStartAi, className: "px-8" })}
               >
-                {playerCount > 2
-                  ? t("gameSetup.startMatchWithOpponents", { count: playerCount - 1 })
-                  : t("gameSetup.startMatch")}
+                {t("gameSetup.quick.rematchButton")}
               </button>
+            </section>
+          )}
 
-              {/* Separator */}
-              <div className="border-t border-white/8" />
-
-              {/* Deck preview */}
-              {randomDeckSelected ? (
-                <div>
-                  <div className="flex aspect-[5/3] items-center justify-center overflow-hidden rounded-xl border border-indigo-300/25 bg-indigo-500/10">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-black/30 text-indigo-100 ring-1 ring-indigo-200/25">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-8 w-8">
-                        <path d="M5.75 3.5a3.25 3.25 0 0 0-3.25 3.25.75.75 0 0 0 1.5 0A1.75 1.75 0 0 1 5.75 5h6.69l-1.22 1.22a.75.75 0 1 0 1.06 1.06l2.5-2.5a.75.75 0 0 0 0-1.06l-2.5-2.5a.75.75 0 1 0-1.06 1.06L12.44 3.5H5.75Zm8.25 9.75A1.75 1.75 0 0 1 12.25 15H5.56l1.22-1.22a.75.75 0 1 0-1.06-1.06l-2.5 2.5a.75.75 0 0 0 0 1.06l2.5 2.5a.75.75 0 0 0 1.06-1.06L5.56 16.5h6.69a3.25 3.25 0 0 0 3.25-3.25.75.75 0 0 0-1.5 0Z" />
-                      </svg>
-                    </div>
-                  </div>
-                  <div className="mt-3">
-                    <h3 className="text-base font-semibold text-white">
-                      {t("gameSetup.deckPreview.randomTitle")}
-                    </h3>
-                    <p className="mt-1 text-xs leading-5 text-slate-400">
-                      {t("gameSetup.deckPreview.randomDescription")}
-                    </p>
-                  </div>
-                </div>
-              ) : activeDeckName ? (
-                <div>
-                  <div className="aspect-[5/3] overflow-hidden rounded-xl bg-gray-800">
-                    {deckArtSrc ? (
-                      <img
-                        src={deckArtSrc}
-                        alt=""
-                        className="h-full w-full object-cover"
-                        onError={() => advanceFailedDeckArtSource?.(deckArtSrc)}
-                      />
-                    ) : (
-                      <div className="h-full w-full animate-pulse bg-gray-800" />
-                    )}
-                  </div>
-                  <div className="mt-3 flex items-center gap-2">
-                    <h3 className="min-w-0 flex-1 truncate text-base font-semibold text-white">
-                      {activeDeckName}
-                    </h3>
-                    <button
-                      type="button"
-                      onClick={() => handleEditDeck(activeDeckName)}
-                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-black/30 text-gray-300 transition-colors hover:bg-indigo-600 hover:text-white"
-                      title={t("gameSetup.deckPreview.editDeck", { name: activeDeckName })}
-                      aria-label={t("gameSetup.deckPreview.editDeck", { name: activeDeckName })}
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" className="h-3.5 w-3.5">
-                        <path d="M11.013 1.427a1.75 1.75 0 0 1 2.474 2.474L6.226 11.16a2.25 2.25 0 0 1-.892.547l-2.115.705a.5.5 0 0 1-.632-.632l.705-2.115a2.25 2.25 0 0 1 .547-.892l7.174-7.346Z" />
-                        <path d="M3.75 13.5a.75.75 0 0 0 0 1.5h8.5a.75.75 0 0 0 0-1.5h-8.5Z" />
-                      </svg>
-                    </button>
-                  </div>
-                  <div className="mt-1 flex items-center gap-2">
-                    {colorPips && (
-                      <div className="flex items-center gap-1 rounded-full bg-black/35 px-1.5 py-1 ring-1 ring-white/10">
-                        {colorPips.map((color) => (
-                          <ManaSymbol key={color} shard={color} size="xs" />
-                        ))}
-                      </div>
-                    )}
-                    <span className="text-xs text-gray-300">{t("gameSetup.deckPreview.cardCount", { count: deckCardCount })}</span>
-                  </div>
-                  {selectedCompat && (
-                    <div className="mt-2 flex flex-wrap gap-1">
-                      {selectedCompat.standard.compatible && <StatusBadge label="STD" active />}
-                      {selectedCompat.commander.compatible && <StatusBadge label="CMD" active />}
-                      {selectedCompat.bo3_ready && <StatusBadge label="BO3" active />}
-                      {selectedCompat.unknown_cards.length > 0 && (
-                        <span
-                          className="rounded bg-amber-500/80 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-black"
-                          title={t("gameSetup.deckPreview.unknownCardsTitle", {
-                            cards: selectedCompat.unknown_cards.join("\n"),
-                          })}
-                        >
-                          {t("gameSetup.deckPreview.unknownBadge", {
-                            count: selectedCompat.unknown_cards.length,
-                          })}
-                        </span>
-                      )}
-                    </div>
-                  )}
-                  {deckBlockedForSelectedFormat && (
-                    <div className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-                      {selectedCompat.selected_format_reasons[0]
-                        ?? t("gameSetup.deckNotLegal", { format: selectedFormat })}
-                    </div>
-                  )}
-
-                  {showCedhWarning && (
-                    <div
-                      role="alert"
-                      className="mt-3 rounded-lg border border-yellow-500/30 bg-yellow-500/10 px-3 py-2 text-xs text-yellow-200"
-                    >
-                      {t("gameSetup.cedhWarning", {
-                        bracket:
-                          humanDeckBracket !== null
-                            ? `${humanDeckBracket} (${BRACKET_LABEL[humanDeckBracket]})`
-                            : t("gameSetup.cedhWarningUntagged"),
-                      })}
-                    </div>
-                  )}
-                </div>
+          <div className="grid w-full grid-cols-1 items-start gap-5 lg:grid-cols-3">
+            {/* 1 · Your spellbook */}
+            <MenuPanel className="flex flex-col gap-3 px-5 py-5">
+              <h2 className="font-grimoire text-2xl font-semibold text-ember-text">{t("gameSetup.quick.deckColumn")}</h2>
+              {suppliesDeck ? (
+                <p className="text-sm text-slate-400">{t("gameSetup.quick.deckSupplied")}</p>
               ) : (
-                <div className="flex aspect-[5/3] flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-black/12 text-center">
-                  <svg aria-hidden="true" viewBox="0 0 24 24" className="h-10 w-10 fill-current text-slate-600">
-                    <path d="M7 3h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm1 3v9h7V6H8Zm-2 15h11v-2H6v2Z" />
-                  </svg>
-                  <p className="mt-2 text-sm text-slate-500">{t("gameSetup.selectDeckPrompt")}</p>
+                <QuickDeckList
+                  activeDeckName={activeDeckName}
+                  onSelect={handleSelectDeck}
+                  onBrowseAll={() => setBrowseAllDecks((open) => !open)}
+                  browseOpen={browseAllDecks}
+                />
+              )}
+              {randomDeckSelected && (
+                <p className="rounded-lg border border-indigo-300/25 bg-indigo-500/10 px-3 py-2 text-xs text-indigo-100">
+                  {t("gameSetup.deckPreview.randomDescription")}
+                </p>
+              )}
+              {deckBlockedForSelectedFormat && (
+                <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+                  {selectedCompat.selected_format_reasons[0]
+                    ?? t("gameSetup.deckNotLegal", { format: selectedFormat })}
+                </div>
+              )}
+              {showCedhWarning && (
+                <div
+                  role="alert"
+                  className="rounded-lg border border-yellow-500/30 bg-yellow-500/10 px-3 py-2 text-xs text-yellow-200"
+                >
+                  {t("gameSetup.cedhWarning", {
+                    bracket:
+                      humanDeckBracket !== null
+                        ? `${humanDeckBracket} (${BRACKET_LABEL[humanDeckBracket]})`
+                        : t("gameSetup.cedhWarningUntagged"),
+                  })}
+                </div>
+              )}
+            </MenuPanel>
+
+            {/* 2 · Opponents */}
+            <MenuPanel className="flex flex-col gap-4 px-5 py-5">
+              <h2 className="font-grimoire text-2xl font-semibold text-ember-text">{t("gameSetup.quick.opponentsColumn")}</h2>
+              {formatConfig && !formatConfig.team_based && formatConfig.max_players > 2 && (
+                <label className="flex flex-col gap-1">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-slate-400">{t("gameSetup.config.players")}</span>
+                    <span className="text-sm font-medium text-white">{playerCount}</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={
+                      formatConfig.format === "Horde"
+                        ? Math.max(
+                            formatConfig.min_players,
+                            hordeMinimumPlayers(hordeChallengeDeck),
+                          )
+                        : formatConfig.min_players
+                    }
+                    max={formatConfig.max_players}
+                    value={playerCount}
+                    onChange={(e) => {
+                      const next = Number(e.target.value);
+                      setPlayerCount(next);
+                      setLastPlayerCount(next);
+                      if (next !== 2) {
+                        setMatchType("Bo1");
+                        setLastMatchType("Bo1");
+                      }
+                    }}
+                    className="w-full"
+                  />
+                </label>
+              )}
+
+              {formatConfig && isArchenemyFamilyFormat(formatConfig.format) && (
+                <div className="flex flex-col gap-1">
+                  <span className="text-xs text-slate-400">{t("gameSetup.config.archenemySeat")}</span>
+                  <div className="flex flex-wrap gap-1 rounded-[10px] border border-gray-700 bg-gray-950/70 p-1">
+                    {Array.from({ length: playerCount }, (_, seat) => (
+                      <button
+                        key={seat}
+                        type="button"
+                        onClick={() => setFormatConfig({ ...formatConfig, archenemy_player: seat })}
+                        className={`min-w-0 flex-1 whitespace-nowrap rounded-[7px] px-3 py-1.5 text-xs font-medium transition-colors ${
+                          (formatConfig.archenemy_player ?? 0) === seat
+                            ? "bg-indigo-600 text-white"
+                            : "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-200"
+                        }`}
+                      >
+                        {seat === 0
+                          ? t("gameSetup.config.archenemyYou")
+                          : t("gameSetup.config.archenemyOpponent", { number: seat })}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
 
-              {/* Separator */}
-              <div className="border-t border-white/8" />
+              {/* Horde: pick the self-piloting deck the survivors face. The AI
+                  seat's library is engine-supplied, so this replaces the usual
+                  AI deck selection for this format. */}
+              {selectedFormat === "Horde" && (
+                <HordeDeckSelector
+                  value={hordeChallengeDeck}
+                  onChange={handleHordeDeckChange}
+                />
+              )}
 
-              {/* Config */}
+              {/* AI opponent configuration */}
+              <AiOpponentConfig
+                selectedFormat={formatConfig?.format}
+                selectedMatchType={effectiveMatchType}
+                opponentCount={Math.max(1, playerCount - 1)}
+                onCandidateCountChange={setLegalAiDeckCount}
+                catalog={aiCatalog}
+              />
+            </MenuPanel>
+
+            {/* 3 · Rules */}
+            <MenuPanel className="flex flex-col gap-3 px-5 py-5">
+              <h2 className="font-grimoire text-2xl font-semibold text-ember-text">{t("gameSetup.quick.rulesColumn")}</h2>
+              {(() => {
+                const meta = selectedFormat ? formatMetadata(selectedFormat) : null;
+                const dotTone = meta ? GROUP_DOT_TONE[meta.group] : "bg-white/30";
+                return (
+                  <button
+                    ref={formatPickerTriggerRef}
+                    type="button"
+                    onClick={() => setFormatPickerOpen(true)}
+                    aria-haspopup="dialog"
+                    aria-expanded={formatPickerOpen}
+                    aria-label={
+                      meta
+                        ? t("gameSetup.formatChip.ariaLabel", { label: meta.label, group: meta.group })
+                        : t("gameSetup.formatChip.ariaLabelEmpty")
+                    }
+                    className="group flex min-h-[48px] w-full items-center justify-between gap-3 rounded-[8px] border border-white/10 bg-slate-950/72 px-4 py-2.5 transition-colors hover:border-white/20 hover:bg-slate-900/88"
+                  >
+                    <span className="text-[0.62rem] font-medium uppercase tracking-[0.22em] text-slate-500">
+                      {t("gameSetup.formatChip.kicker")}
+                    </span>
+                    <span className="flex items-center gap-2">
+                      <span className={`h-2 w-2 rounded-full ${dotTone}`} aria-hidden="true" />
+                      <span className="text-base font-medium text-white">
+                        {meta?.label ?? t("gameSetup.formatChip.choosePlaceholder")}
+                      </span>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
+                        className="h-4 w-4 text-slate-500 transition-colors group-hover:text-slate-300"
+                        aria-hidden="true"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
+                    </span>
+                  </button>
+                );
+              })()}
+
               {formatConfig && (
                 <div className="flex flex-col gap-3">
                   <label className="flex items-center justify-between">
@@ -626,77 +708,6 @@ export function GameSetupPage() {
                     </label>
                   )}
 
-                  {formatConfig.poison_counter_threshold != null && (
-                    <label className="flex items-center justify-between">
-                      <span className="text-xs text-slate-400">{t("gameSetup.config.poisonCounters")}</span>
-                      <IntegerField
-                        value={formatConfig.poison_counter_threshold}
-                        min={1}
-                        max={U8_MAX}
-                        onCommit={(poison_counter_threshold) =>
-                          setFormatConfig({ ...formatConfig, poison_counter_threshold })
-                        }
-                        className="w-16 rounded-lg border border-gray-700 bg-gray-800/60 px-2 py-1 text-right text-sm text-white"
-                      />
-                    </label>
-                  )}
-
-                  {!formatConfig.team_based && formatConfig.max_players > 2 && (
-                    <label className="flex flex-col gap-1">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs text-slate-400">{t("gameSetup.config.players")}</span>
-                        <span className="text-sm font-medium text-white">{playerCount}</span>
-                      </div>
-                      <input
-                        type="range"
-                        min={
-                          formatConfig.format === "Horde"
-                            ? Math.max(
-                                formatConfig.min_players,
-                                hordeMinimumPlayers(hordeChallengeDeck),
-                              )
-                            : formatConfig.min_players
-                        }
-                        max={formatConfig.max_players}
-                        value={playerCount}
-                        onChange={(e) => {
-                          const next = Number(e.target.value);
-                          setPlayerCount(next);
-                          setLastPlayerCount(next);
-                          if (next !== 2) {
-                            setMatchType("Bo1");
-                            setLastMatchType("Bo1");
-                          }
-                        }}
-                        className="w-full"
-                      />
-                    </label>
-                  )}
-
-                  {isArchenemyFamilyFormat(formatConfig.format) && (
-                    <div className="flex flex-col gap-1">
-                      <span className="text-xs text-slate-400">{t("gameSetup.config.archenemySeat")}</span>
-                      <div className="flex flex-wrap gap-1 rounded-[10px] border border-gray-700 bg-gray-950/70 p-1">
-                        {Array.from({ length: playerCount }, (_, seat) => (
-                          <button
-                            key={seat}
-                            type="button"
-                            onClick={() => setFormatConfig({ ...formatConfig, archenemy_player: seat })}
-                            className={`min-w-0 flex-1 whitespace-nowrap rounded-[7px] px-3 py-1.5 text-xs font-medium transition-colors ${
-                              (formatConfig.archenemy_player ?? 0) === seat
-                                ? "bg-indigo-600 text-white"
-                                : "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-200"
-                            }`}
-                          >
-                            {seat === 0
-                              ? t("gameSetup.config.archenemyYou")
-                              : t("gameSetup.config.archenemyOpponent", { number: seat })}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
                   <div className="grid grid-cols-2 gap-1 rounded-[10px] border border-gray-700 bg-gray-950/70 p-1">
                     <button
                       type="button"
@@ -723,38 +734,6 @@ export function GameSetupPage() {
                     </button>
                   </div>
 
-                  {/* CR 732.2a: combo (infinite-loop) detector opt-in, immutable once
-                      the game starts. Offered at every player count (Commander infinites). */}
-                  <label className="flex flex-col gap-1">
-                    <span className="text-xs text-slate-400" title={t("common:comboDetector.title")}>
-                      {t("common:comboDetector.label")}
-                    </span>
-                    <div className="grid grid-cols-2 gap-1 rounded-[10px] border border-gray-700 bg-gray-950/70 p-1">
-                      <button
-                        type="button"
-                        onClick={() => setLoopDetection({ type: "Off" })}
-                        className={`rounded-[7px] px-3 py-1.5 text-xs font-medium transition-colors ${
-                          loopDetection.type === "Off"
-                            ? "bg-indigo-600 text-white"
-                            : "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-200"
-                        }`}
-                      >
-                        {t("common:comboDetector.off")}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setLoopDetection({ type: "Interactive" })}
-                        className={`rounded-[7px] px-3 py-1.5 text-xs font-medium transition-colors ${
-                          loopDetection.type === "Interactive"
-                            ? "bg-indigo-600 text-white"
-                            : "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-200"
-                        }`}
-                      >
-                        {t("common:comboDetector.interactive")}
-                      </button>
-                    </div>
-                  </label>
-
                   <label className="flex flex-col gap-1">
                     <span className="text-xs text-slate-400">{t("gameSetup.config.whoGoesFirst")}</span>
                     <div className="grid grid-cols-3 gap-1 rounded-[10px] border border-gray-700 bg-gray-950/70 p-1">
@@ -775,6 +754,74 @@ export function GameSetupPage() {
                     </div>
                   </label>
 
+                  <button
+                    type="button"
+                    onClick={() => setMoreRulesOpen((open) => !open)}
+                    aria-expanded={moreRulesOpen}
+                    aria-controls="setup-more-rules"
+                    className="flex min-h-[44px] items-center justify-between rounded-[10px] border border-dashed border-ember/45 px-3 text-xs font-semibold uppercase tracking-[0.12em] text-ember transition-colors hover:bg-ember/10"
+                  >
+                    {moreRulesOpen ? t("gameSetup.quick.fewerRules") : t("gameSetup.quick.moreRules")}
+                    <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className={`h-4 w-4 transition-transform ${moreRulesOpen ? "rotate-180" : ""}`}>
+                      <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clipRule="evenodd" />
+                    </svg>
+                  </button>
+
+                  <div id="setup-more-rules" hidden={!moreRulesOpen} className="flex flex-col gap-3">
+                    {formatConfig.poison_counter_threshold != null && (
+                      <label className="flex items-center justify-between">
+                        <span className="text-xs text-slate-400">{t("gameSetup.config.poisonCounters")}</span>
+                        <IntegerField
+                          value={formatConfig.poison_counter_threshold}
+                          min={1}
+                          max={U8_MAX}
+                          onCommit={(poison_counter_threshold) =>
+                            setFormatConfig({ ...formatConfig, poison_counter_threshold })
+                          }
+                          className="w-16 rounded-lg border border-gray-700 bg-gray-800/60 px-2 py-1 text-right text-sm text-white"
+                        />
+                      </label>
+                    )}
+
+                    {/* CR 732.2a: combo (infinite-loop) detector opt-in, immutable once
+                        the game starts. Offered at every player count (Commander infinites). */}
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs text-slate-400" title={t("common:comboDetector.title")}>
+                        {t("common:comboDetector.label")}
+                      </span>
+                      <div className="grid grid-cols-2 gap-1 rounded-[10px] border border-gray-700 bg-gray-950/70 p-1">
+                        <button
+                          type="button"
+                          onClick={() => setLoopDetection({ type: "Off" })}
+                          className={`rounded-[7px] px-3 py-1.5 text-xs font-medium transition-colors ${
+                            loopDetection.type === "Off"
+                              ? "bg-indigo-600 text-white"
+                              : "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-200"
+                          }`}
+                        >
+                          {t("common:comboDetector.off")}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setLoopDetection({ type: "Interactive" })}
+                          className={`rounded-[7px] px-3 py-1.5 text-xs font-medium transition-colors ${
+                            loopDetection.type === "Interactive"
+                              ? "bg-indigo-600 text-white"
+                              : "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-200"
+                          }`}
+                        >
+                          {t("common:comboDetector.interactive")}
+                        </button>
+                      </div>
+                    </label>
+                  </div>
+
+                  <PileSourceChoice
+                    format={selectedFormat}
+                    value={pile.source}
+                    onChange={setPile}
+                  />
+
                   {formatConfig.commander_damage_threshold != null && (
                     <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
                       {t("gameSetup.commanderNote", {
@@ -784,59 +831,76 @@ export function GameSetupPage() {
                   )}
                 </div>
               )}
-
-              {/* Separator */}
-              <div className="border-t border-white/8" />
-
-              {/* Horde: pick the self-piloting deck the survivors face. The AI
-                  seat's library is engine-supplied, so this replaces the usual
-                  AI deck selection for this format. */}
-              {selectedFormat === "Horde" && (
-                <>
-                  <HordeDeckSelector
-                    value={hordeChallengeDeck}
-                    onChange={handleHordeDeckChange}
-                  />
-                  <div className="border-t border-white/8" />
-                </>
-              )}
-              <PileSourceChoice
-                format={selectedFormat}
-                value={pile.source}
-                onChange={setPile}
-              />
-
-              {/* AI opponent configuration */}
-              <AiOpponentConfig
-                selectedFormat={formatConfig?.format}
-                selectedMatchType={effectiveMatchType}
-                opponentCount={Math.max(1, playerCount - 1)}
-                onCandidateCountChange={setLegalAiDeckCount}
-                catalog={aiCatalog}
-              />
-
-              {setupError && (
-                <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-                  {setupError}
-                </div>
-              )}
-
-              {noLegalAiDecks && (
-                <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-                  {formatConfig?.format
-                    ? t("gameSetup.noLegalAiDecks.withFormat", { format: formatConfig.format })
-                    : t("gameSetup.noLegalAiDecks.generic")}
-                </div>
-              )}
-
-              {!formatSupportsAi && (
-                <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-                  {t("gameSetup.aiUnsupportedFormat", { format: selectedFormat })}
-                </div>
-              )}
-
             </MenuPanel>
           </div>
+
+          {/* The full library, for decks past the quick list. Always mounted:
+              it evaluates the active deck's legality for the gates above. */}
+          <div hidden={!browseAllDecks || suppliesDeck}>
+            <MyDecks
+              mode="select"
+              selectedFormat={selectedFormat ?? undefined}
+              selectedMatchType={effectiveMatchType}
+              onSelectDeck={handleSelectDeck}
+              onEditDeck={handleEditDeck}
+              activeDeckName={activeDeckName}
+              randomSelectionMode="defer"
+              bare
+              onActiveDeckCompatChange={setSelectedCompat}
+              aiCatalog={settledAiCatalog}
+            />
+          </div>
+
+          {/* Begin bar: one sentence of what will happen, and the one action. */}
+          <MenuPanel className="flex flex-col gap-3 px-5 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex min-w-0 items-center gap-4">
+                {deckArtSrc && !randomDeckSelected && (
+                  <img
+                    src={deckArtSrc}
+                    alt=""
+                    className="h-14 w-24 shrink-0 rounded-[8px] object-cover ring-1 ring-ember/40"
+                    onError={() => advanceFailedDeckArtSource?.(deckArtSrc)}
+                  />
+                )}
+                <p className="min-w-0 text-base text-ember-text">{beginSummary}</p>
+              </div>
+              <button
+                onClick={handleStartAI}
+                disabled={cannotStartAi}
+                className={menuButtonClass({
+                  tone: "emerald",
+                  size: "lg",
+                  disabled: cannotStartAi,
+                  className: "px-8 text-center",
+                })}
+              >
+                {playerCount > 2
+                  ? t("gameSetup.startMatchWithOpponents", { count: playerCount - 1 })
+                  : t("gameSetup.startMatch")}
+              </button>
+            </div>
+
+            {setupError && (
+              <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+                {setupError}
+              </div>
+            )}
+
+            {noLegalAiDecks && (
+              <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+                {formatConfig?.format
+                  ? t("gameSetup.noLegalAiDecks.withFormat", { format: formatConfig.format })
+                  : t("gameSetup.noLegalAiDecks.generic")}
+              </div>
+            )}
+
+            {!formatSupportsAi && (
+              <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+                {t("gameSetup.aiUnsupportedFormat", { format: selectedFormat })}
+              </div>
+            )}
+          </MenuPanel>
         </div>
       </MenuShell>
 

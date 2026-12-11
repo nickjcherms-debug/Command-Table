@@ -259,7 +259,12 @@
     "refreshedTitle": "Deck actualisé",
     "refreshedDescription": "{{name}} correspond maintenant à sa source.",
     "refreshFailedTitle": "Échec de l'actualisation",
-    "refreshEmpty": "La liste source ne contient aucune carte. Elle est peut-être privée ou supprimée."
+    "refreshEmpty": "La liste source ne contient aucune carte. Elle est peut-être privée ou supprimée.",
+    "starDeck": "Mettre {{name}} en favori",
+    "unstarDeck": "Retirer {{name}} des favoris",
+    "record": "{{wins}}V–{{losses}}D",
+    "recordWithDraws": "{{wins}}V–{{losses}}D–{{draws}}N",
+    "recordTitle": "Bilan avec ce deck : {{wins}} victoires, {{losses}} défaites, {{draws}} nuls ({{rate}} % de victoires)"
   },
   "myDecks": {
     "headingManage": "Mes decks",

@@ -21,6 +21,7 @@ import {
 import { assertNever } from "../../utils/assertNever";
 import { MenuPanel } from "../menu/MenuShell";
 import { menuButtonClass } from "../menu/buttonStyles";
+import { InviteCard } from "./InviteCard";
 import { GameListItem } from "./GameListItem";
 import type { LobbyGame } from "./GameListItem";
 import { ServerFlag } from "./ServerFlag";
@@ -638,6 +639,7 @@ export function LobbyView({
             </div>
           </div>
 
+          <InviteCard onHost={handleHost} />
         </div>
       </div>
 

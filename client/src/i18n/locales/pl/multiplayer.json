@@ -238,7 +238,13 @@
     "passwordPlaceholder": "Wpisz hasło",
     "watch": "Watch",
     "sourcesDegraded": "Część źródeł poczekalni jest niedostępna",
-    "invalidJoinServer": "Adres serwera w tym kodzie jest nieprawidłowy."
+    "invalidJoinServer": "Adres serwera w tym kodzie jest nieprawidłowy.",
+    "inviteTitle": "Zaproś znajomego",
+    "inviteActive": "Twój stół jest otwarty. Wyślij ten kod lub link znajomemu.",
+    "inviteStepHost": "Otwórz stół.",
+    "inviteStepShare": "Udostępnij wyświetlony kod lub link.",
+    "inviteStepJoin": "Znajomy otwiera link, aby dołączyć.",
+    "inviteHostButton": "Otwórz i zaproś"
   },
   "hostSetup": {
     "dedicatedUnavailable": "Żaden serwer dedykowany nie jest teraz dostępny. Możesz hostować grę przez P2P.",

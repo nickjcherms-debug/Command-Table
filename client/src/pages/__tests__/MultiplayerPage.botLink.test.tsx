@@ -29,6 +29,7 @@ const metricsMocks = vi.hoisted(() => ({
   installServerMetricsLifecycle: vi.fn(),
   metricsUrl: vi.fn(() => "https://metrics.test/servers/metrics"),
 }));
+vi.mock("../../services/deckRecords", () => ({ noteDeckLaunch: vi.fn() }));
 vi.mock("../../services/serverMetrics", () => metricsMocks);
 
 const buildMocks = vi.hoisted(() => ({

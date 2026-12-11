@@ -259,7 +259,12 @@
     "refreshedTitle": "Baralho atualizado",
     "refreshedDescription": "{{name}} corresponde agora à sua origem.",
     "refreshFailedTitle": "Não foi possível atualizar",
-    "refreshEmpty": "A lista de origem não tem cartas. Pode ser privada ou ter sido eliminada."
+    "refreshEmpty": "A lista de origem não tem cartas. Pode ser privada ou ter sido eliminada.",
+    "starDeck": "Favoritar {{name}}",
+    "unstarDeck": "Desfavoritar {{name}}",
+    "record": "{{wins}}V–{{losses}}D",
+    "recordWithDraws": "{{wins}}V–{{losses}}D–{{draws}}E",
+    "recordTitle": "Histórico com este deck: {{wins}} vitórias, {{losses}} derrotas, {{draws}} empates ({{rate}}% de vitórias)"
   },
   "myDecks": {
     "headingManage": "Meus Decks",

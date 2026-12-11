@@ -259,7 +259,12 @@
     "refreshedTitle": "Mazo actualizado",
     "refreshedDescription": "{{name}} ya coincide con su origen.",
     "refreshFailedTitle": "No se pudo actualizar",
-    "refreshEmpty": "La lista de origen no tiene cartas. Puede ser privada o estar eliminada."
+    "refreshEmpty": "La lista de origen no tiene cartas. Puede ser privada o estar eliminada.",
+    "starDeck": "Destacar {{name}}",
+    "unstarDeck": "Quitar destacado de {{name}}",
+    "record": "{{wins}}V–{{losses}}D",
+    "recordWithDraws": "{{wins}}V–{{losses}}D–{{draws}}E",
+    "recordTitle": "Historial con este mazo: {{wins}} victorias, {{losses}} derrotas, {{draws}} empates ({{rate}} % de victorias)"
   },
   "myDecks": {
     "headingManage": "Mis mazos",

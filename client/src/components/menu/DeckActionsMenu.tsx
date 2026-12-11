@@ -114,7 +114,7 @@ export function DeckActionsMenu({
   );
 }
 
-function StarIcon({ filled }: { filled: boolean }) {
+export function StarIcon({ filled }: { filled: boolean }) {
   return (
     <svg
       viewBox="0 0 16 16"

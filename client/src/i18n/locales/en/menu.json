@@ -259,7 +259,12 @@
     "refreshedTitle": "Deck refreshed",
     "refreshedDescription": "{{name}} now matches its source.",
     "refreshFailedTitle": "Couldn't refresh",
-    "refreshEmpty": "The source list has no cards. It may be private or deleted."
+    "refreshEmpty": "The source list has no cards. It may be private or deleted.",
+    "starDeck": "Star {{name}}",
+    "unstarDeck": "Unstar {{name}}",
+    "record": "{{wins}}W–{{losses}}L",
+    "recordWithDraws": "{{wins}}W–{{losses}}L–{{draws}}D",
+    "recordTitle": "Record with this deck: {{wins}} wins, {{losses}} losses, {{draws}} draws ({{rate}}% win rate)"
   },
   "myDecks": {
     "headingManage": "My Decks",

@@ -1449,6 +1449,7 @@
     },
     "selectDeckPrompt": "Sélectionnez un deck",
     "commanderNote": "Commander : singleton de 100 cartes, blessures de commandant à {{threshold}}",
+    "quick": {"presetsLabel": "Préréglages", "preset": {"commanderPod": "Table Commander", "standardDuel": "1v1 Standard", "brawlDuel": "Duel Brawl", "practice": "Entraînement contre Facile"}, "rematchEyebrow": "Revanche", "rematchTitle": "{{format}} · {{deck}} contre {{opponents}}", "rematchRecord": "Bilan de ce deck : {{record}}", "rematchButton": "Revanche", "deckColumn": "1 · Ton grimoire", "opponentsColumn": "2 · Adversaires", "rulesColumn": "3 · Règles", "deckSupplied": "Ce format te distribue un deck, rien à choisir.", "noDecks": "Aucun deck enregistré. Importe-en un dans Grimoires.", "browseAll_one": "Voir le {{count}} deck", "browseAll_other": "Voir les {{count}} decks", "hideAll": "Masquer la bibliothèque complète", "moreRules": "Plus de règles", "fewerRules": "Moins de règles", "randomDeck": "un deck aléatoire", "suppliedDeck": "le deck du format", "opponents_one": "une IA en {{difficulty}}", "opponents_other": "{{count}} IA en {{difficulty}}", "opponentsMixed_one": "une IA", "opponentsMixed_other": "{{count}} IA de difficulté variée", "summary": "{{deck}} contre {{opponents}} · {{format}}, {{life}} PV, {{match}}", "summaryNoDeck": "Choisis un deck pour commencer.", "bestOfOne": "en une manche", "bestOfThree": "au meilleur des trois"},
     "formatChip": {
       "kicker": "Format",
       "choosePlaceholder": "Choisissez un format",

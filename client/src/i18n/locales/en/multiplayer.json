@@ -238,7 +238,13 @@
     "passwordRequired": "Password Required",
     "passwordPlaceholder": "Enter password",
     "sourcesDegraded": "Some lobby sources are unreachable",
-    "invalidJoinServer": "That join code's server address isn't valid."
+    "invalidJoinServer": "That join code's server address isn't valid.",
+    "inviteTitle": "Invite a friend",
+    "inviteActive": "Your table is open. Send this code or link to a friend.",
+    "inviteStepHost": "Host a table.",
+    "inviteStepShare": "Share the code or link that appears.",
+    "inviteStepJoin": "Your friend opens the link to join.",
+    "inviteHostButton": "Host & invite"
   },
   "hostSetup": {
     "dedicatedUnavailable": "No dedicated server is available right now. You can host using P2P.",

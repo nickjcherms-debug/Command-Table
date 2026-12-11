@@ -238,7 +238,13 @@
     "passwordPlaceholder": "Inserisci password",
     "watch": "Watch",
     "sourcesDegraded": "Alcune fonti lobby sono irraggiungibili",
-    "invalidJoinServer": "L'indirizzo del server in quel codice non è valido."
+    "invalidJoinServer": "L'indirizzo del server in quel codice non è valido.",
+    "inviteTitle": "Invita un amico",
+    "inviteActive": "Il tuo tavolo è aperto. Invia questo codice o link a un amico.",
+    "inviteStepHost": "Apri un tavolo.",
+    "inviteStepShare": "Condividi il codice o il link che appare.",
+    "inviteStepJoin": "Il tuo amico apre il link per unirsi.",
+    "inviteHostButton": "Apri e invita"
   },
   "hostSetup": {
     "dedicatedUnavailable": "Al momento non è disponibile alcun server dedicato. Puoi ospitare una partita tramite P2P.",

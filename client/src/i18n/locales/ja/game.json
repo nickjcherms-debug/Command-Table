@@ -1490,6 +1490,7 @@
     },
     "selectDeckPrompt": "デッキを選択",
     "commanderNote": "統率者：100枚のシングルトン、統率者ダメージのしきい値{{threshold}}",
+    "quick": {"presetsLabel": "プリセット", "preset": {"commanderPod": "統率者卓", "standardDuel": "1対1 スタンダード", "brawlDuel": "ブロール対戦", "practice": "簡単AIで練習"}, "rematchEyebrow": "再戦", "rematchTitle": "{{format}}・{{deck}} 対 {{opponents}}", "rematchRecord": "このデッキの戦績：{{record}}", "rematchButton": "再戦", "deckColumn": "1・あなたの呪文書", "opponentsColumn": "2・対戦相手", "rulesColumn": "3・ルール", "deckSupplied": "このフォーマットではデッキが配られるため、選ぶ必要はありません。", "noDecks": "保存済みのデッキはまだありません。呪文書でインポートしてください。", "browseAll_one": "{{count}}個のデッキをすべて見る", "browseAll_other": "{{count}}個のデッキをすべて見る", "hideAll": "ライブラリ全体を隠す", "moreRules": "詳細ルール", "fewerRules": "ルールを閉じる", "randomDeck": "ランダムなデッキ", "suppliedDeck": "フォーマットのデッキ", "opponents_one": "{{difficulty}}のAI 1体", "opponents_other": "{{difficulty}}のAI {{count}}体", "opponentsMixed_one": "AI 1体", "opponentsMixed_other": "難易度混合のAI {{count}}体", "summary": "{{deck}} 対 {{opponents}}・{{format}}、ライフ{{life}}、{{match}}", "summaryNoDeck": "デッキを選んで始めましょう。", "bestOfOne": "1本勝負", "bestOfThree": "3本勝負"},
     "formatChip": {
       "kicker": "フォーマット",
       "choosePlaceholder": "フォーマットを選択",

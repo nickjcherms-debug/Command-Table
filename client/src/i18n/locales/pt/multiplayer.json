@@ -238,7 +238,13 @@
     "passwordPlaceholder": "Insira a senha",
     "watch": "Watch",
     "sourcesDegraded": "Algumas fontes de sala estão inacessíveis",
-    "invalidJoinServer": "O endereço de servidor desse código não é válido."
+    "invalidJoinServer": "O endereço de servidor desse código não é válido.",
+    "inviteTitle": "Convidar um amigo",
+    "inviteActive": "Sua mesa está aberta. Envie este código ou link para um amigo.",
+    "inviteStepHost": "Abra uma mesa.",
+    "inviteStepShare": "Compartilhe o código ou link que aparecer.",
+    "inviteStepJoin": "Seu amigo abre o link para entrar.",
+    "inviteHostButton": "Abrir mesa e convidar"
   },
   "hostSetup": {
     "dedicatedUnavailable": "Nenhum servidor dedicado está disponível no momento. Você pode hospedar usando P2P.",

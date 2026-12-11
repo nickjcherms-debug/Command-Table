@@ -36,6 +36,7 @@ import {
 import { formatSuppliesDeck, isPlanechaseFamilyFormat } from "../data/formatRegistry";
 import { DEFAULT_PILE_SOURCE, pileSeatDeck, pileSourceParam } from "../services/pileSource";
 import { withSavedDeckLibraryOrSkip } from "../services/savedDeckTransaction";
+import { noteDeckLaunch } from "../services/deckRecords";
 import { parseRoomCode, stripPeerIdPrefix } from "../network/connection";
 import { evaluateDeckCompatibility } from "../services/deckCompatibility";
 import type { ParsedDeck } from "../services/deckParser";
@@ -663,6 +664,7 @@ function MultiplayerPageContent({
         }
 
         void withSavedDeckLibraryOrSkip((txn) => touchDeckPlayed(txn, deckName), "run-unguarded");
+        noteDeckLaunch(deckName);
       } else if (action.type === "host" && action.settings.pile?.type === "SavedDeck") {
         // An unreadable pile is not checked here; the server/P2P host-deck read below, or the local AI start for an all-AI table, reports it.
         if (parsedDeck) {

@@ -147,7 +147,22 @@ function isDeckMeta(value: unknown): value is DeckMeta {
     (value.starred === undefined || typeof value.starred === "boolean") &&
     (value.autosaveSlot === undefined || isDraftAutosaveSlot(value.autosaveSlot)) &&
     (value.sourceUrl === undefined || typeof value.sourceUrl === "string") &&
-    (value.sourceSyncedAt === undefined || typeof value.sourceSyncedAt === "number")
+    (value.sourceSyncedAt === undefined || typeof value.sourceSyncedAt === "number") &&
+    (value.record === undefined || isDeckRecord(value.record))
+  );
+}
+
+function isCount(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0;
+}
+
+function isDeckRecord(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    isCount(value.wins) &&
+    isCount(value.losses) &&
+    isCount(value.draws) &&
+    (value.lastResultAt === undefined || typeof value.lastResultAt === "number")
   );
 }
 

@@ -1806,6 +1806,7 @@
     "cedhWarning": "你的套牌为等级 {{bracket}}，对阵 cEDH AI —— 预计会很快落败。",
     "cedhWarningUntagged": "未标记",
     "commanderNote": "指挥官：100 张单例套牌，指挥官伤害为 {{threshold}}",
+    "quick": {"presetsLabel": "预设", "preset": {"commanderPod": "指挥官牌桌", "standardDuel": "1对1 标准", "brawlDuel": "争锋对决", "practice": "简单 AI 练习"}, "rematchEyebrow": "再战", "rematchTitle": "{{format}} · {{deck}} 对阵 {{opponents}}", "rematchRecord": "此套牌战绩：{{record}}", "rematchButton": "再战", "deckColumn": "1 · 你的法术书", "opponentsColumn": "2 · 对手", "rulesColumn": "3 · 规则", "deckSupplied": "此赛制会为你分配套牌，无需选择。", "noDecks": "还没有保存的套牌。请在法术书中导入。", "browseAll_one": "浏览全部 {{count}} 副套牌", "browseAll_other": "浏览全部 {{count}} 副套牌", "hideAll": "隐藏完整牌库", "moreRules": "更多规则", "fewerRules": "收起规则", "randomDeck": "随机套牌", "suppliedDeck": "赛制套牌", "opponents_one": "1 个{{difficulty}} AI", "opponents_other": "{{count}} 个{{difficulty}} AI", "opponentsMixed_one": "1 个 AI", "opponentsMixed_other": "{{count}} 个混合难度 AI", "summary": "{{deck}} 对阵 {{opponents}} · {{format}}，生命 {{life}}，{{match}}", "summaryNoDeck": "选择一副套牌开始。", "bestOfOne": "一局定胜", "bestOfThree": "三局两胜"},
     "config": {
       "commanderDamage": "指挥官伤害",
       "poisonCounters": "中毒指示物",

@@ -1449,6 +1449,7 @@
     },
     "selectDeckPrompt": "Wähle ein Deck",
     "commanderNote": "Commander: 100-Karten-Singleton, Kommandeurschaden bei {{threshold}}",
+    "quick": {"presetsLabel": "Vorlagen", "preset": {"commanderPod": "Commander-Runde", "standardDuel": "1-gegen-1 Standard", "brawlDuel": "Brawl-Duell", "practice": "Übung gegen Leicht"}, "rematchEyebrow": "Revanche", "rematchTitle": "{{format}} · {{deck}} gegen {{opponents}}", "rematchRecord": "Bilanz dieses Decks: {{record}}", "rematchButton": "Revanche", "deckColumn": "1 · Dein Zauberbuch", "opponentsColumn": "2 · Gegner", "rulesColumn": "3 · Regeln", "deckSupplied": "Dieses Format teilt dir ein Deck zu, du musst nichts wählen.", "noDecks": "Noch keine gespeicherten Decks. Importiere eines unter Zauberbücher.", "browseAll_one": "Alle {{count}} Deck ansehen", "browseAll_other": "Alle {{count}} Decks ansehen", "hideAll": "Gesamte Bibliothek ausblenden", "moreRules": "Weitere Regeln", "fewerRules": "Weniger Regeln", "randomDeck": "ein zufälliges Deck", "suppliedDeck": "das Deck des Formats", "opponents_one": "eine KI auf {{difficulty}}", "opponents_other": "{{count}} KIs auf {{difficulty}}", "opponentsMixed_one": "eine KI", "opponentsMixed_other": "{{count}} KIs mit gemischter Stärke", "summary": "{{deck}} gegen {{opponents}} · {{format}}, Leben {{life}}, {{match}}", "summaryNoDeck": "Wähle ein Deck, um zu beginnen.", "bestOfOne": "Best of One", "bestOfThree": "Best of Three"},
     "formatChip": {
       "kicker": "Format",
       "choosePlaceholder": "Format wählen",

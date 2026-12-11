@@ -1449,6 +1449,7 @@
     },
     "selectDeckPrompt": "Selecciona un mazo",
     "commanderNote": "Commander: singleton de 100 cartas, daño de comandante a {{threshold}}",
+    "quick": {"presetsLabel": "Ajustes rápidos", "preset": {"commanderPod": "Mesa de Commander", "standardDuel": "1v1 Estándar", "brawlDuel": "Duelo de Brawl", "practice": "Práctica contra Fácil"}, "rematchEyebrow": "Revancha", "rematchTitle": "{{format}} · {{deck}} contra {{opponents}}", "rematchRecord": "Historial de este mazo: {{record}}", "rematchButton": "Revancha", "deckColumn": "1 · Tu grimorio", "opponentsColumn": "2 · Rivales", "rulesColumn": "3 · Reglas", "deckSupplied": "Este formato te reparte un mazo, no hay nada que elegir.", "noDecks": "Aún no hay mazos guardados. Importa uno en Grimorios.", "browseAll_one": "Ver los {{count}} mazo", "browseAll_other": "Ver los {{count}} mazos", "hideAll": "Ocultar la biblioteca completa", "moreRules": "Más reglas", "fewerRules": "Menos reglas", "randomDeck": "un mazo aleatorio", "suppliedDeck": "el mazo del formato", "opponents_one": "una IA en {{difficulty}}", "opponents_other": "{{count}} IA en {{difficulty}}", "opponentsMixed_one": "una IA", "opponentsMixed_other": "{{count}} IA con dificultad mixta", "summary": "{{deck}} contra {{opponents}} · {{format}}, vida {{life}}, {{match}}", "summaryNoDeck": "Elige un mazo para empezar.", "bestOfOne": "al mejor de uno", "bestOfThree": "al mejor de tres"},
     "formatChip": {
       "kicker": "Formato",
       "choosePlaceholder": "Elige formato",

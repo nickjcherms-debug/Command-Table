@@ -168,7 +168,7 @@ describe("GameSetupPage — cEDH bracket warning chip", () => {
     const user = userEvent.setup();
     renderGameSetupPage();
 
-    await user.click(await screen.findByRole("button", { name: /Commander/i }));
+    await user.click(await screen.findByRole("button", { name: /^Format: Commander/i }));
 
     expect(screen.getByText("Two-Headed Giant")).toBeInTheDocument();
     expect(screen.getByText("Planechase")).toBeInTheDocument();
@@ -178,7 +178,7 @@ describe("GameSetupPage — cEDH bracket warning chip", () => {
 
   it("restores the format chip after a pointer-style open does not move focus", async () => {
     renderGameSetupPage();
-    const trigger = await screen.findByRole("button", { name: /Commander/i });
+    const trigger = await screen.findByRole("button", { name: /^Format: Commander/i });
 
     expect(document.activeElement).toBe(document.body);
     fireEvent.click(trigger);

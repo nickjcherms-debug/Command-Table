@@ -1490,6 +1490,7 @@
     },
     "selectDeckPrompt": "Select a deck",
     "commanderNote": "Commander: 100-card singleton, commander damage at {{threshold}}",
+    "quick": {"presetsLabel": "Presets", "preset": {"commanderPod": "Commander pod", "standardDuel": "1v1 Standard", "brawlDuel": "Brawl duel", "practice": "Practice vs Easy"}, "rematchEyebrow": "Rematch", "rematchTitle": "{{format}} · {{deck}} vs {{opponents}}", "rematchRecord": "This deck is {{record}}", "rematchButton": "Rematch", "deckColumn": "1 · Your spellbook", "opponentsColumn": "2 · Opponents", "rulesColumn": "3 · Rules", "deckSupplied": "This format deals you a deck, so there's nothing to choose.", "noDecks": "No saved decks yet. Import one in Spellbooks.", "browseAll_one": "Browse all {{count}} deck", "browseAll_other": "Browse all {{count}} decks", "hideAll": "Hide the full library", "moreRules": "More rules", "fewerRules": "Fewer rules", "randomDeck": "a random deck", "suppliedDeck": "the format's deck", "opponents_one": "one AI on {{difficulty}}", "opponents_other": "{{count}} AI on {{difficulty}}", "opponentsMixed_one": "one AI", "opponentsMixed_other": "{{count}} AI at mixed difficulty", "summary": "{{deck}} vs {{opponents}} · {{format}}, life {{life}}, {{match}}", "summaryNoDeck": "Choose a deck to begin.", "bestOfOne": "best of one", "bestOfThree": "best of three"},
     "formatChip": {
       "kicker": "Format",
       "choosePlaceholder": "Choose format",

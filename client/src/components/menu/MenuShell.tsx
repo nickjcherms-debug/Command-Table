@@ -17,9 +17,10 @@ interface MenuShellProps {
   aside?: ReactNode;
   children: ReactNode;
   layout?: "split" | "stacked";
-  /** Tailwind max-width class for the embedded content column. Defaults to the
-   *  home dashboard's `max-w-[1180px]` so every pane centers identically as the
-   *  viewport widens. Override per-pane (e.g. a narrow lobby form). */
+  /** Tailwind max-width class for the embedded content column. Defaults to
+   *  `max-w-none`: menu panes fill the window (with side gutters) and their
+   *  grids add columns as it widens. Override per-pane for a narrow form (e.g.
+   *  the lobby's host setup). The in-game HUD does not use this shell. */
   contentWidthClass?: string;
   /** Reduce embedded top padding when page progress already lives in shell chrome. */
   compactTopPadding?: boolean;
@@ -51,7 +52,7 @@ export function MenuShell({
   // fills, so header and content share a left edge AND the whole block stays
   // centered as the viewport grows (vs. a narrow block pinned left in a wider
   // container, which drifts off-centre).
-  const widthClass = embedded ? (contentWidthClass ?? "max-w-[1180px]") : "max-w-7xl";
+  const widthClass = embedded ? (contentWidthClass ?? "max-w-none") : "max-w-none";
   // Headerless panes (e.g. the multi-phase draft flows that render their own
   // per-phase titles) pass only children. Skip the masthead `<section>` entirely
   // so they don't inherit a stray `gap-8` above their content.
@@ -65,9 +66,9 @@ export function MenuShell({
         embeddedHeightFill ? "h-full min-h-0 flex-1" : "",
         embedded
           ? compactTopPadding
-            ? "px-6 pb-9 pt-1 lg:px-9"
-            : "px-6 py-9 lg:px-9"
-          : "min-h-screen px-6 py-16 lg:px-10",
+            ? "px-4 pb-9 pt-1 sm:px-6 lg:px-10 2xl:px-14"
+            : "px-4 py-9 sm:px-6 lg:px-10 2xl:px-14"
+          : "min-h-screen px-4 py-16 sm:px-6 lg:px-10 2xl:px-14",
       ].join(" ")}
     >
       <div

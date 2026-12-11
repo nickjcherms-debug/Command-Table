@@ -27,6 +27,7 @@ import { installChunkReloadHandler } from "./pwa/chunkReloadHandler";
 import { installTauriExternalLinkHandler } from "./services/externalLinks";
 import { importLegacyStorage, markRemoteLoadOk } from "./services/legacyMigration";
 import { installTelemetry } from "./services/telemetryEvents";
+import { installDeckRecordTracking } from "./services/deckRecords";
 import { initializeHostPlatform } from "./services/platform";
 import { initializeConnectivity } from "./stores/connectivityStore";
 
@@ -56,6 +57,7 @@ export async function bootstrap(): Promise<void> {
   installChunkReloadHandler();
   installTauriExternalLinkHandler();
   installTelemetry();
+  installDeckRecordTracking();
 
   // Wait for the initial app-shell render before unlocking offline navigation
   // from the bundled bootstrap page on subsequent launches.

@@ -259,7 +259,12 @@
     "refreshedTitle": "Talia odświeżona",
     "refreshedDescription": "{{name}} jest teraz zgodna ze źródłem.",
     "refreshFailedTitle": "Nie udało się odświeżyć",
-    "refreshEmpty": "Lista źródłowa nie zawiera kart. Może być prywatna lub usunięta."
+    "refreshEmpty": "Lista źródłowa nie zawiera kart. Może być prywatna lub usunięta.",
+    "starDeck": "Oznacz {{name}} gwiazdką",
+    "unstarDeck": "Usuń gwiazdkę z {{name}}",
+    "record": "{{wins}}W–{{losses}}P",
+    "recordWithDraws": "{{wins}}W–{{losses}}P–{{draws}}R",
+    "recordTitle": "Bilans tej talii: {{wins}} wygranych, {{losses}} przegranych, {{draws}} remisów ({{rate}}% wygranych)"
   },
   "myDecks": {
     "headingManage": "Moje talie",

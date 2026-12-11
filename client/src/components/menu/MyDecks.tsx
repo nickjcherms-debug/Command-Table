@@ -20,7 +20,7 @@ import { PROFILE_REPLACED_EVENT } from "../../stores/cloudSyncStore";
 import { usePreferencesStore } from "../../stores/preferencesStore";
 import { useEffectiveOffline } from "../../stores/connectivityStore";
 import { useDeckFolders } from "../../hooks/useDeckFolders";
-import { DeckActionsMenu } from "./DeckActionsMenu";
+import { DeckActionsMenu, StarIcon } from "./DeckActionsMenu";
 import { refreshLinkedDeck } from "./refreshLinkedDeck";
 import { deckSourceUrl } from "../../services/deckSourceRefresh";
 import { FolderActionsMenu } from "./FolderActionsMenu";
@@ -278,6 +278,13 @@ interface DeckTileProps {
   catalogCandidate?: DeckCatalogCandidate;
   /** Organize control (star + move-to-folder kebab) rendered next to Edit. */
   actionsMenu?: ReactNode;
+  /** Favorite state; the one-click star renders when `onToggleStar` is set. */
+  starred?: boolean;
+  onToggleStar?: () => void;
+  /** Finished-game record with this deck (absent until a result is recorded). */
+  recordWins?: number;
+  recordLosses?: number;
+  recordDraws?: number;
 }
 
 /** Spine color for a deck's leading color-identity symbol (W/U/B/R/G/C). */
@@ -293,7 +300,7 @@ function deckSpineColor(symbol: string | undefined): string {
   return (symbol && SPINE_COLORS[symbol]) ?? "#5b4690";
 }
 
-const DeckTile = memo(function DeckTile({ deckName, isActive, compatibility, onClick, onEdit, onDelete, onAdopt, hideFeedBadge, feedDeckOverride, preconDeckOverride, catalogCandidate, actionsMenu }: DeckTileProps) {
+const DeckTile = memo(function DeckTile({ deckName, isActive, compatibility, onClick, onEdit, onDelete, onAdopt, hideFeedBadge, feedDeckOverride, preconDeckOverride, catalogCandidate, actionsMenu, starred, onToggleStar, recordWins = 0, recordLosses = 0, recordDraws = 0 }: DeckTileProps) {
   const { t } = useTranslation(["menu", "common"]);
   const [coverageHovered, setCoverageHovered] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -332,6 +339,12 @@ const DeckTile = memo(function DeckTile({ deckName, isActive, compatibility, onC
   const isPrecon = deckName.startsWith(PRECON_PREFIX);
   const displayName = isPrecon ? deckName.slice(PRECON_PREFIX.length) : deckName;
   const coverage = compatibility?.coverage ?? coverageFromPct(preconDeckOverride?.coveragePct);
+  const recordGames = recordWins + recordLosses + recordDraws;
+  const recordLabel = recordGames === 0
+    ? null
+    : recordDraws > 0
+      ? t("deckTile.recordWithDraws", { wins: recordWins, losses: recordLosses, draws: recordDraws })
+      : t("deckTile.record", { wins: recordWins, losses: recordLosses });
 
   return (
     <div
@@ -429,6 +442,21 @@ const DeckTile = memo(function DeckTile({ deckName, isActive, compatibility, onC
         )}
         <div className="flex items-center gap-2">
           <p className="min-w-0 flex-1 truncate font-display text-[0.95rem] font-semibold tracking-[-0.01em] text-white">{displayName}</p>
+          {onToggleStar && (
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); onToggleStar(); }}
+              onKeyDown={(e) => e.stopPropagation()}
+              aria-pressed={!!starred}
+              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-black/35 transition-colors hover:bg-amber-400/20 ${
+                starred ? "" : "opacity-60 hover:opacity-100 group-hover:opacity-100"
+              }`}
+              title={starred ? t("deckTile.unstarDeck", { name: displayName }) : t("deckTile.starDeck", { name: displayName })}
+              aria-label={starred ? t("deckTile.unstarDeck", { name: displayName }) : t("deckTile.starDeck", { name: displayName })}
+            >
+              <StarIcon filled={!!starred} />
+            </button>
+          )}
           {onEdit && (
             <button
               onClick={(e) => { e.stopPropagation(); onEdit(); }}
@@ -446,6 +474,19 @@ const DeckTile = memo(function DeckTile({ deckName, isActive, compatibility, onC
         </div>
         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
           <span className="font-display text-xs text-slate-400 tabular-nums">{t("deckTile.cardCount", { count })}</span>
+          {recordLabel && (
+            <span
+              className="rounded bg-ember/15 px-1.5 py-0.5 font-display text-[10px] font-semibold tabular-nums text-ember-soft"
+              title={t("deckTile.recordTitle", {
+                wins: recordWins,
+                losses: recordLosses,
+                draws: recordDraws,
+                rate: Math.round((recordWins / recordGames) * 100),
+              })}
+            >
+              {recordLabel}
+            </span>
+          )}
           {feedBadge && (
             <span
               className="max-w-[9rem] truncate rounded bg-white/[0.06] px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wide text-slate-400"
@@ -538,6 +579,9 @@ interface SavedDeckTileProps {
   onToggleStar?: (deckName: string) => void;
   onAssignFolder?: (deckName: string, folderId: string | null) => void;
   onNewFolder?: (deckName: string) => void;
+  recordWins?: number;
+  recordLosses?: number;
+  recordDraws?: number;
 }
 
 const SavedDeckTile = memo(function SavedDeckTile({
@@ -555,6 +599,9 @@ const SavedDeckTile = memo(function SavedDeckTile({
   onToggleStar,
   onAssignFolder,
   onNewFolder,
+  recordWins,
+  recordLosses,
+  recordDraws,
 }: SavedDeckTileProps) {
   const handleClick = useCallback(() => onTileClick(deckName), [deckName, onTileClick]);
   const handleEdit = useMemo(
@@ -562,6 +609,10 @@ const SavedDeckTile = memo(function SavedDeckTile({
     [deckName, onEditDeck],
   );
   const handleDelete = useCallback(() => onDeleteDeck(deckName), [deckName, onDeleteDeck]);
+  const handleToggleStar = useMemo(
+    () => onToggleStar ? () => onToggleStar(deckName) : undefined,
+    [deckName, onToggleStar],
+  );
   const preconDeckOverride = useMemo(
     () => preconCandidate ? preconCandidateToDeckEntry(preconCandidate) : undefined,
     [preconCandidate],
@@ -593,6 +644,11 @@ const SavedDeckTile = memo(function SavedDeckTile({
       onEdit={handleEdit}
       onDelete={handleDelete}
       actionsMenu={actionsMenu}
+      starred={starred}
+      onToggleStar={handleToggleStar}
+      recordWins={recordWins}
+      recordLosses={recordLosses}
+      recordDraws={recordDraws}
     />
   );
 });
@@ -1730,9 +1786,10 @@ export function MyDecks({
     (deckName: string) => {
       // Manage mode supplies the organize props (stable callbacks + folders ref,
       // primitive star/folder reads) so the tile's memo holds during scans;
-      // select mode passes none, hiding the kebab.
+      // select mode hides the kebab but keeps the one-click favorite star and
+      // the deck's record, so favorites work from every deck picker.
       const manage = mode === "manage";
-      const meta = manage ? getDeckMeta(deckName) : null;
+      const meta = getDeckMeta(deckName);
       return (
         <SavedDeckTile
           key={deckName}
@@ -1747,9 +1804,12 @@ export function MyDecks({
           folders={manage ? folders : undefined}
           starred={meta?.starred}
           currentFolderId={meta?.folderId}
-          onToggleStar={manage ? handleToggleStar : undefined}
+          onToggleStar={handleToggleStar}
           onAssignFolder={manage ? handleAssignFolder : undefined}
           onNewFolder={manage ? handleNewFolderForDeck : undefined}
+          recordWins={meta?.record?.wins}
+          recordLosses={meta?.record?.losses}
+          recordDraws={meta?.record?.draws}
         />
       );
     },
@@ -1772,7 +1832,7 @@ export function MyDecks({
   const Wrapper = bare ? "div" : MenuPanel;
   const wrapperClass = bare
     ? "flex w-full min-w-0 flex-col items-center gap-4"
-    : "flex w-full min-w-0 max-w-5xl flex-col items-center gap-6 px-4 py-5";
+    : "flex w-full min-w-0 flex-col items-center gap-6 px-4 py-5";
   const importDeckTile = (
     <AddDeckTile
       label={t("myDecks.importDeckTile")}

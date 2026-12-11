@@ -238,7 +238,13 @@
     "passwordPlaceholder": "Saisissez le mot de passe",
     "watch": "Watch",
     "sourcesDegraded": "Certaines sources de salon sont injoignables",
-    "invalidJoinServer": "L'adresse de serveur de ce code n'est pas valide."
+    "invalidJoinServer": "L'adresse de serveur de ce code n'est pas valide.",
+    "inviteTitle": "Inviter un ami",
+    "inviteActive": "Ta table est ouverte. Envoie ce code ou ce lien à un ami.",
+    "inviteStepHost": "Ouvre une table.",
+    "inviteStepShare": "Partage le code ou le lien qui s'affiche.",
+    "inviteStepJoin": "Ton ami ouvre le lien pour rejoindre.",
+    "inviteHostButton": "Héberger et inviter"
   },
   "hostSetup": {
     "dedicatedUnavailable": "Aucun serveur dédié n’est disponible pour le moment. Vous pouvez héberger une partie en P2P.",

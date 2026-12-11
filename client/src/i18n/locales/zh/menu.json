@@ -259,7 +259,12 @@
     "refreshedTitle": "套牌已刷新",
     "refreshedDescription": "{{name}} 现已与来源一致。",
     "refreshFailedTitle": "无法刷新",
-    "refreshEmpty": "来源列表中没有卡牌，可能是私密或已删除。"
+    "refreshEmpty": "来源列表中没有卡牌，可能是私密或已删除。",
+    "starDeck": "收藏 {{name}}",
+    "unstarDeck": "取消收藏 {{name}}",
+    "record": "{{wins}}胜{{losses}}负",
+    "recordWithDraws": "{{wins}}胜{{losses}}负{{draws}}平",
+    "recordTitle": "此套牌战绩：{{wins}}胜 {{losses}}负 {{draws}}平（胜率 {{rate}}%）"
   },
   "myDecks": {
     "headingManage": "我的套牌",

@@ -28,6 +28,7 @@ const harness = vi.hoisted(() => ({
  * spectate context lookup must consult only the authority being watched.
  */
 const storeMocks = vi.hoisted(() => ({ findLobbyGameByCode: vi.fn() }));
+vi.mock("../../services/deckRecords", () => ({ noteDeckLaunch: vi.fn() }));
 vi.mock("../../stores/multiplayerStore", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../stores/multiplayerStore")>()),
   findLobbyGameByCode: storeMocks.findLobbyGameByCode,

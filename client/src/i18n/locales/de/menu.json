@@ -259,7 +259,12 @@
     "refreshedTitle": "Deck aktualisiert",
     "refreshedDescription": "{{name}} entspricht jetzt seiner Quelle.",
     "refreshFailedTitle": "Aktualisierung fehlgeschlagen",
-    "refreshEmpty": "Die Quellliste enthält keine Karten. Sie ist evtl. privat oder gelöscht."
+    "refreshEmpty": "Die Quellliste enthält keine Karten. Sie ist evtl. privat oder gelöscht.",
+    "starDeck": "{{name}} markieren",
+    "unstarDeck": "Markierung von {{name}} entfernen",
+    "record": "{{wins}}S–{{losses}}N",
+    "recordWithDraws": "{{wins}}S–{{losses}}N–{{draws}}U",
+    "recordTitle": "Bilanz mit diesem Deck: {{wins}} Siege, {{losses}} Niederlagen, {{draws}} Unentschieden ({{rate}} % Siegquote)"
   },
   "myDecks": {
     "headingManage": "Meine Decks",

@@ -259,7 +259,12 @@
     "refreshedTitle": "Mazzo aggiornato",
     "refreshedDescription": "{{name}} ora corrisponde alla sua fonte.",
     "refreshFailedTitle": "Aggiornamento non riuscito",
-    "refreshEmpty": "L'elenco di origine non contiene carte. Potrebbe essere privato o eliminato."
+    "refreshEmpty": "L'elenco di origine non contiene carte. Potrebbe essere privato o eliminato.",
+    "starDeck": "Aggiungi {{name}} ai preferiti",
+    "unstarDeck": "Rimuovi {{name}} dai preferiti",
+    "record": "{{wins}}V–{{losses}}S",
+    "recordWithDraws": "{{wins}}V–{{losses}}S–{{draws}}P",
+    "recordTitle": "Record con questo mazzo: {{wins}} vittorie, {{losses}} sconfitte, {{draws}} pareggi ({{rate}}% di vittorie)"
   },
   "myDecks": {
     "headingManage": "I miei mazzi",

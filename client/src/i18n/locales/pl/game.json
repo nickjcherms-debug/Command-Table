@@ -1449,6 +1449,7 @@
     },
     "selectDeckPrompt": "Wybierz talię",
     "commanderNote": "Commander: 100 kart singleton, obrażenia od dowódcy przy {{threshold}}",
+    "quick": {"presetsLabel": "Ustawienia", "preset": {"commanderPod": "Stół Commander", "standardDuel": "1 na 1 Standard", "brawlDuel": "Pojedynek Brawl", "practice": "Trening z Łatwym"}, "rematchEyebrow": "Rewanż", "rematchTitle": "{{format}} · {{deck}} przeciw {{opponents}}", "rematchRecord": "Bilans tej talii: {{record}}", "rematchButton": "Rewanż", "deckColumn": "1 · Twoja księga", "opponentsColumn": "2 · Przeciwnicy", "rulesColumn": "3 · Zasady", "deckSupplied": "Ten format przydziela talię, nie musisz nic wybierać.", "noDecks": "Brak zapisanych talii. Zaimportuj jedną w Księgach.", "browseAll_one": "Przeglądaj {{count}} talię", "browseAll_other": "Przeglądaj wszystkie talie ({{count}})", "hideAll": "Ukryj całą bibliotekę", "moreRules": "Więcej zasad", "fewerRules": "Mniej zasad", "randomDeck": "losowa talia", "suppliedDeck": "talia formatu", "opponents_one": "jedno SI na poziomie {{difficulty}}", "opponents_other": "{{count}} SI na poziomie {{difficulty}}", "opponentsMixed_one": "jedno SI", "opponentsMixed_other": "{{count}} SI o mieszanym poziomie", "summary": "{{deck}} przeciw {{opponents}} · {{format}}, życie {{life}}, {{match}}", "summaryNoDeck": "Wybierz talię, aby zacząć.", "bestOfOne": "do jednej wygranej", "bestOfThree": "do dwóch wygranych"},
     "formatChip": {
       "kicker": "Format",
       "choosePlaceholder": "Wybierz format",

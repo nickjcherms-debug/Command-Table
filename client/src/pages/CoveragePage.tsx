@@ -21,7 +21,7 @@ export function CoveragePage() {
       <div className="menu-scene__haze" />
       <div className="relative z-10 flex min-h-0 flex-1 flex-col px-2 pt-16 pb-4 sm:px-6 sm:pt-20 sm:pb-6 lg:px-8">
         {/* The Codex seal, naming this page in the grimoire set. */}
-        <div className="mx-auto mb-4 flex w-full max-w-[1180px] items-center gap-3 px-2">
+        <div className="mb-4 flex w-full items-center gap-3 px-4 sm:px-6 lg:px-10 2xl:px-14">
           <img src="/icons/sections/coverage.png" alt="" aria-hidden="true" className="h-12 w-12 sm:h-14 sm:w-14" />
           <span className="font-grimoire text-3xl font-bold text-ember-text">{t("navThemed.coverage")}</span>
         </div>

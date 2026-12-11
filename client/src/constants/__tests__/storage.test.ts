@@ -32,6 +32,7 @@ import {
   setDeckFolder,
   stampDeckMeta,
   toggleDeckStar,
+  recordDeckResult,
   touchDeckPlayed,
   uniqueDeckName,
   writeDraftAutosaveDeck,
@@ -408,6 +409,27 @@ describe("deck membership + stars", () => {
     expect(getDeckMeta("Burn")?.starred).toBe(true);
     expect(toggleDeckStar(testSavedDeckTxn, "Burn")).toBe(false);
     expect(getDeckMeta("Burn")?.starred).toBeUndefined();
+  });
+});
+
+describe("deck win records", () => {
+  it("tallies results and keeps folder and star", () => {
+    writeSavedDeckData(testSavedDeckTxn, "Gruul", JSON.stringify({ main: [], sideboard: [] }));
+    toggleDeckStar(testSavedDeckTxn, "Gruul");
+
+    recordDeckResult(testSavedDeckTxn, "Gruul", "win", 10);
+    recordDeckResult(testSavedDeckTxn, "Gruul", "win", 20);
+    recordDeckResult(testSavedDeckTxn, "Gruul", "loss", 30);
+    recordDeckResult(testSavedDeckTxn, "Gruul", "draw", 40);
+
+    const meta = getDeckMeta("Gruul")!;
+    expect(meta.record).toEqual({ wins: 2, losses: 1, draws: 1, lastResultAt: 40 });
+    expect(meta.starred).toBe(true);
+  });
+
+  it("credits nothing to a deck that no longer exists", () => {
+    recordDeckResult(testSavedDeckTxn, "Deleted Deck", "win");
+    expect(getDeckMeta("Deleted Deck")).toBeNull();
   });
 });
 

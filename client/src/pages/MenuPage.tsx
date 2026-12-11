@@ -69,7 +69,7 @@ export function MenuPage() {
       <PreviewBadge />
       <HomeDashboard />
 
-      <div className="mx-auto flex w-full max-w-[1180px] flex-col items-center gap-4 px-7 pb-12">
+      <div className="mx-auto flex w-full flex-col items-center gap-4 px-7 pb-12">
         <button
           onClick={() => setLoadModalOpen(true)}
           className="flex items-center gap-2 rounded-[8px] border border-hairline-strong bg-slate-950/72 px-4 py-1.5 text-xs font-medium text-fg-muted transition-colors hover:border-hairline-hover hover:bg-slate-900 hover:text-white"

@@ -182,7 +182,22 @@ export interface DeckMeta {
   sourceUrl?: string;
   /** When the deck was last pulled from `sourceUrl` (epoch ms). */
   sourceSyncedAt?: number;
+  /** Finished-game results played with this deck, as read from the engine's
+   *  `GameOver` winner. Lives in deck metadata so it is backed up and synced
+   *  with the account alongside the deck. */
+  record?: DeckRecord;
 }
+
+/** Win/loss tally for one deck. Games abandoned before `GameOver` are not counted. */
+export interface DeckRecord {
+  wins: number;
+  losses: number;
+  draws: number;
+  /** When the last result was recorded (epoch ms). */
+  lastResultAt?: number;
+}
+
+export type DeckGameOutcome = "win" | "loss" | "draw";
 
 /** A user-created folder for organizing saved decks. Folders are flat
  * (single-level); a deck belongs to at most one via {@link DeckMeta.folderId}. */
@@ -259,6 +274,24 @@ export function setDeckSource(txn: SavedDeckTxn, deckName: string, sourceUrl: st
   const store = loadMetadataStore();
   const entry = store[deckName] ?? { addedAt: syncedAt };
   store[deckName] = { ...entry, sourceUrl, sourceSyncedAt: syncedAt };
+  saveMetadataStore(txn, store);
+  notifyDecksChanged();
+}
+
+/** Add one finished game's outcome to a deck's record. */
+export function recordDeckResult(txn: SavedDeckTxn, deckName: string, outcome: DeckGameOutcome, at: number = Date.now()): void {
+  // A deck deleted mid-game has nothing to credit.
+  if (isRandomDeckSelection(deckName) || !listSavedDeckNames().includes(deckName)) return;
+  const store = loadMetadataStore();
+  const existing = store[deckName];
+  const prior = existing?.record ?? { wins: 0, losses: 0, draws: 0 };
+  const record: DeckRecord = {
+    wins: prior.wins + (outcome === "win" ? 1 : 0),
+    losses: prior.losses + (outcome === "loss" ? 1 : 0),
+    draws: prior.draws + (outcome === "draw" ? 1 : 0),
+    lastResultAt: at,
+  };
+  store[deckName] = { ...existing, addedAt: existing?.addedAt ?? at, record };
   saveMetadataStore(txn, store);
   notifyDecksChanged();
 }
