@@ -21,6 +21,8 @@ import { usePreferencesStore } from "../../stores/preferencesStore";
 import { useEffectiveOffline } from "../../stores/connectivityStore";
 import { useDeckFolders } from "../../hooks/useDeckFolders";
 import { DeckActionsMenu } from "./DeckActionsMenu";
+import { refreshLinkedDeck } from "./refreshLinkedDeck";
+import { deckSourceUrl } from "../../services/deckSourceRefresh";
 import { FolderActionsMenu } from "./FolderActionsMenu";
 import { DeckSection } from "./DeckSection";
 import { DECK_CONSTRUCTION_FORMATS } from "../../data/formatRegistry";
@@ -278,6 +280,19 @@ interface DeckTileProps {
   actionsMenu?: ReactNode;
 }
 
+/** Spine color for a deck's leading color-identity symbol (W/U/B/R/G/C). */
+const SPINE_COLORS: Record<string, string> = {
+  W: "#d9cfa8",
+  U: "#2f5f9c",
+  B: "#2a2234",
+  R: "#9c3b28",
+  G: "#246b3d",
+};
+
+function deckSpineColor(symbol: string | undefined): string {
+  return (symbol && SPINE_COLORS[symbol]) ?? "#5b4690";
+}
+
 const DeckTile = memo(function DeckTile({ deckName, isActive, compatibility, onClick, onEdit, onDelete, onAdopt, hideFeedBadge, feedDeckOverride, preconDeckOverride, catalogCandidate, actionsMenu }: DeckTileProps) {
   const { t } = useTranslation(["menu", "common"]);
   const [coverageHovered, setCoverageHovered] = useState(false);
@@ -324,14 +339,21 @@ const DeckTile = memo(function DeckTile({ deckName, isActive, compatibility, onC
       tabIndex={0}
       onClick={onClick}
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } }}
-      className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-xl bg-black/20 text-left transition hover:-translate-y-0.5 ${
+      className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-xl bg-[#1b1229] pl-2.5 text-left transition hover:-translate-y-0.5 ${
         isActive
-          ? "ring-2 ring-emerald-400/55"
-          : "ring-1 ring-white/10 hover:ring-white/25"
+          ? "ring-2 ring-ember/80"
+          : "ring-1 ring-ember/30 hover:ring-ember/60"
       }`}
     >
+      {/* Book spine in the deck's first color, so the shelf reads as a row of
+          spellbooks. Colorless or unknown identities get a neutral spine. */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0 z-30 w-2.5 border-r border-ember/45"
+        style={{ backgroundColor: deckSpineColor(colorPips?.[0]) }}
+      />
       {/* Inset card-frame hairline — the mockup's "card" look. */}
-      <span className="pointer-events-none absolute inset-1 z-30 rounded-[10px] ring-1 ring-white/[0.06]" />
+      <span className="pointer-events-none absolute inset-1 left-3.5 z-30 rounded-[10px] ring-1 ring-ember/[0.10]" />
 
       {/* Art header: real Scryfall card art + color identity + source/state badges. */}
       <div className="relative h-28 overflow-hidden">
@@ -556,6 +578,7 @@ const SavedDeckTile = memo(function SavedDeckTile({
         onToggleStar={() => onToggleStar(deckName)}
         onAssignFolder={(folderId) => onAssignFolder(deckName, folderId)}
         onNewFolder={() => onNewFolder(deckName)}
+        onRefreshFromSource={deckSourceUrl(deckName) ? () => void refreshLinkedDeck(deckName) : undefined}
       />
     ) : undefined;
 

@@ -1024,6 +1024,7 @@ async function runAction(
     ? []
     : normalizeEvents(events, {
         pacingMultipliers,
+        attackAnimations: usePreferencesStore.getState().attackAnimations,
         announcementState: announcementStateFor(newState),
         // `gameState` was read before the action was submitted and the new
         // snapshot (`newState`) is still uncommitted: this is the pre-event state.
@@ -1657,6 +1658,7 @@ async function processRemoteUpdateInner(
     ? []
     : normalizeEvents(events, {
         pacingMultipliers,
+        attackAnimations: usePreferencesStore.getState().attackAnimations,
         announcementState: announcementStateFor(state),
         preEventState,
       });

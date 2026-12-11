@@ -175,6 +175,13 @@ export interface DeckMeta {
   starred?: boolean;
   /** The draft-autosave slot that owns this deck. */
   autosaveSlot?: DraftAutosaveSlot;
+  /** Where this deck was imported from (an Archidekt or Moxfield URL) when the
+   *  player chose to keep it linked. The deck itself is an ordinary saved deck
+   *  (backed up to the account like any other); this link only powers the
+   *  on-demand "Refresh from source" action. */
+  sourceUrl?: string;
+  /** When the deck was last pulled from `sourceUrl` (epoch ms). */
+  sourceSyncedAt?: number;
 }
 
 /** A user-created folder for organizing saved decks. Folders are flat
@@ -243,6 +250,15 @@ export function setDeckSleeve(txn: SavedDeckTxn, deckName: string, sleeve: DeckS
   const store = loadMetadataStore();
   const entry = store[deckName] ?? { addedAt: sleeve.updatedAt };
   store[deckName] = { ...entry, sleeve };
+  saveMetadataStore(txn, store);
+  notifyDecksChanged();
+}
+
+/** Link a saved deck to the URL it was imported from, stamping the pull time. */
+export function setDeckSource(txn: SavedDeckTxn, deckName: string, sourceUrl: string, syncedAt: number = Date.now()): void {
+  const store = loadMetadataStore();
+  const entry = store[deckName] ?? { addedAt: syncedAt };
+  store[deckName] = { ...entry, sourceUrl, sourceSyncedAt: syncedAt };
   saveMetadataStore(txn, store);
   notifyDecksChanged();
 }

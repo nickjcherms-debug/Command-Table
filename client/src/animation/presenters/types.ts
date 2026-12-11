@@ -239,6 +239,9 @@ export interface ChoreographyContext {
   readonly vfxQuality: VfxQuality;
   /** `null` while the reduced-motion query has no answer yet. */
   readonly reduceMotion: boolean | null;
+  /** The player's attack-animation setting. `false` lands combat damage at
+   *  once (sound and number only); absent reads as on. */
+  readonly attackAnimations?: boolean;
   readonly classic: ClassicPresenter;
   readonly cardVfx: CardVfxPresenter;
 }

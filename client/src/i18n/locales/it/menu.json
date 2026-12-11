@@ -208,7 +208,7 @@
     "chooseFile": "Scegli file",
     "importedSuccessTitle": "Mazzo importato",
     "importedSuccessDescription": "\"{{name}}\" è stato aggiunto ai tuoi mazzi.",
-    "keepSynced": "Mantieni sincronizzato con la fonte (aggiorna all'avvio; gestisci nei Feed)"
+    "keepSynced": "Mantieni collegato alla fonte (aggiornalo quando vuoi dal menu ⋮ del mazzo)"
   },
   "precon": {
     "savePrompt": "Salva il mazzo precostruito come:",
@@ -254,7 +254,12 @@
     "unstar": "Rimuovi dai preferiti",
     "moveToFolder": "Sposta nella cartella",
     "unfiled": "Senza cartella",
-    "newFolder": "Nuova cartella…"
+    "newFolder": "Nuova cartella…",
+    "refreshFromSource": "Aggiorna dalla fonte",
+    "refreshedTitle": "Mazzo aggiornato",
+    "refreshedDescription": "{{name}} ora corrisponde alla sua fonte.",
+    "refreshFailedTitle": "Aggiornamento non riuscito",
+    "refreshEmpty": "L'elenco di origine non contiene carte. Potrebbe essere privato o eliminato."
   },
   "myDecks": {
     "headingManage": "I miei mazzi",
@@ -339,7 +344,7 @@
   },
   "myDecksPage": {
     "eyebrow": "Mazzi",
-    "title": "Mazzi.",
+    "title": "Il tuo scaffale.",
     "description": "Apri una lista salvata, importane una nuova o continua nell'editor di mazzi."
   },
   "loadGameState": {
@@ -407,7 +412,8 @@
     "decks": "Grimori",
     "tournament": "Il Conclave",
     "whatsNew": "La Cronaca",
-    "settings": "Protezioni"
+    "settings": "Protezioni",
+    "coverage": "Il Codice"
   },
   "navThemedShort": {
     "home": "Santuario",

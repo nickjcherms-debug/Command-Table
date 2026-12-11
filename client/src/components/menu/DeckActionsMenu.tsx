@@ -13,6 +13,8 @@ interface DeckActionsMenuProps {
   onAssignFolder: (folderId: string | null) => void;
   /** Create a new folder and move this deck into it (parent prompts for a name). */
   onNewFolder: () => void;
+  /** Present only for a deck linked to its Archidekt/Moxfield source. */
+  onRefreshFromSource?: () => void;
 }
 
 /**
@@ -26,6 +28,7 @@ export function DeckActionsMenu({
   onToggleStar,
   onAssignFolder,
   onNewFolder,
+  onRefreshFromSource,
 }: DeckActionsMenuProps) {
   const { t } = useTranslation("menu");
 
@@ -48,6 +51,19 @@ export function DeckActionsMenu({
             <StarIcon filled={starred} />
             {starred ? t("deckTile.unstar") : t("deckTile.star")}
           </button>
+          {onRefreshFromSource && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={runAndClose(close, onRefreshFromSource)}
+              className={popoverMenuItemClass}
+            >
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" className="h-3.5 w-3.5 text-slate-400">
+                <path d="M8 2.5a5.5 5.5 0 0 1 4.9 3H11a.75.75 0 0 0 0 1.5h3.25A.75.75 0 0 0 15 6.25V3a.75.75 0 0 0-1.5 0v1.2A7 7 0 1 0 15 8a.75.75 0 0 0-1.5 0A5.5 5.5 0 1 1 8 2.5Z" />
+              </svg>
+              {t("deckTile.refreshFromSource")}
+            </button>
+          )}
 
           <div className="my-1 border-t border-white/8" />
           <div

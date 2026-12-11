@@ -340,6 +340,7 @@ function buildDefaultPreferences(): PreferencesState {
     confirmActivations: false,
     experimentalTournamentsEnabled: false,
     hudStyle: "classic",
+    attackAnimations: false,
     masterVolume: 100,
     sfxVolume: 70,
     musicVolume: 40,
@@ -446,6 +447,10 @@ interface PreferencesState {
   experimentalTournamentsEnabled: boolean;
   /** Classic HUD or the grimoire ledger HUD. Classic stays the default. */
   hudStyle: HudStyle;
+  /** Attack animations: the attacker lunge, the strike flying at its target,
+   *  knockback, screen shake and the damage flash. Off by default so combat
+   *  damage lands immediately; the damage number and sound still play. */
+  attackAnimations: boolean;
   masterVolume: number;
   sfxVolume: number;
   musicVolume: number;
@@ -588,6 +593,7 @@ interface PreferencesActions {
   setConfirmActivations: (enabled: boolean) => void;
   setExperimentalTournamentsEnabled: (enabled: boolean) => void;
   setHudStyle: (style: HudStyle) => void;
+  setAttackAnimations: (enabled: boolean) => void;
   setMasterVolume: (vol: number) => void;
   setSfxVolume: (vol: number) => void;
   setMusicVolume: (vol: number) => void;
@@ -759,6 +765,7 @@ export const usePreferencesStore = create<PreferencesState & PreferencesActions>
       setConfirmActivations: (enabled) => set({ confirmActivations: enabled }),
       setExperimentalTournamentsEnabled: (enabled) => set({ experimentalTournamentsEnabled: enabled }),
       setHudStyle: (style) => set({ hudStyle: style }),
+      setAttackAnimations: (enabled) => set({ attackAnimations: enabled }),
       setMasterVolume: (vol) => set({ masterVolume: vol }),
       setSfxVolume: (vol) => set({ sfxVolume: vol }),
       setMusicVolume: (vol) => set({ musicVolume: vol }),
@@ -963,7 +970,7 @@ export const usePreferencesStore = create<PreferencesState & PreferencesActions>
     }),
     {
       name: "phase-preferences",
-      version: 43,
+      version: 44,
       // v0 → v1: flat aiDifficulty + aiDeckName become aiSeats[0].
       // v1 → v2: discrete animationSpeed/combatPacing enums become numeric
       //          animationSpeedMultiplier/combatPacingMultiplier.
@@ -1069,6 +1076,8 @@ export const usePreferencesStore = create<PreferencesState & PreferencesActions>
       // v42 → v43: Add hudStyle. Existing users get "classic" (the original
       //          HUD) through the shallow merge, the same as fresh stores, so
       //          no migrate block is needed.
+      // v43 → v44: Add attackAnimations (default off, for faster combat). The
+      //          shallow merge gives existing users the new default too.
       migrate: (persisted: unknown, version: number) => {
         if (!persisted || typeof persisted !== "object") return persisted;
         let migrated = persisted as Record<string, unknown>;
@@ -1301,6 +1310,25 @@ export const usePreferencesStore = create<PreferencesState & PreferencesActions>
 
         if (version < 40 && isMemoryConstrainedDevice()) {
           migrated = { ...migrated, cardAnimationStyle: "classic" };
+        }
+
+        // v43 → v44: faster default pacing. Only players still on the old
+        // untouched defaults move; anyone who set a speed keeps it.
+        if (version < 44) {
+          const legacy = migrated as {
+            animationSpeedMultiplier?: unknown;
+            pacingMultipliers?: unknown;
+          };
+          if (legacy.animationSpeedMultiplier === undefined || legacy.animationSpeedMultiplier === 1) {
+            migrated = { ...migrated, animationSpeedMultiplier: ANIMATION_SPEED_DEFAULT };
+          }
+          const pacing = legacy.pacingMultipliers;
+          if (pacing !== null && typeof pacing === "object" && (pacing as Record<string, unknown>).banners === 1) {
+            migrated = {
+              ...migrated,
+              pacingMultipliers: { ...(pacing as Record<string, number>), banners: defaultPacingMultipliers().banners },
+            };
+          }
         }
 
         return {

@@ -14,6 +14,15 @@ import { notifyEngineLost } from "../../engineRecovery";
 import { createAIController, type AIController } from "../aiController";
 import { createGameLoopController } from "../gameLoopController";
 
+// These suites exercise decision logic against the legacy 500–900ms humanizing
+// beat; pin it so their timer windows stay meaningful.
+vi.mock("../../../constants/game", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../constants/game")>()),
+  AI_BASE_DELAY_MS: 500,
+  AI_DELAY_VARIANCE_MS: 400,
+}));
+
+
 vi.mock("../../engineRecovery", () => ({
   attemptStateRehydrate: async () => false,
   isEnginePanic: () => false,

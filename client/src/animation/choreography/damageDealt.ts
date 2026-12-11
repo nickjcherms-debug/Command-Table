@@ -24,6 +24,16 @@ export const presentDamageDealt: Choreography = (effect, context) => {
   // A hit on a player whose life readout pops the amount draws no second number.
   const showNumber = () => showsDamageNumber(stepEffects, target);
 
+  // Attack animations off: combat damage lands now, with its sound and number
+  // only. No swing, knockback, particles, shake or vignette, and no flight wait.
+  if (event.data.is_combat && context.attackAnimations === false) {
+    landings.registerHit(effect, () => {
+      audioManager.playSfx("DamageDealt");
+      if (showNumber()) classic.spawnFloat(pos, -amount, "#ef4444");
+    })();
+    return;
+  }
+
   // A still cue owns its actual timer; dependent totals do not predict it.
   const landStillHit = () => {
     const land = landings.registerHit(effect, () =>

@@ -74,7 +74,7 @@ describe("life totals during a damage animation", () => {
     });
     currentSnapshot.clear();
     useGameStore.setState({ gameState: buildGameState(), engineCommitEpoch: 1 });
-    usePreferencesStore.setState({ cardAnimationStyle: "classic", vfxQuality: "full", animationSpeedMultiplier: 1 });
+    usePreferencesStore.setState({ cardAnimationStyle: "classic", vfxQuality: "full", animationSpeedMultiplier: 1, attackAnimations: true });
     setLife(1, 20);
   });
 

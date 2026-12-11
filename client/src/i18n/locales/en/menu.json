@@ -208,7 +208,7 @@
     "chooseFile": "Choose File",
     "importedSuccessTitle": "Deck imported",
     "importedSuccessDescription": "\"{{name}}\" was added to your decks.",
-    "keepSynced": "Keep synced with source (re-pulls changes on launch; manage in Feeds)"
+    "keepSynced": "Keep linked to source (refresh it any time from the deck's ⋮ menu)"
   },
   "precon": {
     "savePrompt": "Save preconstructed deck as:",
@@ -254,7 +254,12 @@
     "unstar": "Unstar",
     "moveToFolder": "Move to folder",
     "unfiled": "Unfiled",
-    "newFolder": "New folder…"
+    "newFolder": "New folder…",
+    "refreshFromSource": "Refresh from source",
+    "refreshedTitle": "Deck refreshed",
+    "refreshedDescription": "{{name}} now matches its source.",
+    "refreshFailedTitle": "Couldn't refresh",
+    "refreshEmpty": "The source list has no cards. It may be private or deleted."
   },
   "myDecks": {
     "headingManage": "My Decks",
@@ -339,7 +344,7 @@
   },
   "myDecksPage": {
     "eyebrow": "Decks",
-    "title": "Decks.",
+    "title": "Your shelf.",
     "description": "Open a saved list, import a new one, or continue in deck builder."
   },
   "loadGameState": {
@@ -407,7 +412,8 @@
     "decks": "Spellbooks",
     "tournament": "The Conclave",
     "whatsNew": "The Chronicle",
-    "settings": "Wards"
+    "settings": "Wards",
+    "coverage": "The Codex"
   },
   "navThemedShort": {
     "home": "Sanctum",

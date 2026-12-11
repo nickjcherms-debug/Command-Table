@@ -134,7 +134,7 @@ describe("a life change paints its amount once", () => {
   for (const vfxQuality of ["full", "minimal"] as const) {
     describe(`${vfxQuality} effects`, () => {
       beforeEach(() => {
-        usePreferencesStore.setState({ vfxQuality, animationSpeedMultiplier: 1 });
+        usePreferencesStore.setState({ vfxQuality, animationSpeedMultiplier: 1, attackAnimations: true });
       });
 
       it("a gain shows only the readout's pop", () => {
@@ -338,7 +338,7 @@ describe("each hit paints its own amount at its own impact", () => {
   for (const vfxQuality of ["full", "minimal"] as const) {
     describe(`${vfxQuality} effects`, () => {
       beforeEach(() => {
-        usePreferencesStore.setState({ vfxQuality, animationSpeedMultiplier: 1 });
+        usePreferencesStore.setState({ vfxQuality, animationSpeedMultiplier: 1, attackAnimations: true });
       });
 
       it("two unequal hits show -1 then -2, once each, landing 19 then 17", () => {
@@ -502,7 +502,7 @@ describe("presenter-reported landing through the mounted overlay and HUD", () =>
     });
     currentSnapshot.clear();
     useGameStore.setState({ gameState: buildGameState(), engineCommitEpoch: 1 });
-    usePreferencesStore.setState({ cardAnimationStyle: "classic", vfxQuality: "full", animationSpeedMultiplier: 1 });
+    usePreferencesStore.setState({ cardAnimationStyle: "classic", vfxQuality: "full", animationSpeedMultiplier: 1, attackAnimations: true });
     layer.present.mockImplementation((_spec, classic) => classic());
   });
 

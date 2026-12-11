@@ -208,7 +208,7 @@
     "chooseFile": "选择文件",
     "importedSuccessTitle": "套牌已导入",
     "importedSuccessDescription": "“{{name}}”已添加到你的套牌。",
-    "keepSynced": "与来源保持同步（启动时更新；在订阅源中管理）"
+    "keepSynced": "保持与来源的链接（可随时在套牌的 ⋮ 菜单中刷新）"
   },
   "precon": {
     "savePrompt": "将预组套牌另存为：",
@@ -254,7 +254,12 @@
     "unstar": "取消星标",
     "moveToFolder": "移动到文件夹",
     "unfiled": "未归档",
-    "newFolder": "新建文件夹…"
+    "newFolder": "新建文件夹…",
+    "refreshFromSource": "从来源刷新",
+    "refreshedTitle": "套牌已刷新",
+    "refreshedDescription": "{{name}} 现已与来源一致。",
+    "refreshFailedTitle": "无法刷新",
+    "refreshEmpty": "来源列表中没有卡牌，可能是私密或已删除。"
   },
   "myDecks": {
     "headingManage": "我的套牌",
@@ -339,7 +344,7 @@
   },
   "myDecksPage": {
     "eyebrow": "套牌",
-    "title": "套牌。",
+    "title": "你的书架。",
     "description": "打开已保存的牌表、导入新套牌，或继续在套牌构筑器中编辑。"
   },
   "loadGameState": {
@@ -407,7 +412,8 @@
     "decks": "法术书",
     "tournament": "议会",
     "whatsNew": "编年史",
-    "settings": "结界"
+    "settings": "结界",
+    "coverage": "法典"
   },
   "navThemedShort": {
     "home": "圣所",

@@ -208,7 +208,7 @@
     "chooseFile": "ファイルを選択",
     "importedSuccessTitle": "デッキをインポートしました",
     "importedSuccessDescription": "「{{name}}」をデッキに追加しました。",
-    "keepSynced": "ソースと同期する（起動時に更新、フィードで管理）"
+    "keepSynced": "ソースとリンクしたままにする（デッキの ⋮ メニューからいつでも更新）"
   },
   "precon": {
     "savePrompt": "構築済みデッキを次の名前で保存:",
@@ -254,7 +254,12 @@
     "unstar": "スターを外す",
     "moveToFolder": "フォルダーへ移動",
     "unfiled": "未分類",
-    "newFolder": "新しいフォルダー…"
+    "newFolder": "新しいフォルダー…",
+    "refreshFromSource": "ソースから更新",
+    "refreshedTitle": "デッキを更新しました",
+    "refreshedDescription": "{{name}} をソースと同じ内容にしました。",
+    "refreshFailedTitle": "更新できませんでした",
+    "refreshEmpty": "ソースのリストにカードがありません。非公開か削除された可能性があります。"
   },
   "myDecks": {
     "headingManage": "マイデッキ",
@@ -339,7 +344,7 @@
   },
   "myDecksPage": {
     "eyebrow": "デッキ",
-    "title": "デッキ。",
+    "title": "あなたの書棚。",
     "description": "保存済みリストを開くか、新しいリストをインポートするか、デッキ構築を続けます。"
   },
   "loadGameState": {
@@ -407,7 +412,8 @@
     "decks": "呪文書",
     "tournament": "評議会",
     "whatsNew": "年代記",
-    "settings": "守護結界"
+    "settings": "守護結界",
+    "coverage": "写本"
   },
   "navThemedShort": {
     "home": "聖域",

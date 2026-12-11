@@ -404,7 +404,10 @@
       "classic": "经典",
       "grimoire": "魔典"
     },
-    "hudStyleHint": "魔典会在你的界面旁加入一本列出所有计数的账簿。经典为原始界面。"
+    "hudStyleHint": "魔典会在你的界面旁加入一本列出所有计数的账簿。经典为原始界面。",
+    "attackAnimations": "攻击动画",
+    "attackAnimationsToggle": "播放攻击动画",
+    "attackAnimationsHint": "默认关闭：战斗伤害立即结算，仅显示数字并播放音效。开启后显示攻击者冲刺、打击、屏幕震动和伤害闪光。"
   },
   "visualPacks": {
     "actions": {

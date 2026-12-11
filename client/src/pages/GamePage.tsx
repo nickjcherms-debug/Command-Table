@@ -1015,7 +1015,7 @@ function GamePageContent({
   isOnlineMode,
   receivesAdapterEvents,
   hostGameCode,
-  waitingForOpponent: _waitingForOpponent,
+  waitingForOpponent,
   opponentDisconnected,
   reconnectState,
   showCardDataMissing,
@@ -1049,6 +1049,10 @@ function GamePageContent({
   const waitingFor = useGameStore((s) => s.waitingFor);
   const gameOver = waitingFor?.type === "GameOver";
   const lobbyProgress = useGameStore((s) => s.lobbyProgress);
+  // A 2-player host waits without a lobbyProgress count; it still needs its room
+  // code and invite link on screen. P2P keeps the code in the multiplayer store.
+  const p2pRoomCode = useMultiplayerStore((s) => s.hostGameCode);
+  const shareableRoomCode = hostGameCode ?? p2pRoomCode;
   const dispatch = useGameDispatch();
   const isMobile = useIsMobile();
   const isCompactHeight = useIsCompactHeight();
@@ -2213,14 +2217,17 @@ function GamePageContent({
             />
           )}
 
-          {/* Pre-game lobby progress (3-4p P2P only). */}
-          {lobbyProgress !== null && (
+          {/* Pre-game lobby progress: the 3-4p count, or a 2-player host waiting
+              for its one guest, with the room code and invite link to share. */}
+          {lobbyProgress !== null ? (
             <LobbyProgress
               joined={lobbyProgress.joined}
               total={lobbyProgress.total}
-              roomCode={hostGameCode ?? undefined}
+              roomCode={shareableRoomCode ?? undefined}
             />
-          )}
+          ) : waitingForOpponent && shareableRoomCode ? (
+            <LobbyProgress joined={1} total={2} roomCode={shareableRoomCode} />
+          ) : null}
 
           {/* Card data missing modal */}
           {showCardDataMissing && (

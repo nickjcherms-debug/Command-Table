@@ -145,7 +145,9 @@ function isDeckMeta(value: unknown): value is DeckMeta {
     (value.lastPlayedAt === undefined || typeof value.lastPlayedAt === "number") &&
     (value.folderId === undefined || typeof value.folderId === "string") &&
     (value.starred === undefined || typeof value.starred === "boolean") &&
-    (value.autosaveSlot === undefined || isDraftAutosaveSlot(value.autosaveSlot))
+    (value.autosaveSlot === undefined || isDraftAutosaveSlot(value.autosaveSlot)) &&
+    (value.sourceUrl === undefined || typeof value.sourceUrl === "string") &&
+    (value.sourceSyncedAt === undefined || typeof value.sourceSyncedAt === "number")
   );
 }
 

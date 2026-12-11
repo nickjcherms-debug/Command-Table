@@ -40,13 +40,15 @@ export const AI_PLAYER_ID = 1;
 export const SPECTATOR_PLAYER_ID = 255;
 
 /** Brief visual beat between auto-passed phases in ms. */
-export const AUTO_PASS_BEAT_MS = 200;
+export const AUTO_PASS_BEAT_MS = 100;
 
-/** Base delay in ms before the AI acts (humanizing pause). */
-export const AI_BASE_DELAY_MS = 500;
+/** Base delay in ms before the AI acts. A short, imperceptible beat instead of
+ *  a humanizing pause: the AI answers almost as soon as its decision is ready,
+ *  while the controller loop stays rate-limited if an action doesn't advance. */
+export const AI_BASE_DELAY_MS = 80;
 
 /** Random variance added to AI delay in ms. */
-export const AI_DELAY_VARIANCE_MS = 400;
+export const AI_DELAY_VARIANCE_MS = 0;
 
 /**
  * Window after an ability chooser opens during which a pointer click or tap on

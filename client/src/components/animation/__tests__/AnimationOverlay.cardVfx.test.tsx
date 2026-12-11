@@ -126,6 +126,7 @@ beforeEach(() => {
     cardAnimationStyle: "webgl",
     vfxQuality: "full",
     animationSpeedMultiplier: 1,
+    attackAnimations: true,
   });
 });
 

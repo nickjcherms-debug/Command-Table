@@ -152,7 +152,10 @@
       "classic": "Klassisch",
       "grimoire": "Grimoire"
     },
-    "hudStyleHint": "Grimoire ergänzt dein HUD um ein Register mit jedem Zähler. Klassisch ist das ursprüngliche HUD."
+    "hudStyleHint": "Grimoire ergänzt dein HUD um ein Register mit jedem Zähler. Klassisch ist das ursprüngliche HUD.",
+    "attackAnimations": "Angriffsanimationen",
+    "attackAnimationsToggle": "Angriffsanimationen abspielen",
+    "attackAnimationsHint": "Standardmäßig aus: Kampfschaden wird sofort angezeigt, nur mit Zahl und Ton. Einschalten für Ausfallschritt, Schlag, Bildschirmwackeln und Schadensblitz."
   },
   "flexLayout": {
     "title": "Flexibles Layout",

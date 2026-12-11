@@ -208,7 +208,7 @@
     "chooseFile": "Elegir archivo",
     "importedSuccessTitle": "Mazo importado",
     "importedSuccessDescription": "\"{{name}}\" se añadió a tus mazos.",
-    "keepSynced": "Mantener sincronizado con el origen (actualiza al iniciar; gestiona en Feeds)"
+    "keepSynced": "Mantener vinculado al origen (actualízalo cuando quieras desde el menú ⋮ del mazo)"
   },
   "precon": {
     "savePrompt": "Guardar mazo preconstruido como:",
@@ -254,7 +254,12 @@
     "unstar": "Quitar destacado",
     "moveToFolder": "Mover a carpeta",
     "unfiled": "Sin clasificar",
-    "newFolder": "Nueva carpeta…"
+    "newFolder": "Nueva carpeta…",
+    "refreshFromSource": "Actualizar desde el origen",
+    "refreshedTitle": "Mazo actualizado",
+    "refreshedDescription": "{{name}} ya coincide con su origen.",
+    "refreshFailedTitle": "No se pudo actualizar",
+    "refreshEmpty": "La lista de origen no tiene cartas. Puede ser privada o estar eliminada."
   },
   "myDecks": {
     "headingManage": "Mis mazos",
@@ -339,7 +344,7 @@
   },
   "myDecksPage": {
     "eyebrow": "Mazos",
-    "title": "Mazos.",
+    "title": "Tu estante.",
     "description": "Abre una lista guardada, importa una nueva o continúa en el editor de mazos."
   },
   "loadGameState": {
@@ -407,7 +412,8 @@
     "decks": "Grimorios",
     "tournament": "El Cónclave",
     "whatsNew": "La Crónica",
-    "settings": "Guardas"
+    "settings": "Guardas",
+    "coverage": "El Códice"
   },
   "navThemedShort": {
     "home": "Santuario",

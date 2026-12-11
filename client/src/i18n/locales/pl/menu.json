@@ -208,7 +208,7 @@
     "chooseFile": "Wybierz plik",
     "importedSuccessTitle": "Talia zaimportowana",
     "importedSuccessDescription": "„{{name}}” została dodana do twoich talii.",
-    "keepSynced": "Synchronizuj ze źródłem (aktualizacja przy starcie; zarządzaj w Kanałach)"
+    "keepSynced": "Zachowaj powiązanie ze źródłem (odświeżaj w dowolnej chwili z menu ⋮ talii)"
   },
   "precon": {
     "savePrompt": "Zapisz gotową talię jako:",
@@ -254,7 +254,12 @@
     "unstar": "Usuń gwiazdkę",
     "moveToFolder": "Przenieś do folderu",
     "unfiled": "Bez folderu",
-    "newFolder": "Nowy folder…"
+    "newFolder": "Nowy folder…",
+    "refreshFromSource": "Odśwież ze źródła",
+    "refreshedTitle": "Talia odświeżona",
+    "refreshedDescription": "{{name}} jest teraz zgodna ze źródłem.",
+    "refreshFailedTitle": "Nie udało się odświeżyć",
+    "refreshEmpty": "Lista źródłowa nie zawiera kart. Może być prywatna lub usunięta."
   },
   "myDecks": {
     "headingManage": "Moje talie",
@@ -339,7 +344,7 @@
   },
   "myDecksPage": {
     "eyebrow": "Talie",
-    "title": "Talie.",
+    "title": "Twoja półka.",
     "description": "Otwórz zapisaną listę, zaimportuj nową lub kontynuuj w kreatorze talii."
   },
   "loadGameState": {
@@ -407,7 +412,8 @@
     "decks": "Księgi Zaklęć",
     "tournament": "Konklawe",
     "whatsNew": "Kronika",
-    "settings": "Osłony"
+    "settings": "Osłony",
+    "coverage": "Kodeks"
   },
   "navThemedShort": {
     "home": "Sanktuarium",

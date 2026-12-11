@@ -208,7 +208,7 @@
     "chooseFile": "Datei wählen",
     "importedSuccessTitle": "Deck importiert",
     "importedSuccessDescription": "„{{name}}“ wurde zu deinen Decks hinzugefügt.",
-    "keepSynced": "Mit Quelle synchron halten (lädt Änderungen beim Start; in Feeds verwalten)"
+    "keepSynced": "Mit der Quelle verknüpfen (jederzeit über das ⋮-Menü des Decks aktualisieren)"
   },
   "precon": {
     "savePrompt": "Vorkonstruiertes Deck speichern als:",
@@ -254,7 +254,12 @@
     "unstar": "Favorit entfernen",
     "moveToFolder": "In Ordner verschieben",
     "unfiled": "Nicht zugeordnet",
-    "newFolder": "Neuer Ordner…"
+    "newFolder": "Neuer Ordner…",
+    "refreshFromSource": "Von der Quelle aktualisieren",
+    "refreshedTitle": "Deck aktualisiert",
+    "refreshedDescription": "{{name}} entspricht jetzt seiner Quelle.",
+    "refreshFailedTitle": "Aktualisierung fehlgeschlagen",
+    "refreshEmpty": "Die Quellliste enthält keine Karten. Sie ist evtl. privat oder gelöscht."
   },
   "myDecks": {
     "headingManage": "Meine Decks",
@@ -339,7 +344,7 @@
   },
   "myDecksPage": {
     "eyebrow": "Decks",
-    "title": "Decks.",
+    "title": "Dein Regal.",
     "description": "Öffne eine gespeicherte Liste, importiere eine neue oder mach im Deck-Builder weiter."
   },
   "loadGameState": {
@@ -407,7 +412,8 @@
     "decks": "Zauberbücher",
     "tournament": "Das Konklave",
     "whatsNew": "Die Chronik",
-    "settings": "Schutzzauber"
+    "settings": "Schutzzauber",
+    "coverage": "Der Kodex"
   },
   "navThemedShort": {
     "home": "Sanktum",

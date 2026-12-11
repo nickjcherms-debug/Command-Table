@@ -22,7 +22,9 @@ export type CardAnimationStyle = "webgl" | "classic";
 /** Continuous animation-speed multiplier. `0` short-circuits the wait entirely
  *  (the legacy "instant" mode). Values above 1 slow things down; below 1 speed
  *  things up. The slider in settings exposes this directly. */
-export const ANIMATION_SPEED_DEFAULT = 1.0;
+/** Default animation duration multiplier (1 = full length). Below 1 so games
+ *  move briskly out of the box; Settings > Pacing can slow it back down. */
+export const ANIMATION_SPEED_DEFAULT = 0.6;
 export const ANIMATION_SPEED_MIN = 0;
 export const ANIMATION_SPEED_MAX = 2;
 export const ANIMATION_SPEED_STEP = 0.05;
@@ -43,8 +45,12 @@ export const PACING_MIN = 0;
 export const PACING_MAX = 2;
 export const PACING_STEP = 0.05;
 
+/** Banners (turn and phase titles) default to a shorter hold than other
+ *  categories: they carry no game information the HUD does not already show. */
+export const BANNER_PACING_DEFAULT = 0.5;
+
 export function defaultPacingMultipliers(): Record<PacingCategory, number> {
-  return { effects: PACING_DEFAULT, combat: PACING_DEFAULT, banners: PACING_DEFAULT };
+  return { effects: PACING_DEFAULT, combat: PACING_DEFAULT, banners: BANNER_PACING_DEFAULT };
 }
 
 /** Maps an event type to its pacing category. Anything not listed falls into

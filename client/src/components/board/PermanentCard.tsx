@@ -742,8 +742,10 @@ export const PermanentCard = memo(function PermanentCard({
         return;
       }
       if (seen?.attacking) return;
-      const multiplier = usePreferencesStore.getState().animationSpeedMultiplier;
-      const still = reduceMotion || !(multiplier > 0);
+      const prefs = usePreferencesStore.getState();
+      const multiplier = prefs.animationSpeedMultiplier;
+      // Attack animations off: the lunge is spent unplayed, like reduced motion.
+      const still = reduceMotion || !(multiplier > 0) || !prefs.attackAnimations;
       const played = lungeRecord(objectId, sessionGeneration);
       if (played) {
         setLunge(still ? null : remainingLunge(played, performance.now()));

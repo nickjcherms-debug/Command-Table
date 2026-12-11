@@ -118,6 +118,7 @@ export function AnimationOverlay({ containerRef }: AnimationOverlayProps) {
   const [activeMeldForges, setActiveMeldForges] = useState<ActiveMeldForge[]>([]);
 
   const vfxQuality = usePreferencesStore((s) => s.vfxQuality);
+  const attackAnimations = usePreferencesStore((s) => s.attackAnimations);
   // One clock, one pace: the Director's speed × stack pressure while its run
   // plays, else the speed preference. The overlay schedules no step timer.
   const speedMultiplier = usePresentationPace();
@@ -238,6 +239,7 @@ export function AnimationOverlay({ containerRef }: AnimationOverlayProps) {
       pace: speedMultiplier,
       vfxQuality,
       reduceMotion,
+      attackAnimations,
       classic: classicPresenter,
       cardVfx: cardVfxPresenter,
     }),
@@ -246,6 +248,7 @@ export function AnimationOverlay({ containerRef }: AnimationOverlayProps) {
       speedMultiplier,
       vfxQuality,
       reduceMotion,
+      attackAnimations,
       classicPresenter,
       cardVfxPresenter,
     ],

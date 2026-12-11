@@ -82,37 +82,39 @@ describe("TurnBanner", () => {
     expect(band).toHaveClass("w-full", SIDE_GUTTERS);
   });
 
-  it("frames a wrapped title with the band's edges instead of fixed offsets from the centre", () => {
+  it("frames a wrapped title with the plaque, which grows with the band", () => {
     widths.oneLine = 1200;
     render(<TurnBanner />);
     showBanner(LONG_TITLE);
 
     const band = screen.getByText(LONG_TITLE).parentElement!;
-    // The decorative lines ride the band's top and bottom edges, so a title
-    // that wraps pushes them out rather than being cut through.
-    expect(bandChildrenWithClass(band, "top-0")).toHaveLength(1);
-    expect(bandChildrenWithClass(band, "bottom-0")).toHaveLength(1);
-    // The "Turn 3" subtitle sits above the band, however tall it grows.
-    expect(screen.getByText("Turn 3")).toHaveClass("bottom-full");
-    expect(screen.getByText("Turn 3").parentElement).toBe(band);
+    // The plaque and its inner hairline fill the band, so a title that wraps
+    // grows the plaque rather than being cut through.
+    expect(bandChildrenWithClass(band, "inset-0")).toHaveLength(1);
+    expect(bandChildrenWithClass(band, "inset-1.5")).toHaveLength(1);
+    // The "Turn 3" label sits in the band, above the title.
+    const label = screen.getByText("Turn 3");
+    expect(label.parentElement).toBe(band);
+    expect(label.compareDocumentPosition(screen.getByText(LONG_TITLE)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("renders a short name as before: its size class, in a one-line band", () => {
+  it("renders a short name at its size class, in a one-line band", () => {
     render(<TurnBanner />);
     showBanner("YOUR TURN");
 
     const title = screen.getByText("YOUR TURN");
-    expect(title).toHaveClass("text-5xl", "font-extrabold", "tracking-[0.2em]", "uppercase");
+    expect(title).toHaveClass("text-5xl", "font-bold", "uppercase", "font-grimoire");
     // It fits its line, so it keeps the size class: no inline size.
     expect(title.style.fontSize).toBe("");
+    expect(title.parentElement).toHaveClass("py-4");
+  });
 
-    // 12px of padding around the 48px line: the lines sit 36px from the centre,
-    // where they were drawn before, and the strip reaches 4px past them.
-    const band = title.parentElement!;
-    expect(band).toHaveClass("py-3");
-    const strip = band.firstElementChild as HTMLElement;
-    expect(strip.style.top).toBe("-4px");
-    expect(strip.style.bottom).toBe("-4px");
+  it("does not dim the board behind it", () => {
+    render(<TurnBanner />);
+    showBanner("YOUR TURN");
+
+    const overlay = screen.getByRole("status");
+    expect(overlay.querySelector("[class*='bg-black']")).toBeNull();
   });
 
   it("fits the reduced-motion title to its line the same way", () => {

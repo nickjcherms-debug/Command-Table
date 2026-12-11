@@ -152,7 +152,10 @@
       "classic": "Classique",
       "grimoire": "Grimoire"
     },
-    "hudStyleHint": "Grimoire ajoute à côté de ton HUD un registre de tous les compteurs. Classique est le HUD d'origine."
+    "hudStyleHint": "Grimoire ajoute à côté de ton HUD un registre de tous les compteurs. Classique est le HUD d'origine.",
+    "attackAnimations": "Animations d'attaque",
+    "attackAnimationsToggle": "Jouer les animations d'attaque",
+    "attackAnimationsHint": "Désactivées par défaut : les blessures de combat s'appliquent aussitôt, avec seulement le nombre et le son. Activez-les pour la charge, la frappe, le tremblement d'écran et le flash de dégâts."
   },
   "flexLayout": {
     "title": "Disposition flexible",

@@ -22,7 +22,7 @@ describe("preferencesStore", () => {
       await store.persist.rehydrate();
       expect(store.getState()).toMatchObject({ defaultSleeve: { pattern: "Orbit", color: "#1b183e" }, showOpponentsSleeves: false });
 
-      expect(saved.version).toBe(43);
+      expect(saved.version).toBe(44);
       localStorage.setItem(key, JSON.stringify({ version: 41, state: { defaultSleeve: "moss" } }));
       await store.persist.rehydrate();
       expect(store.getState().defaultSleeve).toEqual({ pattern: "Panel", color: "#213626" });
@@ -544,7 +544,7 @@ describe("preferencesStore", () => {
     expect(usePreferencesStore.getState().pacingMultipliers.effects).toBe(0);
   });
 
-  it("resetPacing returns animation speed and every category to 1.0", () => {
+  it("resetPacing returns animation speed and every category to their defaults", () => {
     act(() => {
       usePreferencesStore.getState().setAnimationSpeedMultiplier(0.25);
       usePreferencesStore.getState().setPacingMultiplier("combat", 1.75);
@@ -556,8 +556,8 @@ describe("preferencesStore", () => {
     });
 
     const state = usePreferencesStore.getState();
-    expect(state.animationSpeedMultiplier).toBe(1.0);
-    expect(state.pacingMultipliers).toEqual({ effects: 1.0, combat: 1.0, banners: 1.0 });
+    expect(state.animationSpeedMultiplier).toBe(0.6);
+    expect(state.pacingMultipliers).toEqual({ effects: 1.0, combat: 1.0, banners: 0.5 });
   });
 
   it("hydrates a v37 blob without the priority-alert fields with all three on, and reset restores them", () => {
@@ -607,7 +607,7 @@ describe("preferencesStore", () => {
     const state = usePreferencesStore.getState();
     expect(state.cardSize).toBe("medium");
     expect(state.masterVolume).toBe(100);
-    expect(state.pacingMultipliers).toEqual({ effects: 1.0, combat: 1.0, banners: 1.0 });
+    expect(state.pacingMultipliers).toEqual({ effects: 1.0, combat: 1.0, banners: 0.5 });
     expect(state.priorityPassingMode).toBe("Standard");
     expect(state.draftDoubleClickConfirmPick).toBe(true);
     expect(state.cardAnimationStyle).toBe("webgl");
@@ -742,7 +742,7 @@ describe("preferencesStore", () => {
     // "instant" === 0 must survive the migration even though `0 || default`
     // would silently drop it.
     expect(state.animationSpeedMultiplier).toBe(0);
-    expect(state.pacingMultipliers).toEqual({ effects: 1.0, combat: 1.75, banners: 1.0 });
+    expect(state.pacingMultipliers).toEqual({ effects: 1.0, combat: 1.75, banners: 0.5 });
   });
 
   it("migrates v2 combatPacingMultiplier into pacingMultipliers.combat", () => {
@@ -763,7 +763,7 @@ describe("preferencesStore", () => {
 
     const state = usePreferencesStore.getState();
     expect(state.animationSpeedMultiplier).toBe(0.5);
-    expect(state.pacingMultipliers).toEqual({ effects: 1.0, combat: 1.4, banners: 1.0 });
+    expect(state.pacingMultipliers).toEqual({ effects: 1.0, combat: 1.4, banners: 0.5 });
     // The flat key must not leak through.
     expect((state as unknown as { combatPacingMultiplier?: unknown }).combatPacingMultiplier).toBeUndefined();
   });

@@ -152,7 +152,10 @@
       "classic": "クラシック",
       "grimoire": "グリモワール"
     },
-    "hudStyleHint": "グリモワールはHUDの横にすべての記録を一覧する台帳を追加します。クラシックは元のHUDです。"
+    "hudStyleHint": "グリモワールはHUDの横にすべての記録を一覧する台帳を追加します。クラシックは元のHUDです。",
+    "attackAnimations": "攻撃アニメーション",
+    "attackAnimationsToggle": "攻撃アニメーションを再生",
+    "attackAnimationsHint": "既定ではオフ：戦闘ダメージは数値と効果音だけですぐに反映されます。オンにすると突進、打撃、画面の揺れ、ダメージの閃光が表示されます。"
   },
   "flexLayout": {
     "title": "フレックスレイアウト",

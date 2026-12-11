@@ -152,7 +152,10 @@
       "classic": "Klasyczny",
       "grimoire": "Grimuar"
     },
-    "hudStyleHint": "Grimuar dodaje obok HUD rejestr ze wszystkimi licznikami. Klasyczny to oryginalny HUD."
+    "hudStyleHint": "Grimuar dodaje obok HUD rejestr ze wszystkimi licznikami. Klasyczny to oryginalny HUD.",
+    "attackAnimations": "Animacje ataku",
+    "attackAnimationsToggle": "Odtwarzaj animacje ataku",
+    "attackAnimationsHint": "Domyślnie wyłączone: obrażenia w walce pojawiają się od razu, tylko z liczbą i dźwiękiem. Włącz, aby zobaczyć wypad, uderzenie, wstrząs ekranu i błysk obrażeń."
   },
   "flexLayout": {
     "title": "Elastyczny układ",

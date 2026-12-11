@@ -18,6 +18,14 @@ export const presentGroupedDamageFlurry: Choreography = (effect, context) => {
     .map((sourceId) => classic.objectPosition(sourceId))
     .filter((position): position is Point => position != null);
   const origins = fromPoints.length > 0 ? fromPoints : [to];
+  // Attack animations off: the grouped combat hit lands now, sound and number only.
+  if (context.attackAnimations === false) {
+    landings.registerHit(effect, () => {
+      audioManager.playSfx("DamageDealt");
+      if (!lifePopShows(stepEffects, player_id)) classic.spawnFloat(to, -total_damage, "#ef4444");
+    })();
+    return;
+  }
   const impactDelay = GROUPED_DAMAGE_FLURRY_IMPACT_DELAY_MS * pace;
   // The card layer draws its own burst; Classic's is drawn as the hit lands.
   let drawnByLayer = false;

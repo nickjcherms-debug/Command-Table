@@ -208,7 +208,7 @@
     "chooseFile": "Choisir un fichier",
     "importedSuccessTitle": "Deck importé",
     "importedSuccessDescription": "« {{name}} » a été ajouté à vos decks.",
-    "keepSynced": "Garder synchronisé avec la source (mis à jour au lancement ; gérer dans Flux)"
+    "keepSynced": "Garder le lien avec la source (actualisez-le quand vous voulez via le menu ⋮ du deck)"
   },
   "precon": {
     "savePrompt": "Enregistrer le deck préconstruit sous :",
@@ -254,7 +254,12 @@
     "unstar": "Retirer des favoris",
     "moveToFolder": "Déplacer vers un dossier",
     "unfiled": "Non classé",
-    "newFolder": "Nouveau dossier…"
+    "newFolder": "Nouveau dossier…",
+    "refreshFromSource": "Actualiser depuis la source",
+    "refreshedTitle": "Deck actualisé",
+    "refreshedDescription": "{{name}} correspond maintenant à sa source.",
+    "refreshFailedTitle": "Échec de l'actualisation",
+    "refreshEmpty": "La liste source ne contient aucune carte. Elle est peut-être privée ou supprimée."
   },
   "myDecks": {
     "headingManage": "Mes decks",
@@ -339,7 +344,7 @@
   },
   "myDecksPage": {
     "eyebrow": "Decks",
-    "title": "Decks.",
+    "title": "Ta bibliothèque.",
     "description": "Ouvrez une liste enregistrée, importez-en une nouvelle ou continuez dans l'éditeur de deck."
   },
   "loadGameState": {
@@ -407,7 +412,8 @@
     "decks": "Grimoires",
     "tournament": "Le Conclave",
     "whatsNew": "La Chronique",
-    "settings": "Protections"
+    "settings": "Protections",
+    "coverage": "Le Codex"
   },
   "navThemedShort": {
     "home": "Sanctuaire",

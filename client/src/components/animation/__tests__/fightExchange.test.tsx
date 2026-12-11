@@ -141,7 +141,7 @@ beforeEach(() => {
   vi.stubGlobal("WebGL2RenderingContext", class {});
   vi.spyOn(HTMLImageElement.prototype, "decode").mockResolvedValue(undefined);
   currentSnapshot.clear();
-  usePreferencesStore.setState({ vfxQuality: "full", animationSpeedMultiplier: 1 });
+  usePreferencesStore.setState({ vfxQuality: "full", animationSpeedMultiplier: 1, attackAnimations: true });
   vi.mocked(applyScreenShake).mockClear();
 });
 

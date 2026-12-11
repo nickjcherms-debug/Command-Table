@@ -152,7 +152,10 @@
       "classic": "Classic",
       "grimoire": "Grimoire"
     },
-    "hudStyleHint": "Grimoire adds a ledger beside your HUD that lists every tracker. Classic is the original HUD."
+    "hudStyleHint": "Grimoire adds a ledger beside your HUD that lists every tracker. Classic is the original HUD.",
+    "attackAnimations": "Attack animations",
+    "attackAnimationsToggle": "Play attack animations",
+    "attackAnimationsHint": "Off by default: combat damage lands immediately with just its number and sound. Turn on for the attacker lunge, strike, screen shake and damage flash."
   },
   "flexLayout": {
     "title": "Flex Layout",

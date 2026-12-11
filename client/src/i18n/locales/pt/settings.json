@@ -152,7 +152,10 @@
       "classic": "Clássico",
       "grimoire": "Grimório"
     },
-    "hudStyleHint": "Grimório acrescenta ao lado do teu HUD um registo com todos os contadores. Clássico é o HUD original."
+    "hudStyleHint": "Grimório acrescenta ao lado do teu HUD um registo com todos os contadores. Clássico é o HUD original.",
+    "attackAnimations": "Animações de ataque",
+    "attackAnimationsToggle": "Reproduzir animações de ataque",
+    "attackAnimationsHint": "Desligadas por omissão: o dano de combate aplica-se de imediato, só com o número e o som. Liga para ver a investida, o golpe, o tremor de ecrã e o clarão de dano."
   },
   "flexLayout": {
     "title": "Layout flexível",

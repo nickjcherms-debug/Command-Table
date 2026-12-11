@@ -206,6 +206,7 @@ beforeEach(() => {
     showKeywordStrip: false,
     tapRotation: "classic",
     animationSpeedMultiplier: 1,
+    attackAnimations: true,
   });
 });
 
@@ -566,6 +567,16 @@ describe("PermanentCard committed-attacker lunge", () => {
 
   it("keeps today's plain slide at speed 0", () => {
     usePreferencesStore.setState({ animationSpeedMultiplier: 0 });
+    const { rerender } = render(view([]));
+
+    rerender(view([OBJECT]));
+
+    expect(lastCard().animate?.y).toBe(ATTACK_SLIDE);
+    expect(frames(lastCard().animate?.y)).toHaveLength(0);
+  });
+
+  it("keeps the plain slide when attack animations are switched off", () => {
+    usePreferencesStore.setState({ attackAnimations: false });
     const { rerender } = render(view([]));
 
     rerender(view([OBJECT]));

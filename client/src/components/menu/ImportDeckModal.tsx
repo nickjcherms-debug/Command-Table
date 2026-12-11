@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 
 import { menuButtonClass } from "./buttonStyles";
-import { freeDeckName, listSavedDeckNames, stampDeckMeta, writeSavedDeckData } from "../../constants/storage";
+import { freeDeckName, listSavedDeckNames, setDeckSource, stampDeckMeta, writeSavedDeckData } from "../../constants/storage";
 import { withSavedDeckLibrary } from "../../services/savedDeckTransaction";
 import { attemptSavedDeckWrite } from "../../services/savedDeckWriteFailure";
 import {
@@ -18,8 +18,7 @@ import {
 } from "../../services/deckParser";
 import { resolveCommander } from "../../services/commanderResolution";
 import { canonicalizeDeckNames } from "../../services/canonicalCardNames";
-import { deckFeedUrl, fetchDeckFromUrl, IMPORT_ERROR_KEYS } from "../../services/deckUrlImport";
-import { subscribe as subscribeFeed } from "../../services/feedService";
+import { fetchDeckFromUrl, IMPORT_ERROR_KEYS } from "../../services/deckUrlImport";
 import {
   isCardCommanderEligibleForFormat,
   signatureSpellSelectionPolicy,
@@ -99,12 +98,19 @@ export function ImportDeckModal({ open, onClose, onImported }: ImportDeckModalPr
     });
   };
 
-  const persistImport = async (started: number, baseName: string, deck: ParsedDeck, format?: "Oathbreaker") => {
+  const persistImport = async (
+    started: number,
+    baseName: string,
+    deck: ParsedDeck,
+    format?: "Oathbreaker",
+    sourceUrl?: string,
+  ) => {
     const saved = await attemptSavedDeckWrite("import", () =>
       withSavedDeckLibrary((txn) => {
         const name = freeDeckName(txn, baseName);
         writeSavedDeckData(txn, name, JSON.stringify(format ? { ...deck, format } : deck));
         stampDeckMeta(txn, name);
+        if (sourceUrl) setDeckSource(txn, name, sourceUrl);
         return name;
       }),
     );
@@ -165,13 +171,18 @@ export function ImportDeckModal({ open, onClose, onImported }: ImportDeckModalPr
     });
   };
 
-  const stageImport = async (started: number, content: string, fallbackName?: string): Promise<boolean> => {
+  const stageImport = async (
+    started: number,
+    content: string,
+    fallbackName?: string,
+    sourceUrl?: string,
+  ): Promise<boolean> => {
     const deck = await resolveCommander(await canonicalizeDeckNames(detectAndParseDeck(content)));
     if (!parsedDeckHasCards(deck)) return false;
 
     const name = resolveImportDeckName(deckName, content, deck, fallbackName);
     if (!importAsOathbreaker) {
-      await persistImport(started, name, deck);
+      await persistImport(started, name, deck, undefined, sourceUrl);
       return true;
     }
 
@@ -235,21 +246,15 @@ export function ImportDeckModal({ open, onClose, onImported }: ImportDeckModalPr
     setUrlLoading(true);
     const started = importSession.begin();
     try {
-      if (keepSynced && !importAsOathbreaker) {
-        // A synced deck is a one-deck feed: re-pulled on launch and on Refresh
-        // in Manage Feeds, and removed by unsubscribing there.
-        const synced = await attemptSavedDeckWrite("updateFeeds", () =>
-          subscribeFeed(deckFeedUrl({ deckUrl: trimmed })),
-        );
-        if (synced.ok) finishImport(synced.value.decks[0].name, started);
-        return;
-      }
+      // "Keep linked" saves an ordinary deck (so it is backed up to the account
+      // like any other) and remembers its source URL; the deck only changes when
+      // the player chooses "Refresh from source" on it.
       const content = await fetchDeckFromUrl(trimmed).catch((err: unknown) => {
         const raw = err instanceof Error ? err.message : undefined;
         const key = Object.values(IMPORT_ERROR_KEYS).find((k) => k === raw);
         setUrlError(key ? t(key) : raw ?? t("importDeck.errorGeneric"));
       });
-      if (content !== undefined && !(await stageImport(started, content))) {
+      if (content !== undefined && !(await stageImport(started, content, undefined, keepSynced ? trimmed : undefined))) {
         setUrlError(t("importDeck.errorNoCards"));
       }
     } catch {

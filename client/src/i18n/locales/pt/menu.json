@@ -208,7 +208,7 @@
     "chooseFile": "Escolher Arquivo",
     "importedSuccessTitle": "Deck importado",
     "importedSuccessDescription": "\"{{name}}\" foi adicionado aos seus decks.",
-    "keepSynced": "Manter sincronizado com a origem (atualiza ao iniciar; gerencie em Feeds)"
+    "keepSynced": "Manter ligado à origem (atualiza quando quiseres no menu ⋮ do baralho)"
   },
   "precon": {
     "savePrompt": "Salvar deck pré-construído como:",
@@ -254,7 +254,12 @@
     "unstar": "Remover destaque",
     "moveToFolder": "Mover para pasta",
     "unfiled": "Sem pasta",
-    "newFolder": "Nova pasta…"
+    "newFolder": "Nova pasta…",
+    "refreshFromSource": "Atualizar a partir da origem",
+    "refreshedTitle": "Baralho atualizado",
+    "refreshedDescription": "{{name}} corresponde agora à sua origem.",
+    "refreshFailedTitle": "Não foi possível atualizar",
+    "refreshEmpty": "A lista de origem não tem cartas. Pode ser privada ou ter sido eliminada."
   },
   "myDecks": {
     "headingManage": "Meus Decks",
@@ -339,7 +344,7 @@
   },
   "myDecksPage": {
     "eyebrow": "Decks",
-    "title": "Decks.",
+    "title": "A tua estante.",
     "description": "Abra uma lista salva, importe uma nova ou continue no construtor de decks."
   },
   "loadGameState": {
@@ -407,7 +412,8 @@
     "decks": "Grimórios",
     "tournament": "O Conclave",
     "whatsNew": "A Crónica",
-    "settings": "Proteções"
+    "settings": "Proteções",
+    "coverage": "O Códice"
   },
   "navThemedShort": {
     "home": "Santuário",

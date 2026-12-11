@@ -67,6 +67,15 @@ vi.mock("../../../stores/gameStore", () => ({
 import { claimEngine } from "../../../stores/engineRecoveryGate";
 import { createAIController } from "../aiController";
 
+// These suites exercise decision logic against the legacy 500–900ms humanizing
+// beat; pin it so their timer windows stay meaningful.
+vi.mock("../../../constants/game", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../constants/game")>()),
+  AI_BASE_DELAY_MS: 500,
+  AI_DELAY_VARIANCE_MS: 400,
+}));
+
+
 const PASS = { type: "PassPriority" } as GameAction;
 
 function priorityState(): GameState {

@@ -152,7 +152,10 @@
       "classic": "Classico",
       "grimoire": "Grimorio"
     },
-    "hudStyleHint": "Grimorio aggiunge accanto al tuo HUD un registro con ogni contatore. Classico è l'HUD originale."
+    "hudStyleHint": "Grimorio aggiunge accanto al tuo HUD un registro con ogni contatore. Classico è l'HUD originale.",
+    "attackAnimations": "Animazioni d'attacco",
+    "attackAnimationsToggle": "Riproduci animazioni d'attacco",
+    "attackAnimationsHint": "Disattivate di default: il danno da combattimento arriva subito, solo con numero e suono. Attivale per lo slancio, il colpo, lo scuotimento dello schermo e il lampo di danno."
   },
   "flexLayout": {
     "title": "Layout flessibile",

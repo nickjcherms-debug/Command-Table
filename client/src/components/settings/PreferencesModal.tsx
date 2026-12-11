@@ -32,7 +32,7 @@ import {
   ANIMATION_SPEED_MIN,
   ANIMATION_SPEED_STEP,
   PACING_CATEGORIES,
-  PACING_DEFAULT,
+  defaultPacingMultipliers,
   PACING_MAX,
   PACING_MIN,
   PACING_STEP,
@@ -167,6 +167,7 @@ export function PreferencesModal({
   returnFocusRef,
 }: PreferencesModalProps) {
   const { t } = useTranslation(["settings", "common"]);
+  const { t: tMenu } = useTranslation("menu");
   const [troubleshootingOpen, setTroubleshootingOpen] = useState(false);
   const troubleshootingButtonRef = useRef<HTMLButtonElement>(null);
   const setFlexEditMode = useUiStore((s) => s.setFlexEditMode);
@@ -212,6 +213,8 @@ export function PreferencesModal({
   const vfxQuality = usePreferencesStore((s) => s.vfxQuality);
   const cardAnimationStyle = usePreferencesStore((s) => s.cardAnimationStyle);
   const hudStyle = usePreferencesStore((s) => s.hudStyle);
+  const attackAnimations = usePreferencesStore((s) => s.attackAnimations);
+  const setAttackAnimations = usePreferencesStore((s) => s.setAttackAnimations);
   const setHudStyle = usePreferencesStore((s) => s.setHudStyle);
   const animationSpeedMultiplier = usePreferencesStore((s) => s.animationSpeedMultiplier);
   const pacingMultipliers = usePreferencesStore((s) => s.pacingMultipliers);
@@ -368,6 +371,8 @@ export function PreferencesModal({
     <>
     {troubleshootingOpen && <TroubleshootingDialog onClose={() => setTroubleshootingOpen(false)} returnFocusRef={troubleshootingButtonRef} />}
     <ModalPanelShell
+      eyebrow={tMenu("navThemed.settings")}
+      sigil="settings"
       title={t("modal.title")}
       subtitle={t("modal.subtitle")}
       onClose={onClose}
@@ -634,6 +639,17 @@ export function PreferencesModal({
 
                   <SettingGroup label={t("visual.cardAnimationStyle")}>
                     <CardAnimationStylePicker value={cardAnimationStyle} onChange={setCardAnimationStyle} />
+                  </SettingGroup>
+
+                  <SettingGroup label={t("visual.attackAnimations")}>
+                    <ToggleChip
+                      pressed={attackAnimations}
+                      onToggle={setAttackAnimations}
+                      label={t("visual.attackAnimationsToggle")}
+                    />
+                    <p className="mt-1.5 text-xs text-slate-400">
+                      {t("visual.attackAnimationsHint")}
+                    </p>
                   </SettingGroup>
 
                   <SettingGroup label={t("visual.hudStyle")}>
@@ -1584,10 +1600,12 @@ function PacingSection({
   resetPacing: () => void;
 }) {
   const { t } = useTranslation("settings");
+  // Categories have their own defaults (banners default shorter).
+  const pacingDefaults = defaultPacingMultipliers();
   const allAtDefault =
     Math.abs(animationSpeedMultiplier - ANIMATION_SPEED_DEFAULT) < 1e-9 &&
     PACING_CATEGORIES.every(
-      (c) => Math.abs(pacingMultipliers[c] - PACING_DEFAULT) < 1e-9,
+      (c) => Math.abs(pacingMultipliers[c] - pacingDefaults[c]) < 1e-9,
     );
 
   return (
@@ -1628,7 +1646,7 @@ function PacingSection({
             label={t(`pacing.labels.${category}`)}
             description={t(`pacing.descriptions.${category}`)}
             value={PACING_MAX - pacingMultipliers[category]}
-            defaultValue={PACING_MAX - PACING_DEFAULT}
+            defaultValue={PACING_MAX - pacingDefaults[category]}
             min={PACING_MIN}
             max={PACING_MAX}
             step={PACING_STEP}
