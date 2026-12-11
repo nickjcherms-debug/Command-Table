@@ -225,6 +225,8 @@ export function PreferencesModal({
   const setMultiplayerBoardLayout = usePreferencesStore((s) => s.setMultiplayerBoardLayout);
   const setSpellPaymentMode = usePreferencesStore((s) => s.setSpellPaymentMode);
   const setPriorityPassingMode = usePreferencesStore((s) => s.setPriorityPassingMode);
+  const phaseStopCount = usePreferencesStore((s) => s.phaseStops.length);
+  const setPhaseStops = usePreferencesStore((s) => s.setPhaseStops);
   const setExperimentalTournamentsEnabled = usePreferencesStore((s) => s.setExperimentalTournamentsEnabled);
   const setBoardBackground = usePreferencesStore((s) => s.setBoardBackground);
   const customBackgroundUrl = usePreferencesStore((s) => s.customBackgroundUrl);
@@ -460,6 +462,27 @@ export function PreferencesModal({
                         </span>
                       </span>
                     </label>
+                    {/* Phase stops are set by clicking the phase dots on the HUD
+                        bar; a stray click makes the game pause there on every
+                        turn. One button returns to the default: no stops. */}
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-white/10 bg-black/20 px-3 py-2">
+                      <span className="text-sm text-slate-200">
+                        {phaseStopCount === 0
+                          ? t("gameplay.phaseStopsNone")
+                          : t("gameplay.phaseStopsSet", { count: phaseStopCount })}
+                        <span className="mt-0.5 block text-xs leading-relaxed text-slate-400">
+                          {t("gameplay.phaseStopsHint")}
+                        </span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setPhaseStops([])}
+                        disabled={phaseStopCount === 0}
+                        className="min-h-11 rounded-[8px] border border-white/15 px-3 text-sm font-medium text-slate-100 transition-colors hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        {t("gameplay.clearPhaseStops")}
+                      </button>
+                    </div>
                   </SettingGroup>
 
                   <SettingGroup label={t("gameplay.priorityAlerts")}>

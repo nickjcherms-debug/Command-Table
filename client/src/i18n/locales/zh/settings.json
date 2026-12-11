@@ -156,6 +156,11 @@
     "priorityAlertsDescription": "在等待之后优先权回到你手上时通知你。当你在其他标签页或窗口，或对手回合中的窗口{{seconds}}秒内未处理时会响起提示音，此时光效也会增强。开启“发光”时，轮到你做决定期间“你的优先权”框的边框会闪动；关闭后边框保持常亮。",
     "skipLowUsePriorityWindows": "跳过少用的优先权窗口（实验性）",
     "skipLowUsePriorityWindowsDescription": "堆叠为空时，每个回合都会让过维持、抓牌和结束步骤，即使你能施放瞬间或起动异能。阶段停止点和完全控制仍会暂停。",
+    "phaseStopsNone": "未设置阶段停顿。",
+    "phaseStopsSet_one": "已设置 {{count}} 个阶段停顿",
+    "phaseStopsSet_other": "已设置 {{count}} 个阶段停顿",
+    "phaseStopsHint": "阶段停顿就是 HUD 栏上的阶段圆点。点击后，游戏会在该阶段暂停，对手回合也一样。",
+    "clearPhaseStops": "清除所有阶段停顿",
     "spellPayment": "咒语支付",
     "spellPaymentOptions": {
       "auto": "自动",

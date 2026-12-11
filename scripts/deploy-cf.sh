@@ -8,24 +8,46 @@ cd "$(dirname "$0")/.."
 # which decodes transparently). Fail early if brotli is missing.
 command -v brotli >/dev/null || { echo "ERROR: brotli required (brew install brotli)"; exit 1; }
 
-# Every declared locale card-art shard must be present and no stale whole map
-# may ride into dist. External mode: the client reads the shards from R2
-# (DATA_BASE_URL), where the manifest upload loop below puts them.
-bash scripts/lib/require-locale-art-shards.sh external data-files.json client/public
-
 PROJECT_NAME="${1:-commandtable}"
 R2_BUCKET="commandtable-data"
 R2_PUBLIC="https://data.commandtable.win"
+WRANGLER="client/node_modules/.bin/wrangler"
+
+# DEPLOY_MODE=full (default) rebuilds and uploads every data file, then the
+# client. DEPLOY_MODE=client is for pushes that change only the web client:
+# the card data already on R2 stays as it is, and the client is built against
+# the card database the last full deploy recorded in deploy/current.json.
+DEPLOY_MODE="${DEPLOY_MODE:-full}"
+case "$DEPLOY_MODE" in full|client) ;; *) echo "ERROR: DEPLOY_MODE must be full or client"; exit 1 ;; esac
+echo "Deploy mode: $DEPLOY_MODE"
 
 export DATA_BASE_URL="${DATA_BASE_URL:-$R2_PUBLIC}"
-# The client's service worker caches the card database CacheFirst, so it must
-# be the content-addressed copy from gen-card-data.sh: a plain card-data.json
-# URL kept returning visitors on stale card data after a deploy.
-# Same name gen-card-data.sh writes: the first 16 hex chars of card-data.json's
-# SHA-256. (An earlier `find -regex '...{16}'` never matched with GNU find.)
-CARD_DATA_HASHED="client/public/card-data-$(sha256sum client/public/card-data.json | cut -c1-16).json"
-[ -f "$CARD_DATA_HASHED" ] || { echo "ERROR: $CARD_DATA_HASHED missing; run scripts/gen-card-data.sh"; exit 1; }
-export CARD_DATA_URL="${CARD_DATA_URL:-$R2_PUBLIC/$(basename "$CARD_DATA_HASHED")}"
+if [ "$DEPLOY_MODE" = "full" ]; then
+  # Every declared locale card-art shard must be present and no stale whole map
+  # may ride into dist. External mode: the client reads the shards from R2
+  # (DATA_BASE_URL), where the manifest upload loop below puts them.
+  bash scripts/lib/require-locale-art-shards.sh external data-files.json client/public
+
+  # The client's service worker caches the card database CacheFirst, so it must
+  # be the content-addressed copy from gen-card-data.sh: a plain card-data.json
+  # URL kept returning visitors on stale card data after a deploy.
+  # Same name gen-card-data.sh writes: the first 16 hex chars of card-data.json's
+  # SHA-256. (An earlier `find -regex '...{16}'` never matched with GNU find.)
+  CARD_DATA_HASHED="client/public/card-data-$(sha256sum client/public/card-data.json | cut -c1-16).json"
+  [ -f "$CARD_DATA_HASHED" ] || { echo "ERROR: $CARD_DATA_HASHED missing; run scripts/gen-card-data.sh"; exit 1; }
+  export CARD_DATA_URL="${CARD_DATA_URL:-$R2_PUBLIC/$(basename "$CARD_DATA_HASHED")}"
+else
+  # The pointer the last full deploy wrote. Missing or unreadable: fail, so the
+  # workflow (which checks for it before choosing this mode) never ships a
+  # client pointed at the wrong card database.
+  POINTER="$(mktemp)"
+  "$WRANGLER" r2 object get "$R2_BUCKET/deploy/current.json" --remote --file "$POINTER" >/dev/null
+  CARD_DATA_URL="$(jq -r '.card_data_url // empty' "$POINTER")"
+  rm -f "$POINTER"
+  [ -n "$CARD_DATA_URL" ] || { echo "ERROR: deploy/current.json has no card_data_url; run a full deploy"; exit 1; }
+  export CARD_DATA_URL
+  echo "Reusing the live card database: $CARD_DATA_URL"
+fi
 export COVERAGE_DATA_URL="${COVERAGE_DATA_URL:-$R2_PUBLIC/coverage-data.json}"
 export COVERAGE_SUMMARY_URL="${COVERAGE_SUMMARY_URL:-$R2_PUBLIC/coverage-summary.json}"
 export AUDIO_BASE_URL="${AUDIO_BASE_URL:-$R2_PUBLIC/audio}"
@@ -34,9 +56,28 @@ export AUDIO_BASE_URL="${AUDIO_BASE_URL:-$R2_PUBLIC/audio}"
 export CARD_DATA_LOCALE_URL_TEMPLATE="${CARD_DATA_LOCALE_URL_TEMPLATE:-$R2_PUBLIC/card-data.{lng}.json}"
 
 # --- Generate lightweight coverage summary for menu page ---
-echo "Generating coverage summary..."
-jq '{total_cards, supported_cards, coverage_pct, coverage_by_format, token_coverage}' \
-  client/public/coverage-data.json > client/public/coverage-summary.json
+if [ "$DEPLOY_MODE" = "full" ]; then
+  echo "Generating coverage summary..."
+  jq '{total_cards, supported_cards, coverage_pct, coverage_by_format, token_coverage}' \
+    client/public/coverage-data.json > client/public/coverage-summary.json
+fi
+
+# Client mode: only the manifest entries committed to the repo (the changelog)
+# can have changed; the generated data on R2 is left as the last full deploy
+# wrote it.
+upload_committed_data() {
+  local BRDIR MANIFEST
+  BRDIR="$(mktemp -d)"
+  MANIFEST="$(mktemp)"
+  trap 'rm -rf "$BRDIR" "$MANIFEST"' RETURN
+  jq -r '.[]' data-files.json \
+    | while IFS= read -r f; do
+        if git ls-files --error-unmatch "client/public/$f" >/dev/null 2>&1; then printf '%s\n' "$f"; fi
+      done \
+    | jq -R . | jq -s . > "$MANIFEST"
+  echo "Uploading committed data files: $(jq -r 'join(", ")' "$MANIFEST")"
+  bash scripts/lib/upload-data-files.sh "$MANIFEST" client/public "$R2_BUCKET" "$BRDIR" "$WRANGLER"
+}
 
 # --- R2 uploads (run in background, parallel to WASM build) ---
 upload_to_r2() {
@@ -96,7 +137,11 @@ upload_to_r2() {
 }
 
 echo "Starting R2 uploads (background) and WASM build (foreground)..."
-upload_to_r2 &
+if [ "$DEPLOY_MODE" = "full" ]; then
+  upload_to_r2 &
+else
+  upload_committed_data &
+fi
 R2_PID=$!
 
 # --- WASM build (foreground) ---
@@ -166,3 +211,14 @@ cp client/deploy/cloudflare-pages/_headers client/dist/_headers
 
 echo "Deploying web client to the command-table Worker (client/wrangler.jsonc)..."
 (cd client && pnpm wrangler deploy)
+
+# Record which card database this full deploy shipped, so a later client-only
+# deploy can build against it without regenerating the data.
+if [ "$DEPLOY_MODE" = "full" ]; then
+  CURRENT="$(mktemp)"
+  jq -n --arg url "$CARD_DATA_URL" --arg sha "${GITHUB_SHA:-local}" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+    '{card_data_url: $url, commit: $sha, deployed_at: $at}' > "$CURRENT"
+  "$WRANGLER" r2 object put "$R2_BUCKET/deploy/current.json" --file "$CURRENT" \
+    --content-type application/json --cache-control "no-store" --remote
+  rm -f "$CURRENT"
+fi
