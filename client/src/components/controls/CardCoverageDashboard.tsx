@@ -207,7 +207,7 @@ export function CardCoverageDashboard() {
   const [mainView, setMainView] = useState<MainView>("card-coverage");
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[14px] border border-white/10 bg-[#0b1020]/96 shadow-[0_28px_80px_rgba(0,0,0,0.42)] backdrop-blur-md sm:rounded-[20px] lg:rounded-[24px]">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[14px] border border-white/10 bg-[#1b1229]/96 shadow-[0_28px_80px_rgba(0,0,0,0.42)] backdrop-blur-md sm:rounded-[20px] lg:rounded-[24px]">
       {/* Header */}
       <div className="border-b border-white/10 px-4 py-4 sm:px-6 sm:py-5">
         <div className="text-[0.68rem] uppercase tracking-[0.22em] text-slate-500">

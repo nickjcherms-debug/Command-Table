@@ -88,7 +88,7 @@ export function TextPromptDialog({
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="relative z-10 w-full max-w-md rounded-[10px] border border-white/10 bg-[#0b1020] p-6 shadow-[0_18px_48px_rgba(0,0,0,0.48)]"
+            className="relative z-10 w-full max-w-md rounded-[10px] border border-white/10 bg-[#1b1229] p-6 shadow-[0_18px_48px_rgba(0,0,0,0.48)]"
             initial={{ scale: 0.97, opacity: 0, y: 10 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.97, opacity: 0, y: 10 }}

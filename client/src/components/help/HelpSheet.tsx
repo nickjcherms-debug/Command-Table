@@ -313,7 +313,7 @@ export function HelpSheet() {
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="relative flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-[18px] border border-white/10 bg-[#0b1020]/96 text-slate-100 shadow-[0_32px_90px_rgba(0,0,0,0.55)] backdrop-blur-xl lg:rounded-[18px]"
+            className="relative flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-[18px] border border-white/10 bg-[#1b1229]/96 text-slate-100 shadow-[0_32px_90px_rgba(0,0,0,0.55)] backdrop-blur-xl lg:rounded-[18px]"
             initial={{ y: 24, opacity: 0, scale: 0.98 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 24, opacity: 0, scale: 0.98 }}

@@ -50,7 +50,7 @@ export function MayTriggerAutoChoiceList() {
     >
       {(close) => (
         <>
-          <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#0a0f1b] px-3 pb-1.5 pt-1">
+          <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#1a1128] px-3 pb-1.5 pt-1">
             <span className="text-sm font-bold text-white">
               {t("mayTriggerAutoChoice.listHeader")}
             </span>

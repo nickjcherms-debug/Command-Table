@@ -60,13 +60,13 @@ function ScrollEdgeFades({ canScrollUp, canScrollDown }: ScrollEdges) {
     <>
       <div
         aria-hidden
-        className={`pointer-events-none absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-[#0b1020] to-transparent transition-opacity duration-150 ${
+        className={`pointer-events-none absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-[#1b1229] to-transparent transition-opacity duration-150 ${
           canScrollUp ? "opacity-100" : "opacity-0"
         }`}
       />
       <div
         aria-hidden
-        className={`pointer-events-none absolute inset-x-0 bottom-0 flex h-12 items-end justify-center bg-gradient-to-t from-[#0b1020] to-transparent pb-1 transition-opacity duration-150 ${
+        className={`pointer-events-none absolute inset-x-0 bottom-0 flex h-12 items-end justify-center bg-gradient-to-t from-[#1b1229] to-transparent pb-1 transition-opacity duration-150 ${
           canScrollDown ? "opacity-100" : "opacity-0"
         }`}
       >
@@ -136,7 +136,7 @@ export function ChoiceOverlay({
         className={`relative flex h-full flex-col lg:h-auto lg:max-h-[calc(100vh_-_3rem)] ${widthClassName} ${maxWidthClassName}`}
       >
         <motion.div
-          className="card-scale-reset relative flex h-full min-h-0 flex-col overflow-hidden border-white/10 bg-[#0b1020] shadow-[0_18px_48px_rgba(0,0,0,0.48)] lg:h-auto lg:rounded-[12px] lg:border"
+          className="card-scale-reset relative flex h-full min-h-0 flex-col overflow-hidden border-white/10 bg-[#1b1229] shadow-[0_18px_48px_rgba(0,0,0,0.48)] lg:h-auto lg:rounded-[12px] lg:border"
           initial={{ opacity: 0, y: 18, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.24, ease: "easeOut" }}

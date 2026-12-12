@@ -151,7 +151,7 @@ export function BetweenGamesSideboardModal({
           role="dialog"
           aria-modal="true"
           aria-labelledby="sideboarding-title"
-          className="card-scale-reset relative z-10 flex w-full max-w-4xl flex-col overflow-hidden rounded-[14px] lg:rounded-[28px] border border-white/10 bg-[#0b1020]/94 shadow-[0_32px_90px_rgba(0,0,0,0.48)] backdrop-blur-md"
+          className="card-scale-reset relative z-10 flex w-full max-w-4xl flex-col overflow-hidden rounded-[14px] lg:rounded-[28px] border border-white/10 bg-[#1b1229]/94 shadow-[0_32px_90px_rgba(0,0,0,0.48)] backdrop-blur-md"
           initial={{ opacity: 0, y: 18, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.24, ease: "easeOut" }}

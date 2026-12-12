@@ -189,7 +189,7 @@ export function MobileHandDrawer({ interactionDisabled = false }: MobileHandDraw
                 aria-labelledby={titleId}
                 tabIndex={-1}
                 onKeyDown={onKeyDown}
-                className="fixed inset-x-0 top-0 bottom-0 z-[91] flex flex-col border-t border-white/10 bg-[#0b1020]/96 backdrop-blur-md"
+                className="fixed inset-x-0 top-0 bottom-0 z-[91] flex flex-col border-t border-white/10 bg-[#1b1229]/96 backdrop-blur-md"
                 style={{
                   paddingTop: "env(safe-area-inset-top)",
                   paddingBottom: "env(safe-area-inset-bottom)",

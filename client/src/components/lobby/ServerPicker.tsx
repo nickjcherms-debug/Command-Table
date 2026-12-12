@@ -177,7 +177,7 @@ export function ServerPicker({ onClose }: ServerPickerProps) {
         initial={{ opacity: 0, scale: 0.97 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.15 }}
-        className="relative z-10 max-h-[85dvh] overflow-y-auto w-full max-w-md rounded-[22px] border border-white/10 bg-[#0b1020]/96 p-5 shadow-2xl backdrop-blur-md sm:p-6"
+        className="relative z-10 max-h-[85dvh] overflow-y-auto w-full max-w-md rounded-[22px] border border-white/10 bg-[#1b1229]/96 p-5 shadow-2xl backdrop-blur-md sm:p-6"
       >
         <LanServers />
         <h2 className="text-base font-semibold text-white">{t("serverPicker.title")}</h2>

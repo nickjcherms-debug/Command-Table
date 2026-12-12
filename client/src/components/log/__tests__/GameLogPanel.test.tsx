@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { EngineSnapshot, GameLogEntry } from "../../../adapter/types.ts";
 import { useGameStore } from "../../../stores/gameStore.ts";
+import { useMultiplayerStore } from "../../../stores/multiplayerStore.ts";
 import { usePreferencesStore } from "../../../stores/preferencesStore.ts";
 import { useUiStore } from "../../../stores/uiStore.ts";
 import {
@@ -253,6 +254,30 @@ describe("GameLogPanel", () => {
     expect(divider).toHaveClass("border-cyan-700/70", "font-bold", "tracking-[0.14em]");
   });
 
+  it("names players the way the HUD does, not the engine's seat label", () => {
+    const previous = useMultiplayerStore.getState().playerNames;
+    useMultiplayerStore.setState({ playerNames: new Map([[1, "Lathril"]]) });
+    try {
+      useGameStore.setState({
+        logHistory: [
+          entry(0, "", {
+            category: "Zone",
+            segments: [
+              { type: "PlayerName", value: { name: "Player 2", player_id: 1 } },
+              { type: "Text", value: " plays a land" },
+            ],
+          }),
+        ],
+      });
+      render(<GameLogPanel />);
+      const name = document.querySelector('[data-segment="PlayerName"]');
+      expect(name).toHaveTextContent("Lathril");
+      expect(screen.queryByText("Player 2")).toBeNull();
+    } finally {
+      useMultiplayerStore.setState({ playerNames: previous });
+    }
+  });
+
   it("renders typed presentation metadata and segments as a readable visual hierarchy", () => {
     useGameStore.setState({
       logHistory: [
@@ -393,20 +418,17 @@ describe("GameLogPanel", () => {
     expect(screen.queryByRole("region", { name: "Game log panel" })).not.toBeInTheDocument();
   });
 
-  it("seeds the panel open on desktop from the shipped default", () => {
-    // Driven from the store's REAL default rather than a literal "open": with a
-    // literal this test would pass against the pre-change seed effect too and so
-    // would prove nothing about the shipped default. This way it goes red if the
-    // default ever flips back to "closed".
+  it("starts closed on desktop from the shipped default", () => {
+    // Driven from the store's REAL default. CommandTable ships the log closed so
+    // a new player gets the whole board; the panel's toggle remembers a choice.
     usePreferencesStore.setState({
       logPanelLastChoice: usePreferencesStore.getInitialState().logPanelLastChoice,
     });
-    useUiStore.setState({ logPanelOpen: false });
+    useUiStore.setState({ logPanelOpen: true });
 
     render(<GameLogPanel />);
 
-    expect(screen.getByRole("region", { name: "Game log panel" })).toBeInTheDocument();
-    expect(useUiStore.getState().logPanelOpen).toBe(true);
+    expect(useUiStore.getState().logPanelOpen).toBe(false);
   });
 
   it("never seeds the panel open on a mobile viewport", () => {

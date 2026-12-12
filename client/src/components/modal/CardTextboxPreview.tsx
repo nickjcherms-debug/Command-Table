@@ -100,8 +100,8 @@ export function CardTextboxPreview({
         className="absolute inset-x-0 top-0 w-full"
         style={{ transform: `translateY(-${top * 100}%)` }}
       />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-4 bg-gradient-to-b from-[#0b1020] via-[#0b1020]/70 to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-4 bg-gradient-to-t from-[#0b1020] via-[#0b1020]/70 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-4 bg-gradient-to-b from-[#1b1229] via-[#1b1229]/70 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-4 bg-gradient-to-t from-[#1b1229] via-[#1b1229]/70 to-transparent" />
     </div>
   );
 }
