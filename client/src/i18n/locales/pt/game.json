@@ -3098,6 +3098,7 @@
     "create": "Create",
     "console": "console",
     "actions": "actions",
+    "rewind": "voltar",
     "actionApplied": "{{action}} applied",
     "actionFailed": "{{action}} failed",
     "libraryTitle": "Library — Player {{player}} ({{count}})",

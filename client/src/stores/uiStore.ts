@@ -349,7 +349,7 @@ interface UiStoreState {
   /** Which top-level tab the debug panel shows. Lifted out of DebugPanel's
    *  local state so entry points (Sandbox Tools nudge/button) can open the
    *  panel straight to "actions" instead of the default "console" log view. */
-  debugPanelTab: "console" | "actions";
+  debugPanelTab: "actions" | "rewind" | "console";
   /** Local, non-persistent capture control for AI decision diagnostics. */
   aiDecisionCaptureEnabled: boolean;
   debugInteractionMode: boolean;
@@ -478,7 +478,7 @@ interface UiStoreActions {
   setMobileHandGesture: (gesture: MobileHandGesture | null) => void;
   setHandFilter: (filter: FilterKey) => void;
   toggleDebugPanel: () => void;
-  setDebugPanelTab: (tab: "console" | "actions") => void;
+  setDebugPanelTab: (tab: "actions" | "rewind" | "console") => void;
   setAiDecisionCaptureEnabled: (enabled: boolean) => void;
   /** Open the debug panel directly to the Actions ("Sandbox Tools") tab. */
   openSandboxTools: () => void;
@@ -555,7 +555,8 @@ export const useUiStore = create<UiStore>()((set, get) => ({
   mobileHandGesture: null,
   handFilter: "none",
   debugPanelOpen: false,
-  debugPanelTab: "console",
+  // Players open Sandbox Tools for its actions; the console is for developers.
+  debugPanelTab: "actions",
   aiDecisionCaptureEnabled: false,
   debugInteractionMode: false,
   debugClickModeButtonVisible: false,
