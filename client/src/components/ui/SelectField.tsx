@@ -55,7 +55,7 @@ export function SelectField({
       <div
         aria-hidden="true"
         className={[
-          "pointer-events-none absolute inset-y-0 right-0 flex items-center",
+          "pointer-events-none absolute inset-y-0 right-0 flex items-center text-ember",
           sizeStyle.iconWrapper,
           disabled ? "opacity-50" : "",
           iconWrapperClassName,

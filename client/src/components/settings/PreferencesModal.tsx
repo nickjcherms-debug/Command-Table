@@ -384,17 +384,14 @@ export function PreferencesModal({
     >
       <div className="flex min-h-0 flex-1 flex-col gap-4 md:min-h-[28rem] md:flex-row md:overflow-hidden">
             <aside className="flex shrink-0 flex-col md:w-[200px] md:justify-between">
-              <nav className="flex snap-x gap-2 overflow-x-auto pb-1 md:flex-col md:overflow-visible md:pb-0">
+              <nav className="tome-spine flex snap-x gap-1.5 overflow-x-auto pb-1 md:flex-col md:overflow-visible md:pb-0">
                 {SETTINGS_TABS.map((tab) => (
                   <button
                     key={tab.id}
                     ref={tab.id === "visual" ? visualTabRef : tab.id === "data" ? dataTabRef : undefined}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`min-h-11 shrink-0 snap-start rounded-[16px] border px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors md:w-full md:px-4 md:text-xs md:tracking-[0.18em] ${
-                      activeTab === tab.id
-                        ? "border-sky-400/60 bg-sky-500/14 text-sky-100"
-                        : "border-white/8 bg-black/20 text-slate-400 hover:border-white/14 hover:text-slate-100"
-                    }`}
+                    aria-current={activeTab === tab.id ? "page" : undefined}
+                    className="tome-tab shrink-0 snap-start md:w-full"
                   >
                     {t(`tabs.${tab.id}`)}
                   </button>
