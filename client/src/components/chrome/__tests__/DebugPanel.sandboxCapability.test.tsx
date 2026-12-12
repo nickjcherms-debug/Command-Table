@@ -39,7 +39,7 @@ vi.mock("../../../stores/gameStore", () => ({
 // DebugActions. Both are exercised below, so the tab is mutable.
 const uiState = {
   debugPanelOpen: true,
-  debugPanelTab: "console" as "console" | "actions",
+  debugPanelTab: "console" as "actions" | "rewind" | "console",
   setDebugPanelTab: vi.fn(),
 };
 
@@ -100,6 +100,7 @@ afterEach(() => {
 
 describe("DebugPanel — desktop solo capability", () => {
   it("says why checkpoint restore is unavailable instead of blaming multiplayer", () => {
+    uiState.debugPanelTab = "rewind";
     render(<DebugPanel />);
 
     expect(
@@ -114,6 +115,7 @@ describe("DebugPanel — desktop solo capability", () => {
   });
 
   it("still shows the checkpoint notice for browser solo, where restore works", () => {
+    uiState.debugPanelTab = "rewind";
     // Reach guard for the negative above: with a mode whose adapter DOES
     // implement `restoreState`, the notice is replaced by the empty-state,
     // proving the branch is mode-sensitive rather than always rendering.

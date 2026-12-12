@@ -58,7 +58,7 @@ vi.mock("../../../stores/gameStore", () => ({
 
 const uiState = {
   debugPanelOpen: true,
-  debugPanelTab: "console" as "console" | "actions",
+  debugPanelTab: "console" as "actions" | "rewind" | "console",
   setDebugPanelTab: vi.fn(),
 };
 
@@ -94,7 +94,7 @@ beforeEach(() => {
   storeState.rewindTargets = [];
   storeState.gameState = { players: [{}, {}], seat_order: [0, 1] };
   storeState.adapter = null;
-  uiState.debugPanelTab = "console";
+  uiState.debugPanelTab = "rewind";
 });
 
 afterEach(() => {
@@ -104,6 +104,7 @@ afterEach(() => {
 
 describe("DebugPanel — server-published turn rewind", () => {
   it("shows the native export failure reason", async () => {
+    uiState.debugPanelTab = "console";
     storeState.adapter = { exportPersistenceState: vi.fn() };
     vi.mocked(exportAuthoritativeGameStateZip).mockRejectedValueOnce(
       new Error("Failed to serialize authoritative game state: key must be a string"),
@@ -119,6 +120,7 @@ describe("DebugPanel — server-published turn rewind", () => {
   });
 
   it("downloads the viewer snapshot in multiplayer without requesting private state", async () => {
+    uiState.debugPanelTab = "console";
     storeState.gameMode = "online";
     storeState.gameState = buildGameState();
     storeState.adapter = { exportPersistenceState: vi.fn() };

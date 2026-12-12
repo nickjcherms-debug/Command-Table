@@ -3098,6 +3098,7 @@
     "create": "生成",
     "console": "コンソール",
     "actions": "操作",
+    "rewind": "巻き戻し",
     "actionApplied": "{{action}} を適用しました",
     "actionFailed": "{{action}} に失敗しました",
     "libraryTitle": "ライブラリー — プレイヤー{{player}}（{{count}}枚）",

@@ -346,14 +346,14 @@ export function DebugPanel({
       </div>
 
       <div className="flex border-b border-gray-700">
-        {(["console", "actions"] as const).map((tab) => (
+        {(["actions", "rewind", "console"] as const).map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
             className={
               "flex-1 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors " +
               (activeTab === tab
-                ? "border-b-2 border-blue-500 text-blue-400"
+                ? "border-b-2 border-ember text-ember-text"
                 : "text-gray-500 hover:text-gray-300")
             }
           >
@@ -413,7 +413,8 @@ export function DebugPanel({
           </section>
         ) : (
         <>
-        {/* Checkpoints */}
+        {/* Rewind: turn checkpoints, a sandbox gameplay tool, on a tab of its own. */}
+        {activeTab === "rewind" && (
         <section className="border-b border-gray-800 px-3 py-2">
           <h3 className="mb-1 font-mono text-xs font-bold uppercase tracking-wider text-gray-500">
             Turn Checkpoints
@@ -502,7 +503,11 @@ export function DebugPanel({
             </div>
           )}
         </section>
+        )}
 
+        {/* Developer tools (the "console" tab): import/copy state, audio, console. */}
+        {activeTab === "console" && (
+        <>
         {/* Import — stays gated on `canRestoreCheckpoints`, deliberately.
             Importing an arbitrary state over a wire session is a different
             (and much larger) capability than rolling back to a state the
@@ -678,6 +683,8 @@ export function DebugPanel({
             )}
           </div>
         </section>
+        </>
+        )}
 
         {/* Status message */}
         {status && (

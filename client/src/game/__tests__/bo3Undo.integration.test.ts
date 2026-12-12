@@ -228,7 +228,7 @@ function holdDecoderRejection(restore = adapter.restoreState.bind(adapter)) {
 
 function mountDebugImport() {
   const { debugPanelOpen, debugPanelTab } = useUiStore.getState();
-  useUiStore.setState({ debugPanelOpen: true, debugPanelTab: "console" });
+  useUiStore.setState({ debugPanelOpen: true, debugPanelTab: "rewind" });
   const panel = render(createElement(DebugPanel));
   const field = screen.getByPlaceholderText("Paste GameState JSON...");
   return {
