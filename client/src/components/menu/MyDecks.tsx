@@ -2348,7 +2348,7 @@ export function MyDecks({
 
       {mode === "select" && onConfirmSelection && (
         <div className="sticky bottom-3 z-10 w-full">
-          <div className="flex items-center justify-between gap-4 rounded-[20px] border border-white/10 bg-[#0a0f1b]/90 px-4 py-3 shadow-[0_18px_40px_rgba(0,0,0,0.28)] backdrop-blur-md">
+          <div className="flex items-center justify-between gap-4 rounded-[20px] border border-white/10 bg-[#1a1128]/90 px-4 py-3 shadow-[0_18px_40px_rgba(0,0,0,0.28)] backdrop-blur-md">
             <div className="min-w-0">
               <div className="text-xs text-slate-500">{t("myDecks.selectedDeck")}</div>
               <div className="truncate text-sm font-medium text-white">

@@ -202,7 +202,7 @@ describe("preferencesStore", () => {
     expect(state.cardSize).toBe("medium");
     expect(state.hudLayout).toBe("inline");
     expect(state.followActiveOpponent).toBe(false);
-    expect(usePreferencesStore.getInitialState().logPanelLastChoice).toBe("open");
+    expect(usePreferencesStore.getInitialState().logPanelLastChoice).toBe("closed");
     expect(usePreferencesStore.getInitialState().logDockSide).toBe("right");
     expect(state.boardBackground).toBe("auto-wubrg");
     // Read the store's real initialization snapshot (the getInitialState idiom

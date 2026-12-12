@@ -455,7 +455,7 @@ export function DeckList({
               setShowPasteModal(false);
             }}
           />
-          <div className="relative z-10 w-full max-w-md rounded-[22px] border border-white/10 bg-[#0b1020]/96 p-6 shadow-2xl backdrop-blur-md">
+          <div className="relative z-10 w-full max-w-md rounded-[22px] border border-white/10 bg-[#1b1229]/96 p-6 shadow-2xl backdrop-blur-md">
             <h3 className="mb-3 text-sm font-bold text-white">{t("deckList.importModalTitle")}</h3>
             <textarea
               value={pasteText}

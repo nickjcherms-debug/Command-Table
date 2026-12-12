@@ -356,7 +356,7 @@ export function DeckBuilder({
       aria-label={filtersAsDialog ? t("filters.title") : undefined}
       className={
         filtersAsDialog
-          ? "fixed inset-y-0 left-0 z-[56] flex w-[min(20rem,85vw)] flex-col border-r border-white/10 bg-[#0b1020]/96 pt-[env(safe-area-inset-top)] backdrop-blur-md"
+          ? "fixed inset-y-0 left-0 z-[56] flex w-[min(20rem,85vw)] flex-col border-r border-white/10 bg-[#1b1229]/96 pt-[env(safe-area-inset-top)] backdrop-blur-md"
           : "flex w-64 flex-col border-r border-white/10 bg-black/12"
       }
     >
@@ -706,7 +706,7 @@ export function DeckBuilder({
             className="absolute inset-0 bg-black/60 backdrop-blur-[2px]"
             onClick={() => void resolveSaveConflict("dismiss")}
           />
-          <div className="relative z-10 w-full max-w-sm rounded-[22px] border border-white/10 bg-[#0b1020]/96 p-5 shadow-[0_28px_80px_rgba(0,0,0,0.42)] backdrop-blur-md">
+          <div className="relative z-10 w-full max-w-sm rounded-[22px] border border-white/10 bg-[#1b1229]/96 p-5 shadow-[0_28px_80px_rgba(0,0,0,0.42)] backdrop-blur-md">
             <h2 className="text-base font-semibold text-white">{t("saveConflict.title")}</h2>
             <p className="mt-1.5 text-sm text-slate-400">
               {saveConflict.snapshot.raw === null
@@ -754,7 +754,7 @@ export function DeckBuilder({
               className="absolute inset-0 bg-black/60 backdrop-blur-[2px]"
               onClick={() => setPendingAction(null)}
             />
-            <div className="relative z-10 w-full max-w-sm rounded-[22px] border border-white/10 bg-[#0b1020]/96 p-5 shadow-[0_28px_80px_rgba(0,0,0,0.42)] backdrop-blur-md">
+            <div className="relative z-10 w-full max-w-sm rounded-[22px] border border-white/10 bg-[#1b1229]/96 p-5 shadow-[0_28px_80px_rgba(0,0,0,0.42)] backdrop-blur-md">
               <h2 className="text-base font-semibold text-white">{t("unsaved.title")}</h2>
               <p className="mt-1.5 text-sm text-slate-400">
                 {pendingAction.type === "back"

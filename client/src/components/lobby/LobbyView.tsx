@@ -654,7 +654,7 @@ export function LobbyView({
             className="absolute inset-0 bg-black/60"
             onClick={() => setPasswordModal(null)}
           />
-          <div className="relative z-10 w-full max-w-xs rounded-[10px] border border-white/10 bg-[#0b1020]/96 p-6 shadow-2xl backdrop-blur-md">
+          <div className="relative z-10 w-full max-w-xs rounded-[10px] border border-white/10 bg-[#1b1229]/96 p-6 shadow-2xl backdrop-blur-md">
             <h3 className="mb-3 text-sm font-semibold text-white">
               {t("lobbyView.passwordRequired")}
             </h3>

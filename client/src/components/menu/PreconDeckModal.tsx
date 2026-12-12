@@ -249,7 +249,7 @@ export function PreconDeckModal({ open, onClose, onImported }: PreconDeckModalPr
       onClick={onClose}
     >
       <div
-        className="flex max-h-[80vh] w-full max-w-3xl flex-col gap-4 rounded-2xl border border-white/10 bg-[#0a0f1b] p-6 shadow-2xl"
+        className="flex max-h-[80vh] w-full max-w-3xl flex-col gap-4 rounded-2xl border border-white/10 bg-[#1a1128] p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">

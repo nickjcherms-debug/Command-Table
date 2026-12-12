@@ -372,7 +372,7 @@ export function PopoverMenu({
               width: style.width,
               maxHeight: style.maxHeight,
             }}
-            className="fixed z-[120] flex flex-col overflow-y-auto overscroll-contain rounded-xl border border-white/10 bg-[#0a0f1b]/98 py-1 shadow-xl backdrop-blur-md thin-scrollbar"
+            className="fixed z-[120] flex flex-col overflow-y-auto overscroll-contain rounded-xl border border-white/10 bg-[#1a1128]/98 py-1 shadow-xl backdrop-blur-md thin-scrollbar"
           >
             {matchTriggerScale ? (
               <div className="shrink-0" style={{ zoom: style.contentScale }}>

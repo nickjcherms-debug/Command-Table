@@ -85,8 +85,7 @@ const SIZE_CLASS: Record<NonNullable<DialogShellProps["size"]>, string> = {
 // regardless.
 const CARD_CLASS = [
   "relative z-10 flex w-full flex-col overflow-y-auto overflow-x-hidden overscroll-contain thin-scrollbar",
-  "rounded-[16px] lg:rounded-[24px] border border-ember/40 bg-[#1b1229]/96",
-  "shadow-[0_28px_80px_rgba(0,0,0,0.42)] backdrop-blur-md",
+  "tome-page rounded-[3px] border border-ember/40",
   "max-h-[calc(100dvh_-_1rem_-_env(safe-area-inset-top)_-_env(safe-area-inset-bottom))]",
   "lg:max-h-[calc(100dvh_-_3rem_-_env(safe-area-inset-top)_-_env(safe-area-inset-bottom))]",
 ].join(" ");
@@ -301,7 +300,7 @@ export function DialogHeader({
 }: DialogHeaderProps) {
   const eyebrowClass = [
     "text-[0.68rem] uppercase tracking-[0.22em]",
-    eyebrowClassName ?? "text-slate-500",
+    eyebrowClassName ?? "font-display text-ember/75",
   ].join(" ");
 
   // `touch-none` keeps a touch-drag on the handle from scrolling the page;
@@ -381,7 +380,7 @@ export function PeekTab({
           ? undefined
           : { duration: 2.4, repeat: Infinity, ease: "easeInOut" }
       }
-      className={`group absolute z-20 flex items-center justify-center rounded-2xl border border-cyan-400/50 bg-[#0b1020]/96 text-cyan-200 backdrop-blur-md transition-colors hover:border-cyan-300 hover:bg-cyan-500/20 hover:text-white ${positionClass}`}
+      className={`group absolute z-20 flex items-center justify-center rounded-[3px] border border-ember/50 bg-[#1b1229]/96 text-ember-text backdrop-blur-md transition-colors hover:border-ember hover:bg-ember/15 hover:text-white ${positionClass}`}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

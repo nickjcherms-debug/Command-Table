@@ -25,7 +25,7 @@ export function ServerOfflinePrompt({
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.18 }}
-        className="relative z-10 w-full max-w-md rounded-[22px] border border-white/10 bg-[#0b1020]/96 p-6 shadow-2xl backdrop-blur-md"
+        className="relative z-10 w-full max-w-md rounded-[22px] border border-white/10 bg-[#1b1229]/96 p-6 shadow-2xl backdrop-blur-md"
       >
         <h2 className="text-base font-semibold text-white">
           {t("serverOfflinePrompt.title")}

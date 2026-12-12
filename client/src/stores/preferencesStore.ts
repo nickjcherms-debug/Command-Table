@@ -322,7 +322,7 @@ function buildDefaultPreferences(): PreferencesState {
     cardSize: "medium",
     hudLayout: "inline",
     followActiveOpponent: true,
-    logPanelLastChoice: "open",
+    logPanelLastChoice: "closed",
     boardBackground: "auto-wubrg",
     customBackgroundUrl: "",
     vfxQuality: "full",
