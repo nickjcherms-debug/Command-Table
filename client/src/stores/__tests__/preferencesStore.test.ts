@@ -556,7 +556,7 @@ describe("preferencesStore", () => {
     });
 
     const state = usePreferencesStore.getState();
-    expect(state.animationSpeedMultiplier).toBe(0.6);
+    expect(state.animationSpeedMultiplier).toBe(0.4);
     expect(state.pacingMultipliers).toEqual({ effects: 1.0, combat: 1.0, banners: 0.5 });
   });
 

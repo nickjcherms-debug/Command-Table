@@ -304,7 +304,8 @@ describe("PlayerHud", () => {
     expect(current).toHaveClass("h-7");
 
     // The turn-owner line is the bar's own block, and no step name lives on it.
-    expect(bar).toHaveTextContent("Your turn");
+    // Whose turn it is lives in the turn status line, not on the bar.
+    expect(bar).not.toHaveTextContent("Your turn");
     expect(bar).not.toHaveTextContent("Main 1 ·");
     // The old floating row and its three groups are gone on the normal desktop.
     expect(screen.queryByTestId("hud-phase-row")).toBeNull();
@@ -449,7 +450,8 @@ describe("PlayerHud", () => {
     expect(identity).toHaveAttribute("data-turn-active", "true");
     // The plate's own text is forced light so the seat colour never hides the life.
     expect(identity?.style.color).not.toBe("");
-    expect(screen.getByTestId("bar-turn-owner")).toHaveClass("text-white");
+    // Whose turn it is is named once, in the turn status line, not on the bar.
+    expect(screen.queryByTestId("bar-turn-owner")).toBeNull();
   });
 
   it("hides local zero poison counters", () => {
