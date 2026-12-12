@@ -22,9 +22,10 @@ export type CardAnimationStyle = "webgl" | "classic";
 /** Continuous animation-speed multiplier. `0` short-circuits the wait entirely
  *  (the legacy "instant" mode). Values above 1 slow things down; below 1 speed
  *  things up. The slider in settings exposes this directly. */
-/** Default animation duration multiplier (1 = full length). Below 1 so games
- *  move briskly out of the box; Settings > Pacing can slow it back down. */
-export const ANIMATION_SPEED_DEFAULT = 0.6;
+/** Default animation duration multiplier (1 = full length). CommandTable ships
+ *  "Fast": quicker than the legacy fast preset (0.5); Settings > Pacing can
+ *  slow it back down. (Upstream default: 0.6.) */
+export const ANIMATION_SPEED_DEFAULT = 0.4;
 export const ANIMATION_SPEED_MIN = 0;
 export const ANIMATION_SPEED_MAX = 2;
 export const ANIMATION_SPEED_STEP = 0.05;

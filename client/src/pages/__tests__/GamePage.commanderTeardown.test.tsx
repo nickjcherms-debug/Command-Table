@@ -165,6 +165,7 @@ vi.mock("../../stores/gameStore", async () => {
 // `multiplayerDraftStore` — which this suite keeps REAL — reads
 // `FORMAT_DEFAULTS.Limited` at module top level, so the Proxy must answer.
 vi.mock("../../stores/multiplayerStore", () => ({
+  getOpponentDisplayName: (playerId: number) => `Opponent ${playerId}`,
   useMultiplayerStore: mockUseMultiplayerStore,
   FORMAT_DEFAULTS: new Proxy({}, { get: (_target, key) => ({ format: String(key) }) }),
 }));

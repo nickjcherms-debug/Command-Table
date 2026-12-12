@@ -8,6 +8,7 @@ import { useTurnStatus } from "../../hooks/useTurnStatus.ts";
 import { getOpponentDisplayName } from "../../stores/multiplayerStore.ts";
 import { usePreferencesStore } from "../../stores/preferencesStore.ts";
 import { GameplayTooltip } from "../ui/GameplayTooltip.tsx";
+import { useTurnStepText } from "./turnStepText.ts";
 
 /**
  * Persistent one-line "who has priority / why" narration. Fills the gap where
@@ -30,6 +31,9 @@ export function TurnStatusLine({ compact = false, className = "" }: { compact?: 
   const waitingSeatColor = useSeatColor(waitingSeatId);
   const attentionClass = usePriorityAttentionClass(canIActNow);
   const pulseBorder = usePreferencesStore((s) => s.priorityAlertVisual);
+  // The one place the HUD says whose turn and which step it is; the life bar
+  // no longer repeats the turn owner.
+  const stepText = useTurnStepText();
 
   // Nothing pending to narrate (between turns, mid-animation, game over).
   if (waitingSeatId == null) return null;
@@ -107,7 +111,16 @@ export function TurnStatusLine({ compact = false, className = "" }: { compact?: 
           >
             <ReasonIcon reasonId={reason?.id} />
           </span>
-          <span className="truncate">{statusSentence}</span>
+          <span className="truncate">
+            {stepText?.turn ? (
+              <span data-testid="turn-status-context" className={`font-semibold uppercase tracking-[0.1em] ${canIActNow ? "" : stepText.tone}`}>
+                {stepText.turn}
+                {stepText.step ? ` · ${stepText.step}` : ""}
+                {" · "}
+              </span>
+            ) : null}
+            {statusSentence}
+          </span>
         </>
       )}
       {reasonText && (

@@ -96,6 +96,14 @@ describe("TurnStatusLine", () => {
     expect(region).toHaveAttribute("aria-live", "polite");
   });
 
+  it("is the HUD's one turn indicator: whose turn, the step, then the decision", () => {
+    setup({ seat: 0, waitingFor: { type: "Priority", data: { player: 0 } }, state: { active_player: 0 } });
+    render(<TurnStatusLine />);
+    const context = screen.getByTestId("turn-status-context");
+    expect(context).toHaveTextContent(/^.+ · .+ ·$/);
+    expect(screen.getByRole("status")).toHaveTextContent("Your priority");
+  });
+
   it("names the opponent we are waiting on, with the stack reason", () => {
     setup({
       seat: 0,

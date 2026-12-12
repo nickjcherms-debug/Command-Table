@@ -449,17 +449,8 @@ export function PlayerBar({
               collapsed layout shortens it to reserve the persistent mode and
               Manual chips; the turn owner's full name remains its tooltip. */}
           <div className={`flex flex-col items-start ${tight ? "w-[76px] min-w-[76px]" : "w-[104px] min-w-[104px]"}`}>
-            <span className="flex max-w-full items-center gap-1">
-              <span
-                data-testid="bar-turn-owner"
-                title={step.turn}
-                className={`block max-w-full truncate font-bold uppercase leading-[11px] tracking-[0.12em] ${turnFill ? "text-[10px] text-white" : "text-[9px]"} ${turnFill ? "" : step.tone}`}
-              >
-                {step.turn}
-              </span>
-            </span>
-            {/* The mock-up's stack inside the bar: 11px turn line, 25px
-                life, 3px gap, 4-5px bar. The shared life total carries its own
+            {/* The mock-up's stack inside the bar: 25px life, 3px gap,
+                4-5px bar (whose turn it is lives in the turn status line). The shared life total carries its own
                 padding and line height, which would push past the bar. */}
             <div data-testid="bar-life" className="flex leading-none [&_span]:!py-0 [&_span]:!leading-[25px]">
               <LifeTotal playerId={playerId} size="lg" hideLabel pop />
