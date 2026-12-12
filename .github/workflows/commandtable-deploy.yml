@@ -22,6 +22,15 @@ on:
   schedule:
     - cron: "17 15 * * 2" # weekly (Tuesday), after MTGJSON's publish window
   workflow_dispatch:
+    inputs:
+      rebuild_data:
+        description: Rebuild card data even if its inputs did not change
+        type: boolean
+        default: false
+      full_upload:
+        description: Upload every data file to R2, not only changed ones
+        type: boolean
+        default: false
 
 concurrency:
   group: deploy-commandtable
@@ -31,6 +40,37 @@ permissions:
   contents: read
 
 jobs:
+  # Decides which jobs this push needs, from the files it changed.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      lobby: ${{ steps.diff.outputs.lobby }}
+    steps:
+      - name: Did the lobby's inputs change?
+        id: diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          # Manual runs deploy the lobby; scheduled data refreshes never change it.
+          lobby=true
+          if [ "$EVENT" = schedule ]; then
+            lobby=false
+          elif [ "$EVENT" = push ] && [ -n "${BEFORE//0/}" ]; then
+            # The compare API lists at most 300 files; a bigger push deploys.
+            if files=$(gh api "repos/$REPO/compare/$BEFORE...$AFTER" --jq '.files[].filename'); then
+              n=$(printf '%s\n' "$files" | grep -c . || true)
+              if [ "$n" -lt 300 ] && ! printf '%s\n' "$files" | grep -qE '^(lobby-worker/|crates/|protocol/|Cargo\.(lock|toml)$|rust-toolchain\.toml$|scripts/build-broker-wasm\.sh$|\.github/workflows/commandtable-deploy\.yml$)'; then
+                lobby=false
+              fi
+            fi
+          fi
+          echo "lobby=$lobby" | tee -a "$GITHUB_OUTPUT"
+
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -43,6 +83,7 @@ jobs:
       SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
       # Scheduled runs always pull the newest MTGJSON/Scryfall data.
       PHASE_REFRESH_MTGJSON: ${{ github.event_name == 'schedule' && '1' || '0' }}
+      FULL_UPLOAD: ${{ inputs.full_upload && '1' || '0' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -93,7 +134,30 @@ jobs:
       - name: Install tools
         run: sudo apt-get update && sudo apt-get install -y brotli jq
 
+      # Generated data (card data, Scryfall sidecars, draft pools, combos) is
+      # reused when none of its inputs changed: same generator code and the
+      # same weekly data window (it turns over at Tuesday's 15:17 UTC refresh).
+      # A frontend-only push skips ~30 minutes of rebuilding.
+      - name: Data cache key
+        id: datakey
+        run: |
+          week=$(date -u -d '-1 day -15 hours -17 minutes' +%G-W%V)
+          echo "key=data-${{ hashFiles('crates/**', 'Cargo.lock', 'scripts/gen-*.sh', 'scripts/lib/**', 'scripts/fetch-draft-sets.sh', 'data-files.json', 'data/*.toml', 'data/*.json', '.github/workflows/commandtable-deploy.yml') }}-$week" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Restore generated data
+        id: data-cache
+        if: ${{ !inputs.rebuild_data }}
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .data-cache
+          key: ${{ steps.datakey.outputs.key }}
+
+      - name: Unpack generated data
+        if: steps.data-cache.outputs.cache-hit == 'true'
+        run: tar -xf .data-cache/generated.tar && echo "Reusing generated data (inputs unchanged)."
+
       - name: Cache MTGJSON downloads
+        if: steps.data-cache.outputs.cache-hit != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: data/mtgjson
@@ -104,6 +168,7 @@ jobs:
         run: cd client && pnpm install --frozen-lockfile
 
       - name: Scryfall sidecars (images, printings, sets)
+        if: steps.data-cache.outputs.cache-hit != 'true'
         run: |
           ./scripts/gen-scryfall-images.sh
           ./scripts/gen-scryfall-token-images.sh
@@ -112,10 +177,12 @@ jobs:
           ./scripts/gen-scryfall-sets.sh
 
       - name: Card data (Oracle text, abilities, rulings, coverage)
+        if: steps.data-cache.outputs.cache-hit != 'true'
         run: ./scripts/gen-card-data.sh
 
       # Draft mode's set pools (needs SetList.json from the card-data step).
       - name: Draft pools
+        if: steps.data-cache.outputs.cache-hit != 'true'
         run: |
           ./scripts/fetch-draft-sets.sh
           cargo run --profile tool --bin draft-pool-gen
@@ -124,6 +191,7 @@ jobs:
       # snapshots/<pinned file name> (gitignored; see docs/decisions/0001).
       # Missing snapshot = warning, not a failed deploy.
       - name: Combo table (Commander Spellbook)
+        if: steps.data-cache.outputs.cache-hit != 'true'
         run: |
           SNAP=$(grep -oP 'file: "\K[^"]+' crates/combo-table-gen/src/lib.rs)
           if (cd client && pnpm wrangler r2 object get "commandtable-data/snapshots/$SNAP" --file "../$SNAP" --remote); then
@@ -132,6 +200,22 @@ jobs:
           else
             echo "::warning::snapshots/$SNAP not in R2; combo detection stays off this deploy."
           fi
+
+      # Everything generated is gitignored under client/public; pack exactly that.
+      - name: Pack generated data
+        if: steps.data-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p .data-cache
+          git ls-files -z --others --ignored --exclude-standard client/public \
+            | tar --null -T - -cf .data-cache/generated.tar
+          du -sh .data-cache/generated.tar
+
+      - name: Save generated data
+        if: steps.data-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .data-cache
+          key: ${{ steps.datakey.outputs.key }}
 
       # The release WASM build is ~20+ minutes; reuse it when no Rust input
       # changed (frontend-only and data-only deploys).
@@ -156,6 +240,8 @@ jobs:
   # failure neither blocks the site nor costs a full rebuild to retry
   # ("Re-run failed jobs" reruns only this).
   lobby:
+    needs: changes
+    if: needs.changes.outputs.lobby == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

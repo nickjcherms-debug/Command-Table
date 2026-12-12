@@ -91,16 +91,37 @@ upload_to_r2() {
   # at a time: ~150 simultaneous puts failed with wrangler "fetch failed".
   # semantic-audit.json is never generated here; combo-table.json is skipped
   # when the Spellbook snapshot is missing from R2.
+  #
+  # Only files whose SHA-256 differs from the last deploy are uploaded:
+  # deploy-manifest.json on R2 records what each deploy uploaded. Files missing
+  # locally stay in the list so the helper still fails on a missing required
+  # one. FULL_UPLOAD=1 (workflow_dispatch input) uploads everything.
+  local WRANGLER=client/node_modules/.bin/wrangler
+  local prev="$BRDIR/prev-manifest.json" now="$BRDIR/deploy-manifest.json" todo="$BRDIR/changed-files.json"
+  if [ "${FULL_UPLOAD:-0}" = 1 ] || ! "$WRANGLER" r2 object get "$R2_BUCKET/deploy-manifest.json" --pipe --remote > "$prev" 2>/dev/null \
+     || ! jq -e 'type == "object"' "$prev" >/dev/null 2>&1; then
+    echo '{}' > "$prev"
+  fi
+  { jq -r '.[]' data-files.json; echo card-data.json; } | while IFS= read -r f; do
+    [ -f "client/public/$f" ] && printf '%s\t%s\n' "$f" "$(sha256sum "client/public/$f" | cut -c1-64)"
+  done | jq -Rn '[inputs | split("\t") | {(.[0]): .[1]}] | add // {}' > "$now"
+  jq -n --slurpfile p "$prev" --slurpfile n "$now" --slurpfile m data-files.json \
+    '[$m[0][] | select($n[0][.] == null or $n[0][.] != $p[0][.])]' > "$todo"
+  echo "R2 data files changed since last deploy: $(jq length "$todo") of $(jq length data-files.json)"
   BEST_EFFORT_DATA_FILES="semantic-audit.json combo-table.json" \
-    bash scripts/lib/upload-data-files.sh data-files.json client/public "$R2_BUCKET" "$BRDIR" client/node_modules/.bin/wrangler
+    bash scripts/lib/upload-data-files.sh "$todo" client/public "$R2_BUCKET" "$BRDIR" "$WRANGLER"
   # card-data.json is not a manifest entry.
-  brotli -q 9 -c client/public/card-data.json > "$BRDIR/card-data.json.br"
-  client/node_modules/.bin/wrangler r2 object put "$R2_BUCKET/card-data.json" \
-    --file "$BRDIR/card-data.json.br" --content-type application/json --content-encoding br --remote
-  # Content-addressed copy the client fetches: immutable, cached for a year.
-  client/node_modules/.bin/wrangler r2 object put "$R2_BUCKET/$(basename "$CARD_DATA_HASHED")" \
-    --file "$BRDIR/card-data.json.br" --content-type application/json --content-encoding br \
-    --cache-control "public, max-age=31536000, immutable" --remote
+  if [ "$(jq -r '."card-data.json"' "$now")" != "$(jq -r '."card-data.json" // ""' "$prev")" ]; then
+    brotli -q 9 -c client/public/card-data.json > "$BRDIR/card-data.json.br"
+    "$WRANGLER" r2 object put "$R2_BUCKET/card-data.json" \
+      --file "$BRDIR/card-data.json.br" --content-type application/json --content-encoding br --remote
+    # Content-addressed copy the client fetches: immutable, cached for a year.
+    "$WRANGLER" r2 object put "$R2_BUCKET/$(basename "$CARD_DATA_HASHED")" \
+      --file "$BRDIR/card-data.json.br" --content-type application/json --content-encoding br \
+      --cache-control "public, max-age=31536000, immutable" --remote
+  else
+    echo "card-data.json unchanged since last deploy; not re-uploaded."
+  fi
 
   # Upload audio files in parallel, skipping existing
   echo "Uploading audio to R2 (skipping existing)..."
@@ -124,6 +145,9 @@ upload_to_r2() {
     wait "$pid"
   done
   echo "R2 uploads complete."
+  # Record what is now on R2 only after every upload above succeeded.
+  "$WRANGLER" r2 object put "$R2_BUCKET/deploy-manifest.json" --file "$now" \
+    --content-type application/json --cache-control "no-store" --remote
 
   # Verify uploads actually reached remote R2 (not local emulator)
   echo "Verifying R2 uploads are accessible..."
