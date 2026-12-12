@@ -198,7 +198,7 @@ export function MenuSelect({
   wrapperClassName = "",
   className = "",
   triggerStyle,
-  chevronClassName = "text-white/70",
+  chevronClassName = "",
   menuClassName = "",
   menuZClassName = "z-[120]",
   backdropZClassName = "z-[119]",
@@ -407,8 +407,8 @@ export function MenuSelect({
       aria-selected={selectedValue === item.value}
       style={getOptionStyle?.(item)}
       className={[
-        "flex w-full min-w-0 items-center px-3 py-2 text-left text-sm transition-colors hover:bg-white/10 focus-visible:bg-white/10 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40",
-        selectedValue === item.value ? "bg-white/10 text-white" : "text-slate-200",
+        "flex w-full min-w-0 items-center border-l-2 px-3 py-2 text-left text-sm transition-colors hover:bg-ember/10 hover:text-ember-text focus-visible:bg-ember/10 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40",
+        selectedValue === item.value ? "border-ember bg-ember/12 text-ember-text" : "border-transparent text-slate-200",
       ].join(" ")}
       title={item.label}
     >
@@ -417,8 +417,8 @@ export function MenuSelect({
   );
 
   const triggerClassName = [
-    "flex w-full items-center justify-between gap-2 rounded-[8px] border border-white/10 bg-slate-950/82 px-3 py-1.5 text-left text-sm text-white transition-colors",
-    "hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20",
+    "flex w-full items-center justify-between gap-2 rounded-[3px] border border-ember/25 bg-[#170f24] px-3 py-1.5 text-left text-sm text-white transition-colors",
+    "hover:border-ember/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember/50",
     disabled ? "cursor-not-allowed opacity-40" : "",
     className,
   ]
@@ -450,7 +450,7 @@ export function MenuSelect({
         <span className="min-w-0 truncate" title={label}>
           {label}
         </span>
-        <ChevronDownIcon className={`h-4 w-4 shrink-0 ${chevronClassName}`} />
+        <ChevronDownIcon className={`h-4 w-4 shrink-0 text-ember ${chevronClassName}`} />
       </button>
 
       {open &&
@@ -471,10 +471,10 @@ export function MenuSelect({
               role="listbox"
               aria-label={ariaLabel ?? label}
               className={[
-                `fixed ${menuZClassName} flex flex-col overflow-x-hidden overflow-y-auto overscroll-contain border border-white/10 bg-[#0a0f1b] py-1 shadow-xl thin-scrollbar`,
+                `fixed ${menuZClassName} flex flex-col overflow-x-hidden overflow-y-auto overscroll-contain border border-ember/35 bg-[#1a1128] py-1 shadow-xl shadow-black/60 thin-scrollbar`,
                 useBottomSheet
                   ? "inset-x-2 bottom-[calc(76px+env(safe-area-inset-bottom))] max-h-[min(70dvh,calc(100dvh-76px-env(safe-area-inset-bottom)-1rem))] rounded-[10px]"
-                  : "rounded-[8px]",
+                  : "rounded-[3px]",
                 menuClassName,
               ].join(" ")}
               onWheel={(event) => event.stopPropagation()}
@@ -492,7 +492,7 @@ export function MenuSelect({
               }
             >
               {filterable && (
-                <div className="sticky top-0 z-10 border-b border-white/10 bg-[#0a0f1b] px-2 pb-1.5 pt-1.5">
+                <div className="sticky top-0 z-10 border-b border-ember/20 bg-[#1a1128] px-2 pb-1.5 pt-1.5">
                   <input
                     ref={filterInputRef}
                     type="text"
@@ -509,7 +509,7 @@ export function MenuSelect({
                 <div key={group.label}>
                   <div
                     role="presentation"
-                    className="px-3 py-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-slate-500"
+                    className="px-3 py-1.5 font-display text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-ember/70"
                   >
                     {group.label}
                   </div>

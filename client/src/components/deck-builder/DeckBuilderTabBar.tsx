@@ -62,11 +62,7 @@ export function DeckBuilderTabBar({
             tabIndex={isActive ? 0 : -1}
             onClick={() => onSurfaceChange(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, index)}
-            className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
-              isActive
-                ? "bg-white/14 text-white"
-                : "text-slate-400 hover:bg-white/6 hover:text-slate-200"
-            }`}
+            className="tome-tab flex flex-1 items-center justify-center gap-1.5"
           >
             {t(tab.labelKey)}
             {tab.id === "deck" && deckCount > 0 && (

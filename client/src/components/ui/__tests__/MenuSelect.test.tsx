@@ -157,7 +157,7 @@ describe("MenuSelect", () => {
 
     const listbox = screen.getByRole("listbox");
     expect(listbox).toBeInTheDocument();
-    expect(listbox.className).toContain("rounded-[8px]");
+    expect(listbox.className).toContain("rounded-[3px]");
     expect(listbox.className).not.toContain("inset-x-2");
     expect(screen.queryByRole("button", { name: "All types" })).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "All types" })).toHaveLength(1);

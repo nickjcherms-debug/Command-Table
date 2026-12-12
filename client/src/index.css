@@ -81,6 +81,43 @@
   --color-slate-900: oklch(20.8% 0.042 300);
   --color-slate-950: oklch(12.9% 0.042 300);
 
+  /* ---- Tome: phase-rs's UI accent ramps re-hued. sky/cyan (selected tabs,
+     toggles, sliders, focus rings) become gilded ink; indigo becomes amethyst.
+     600 is dark enough for white text. blue-* stays: it is MTG blue mana. ---- */
+  --color-sky-50: oklch(97.5% 0.025 84);
+  --color-sky-100: oklch(94.5% 0.045 84);
+  --color-sky-200: oklch(89.5% 0.075 84);
+  --color-sky-300: oklch(84% 0.1 84);
+  --color-sky-400: oklch(77% 0.115 82);
+  --color-sky-500: oklch(67% 0.115 80);
+  --color-sky-600: oklch(53% 0.1 78);
+  --color-sky-700: oklch(45% 0.085 76);
+  --color-sky-800: oklch(37% 0.07 74);
+  --color-sky-900: oklch(29% 0.05 72);
+  --color-sky-950: oklch(21% 0.035 70);
+  --color-cyan-50: var(--color-sky-50);
+  --color-cyan-100: var(--color-sky-100);
+  --color-cyan-200: var(--color-sky-200);
+  --color-cyan-300: var(--color-sky-300);
+  --color-cyan-400: var(--color-sky-400);
+  --color-cyan-500: var(--color-sky-500);
+  --color-cyan-600: var(--color-sky-600);
+  --color-cyan-700: var(--color-sky-700);
+  --color-cyan-800: var(--color-sky-800);
+  --color-cyan-900: var(--color-sky-900);
+  --color-cyan-950: var(--color-sky-950);
+  --color-indigo-50: oklch(96.5% 0.02 305);
+  --color-indigo-100: oklch(93% 0.035 305);
+  --color-indigo-200: oklch(87% 0.065 305);
+  --color-indigo-300: oklch(78.5% 0.1 305);
+  --color-indigo-400: oklch(68% 0.14 305);
+  --color-indigo-500: oklch(58.5% 0.165 305);
+  --color-indigo-600: oklch(50% 0.17 305);
+  --color-indigo-700: oklch(43% 0.15 305);
+  --color-indigo-800: oklch(36% 0.12 305);
+  --color-indigo-900: oklch(30% 0.09 305);
+  --color-indigo-950: oklch(21% 0.06 305);
+
   /* ---- Foreground ramp → text-fg, text-fg-muted, … ---- */
   --color-fg: #ffffff;
   --color-fg-card-body: rgba(255, 255, 255, 0.50);
@@ -345,13 +382,24 @@ input[type="number"] {
 /* Native select option tint — applied via SelectField's select-dark class so
    browsers that honor option styling get the same dark surface as the app shell.
    Long action menus (e.g. Load deck) use MenuSelect instead of native popups. */
+/* Unlayered, so the Tome look wins over per-caller Tailwind utilities. */
 select.select-dark {
   color-scheme: dark;
+  border-color: rgba(233, 196, 106, 0.25);
+  background-color: #170f24;
+  border-radius: 3px;
+}
+select.select-dark:hover {
+  border-color: rgba(233, 196, 106, 0.55);
 }
 
 select.select-dark option {
-  background-color: #1a0f2e;
+  background-color: #1a1128;
   color: #e2e8f0;
+}
+select.select-dark option:checked {
+  background-color: #3a2a12;
+  color: var(--color-ember-text);
 }
 
 @media (pointer: fine) {
@@ -1891,5 +1939,72 @@ select.select-dark option {
   to {
     opacity: 0;
     translate: 0 -26px;
+  }
+}
+
+/* ---- Tome: ribbon-bookmark tabs on a book spine, page-framed windows ---- */
+/* The nav is the spine: a double gold rule on its inner edge (wide screens). */
+.tome-spine {
+  position: relative;
+}
+@media (min-width: 768px) {
+  .tome-spine {
+    padding-right: 10px;
+    box-shadow:
+      inset -1px 0 0 rgba(233, 196, 106, 0.35),
+      inset -4px 0 0 rgba(18, 10, 31, 1),
+      inset -5px 0 0 rgba(233, 196, 106, 0.2);
+  }
+}
+/* A bookmark ribbon: square start, swallow-tail notch at the far end. */
+.tome-tab {
+  min-height: 2.75rem;
+  border: 0;
+  border-radius: 0;
+  padding: 0.6rem 1.6rem 0.6rem 0.9rem;
+  text-align: left;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-fg-meta);
+  background: linear-gradient(90deg, rgba(42, 27, 61, 0.9), rgba(30, 19, 45, 0.85));
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%);
+  transition: color 150ms, background 150ms, padding 150ms;
+}
+.tome-tab:hover {
+  color: var(--color-ember-text);
+  background: linear-gradient(90deg, rgba(64, 40, 88, 0.95), rgba(42, 27, 61, 0.9));
+}
+.tome-tab:focus-visible {
+  outline: 2px solid var(--color-ember);
+  outline-offset: -2px;
+}
+.tome-tab[aria-current="page"],
+.tome-tab[aria-selected="true"] {
+  color: #1a1026;
+  background: linear-gradient(90deg, #8a6a28, #e9c46a 55%, #f3dc9a);
+  padding-left: 1.15rem;
+  box-shadow: inset 3px 0 0 #6d1f2f; /* crimson binding edge */
+}
+/* Windows framed as an open page: an inner gold rule inside the border. An
+   outline paints above the panel's children, so headers do not hide it. */
+.tome-page {
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(233, 196, 106, 0.05), transparent 60%),
+    #1b1229;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  outline: 1px solid rgba(233, 196, 106, 0.2);
+  outline-offset: -6px;
+}
+
+/* Native sliders, checkboxes and radios default to the browser's blue. Base
+   layer, so a component's own accent-* utility still wins. */
+@layer base {
+  input[type="range"],
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-ember);
   }
 }
