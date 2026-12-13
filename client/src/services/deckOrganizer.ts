@@ -194,6 +194,24 @@ export function pruneOrganizer(organizer: DeckOrganizer, cardNames: ReadonlySet<
   return { ...organizer, cards };
 }
 
+/**
+ * Re-keys card metadata after card names were canonicalized (`renamed` maps an
+ * old spelling to its canonical name). Metadata already stored under the
+ * canonical name wins over a renamed spelling's.
+ */
+export function renameOrganizerCards(organizer: DeckOrganizer, renamed: ReadonlyMap<string, string>): DeckOrganizer {
+  if (renamed.size === 0 || !Object.keys(organizer.cards).some((name) => renamed.has(name))) return organizer;
+  const cards: Record<string, DeckCardMeta> = {};
+  for (const [name, meta] of Object.entries(organizer.cards)) {
+    if (!renamed.has(name)) cards[name] = meta;
+  }
+  for (const [name, meta] of Object.entries(organizer.cards)) {
+    const canonical = renamed.get(name);
+    if (canonical !== undefined && !(canonical in cards)) cards[canonical] = meta;
+  }
+  return { ...organizer, cards };
+}
+
 export function setDefaultPrinting(
   organizer: DeckOrganizer,
   policy: DefaultPrintingPolicy | undefined,

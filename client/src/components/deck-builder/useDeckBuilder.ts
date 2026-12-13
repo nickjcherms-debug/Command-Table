@@ -3,7 +3,7 @@ import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { ScryfallCard } from "../../services/scryfall";
 import { getCardPrintingsByName, resolveOracleIdSync, type PrintingEntry } from "../../services/scryfall";
-import { EMPTY_ORGANIZER, choosePrinting, pruneOrganizer, setDefaultPrinting, type DefaultPrintingPolicy, type DeckOrganizer } from "../../services/deckOrganizer";
+import { EMPTY_ORGANIZER, choosePrinting, pruneOrganizer, renameOrganizerCards, setDefaultPrinting, type DefaultPrintingPolicy, type DeckOrganizer } from "../../services/deckOrganizer";
 import { usePreferencesStore } from "../../stores/preferencesStore";
 import { useAppNotificationStore } from "../../stores/appToastStore";
 import type { ParsedDeck, DeckEntry, FinishIntent } from "../../services/deckParser";
@@ -32,7 +32,7 @@ import {
   type SavedDeckSnapshot,
 } from "../../constants/storage";
 import { SavedDeckChangedError, withSavedDeckLibrary } from "../../services/savedDeckTransaction";
-import { canonicalizeDeckNames } from "../../services/canonicalCardNames";
+import { applyCanonicalNames, canonicalNameMap, deckCardNames } from "../../services/canonicalCardNames";
 import { attemptSavedDeckWrite } from "../../services/savedDeckWriteFailure";
 import { loadPreconDeckMap } from "../../hooks/useDecks";
 import { preconDeckEntryToParsedDeck } from "../../services/preconDecks";
@@ -683,12 +683,17 @@ export function useDeckBuilder({
   const applyFinish = useCallback(async (targets: DeckCardTarget[], finish: FinishIntent | undefined) => {
     const outcomes = await Promise.all(targets.map(async (target) => {
       const { name, sourcePrinting } = target.entry;
-      if (finish && sourcePrinting) {
+      if (finish) {
+        // A chosen printing must come in the finish; an unchosen one needs some paper printing that does.
         const printings = await getCardPrintingsByName(name).catch((): PrintingEntry[] => []);
-        const printing = printings.find((candidate) =>
-          candidate.set.toLowerCase() === sourcePrinting.setCode.toLowerCase()
-          && candidate.collector_number === sourcePrinting.collectorNumber);
-        if (printing && finishAvailable(finish, printing) === undefined) return false;
+        const candidates = sourcePrinting
+          ? printings.filter((candidate) =>
+            candidate.set.toLowerCase() === sourcePrinting.setCode.toLowerCase()
+            && candidate.collector_number === sourcePrinting.collectorNumber)
+          : printings.filter((candidate) => !candidate.games || candidate.games.includes("paper"));
+        if (candidates.length > 0 && !candidates.some((candidate) => finishAvailable(finish, candidate) !== undefined)) {
+          return false;
+        }
       }
       replaceRowPrinting(target, {
         name,
@@ -867,8 +872,8 @@ export function useDeckBuilder({
       applyDeckToEditor(resolved);
     }
     // The editor can still hold spellings the saved-deck name repair already replaced.
-    const canonical = await canonicalizeDeckNames(resolved);
-    const data = serializeSavedDeck(canonical, format, bracket, comboDeclaration, organizerFor(canonical, liveOrganizer.current));
+    const canonical = await canonicalizeForSave(resolved, liveOrganizer.current);
+    const data = serializeSavedDeck(canonical.deck, format, bracket, comboDeclaration, canonical.organizer);
     const nextName = deckName.trim();
     const claimsEditor = () => !editorChangedSince(captured).reloaded;
     let writtenSleeve: DeckSleeveRecord | undefined;
@@ -934,8 +939,8 @@ export function useDeckBuilder({
     // capture it now, before any await lets a Load or rename-Save race this transaction.
     const folderAtClick = sourceAtClick ? getDeckMeta(sourceAtClick.name)?.folderId ?? null : null;
     const base = deckName.trim() || "Untitled Deck";
-    const canonical = await canonicalizeDeckNames(currentDeck);
-    const data = serializeSavedDeck(canonical, format, bracket, comboDeclaration, organizerFor(canonical, liveOrganizer.current));
+    const canonical = await canonicalizeForSave(currentDeck, liveOrganizer.current);
+    const data = serializeSavedDeck(canonical.deck, format, bracket, comboDeclaration, canonical.organizer);
     const cloned = await attemptSavedDeckWrite("clone", () =>
       withSavedDeckLibrary((txn) => {
         const name = freeDeckName(txn, `${base} copy`, (i) => `${base} copy ${i}`);
@@ -1371,6 +1376,22 @@ function finishAvailable(intent: FinishIntent | undefined, printing: PrintingEnt
       if (!finishes.includes("foil")) return undefined;
       return printing.promo_types?.includes("surgefoil") ? "surge" : "foil";
   }
+}
+
+/**
+ * The deck and organizer a save stores: the engine's canonical card names (as
+ * `canonicalizeDeckNames`), with card metadata moved to them and kept only for
+ * cards still in the deck. Names stay as typed when the engine cannot answer.
+ */
+async function canonicalizeForSave(deck: ParsedDeck, organizer: DeckOrganizer) {
+  let renamed = new Map<string, string>();
+  try {
+    renamed = await canonicalNameMap(deckCardNames(deck));
+  } catch {
+    // Keep the names as typed, as canonicalizeDeckNames does.
+  }
+  const canonical = applyCanonicalNames(deck, renamed);
+  return { deck: canonical, organizer: organizerFor(canonical, renameOrganizerCards(organizer, renamed)) };
 }
 
 /** The organizer a save stores: metadata only for cards still in the deck. */

@@ -10,6 +10,7 @@ import {
   parseDeckOrganizer,
   primaryCategory,
   pruneOrganizer,
+  renameOrganizerCards,
   setDefaultPrinting,
   setPrimaryCategory,
   updateCardMeta,
@@ -104,6 +105,20 @@ describe("card metadata updates", () => {
     const withDefault = setDefaultPrinting(EMPTY_ORGANIZER, { kind: "newest" });
     expect(isOrganizerEmpty(withDefault)).toBe(false);
     expect(setDefaultPrinting(withDefault, undefined).defaultPrinting).toBeUndefined();
+  });
+});
+
+describe("renameOrganizerCards", () => {
+  it("moves metadata to canonical names, keeping metadata already under the canonical name", () => {
+    let organizer = updateCardMeta(EMPTY_ORGANIZER, ["bolt"], (meta) => ({ ...meta, owned: true }));
+    organizer = updateCardMeta(organizer, ["Shock", "shock"], (meta) => ({ ...meta, categories: ["Burn"] }));
+    organizer = updateCardMeta(organizer, ["Shock"], (meta) => ({ ...meta, notes: "keep" }));
+    const renamed = renameOrganizerCards(organizer, new Map([["bolt", "Lightning Bolt"], ["shock", "Shock"]]));
+    expect(renamed.cards).toEqual({
+      Shock: { categories: ["Burn"], notes: "keep" },
+      "Lightning Bolt": { categories: [], owned: true },
+    });
+    expect(renameOrganizerCards(renamed, new Map([["bolt", "Lightning Bolt"]]))).toBe(renamed);
   });
 });
 
