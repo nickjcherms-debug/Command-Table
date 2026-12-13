@@ -1,0 +1,59 @@
+# Weekly card-accuracy check: compares the live card data (data.commandtable.win)
+# with Scryfall's current Oracle text for every Commander-legal card, and lists
+# unsupported cards by reason, by popularity, and in an Archidekt user's decks.
+# Output: job summary + `card-accuracy` artifact (report.json, summary.md).
+name: Card accuracy
+
+on:
+  schedule:
+    - cron: "29 14 * * 2" # Tuesdays, after Monday's upstream sync
+  workflow_dispatch:
+    inputs:
+      archidekt_user:
+        description: Archidekt username whose Commander decks are checked
+        default: Minik
+
+permissions:
+  contents: read
+
+concurrency:
+  group: card-accuracy
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ARCHIDEKT_USER: ${{ inputs.archidekt_user || 'Minik' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Self-test
+        run: python3 scripts/card-accuracy/scryfall_check_tests.py
+
+      - name: Download live card data
+        run: |
+          mkdir -p data
+          for f in card-data.json coverage-data.json; do
+            curl --fail --retry 5 --retry-all-errors --compressed -sSL -o "data/$f" "https://data.commandtable.win/$f"
+          done
+
+      - name: Build deck feeds
+        continue-on-error: true # Archidekt being down should not hide the rest
+        run: python3 scripts/sim/archidekt-pods.py "$ARCHIDEKT_USER" data/feeds
+
+      - name: Compare with Scryfall
+        run: |
+          shopt -s nullglob # no feeds -> no --decks files
+          python3 scripts/card-accuracy/scryfall-check.py \
+            --card-data data/card-data.json \
+            --coverage data/coverage-data.json \
+            --decks data/feeds/pod-*.json \
+            --out card-accuracy > /dev/null
+          cat card-accuracy/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: card-accuracy
+          path: card-accuracy/
