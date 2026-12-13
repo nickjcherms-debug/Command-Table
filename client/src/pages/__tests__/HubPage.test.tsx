@@ -28,13 +28,20 @@ describe("HubPage", () => {
     expect(screen.getByRole("link", { name: "Open the table" }).getAttribute("href")).toBe("/mtg");
   });
 
-  it("shows the six other worlds as tiles without links", () => {
+  it("shows the planned worlds as tiles without links", () => {
     renderAs("player");
-    for (const name of ["Disney Lorcana", "One Piece", "DIGIMON_", "Flesh and Blood", "Star Wars: Unlimited", "Gundam Card Game"]) {
+    for (const name of ["Disney Lorcana", "One Piece", "Flesh and Blood", "Star Wars: Unlimited", "Gundam Card Game"]) {
       const tile = screen.getByRole("heading", { name }).closest("article");
       expect(tile).toBeTruthy();
       expect(within(tile as HTMLElement).queryByRole("link")).toBeNull();
     }
+  });
+
+  it("links the Digimon tile to its preview", () => {
+    renderAs("player");
+    const tile = screen.getByRole("heading", { name: "DIGIMON_" }).closest("article");
+    expect(within(tile as HTMLElement).getByText("Preview")).toBeTruthy();
+    expect(within(tile as HTMLElement).getByRole("link", { name: "Play the preview" }).getAttribute("href")).toBe("/digimon");
   });
 
   it("shows owner tools only to the owner and admins", () => {

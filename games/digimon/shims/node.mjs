@@ -43,8 +43,14 @@ export const createHmac = (_algorithm, key) => hasher((data) => hmac(sha256, toB
 export const randomBytes = (size) => asBuffer(globalThis.crypto.getRandomValues(new Uint8Array(size)));
 export const randomUUID = () => globalThis.crypto.randomUUID();
 
-const unavailable = (what) => () => {
-  throw new Error(`${what} is not available in the browser build of the Digimon engine`);
+const reported = new Set();
+const unavailable = (what) => (...args) => {
+  const detail = `${what}(${String(args[0] ?? "")})`;
+  if (!reported.has(detail)) {
+    reported.add(detail);
+    console.warn(`[digimon] ${detail} is not available in the browser build`);
+  }
+  throw new Error(`${detail} is not available in the browser build of the Digimon engine`);
 };
 
 // fs / fs/promises: server-side logs and replay files only.
@@ -113,7 +119,7 @@ export class Worker {
 }
 
 // async_hooks
-export class AsyncLocalStorage {
+class SyncScopeStack {
   #stack = [];
   run(store, callback, ...args) {
     this.#stack.push(store);
@@ -133,6 +139,11 @@ export class AsyncLocalStorage {
     this.#stack = [];
   }
 }
+
+// Under Node (tests of this bundle) use the real thing, so a run there can be
+// compared with the browser's synchronous stack.
+export const AsyncLocalStorage =
+  globalThis.process?.getBuiltinModule?.("node:async_hooks")?.AsyncLocalStorage ?? SyncScopeStack;
 
 export default {
   createHash,

@@ -5,6 +5,7 @@
 // JSON never becomes a runtime import in this declaration file.
 import type common from "./locales/en/common.json";
 import type deckBuilder from "./locales/en/deck-builder.json";
+import type digimon from "./locales/en/digimon.json";
 import type draft from "./locales/en/draft.json";
 import type game from "./locales/en/game.json";
 import type members from "./locales/en/members.json";
@@ -28,6 +29,7 @@ declare module "i18next" {
       replay: typeof replay;
       tournament: typeof tournament;
       members: typeof members;
+      digimon: typeof digimon;
     };
   }
 }

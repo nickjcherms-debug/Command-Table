@@ -159,3 +159,6 @@ triage/dashboard.md
 # canonical changelog lives at client/public/changelog.json.
 scripts/changelog/backfill-drafts.json
 /variants-*.json.gz
+
+# Digimon engine bundle, copied in by games/digimon/build.mjs --client
+client/public/digimon/

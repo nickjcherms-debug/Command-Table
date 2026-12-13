@@ -234,6 +234,14 @@ jobs:
             client/src/wasm/*.d.ts
           key: wasm-${{ hashFiles('crates/**', 'Cargo.lock', 'Cargo.toml', 'rust-toolchain.toml', '.cargo/**', 'protocol/**', 'scripts/build-wasm.sh', '.github/actions/binaryen/**', '.github/workflows/commandtable-deploy.yml') }}
 
+      # The Digimon preview's engine (pinned Aegis build, games/digimon). Copied into
+      # client/public/digimon/ so the web client below serves it at /digimon/.
+      - name: Digimon engine
+        run: |
+          cd games/digimon
+          pnpm install --frozen-lockfile
+          node build.mjs --client
+
       - name: Publish data to R2 and web client to the Worker
         env:
           SKIP_WASM_BUILD: ${{ steps.wasm-cache.outputs.cache-hit }}
