@@ -77,12 +77,65 @@ const WORLDS: World[] = [
   },
 ];
 
+const CREST_PATHS = (
+  <>
+    <path d="M17 2L31 17L17 32L3 17Z" fill="none" stroke="#c9a24a" strokeWidth="1.5" />
+    <path d="M17 8L25 17L17 26L9 17Z" fill="#2a1b3d" stroke="#c9a24a" />
+    <circle cx="17" cy="17" r="2.5" fill="#e0c27a" />
+  </>
+);
+
 function Crest({ size }: { size: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 34 34" aria-hidden="true">
-      <path d="M17 2L31 17L17 32L3 17Z" fill="none" stroke="#c9a24a" strokeWidth="1.5" />
-      <path d="M17 8L25 17L17 26L9 17Z" fill="#2a1b3d" stroke="#c9a24a" />
-      <circle cx="17" cy="17" r="2.5" fill="#e0c27a" />
+      {CREST_PATHS}
+    </svg>
+  );
+}
+
+/**
+ * The portal's orbit: Magic at the top, then every other world clockwise in
+ * card order. Built from WORLDS so the graphic and the cards stay in sync.
+ */
+const ORBIT_CENTER = 210;
+const ORBIT_RADIUS = 180;
+const PLANET_RADIUS = 24;
+const ORBIT_PLANETS = [
+  { key: "mtg", name: "Magic: The Gathering", bg: "#2a1b3d", border: "#c9a24a", emblem: CREST_PATHS, viewBox: 34 },
+  ...WORLDS.map((w) => ({ key: w.key, name: w.name, bg: w.bg, border: w.border, emblem: w.emblem, viewBox: 44 })),
+];
+
+function PortalOrbit({ label }: { label: string }) {
+  const emblemSize = PLANET_RADIUS * 1.25;
+  return (
+    <svg viewBox="0 0 420 420" role="img" aria-label={label} className="h-auto w-full max-w-[400px] flex-[0_1_400px]">
+      <circle cx={ORBIT_CENTER} cy={ORBIT_CENTER} r={ORBIT_RADIUS} fill="none" stroke="#2c2c38" />
+      <circle cx={ORBIT_CENTER} cy={ORBIT_CENTER} r="140" fill="none" stroke="#3a3a48" strokeDasharray="2 6" />
+      <circle cx={ORBIT_CENTER} cy={ORBIT_CENTER} r="104" fill="#120f1a" stroke="#4a3f66" />
+      <circle cx={ORBIT_CENTER} cy={ORBIT_CENTER} r="70" fill="none" stroke="#c9a24a" strokeOpacity="0.5" />
+      <path d="M210 168L252 210L210 252L168 210Z" fill="#2a1b3d" stroke="#c9a24a" strokeWidth="2" />
+      <circle cx={ORBIT_CENTER} cy={ORBIT_CENTER} r="7" fill="#e0c27a" />
+      {ORBIT_PLANETS.map((planet, i) => {
+        const angle = (i / ORBIT_PLANETS.length) * 2 * Math.PI;
+        const cx = ORBIT_CENTER + ORBIT_RADIUS * Math.sin(angle);
+        const cy = ORBIT_CENTER - ORBIT_RADIUS * Math.cos(angle);
+        return (
+          <g key={planet.key}>
+            <title>{planet.name}</title>
+            <circle cx={cx} cy={cy} r={PLANET_RADIUS} fill={planet.bg} stroke={planet.border} strokeWidth="2" />
+            <svg
+              x={cx - emblemSize / 2}
+              y={cy - emblemSize / 2}
+              width={emblemSize}
+              height={emblemSize}
+              viewBox={`0 0 ${planet.viewBox} ${planet.viewBox}`}
+              aria-hidden="true"
+            >
+              {planet.emblem}
+            </svg>
+          </g>
+        );
+      })}
     </svg>
   );
 }
@@ -135,21 +188,7 @@ export function HubPage() {
             </button>
           </div>
         </div>
-        <svg viewBox="0 0 420 420" role="img" aria-label={t("hub.portalLabel")} className="h-auto w-full max-w-[400px] flex-[0_1_400px]">
-          <circle cx="210" cy="210" r="196" fill="none" stroke="#2c2c38" />
-          <circle cx="210" cy="210" r="150" fill="none" stroke="#3a3a48" strokeDasharray="2 6" />
-          <circle cx="210" cy="210" r="104" fill="#120f1a" stroke="#4a3f66" />
-          <circle cx="210" cy="210" r="70" fill="none" stroke="#c9a24a" strokeOpacity="0.5" />
-          <path d="M210 168L252 210L210 252L168 210Z" fill="#2a1b3d" stroke="#c9a24a" strokeWidth="2" />
-          <circle cx="210" cy="210" r="7" fill="#e0c27a" />
-          <circle cx="210" cy="14" r="16" fill="#2a1b3d" stroke="#c9a24a" strokeWidth="2" />
-          <circle cx="363" cy="88" r="16" fill="#13204a" stroke="#e8c46a" strokeWidth="2" />
-          <circle cx="401" cy="254" r="16" fill="#0f4c5c" stroke="#f2e6c9" strokeWidth="2" />
-          <circle cx="295" cy="387" r="16" fill="#05080a" stroke="#39ff88" strokeWidth="2" />
-          <circle cx="125" cy="387" r="16" fill="#1a1414" stroke="#d1392f" strokeWidth="2" />
-          <circle cx="19" cy="254" r="16" fill="#070b1d" stroke="#5cc8ff" strokeWidth="2" />
-          <circle cx="57" cy="88" r="16" fill="#2b2f36" stroke="#f5c518" strokeWidth="2" />
-        </svg>
+        <PortalOrbit label={t("hub.portalLabel")} />
       </section>
 
       <main className="mx-auto flex max-w-[1360px] flex-wrap items-start gap-8 px-8 pb-12 pt-4">
