@@ -166,7 +166,13 @@ export function AppShell() {
                   />
                 </div>
               ) : !responsiveDraftChrome ? (
-                <SocialBar />
+                <>
+                  {/* Below 820px the top bar (and its logo) is hidden: same way back to the portal. */}
+                  <Link to="/" aria-label={t("nav.allGames")} title={t("nav.allGames")} className="mr-2 shrink-0 rounded-[8px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember/60">
+                    <img src="/logo_only.webp" alt="" aria-hidden="true" className="h-9 w-9" />
+                  </Link>
+                  <SocialBar />
+                </>
               ) : null}
             </div>
             <OfflineModeBadge />

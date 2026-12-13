@@ -78,7 +78,9 @@ export function AdminPage() {
 
   return (
     <main className="mx-auto max-w-4xl px-6 py-8 text-[#ecebf3]">
-      <Link to="/" className="text-sm text-[#b9b6c9] hover:text-white">← COMMANDTABLE</Link>
+      <Link to="/" className="flex items-center gap-2 text-sm text-[#b9b6c9] no-underline hover:text-white">
+        <img src="/logo_only.webp" alt="" aria-hidden="true" className="h-8 w-8" />← COMMANDTABLE
+      </Link>
       <h1 className="mt-4 text-3xl font-bold">{t("admin.title")}</h1>
       <p className="mt-1 text-sm text-[#9d99b3]">{t("admin.subtitle")}</p>
 

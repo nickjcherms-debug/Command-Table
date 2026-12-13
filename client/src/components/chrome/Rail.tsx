@@ -45,7 +45,8 @@ export function Rail({ onSettings, onWhatsNew, hasUnread }: RailProps) {
         type="button"
         onClick={() => navigate("/")}
         className="flex shrink-0 cursor-pointer items-center gap-3 rounded-[10px] px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember/60"
-        aria-label={t("nav.home")}
+        aria-label={t("nav.allGames")}
+        title={t("nav.allGames")}
       >
         <img src="/logo_only.webp" alt="" aria-hidden="true" className="h-10 w-10" />
         <img src="/wordmark.webp" alt="CommandTable" className="hidden h-3.5 w-auto 2xl:block" />

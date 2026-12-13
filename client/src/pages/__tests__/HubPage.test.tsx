@@ -37,6 +37,16 @@ describe("HubPage", () => {
     }
   });
 
+  it("shows Magic as one tile among the worlds, first, in the same grid", () => {
+    renderAs("player");
+    const tiles = screen.getAllByRole("article");
+    expect(tiles).toHaveLength(7);
+    const magic = tiles[0];
+    expect(within(magic).getByRole("heading", { name: "Magic: The Gathering" })).toBeTruthy();
+    expect(within(magic).getByRole("link", { name: "Open the table" }).getAttribute("href")).toBe("/mtg");
+    expect(magic.parentElement).toBe(tiles[1].parentElement);
+  });
+
   it("links the Digimon tile to its preview", () => {
     renderAs("player");
     const tile = screen.getByRole("heading", { name: "DIGIMON_" }).closest("article");
