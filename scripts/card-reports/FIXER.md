@@ -26,15 +26,28 @@ mechanics, patches the engine and merges the fix when every guardrail passes.
 - Never merge, close or edit anything that is not this run's own work.
 - The sandbox cannot build the engine (it runs out of memory). Run
   `cargo fmt --all`, then let the PR checks build and test.
+- GitHub GraphQL is blocked in Claude sessions, so `gh issue …` and `gh pr …`
+  fail. Use REST through `gh api` (with `R=repos/nickjcherms-debug/Command-Table`):
+
+  | Step | Command |
+  |------|---------|
+  | start triage | `gh api -X POST $R/actions/workflows/card-reports.yml/dispatches -f ref=main` |
+  | watch it | `gh api "$R/actions/workflows/card-reports.yml/runs?per_page=1"` until `status` is `completed` |
+  | list issues | `gh api "$R/issues?labels=card-report&state=open&sort=created&direction=asc&per_page=100"` |
+  | add / remove label | `gh api -X POST $R/issues/N/labels -f 'labels[]=fixing'` / `gh api -X DELETE $R/issues/N/labels/fixing` |
+  | comment | `gh api -X POST $R/issues/N/comments -f body=…` |
+  | close as not planned | `gh api -X PATCH $R/issues/N -f state=closed -f state_reason=not_planned` |
+  | open PR | `gh api -X POST $R/pulls -f title=… -f head=card-fix/… -f base=main -f body=…` (`-F draft=true` for a draft) |
+  | checks | `gh api "$R/commits/<head sha>/check-runs?per_page=100"`: wait until every run is `completed`; all must be `success` or `skipped` |
+  | merge | `gh api -X PUT $R/pulls/N/merge -f merge_method=squash`, then `gh api -X DELETE $R/git/refs/heads/<branch>` |
 
 ## Each night
 
 1. Start from a fresh `main`.
-2. Run the triage and wait for it:
-   `gh workflow run card-reports.yml` then `gh run watch` on that run.
-3. List the work, oldest first, at most **5 cards** per night:
-   `gh issue list --label card-report --state open --json number,title,labels`
-   and skip issues labelled `fixing` or `needs-owner`.
+2. Start the triage and wait for its run to complete (commands above).
+3. List the open `card-report` issues, oldest first (skip pull requests),
+   at most **5 cards** per night, and skip issues labelled `fixing` or
+   `needs-owner`.
 4. For each card:
    1. Add the `fixing` label.
    2. Fetch the Oracle text. Read the issue's reports and log tail as evidence.
@@ -42,7 +55,7 @@ mechanics, patches the engine and merges the fix when every guardrail passes.
       effect handlers) and play it through mentally against the Oracle text,
       clause by clause, including interactions the reports mention.
    4. **Engine is right:** comment with the clause-by-clause reasoning and CR
-      numbers, then close the issue as *not planned*.
+      numbers, remove `fixing`, then close the issue as *not planned*.
    5. **Engine is wrong:** on branch `card-fix/<issue>-<card-slug>`, write the
       fix and an integration test that fails without it. Open a PR titled
       `Fix <card> (card report #<issue>)` whose body says `Fixes #<issue>` and
@@ -50,12 +63,12 @@ mechanics, patches the engine and merges the fix when every guardrail passes.
 5. Once every PR is open, for each one:
    1. Have a separate review agent that did not write the fix review it with
       the `review-engine-impl` skill. Address its findings (at most 2 rounds).
-   2. Wait for every check: `gh pr checks <pr> --watch`. On a failure, read the
+   2. Wait for every check on the PR's head commit. On a failure, read the
       logs and fix (at most 2 rounds).
    3. **Merge only if** the review has no open findings, every check passed
-      (including *Card fix scope*), and the diff stays in the allowed crates:
-      `gh pr merge <pr> --squash --delete-branch`. The issue closes itself and
-      the reporter sees "Fixed".
+      (including *Card fix scope*), and the diff stays in the allowed crates.
+      Squash-merge it and delete the branch. The issue closes itself and the
+      reporter sees "Fixed".
 6. **Hand to the owner** whenever a guardrail fails, the fix needs files outside
    the allowed crates, or you are not sure the card is wrong: leave the PR open
    as a draft (if any), add `needs-owner`, remove `fixing`, and comment what you

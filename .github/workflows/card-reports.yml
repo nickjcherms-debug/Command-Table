@@ -1,7 +1,7 @@
 # Card reports: nightly triage + status sync (scripts/card-reports/nightly.mjs).
 #
 # The midnight fixer (a Claude scheduled task, scripts/card-reports/FIXER.md)
-# starts this with `gh workflow run card-reports.yml` and waits for it before
+# starts this through the REST dispatch API and waits for it before
 # fixing. The schedule below is a backup at midnight Pacific in case that run
 # did not happen. Issue events only sync report statuses.
 #
