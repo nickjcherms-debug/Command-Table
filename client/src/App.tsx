@@ -43,6 +43,7 @@ const DraftSpectatorPage = lazy(() =>
 const ReplayPage = lazy(() => import("./pages/ReplayPage").then((m) => ({ default: m.ReplayPage })));
 const OpenDesktopPage = lazy(() => import("./pages/OpenDesktopPage").then((m) => ({ default: m.OpenDesktopPage })));
 const TournamentLandingPage = lazy(() => import("./pages/TournamentLandingPage").then((m) => ({ default: m.TournamentLandingPage })));
+const HubPage = lazy(() => import("./pages/HubPage").then((m) => ({ default: m.HubPage })));
 const AdminPage = lazy(() => import("./pages/AdminPage").then((m) => ({ default: m.AdminPage })));
 const TournamentPage = lazy(() => import("./pages/TournamentPage").then((m) => ({ default: m.TournamentPage })));
 
@@ -142,7 +143,7 @@ function AppContent() {
           {/* Modern app shell (rail + tab bar + single scene) wraps every
               out-of-match surface; /game/:id stays full-screen outside it. */}
           <Route element={<AppShell />}>
-            <Route path="/" element={<DevStrict><MenuPage /></DevStrict>} />
+            <Route path="/mtg" element={<DevStrict><MenuPage /></DevStrict>} />
             <Route path="/setup" element={<DevStrict><GameSetupPage /></DevStrict>} />
             <Route path="/multiplayer" element={<DevStrict><MultiplayerPage /></DevStrict>} />
             <Route path="/my-decks" element={<DevStrict><MyDecksPage /></DevStrict>} />
@@ -152,10 +153,12 @@ function AppContent() {
             <Route path="/draft/quick" element={<DevStrict><DraftPage /></DevStrict>} />
             <Route path="/tournament" element={<DevStrict><TournamentLandingPage /></DevStrict>} />
             <Route path="/tournament/:code" element={<DevStrict><TournamentPage /></DevStrict>} />
-            <Route path="/admin" element={<DevStrict><AdminPage /></DevStrict>} />
             <Route path="/draft-pod" element={<DraftPodPage />} />
             <Route path="/draft-spectator" element={<DraftSpectatorPage />} />
           </Route>
+          {/* The hub and member admin are full-screen pages of their own. */}
+          <Route path="/" element={<DevStrict><HubPage /></DevStrict>} />
+          <Route path="/admin" element={<DevStrict><AdminPage /></DevStrict>} />
           <Route element={<GamePresentationLayout />}>
             <Route path="/game/:id" element={<GameRouteElement />} />
             <Route path="/replay" element={<ReplayPage />} />

@@ -26,7 +26,8 @@ export interface NavItem {
 }
 
 const PRIMARY_NAV_ITEMS: NavItem[] = [
-  { key: "home", path: "/", labelKey: "nav.home", themedKey: "navThemed.home", themedShortKey: "navThemedShort.home", Icon: HomeIcon, match: (p) => p === "/" },
+  // The Magic dashboard lives at /mtg; "/" is the all-games hub (HubPage).
+  { key: "home", path: "/mtg", labelKey: "nav.home", themedKey: "navThemed.home", themedShortKey: "navThemedShort.home", Icon: HomeIcon, match: (p) => p === "/mtg" },
   { key: "play", path: "/setup", labelKey: "nav.play", themedKey: "navThemed.play", themedShortKey: "navThemedShort.play", Icon: PlayNavIcon, match: (p) => p.startsWith("/setup") },
   { key: "online", path: "/multiplayer", labelKey: "nav.online", themedKey: "navThemed.online", themedShortKey: "navThemedShort.online", Icon: OnlineNavIcon, match: (p) => p.startsWith("/multiplayer") },
   { key: "draft", path: "/draft", labelKey: "nav.draft", themedKey: "navThemed.draft", themedShortKey: "navThemedShort.draft", Icon: DraftNavIcon, match: (p) => p.startsWith("/draft") },

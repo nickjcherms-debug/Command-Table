@@ -45,5 +45,38 @@
       "forbidden_role": "只有所有者可以设置管理员。",
       "generic": "出错了：{{message}}"
     }
+  },
+  "hub": {
+    "welcome": "仅限成员 · 欢迎回来，{{name}}",
+    "headline1": "一张牌桌。",
+    "headline2": "七个世界。",
+    "lede": "选一款游戏，叫上朋友，坐下开局。每个世界规则各异，帐户、好友和战绩处处通用。",
+    "playMagic": "玩万智牌",
+    "privateRoom": "开一个私人房间",
+    "chooseWorld": "选择一个世界",
+    "worldsStatus": "1 个已开放 · 6 个开发中",
+    "openNow": "已开放",
+    "nextUp": "即将推出",
+    "planned": "计划中",
+    "mtgBlurb": "指挥官多人局、1 对 1、AI 对手，以及你熟悉的组牌器。",
+    "openTable": "打开牌桌",
+    "lorcana": "墨化卡牌，探索传说，率先达到 20。",
+    "onepiece": "带领船员，用 DON!! 强化，夺走对手的生命。",
+    "digimon": "孵化、进化，突破对手的安防。",
+    "fab": "支付、进攻、防守。每张牌都是抉择。",
+    "swu": "在太空与地面作战，夺取先手。",
+    "gundam": "让驾驶员搭乘机体，击破护盾，攻下基地。",
+    "resume": "继续",
+    "resumeTurn": "Magic: The Gathering · 第 {{turn}} 回合",
+    "yourTurn": "你的回合",
+    "theirTurn": "对手的回合",
+    "returnToTable": "回到牌桌",
+    "nothingToResume": "没有进行中的对局。",
+    "ownerTools": "所有者工具",
+    "ownerToolsBody": "邀请朋友并管理成员。只有所有者和管理员能看到。",
+    "manageMembers": "管理成员",
+    "signOut": "退出登录",
+    "portalLabel": "被七个游戏世界环绕的传送门",
+    "yourTable": "你的牌桌"
   }
 }

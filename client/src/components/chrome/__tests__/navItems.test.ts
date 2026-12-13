@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import { activeNavKey, navItemsFor, NAV_ITEMS } from "../navItems";
 
 describe("activeNavKey", () => {
-  it("matches Home only on the exact root path", () => {
-    expect(activeNavKey("/")).toBe("home");
+  it("matches Home only on the exact Magic dashboard path", () => {
+    expect(activeNavKey("/mtg")).toBe("home");
+    // "/" is the all-games hub, outside the Magic shell.
+    expect(activeNavKey("/")).not.toBe("home");
     // A deeper path must not fall back to Home.
     expect(activeNavKey("/setup")).not.toBe("home");
   });

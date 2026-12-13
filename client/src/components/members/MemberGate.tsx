@@ -23,8 +23,6 @@ function SignInWall() {
   const { t } = useTranslation("members");
   const status = useMemberStore((s) => s.status);
   const refresh = useMemberStore((s) => s.refresh);
-  const signIn = useCloudSyncStore((s) => s.signIn);
-  const signOut = useCloudSyncStore((s) => s.signOut);
   // Supabase sends a refused sign-up back here with an error description.
   const refused = status === "signed_out" && signInErrorFromUrl() !== null;
 
@@ -54,7 +52,7 @@ function SignInWall() {
             )}
             <button
               type="button"
-              onClick={() => void signIn("google")}
+              onClick={() => void useCloudSyncStore.getState().signIn("google")}
               className="mt-6 min-h-12 w-full bg-white px-6 font-bold text-[#09090e] hover:bg-[#e6e4ef]"
             >
               {t("wall.signIn")}
@@ -67,7 +65,7 @@ function SignInWall() {
             <p role="alert" className="mt-4 text-[#ffc2bb]">{t("wall.disabled")}</p>
             <button
               type="button"
-              onClick={() => void signOut()}
+              onClick={() => void useCloudSyncStore.getState().signOut()}
               className="mt-6 min-h-12 w-full border border-[#3a3a48] px-6 text-[#c9c6d8] hover:border-white"
             >
               {t("wall.signOut")}

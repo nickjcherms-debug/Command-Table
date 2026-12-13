@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import {
   AdminError,
@@ -77,7 +78,8 @@ export function AdminPage() {
 
   return (
     <main className="mx-auto max-w-4xl px-6 py-8 text-[#ecebf3]">
-      <h1 className="text-3xl font-bold">{t("admin.title")}</h1>
+      <Link to="/" className="text-sm text-[#b9b6c9] hover:text-white">← COMMANDTABLE</Link>
+      <h1 className="mt-4 text-3xl font-bold">{t("admin.title")}</h1>
       <p className="mt-1 text-sm text-[#9d99b3]">{t("admin.subtitle")}</p>
 
       {notice && <p role="status" className="mt-4 border border-[#2e6b4c] bg-[#0b1f17] p-3 text-sm">{notice}</p>}
