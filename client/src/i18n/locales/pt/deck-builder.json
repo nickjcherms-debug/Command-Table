@@ -280,7 +280,11 @@
   "contextMenu": {
     "chooseArt": "Escolher Arte…",
     "noAlternates": "Sem impressões alternativas",
-    "clearOverride": "Limpar Substituição de Arte"
+    "clearOverride": "Limpar Substituição de Arte",
+    "report": "Relatar problema da carta",
+    "reportSending": "Enviando…",
+    "reported": "Relatado ✓",
+    "reportNotSent": "Não enviado, tentar de novo"
   },
   "bracket": {
     "card": {

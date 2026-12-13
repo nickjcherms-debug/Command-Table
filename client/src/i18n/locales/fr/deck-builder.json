@@ -280,7 +280,11 @@
   "contextMenu": {
     "chooseArt": "Choisir l'illustration…",
     "noAlternates": "Aucune impression alternative",
-    "clearOverride": "Effacer le remplacement d'illustration"
+    "clearOverride": "Effacer le remplacement d'illustration",
+    "report": "Signaler un problème de carte",
+    "reportSending": "Envoi…",
+    "reported": "Signalée ✓",
+    "reportNotSent": "Non envoyé, réessayer"
   },
   "bracket": {
     "card": {

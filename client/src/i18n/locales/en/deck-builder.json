@@ -280,7 +280,11 @@
   "contextMenu": {
     "chooseArt": "Choose Art…",
     "noAlternates": "No alternate printings",
-    "clearOverride": "Clear Art Override"
+    "clearOverride": "Clear Art Override",
+    "report": "Report a card problem",
+    "reportSending": "Sending…",
+    "reported": "Reported ✓",
+    "reportNotSent": "Not sent, try again"
   },
   "bracket": {
     "card": {

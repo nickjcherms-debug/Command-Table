@@ -157,7 +157,11 @@
   "contextMenu": {
     "chooseArt": "选择插画…",
     "clearOverride": "清除插画覆盖",
-    "noAlternates": "无其他印刷版本"
+    "noAlternates": "无其他印刷版本",
+    "report": "报告卡牌问题",
+    "reportSending": "发送中…",
+    "reported": "已报告 ✓",
+    "reportNotSent": "未发送，重试"
   },
   "deck": {
     "backToDeck": "返回套牌",

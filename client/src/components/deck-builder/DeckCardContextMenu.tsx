@@ -1,8 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useCardReport } from "../../hooks/useCardReport";
 import type { FinishIntent, DeckEntry } from "../../services/deckParser";
 import { printingFinishChoices, useFinishPrinting } from "./deckGrouping";
+
+const REPORT_LABEL_KEY = {
+  idle: "contextMenu.report",
+  sending: "contextMenu.reportSending",
+  sent: "contextMenu.reported",
+  notSent: "contextMenu.reportNotSent",
+} as const;
 
 interface DeckCardContextMenuProps {
   x: number;
@@ -32,6 +40,15 @@ export function DeckCardContextMenu({
   onClose,
 }: DeckCardContextMenuProps) {
   const { t } = useTranslation("deck-builder");
+  const { status: reportStatus, report } = useCardReport({
+    oracleId: oracleId ?? "",
+    faceName: "",
+    name: cardName,
+    zone: null,
+    supported: null,
+    total: null,
+    source: "deck_builder",
+  });
   const { ready, printing } = useFinishPrinting(onFinish ? entry : undefined, oracleId);
   const choices = printingFinishChoices(printing);
   const current = entry?.finishIntent ?? "nonfoil";
@@ -145,6 +162,16 @@ export function DeckCardContextMenu({
           {t("contextMenu.clearOverride")}
         </button>
       )}
+      {/* Stays open after a click so the label can show the report's progress. */}
+      <button
+        role="menuitem"
+        type="button"
+        disabled={reportStatus === "sending" || reportStatus === "sent"}
+        onClick={() => report()}
+        className="flex w-full items-center border-t border-white/8 px-3 py-2 text-left text-sm text-indigo-300 transition-colors hover:bg-white/10 disabled:text-emerald-400 disabled:hover:bg-transparent"
+      >
+        {t(REPORT_LABEL_KEY[reportStatus])}
+      </button>
     </div>
   );
 }

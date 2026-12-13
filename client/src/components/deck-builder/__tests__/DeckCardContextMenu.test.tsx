@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { submitCardReport } from "../../../services/members/cardReports";
 import { afterEach, expect, it, vi } from "vitest";
 import { getCardPrintings, type PrintingEntry } from "../../../services/scryfall";
 import { DeckCardContextMenu } from "../DeckCardContextMenu";
@@ -9,7 +10,31 @@ vi.mock("../../../services/scryfall", async (original) => ({
   getCanonicalFinishPrinting: async () => undefined,
 }));
 
+vi.mock("../../../services/members/cardReports", () => ({
+  REPORT_NOTE_MAX: 500,
+  submitCardReport: vi.fn(),
+}));
+
 afterEach(cleanup);
+
+it("reports the card from the deck builder and shows the result in place", async () => {
+  vi.mocked(getCardPrintings).mockResolvedValue([]);
+  vi.mocked(submitCardReport).mockResolvedValueOnce(true);
+  const onClose = vi.fn();
+  render(<DeckCardContextMenu
+    x={20} y={20} cardName="Mana Drain" oracleId="mana-drain-oracle"
+    hasAlternates={false} hasOverride={false}
+    onChooseArt={vi.fn()} onClearOverride={vi.fn()} onClose={onClose}
+  />);
+
+  fireEvent.click(screen.getByRole("menuitem", { name: "Report a card problem" }));
+
+  expect(submitCardReport).toHaveBeenCalledWith(expect.objectContaining({
+    oracleId: "mana-drain-oracle", name: "Mana Drain", source: "deck_builder", zone: null, log: "",
+  }));
+  expect(await screen.findByRole("menuitem", { name: "Reported ✓" })).toBeDisabled();
+  expect(onClose).not.toHaveBeenCalled();
+});
 
 it("keeps art actions available when finish metadata is unknown", async () => {
   const name = "Seal of Cleansing";

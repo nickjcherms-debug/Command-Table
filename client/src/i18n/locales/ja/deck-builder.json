@@ -280,7 +280,11 @@
   "contextMenu": {
     "chooseArt": "アートを選択…",
     "noAlternates": "別の印刷版なし",
-    "clearOverride": "アート上書きを解除"
+    "clearOverride": "アート上書きを解除",
+    "report": "カードの問題を報告",
+    "reportSending": "送信中…",
+    "reported": "報告済み ✓",
+    "reportNotSent": "未送信、再試行"
   },
   "bracket": {
     "card": {

@@ -97,6 +97,15 @@
     "lost": "敗北",
     "draw": "引き分け",
     "left": "離脱",
-    "vs": "対 {{names}}"
+    "vs": "対 {{names}}",
+    "cardReports": "カード報告",
+    "report_received": "受付済み",
+    "report_checking": "確認中",
+    "report_confirmed": "確認済み、修正待ち",
+    "report_not_a_bug": "正しく動作",
+    "report_fixing": "修正中",
+    "report_fixed": "修正済み",
+    "report_needs_owner": "管理者が確認中",
+    "reportIssue": "Issue #{{number}}"
   }
 }

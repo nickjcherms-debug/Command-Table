@@ -97,6 +97,15 @@
     "lost": "Derrota",
     "draw": "Empate",
     "left": "Abandonó",
-    "vs": "contra {{names}}"
+    "vs": "contra {{names}}",
+    "cardReports": "Tus reportes de cartas",
+    "report_received": "Recibido",
+    "report_checking": "En revisión",
+    "report_confirmed": "Confirmado, arreglo en cola",
+    "report_not_a_bug": "Funciona correctamente",
+    "report_fixing": "Arreglo en curso",
+    "report_fixed": "Arreglado",
+    "report_needs_owner": "Lo revisa el dueño",
+    "reportIssue": "Issue #{{number}}"
   }
 }

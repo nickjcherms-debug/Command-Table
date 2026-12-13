@@ -46,8 +46,9 @@ jobs:
     timeout-minutes: 5
     outputs:
       lobby: ${{ steps.diff.outputs.lobby }}
+      reports: ${{ steps.diff.outputs.reports }}
     steps:
-      - name: Did the lobby's inputs change?
+      - name: Did the lobby's or the reports Worker's inputs change?
         id: diff
         env:
           GH_TOKEN: ${{ github.token }}
@@ -58,8 +59,10 @@ jobs:
         run: |
           # Manual runs deploy the lobby; scheduled data refreshes never change it.
           lobby=true
+          reports=true
           if [ "$EVENT" = schedule ]; then
             lobby=false
+            reports=false
           elif [ "$EVENT" = push ]; then
             # Compare with the last SUCCESSFUL deploy, not the push's parent:
             # a run cancelled by a newer push never deployed its changes, and
@@ -72,9 +75,13 @@ jobs:
               if [ "$n" -lt 300 ] && ! printf '%s\n' "$files" | grep -qE '^(lobby-worker/|crates/|protocol/|Cargo\.(lock|toml)$|rust-toolchain\.toml$|scripts/build-broker-wasm\.sh$|\.github/workflows/commandtable-deploy\.yml$)'; then
                 lobby=false
               fi
+              if [ "$n" -lt 300 ] && ! printf '%s\n' "$files" | grep -qE '^(reports-worker/|\.github/workflows/commandtable-deploy\.yml$)'; then
+                reports=false
+              fi
             fi
           fi
           echo "lobby=$lobby" | tee -a "$GITHUB_OUTPUT"
+          echo "reports=$reports" | tee -a "$GITHUB_OUTPUT"
 
   deploy:
     runs-on: ubuntu-latest
@@ -285,3 +292,25 @@ jobs:
           cd lobby-worker
           npm ci --no-audit --no-fund
           npx wrangler deploy --env=""
+
+  # Card report triage Worker (reports-worker/): plain JS, no build step.
+  reports:
+    needs: changes
+    if: needs.changes.outputs.reports == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+
+      - name: Deploy reports Worker
+        run: |
+          node --test reports-worker/index.test.mjs
+          cd reports-worker
+          npx --yes wrangler@4.113.0 deploy

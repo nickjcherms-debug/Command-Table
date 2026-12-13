@@ -1,0 +1,58 @@
+# Card reports: nightly triage + status sync (scripts/card-reports/nightly.mjs).
+#
+# The midnight fixer (a Claude scheduled task, scripts/card-reports/FIXER.md)
+# starts this through the REST dispatch API and waits for it before
+# fixing. The schedule below is a backup at midnight Pacific in case that run
+# did not happen. Issue events only sync report statuses.
+#
+# Needs the REPORT_WORKER_KEY repository secret (Supabase:
+# `select key from private.report_worker;`). Until it is set, runs are no-ops.
+name: Card reports
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Both 07:20 and 08:20 UTC; the job keeps the one that is 00:xx in Los Angeles.
+    - cron: "20 7,8 * * *"
+  issues:
+    types: [closed, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: card-reports
+  cancel-in-progress: false
+
+jobs:
+  nightly:
+    if: github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'card-report')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      REPORT_WORKER_KEY: ${{ secrets.REPORT_WORKER_KEY }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Should this run?
+        id: gate
+        run: |
+          run=true
+          if [ -z "$REPORT_WORKER_KEY" ]; then
+            echo "::notice::REPORT_WORKER_KEY is not set yet; skipping."; run=false
+          elif [ "${{ github.event_name }}" = schedule ] && [ "$(TZ=America/Los_Angeles date +%H)" != 00 ]; then
+            run=false
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.gate.outputs.run == 'true'
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        if: steps.gate.outputs.run == 'true'
+        with:
+          node-version: 24
+
+      - name: Triage and sync
+        if: steps.gate.outputs.run == 'true'
+        run: node scripts/card-reports/nightly.mjs ${{ github.event_name == 'issues' && '--sync-only' || '' }}

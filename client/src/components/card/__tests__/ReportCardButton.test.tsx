@@ -1,13 +1,14 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { CardReportContext } from "../../../hooks/useCardReport.ts";
-import { trackEvent } from "../../../services/telemetry.ts";
+import { submitCardReport } from "../../../services/members/cardReports.ts";
 import { ReportCardButton } from "../ReportCardButton.tsx";
 
-// Telemetry is the boundary: each case decides whether the event was queued.
-vi.mock("../../../services/telemetry.ts", () => ({
-  trackEvent: vi.fn(),
+// The server call is the boundary: each case decides whether the report was stored.
+vi.mock("../../../services/members/cardReports.ts", () => ({
+  REPORT_NOTE_MAX: 500,
+  submitCardReport: vi.fn(),
 }));
 
 /**
@@ -26,51 +27,61 @@ function reportContext(oracleId: string): CardReportContext {
   };
 }
 
+function sendWithNote(note: string) {
+  fireEvent.click(screen.getByRole("button", { name: "Report a problem" }));
+  fireEvent.change(screen.getByLabelText("What went wrong?"), { target: { value: note } });
+  fireEvent.click(screen.getByRole("button", { name: "Send report" }));
+}
+
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
 });
 
-// Regression tests for #11001: the button claimed "Reported" before telemetry
-// had queued anything, so a dropped event still read as sent.
 describe("ReportCardButton", () => {
-  it("reads Reported once telemetry queued the event", () => {
-    vi.mocked(trackEvent).mockReturnValue(true);
-    render(<ReportCardButton className="text-[11px]" {...reportContext("oracle-queued")} />);
+  it("sends the note with the card and reads Reported once stored", async () => {
+    vi.mocked(submitCardReport).mockResolvedValue(true);
+    render(<ReportCardButton className="text-[11px]" {...reportContext("oracle-stored")} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Report a problem" }));
+    sendWithNote("No mana on my next main phase");
 
-    expect(trackEvent).toHaveBeenCalledWith(
-      "card_report",
-      expect.objectContaining({ oracle_id: "oracle-queued", supported: 3, total: 4 }),
+    expect(submitCardReport).toHaveBeenCalledWith(
+      expect.objectContaining({
+        oracleId: "oracle-stored",
+        source: "game",
+        zone: "Battlefield",
+        supported: 3,
+        total: 4,
+        note: "No mana on my next main phase",
+      }),
     );
-    expect(screen.getByRole("button", { name: "Reported ✓" })).toBeDisabled();
+    expect(await screen.findByRole("button", { name: "Reported ✓" })).toBeDisabled();
   });
 
-  it("never claims Reported for a report telemetry dropped", () => {
-    vi.mocked(trackEvent).mockReturnValue(false);
-    render(<ReportCardButton className="text-[11px]" {...reportContext("oracle-dropped")} />);
+  it("cancel closes the note without sending", () => {
+    render(<ReportCardButton className="text-[11px]" {...reportContext("oracle-cancel")} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Report a problem" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
 
-    expect(trackEvent).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText(/Reported/)).toBeNull();
-    expect(screen.getByRole("button", { name: "Not sent" })).toBeEnabled();
+    expect(submitCardReport).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Report a problem" })).toBeEnabled();
   });
 
-  it("sends a dropped report on a later tap that telemetry queues", () => {
-    vi.mocked(trackEvent).mockReturnValueOnce(false).mockReturnValueOnce(true);
+  it("never claims Reported for a report that was not stored, and allows a retry", async () => {
+    vi.mocked(submitCardReport).mockResolvedValueOnce(false).mockResolvedValueOnce(true);
     render(<ReportCardButton className="text-[11px]" {...reportContext("oracle-retried")} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Report a problem" }));
-    fireEvent.click(screen.getByRole("button", { name: "Not sent" }));
+    sendWithNote("");
+    fireEvent.click(await screen.findByRole("button", { name: "Not sent" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send report" }));
 
-    expect(trackEvent).toHaveBeenCalledTimes(2);
-    expect(screen.getByRole("button", { name: "Reported ✓" })).toBeDisabled();
+    await waitFor(() => expect(submitCardReport).toHaveBeenCalledTimes(2));
+    expect(await screen.findByRole("button", { name: "Reported ✓" })).toBeDisabled();
   });
 
-  it("leaves a dropped card reportable on every other surface showing it", () => {
-    vi.mocked(trackEvent).mockReturnValue(false);
+  it("leaves a failed card reportable on every other surface showing it", async () => {
+    vi.mocked(submitCardReport).mockResolvedValue(false);
     render(
       <>
         <ReportCardButton className="text-[11px]" {...reportContext("oracle-shared")} />
@@ -78,11 +89,10 @@ describe("ReportCardButton", () => {
       </>,
     );
 
-    const [tapped, other] = screen.getAllByRole("button", { name: "Report a problem" });
-    fireEvent.click(tapped);
+    fireEvent.click(screen.getAllByRole("button", { name: "Report a problem" })[0]);
+    fireEvent.click(screen.getByRole("button", { name: "Send report" }));
 
-    expect(tapped).toHaveTextContent("Not sent");
-    expect(other).toHaveTextContent("Report a problem");
-    expect(other).toBeEnabled();
+    expect(await screen.findByRole("button", { name: "Not sent" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Report a problem" })).toBeEnabled();
   });
 });

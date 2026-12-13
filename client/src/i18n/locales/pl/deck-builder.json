@@ -280,7 +280,11 @@
   "contextMenu": {
     "chooseArt": "Wybierz grafikę…",
     "noAlternates": "Brak alternatywnych wydań",
-    "clearOverride": "Wyczyść nadpisanie grafiki"
+    "clearOverride": "Wyczyść nadpisanie grafiki",
+    "report": "Zgłoś problem z kartą",
+    "reportSending": "Wysyłanie…",
+    "reported": "Zgłoszono ✓",
+    "reportNotSent": "Nie wysłano, spróbuj ponownie"
   },
   "bracket": {
     "card": {

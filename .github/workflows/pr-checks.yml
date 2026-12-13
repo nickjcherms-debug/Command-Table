@@ -128,6 +128,43 @@ jobs:
       - name: Install and test
         run: cd lobby-worker && npm ci && npm test
 
+  card-reports:
+    name: Card reports (tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+      - run: node --test reports-worker/index.test.mjs scripts/card-reports/nightly.test.mjs
+
+  # The midnight fixer (scripts/card-reports/FIXER.md) merges its own PRs, so
+  # its branches may only change the engine, parser and AST crates, and must
+  # add or change an engine integration test.
+  card-fix-scope:
+    name: Card fix scope
+    if: startsWith(github.head_ref, 'card-fix/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Only engine files, with a test
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          files=$(git diff --name-only "$BASE"...HEAD)
+          printf '%s\n' "$files"
+          outside=$(printf '%s\n' "$files" | grep -vE '^crates/(engine|phase-ast|phase-parser)/' || true)
+          if [ -n "$outside" ]; then
+            echo "::error::A card fix may only change crates/engine, crates/phase-ast and crates/phase-parser:"; printf '%s\n' "$outside"; exit 1
+          fi
+          if ! printf '%s\n' "$files" | grep -qE '^crates/engine/tests/integration/.+\.rs$'; then
+            echo "::error::A card fix must add or change a test in crates/engine/tests/integration/"; exit 1
+          fi
+
   supabase:
     name: Supabase schema (tests)
     runs-on: ubuntu-latest

@@ -97,6 +97,15 @@
     "lost": "Persa",
     "draw": "Pareggio",
     "left": "Abbandonata",
-    "vs": "contro {{names}}"
+    "vs": "contro {{names}}",
+    "cardReports": "Le tue segnalazioni di carte",
+    "report_received": "Ricevuta",
+    "report_checking": "In verifica",
+    "report_confirmed": "Confermata, correzione in coda",
+    "report_not_a_bug": "Funziona correttamente",
+    "report_fixing": "Correzione in corso",
+    "report_fixed": "Corretta",
+    "report_needs_owner": "In revisione dal proprietario",
+    "reportIssue": "Issue #{{number}}"
   }
 }

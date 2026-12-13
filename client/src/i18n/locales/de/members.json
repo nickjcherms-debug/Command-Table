@@ -97,6 +97,15 @@
     "lost": "Verloren",
     "draw": "Unentschieden",
     "left": "Verlassen",
-    "vs": "gegen {{names}}"
+    "vs": "gegen {{names}}",
+    "cardReports": "Deine Kartenmeldungen",
+    "report_received": "Eingegangen",
+    "report_checking": "Wird geprüft",
+    "report_confirmed": "Bestätigt, Korrektur geplant",
+    "report_not_a_bug": "Funktioniert korrekt",
+    "report_fixing": "Korrektur in Arbeit",
+    "report_fixed": "Behoben",
+    "report_needs_owner": "Prüfung durch den Betreiber",
+    "reportIssue": "Issue #{{number}}"
   }
 }

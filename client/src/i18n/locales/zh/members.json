@@ -97,6 +97,15 @@
     "lost": "负",
     "draw": "平",
     "left": "离开",
-    "vs": "对阵 {{names}}"
+    "vs": "对阵 {{names}}",
+    "cardReports": "你的卡牌报告",
+    "report_received": "已收到",
+    "report_checking": "检查中",
+    "report_confirmed": "已确认，等待修复",
+    "report_not_a_bug": "运行正确",
+    "report_fixing": "修复中",
+    "report_fixed": "已修复",
+    "report_needs_owner": "所有者审核中",
+    "reportIssue": "Issue #{{number}}"
   }
 }

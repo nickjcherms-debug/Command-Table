@@ -97,6 +97,15 @@
     "lost": "Przegrana",
     "draw": "Remis",
     "left": "Opuścił",
-    "vs": "przeciw {{names}}"
+    "vs": "przeciw {{names}}",
+    "cardReports": "Twoje zgłoszenia kart",
+    "report_received": "Otrzymane",
+    "report_checking": "Sprawdzane",
+    "report_confirmed": "Potwierdzone, poprawka w kolejce",
+    "report_not_a_bug": "Działa poprawnie",
+    "report_fixing": "Poprawka w toku",
+    "report_fixed": "Naprawione",
+    "report_needs_owner": "Sprawdza właściciel",
+    "reportIssue": "Zgłoszenie #{{number}}"
   }
 }
