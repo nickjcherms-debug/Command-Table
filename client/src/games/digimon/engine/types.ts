@@ -65,11 +65,23 @@ export interface CardView {
   digivolveRoutes?: DigivolveRouteView[];
 }
 
+/** A card under a Digimon, from the session (newest first; see issue #38). */
+export interface DigivolutionSourceView {
+  instanceId: string;
+  cardId?: string;
+  level: number | null;
+  name: string | null;
+  inheritedEffectText: string;
+  faceUp: boolean;
+}
+
 export interface PermanentView {
   permanentId: string;
   controllerSeat: Seat;
   topCard: CardView;
   stack: CardView[];
+  /** Added by Command Table's session: the cards under this Digimon, newest first. */
+  sources?: DigivolutionSourceView[];
   linked: CardView[];
   currentDP: number;
   isSuspended: boolean;

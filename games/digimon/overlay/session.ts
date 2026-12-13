@@ -14,6 +14,7 @@ import type { Decklist } from "#api/engine/testDecks";
 import { BotPlayer } from "#api/bot/BotPlayer";
 import { createLevelBotOptions } from "#api/bot/levels/createLevelBotOptions";
 import { mainActionReady } from "#api/bot/training/actions";
+import { addDigivolutionSources } from "./digivolutionSources.js";
 
 export type BotDifficultyLevel = "beginner" | "casual" | "standard" | "expert" | "master";
 export type BotStyleName = "aggressive" | "balanced" | "defensive";
@@ -218,6 +219,7 @@ export function createSession(options: SessionOptions): DigimonSession {
       view.inputSeat = engine.inputSeat ?? null;
       // What the engine is busy with while no seat may act (for the table's status and bug reports).
       view.engineBusy = view.inputSeat === null && !state.gameOver ? busyReasons(engine) : [];
+      addDigivolutionSources(view);
       return view;
     },
     inputSeat: () => engine.inputSeat,

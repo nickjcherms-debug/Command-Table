@@ -62,7 +62,15 @@
     "rejected": "Não deu certo ({{reason}}).",
     "stalled": "O motor parou de responder. É um erro conhecido da prévia: desista ou saia da partida para começar outra.",
     "dismiss": "Fechar",
-    "close": "Fechar"
+    "close": "Fechar",
+    "breedingShort": "Criação",
+    "faceDown": "Virada para baixo",
+    "memoryYours": "Sua",
+    "memoryTheirs": "Rival",
+    "inspectHint": "Toque ou passe o cursor sobre uma carta para lê-la.",
+    "effect": "Efeito",
+    "inherited": "Efeito herdado",
+    "securityEffect": "Efeito de segurança"
   },
   "actions": {
     "play": "Jogar ({{cost}} de memória)",
@@ -102,5 +110,20 @@
     "playerWins": "{{name}} venceu!",
     "playAgain": "Jogar de novo",
     "newSetup": "Trocar decks"
+  },
+  "log": {
+    "matchStarted": "{{name}} começa.",
+    "turnStarted": "Turno {{turn}}: {{name}}.",
+    "hatched": "{{name}} chocou {{card}}.",
+    "movedFromBreeding": "{{name}} moveu {{card}} para a área de batalha.",
+    "played": "{{name}} jogou {{card}}.",
+    "digivolved": "{{name}} digievoluiu para {{card}}.",
+    "attackPlayer": "{{card}} ataca!",
+    "attackDigimon": "{{card}} ataca {{target}}.",
+    "blocked": "{{card}} bloqueia.",
+    "securityRevealed": "Segurança de {{name}}: {{card}}.",
+    "deleted": "Excluídos: {{cards}}.",
+    "effect": "{{card}}: {{effect}}",
+    "gameOver": "{{name}} venceu."
   }
 }

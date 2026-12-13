@@ -62,7 +62,15 @@
     "rejected": "Nie udało się ({{reason}}).",
     "stalled": "Silnik przestał odpowiadać. To znany błąd podglądu – poddaj się albo opuść grę, aby zacząć nową.",
     "dismiss": "Zamknij",
-    "close": "Zamknij"
+    "close": "Zamknij",
+    "breedingShort": "Hodowla",
+    "faceDown": "Zakryta",
+    "memoryYours": "Twoja",
+    "memoryTheirs": "Rywala",
+    "inspectHint": "Dotknij karty lub najedź na nią, aby ją przeczytać.",
+    "effect": "Efekt",
+    "inherited": "Efekt dziedziczony",
+    "securityEffect": "Efekt ochrony"
   },
   "actions": {
     "play": "Zagraj ({{cost}} pamięci)",
@@ -102,5 +110,20 @@
     "playerWins": "Wygrywa {{name}}!",
     "playAgain": "Zagraj ponownie",
     "newSetup": "Zmień talie"
+  },
+  "log": {
+    "matchStarted": "{{name}} zaczyna.",
+    "turnStarted": "Tura {{turn}}: {{name}}.",
+    "hatched": "{{name}} wykluwa {{card}}.",
+    "movedFromBreeding": "{{name}} przenosi {{card}} do strefy walki.",
+    "played": "{{name}} zagrywa {{card}}.",
+    "digivolved": "{{name}} digiewoluuje w {{card}}.",
+    "attackPlayer": "{{card}} atakuje!",
+    "attackDigimon": "{{card}} atakuje {{target}}.",
+    "blocked": "{{card}} blokuje.",
+    "securityRevealed": "Ochrona gracza {{name}}: {{card}}.",
+    "deleted": "Usunięte: {{cards}}.",
+    "effect": "{{card}}: {{effect}}",
+    "gameOver": "Wygrywa {{name}}."
   }
 }

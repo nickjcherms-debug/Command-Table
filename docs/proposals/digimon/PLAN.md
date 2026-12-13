@@ -1,6 +1,6 @@
 # Digimon on Command Table: plan
 
-**Status:** milestone 1 merged (#45); milestone 2 in review. **Engine:** [Aegis](https://github.com/vinicius3333/aegis-digimon-tcg)
+**Status:** milestones 1–2 merged (#45, #48); milestone 3 in review. **Engine:** [Aegis](https://github.com/vinicius3333/aegis-digimon-tcg)
 (MIT), adopted instead of a new Rust engine. **Rules reference:** Digimon Card Game
 Comprehensive Rules Manual, Ver. 4.4 (2026-11-20).
 
@@ -50,8 +50,8 @@ client/src/games/digimon/    (M2+) routes, table, HUD, deck builder
 | # | Milestone | Delivers |
 |---|---|---|
 | 1 | Engine in the browser (merged, #45) | Pinned Aegis build, browser shims, `playBotMatch` smoke match in Chromium, CI job |
-| **2** | **Session API + local table** (in review) | `createSession` / seat view / legal actions / intents in a Web Worker; `/digimon` route; same-device practice and **vs AI** on a first table |
-| 3 | Table and HUD | Board per the hub design: memory gauge, breeding area, security, trash; digivolution stacks per **#38**; attack, block and counter prompts; effect choices; animations |
+| 2 | Session API + local table (merged, #48) | `createSession` / seat view / legal actions / intents in a Web Worker; `/digimon` route; same-device practice and **vs AI** on a first table |
+| **3** | **Table and HUD** (in review) | Board per the hub design: memory gauge, breeding area, security, trash; digivolution stacks per **#38**; attack, block and counter prompts; effect choices; animations |
 | 4 | Decks | Card search with images, deck builder with Aegis's validator, import and export (Aegis deck codec, text lists), saved decks synced with the member backup |
 | 5 | Online 1v1 | `game: "digimon"` in rooms, host-authoritative play over peer-to-peer rooms, reconnect, match history recorded per game, presence "in a Digimon match" |
 | 6 | Live on the hub | Digimon tile opens `/digimon`, "Next up" moves to Digimon, weekly Aegis pin-bump PR like the phase-rs sync, deploy uploads the engine bundle to R2 |

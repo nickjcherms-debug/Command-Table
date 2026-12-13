@@ -41,7 +41,9 @@ replaces only the server plumbing.
   reads `view(seat)`, which is Aegis's state after that seat's view filter, encoded
   and decoded exactly as the room does it, so hidden zones stay hidden. It also
   reads `decision(seat)`. `view.inputSeat` and `view.engineBusy` say who may act and
-  what the engine is resolving. `overlay/session.test.ts` covers it.
+  what the engine is resolving. Each Digimon carries `sources`, its digivolution
+  cards newest first with level and inherited effect (issue #38,
+  `overlay/digivolutionSources.ts`). `overlay/*.test.ts` cover it.
 - `cardInfo(cardId)` returns card text and image URLs. `prebuiltDecks()` returns
   the official starter recipes and Aegis's validated tournament decks.
 - `playBotMatch` is the AI-vs-AI smoke match.

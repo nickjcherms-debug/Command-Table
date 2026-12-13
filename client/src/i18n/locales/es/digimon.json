@@ -62,7 +62,15 @@
     "rejected": "No se pudo hacer ({{reason}}).",
     "stalled": "El motor ha dejado de responder. Es un error conocido de la vista previa: ríndete o sal de la partida para empezar otra.",
     "dismiss": "Cerrar",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "breedingShort": "Crianza",
+    "faceDown": "Boca abajo",
+    "memoryYours": "Tuya",
+    "memoryTheirs": "Rival",
+    "inspectHint": "Toca o pasa el cursor por una carta para leerla.",
+    "effect": "Efecto",
+    "inherited": "Efecto heredado",
+    "securityEffect": "Efecto de seguridad"
   },
   "actions": {
     "play": "Jugar ({{cost}} de memoria)",
@@ -102,5 +110,20 @@
     "playerWins": "¡Gana {{name}}!",
     "playAgain": "Jugar otra vez",
     "newSetup": "Cambiar mazos"
+  },
+  "log": {
+    "matchStarted": "{{name}} empieza.",
+    "turnStarted": "Turno {{turn}}: {{name}}.",
+    "hatched": "{{name}} eclosiona a {{card}}.",
+    "movedFromBreeding": "{{name}} mueve a {{card}} a la zona de combate.",
+    "played": "{{name}} juega {{card}}.",
+    "digivolved": "{{name}} digievoluciona a {{card}}.",
+    "attackPlayer": "¡{{card}} ataca!",
+    "attackDigimon": "{{card}} ataca a {{target}}.",
+    "blocked": "{{card}} bloquea.",
+    "securityRevealed": "Seguridad de {{name}}: {{card}}.",
+    "deleted": "Eliminados: {{cards}}.",
+    "effect": "{{card}}: {{effect}}",
+    "gameOver": "Gana {{name}}."
   }
 }

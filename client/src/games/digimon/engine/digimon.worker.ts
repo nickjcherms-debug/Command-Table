@@ -78,6 +78,8 @@ function collectCardIds(view: SeatView, decision: DecisionRequest | undefined, i
   }
 }
 
+const EVENT_CARD_FIELDS = ["cardId", "sourceCardId", "attackerCardId", "revealedCardId"] as const;
+
 function snapshot(engine: EngineModule, update: Pick<MatchSnapshot, "events" | "rejections">): MatchSnapshot {
   const views: MatchSnapshot["views"] = {};
   const decisions: MatchSnapshot["decisions"] = {};
@@ -88,6 +90,12 @@ function snapshot(engine: EngineModule, update: Pick<MatchSnapshot, "events" | "
     views[seat] = view;
     if (decision) decisions[seat] = decision;
     collectCardIds(view, decision, seen);
+  }
+  for (const event of update.events) {
+    for (const field of EVENT_CARD_FIELDS) {
+      const value = event[field];
+      if (typeof value === "string" && value.length > 0) seen.add(value);
+    }
   }
   const cards: Record<string, CardInfo> = {};
   for (const cardId of seen) {

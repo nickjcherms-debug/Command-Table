@@ -18,7 +18,9 @@ interface CardFaceProps {
  */
 export function CardFace({ info, faceDown = false, suspended = false, width = 84, highlighted = false }: CardFaceProps) {
   const [attempt, setAttempt] = useState(0);
-  useEffect(() => setAttempt(0), [info?.cardId]);
+  useEffect(() => {
+    setAttempt(0);
+  }, [info?.cardId]);
   const height = Math.round((width * 88) / 63);
   const urls = info?.imageUrls ?? [];
   const url = faceDown ? undefined : urls[attempt];
