@@ -628,7 +628,17 @@ export default defineConfig(({ mode }) => {
         ],
       },
     }),
-    compression({ algorithms: ["brotliCompress"] }),
+    compression({
+      algorithms: ["brotliCompress"],
+      // deploy-cf.sh strips these from dist and serves them from R2 (already
+      // compressed there). Brotli-11 on ~1 GB of card data pinned every CPU
+      // and the deploy runner lost contact with GitHub.
+      exclude: [
+        /card-data[^/]*\.json$/,
+        /coverage-(data|summary)\.json$/,
+        ...dataFilesManifest().map((f) => new RegExp(`(^|/)${f.replaceAll(".", "\\.")}$`)),
+      ],
+    }),
   ],
   define,
   worker: {
