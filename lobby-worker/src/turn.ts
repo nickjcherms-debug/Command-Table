@@ -19,7 +19,7 @@ export interface TurnEnv {
   TURN_LIMIT?: RateLimit;
 }
 
-function corsHeaders(request: Request, env: TurnEnv): Record<string, string> {
+export function corsHeaders(request: Request, env: TurnEnv): Record<string, string> {
   const allow = (env.ALLOWED_ORIGINS ?? "*").trim();
   let allowOrigin = "*";
   if (allow !== "*") {
@@ -30,7 +30,7 @@ function corsHeaders(request: Request, env: TurnEnv): Record<string, string> {
   return {
     "Access-Control-Allow-Origin": allowOrigin,
     "Access-Control-Allow-Methods": "GET, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
     Vary: "Origin",
   };
 }

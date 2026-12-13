@@ -18,6 +18,7 @@ import {
   type StateCodecRecoveryNotice,
 } from "./stateCodecSocket";
 import type { StateCodecSession } from "../adapter/state-codec-runtime";
+import { lobbyProtocols } from "./members/session";
 
 /**
  * Result of a successful handshake with `phase-server`. Wraps the live
@@ -311,7 +312,7 @@ export function openPhaseSocket(
 
     let ws: PhaseSocketTransport;
     try {
-      ws = opts.socketFactory?.(wsUrl) ?? new WebSocket(wsUrl);
+      ws = opts.socketFactory?.(wsUrl) ?? new WebSocket(wsUrl, lobbyProtocols(wsUrl));
     } catch (err) {
       releaseLease();
       reject(

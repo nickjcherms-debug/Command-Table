@@ -65,6 +65,7 @@ import {
   type ConnAttachment,
   type LobbyHelloPolicy,
 } from "./hello-gate";
+import { LOBBY_SUBPROTOCOL } from "./member-gate";
 import { moderationErrorForLobbyFrame } from "./name-filter";
 import {
   buildStatsPayload,
@@ -301,7 +302,13 @@ export class LobbyDO {
     const players = this.ctx.getWebSockets().length;
     console.log({ event: "lobby_connect", players });
     await this.recordPeakPlayers(players);
-    return new Response(null, { status: 101, webSocket: client });
+    // Answer the official client's subprotocol (member-gate.ts); a browser
+    // drops a socket whose requested subprotocol goes unanswered.
+    const requested = (request.headers.get("Sec-WebSocket-Protocol") ?? "").split(",").map((p) => p.trim());
+    const headers = requested.includes(LOBBY_SUBPROTOCOL)
+      ? { "Sec-WebSocket-Protocol": LOBBY_SUBPROTOCOL }
+      : undefined;
+    return new Response(null, { status: 101, webSocket: client, headers });
   }
 
   // ── WebSocket Hibernation handlers ─────────────────────────────────────

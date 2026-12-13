@@ -2,6 +2,7 @@ import { diagnosticIdFor, recordDiagnostic } from "../services/troubleshooting";
 import type { ConnectionDiagnosticError, ConnectionFailureSnapshot, PeerDiagnosticError, TurnCredentialFailure } from "../services/troubleshooting";
 import { createPeer, selectPeerTransportFactory } from "./transport";
 import type { PeerTransportFactory, TransportConnectOptions, TransportConnection, TransportPeer } from "./transport";
+import { memberAuthHeaders } from "../services/members/session";
 
 /** Unambiguous characters -- no 0/O, 1/I/L confusion */
 const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -132,6 +133,8 @@ export async function fetchFreshTurnConfig(signal?: AbortSignal): Promise<RTCCon
     if (signal?.aborted) throw new TurnCredentialError("aborted");
     const response = await fetch(TURN_CREDENTIALS_URL, {
       signal, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer",
+      // Members only: the Worker checks this token (lobby-worker/src/member-gate.ts).
+      headers: memberAuthHeaders(),
     });
     if (!response.ok) throw new TurnCredentialError("http", response.status);
     let data: unknown;

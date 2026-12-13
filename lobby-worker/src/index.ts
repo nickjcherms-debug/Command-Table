@@ -8,7 +8,8 @@ import {
 } from "./directory";
 import { handleDeckFeed, handleImportDeck, type ImportDeckEnv } from "./import-deck";
 import { handleJevRelay, type JevRelayEnv } from "./jev-relay";
-import { handleTurnCredentials, type TurnEnv } from "./turn";
+import { corsHeaders, handleTurnCredentials, type TurnEnv } from "./turn";
+import { checkMember, memberRefusal, sessionToken, type MemberGateEnv } from "./member-gate";
 import { sanitizeTelemetryBatch, toDataPoint } from "./telemetry";
 
 // The DO class must be exported from the Worker entry so the runtime can
@@ -18,7 +19,7 @@ export { LobbyDO };
 // `TELEMETRY?` now lives on `LobbyDoEnv` — the DO reads it too, for the
 // server-probe mirror — and is inherited here, so the binding list has one
 // home. `handleTelemetry` is unchanged.
-interface Env extends TurnEnv, ImportDeckEnv, JevRelayEnv, LobbyDoEnv {
+interface Env extends TurnEnv, ImportDeckEnv, JevRelayEnv, LobbyDoEnv, MemberGateEnv {
   LOBBY: DurableObjectNamespace;
   // Per-IP rate limiters for the two directory write endpoints. Optional like
   // TELEMETRY: a deploy without the binding still serves, and the gate
@@ -114,6 +115,14 @@ export default {
 
     // Ephemeral TURN credentials endpoint (HTTP, not the WS lobby).
     if (url.pathname === "/turn-credentials") {
+      // Relay minutes cost money: members only (the preflight stays open).
+      if (request.method !== "OPTIONS") {
+        const refusal = memberRefusal(
+          await checkMember(sessionToken(request), env),
+          corsHeaders(request, env),
+        );
+        if (refusal) return refusal;
+      }
       return handleTurnCredentials(request, env);
     }
 
@@ -178,6 +187,11 @@ export default {
     // Single global lobby: every other request routes to the one DO instance
     // named "global". (Cloudflare multi-homes a single DO at the edge; there is
     // no second instance to fragment the pool — see plan §4/§5.)
+    // Private platform: every lobby WebSocket belongs to an active member.
+    if (request.headers.get("Upgrade") === "websocket") {
+      const refusal = memberRefusal(await checkMember(sessionToken(request), env));
+      if (refusal) return refusal;
+    }
     const id = env.LOBBY.idFromName("global");
     return env.LOBBY.get(id).fetch(request);
   },
