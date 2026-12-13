@@ -60,9 +60,14 @@ jobs:
           lobby=true
           if [ "$EVENT" = schedule ]; then
             lobby=false
-          elif [ "$EVENT" = push ] && [ -n "${BEFORE//0/}" ]; then
+          elif [ "$EVENT" = push ]; then
+            # Compare with the last SUCCESSFUL deploy, not the push's parent:
+            # a run cancelled by a newer push never deployed its changes, and
+            # comparing parent-to-child lost the lobby change from PR #40.
+            BASE=$(gh api "repos/$REPO/actions/workflows/commandtable-deploy.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty' || true)
+            BASE=${BASE:-$BEFORE}
             # The compare API lists at most 300 files; a bigger push deploys.
-            if files=$(gh api "repos/$REPO/compare/$BEFORE...$AFTER" --jq '.files[].filename'); then
+            if [ -n "${BASE//0/}" ] && files=$(gh api "repos/$REPO/compare/$BASE...$AFTER" --jq '.files[].filename'); then
               n=$(printf '%s\n' "$files" | grep -c . || true)
               if [ "$n" -lt 300 ] && ! printf '%s\n' "$files" | grep -qE '^(lobby-worker/|crates/|protocol/|Cargo\.(lock|toml)$|rust-toolchain\.toml$|scripts/build-broker-wasm\.sh$|\.github/workflows/commandtable-deploy\.yml$)'; then
                 lobby=false
