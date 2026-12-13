@@ -1,5 +1,6 @@
 # Builds the browser Digimon engine from the pinned Aegis commit
-# (games/digimon/aegis.json) and plays one AI-vs-AI match in headless Chromium.
+# (games/digimon/aegis.json), tests Command Table's session API against Aegis's
+# source, and plays one AI-vs-AI match in headless Chromium.
 name: Digimon engine
 
 on:
@@ -35,5 +36,5 @@ jobs:
       - name: Install Chromium
         working-directory: games/digimon
         run: pnpm exec playwright install --with-deps chromium-headless-shell
-      - name: Build the engine and play a match
-        run: node games/digimon/build.mjs --smoke
+      - name: Build, test the session API and play a match
+        run: node games/digimon/build.mjs --test --smoke

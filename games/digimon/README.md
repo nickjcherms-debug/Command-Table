@@ -11,7 +11,9 @@ Nothing from Aegis is committed here. `aegis.json` pins the commit, and
 ```bash
 cd games/digimon && pnpm install          # build tools only
 node games/digimon/build.mjs              # -> games/digimon/dist/digimon-engine.js
+node games/digimon/build.mjs --test       # ...type-check and test overlay/ against Aegis's source
 node games/digimon/build.mjs --smoke      # ...and play one AI-vs-AI match in Chromium
+node games/digimon/build.mjs --client     # ...and copy it to client/public/digimon/ for the /digimon page
 ```
 
 The first run fetches Aegis into `games/digimon/.aegis/` and installs its
@@ -32,9 +34,19 @@ replaces only the server plumbing.
 | file logs, replay files | no-ops |
 | `uWebSockets.js` (game server only) | a local stub, so installs don't fetch it |
 
-`overlay/entry.ts` is the bundle's public API. Today it exposes `playBotMatch`
-(a complete AI-vs-AI match) and `engineInfo`. The playable session API comes in
-milestone 2 (see `docs/proposals/digimon/PLAN.md`).
+`overlay/entry.ts` is the bundle's public API:
+
+- `createSession({ seed, seats })` runs a match with each seat a person or an Aegis
+  bot. People act with `submit(seat, intent)` (Aegis's intent protocol). Each seat
+  reads `view(seat)`, which is Aegis's state after that seat's view filter, encoded
+  and decoded exactly as the room does it, so hidden zones stay hidden. It also
+  reads `decision(seat)`. `view.inputSeat` and `view.engineBusy` say who may act and
+  what the engine is resolving. `overlay/session.test.ts` covers it.
+- `cardInfo(cardId)` returns card text and image URLs. `prebuiltDecks()` returns
+  the official starter recipes and Aegis's validated tournament decks.
+- `playBotMatch` is the AI-vs-AI smoke match.
+
+The client loads the bundle in a Web Worker (`client/src/games/digimon/engine/`).
 
 ## Taking upstream changes
 
@@ -44,10 +56,19 @@ same check on every pull request that touches this folder.
 
 ## Known limits
 
+- **Bot pacing.** Aegis's real-time bot pacing waits on presentation reports from the
+  room's clients. A local match has no such reports, so the session paces bots with
+  a plain think delay (`BOT_PACE_SCALE` of Aegis's timings), the same way Aegis's
+  headless harness drives them.
+- **Same-device wedge (open).** In some two-person matches the engine stops mid-effect
+  and nobody can act. It has been seen after a triggered `<Delay>` from Saneiketsu
+  Invitation. The table shows a notice after 15 seconds and logs what the engine was
+  resolving. It has not been reproduced outside the page yet.
 - **Async scopes.** Browsers have no `AsyncLocalStorage`, so the shim keeps scopes on a
-  synchronous stack. A scope set around an `await` does not follow the continuation.
-  Matches play through correctly (the smoke match does), but milestone 2 must test
-  continuous effects that span awaited steps against upstream's results.
+  synchronous stack, and a scope set around an `await` does not follow the
+  continuation. Under Node the bundle uses the real one. Scripted matches finish
+  under both, but the same seed can play out differently, so some continuous effects
+  that span awaited steps may resolve differently in the browser.
 - **Bundle size.** About 17 MB minified (2 MB gzipped), mostly card modules and card
   data. The client will load it lazily, only on the Digimon routes.
 - **Card text and art** belong to Bandai. They are not part of Aegis's MIT license

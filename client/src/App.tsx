@@ -44,6 +44,7 @@ const ReplayPage = lazy(() => import("./pages/ReplayPage").then((m) => ({ defaul
 const OpenDesktopPage = lazy(() => import("./pages/OpenDesktopPage").then((m) => ({ default: m.OpenDesktopPage })));
 const TournamentLandingPage = lazy(() => import("./pages/TournamentLandingPage").then((m) => ({ default: m.TournamentLandingPage })));
 const HubPage = lazy(() => import("./pages/HubPage").then((m) => ({ default: m.HubPage })));
+const DigimonPage = lazy(() => import("./games/digimon/DigimonPage").then((m) => ({ default: m.DigimonPage })));
 const AdminPage = lazy(() => import("./pages/AdminPage").then((m) => ({ default: m.AdminPage })));
 const TournamentPage = lazy(() => import("./pages/TournamentPage").then((m) => ({ default: m.TournamentPage })));
 
@@ -158,6 +159,7 @@ function AppContent() {
           </Route>
           {/* The hub and member admin are full-screen pages of their own. */}
           <Route path="/" element={<DevStrict><HubPage /></DevStrict>} />
+          <Route path="/digimon" element={<DevStrict><DigimonPage /></DevStrict>} />
           <Route path="/admin" element={<DevStrict><AdminPage /></DevStrict>} />
           <Route element={<GamePresentationLayout />}>
             <Route path="/game/:id" element={<GameRouteElement />} />

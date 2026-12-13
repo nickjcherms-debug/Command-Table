@@ -47,3 +47,8 @@ export async function playBotMatch({ seed, turnLimit = 60 }: { seed: number; tur
     errors: [...match.errors],
   };
 }
+
+export { createSession } from "./session.js";
+export type { BotDifficultyLevel, BotStyleName, DigimonSession, SeatController, SeatView, SessionOptions, SessionUpdate } from "./session.js";
+export { cardInfo, prebuiltDecks } from "./catalog.js";
+export type { CardInfo, PrebuiltDeck } from "./catalog.js";

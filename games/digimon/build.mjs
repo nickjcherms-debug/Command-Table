@@ -2,13 +2,17 @@
 // Builds the browser Digimon engine from the pinned Aegis commit.
 //
 //   node games/digimon/build.mjs            fetch (if needed), install, bundle
-//   node games/digimon/build.mjs --smoke    ...then play an AI-vs-AI match in Chromium
+//   node games/digimon/build.mjs --test     ...type-check and test the overlay against Aegis's source
+//   node games/digimon/build.mjs --smoke    ...play an AI-vs-AI match in Chromium
+//   node games/digimon/build.mjs --client   ...copy the bundle into client/public/digimon/
 //
-// Output: games/digimon/dist/digimon-engine.js (ES module, gitignored).
+// Output: games/digimon/dist/digimon-engine.js (ES module, gitignored). With
+// --client, also client/public/digimon/engine-<commit>.js and engine.json,
+// which the client's Digimon worker loads (also gitignored).
 // Aegis's source is fetched into games/digimon/.aegis (gitignored) and never
 // committed here; aegis.json pins the exact commit.
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,6 +24,8 @@ const api = join(aegis, "apps", "api");
 const overlayDir = join(api, "src", "__commandtable");
 const outFile = join(here, "dist", "digimon-engine.js");
 const require = createRequire(import.meta.url);
+
+const clientDir = join(here, "..", "..", "client", "public", "digimon");
 
 const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, stdio: "inherit", env: { ...process.env, CI: "1" } });
 const git = (args) => execFileSync("git", ["-C", aegis, ...args], { encoding: "utf8" }).trim();
@@ -48,8 +54,15 @@ function install() {
   manifest.pnpm.overrides = { ...manifest.pnpm.overrides, "uWebSockets.js": `link:${join(here, "shims", "uws-stub")}` };
   delete manifest.engines; // Aegis pins Node 26; its engine runs on Node 22+.
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
-  run("pnpm", ["install", "--no-frozen-lockfile", "--ignore-scripts", "--filter", "@aegis/api..."], aegis);
-  run("pnpm", ["--filter", "@aegis/shared", "build"], aegis);
+  const pnpm = pnpmFor(manifestPath);
+  pnpm(["install", "--no-frozen-lockfile", "--ignore-scripts", "--filter", "@aegis/api..."], aegis);
+  pnpm(["--filter", "@aegis/shared", "build"], aegis);
+}
+
+// Aegis's own pnpm version, whatever pnpm this machine has.
+function pnpmFor(manifestPath) {
+  const pinned = JSON.parse(readFileSync(manifestPath, "utf8")).packageManager ?? "pnpm@10";
+  return (args, cwd) => run("npx", ["-y", pinned, ...args], cwd);
 }
 
 function placeOverlay() {
@@ -151,8 +164,35 @@ async function smoke() {
   }
 }
 
+function test() {
+  const tsconfig = join(api, "tsconfig.commandtable.json");
+  writeFileSync(
+    tsconfig,
+    JSON.stringify({
+      extends: "./tsconfig.json",
+      compilerOptions: { noEmit: true, skipLibCheck: true, types: [], typeRoots: [], rootDir: "../.." },
+      files: [],
+      include: ["src/__commandtable/*.ts"],
+    }),
+  );
+  run("npx", ["tsc", "-p", tsconfig], api);
+  run("npx", ["vitest", "run", "src/__commandtable/"], api);
+}
+
+function copyToClient() {
+  const file = `engine-${pin.commit.slice(0, 12)}.js`;
+  mkdirSync(clientDir, { recursive: true });
+  // Remove older engine builds but keep the folder, so a running dev server keeps serving it.
+  for (const name of readdirSync(clientDir)) if (name.startsWith("engine-") && name !== file) rmSync(join(clientDir, name));
+  cpSync(outFile, join(clientDir, file));
+  writeFileSync(join(clientDir, "engine.json"), `${JSON.stringify({ file, commit: pin.commit })}\n`);
+  console.log(`[digimon] copied the engine to ${relative(process.cwd(), join(clientDir, file))}`);
+}
+
 const fetched = fetchAegis();
 if (fetched || !existsSync(join(aegis, "node_modules")) || !existsSync(join(aegis, "packages", "shared", "dist"))) install();
 placeOverlay();
+if (process.argv.includes("--test")) test();
 await bundle();
 if (process.argv.includes("--smoke")) await smoke();
+if (process.argv.includes("--client")) copyToClient();

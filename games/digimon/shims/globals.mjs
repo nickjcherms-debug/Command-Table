@@ -23,8 +23,15 @@ globalThis.process ??= {
     bigint: () => BigInt(Math.round(globalThis.performance.now() * 1e6)),
   }),
   nextTick: (callback, ...args) => queueMicrotask(() => callback(...args)),
+  // Aegis's logger writes JSON lines to stdout/stderr; surface warnings and errors.
   stdout: { write: () => true, isTTY: false },
-  stderr: { write: () => true, isTTY: false },
+  stderr: {
+    write: (chunk) => {
+      console.warn("[digimon:engine]", String(chunk).trimEnd());
+      return true;
+    },
+    isTTY: false,
+  },
 };
 
 // Node timers return handles with unref()/ref(); browser timers return numbers.
