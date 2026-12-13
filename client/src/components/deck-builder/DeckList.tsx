@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { GameFormat } from "../../adapter/types";
 import type { ParsedDeck, DeckEntry } from "../../services/deckParser";
@@ -18,7 +18,8 @@ import {
 } from "./CardEntryRow";
 import { mouseHoverPreview } from "./hoverPreview";
 import type { CardHoverHandler } from "./hoverPreview";
-import { commanderRowKey, groupAccent, groupKey, groupOrder, printingLabel, useCardOracleId, useDeckCardMenuTrigger, useHasAlternatePrintings, type CommanderTarget, type GroupMode } from "./deckGrouping";
+import { boardSectionFor, boardSectionOrder, commanderRowKey, printingLabel, useCardOracleId, useDeckCardMenuTrigger, useHasAlternatePrintings, type BoardGroupMode, type CommanderTarget, type DeckGroup } from "./deckGrouping";
+import { EMPTY_ORGANIZER, type DeckOrganizer } from "../../services/deckOrganizer";
 import { isMaybeboardPolicy, useSideboardPolicy } from "./useSideboardPolicy";
 
 interface DeckListProps {
@@ -58,7 +59,13 @@ interface DeckListProps {
   /** Card data used to classify each main-deck entry into its group. */
   cardDataCache: Map<string, ScryfallCard>;
   /** Whether the main deck is sub-grouped by card type or by color. */
-  groupMode: GroupMode;
+  groupMode: BoardGroupMode;
+  /** The deck's categories and card metadata (category grouping, badges). */
+  organizer?: DeckOrganizer;
+  /** Opens the card-details window for a row. */
+  onOpenDetails?: (entry: DeckEntry, section: "main" | "sideboard") => void;
+  /** A small marker after a row's name (label, owned). */
+  renderBadge?: (entry: DeckEntry) => ReactNode;
 }
 
 
@@ -170,6 +177,9 @@ export function DeckList({
   onRemoveCommander,
   cardDataCache,
   groupMode,
+  organizer = EMPTY_ORGANIZER,
+  onOpenDetails,
+  renderBadge,
 }: DeckListProps) {
   const { t } = useTranslation(["deck-builder", "common", "menu"]);
   const commanderRows = commanderTargets
@@ -188,16 +198,18 @@ export function DeckList({
   const [viewMode, setViewMode] = useState<"main" | "sideboard">("main");
   const mainTotal = totalCards(deck.main);
   const sideTotal = totalCards(deck.sideboard);
+  const groupLabel = (group: DeckGroup) => t(`deckList.${group}`);
+  const sectionOrder = boardSectionOrder(groupMode, organizer, groupLabel);
   const mainGroups = useMemo(() => {
     const buckets = new Map<string, DeckEntry[]>();
     for (const entry of deck.main) {
-      const key = groupKey(groupMode, cardDataCache.get(entry.name));
+      const key = boardSectionFor(groupMode, cardDataCache.get(entry.name), entry.name, organizer, () => "").key;
       const bucket = buckets.get(key);
       if (bucket) bucket.push(entry);
       else buckets.set(key, [entry]);
     }
     return buckets;
-  }, [deck.main, groupMode, cardDataCache]);
+  }, [deck.main, groupMode, cardDataCache, organizer]);
 
   // CR 100.4a: Ask the engine for the format's sideboard policy rather than
   // hardcoding 15. The engine is the single authority for format rules; the
@@ -398,12 +410,14 @@ export function DeckList({
           → Maybeboard / → Main) so the move target is explicit on touch. */}
       <div>
         {viewMode === "main"
-          ? groupOrder(groupMode).map((key) => (
+          ? sectionOrder.map(({ key, label, accent }) => (
               <MoveList
                 key={key}
-                title={t(`deckList.${key}`)}
-                accent={groupAccent(key)}
+                title={label}
+                accent={accent}
                 entries={mainGroups.get(key) ?? []}
+                onOpenDetails={onOpenDetails}
+                renderBadge={renderBadge}
                 section="main"
                 onRemove={onRemoveCard}
                 onIncrement={onIncrementCard}
@@ -437,6 +451,8 @@ export function DeckList({
                     : t("deckList.sideboardEmptyHint")
                 }
                 warning={sideboardWarning}
+                onOpenDetails={onOpenDetails}
+                renderBadge={renderBadge}
                 onChooseArt={onChooseArt}
                 density="comfortable"
                 onOpenArtPicker={onOpenArtPicker}

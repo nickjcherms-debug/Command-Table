@@ -51,7 +51,7 @@ export async function refreshDeckFromSource(deckName: string): Promise<DeckSourc
 }
 
 /** Player-set fields stored beside a saved deck's card lists. */
-const KEPT_DECK_FIELDS = ["format", "bracket", "combo_declaration"] as const;
+const KEPT_DECK_FIELDS = ["format", "bracket", "combo_declaration", "organizer"] as const;
 
 function keptDeckSettings(deckName: string): Record<string, unknown> {
   try {

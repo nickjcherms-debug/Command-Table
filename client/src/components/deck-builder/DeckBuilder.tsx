@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
@@ -11,8 +11,27 @@ import type { CardSearchFilters } from "./CardSearch";
 import { hasSearchCriteria } from "./searchFilters";
 import { CardGrid } from "./CardGrid";
 import { DeckStack } from "./DeckStack";
-import type { DeckEntry } from "../../services/deckParser";
-import { useDeckEntryPrinting, useHasAlternatePrintings, type DeckCardTarget } from "./deckGrouping";
+import { deckEntryKey, type DeckEntry, type FinishIntent } from "../../services/deckParser";
+import {
+  addCategory,
+  cardMeta,
+  deleteCategory,
+  existingCategory,
+  normalizeCategoryName,
+  setPrimaryCategory,
+  updateCardMeta,
+  type DeckLabelColor,
+  type DefaultPrintingPolicy,
+} from "../../services/deckOrganizer";
+import { formatMetadata } from "../../data/formatRegistry";
+import { useAppNotificationStore } from "../../stores/appToastStore";
+import { BulkEditBar } from "./BulkEditBar";
+import { CardDetailsModal } from "./CardDetailsModal";
+import { CardMetaBadges } from "./CardMetaBadges";
+import { DeckBanner } from "./DeckBanner";
+import type { DeckDragPayload, DeckDropTarget } from "./deckDragData";
+import { isMaybeboardPolicy, useSideboardPolicy } from "./useSideboardPolicy";
+import { deckCardSelectionKey, useDeckEntryPrinting, useHasAlternatePrintings, type BoardGroupMode, type DeckCardTarget } from "./deckGrouping";
 import { DeckList } from "./DeckList";
 import { ExportDeckControl } from "./ExportDeckControl";
 import { SupplementaryDeckEditor } from "./SupplementaryDeckEditor";
@@ -105,6 +124,12 @@ export function DeckBuilder({
     handleMoveCard,
     handleChangePrinting,
     handleResetPrinting,
+    handleMoveAllCopies,
+    organizer,
+    updateOrganizer,
+    applyPrintingPolicy,
+    applyFinish,
+    handleSetDefaultPrinting,
     handleImport,
     handleDeckNameChange,
     handleFormatChange,
@@ -126,6 +151,8 @@ export function DeckBuilder({
     handleRemoveCompanion,
   } = useDeckBuilder({ format, onFormatChange, initialDeckName, searchFilters });
   const { t } = useTranslation(["deck-builder", "common"]);
+  const showNotification = useAppNotificationStore((s) => s.showNotification);
+  const isMaybeboard = isMaybeboardPolicy(useSideboardPolicy(format));
 
   // Deck-first: the main canvas shows the deck unless a search is active, in
   // which case it shows the results grid (cleared via "Back to deck").
@@ -344,9 +371,141 @@ export function DeckBuilder({
     });
   }, [pendingAction, resolveSaveConflict, continuePendingAfterSave]);
 
-  // Phone: tab bar picks one surface. md+: both columns show.
+  // ── Archidekt-style organizer: details window, multi-select, drag-and-drop ──
+  const [infoOpen, setInfoOpen] = useState(true);
+  const [newCategory, setNewCategory] = useState("");
+  const [selecting, setSelecting] = useState(false);
+  const [selectedKeys, setSelectedKeys] = useState<ReadonlySet<string>>(() => new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
+  type DetailsRef =
+    | { section: "main" | "sideboard"; key: string; name: string }
+    | { section: "commander"; index: number };
+  const [details, setDetails] = useState<DetailsRef | null>(null);
+
+  // Re-read from the deck each render: a quantity or printing change replaces the row.
+  const detailsTarget = useMemo((): DeckCardTarget | null => {
+    if (!details) return null;
+    if (details.section === "commander") return commanderTargets[details.index] ?? null;
+    const rows = deck[details.section];
+    const entry = rows.find((row) => deckEntryKey(row) === details.key)
+      ?? rows.find((row) => row.name === details.name);
+    return entry ? { entry, section: details.section } : null;
+  }, [details, deck, commanderTargets]);
+  useEffect(() => {
+    if (details && !detailsTarget) setDetails(null);
+  }, [details, detailsTarget]);
+
+  const openDetails = useCallback((target: DeckCardTarget) => {
+    setDetails(target.section === "commander"
+      ? { section: "commander", index: target.index }
+      : { section: target.section, key: deckEntryKey(target.entry), name: target.entry.name });
+  }, []);
+
+  const selectedTargets = useMemo(
+    () => (["main", "sideboard"] as const).flatMap((section) =>
+      deck[section]
+        .filter((entry) => selectedKeys.has(deckCardSelectionKey(section, entry)))
+        .map((entry): DeckCardTarget => ({ entry, section }))),
+    [deck, selectedKeys],
+  );
+  const selectedNames = useMemo(
+    () => [...new Set(selectedTargets.map((target) => target.entry.name))],
+    [selectedTargets],
+  );
+  const toggleSelect = useCallback((target: { entry: DeckEntry; section: "main" | "sideboard" }) => {
+    const key = deckCardSelectionKey(target.section, target.entry);
+    setSelectedKeys((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }, []);
+  const stopSelecting = useCallback(() => {
+    setSelecting(false);
+    setSelectedKeys(new Set());
+  }, []);
+  useEffect(() => {
+    if (deckView === "list") stopSelecting();
+  }, [deckView, stopSelecting]);
+
+  const reportPrintingResult = useCallback(({ changed, skipped }: { changed: number; skipped: number }) => {
+    showNotification({
+      title: t("organizer.printingAppliedTitle"),
+      description: skipped > 0
+        ? t("organizer.printingAppliedSkipped", { changed, skipped })
+        : t("organizer.printingApplied", { count: changed }),
+    });
+  }, [showNotification, t]);
+
+  const runBulk = useCallback(async (work: () => Promise<{ changed: number; skipped: number }>) => {
+    setBulkBusy(true);
+    try {
+      reportPrintingResult(await work());
+    } finally {
+      setBulkBusy(false);
+    }
+  }, [reportPrintingResult]);
+
+  const handleBulkCategory = useCallback((category: string, mode: "primary" | "add") => {
+    updateOrganizer((prev) => {
+      const name = existingCategory(prev, category) ?? category;
+      return updateCardMeta(addCategory(prev, name), selectedNames, (meta) =>
+        mode === "primary"
+          ? setPrimaryCategory(meta, name)
+          : meta.categories.some((own) => own.toLowerCase() === name.toLowerCase())
+            ? meta
+            : { ...meta, categories: [...meta.categories, name] });
+    });
+    setGroupMode("category");
+  }, [selectedNames, setGroupMode, updateOrganizer]);
+
+  const handleBulkLabel = useCallback((color: DeckLabelColor | undefined) => {
+    updateOrganizer((prev) => updateCardMeta(prev, selectedNames, ({ label, ...meta }) =>
+      color ? { ...meta, label: { color, text: label?.text ?? "" } } : meta));
+  }, [selectedNames, updateOrganizer]);
+
+  const handleSetDefault = useCallback((policy: DefaultPrintingPolicy | undefined) => {
+    if (policy) void runBulk(() => handleSetDefaultPrinting(policy));
+    else void handleSetDefaultPrinting(undefined);
+  }, [handleSetDefaultPrinting, runBulk]);
+
+  const handleAddDeckCategory = useCallback(() => {
+    const name = normalizeCategoryName(newCategory);
+    if (!name) return;
+    updateOrganizer((prev) => addCategory(prev, name));
+    setGroupMode("category");
+    setNewCategory("");
+  }, [newCategory, setGroupMode, updateOrganizer]);
+
+  const handleDropCard = useCallback((target: DeckDropTarget, payload: DeckDragPayload) => {
+    const category = target.kind === "section" ? target.section.category : undefined;
+    const categorize = (name: string) => {
+      if (category) updateOrganizer((prev) => updateCardMeta(prev, [name], (meta) => setPrimaryCategory(meta, category)));
+    };
+    if (payload.source === "search") {
+      const card = searchResults.find((result) => result.name === payload.name);
+      if (!card) return;
+      handleAddCard(card, target.kind === "sideboard" ? "sideboard" : "main");
+      categorize(card.name);
+      return;
+    }
+    const entry = deck[payload.section].find((row) => deckEntryKey(row) === payload.key);
+    if (!entry) return;
+    const destination = target.kind === "sideboard" ? "sideboard" : "main";
+    if (payload.section !== destination) handleMoveAllCopies(entry, payload.section);
+    categorize(entry.name);
+  }, [deck, handleAddCard, handleMoveAllCopies, searchResults, updateOrganizer]);
+
+  const renderBadge = useCallback(
+    (entry: DeckEntry) => <CardMetaBadges meta={organizer.cards[entry.name]} />,
+    [organizer],
+  );
+  const commanderEntry = commanderTargets[0]?.entry;
+
+  // Phone: tab bar picks one surface. md+: both columns show (the info rail can be hidden).
   const mainVisible = activeSurface === "deck" ? "flex" : "hidden md:flex";
-  const infoVisible = activeSurface === "info" ? "flex" : "hidden md:flex";
+  const infoVisible = `${activeSurface === "info" ? "flex" : "hidden"} ${infoOpen ? "md:flex" : "md:hidden"}`;
 
   const filterPanel = filtersOpen ? (
     <div
@@ -437,6 +596,20 @@ export function DeckBuilder({
           tabIndex={-1}
           className={`${mainVisible} min-h-0 min-w-0 flex-1 flex-col`}
         >
+          <DeckBanner
+            deckName={deckName}
+            formatLabel={formatMetadata(format)?.label ?? format}
+            commander={commanderEntry}
+            cardCount={deckCount}
+            deckSizeRule={deckSizeRule}
+            isCommander={isCommander}
+            estimate={estimate}
+            manualBracket={bracket}
+            cmcValues={cmcValues}
+            colorDistribution={colorDistribution}
+            defaultPrinting={organizer.defaultPrinting}
+            onSetDefaultPrinting={handleSetDefault}
+          />
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/8 px-3 py-2">
             <div className="flex items-center gap-2">
               <button
@@ -459,7 +632,7 @@ export function DeckBuilder({
               />
             </div>
 
-            {searchActive ? (
+            {searchActive && isNarrow ? (
               <div className="flex items-center gap-2">
                 <span className="text-xs text-slate-400">{t("search.results", { count: searchResults.length })}</span>
                 <button
@@ -471,55 +644,119 @@ export function DeckBuilder({
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-2">
-                <div className="flex gap-1 rounded-lg border border-white/8 bg-black/18 p-0.5">
-                  {(["type", "color"] as const).map((mode) => (
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex gap-1 rounded-lg border border-white/8 bg-black/18 p-0.5" role="group" aria-label={t("organizer.groupBy")}>
+                  {(["category", "type", "color"] as const satisfies readonly BoardGroupMode[]).map((mode) => (
                     <button
                       key={mode}
                       type="button"
                       onClick={() => setGroupMode(mode)}
-                      aria-label={mode === "type" ? t("deck.groupByType") : t("deck.groupByColor")}
                       aria-pressed={groupMode === mode}
-                      title={mode === "type" ? t("deck.groupByType") : t("deck.groupByColor")}
+                      aria-label={mode === "category" ? t("organizer.groupByCategory") : mode === "type" ? t("deck.groupByType") : t("deck.groupByColor")}
                       className={`rounded-md px-2 py-1 text-xs transition-colors ${
                         groupMode === mode
                           ? "bg-white/14 text-white"
                           : "text-slate-400 hover:text-slate-200"
                       }`}
                     >
-                      {mode === "type" ? t("deck.groupType") : t("deck.groupColor")}
+                      {mode === "category" ? t("organizer.groupCategory") : mode === "type" ? t("deck.groupType") : t("deck.groupColor")}
                     </button>
                   ))}
                 </div>
-                <div className="flex gap-1 rounded-lg border border-white/8 bg-black/18 p-0.5">
-                  {(["list", "stack"] as const).map((view) => (
-                    <button
-                      key={view}
-                      type="button"
-                      onClick={() => setDeckView(view)}
-                      aria-label={view === "list" ? t("deck.listView") : t("deck.stackView")}
-                      aria-pressed={deckView === view}
-                      title={view === "list" ? t("deck.listView") : t("deck.stackView")}
-                      className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
-                        deckView === view
-                          ? "bg-white/14 text-white"
-                          : "text-slate-400 hover:text-slate-200"
-                      }`}
-                    >
-                      {view === "list" ? <ListViewIcon /> : <StackViewIcon />}
-                    </button>
-                  ))}
+                <div className="flex gap-1 rounded-lg border border-white/8 bg-black/18 p-0.5" role="group" aria-label={t("organizer.view")}>
+                  {(["stack", "grid", "list"] as const).map((view) => {
+                    const label = view === "list" ? t("deck.listView") : view === "stack" ? t("deck.stackView") : t("organizer.gridView");
+                    return (
+                      <button
+                        key={view}
+                        type="button"
+                        onClick={() => setDeckView(view)}
+                        aria-label={label}
+                        aria-pressed={deckView === view}
+                        title={label}
+                        className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
+                          deckView === view
+                            ? "bg-white/14 text-white"
+                            : "text-slate-400 hover:text-slate-200"
+                        }`}
+                      >
+                        {view === "list" ? <ListViewIcon /> : view === "stack" ? <ColumnsViewIcon /> : <StackViewIcon />}
+                      </button>
+                    );
+                  })}
                 </div>
+                {deckView !== "list" && (
+                  <button
+                    type="button"
+                    onClick={() => (selecting ? stopSelecting() : setSelecting(true))}
+                    aria-pressed={selecting}
+                    className={`rounded-xl border px-2.5 py-1 text-xs transition-colors ${
+                      selecting
+                        ? "border-sky-400/50 bg-sky-500/20 text-sky-100"
+                        : "border-white/8 bg-black/18 text-slate-200 hover:bg-white/6"
+                    }`}
+                  >
+                    {selecting ? t("organizer.doneSelecting") : t("organizer.select")}
+                  </button>
+                )}
+                <form
+                  className="flex items-center gap-1"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    handleAddDeckCategory();
+                  }}
+                >
+                  <label htmlFor="deck-new-category" className="sr-only">{t("organizer.newCategory")}</label>
+                  <input
+                    id="deck-new-category"
+                    value={newCategory}
+                    onChange={(event) => setNewCategory(event.target.value)}
+                    placeholder={t("organizer.newCategory")}
+                    className="h-7 w-32 rounded-lg border border-white/10 bg-black/18 px-2 text-xs text-white placeholder-slate-500"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!normalizeCategoryName(newCategory)}
+                    className="h-7 rounded-lg border border-white/10 bg-black/18 px-2 text-xs text-slate-200 hover:bg-white/6 disabled:opacity-40"
+                  >
+                    {t("organizer.addCategory")}
+                  </button>
+                </form>
                 <ExportDeckControl
                   deck={currentDeck}
                   triggerClassName={() => "rounded-xl border border-white/8 bg-black/18 px-2 py-1 text-xs text-gray-300 hover:bg-white/6 disabled:opacity-40"}
                 />
+                <button
+                  type="button"
+                  onClick={() => setInfoOpen((open) => !open)}
+                  aria-pressed={infoOpen}
+                  className="hidden rounded-xl border border-white/8 bg-black/18 px-2 py-1 text-xs text-gray-300 hover:bg-white/6 md:inline-flex"
+                >
+                  {infoOpen ? t("organizer.hidePanel") : t("organizer.showPanel")}
+                </button>
               </div>
             )}
           </div>
 
+          {selecting && !(searchActive && isNarrow) && (
+            <BulkEditBar
+              count={selectedTargets.length}
+              categories={organizer.categories}
+              busy={bulkBusy}
+              onSetCategory={handleBulkCategory}
+              onClearCategories={() => updateOrganizer((prev) => updateCardMeta(prev, selectedNames, (meta) => ({ ...meta, categories: [] })))}
+              onSetLabel={handleBulkLabel}
+              onSetOwned={(owned) => updateOrganizer((prev) => updateCardMeta(prev, selectedNames, (meta) => ({ ...meta, owned })))}
+              onSetFinish={(finish: FinishIntent | undefined) => void runBulk(() => applyFinish(selectedTargets, finish))}
+              onApplyPrinting={(policy) => void runBulk(() => applyPrintingPolicy(selectedTargets, policy))}
+              onSelectAll={() => setSelectedKeys(new Set((["main", "sideboard"] as const).flatMap((section) =>
+                deck[section].map((entry) => deckCardSelectionKey(section, entry)))))}
+              onClear={() => setSelectedKeys(new Set())}
+            />
+          )}
+
           <div className="min-h-0 flex-1 overflow-hidden">
-            {searchActive ? (
+            {searchActive && isNarrow ? (
               <div className="thin-scrollbar h-full overflow-y-auto pb-16">
                 <CardGrid
                   cards={searchResults}
@@ -530,78 +767,118 @@ export function DeckBuilder({
                 />
               </div>
             ) : (
-              // Deck view: validation warnings pin as a banner above the deck so
-              // they stay visible in both list and stack views (and while
-              // scrolling a long list), rather than being buried in the list-only
-              // DeckList. Capped height so a deck with many violations can't
-              // swallow the canvas.
-              <div className="flex h-full flex-col">
-                {warnings.length > 0 && (
-                  <div className="thin-scrollbar max-h-32 shrink-0 space-y-0.5 overflow-y-auto border-b border-white/8 px-3 py-2">
-                    {warnings.map((w) => (
-                      <div
-                        key={w}
-                        className="rounded-xl border border-amber-300/18 bg-amber-400/8 px-2 py-1 text-xs text-amber-200"
+              <div className="flex h-full min-h-0">
+                {/* Wide screens: results sit beside the deck, so a result can be
+                    dragged straight onto a category column. */}
+                {searchActive && (
+                  <aside
+                    aria-label={t("organizer.searchResults")}
+                    className="flex w-64 shrink-0 flex-col border-r border-white/8 bg-black/10 xl:w-80"
+                  >
+                    <div className="flex items-center justify-between gap-2 border-b border-white/8 px-3 py-2">
+                      <span className="text-xs text-slate-400">{t("search.results", { count: searchResults.length })}</span>
+                      <button
+                        type="button"
+                        onClick={onResetSearch}
+                        className="rounded-lg border border-white/10 bg-black/18 px-2 py-1 text-xs text-slate-200 hover:bg-white/6"
                       >
-                        {w}
-                      </div>
-                    ))}
-                  </div>
-                )}
-                <SupplementaryDeckEditor
-                  deck={deck}
-                  onAdd={handleAddSupplementary}
-                  onRemove={handleRemoveSupplementary}
-                />
-                <div className="min-h-0 flex-1 overflow-hidden">
-                  {deckView === "list" ? (
-                    <div className="thin-scrollbar h-full overflow-y-auto px-3 pt-3 pb-16">
-                      <DeckList
-                        deck={currentDeck}
-                        onRemoveCard={handleRemoveCard}
-                        onIncrementCard={handleIncrementCard}
-                        canIncrementCard={canIncrement}
-                        onMoveCard={handleMoveCard}
-                        onImport={handleImport}
-                        onCardHover={onCardHover && handleListHover}
-                        format={format}
-                        commanderInferenceFormat={isCommander ? format : undefined}
-                        compatibility={compatibility}
-                        cardDataCache={cardDataCache}
-                        groupMode={groupMode}
-                        onChooseArt={(entry, section, x, y) => handleListContextMenu(entry.name, x, y, { entry, section })}
-                        onSetAsCommander={isCommander ? handleSetCommander : undefined}
-                        isCommanderEligible={isCommander ? isCommanderEligible : undefined}
-                        onOpenArtPicker={openListArtPicker}
-                        commanders={commanders}
-                        commanderTargets={commanderTargets}
-                        onCommanderMenu={(target, x, y) => handleListContextMenu(target.entry.name, x, y, target)}
-                        onOpenCommanderPicker={openCommanderPicker}
-                        onRemoveCommander={handleRemoveCommander}
+                        {t("organizer.closeResults")}
+                      </button>
+                    </div>
+                    <p className="px-3 pt-2 text-[11px] text-slate-500">{t("organizer.dragHint")}</p>
+                    <div className="thin-scrollbar min-h-0 flex-1 overflow-y-auto pb-16">
+                      <CardGrid
+                        cards={searchResults}
+                        onAddCard={handleAddCard}
+                        onCardHover={onCardHover}
+                        cardCounts={cardCounts}
+                        legalityFormat={searchFilters.browseFormat}
+                        draggableCards
                       />
                     </div>
-                  ) : (
-                    <DeckStack
-                      deck={deck}
-                      commanders={commanders}
-                      commanderTargets={commanderTargets}
-                      onOpenCommanderPicker={openCommanderPicker}
-                      cardDataCache={cardDataCache}
-                      groupMode={groupMode}
-                      onAddCard={(entry) => handleIncrementCard(entry, "main")}
-                      canAddCard={canIncrement}
-                      onRemoveCard={handleRemoveCard}
-                      onMoveCard={handleMoveCard}
-                      onRemoveCommander={handleRemoveCommander}
-                      onCardHover={onCardHover}
-                      format={format}
-                      onChangePrinting={handleChangePrinting}
-                      onResetPrinting={handleResetPrinting}
-                      onSetAsCommander={isCommander ? handleSetCommander : undefined}
-                      isCommanderEligible={isCommander ? isCommanderEligible : undefined}
-                      pickerReturnFocusRef={deckPanelRef}
-                    />
+                  </aside>
+                )}
+                {/* Validation warnings pin as a banner above the deck so they stay
+                    visible in every view; capped so many violations can't swallow
+                    the canvas. */}
+                <div className="flex min-w-0 flex-1 flex-col">
+                  {warnings.length > 0 && (
+                    <div className="thin-scrollbar max-h-32 shrink-0 space-y-0.5 overflow-y-auto border-b border-white/8 px-3 py-2">
+                      {warnings.map((w) => (
+                        <div
+                          key={w}
+                          className="rounded-xl border border-amber-300/18 bg-amber-400/8 px-2 py-1 text-xs text-amber-200"
+                        >
+                          {w}
+                        </div>
+                      ))}
+                    </div>
                   )}
+                  <SupplementaryDeckEditor
+                    deck={deck}
+                    onAdd={handleAddSupplementary}
+                    onRemove={handleRemoveSupplementary}
+                  />
+                  <div className="min-h-0 flex-1 overflow-hidden">
+                    {deckView === "list" ? (
+                      <div className="thin-scrollbar h-full overflow-y-auto px-3 pt-3 pb-16">
+                        <DeckList
+                          deck={currentDeck}
+                          onRemoveCard={handleRemoveCard}
+                          onIncrementCard={handleIncrementCard}
+                          canIncrementCard={canIncrement}
+                          onMoveCard={handleMoveCard}
+                          onImport={handleImport}
+                          onCardHover={onCardHover && handleListHover}
+                          format={format}
+                          commanderInferenceFormat={isCommander ? format : undefined}
+                          compatibility={compatibility}
+                          cardDataCache={cardDataCache}
+                          groupMode={groupMode}
+                          organizer={organizer}
+                          onOpenDetails={(entry, section) => openDetails({ entry, section })}
+                          renderBadge={renderBadge}
+                          onChooseArt={(entry, section, x, y) => handleListContextMenu(entry.name, x, y, { entry, section })}
+                          onSetAsCommander={isCommander ? handleSetCommander : undefined}
+                          isCommanderEligible={isCommander ? isCommanderEligible : undefined}
+                          onOpenArtPicker={openListArtPicker}
+                          commanders={commanders}
+                          commanderTargets={commanderTargets}
+                          onCommanderMenu={(target, x, y) => handleListContextMenu(target.entry.name, x, y, target)}
+                          onOpenCommanderPicker={openCommanderPicker}
+                          onRemoveCommander={handleRemoveCommander}
+                        />
+                      </div>
+                    ) : (
+                      <DeckStack
+                        deck={deck}
+                        commanders={commanders}
+                        commanderTargets={commanderTargets}
+                        onOpenCommanderPicker={openCommanderPicker}
+                        cardDataCache={cardDataCache}
+                        groupMode={groupMode}
+                        organizer={organizer}
+                        layout={deckView === "grid" ? "grid" : "stack"}
+                        onOpenDetails={openDetails}
+                        selectedKeys={selecting ? selectedKeys : undefined}
+                        onToggleSelect={toggleSelect}
+                        onDropCard={handleDropCard}
+                        onDeleteCategory={(category) => updateOrganizer((prev) => deleteCategory(prev, category))}
+                        onAddCard={(entry) => handleIncrementCard(entry, "main")}
+                        canAddCard={canIncrement}
+                        onRemoveCard={handleRemoveCard}
+                        onMoveCard={handleMoveCard}
+                        onRemoveCommander={handleRemoveCommander}
+                        onCardHover={onCardHover}
+                        format={format}
+                        onChangePrinting={handleChangePrinting}
+                        onResetPrinting={handleResetPrinting}
+                        onSetAsCommander={isCommander ? handleSetCommander : undefined}
+                        isCommanderEligible={isCommander ? isCommanderEligible : undefined}
+                        pickerReturnFocusRef={deckPanelRef}
+                      />
+                    )}
+                  </div>
                 </div>
               </div>
             )}
@@ -657,6 +934,29 @@ export function DeckBuilder({
           </div>
         </section>
       </div>
+
+      {detailsTarget && !listPickerCard && (() => {
+        const target = detailsTarget;
+        const { entry } = target;
+        const oracleId = resolveOracleIdSync(entry.name);
+        return (
+          <CardDetailsModal
+            target={target}
+            card={cardDataCache.get(entry.name)}
+            meta={cardMeta(organizer, entry.name)}
+            categories={organizer.categories}
+            isMaybeboard={isMaybeboard}
+            canIncrement={target.section === "main" ? canIncrement(entry.name) : true}
+            onIncrement={() => { if (target.section !== "commander") handleIncrementCard(entry, target.section); }}
+            onDecrement={() => { if (target.section !== "commander") handleRemoveCard(entry, target.section); }}
+            onMoveAll={target.section === "commander" ? undefined : () => handleMoveAllCopies(entry, target.section as "main" | "sideboard")}
+            onUpdateMeta={(update) => updateOrganizer((prev) => updateCardMeta(prev, [entry.name], update))}
+            onChangePrinting={oracleId ? () => setListPickerCard({ cardName: entry.name, oracleId, target }) : undefined}
+            onClose={() => setDetails(null)}
+            returnFocusRef={deckPanelRef}
+          />
+        );
+      })()}
 
       {listContextMenu && (
         <DeckCardContextMenu
@@ -808,6 +1108,16 @@ function ListViewIcon() {
       <line x1="3" y1="4" x2="13" y2="4" />
       <line x1="3" y1="8" x2="13" y2="8" />
       <line x1="3" y1="12" x2="13" y2="12" />
+    </svg>
+  );
+}
+
+function ColumnsViewIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="currentColor" className="h-4 w-4" aria-hidden="true">
+      <rect x="1.5" y="2" width="3.5" height="12" rx="1" />
+      <rect x="6.25" y="2" width="3.5" height="9" rx="1" />
+      <rect x="11" y="2" width="3.5" height="11" rx="1" />
     </svg>
   );
 }

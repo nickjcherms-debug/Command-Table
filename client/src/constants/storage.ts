@@ -1,4 +1,5 @@
 import { readDeckSleeve, type DeckSleeveRecord } from "../services/sleeves.ts";
+import { EMPTY_ORGANIZER, parseDeckOrganizer, type DeckOrganizer } from "../services/deckOrganizer";
 import { DRAFT_KINDS } from "../adapter/draftKinds";
 import {
   isCommanderBracket,
@@ -706,6 +707,18 @@ export function loadSavedDeckFormat(deckName: string): string | undefined {
  * `null` when the deck does not exist, has no bracket field, or carries
  * an invalid value.
  */
+/** Read the builder-only `organizer` sidecar (categories, labels, owned flags, notes). */
+export function loadSavedDeckOrganizer(deckName: string): DeckOrganizer {
+  if (isRandomDeckSelection(deckName)) return EMPTY_ORGANIZER;
+  const raw = localStorage.getItem(STORAGE_KEY_PREFIX + deckName);
+  if (!raw) return EMPTY_ORGANIZER;
+  try {
+    return parseDeckOrganizer((JSON.parse(raw) as { organizer?: unknown }).organizer);
+  } catch {
+    return EMPTY_ORGANIZER;
+  }
+}
+
 export function loadSavedDeckBracket(deckName: string): CommanderBracket | null {
   if (isRandomDeckSelection(deckName)) return null;
   const raw = localStorage.getItem(STORAGE_KEY_PREFIX + deckName);

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { DeckEntry } from "../../services/deckParser";
@@ -138,6 +138,10 @@ export interface CardEntryRowProps {
    *  the title/aria-label tooltip is invisible). When omitted, the control
    *  falls back to a bare directional arrow (used by the BO3 sideboard modal). */
   moveTargetLabel?: string;
+  /** When provided, a details button opens the card-details window. */
+  onOpenDetails?: (entry: DeckEntry, section: "main" | "sideboard") => void;
+  /** A small marker shown after the card name (label, owned). */
+  badge?: ReactNode;
 }
 
 export function CardEntryRow({
@@ -156,6 +160,8 @@ export function CardEntryRow({
   density = "compact",
   onOpenArtPicker,
   moveTargetLabel,
+  onOpenDetails,
+  badge,
 }: CardEntryRowProps) {
   const { t } = useTranslation("deck-builder");
   const comfortable = density === "comfortable";
@@ -210,6 +216,7 @@ export function CardEntryRow({
           <span className="mr-1 text-gray-500">{entry.count}x</span>
           {entry.name}
           {printingLabel && <span className="ml-1 whitespace-nowrap text-[10px] text-gray-500">{printingLabel}</span>}
+          {badge}
           {unsupported && (
             <UnsupportedExpandButton
               unsupported={unsupported}
@@ -242,6 +249,17 @@ export function CardEntryRow({
           )}
         </span>
         <span className="flex items-center">
+          {onOpenDetails && (
+            <button
+              type="button"
+              onClick={() => onOpenDetails(entry, section)}
+              className={`${controlVisibility} ml-1 ${controlSize} rounded text-slate-300 hover:bg-white/10`}
+              aria-label={t("organizer.openDetails", { name: controlName })}
+              title={t("organizer.openDetails", { name: controlName })}
+            >
+              ⓘ
+            </button>
+          )}
           {showCommanderButton && (
             <button
               type="button"
