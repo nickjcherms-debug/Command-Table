@@ -1,0 +1,49 @@
+{
+  "wall": {
+    "tagline": "Prywatny stół dla znajomych",
+    "title": "Tylko dla członków",
+    "body": "CommandTable działa tylko na zaproszenie. Zaloguj się kontem Google, na które wysłano zaproszenie.",
+    "signIn": "Zaloguj się przez Google",
+    "notInvited": "Tego konta Google nie ma na liście zaproszonych. Poproś właściciela o zaproszenie, a potem zaloguj się zaproszonym adresem.",
+    "disabled": "Twój dostęp został wyłączony. Skontaktuj się z właścicielem, jeśli to pomyłka.",
+    "error": "Nie udało się potwierdzić członkostwa. Sprawdź połączenie i spróbuj ponownie.",
+    "retry": "Spróbuj ponownie",
+    "signOut": "Wyloguj się",
+    "checking": "Sprawdzanie członkostwa…"
+  },
+  "admin": {
+    "title": "Członkowie",
+    "subtitle": "Tę stronę widzą tylko właściciel i administratorzy.",
+    "notAllowed": "Tylko właściciel i administratorzy mogą zarządzać członkami.",
+    "inviteHeading": "Zaproś znajomego",
+    "emailLabel": "Adres konta Google",
+    "roleLabel": "Rola",
+    "rolePlayer": "Gracz",
+    "roleAdmin": "Administrator",
+    "roleOwner": "Właściciel",
+    "sendInvite": "Utwórz zaproszenie",
+    "inviteCreated": "Utworzono zaproszenie dla {{email}}. Wyślij link do strony: logowanie tym kontem Google w ciągu 7 dni.",
+    "pendingHeading": "Oczekujące zaproszenia",
+    "noPending": "Brak oczekujących zaproszeń.",
+    "expires": "Wygasa {{date}}",
+    "cancel": "Anuluj",
+    "membersHeading": "Członkowie",
+    "lastSeen": "Ostatnio {{date}}",
+    "neverSeen": "Jeszcze nie był",
+    "statusActive": "Aktywny",
+    "statusDisabled": "Wyłączony",
+    "disable": "Wyłącz",
+    "enable": "Włącz",
+    "makeAdmin": "Nadaj admina",
+    "makePlayer": "Zmień na gracza",
+    "revoke": "Usuń",
+    "confirmRevoke": "Usunąć {{name}}? Konto, talie, znajomi i historia zostaną skasowane. Tego nie da się cofnąć.",
+    "errors": {
+      "forbidden": "Nie masz do tego uprawnień.",
+      "invalid_email": "To nie jest poprawny adres e-mail.",
+      "already_member": "Ta osoba jest już członkiem.",
+      "forbidden_role": "Tylko właściciel może nadawać uprawnienia administratora.",
+      "generic": "Coś poszło nie tak: {{message}}"
+    }
+  }
+}
