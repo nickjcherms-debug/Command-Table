@@ -45,5 +45,38 @@
       "forbidden_role": "Nur der Besitzer kann Admins ernennen.",
       "generic": "Etwas ist schiefgelaufen: {{message}}"
     }
+  },
+  "hub": {
+    "welcome": "Nur für Mitglieder · willkommen zurück, {{name}}",
+    "headline1": "Ein Tisch.",
+    "headline2": "Sieben Welten.",
+    "lede": "Wähle ein Spiel, ruf deine Freunde und setz dich. Jede Welt hat eigene Regeln; Konto, Freunde und Verlauf nimmst du überallhin mit.",
+    "playMagic": "Magic spielen",
+    "privateRoom": "Privaten Raum öffnen",
+    "chooseWorld": "Wähle eine Welt",
+    "worldsStatus": "1 offen · 6 im Aufbau",
+    "openNow": "Offen",
+    "nextUp": "Als Nächstes",
+    "planned": "Geplant",
+    "mtgBlurb": "Commander-Runden, 1 gegen 1, KI-Gegner und der Deckbauer, den du schon kennst.",
+    "openTable": "Tisch öffnen",
+    "lorcana": "Tinte deine Karten, sammle Legende, als Erster auf 20.",
+    "onepiece": "Führe deine Crew, stärke sie mit DON!!, nimm ihnen das Leben.",
+    "digimon": "Schlüpfen, digitieren, ihre Sicherheit brechen.",
+    "fab": "Zahlen, angreifen, verteidigen. Jede Karte ist eine Entscheidung.",
+    "swu": "Kämpfe im All und am Boden. Ergreife die Initiative.",
+    "gundam": "Piloten mit Einheiten verbinden. Schilde brechen. Die Basis nehmen.",
+    "resume": "Fortsetzen",
+    "resumeTurn": "Magic: The Gathering · Zug {{turn}}",
+    "yourTurn": "du bist dran",
+    "theirTurn": "Gegner ist dran",
+    "returnToTable": "Zurück zum Tisch",
+    "nothingToResume": "Keine laufende Partie.",
+    "ownerTools": "Besitzer-Werkzeuge",
+    "ownerToolsBody": "Freunde einladen und Mitglieder verwalten. Nur Besitzer und Admins sehen das.",
+    "manageMembers": "Mitglieder verwalten",
+    "signOut": "Abmelden",
+    "portalLabel": "Ein Portal, umringt von den sieben Spielwelten",
+    "yourTable": "Dein Tisch"
   }
 }

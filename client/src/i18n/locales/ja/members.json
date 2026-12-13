@@ -45,5 +45,38 @@
       "forbidden_role": "管理者を作成できるのはオーナーだけです。",
       "generic": "問題が発生しました: {{message}}"
     }
+  },
+  "hub": {
+    "welcome": "メンバー限定 · おかえりなさい、{{name}}",
+    "headline1": "ひとつのテーブル。",
+    "headline2": "七つの世界。",
+    "lede": "ゲームを選び、友人を呼んで席につこう。ルールは世界ごとに、アカウント・フレンド・履歴はどこでも共通です。",
+    "playMagic": "Magicをプレイ",
+    "privateRoom": "プライベートルームを開く",
+    "chooseWorld": "世界を選ぶ",
+    "worldsStatus": "公開中 1 · 開発中 6",
+    "openNow": "公開中",
+    "nextUp": "次に公開",
+    "planned": "予定",
+    "mtgBlurb": "統率者戦、1対1、AI対戦、いつものデッキビルダー。",
+    "openTable": "テーブルを開く",
+    "lorcana": "カードをインクに、ロアを集めて先に20へ。",
+    "onepiece": "仲間を率い、DON!!で強化し、相手のライフを奪え。",
+    "digimon": "孵化し、進化し、セキュリティを突破せよ。",
+    "fab": "支払い、攻撃、防御。どのカードも決断だ。",
+    "swu": "宇宙と地上で戦え。イニシアチブを握れ。",
+    "gundam": "パイロットとユニットを組み、シールドを破り、ベースを落とせ。",
+    "resume": "再開",
+    "resumeTurn": "Magic: The Gathering · ターン {{turn}}",
+    "yourTurn": "あなたの番",
+    "theirTurn": "相手の番",
+    "returnToTable": "テーブルに戻る",
+    "nothingToResume": "進行中の対戦はありません。",
+    "ownerTools": "オーナーツール",
+    "ownerToolsBody": "友人を招待し、メンバーを管理します。オーナーと管理者だけに表示されます。",
+    "manageMembers": "メンバーを管理",
+    "signOut": "ログアウト",
+    "portalLabel": "七つのゲーム世界に囲まれたポータル",
+    "yourTable": "あなたのテーブル"
   }
 }

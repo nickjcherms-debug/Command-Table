@@ -45,5 +45,38 @@
       "forbidden_role": "Only the owner can create admins.",
       "generic": "Something went wrong: {{message}}"
     }
+  },
+  "hub": {
+    "welcome": "Members only · welcome back, {{name}}",
+    "headline1": "One table.",
+    "headline2": "Seven worlds.",
+    "lede": "Pick a game, call your friends and sit down. Every world keeps its own rules; your account, friends and history go everywhere.",
+    "playMagic": "Play Magic",
+    "privateRoom": "Open a private room",
+    "chooseWorld": "Choose a world",
+    "worldsStatus": "1 open · 6 being built",
+    "openNow": "Open now",
+    "nextUp": "Next up",
+    "planned": "Planned",
+    "mtgBlurb": "Commander pods, 1v1, AI opponents and the deck builder you already use.",
+    "openTable": "Open the table",
+    "lorcana": "Ink your cards, quest for lore, first to 20.",
+    "onepiece": "Lead your crew, power up with DON!!, take their Life.",
+    "digimon": "Hatch, digivolve, break their security.",
+    "fab": "Pitch, attack, defend. Every card is a choice.",
+    "swu": "Fight in space and on the ground. Take the initiative.",
+    "gundam": "Pair pilots with units. Break shields. Take the base.",
+    "resume": "Resume",
+    "resumeTurn": "Magic: The Gathering · turn {{turn}}",
+    "yourTurn": "your turn",
+    "theirTurn": "opponent's turn",
+    "returnToTable": "Return to the table",
+    "nothingToResume": "No match in progress.",
+    "ownerTools": "Owner tools",
+    "ownerToolsBody": "Invite friends and manage members. Only the owner and admins see this.",
+    "manageMembers": "Manage members",
+    "signOut": "Sign out",
+    "portalLabel": "A portal ringed by the seven game worlds",
+    "yourTable": "Your table"
   }
 }

@@ -45,5 +45,38 @@
       "forbidden_role": "Solo il proprietario può nominare amministratori.",
       "generic": "Qualcosa è andato storto: {{message}}"
     }
+  },
+  "hub": {
+    "welcome": "Solo membri · bentornato, {{name}}",
+    "headline1": "Un tavolo.",
+    "headline2": "Sette mondi.",
+    "lede": "Scegli un gioco, chiama gli amici e siediti. Ogni mondo ha le sue regole; account, amici e cronologia ti seguono ovunque.",
+    "playMagic": "Gioca a Magic",
+    "privateRoom": "Apri una stanza privata",
+    "chooseWorld": "Scegli un mondo",
+    "worldsStatus": "1 aperto · 6 in costruzione",
+    "openNow": "Aperto",
+    "nextUp": "Il prossimo",
+    "planned": "Previsto",
+    "mtgBlurb": "Partite Commander, 1 contro 1, avversari IA e il costruttore di mazzi che già usi.",
+    "openTable": "Apri il tavolo",
+    "lorcana": "Inchiostra le carte, cerca la leggenda, primo a 20.",
+    "onepiece": "Guida la tua ciurma, potenzia con DON!!, prendi la loro Vita.",
+    "digimon": "Schiudi, digievolvi, rompi la loro sicurezza.",
+    "fab": "Paga, attacca, difendi. Ogni carta è una scelta.",
+    "swu": "Combatti nello spazio e a terra. Prendi l'iniziativa.",
+    "gundam": "Unisci piloti e unità. Rompi gli scudi. Prendi la base.",
+    "resume": "Riprendi",
+    "resumeTurn": "Magic: The Gathering · turno {{turn}}",
+    "yourTurn": "tocca a te",
+    "theirTurn": "turno avversario",
+    "returnToTable": "Torna al tavolo",
+    "nothingToResume": "Nessuna partita in corso.",
+    "ownerTools": "Strumenti del proprietario",
+    "ownerToolsBody": "Invita amici e gestisci i membri. Lo vedono solo il proprietario e gli amministratori.",
+    "manageMembers": "Gestisci membri",
+    "signOut": "Esci",
+    "portalLabel": "Un portale circondato dai sette mondi di gioco",
+    "yourTable": "Il tuo tavolo"
   }
 }

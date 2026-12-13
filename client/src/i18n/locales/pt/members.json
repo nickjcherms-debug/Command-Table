@@ -45,5 +45,38 @@
       "forbidden_role": "Só o dono pode criar administradores.",
       "generic": "Algo deu errado: {{message}}"
     }
+  },
+  "hub": {
+    "welcome": "Só membros · bem-vindo de volta, {{name}}",
+    "headline1": "Uma mesa.",
+    "headline2": "Sete mundos.",
+    "lede": "Escolha um jogo, chame os amigos e sente-se. Cada mundo tem suas regras; sua conta, amigos e histórico vão com você para todo lado.",
+    "playMagic": "Jogar Magic",
+    "privateRoom": "Abrir uma sala privada",
+    "chooseWorld": "Escolha um mundo",
+    "worldsStatus": "1 aberto · 6 em construção",
+    "openNow": "Aberto",
+    "nextUp": "O próximo",
+    "planned": "Previsto",
+    "mtgBlurb": "Partidas de Commander, 1 contra 1, oponentes de IA e o construtor de decks que você já usa.",
+    "openTable": "Abrir a mesa",
+    "lorcana": "Entinte suas cartas, busque lore, chegue primeiro a 20.",
+    "onepiece": "Lidere sua tripulação, fortaleça-se com DON!! e tire a Vida deles.",
+    "digimon": "Choque, digievolua, quebre a segurança deles.",
+    "fab": "Pague, ataque, defenda. Cada carta é uma escolha.",
+    "swu": "Lute no espaço e em terra. Tome a iniciativa.",
+    "gundam": "Una pilotos e unidades. Quebre escudos. Tome a base.",
+    "resume": "Continuar",
+    "resumeTurn": "Magic: The Gathering · turno {{turn}}",
+    "yourTurn": "sua vez",
+    "theirTurn": "vez do oponente",
+    "returnToTable": "Voltar à mesa",
+    "nothingToResume": "Nenhuma partida em andamento.",
+    "ownerTools": "Ferramentas do dono",
+    "ownerToolsBody": "Convide amigos e gerencie membros. Só o dono e os administradores veem isto.",
+    "manageMembers": "Gerenciar membros",
+    "signOut": "Sair",
+    "portalLabel": "Um portal cercado pelos sete mundos de jogo",
+    "yourTable": "Sua mesa"
   }
 }

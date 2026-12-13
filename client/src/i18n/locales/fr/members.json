@@ -45,5 +45,38 @@
       "forbidden_role": "Seul le propriétaire peut nommer des administrateurs.",
       "generic": "Une erreur est survenue : {{message}}"
     }
+  },
+  "hub": {
+    "welcome": "Réservé aux membres · bon retour, {{name}}",
+    "headline1": "Une table.",
+    "headline2": "Sept mondes.",
+    "lede": "Choisissez un jeu, appelez vos amis et installez-vous. Chaque monde a ses règles ; votre compte, vos amis et votre historique vous suivent partout.",
+    "playMagic": "Jouer à Magic",
+    "privateRoom": "Ouvrir une salle privée",
+    "chooseWorld": "Choisissez un monde",
+    "worldsStatus": "1 ouvert · 6 en construction",
+    "openNow": "Ouvert",
+    "nextUp": "Bientôt",
+    "planned": "Prévu",
+    "mtgBlurb": "Parties Commander, 1 contre 1, adversaires IA et le constructeur de decks que vous utilisez déjà.",
+    "openTable": "Ouvrir la table",
+    "lorcana": "Encrez vos cartes, partez en quête de lore, premier à 20.",
+    "onepiece": "Menez votre équipage, renforcez-vous avec DON!!, prenez leur Vie.",
+    "digimon": "Éclosez, digivoluez, brisez leur sécurité.",
+    "fab": "Payez, attaquez, défendez. Chaque carte est un choix.",
+    "swu": "Combattez dans l'espace et au sol. Prenez l'initiative.",
+    "gundam": "Associez pilotes et unités. Brisez les boucliers. Prenez la base.",
+    "resume": "Reprendre",
+    "resumeTurn": "Magic: The Gathering · tour {{turn}}",
+    "yourTurn": "votre tour",
+    "theirTurn": "tour adverse",
+    "returnToTable": "Retourner à la table",
+    "nothingToResume": "Aucune partie en cours.",
+    "ownerTools": "Outils du propriétaire",
+    "ownerToolsBody": "Invitez des amis et gérez les membres. Seuls le propriétaire et les administrateurs voient ceci.",
+    "manageMembers": "Gérer les membres",
+    "signOut": "Se déconnecter",
+    "portalLabel": "Un portail entouré des sept mondes de jeu",
+    "yourTable": "Votre table"
   }
 }

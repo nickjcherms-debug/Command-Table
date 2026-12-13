@@ -45,5 +45,38 @@
       "forbidden_role": "Tylko właściciel może nadawać uprawnienia administratora.",
       "generic": "Coś poszło nie tak: {{message}}"
     }
+  },
+  "hub": {
+    "welcome": "Tylko dla członków · witaj ponownie, {{name}}",
+    "headline1": "Jeden stół.",
+    "headline2": "Siedem światów.",
+    "lede": "Wybierz grę, zawołaj znajomych i siadaj. Każdy świat ma swoje zasady; konto, znajomi i historia idą z tobą wszędzie.",
+    "playMagic": "Graj w Magic",
+    "privateRoom": "Otwórz prywatny pokój",
+    "chooseWorld": "Wybierz świat",
+    "worldsStatus": "1 otwarty · 6 w budowie",
+    "openNow": "Otwarte",
+    "nextUp": "Następne",
+    "planned": "Planowane",
+    "mtgBlurb": "Rozgrywki Commander, 1 na 1, przeciwnicy SI i kreator talii, którego już używasz.",
+    "openTable": "Otwórz stół",
+    "lorcana": "Atramentuj karty, zdobywaj legendę, pierwszy do 20.",
+    "onepiece": "Prowadź załogę, wzmacniaj się DON!!, odbieraj im Życie.",
+    "digimon": "Wykluj, digiewoluuj, przełam ich zabezpieczenia.",
+    "fab": "Płać, atakuj, broń się. Każda karta to wybór.",
+    "swu": "Walcz w kosmosie i na ziemi. Przejmij inicjatywę.",
+    "gundam": "Łącz pilotów z jednostkami. Łam tarcze. Zdobądź bazę.",
+    "resume": "Wznów",
+    "resumeTurn": "Magic: The Gathering · tura {{turn}}",
+    "yourTurn": "twoja tura",
+    "theirTurn": "tura przeciwnika",
+    "returnToTable": "Wróć do stołu",
+    "nothingToResume": "Brak trwającej partii.",
+    "ownerTools": "Narzędzia właściciela",
+    "ownerToolsBody": "Zapraszaj znajomych i zarządzaj członkami. Widzą to tylko właściciel i administratorzy.",
+    "manageMembers": "Zarządzaj członkami",
+    "signOut": "Wyloguj się",
+    "portalLabel": "Portal otoczony siedmioma światami gier",
+    "yourTable": "Twój stół"
   }
 }
