@@ -77,6 +77,24 @@
     "manageMembers": "Gestionar miembros",
     "signOut": "Cerrar sesión",
     "portalLabel": "Un portal rodeado por los siete mundos de juego",
-    "yourTable": "Tu mesa"
+    "yourTable": "Tu mesa",
+    "friends": "Amigos",
+    "friendsOnline": "Amigos · {{count}} conectados",
+    "noFriends": "Aún no tienes amigos. Añade miembros abajo.",
+    "otherMembers": "Otros miembros",
+    "addFriend": "Añadir amigo",
+    "accept": "Aceptar",
+    "requested": "Solicitado",
+    "remove": "Quitar",
+    "online": "Conectado",
+    "inMatch": "En una partida",
+    "offline": "Desconectado",
+    "recentMatches": "Partidas recientes",
+    "noMatches": "Aquí aparecen las partidas terminadas.",
+    "won": "Victoria",
+    "lost": "Derrota",
+    "draw": "Empate",
+    "left": "Abandonó",
+    "vs": "contra {{names}}"
   }
 }

@@ -77,6 +77,24 @@
     "manageMembers": "管理成员",
     "signOut": "退出登录",
     "portalLabel": "被七个游戏世界环绕的传送门",
-    "yourTable": "你的牌桌"
+    "yourTable": "你的牌桌",
+    "friends": "好友",
+    "friendsOnline": "好友 · {{count}} 人在线",
+    "noFriends": "还没有好友。在下方添加成员。",
+    "otherMembers": "其他成员",
+    "addFriend": "添加",
+    "accept": "接受",
+    "requested": "已申请",
+    "remove": "移除",
+    "online": "在线",
+    "inMatch": "对局中",
+    "offline": "离线",
+    "recentMatches": "最近对局",
+    "noMatches": "结束的对局会显示在这里。",
+    "won": "胜",
+    "lost": "负",
+    "draw": "平",
+    "left": "离开",
+    "vs": "对阵 {{names}}"
   }
 }

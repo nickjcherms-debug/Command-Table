@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 
+import { HubSocial } from "../components/members/HubSocial";
 import { useResumables } from "../hooks/useResumables";
 import { useCloudSyncStore } from "../stores/cloudSyncStore";
 import { useMemberStore } from "../stores/memberStore";
@@ -207,6 +208,8 @@ export function HubPage() {
               <p className="text-sm text-[#d7cbe6]">{t("hub.nothingToResume")}</p>
             )}
           </section>
+
+          <HubSocial />
 
           {isManager && (
             <section aria-labelledby="owner-h" className="border border-dashed border-[#3a3a48] p-5">

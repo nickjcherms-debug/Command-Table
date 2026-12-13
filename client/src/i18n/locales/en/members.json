@@ -77,6 +77,24 @@
     "manageMembers": "Manage members",
     "signOut": "Sign out",
     "portalLabel": "A portal ringed by the seven game worlds",
-    "yourTable": "Your table"
+    "yourTable": "Your table",
+    "friends": "Friends",
+    "friendsOnline": "Friends · {{count}} online",
+    "noFriends": "No friends yet. Add members below.",
+    "otherMembers": "Other members",
+    "addFriend": "Add friend",
+    "accept": "Accept",
+    "requested": "Requested",
+    "remove": "Remove",
+    "online": "Online",
+    "inMatch": "In a match",
+    "offline": "Offline",
+    "recentMatches": "Recent matches",
+    "noMatches": "Finished games show up here.",
+    "won": "Won",
+    "lost": "Lost",
+    "draw": "Draw",
+    "left": "Left",
+    "vs": "vs {{names}}"
   }
 }
