@@ -1,0 +1,20 @@
+{
+  "name": "@commandtable/digimon-engine",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Browser build of the Aegis Digimon Card Game engine for Command Table.",
+  "type": "module",
+  "license": "MIT OR Apache-2.0",
+  "scripts": {
+    "build": "node build.mjs",
+    "smoke": "node build.mjs --smoke"
+  },
+  "dependencies": {
+    "@noble/hashes": "1.8.0",
+    "buffer": "6.0.3"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright": "1.64.1"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "uWebSockets.js",
+  "version": "0.0.0-commandtable-stub",
+  "description": "Stand-in for Aegis's game-server socket library, which the browser engine build never loads.",
+  "main": "index.js"
+}

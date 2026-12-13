@@ -11,6 +11,13 @@ in LICENSE-MIT and LICENSE-APACHE as those licenses require.
 phase.rs
 Copyright 2024-2026 phase.rs contributors
 
+The Digimon Card Game engine is built from Aegis
+(https://github.com/vinicius3333/aegis-digimon-tcg), Copyright (c) 2026
+Vinícius Luiz, used under the MIT License. Its source is fetched at build time
+from the commit pinned in games/digimon/aegis.json and is not stored in this
+repository; the built bundle carries Aegis's license notice. Digimon card text
+and artwork belong to Bandai and are not covered by that license.
+
 This project uses card data from the following sources:
 
 MTGJSON (https://mtgjson.com/)
