@@ -280,7 +280,11 @@
   "contextMenu": {
     "chooseArt": "Artwork wählen…",
     "noAlternates": "Keine alternativen Drucke",
-    "clearOverride": "Artwork-Überschreibung aufheben"
+    "clearOverride": "Artwork-Überschreibung aufheben",
+    "report": "Kartenproblem melden",
+    "reportSending": "Wird gesendet…",
+    "reported": "Gemeldet ✓",
+    "reportNotSent": "Nicht gesendet, erneut versuchen"
   },
   "bracket": {
     "card": {

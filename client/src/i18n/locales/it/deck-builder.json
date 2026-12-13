@@ -280,7 +280,11 @@
   "contextMenu": {
     "chooseArt": "Scegli illustrazione…",
     "noAlternates": "Nessuna stampa alternativa",
-    "clearOverride": "Cancella sostituzione illustrazione"
+    "clearOverride": "Cancella sostituzione illustrazione",
+    "report": "Segnala un problema della carta",
+    "reportSending": "Invio…",
+    "reported": "Segnalata ✓",
+    "reportNotSent": "Non inviata, riprova"
   },
   "bracket": {
     "card": {

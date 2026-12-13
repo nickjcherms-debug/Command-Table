@@ -97,6 +97,15 @@
     "lost": "Défaite",
     "draw": "Égalité",
     "left": "Abandon",
-    "vs": "contre {{names}}"
+    "vs": "contre {{names}}",
+    "cardReports": "Vos signalements de cartes",
+    "report_received": "Reçu",
+    "report_checking": "En vérification",
+    "report_confirmed": "Confirmé, correctif prévu",
+    "report_not_a_bug": "Fonctionne correctement",
+    "report_fixing": "Correctif en cours",
+    "report_fixed": "Corrigé",
+    "report_needs_owner": "Examen par le propriétaire",
+    "reportIssue": "Ticket n°{{number}}"
   }
 }

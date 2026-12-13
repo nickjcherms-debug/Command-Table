@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useMemberPresence, type PresenceState } from "../../hooks/useMemberPresence";
+import { loadMyCardReports, type MyCardReport } from "../../services/members/cardReports";
 import {
   acceptFriend,
   loadDirectory,
@@ -13,20 +14,28 @@ import {
 } from "../../services/members/social";
 import { useMemberStore } from "../../stores/memberStore";
 
-/** The hub's Friends and Recent matches panels. */
+const ISSUE_URL = "https://github.com/nickjcherms-debug/Command-Table/issues/";
+
+/** The hub's Friends, Recent matches and (once there are any) card report panels. */
 export function HubSocial() {
   const { t } = useTranslation("members");
   const me = useMemberStore((s) => s.member);
   const presence = useMemberPresence();
   const [directory, setDirectory] = useState<DirectoryEntry[]>([]);
   const [matches, setMatches] = useState<MatchRecordRow[]>([]);
+  const [reports, setReports] = useState<MyCardReport[]>([]);
 
   const reload = useCallback(async () => {
     if (!me) return;
     // Best effort: a failed read leaves the panels empty rather than blocking the hub.
-    const [dir, recent] = await Promise.allSettled([loadDirectory(me.userId), loadRecentMatches()]);
+    const [dir, recent, mine] = await Promise.allSettled([
+      loadDirectory(me.userId),
+      loadRecentMatches(),
+      loadMyCardReports(me.userId),
+    ]);
     if (dir.status === "fulfilled") setDirectory(dir.value);
     if (recent.status === "fulfilled") setMatches(recent.value);
+    if (mine.status === "fulfilled") setReports(mine.value);
   }, [me]);
 
   useEffect(() => {
@@ -111,6 +120,30 @@ export function HubSocial() {
           </ul>
         )}
       </section>
+
+      {reports.length > 0 && (
+        <section aria-labelledby="reports-h" className="border border-[#26262f] bg-[#121219] p-5">
+          <h2 id="reports-h" className="mb-1.5 text-xs uppercase tracking-[0.15em] text-[#9d99b3]">{t("hub.cardReports")}</h2>
+          <ul className="text-[13px]">
+            {reports.map((r) => (
+              <li key={r.id} className="border-b border-[#22222b] py-2 last:border-b-0">
+                <div className="flex justify-between gap-3">
+                  <span className="min-w-0 truncate">{r.card_name}</span>
+                  <span className={r.status === "fixed" ? "font-bold text-[#7ee2a8]" : "text-[#b9b6c9]"}>
+                    {t(`hub.report_${r.status}`)}
+                  </span>
+                </div>
+                {r.status === "not_a_bug" && r.verdict && <p className="mt-0.5 text-xs text-[#9d99b3]">{r.verdict}</p>}
+                {r.issue_number != null && (
+                  <a href={`${ISSUE_URL}${r.issue_number}`} target="_blank" rel="noreferrer" className="text-xs text-[#9d99b3] underline hover:text-white">
+                    {t("hub.reportIssue", { number: r.issue_number })}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   );
 }

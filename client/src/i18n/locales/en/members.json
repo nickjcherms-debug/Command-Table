@@ -97,6 +97,15 @@
     "lost": "Lost",
     "draw": "Draw",
     "left": "Left",
-    "vs": "vs {{names}}"
+    "vs": "vs {{names}}",
+    "cardReports": "Your card reports",
+    "report_received": "Received",
+    "report_checking": "Being checked",
+    "report_confirmed": "Confirmed, fix queued",
+    "report_not_a_bug": "Plays correctly",
+    "report_fixing": "Fix in progress",
+    "report_fixed": "Fixed",
+    "report_needs_owner": "Owner reviewing",
+    "reportIssue": "Issue #{{number}}"
   }
 }

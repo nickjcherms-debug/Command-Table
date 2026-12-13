@@ -1,0 +1,14 @@
+# Card report triage (see index.js). Deployed by commandtable-deploy.yml.
+# Secret, set once by the owner:  npx wrangler secret put REPORT_WORKER_KEY
+# (the value of `select key from private.report_worker;` in Supabase).
+name = "commandtable-reports"
+main = "index.js"
+compatibility_date = "2026-05-01"
+workers_dev = true
+
+# Workers AI: free daily allowance; the Worker caps each run at 50 cards.
+[ai]
+binding = "AI"
+
+[observability]
+enabled = true

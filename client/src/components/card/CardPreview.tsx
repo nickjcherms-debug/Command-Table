@@ -326,10 +326,9 @@ function CardPreviewInner({
   const ownerLookup = objectId !== undefined && obj ? cardImageLookup(obj) : undefined;
   const ownerPrinting = ownerLookup?.ownerPrinting;
   const ownerPrintedRef = ownerLookup ? ownerPrintedRefOf(ownerLookup) : undefined;
-  // `card_report` context needs a live, participating game: `obj == null` (deck
-  // builder) has no zone and a possibly-stale `gameMode`, `gameId == null` means
-  // no game at all, and spectators don't report — building no context in these
-  // cases keeps both the event and the button's wrapper elements out entirely.
+  // In-game reports need a live, participating game (spectators don't report);
+  // outside a game (`obj == null`: card viewer, deck builder) the report carries
+  // only the card.
   const gameId = useGameStore((s) => s.gameId);
   const gameMode = useGameStore((s) => s.gameMode);
 
@@ -663,8 +662,7 @@ function CardPreviewInner({
 
   // Identity + parse counts for the "report this card" button, carrying the
   // DISPLAYED face (back face under Ctrl) so the report matches what the player
-  // sees. Undefined outside a live game (`obj == null` or `gameId == null`), so
-  // the button never renders in the deck builder. On mobile `showOtherFace` is
+  // sees. Outside a game it is a "viewer" report of the card alone. On mobile `showOtherFace` is
   // always false, so this resolves to the front face there.
   // No front-face fallback for the counts: if the back face's parse details
   // haven't loaded, 0/0 ("no parse data") is honest — front-face counts under a
@@ -682,7 +680,18 @@ function CardPreviewInner({
           supported: (reportItems ?? []).filter((item) => item.supported).length,
           total: (reportItems ?? []).length,
         }
-      : undefined;
+      : !suppressArtLookup && obj == null
+        ? {
+            // Card viewer / deck builder: no game, so no zone, turn or log.
+            oracleId: "",
+            faceName: showOtherFace ? (backFaceName ?? "") : "",
+            name: showOtherFace ? (backFaceName ?? cardName) : cardName,
+            zone: null,
+            supported: reportItems ? reportItems.filter((item) => item.supported).length : null,
+            total: reportItems ? reportItems.length : null,
+            source: "viewer",
+          }
+        : undefined;
 
   const handPreviewLeft = handPreview
     ? Math.min(
@@ -1013,7 +1022,7 @@ function MobilePreviewOverlay({
   reloadOtherSurfaces?: () => void;
   onDismiss: () => void;
   layout?: "modal" | "compact";
-  /** In-game report context; absent in the deck builder. Only the full modal
+  /** Report context (in game, or the card alone in the viewer). Only the full modal
    *  layout hosts the button — the compact peek dismisses on any tap. */
   report?: CardReportContext;
 }) {
@@ -1490,8 +1499,8 @@ interface ParsedAbilitiesPanelProps {
   localizedTypeLine?: string | null;
   parseDetails: ParsedItem[] | null;
   maxHeight?: number;
-  /** In-game report context for the displayed face; absent in the deck builder
-   *  (no live game), where the report button is not shown. */
+  /** Report context for the displayed face (in game, or the card alone in the
+   *  viewer); absent for spectators. */
   report?: CardReportContext;
   /** Reloads the card's art; present when the displayed face's art failed, or
    *  another surface of the card failed while this one loaded. The pinned panel

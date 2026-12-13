@@ -1,9 +1,9 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useCardImage } from "../../../hooks/useCardImage.ts";
 import type { ParsedItem } from "../../../hooks/useEngineCardData.ts";
-import { trackEvent } from "../../../services/telemetry.ts";
+import { submitCardReport } from "../../../services/members/cardReports.ts";
 import { useGameStore } from "../../../stores/gameStore.ts";
 import { useUiStore } from "../../../stores/uiStore.ts";
 import { gameObjectFactory } from "../../../test/factories/gameObjectFactory.ts";
@@ -23,9 +23,10 @@ vi.mock("../../../hooks/useEngineCardData.ts", () => ({
   ]),
 }));
 
-// Telemetry is the boundary: each case decides whether the event was queued.
-vi.mock("../../../services/telemetry.ts", () => ({
-  trackEvent: vi.fn(),
+// The server call is the boundary: each case decides whether the report was stored.
+vi.mock("../../../services/members/cardReports.ts", () => ({
+  REPORT_NOTE_MAX: 500,
+  submitCardReport: vi.fn(),
 }));
 
 /**
@@ -72,29 +73,29 @@ afterEach(() => {
   useGameStore.setState({ gameState: null, gameMode: null });
 });
 
-// Regression tests for #11001: the picker locked a row as "Reported" before
-// telemetry had queued anything, so a dropped event still read as sent.
+// The picker must not lock a row as "Reported" before the report was stored.
 describe("CardReportDialog report status", () => {
-  it("locks the row as Reported once telemetry queued the event", () => {
-    vi.mocked(trackEvent).mockReturnValue(true);
+  it("locks the row as Reported once the report was stored", async () => {
+    vi.mocked(submitCardReport).mockResolvedValue(true);
     openPickerOn("oracle-picker-queued");
 
     reportTheCard();
 
-    expect(trackEvent).toHaveBeenCalledTimes(1);
-    expect(screen.getByText("Reported ✓")).toBeInTheDocument();
+    expect(submitCardReport).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText("Reported ✓")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Starship Enterprise/ })).toBeNull();
   });
 
-  it("says Not sent for a report telemetry dropped, and keeps the row tappable", () => {
-    vi.mocked(trackEvent).mockReturnValue(false);
+  it("says Not sent for a report that was not stored, and keeps the row tappable", async () => {
+    vi.mocked(submitCardReport).mockResolvedValue(false);
     openPickerOn("oracle-picker-dropped");
     // Before the report, the idle row shows the parse fraction.
     expect(screen.getByRole("button", { name: /Starship Enterprise/ })).toHaveTextContent("1/2");
 
     reportTheCard();
 
-    expect(trackEvent).toHaveBeenCalledTimes(1);
+    expect(submitCardReport).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(screen.getByRole("button", { name: /Starship Enterprise/ })).toHaveTextContent("Not sent"));
     expect(screen.queryByText(/Reported/)).toBeNull();
     const row = screen.getByRole("button", { name: /Starship Enterprise/ });
     expect(row).toHaveTextContent("Not sent");

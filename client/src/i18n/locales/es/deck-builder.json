@@ -280,7 +280,11 @@
   "contextMenu": {
     "chooseArt": "Elegir ilustración…",
     "noAlternates": "Sin impresiones alternativas",
-    "clearOverride": "Borrar anulación de ilustración"
+    "clearOverride": "Borrar anulación de ilustración",
+    "report": "Reportar un problema de la carta",
+    "reportSending": "Enviando…",
+    "reported": "Reportada ✓",
+    "reportNotSent": "No enviado, reintentar"
   },
   "bracket": {
     "card": {
