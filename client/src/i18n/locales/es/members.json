@@ -1,0 +1,49 @@
+{
+  "wall": {
+    "tagline": "Una mesa privada para amigos",
+    "title": "Solo miembros",
+    "body": "CommandTable funciona solo con invitación. Inicia sesión con la cuenta de Google a la que se envió tu invitación.",
+    "signIn": "Iniciar sesión con Google",
+    "notInvited": "Esa cuenta de Google no está en la lista de invitados. Pide una invitación al propietario y luego inicia sesión con el correo invitado.",
+    "disabled": "Tu acceso está desactivado. Pregunta al propietario si crees que es un error.",
+    "error": "No pudimos confirmar tu membresía. Revisa tu conexión e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "signOut": "Cerrar sesión",
+    "checking": "Comprobando tu membresía…"
+  },
+  "admin": {
+    "title": "Miembros",
+    "subtitle": "Solo el propietario y los administradores ven esta página.",
+    "notAllowed": "Solo el propietario y los administradores pueden gestionar miembros.",
+    "inviteHeading": "Invitar a un amigo",
+    "emailLabel": "Correo de la cuenta de Google",
+    "roleLabel": "Rol",
+    "rolePlayer": "Jugador",
+    "roleAdmin": "Administrador",
+    "roleOwner": "Propietario",
+    "sendInvite": "Crear invitación",
+    "inviteCreated": "Invitación creada para {{email}}. Envíale el enlace del sitio: debe iniciar sesión con esa cuenta de Google en un plazo de 7 días.",
+    "pendingHeading": "Invitaciones pendientes",
+    "noPending": "No hay invitaciones pendientes.",
+    "expires": "Caduca el {{date}}",
+    "cancel": "Cancelar",
+    "membersHeading": "Miembros",
+    "lastSeen": "Visto por última vez {{date}}",
+    "neverSeen": "Aún no visto",
+    "statusActive": "Activo",
+    "statusDisabled": "Desactivado",
+    "disable": "Desactivar",
+    "enable": "Activar",
+    "makeAdmin": "Hacer administrador",
+    "makePlayer": "Hacer jugador",
+    "revoke": "Revocar",
+    "confirmRevoke": "¿Revocar a {{name}}? Se eliminan su cuenta, mazos, amigos e historial. No se puede deshacer.",
+    "errors": {
+      "forbidden": "No tienes permiso para eso.",
+      "invalid_email": "No es un correo válido.",
+      "already_member": "Esa persona ya es miembro.",
+      "forbidden_role": "Solo el propietario puede crear administradores.",
+      "generic": "Algo salió mal: {{message}}"
+    }
+  }
+}

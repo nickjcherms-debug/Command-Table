@@ -1,0 +1,49 @@
+{
+  "wall": {
+    "tagline": "Un tavolo privato tra amici",
+    "title": "Solo membri",
+    "body": "CommandTable è solo su invito. Accedi con l'account Google a cui è stato inviato l'invito.",
+    "signIn": "Accedi con Google",
+    "notInvited": "Quell'account Google non è nella lista degli invitati. Chiedi un invito al proprietario, poi accedi con l'email invitata.",
+    "disabled": "Il tuo accesso è stato disattivato. Chiedi al proprietario se pensi sia un errore.",
+    "error": "Non siamo riusciti a confermare la tua iscrizione. Controlla la connessione e riprova.",
+    "retry": "Riprova",
+    "signOut": "Esci",
+    "checking": "Verifica dell'iscrizione…"
+  },
+  "admin": {
+    "title": "Membri",
+    "subtitle": "Solo il proprietario e gli amministratori vedono questa pagina.",
+    "notAllowed": "Solo il proprietario e gli amministratori possono gestire i membri.",
+    "inviteHeading": "Invita un amico",
+    "emailLabel": "Email dell'account Google",
+    "roleLabel": "Ruolo",
+    "rolePlayer": "Giocatore",
+    "roleAdmin": "Amministratore",
+    "roleOwner": "Proprietario",
+    "sendInvite": "Crea invito",
+    "inviteCreated": "Invito creato per {{email}}. Inviagli il link del sito: deve accedere con quell'account Google entro 7 giorni.",
+    "pendingHeading": "Inviti in sospeso",
+    "noPending": "Nessun invito in sospeso.",
+    "expires": "Scade il {{date}}",
+    "cancel": "Annulla",
+    "membersHeading": "Membri",
+    "lastSeen": "Visto il {{date}}",
+    "neverSeen": "Mai visto",
+    "statusActive": "Attivo",
+    "statusDisabled": "Disattivato",
+    "disable": "Disattiva",
+    "enable": "Riattiva",
+    "makeAdmin": "Rendi amministratore",
+    "makePlayer": "Rendi giocatore",
+    "revoke": "Revoca",
+    "confirmRevoke": "Revocare {{name}}? Account, mazzi, amici e cronologia verranno eliminati. Non si può annullare.",
+    "errors": {
+      "forbidden": "Non hai il permesso.",
+      "invalid_email": "Indirizzo email non valido.",
+      "already_member": "Questa persona è già un membro.",
+      "forbidden_role": "Solo il proprietario può nominare amministratori.",
+      "generic": "Qualcosa è andato storto: {{message}}"
+    }
+  }
+}

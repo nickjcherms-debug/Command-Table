@@ -1,0 +1,49 @@
+{
+  "wall": {
+    "tagline": "Uma mesa privada para amigos",
+    "title": "Só para membros",
+    "body": "O CommandTable funciona só por convite. Entre com a conta Google para a qual o convite foi enviado.",
+    "signIn": "Entrar com Google",
+    "notInvited": "Essa conta Google não está na lista de convidados. Peça um convite ao dono e depois entre com o e-mail convidado.",
+    "disabled": "Seu acesso foi desativado. Fale com o dono se achar que é um engano.",
+    "error": "Não foi possível confirmar sua associação. Verifique a conexão e tente de novo.",
+    "retry": "Tentar de novo",
+    "signOut": "Sair",
+    "checking": "Verificando sua associação…"
+  },
+  "admin": {
+    "title": "Membros",
+    "subtitle": "Só o dono e os administradores veem esta página.",
+    "notAllowed": "Só o dono e os administradores podem gerenciar membros.",
+    "inviteHeading": "Convidar um amigo",
+    "emailLabel": "E-mail da conta Google",
+    "roleLabel": "Função",
+    "rolePlayer": "Jogador",
+    "roleAdmin": "Administrador",
+    "roleOwner": "Dono",
+    "sendInvite": "Criar convite",
+    "inviteCreated": "Convite criado para {{email}}. Envie o link do site: a pessoa entra com essa conta Google em até 7 dias.",
+    "pendingHeading": "Convites pendentes",
+    "noPending": "Nenhum convite pendente.",
+    "expires": "Expira em {{date}}",
+    "cancel": "Cancelar",
+    "membersHeading": "Membros",
+    "lastSeen": "Visto em {{date}}",
+    "neverSeen": "Ainda não visto",
+    "statusActive": "Ativo",
+    "statusDisabled": "Desativado",
+    "disable": "Desativar",
+    "enable": "Reativar",
+    "makeAdmin": "Tornar administrador",
+    "makePlayer": "Tornar jogador",
+    "revoke": "Revogar",
+    "confirmRevoke": "Revogar {{name}}? A conta, os decks, os amigos e o histórico serão apagados. Não dá para desfazer.",
+    "errors": {
+      "forbidden": "Você não tem permissão para isso.",
+      "invalid_email": "Esse e-mail não é válido.",
+      "already_member": "Essa pessoa já é membro.",
+      "forbidden_role": "Só o dono pode criar administradores.",
+      "generic": "Algo deu errado: {{message}}"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "wall": {
+    "tagline": "Une table privée entre amis",
+    "title": "Réservé aux membres",
+    "body": "CommandTable fonctionne sur invitation. Connectez-vous avec le compte Google qui a reçu votre invitation.",
+    "signIn": "Se connecter avec Google",
+    "notInvited": "Ce compte Google n'est pas sur la liste des invités. Demandez une invitation au propriétaire, puis connectez-vous avec l'adresse invitée.",
+    "disabled": "Votre accès a été désactivé. Contactez le propriétaire si vous pensez qu'il s'agit d'une erreur.",
+    "error": "Impossible de confirmer votre adhésion. Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer",
+    "signOut": "Se déconnecter",
+    "checking": "Vérification de votre adhésion…"
+  },
+  "admin": {
+    "title": "Membres",
+    "subtitle": "Seuls le propriétaire et les administrateurs voient cette page.",
+    "notAllowed": "Seuls le propriétaire et les administrateurs peuvent gérer les membres.",
+    "inviteHeading": "Inviter un ami",
+    "emailLabel": "Adresse du compte Google",
+    "roleLabel": "Rôle",
+    "rolePlayer": "Joueur",
+    "roleAdmin": "Administrateur",
+    "roleOwner": "Propriétaire",
+    "sendInvite": "Créer l'invitation",
+    "inviteCreated": "Invitation créée pour {{email}}. Envoyez-lui le lien du site : il se connecte avec ce compte Google sous 7 jours.",
+    "pendingHeading": "Invitations en attente",
+    "noPending": "Aucune invitation en attente.",
+    "expires": "Expire le {{date}}",
+    "cancel": "Annuler",
+    "membersHeading": "Membres",
+    "lastSeen": "Vu le {{date}}",
+    "neverSeen": "Pas encore vu",
+    "statusActive": "Actif",
+    "statusDisabled": "Désactivé",
+    "disable": "Désactiver",
+    "enable": "Réactiver",
+    "makeAdmin": "Nommer administrateur",
+    "makePlayer": "Repasser joueur",
+    "revoke": "Révoquer",
+    "confirmRevoke": "Révoquer {{name}} ? Son compte, ses decks, ses amis et son historique seront supprimés. Action irréversible.",
+    "errors": {
+      "forbidden": "Vous n'avez pas l'autorisation.",
+      "invalid_email": "Adresse e-mail non valide.",
+      "already_member": "Cette personne est déjà membre.",
+      "forbidden_role": "Seul le propriétaire peut nommer des administrateurs.",
+      "generic": "Une erreur est survenue : {{message}}"
+    }
+  }
+}

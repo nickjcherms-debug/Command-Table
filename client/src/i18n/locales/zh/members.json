@@ -1,0 +1,49 @@
+{
+  "wall": {
+    "tagline": "朋友间的私人牌桌",
+    "title": "仅限成员",
+    "body": "CommandTable 仅限受邀者使用。请使用接收邀请的 Google 帐户登录。",
+    "signIn": "使用 Google 登录",
+    "notInvited": "该 Google 帐户不在邀请名单上。请向所有者索取邀请，然后用受邀邮箱登录。",
+    "disabled": "你的访问权限已被关闭。如认为有误，请联系所有者。",
+    "error": "无法确认你的成员资格。请检查网络连接后重试。",
+    "retry": "重试",
+    "signOut": "退出登录",
+    "checking": "正在确认成员资格…"
+  },
+  "admin": {
+    "title": "成员",
+    "subtitle": "只有所有者和管理员能看到此页面。",
+    "notAllowed": "只有所有者和管理员可以管理成员。",
+    "inviteHeading": "邀请朋友",
+    "emailLabel": "Google 帐户邮箱",
+    "roleLabel": "角色",
+    "rolePlayer": "玩家",
+    "roleAdmin": "管理员",
+    "roleOwner": "所有者",
+    "sendInvite": "创建邀请",
+    "inviteCreated": "已为 {{email}} 创建邀请。请把网站链接发给对方：需在 7 天内用该 Google 帐户登录。",
+    "pendingHeading": "待接受的邀请",
+    "noPending": "没有待接受的邀请。",
+    "expires": "{{date}} 过期",
+    "cancel": "取消",
+    "membersHeading": "成员",
+    "lastSeen": "最近访问 {{date}}",
+    "neverSeen": "尚未访问",
+    "statusActive": "已启用",
+    "statusDisabled": "已停用",
+    "disable": "停用",
+    "enable": "启用",
+    "makeAdmin": "设为管理员",
+    "makePlayer": "设为玩家",
+    "revoke": "移除",
+    "confirmRevoke": "移除 {{name}}？其帐户、套牌、好友和历史记录都会被删除，且无法撤销。",
+    "errors": {
+      "forbidden": "你没有执行此操作的权限。",
+      "invalid_email": "这不是有效的邮箱地址。",
+      "already_member": "此人已是成员。",
+      "forbidden_role": "只有所有者可以设置管理员。",
+      "generic": "出错了：{{message}}"
+    }
+  }
+}

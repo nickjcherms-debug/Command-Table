@@ -1,0 +1,49 @@
+{
+  "wall": {
+    "tagline": "Ein privater Tisch für Freunde",
+    "title": "Nur für Mitglieder",
+    "body": "CommandTable ist nur auf Einladung zugänglich. Melde dich mit dem Google-Konto an, an das deine Einladung ging.",
+    "signIn": "Mit Google anmelden",
+    "notInvited": "Dieses Google-Konto steht nicht auf der Einladungsliste. Bitte den Besitzer um eine Einladung und melde dich dann mit der eingeladenen Adresse an.",
+    "disabled": "Dein Zugang wurde deaktiviert. Wende dich an den Besitzer, falls das ein Fehler ist.",
+    "error": "Deine Mitgliedschaft konnte nicht bestätigt werden. Prüfe deine Verbindung und versuche es erneut.",
+    "retry": "Erneut versuchen",
+    "signOut": "Abmelden",
+    "checking": "Mitgliedschaft wird geprüft…"
+  },
+  "admin": {
+    "title": "Mitglieder",
+    "subtitle": "Nur Besitzer und Admins sehen diese Seite.",
+    "notAllowed": "Nur Besitzer und Admins können Mitglieder verwalten.",
+    "inviteHeading": "Freund einladen",
+    "emailLabel": "E-Mail des Google-Kontos",
+    "roleLabel": "Rolle",
+    "rolePlayer": "Spieler",
+    "roleAdmin": "Admin",
+    "roleOwner": "Besitzer",
+    "sendInvite": "Einladung erstellen",
+    "inviteCreated": "Einladung für {{email}} erstellt. Schick ihr oder ihm den Link zur Seite: Anmeldung mit diesem Google-Konto innerhalb von 7 Tagen.",
+    "pendingHeading": "Offene Einladungen",
+    "noPending": "Keine offenen Einladungen.",
+    "expires": "Läuft ab am {{date}}",
+    "cancel": "Zurückziehen",
+    "membersHeading": "Mitglieder",
+    "lastSeen": "Zuletzt gesehen {{date}}",
+    "neverSeen": "Noch nicht gesehen",
+    "statusActive": "Aktiv",
+    "statusDisabled": "Deaktiviert",
+    "disable": "Deaktivieren",
+    "enable": "Aktivieren",
+    "makeAdmin": "Zum Admin machen",
+    "makePlayer": "Zum Spieler machen",
+    "revoke": "Entfernen",
+    "confirmRevoke": "{{name}} entfernen? Konto, Decks, Freunde und Verlauf werden gelöscht. Das lässt sich nicht rückgängig machen.",
+    "errors": {
+      "forbidden": "Dazu fehlt dir die Berechtigung.",
+      "invalid_email": "Das ist keine gültige E-Mail-Adresse.",
+      "already_member": "Diese Person ist bereits Mitglied.",
+      "forbidden_role": "Nur der Besitzer kann Admins ernennen.",
+      "generic": "Etwas ist schiefgelaufen: {{message}}"
+    }
+  }
+}

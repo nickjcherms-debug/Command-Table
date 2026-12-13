@@ -22,6 +22,7 @@ import { useCardDataStore } from "./stores/cardDataStore";
 import { useCloudSyncStore } from "./stores/cloudSyncStore";
 import { useEffectiveOffline } from "./stores/connectivityStore";
 import { MenuPage } from "./pages/MenuPage";
+import { MemberGate } from "./components/members/MemberGate";
 
 const GamePage = lazy(() =>
   import("./pages/GamePage").then((m) => ({ default: m.GamePage })),
@@ -42,6 +43,7 @@ const DraftSpectatorPage = lazy(() =>
 const ReplayPage = lazy(() => import("./pages/ReplayPage").then((m) => ({ default: m.ReplayPage })));
 const OpenDesktopPage = lazy(() => import("./pages/OpenDesktopPage").then((m) => ({ default: m.OpenDesktopPage })));
 const TournamentLandingPage = lazy(() => import("./pages/TournamentLandingPage").then((m) => ({ default: m.TournamentLandingPage })));
+const AdminPage = lazy(() => import("./pages/AdminPage").then((m) => ({ default: m.AdminPage })));
 const TournamentPage = lazy(() => import("./pages/TournamentPage").then((m) => ({ default: m.TournamentPage })));
 
 function DevStrict({ children }: { children: ReactNode }) {
@@ -134,6 +136,7 @@ function AppContent() {
         <SplashScreen progress={progress} onComplete={handleSplashComplete} label={loadLabel} />
       )}
       <ErrorBoundary>
+      <MemberGate>
       <Suspense fallback={<div className="flex min-h-screen items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-2 border-gray-500 border-t-white" /></div>}>
         <Routes>
           {/* Modern app shell (rail + tab bar + single scene) wraps every
@@ -149,6 +152,7 @@ function AppContent() {
             <Route path="/draft/quick" element={<DevStrict><DraftPage /></DevStrict>} />
             <Route path="/tournament" element={<DevStrict><TournamentLandingPage /></DevStrict>} />
             <Route path="/tournament/:code" element={<DevStrict><TournamentPage /></DevStrict>} />
+            <Route path="/admin" element={<DevStrict><AdminPage /></DevStrict>} />
             <Route path="/draft-pod" element={<DraftPodPage />} />
             <Route path="/draft-spectator" element={<DraftSpectatorPage />} />
           </Route>
@@ -159,6 +163,7 @@ function AppContent() {
           <Route path="/open-desktop" element={<OpenDesktopPage />} />
         </Routes>
       </Suspense>
+      </MemberGate>
       </ErrorBoundary>
       <HostControlTile />
       <AppToast />

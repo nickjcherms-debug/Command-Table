@@ -1,0 +1,49 @@
+{
+  "wall": {
+    "tagline": "友人のためのプライベートテーブル",
+    "title": "メンバー限定",
+    "body": "CommandTableは招待制です。招待が送られたGoogleアカウントでログインしてください。",
+    "signIn": "Googleでログイン",
+    "notInvited": "このGoogleアカウントは招待リストにありません。オーナーに招待を依頼し、招待されたメールアドレスでログインしてください。",
+    "disabled": "アクセスが無効になっています。誤りだと思う場合はオーナーに連絡してください。",
+    "error": "メンバー資格を確認できませんでした。接続を確認してもう一度お試しください。",
+    "retry": "再試行",
+    "signOut": "ログアウト",
+    "checking": "メンバー資格を確認しています…"
+  },
+  "admin": {
+    "title": "メンバー",
+    "subtitle": "このページはオーナーと管理者だけが見られます。",
+    "notAllowed": "メンバーを管理できるのはオーナーと管理者だけです。",
+    "inviteHeading": "友人を招待",
+    "emailLabel": "Googleアカウントのメール",
+    "roleLabel": "役割",
+    "rolePlayer": "プレイヤー",
+    "roleAdmin": "管理者",
+    "roleOwner": "オーナー",
+    "sendInvite": "招待を作成",
+    "inviteCreated": "{{email}} の招待を作成しました。サイトのリンクを送ってください。7日以内にそのGoogleアカウントでログインできます。",
+    "pendingHeading": "保留中の招待",
+    "noPending": "保留中の招待はありません。",
+    "expires": "{{date}} に期限切れ",
+    "cancel": "取り消す",
+    "membersHeading": "メンバー",
+    "lastSeen": "最終ログイン {{date}}",
+    "neverSeen": "まだログインなし",
+    "statusActive": "有効",
+    "statusDisabled": "無効",
+    "disable": "無効にする",
+    "enable": "有効にする",
+    "makeAdmin": "管理者にする",
+    "makePlayer": "プレイヤーにする",
+    "revoke": "削除",
+    "confirmRevoke": "{{name}} を削除しますか？アカウント、デッキ、フレンド、履歴が消去されます。元に戻せません。",
+    "errors": {
+      "forbidden": "その操作の権限がありません。",
+      "invalid_email": "有効なメールアドレスではありません。",
+      "already_member": "その人はすでにメンバーです。",
+      "forbidden_role": "管理者を作成できるのはオーナーだけです。",
+      "generic": "問題が発生しました: {{message}}"
+    }
+  }
+}

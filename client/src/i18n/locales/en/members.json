@@ -1,0 +1,49 @@
+{
+  "wall": {
+    "tagline": "A private table for friends",
+    "title": "Members only",
+    "body": "CommandTable is invite-only. Sign in with the Google account your invite was sent to.",
+    "signIn": "Sign in with Google",
+    "notInvited": "That Google account isn't on the invite list. Ask the owner for an invite, then sign in with the invited email.",
+    "disabled": "Your access has been turned off. Ask the owner if you think this is a mistake.",
+    "error": "We couldn't confirm your membership. Check your connection and try again.",
+    "retry": "Try again",
+    "signOut": "Sign out",
+    "checking": "Checking your membership…"
+  },
+  "admin": {
+    "title": "Members",
+    "subtitle": "Only the owner and admins see this page.",
+    "notAllowed": "Only the owner and admins can manage members.",
+    "inviteHeading": "Invite a friend",
+    "emailLabel": "Google account email",
+    "roleLabel": "Role",
+    "rolePlayer": "Player",
+    "roleAdmin": "Admin",
+    "roleOwner": "Owner",
+    "sendInvite": "Create invite",
+    "inviteCreated": "Invite created for {{email}}. Send them the site link: they sign in with that Google account within 7 days.",
+    "pendingHeading": "Pending invites",
+    "noPending": "No pending invites.",
+    "expires": "Expires {{date}}",
+    "cancel": "Cancel",
+    "membersHeading": "Members",
+    "lastSeen": "Last seen {{date}}",
+    "neverSeen": "Not seen yet",
+    "statusActive": "Active",
+    "statusDisabled": "Disabled",
+    "disable": "Disable",
+    "enable": "Enable",
+    "makeAdmin": "Make admin",
+    "makePlayer": "Make player",
+    "revoke": "Revoke",
+    "confirmRevoke": "Revoke {{name}}? Their account, decks, friends and history are deleted. This can't be undone.",
+    "errors": {
+      "forbidden": "You don't have permission for that.",
+      "invalid_email": "That isn't a valid email address.",
+      "already_member": "That person is already a member.",
+      "forbidden_role": "Only the owner can create admins.",
+      "generic": "Something went wrong: {{message}}"
+    }
+  }
+}
