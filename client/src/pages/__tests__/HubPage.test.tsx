@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HubPage } from "../HubPage";
 import { useMemberStore, type MemberRole } from "../../stores/memberStore";
 
+vi.mock("../../components/members/HubSocial", () => ({ HubSocial: () => null }));
 vi.mock("../../hooks/useResumables", () => ({
   useResumables: () => ({ match: null, matchSummary: null, resumeMatch: vi.fn() }),
 }));

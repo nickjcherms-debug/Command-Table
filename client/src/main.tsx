@@ -30,6 +30,7 @@ import { installTelemetry } from "./services/telemetryEvents";
 import { installDeckRecordTracking } from "./services/deckRecords";
 import { initializeHostPlatform } from "./services/platform";
 import { trackMemberSession } from "./services/members/session";
+import { installMatchHistoryRecorder } from "./services/members/matchHistory";
 import { initializeConnectivity } from "./stores/connectivityStore";
 
 export async function bootstrap(): Promise<void> {
@@ -49,6 +50,7 @@ export async function bootstrap(): Promise<void> {
 
   // After legacy migration, so the stored Supabase session is where auth reads it.
   trackMemberSession();
+  installMatchHistoryRecorder();
 
   // StrictMode is scoped inside App.tsx instead of wrapping the root. P2P game
   // sessions own PeerJS resources whose cleanup is intentionally destructive, so

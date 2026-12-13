@@ -77,6 +77,24 @@
     "manageMembers": "メンバーを管理",
     "signOut": "ログアウト",
     "portalLabel": "七つのゲーム世界に囲まれたポータル",
-    "yourTable": "あなたのテーブル"
+    "yourTable": "あなたのテーブル",
+    "friends": "フレンド",
+    "friendsOnline": "フレンド · {{count}}人オンライン",
+    "noFriends": "まだフレンドはいません。下のメンバーを追加しましょう。",
+    "otherMembers": "その他のメンバー",
+    "addFriend": "追加",
+    "accept": "承認",
+    "requested": "申請済み",
+    "remove": "削除",
+    "online": "オンライン",
+    "inMatch": "対戦中",
+    "offline": "オフライン",
+    "recentMatches": "最近の対戦",
+    "noMatches": "終了した対戦がここに表示されます。",
+    "won": "勝利",
+    "lost": "敗北",
+    "draw": "引き分け",
+    "left": "離脱",
+    "vs": "対 {{names}}"
   }
 }
