@@ -174,6 +174,10 @@ invocation_logs = false
 TURN_KEY_ID = "b429545ca78dfcce646ec88fc3f27296"
 # Credential lifetime in seconds (Cloudflare max 48h). 24h covers any session.
 TURN_TTL_SECONDS = "86400"
+# Supabase project for the member gate (src/member-gate.ts). Both are PUBLIC by
+# design, like the client's copies: Row-Level Security is the access control.
+SUPABASE_URL = "https://qqbnemcntgaycgfyesxg.supabase.co"
+SUPABASE_PUBLISHABLE_KEY = "sb_publishable_e0mmox7t_Fuelc5ZGI72wA_pdhaWJPW"
 # Origin allowlist for the /turn-credentials fetch. "*" is fine during rollout
 # (TURN creds are short-lived; worst case is quota use). Tighten for prod, e.g.
 # "https://commandtable.win,http://localhost:5173".

@@ -29,6 +29,7 @@ import { importLegacyStorage, markRemoteLoadOk } from "./services/legacyMigratio
 import { installTelemetry } from "./services/telemetryEvents";
 import { installDeckRecordTracking } from "./services/deckRecords";
 import { initializeHostPlatform } from "./services/platform";
+import { trackMemberSession } from "./services/members/session";
 import { initializeConnectivity } from "./stores/connectivityStore";
 
 export async function bootstrap(): Promise<void> {
@@ -45,6 +46,9 @@ export async function bootstrap(): Promise<void> {
   // Connectivity persistence intentionally hydrates after legacy migration and
   // before any React effect or background registration can own a network path.
   await initializeConnectivity();
+
+  // After legacy migration, so the stored Supabase session is where auth reads it.
+  trackMemberSession();
 
   // StrictMode is scoped inside App.tsx instead of wrapping the root. P2P game
   // sessions own PeerJS resources whose cleanup is intentionally destructive, so
