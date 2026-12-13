@@ -3388,6 +3388,69 @@ mod tests {
         }
     }
 
+    /// CR 702.127a + CR 709.1: an MTGJSON `aftermath` group is a split card, so
+    /// both halves export (the second half keeps its Aftermath keyword) instead
+    /// of collapsing to the first half. Text verified against Scryfall.
+    #[test]
+    fn aftermath_card_exports_both_halves_as_split() {
+        let half = |face: &str, cost: &str, type_: &str, side: &str, text: &str| {
+            let mut card = atomic_single("Commit // Memory", Some("commit-memory-oracle"));
+            card.face_name = Some(face.to_string());
+            card.mana_cost = Some(cost.to_string());
+            card.types = vec![type_.to_string()];
+            card.side = Some(side.to_string());
+            card.layout = "aftermath".to_string();
+            card.text = Some(text.to_string());
+            card
+        };
+        let faces = vec![
+            half(
+                "Commit",
+                "{3}{U}",
+                "Instant",
+                "a",
+                "Put target spell or nonland permanent into its owner's library second from the top.",
+            ),
+            half(
+                "Memory",
+                "{4}{U}{U}",
+                "Sorcery",
+                "b",
+                "Aftermath (Cast this spell only from your graveyard. Then exile it.)\nEach player shuffles their hand and graveyard into their library, then draws seven cards.",
+            ),
+        ];
+        let filter_names = Vec::new();
+        let token_source_metadata = HashMap::new();
+        let rarity_map = HashMap::new();
+        let bracket_lists = BracketLists::default();
+        let ctx = CardWorkCtx {
+            filter_names: &filter_names,
+            token_source_metadata: &token_source_metadata,
+            rarity_map: &rarity_map,
+            bracket_lists: &bracket_lists,
+            trace_enabled: false,
+            #[cfg(feature = "forge")]
+            forge_index: None,
+        };
+
+        let work =
+            build_card_work(&ctx, "Commit // Memory", &faces).expect("aftermath card exports");
+        let entries: BTreeMap<_, _> = work
+            .entries
+            .into_iter()
+            .map(|(key, entry, _)| (key, entry))
+            .collect();
+
+        let commit = &entries["commit"];
+        let memory = &entries["memory"];
+        assert_eq!(commit.face_index, Some(0));
+        assert_eq!(memory.face_index, Some(1));
+        assert_eq!(commit.layout.as_deref(), Some("aftermath"));
+        assert_eq!(memory.layout.as_deref(), Some("aftermath"));
+        assert!(memory.face.keywords.contains(&Keyword::Aftermath));
+        assert!(!commit.face.keywords.contains(&Keyword::Aftermath));
+    }
+
     #[test]
     fn export_layout_keeps_aang_front_face_keywords_face_local() {
         let atomic = load_atomic_fixture();

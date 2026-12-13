@@ -1379,7 +1379,8 @@ fn map_layout_str(s: &str) -> Option<LayoutKind> {
         "transform" => Some(LayoutKind::Transform),
         "adventure" => Some(LayoutKind::Adventure),
         "meld" => Some(LayoutKind::Meld),
-        "split" => Some(LayoutKind::Split),
+        // CR 702.127a + CR 709.1: an exported "aftermath" layout is a split card.
+        "split" | "aftermath" => Some(LayoutKind::Split),
         "flip" => Some(LayoutKind::Flip),
         "omen" => Some(LayoutKind::Omen),
         // CR 702.xxx: Prepare (Strixhaven) — Adventure-family frame. Assign
@@ -1400,6 +1401,12 @@ mod tests {
     use crate::types::card_type::CardType;
     use crate::types::keywords::Keyword;
     use crate::types::mana::ManaCost;
+
+    /// CR 702.127a + CR 709.1: an exported aftermath card loads as a split card.
+    #[test]
+    fn exported_aftermath_layout_loads_as_split() {
+        assert_eq!(map_layout_str("aftermath"), Some(LayoutKind::Split));
+    }
 
     pub(super) fn test_face(name: &str) -> CardFace {
         CardFace {

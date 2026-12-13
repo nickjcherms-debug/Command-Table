@@ -197,7 +197,9 @@ pub enum LayoutKind {
 pub fn map_layout(layout_str: &str) -> LayoutKind {
     match layout_str {
         "normal" | "saga" | "class" | "case" | "leveler" => LayoutKind::Single,
-        "split" => LayoutKind::Split,
+        // CR 702.127a + CR 709.1: MTGJSON tags aftermath cards "aftermath", but
+        // they are split cards; without this arm their second half is dropped.
+        "split" | "aftermath" => LayoutKind::Split,
         "flip" => LayoutKind::Flip,
         "transform" => LayoutKind::Transform,
         "meld" => LayoutKind::Meld,
@@ -19004,6 +19006,12 @@ mod prepare_layout_invariant_tests {
         // `"prepare"` string is the MTGJSON-side marker for the Strixhaven
         // two-face Adventure-family frame.
         assert_eq!(map_layout("prepare"), LayoutKind::Prepare);
+    }
+
+    /// CR 702.127a + CR 709.1: aftermath cards are split cards.
+    #[test]
+    fn mtgjson_layout_aftermath_maps_to_split() {
+        assert_eq!(map_layout("aftermath"), LayoutKind::Split);
     }
 
     #[test]
