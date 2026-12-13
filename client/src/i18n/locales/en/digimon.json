@@ -62,7 +62,15 @@
     "rejected": "That didn't work ({{reason}}).",
     "stalled": "The engine has stopped responding. This is a known preview bug — concede or leave the match to start a new one.",
     "dismiss": "Dismiss",
-    "close": "Close"
+    "close": "Close",
+    "breedingShort": "Raising",
+    "faceDown": "Face down",
+    "memoryYours": "Yours",
+    "memoryTheirs": "Theirs",
+    "inspectHint": "Tap or hover a card to read it.",
+    "effect": "Effect",
+    "inherited": "Inherited effect",
+    "securityEffect": "Security effect"
   },
   "actions": {
     "play": "Play ({{cost}} memory)",
@@ -102,5 +110,20 @@
     "playerWins": "{{name}} wins!",
     "playAgain": "Play again",
     "newSetup": "Change decks"
+  },
+  "log": {
+    "matchStarted": "{{name}} goes first.",
+    "turnStarted": "Turn {{turn}}: {{name}}.",
+    "hatched": "{{name}} hatched {{card}}.",
+    "movedFromBreeding": "{{name}} moved {{card}} to the battle area.",
+    "played": "{{name}} played {{card}}.",
+    "digivolved": "{{name}} digivolved into {{card}}.",
+    "attackPlayer": "{{card}} attacks!",
+    "attackDigimon": "{{card}} attacks {{target}}.",
+    "blocked": "{{card}} blocks.",
+    "securityRevealed": "{{name}}'s security: {{card}}.",
+    "deleted": "Deleted: {{cards}}.",
+    "effect": "{{card}}: {{effect}}",
+    "gameOver": "{{name}} wins."
   }
 }

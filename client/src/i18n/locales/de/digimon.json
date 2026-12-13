@@ -62,7 +62,15 @@
     "rejected": "Das hat nicht geklappt ({{reason}}).",
     "stalled": "Die Engine reagiert nicht mehr. Das ist ein bekannter Fehler der Vorschau – gib auf oder verlasse die Partie, um neu zu starten.",
     "dismiss": "Schließen",
-    "close": "Schließen"
+    "close": "Schließen",
+    "breedingShort": "Aufzucht",
+    "faceDown": "Verdeckt",
+    "memoryYours": "Deins",
+    "memoryTheirs": "Gegner",
+    "inspectHint": "Tippe oder zeige auf eine Karte, um sie zu lesen.",
+    "effect": "Effekt",
+    "inherited": "Vererbter Effekt",
+    "securityEffect": "Sicherheitseffekt"
   },
   "actions": {
     "play": "Spielen ({{cost}} Speicher)",
@@ -102,5 +110,20 @@
     "playerWins": "{{name}} gewinnt!",
     "playAgain": "Nochmal spielen",
     "newSetup": "Decks ändern"
+  },
+  "log": {
+    "matchStarted": "{{name}} beginnt.",
+    "turnStarted": "Zug {{turn}}: {{name}}.",
+    "hatched": "{{name}} brütet {{card}} aus.",
+    "movedFromBreeding": "{{name}} zieht {{card}} in den Kampfbereich.",
+    "played": "{{name}} spielt {{card}}.",
+    "digivolved": "{{name}} digitiert zu {{card}}.",
+    "attackPlayer": "{{card}} greift an!",
+    "attackDigimon": "{{card}} greift {{target}} an.",
+    "blocked": "{{card}} blockt.",
+    "securityRevealed": "Sicherheit von {{name}}: {{card}}.",
+    "deleted": "Gelöscht: {{cards}}.",
+    "effect": "{{card}}: {{effect}}",
+    "gameOver": "{{name}} gewinnt."
   }
 }

@@ -62,7 +62,15 @@
     "rejected": "Impossible ({{reason}}).",
     "stalled": "Le moteur ne répond plus. C'est un bug connu de l'aperçu : abandonne ou quitte la partie pour en lancer une nouvelle.",
     "dismiss": "Fermer",
-    "close": "Fermer"
+    "close": "Fermer",
+    "breedingShort": "Élevage",
+    "faceDown": "Face cachée",
+    "memoryYours": "À toi",
+    "memoryTheirs": "Adverse",
+    "inspectHint": "Touche ou survole une carte pour la lire.",
+    "effect": "Effet",
+    "inherited": "Effet hérité",
+    "securityEffect": "Effet de sécurité"
   },
   "actions": {
     "play": "Jouer ({{cost}} de mémoire)",
@@ -102,5 +110,20 @@
     "playerWins": "{{name}} gagne !",
     "playAgain": "Rejouer",
     "newSetup": "Changer de decks"
+  },
+  "log": {
+    "matchStarted": "{{name}} commence.",
+    "turnStarted": "Tour {{turn}} : {{name}}.",
+    "hatched": "{{name}} fait éclore {{card}}.",
+    "movedFromBreeding": "{{name}} place {{card}} en zone de combat.",
+    "played": "{{name}} joue {{card}}.",
+    "digivolved": "{{name}} digivolve en {{card}}.",
+    "attackPlayer": "{{card}} attaque !",
+    "attackDigimon": "{{card}} attaque {{target}}.",
+    "blocked": "{{card}} bloque.",
+    "securityRevealed": "Sécurité de {{name}} : {{card}}.",
+    "deleted": "Détruits : {{cards}}.",
+    "effect": "{{card}} : {{effect}}",
+    "gameOver": "{{name}} gagne."
   }
 }

@@ -62,7 +62,15 @@
     "rejected": "実行できませんでした（{{reason}}）。",
     "stalled": "エンジンが応答しなくなりました。プレビュー版の既知の不具合です。投了するか対戦を抜けて、新しく始めてください。",
     "dismiss": "閉じる",
-    "close": "閉じる"
+    "close": "閉じる",
+    "breedingShort": "育成",
+    "faceDown": "裏向き",
+    "memoryYours": "自分",
+    "memoryTheirs": "相手",
+    "inspectHint": "カードをタップするかポインターを合わせると内容を確認できます。",
+    "effect": "効果",
+    "inherited": "進化元効果",
+    "securityEffect": "セキュリティ効果"
   },
   "actions": {
     "play": "登場（メモリー{{cost}}）",
@@ -102,5 +110,20 @@
     "playerWins": "{{name}}の勝ち！",
     "playAgain": "もう一度",
     "newSetup": "デッキを変更"
+  },
+  "log": {
+    "matchStarted": "{{name}}の先攻。",
+    "turnStarted": "ターン{{turn}}：{{name}}",
+    "hatched": "{{name}}が{{card}}を孵化。",
+    "movedFromBreeding": "{{name}}が{{card}}をバトルエリアへ移動。",
+    "played": "{{name}}が{{card}}を登場。",
+    "digivolved": "{{name}}が{{card}}に進化。",
+    "attackPlayer": "{{card}}のアタック！",
+    "attackDigimon": "{{card}}が{{target}}にアタック。",
+    "blocked": "{{card}}がブロック。",
+    "securityRevealed": "{{name}}のセキュリティ：{{card}}",
+    "deleted": "消滅：{{cards}}",
+    "effect": "{{card}}：{{effect}}",
+    "gameOver": "{{name}}の勝ち。"
   }
 }

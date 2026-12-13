@@ -135,7 +135,9 @@ function DecisionPrompt({
 }) {
   const { t } = useTranslation("digimon");
   const [picked, setPicked] = useState<string[]>([]);
-  useEffect(() => setPicked([]), [decision.decisionId]);
+  useEffect(() => {
+    setPicked([]);
+  }, [decision.decisionId]);
   const options = decision.options ?? {};
   const respond = (response: DecisionResponse) => submit(respondWith(decision, response));
   const title = decision.promptText || t("title");

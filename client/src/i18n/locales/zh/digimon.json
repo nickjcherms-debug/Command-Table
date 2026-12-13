@@ -62,7 +62,15 @@
     "rejected": "无法执行（{{reason}}）。",
     "stalled": "引擎已停止响应。这是预览版的已知问题——请认输或离开对局后重新开始。",
     "dismiss": "关闭",
-    "close": "关闭"
+    "close": "关闭",
+    "breedingShort": "培育",
+    "faceDown": "背面",
+    "memoryYours": "我方",
+    "memoryTheirs": "对方",
+    "inspectHint": "点击或悬停卡牌即可查看。",
+    "effect": "效果",
+    "inherited": "进化源效果",
+    "securityEffect": "安防效果"
   },
   "actions": {
     "play": "登场（{{cost}} 内存）",
@@ -102,5 +110,20 @@
     "playerWins": "{{name}} 获胜！",
     "playAgain": "再来一局",
     "newSetup": "更换卡组"
+  },
+  "log": {
+    "matchStarted": "{{name}} 先攻。",
+    "turnStarted": "第 {{turn}} 回合：{{name}}",
+    "hatched": "{{name}} 孵化了 {{card}}。",
+    "movedFromBreeding": "{{name}} 将 {{card}} 移到战斗区。",
+    "played": "{{name}} 登场了 {{card}}。",
+    "digivolved": "{{name}} 进化为 {{card}}。",
+    "attackPlayer": "{{card}} 发动攻击！",
+    "attackDigimon": "{{card}} 攻击 {{target}}。",
+    "blocked": "{{card}} 进行阻挡。",
+    "securityRevealed": "{{name}} 的安防：{{card}}",
+    "deleted": "被消灭：{{cards}}",
+    "effect": "{{card}}：{{effect}}",
+    "gameOver": "{{name}} 获胜。"
   }
 }

@@ -62,7 +62,15 @@
     "rejected": "Non è stato possibile ({{reason}}).",
     "stalled": "Il motore non risponde più. È un bug noto dell'anteprima: arrenditi o esci dalla partita per iniziarne un'altra.",
     "dismiss": "Chiudi",
-    "close": "Chiudi"
+    "close": "Chiudi",
+    "breedingShort": "Allevamento",
+    "faceDown": "Coperta",
+    "memoryYours": "Tua",
+    "memoryTheirs": "Avversario",
+    "inspectHint": "Tocca o passa sopra una carta per leggerla.",
+    "effect": "Effetto",
+    "inherited": "Effetto ereditato",
+    "securityEffect": "Effetto sicurezza"
   },
   "actions": {
     "play": "Gioca ({{cost}} di memoria)",
@@ -102,5 +110,20 @@
     "playerWins": "Vince {{name}}!",
     "playAgain": "Gioca ancora",
     "newSetup": "Cambia mazzi"
+  },
+  "log": {
+    "matchStarted": "Inizia {{name}}.",
+    "turnStarted": "Turno {{turn}}: {{name}}.",
+    "hatched": "{{name}} schiude {{card}}.",
+    "movedFromBreeding": "{{name}} sposta {{card}} nell'area di battaglia.",
+    "played": "{{name}} gioca {{card}}.",
+    "digivolved": "{{name}} digievolve in {{card}}.",
+    "attackPlayer": "{{card}} attacca!",
+    "attackDigimon": "{{card}} attacca {{target}}.",
+    "blocked": "{{card}} blocca.",
+    "securityRevealed": "Sicurezza di {{name}}: {{card}}.",
+    "deleted": "Eliminati: {{cards}}.",
+    "effect": "{{card}}: {{effect}}",
+    "gameOver": "Vince {{name}}."
   }
 }
