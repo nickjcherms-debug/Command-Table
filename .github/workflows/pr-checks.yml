@@ -121,3 +121,24 @@ jobs:
           cache-dependency-path: lobby-worker/package-lock.json
       - name: Install and test
         run: cd lobby-worker && npm ci && npm test
+
+  supabase:
+    name: Supabase schema (tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Schema, invite gate and admin rules
+        run: ./scripts/test-supabase.sh

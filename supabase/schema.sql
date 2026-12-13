@@ -7,6 +7,9 @@
 --
 -- Self-hosters who don't run Supabase skip this entirely; the client disables
 -- cloud sync when no Supabase build env is set.
+--
+-- CommandTable runs platform.sql alongside this file: it defines the member
+-- checks (is_active_member) that upsert_backup and these policies rely on.
 
 create table if not exists public.user_backups (
   user_id    uuid        primary key references auth.users (id) on delete cascade,
@@ -76,6 +79,10 @@ declare
 begin
   if v_uid is null then
     raise exception 'not authenticated';
+  end if;
+  -- Defined in platform.sql: disabled members cannot write backups.
+  if not public.is_active_member() then
+    raise exception 'not an active member';
   end if;
 
   select b.revision into v_current
