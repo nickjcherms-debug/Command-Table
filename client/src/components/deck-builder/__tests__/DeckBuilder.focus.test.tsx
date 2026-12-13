@@ -49,8 +49,8 @@ vi.mock("../useDeckBuilder", async () => {
     useDeckBuilder() {
       const deck = { main: [{ name: "Sol Ring", count: 1 }], sideboard: [] };
       const [activeSurface, setActiveSurface] = useState<"deck" | "info">("deck");
-      const [deckView, setDeckView] = useState<"list" | "stack">("list");
-      const [groupMode, setGroupMode] = useState<"type" | "color">("type");
+      const [deckView, setDeckView] = useState<"list" | "stack" | "grid">("list");
+      const [groupMode, setGroupMode] = useState<"type" | "color" | "category">("type");
       const [listContextMenu, setListContextMenu] = useState<{
         cardName: string;
         x: number;
@@ -70,6 +70,13 @@ vi.mock("../useDeckBuilder", async () => {
         justSaved: false,
         setJustSaved: vi.fn(),
         commanders: [],
+        commanderTargets: [],
+        organizer: { categories: [], cards: {} },
+        updateOrganizer: vi.fn(),
+        applyPrintingPolicy: vi.fn(),
+        applyFinish: vi.fn(),
+        handleSetDefaultPrinting: vi.fn(),
+        handleMoveAllCopies: vi.fn(),
         activeSurface,
         setActiveSurface,
         deckView,

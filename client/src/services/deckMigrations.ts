@@ -37,6 +37,7 @@ import {
   isNameEntryArray,
   isObject,
 } from "./canonicalCardNames";
+import { parseDeckOrganizer, renameOrganizerCards } from "./deckOrganizer";
 
 function isNullableStringArray(v: unknown): boolean {
   return v === undefined || v === null || (Array.isArray(v) && v.every((entry) => typeof entry === "string"));
@@ -138,7 +139,12 @@ export async function canonicalizeSavedDeckNames(): Promise<void> {
     .filter(({ deck }) => deckCardNames(deck).some((name) => renamed.has(name)))
     .map(({ snapshot, deck }) => ({
       snapshot,
-      raw: JSON.stringify({ ...deck, ...applyCanonicalNames(deck, renamed) }),
+      raw: JSON.stringify({
+        ...deck,
+        ...applyCanonicalNames(deck, renamed),
+        // The organizer sidecar keys card metadata by name: move it with the rename.
+        ...("organizer" in deck ? { organizer: renameOrganizerCards(parseDeckOrganizer(deck.organizer), renamed) } : {}),
+      }),
     }));
   if (rewrites.length === 0) return;
   await withSavedDeckLibraryOrSkip((txn) => {

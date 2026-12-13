@@ -2,11 +2,12 @@ import { type DeckSleeveRecord, type ProfileSleeve } from "../../services/sleeve
 import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { ScryfallCard } from "../../services/scryfall";
-import { resolveOracleIdSync } from "../../services/scryfall";
+import { getCardPrintingsByName, resolveOracleIdSync, type PrintingEntry } from "../../services/scryfall";
+import { EMPTY_ORGANIZER, choosePrinting, pruneOrganizer, renameOrganizerCards, setDefaultPrinting, type DefaultPrintingPolicy, type DeckOrganizer } from "../../services/deckOrganizer";
 import { usePreferencesStore } from "../../stores/preferencesStore";
 import { useAppNotificationStore } from "../../stores/appToastStore";
 import type { ParsedDeck, DeckEntry, FinishIntent } from "../../services/deckParser";
-import { isCurrentDeckCardTarget, type CommanderTarget, type DeckCardTarget } from "./deckGrouping";
+import { isCurrentDeckCardTarget, printingSource, type BoardGroupMode, type CommanderTarget, type DeckCardTarget } from "./deckGrouping";
 import { resolveCommander } from "../../services/commanderResolution";
 import { addOneCopy, commanderDeckEntry, commanderNames, countDeckEntriesByName, deckEntryKey, deckEntryPrintingKey, deduplicateEntries, expandParsedDeck, parsedDeckHasCards, removeOneCopy, repairParsedDeck, takeOneCopy, toCommanderEntry } from "../../services/deckParser";
 import { evaluateDeckCompatibility, type DeckCompatibilityResult } from "../../services/deckCompatibility";
@@ -20,6 +21,7 @@ import {
   loadSavedDeck,
   loadSavedDeckBracket,
   loadSavedDeckComboDeclaration,
+  loadSavedDeckOrganizer,
   onSavedDeckRewritten,
   saveBuilderDeck,
   requireSavedDeckUnchanged,
@@ -30,14 +32,13 @@ import {
   type SavedDeckSnapshot,
 } from "../../constants/storage";
 import { SavedDeckChangedError, withSavedDeckLibrary } from "../../services/savedDeckTransaction";
-import { canonicalizeDeckNames } from "../../services/canonicalCardNames";
+import { applyCanonicalNames, canonicalNameMap, deckCardNames } from "../../services/canonicalCardNames";
 import { attemptSavedDeckWrite } from "../../services/savedDeckWriteFailure";
 import { loadPreconDeckMap } from "../../hooks/useDecks";
 import { preconDeckEntryToParsedDeck } from "../../services/preconDecks";
 import { useDeckCardData } from "../../hooks/useDeckCardData";
 import type { CardSearchFilters } from "./CardSearch";
 import { hasSearchCriteria } from "./searchFilters";
-import type { GroupMode } from "./deckGrouping";
 import type { DeckSizeRule, GameFormat } from "../../adapter/types";
 import { DECK_CONSTRUCTION_FORMATS, formatMetadata } from "../../data/formatRegistry";
 import {
@@ -186,9 +187,9 @@ export function useDeckBuilder({
   // results grid) is the default; "info" is the commander + stats rail.
   const [activeSurface, setActiveSurface] = useState<"deck" | "info">("deck");
   // Visual representation of the deck within the main canvas.
-  const [deckView, setDeckView] = useState<"list" | "stack">("list");
+  const [deckView, setDeckView] = useState<DeckView>("list");
   // How the main deck is sub-grouped within the canvas (by card type or color).
-  const [groupMode, setGroupMode] = useState<GroupMode>("type");
+  const [groupMode, setGroupMode] = useState<BoardGroupMode>("type");
   // Unsaved-changes flag: set on any deck mutation.
   // Drives the leave/load confirmation and the beforeunload guard.
   const [dirty, setDirty] = useState(false);
@@ -198,6 +199,21 @@ export function useDeckBuilder({
     editRevision.current += 1;
     setDirty(true);
   }, []);
+  // Builder-only categories, labels, owned flags, notes and the default printing.
+  const [organizer, setOrganizer] = useState<DeckOrganizer>(EMPTY_ORGANIZER);
+  const liveOrganizer = useRef(organizer);
+  const publishOrganizer = useCallback((next: DeckOrganizer) => {
+    liveOrganizer.current = next;
+    setOrganizer(next);
+  }, []);
+  const updateOrganizer = useCallback((update: (prev: DeckOrganizer) => DeckOrganizer) => {
+    const next = update(liveOrganizer.current);
+    if (next === liveOrganizer.current) return;
+    markDirty();
+    publishOrganizer(next);
+  }, [markDirty, publishOrganizer]);
+  // Set once the printing-policy resolver exists, below; adding a card reads it.
+  const applyPrintingPolicyRef = useRef<ApplyPrintingPolicy | null>(null);
   // Bumped whenever the editor switches to another deck: a Load, or a Clone that opens its copy.
   const deckIdentityRevision = useRef(0);
   interface EditorCapture {
@@ -450,11 +466,16 @@ export function useDeckBuilder({
     setActiveSurface("deck");
   }, []);
 
-  const handleAddCard = useCallback((card: ScryfallCard) => {
+  const handleAddCard = useCallback((card: ScryfallCard, section: "main" | "sideboard" = "main") => {
     cacheCards([card]);
     markDirty();
 
-    setDeck((prev) => ({ ...prev, main: addOneCopy(prev.main, card.name) }));
+    setDeck((prev) => ({ ...prev, [section]: addOneCopy(prev[section], card.name) }));
+    // A card without a chosen printing takes the deck's default printing.
+    const policy = liveOrganizer.current.defaultPrinting;
+    const added = liveEditor.current.deck[section].find((row) =>
+      row.name === card.name && row.sourcePrinting?.selection !== "explicit");
+    if (policy && added) void applyPrintingPolicyRef.current?.([{ entry: added, section }], policy);
   }, [cacheCards, markDirty, setDeck]);
 
   const handleAddSupplementary = useCallback((section: SupplementarySection, name: string) => {
@@ -617,6 +638,86 @@ export function useDeckBuilder({
     [replaceOnePrinting],
   );
 
+  /** Gives every copy of one row `replacement`'s printing and finish. */
+  const replaceRowPrinting = useCallback(
+    (target: DeckCardTarget, replacement: Omit<DeckEntry, "count">) => {
+      if (target.section === "commander") {
+        replaceOnePrinting(target, { ...replacement, count: 1 });
+        return;
+      }
+      const { section } = target;
+      const key = deckEntryKey(target.entry);
+      const current = liveEditor.current.deck[section].find((row) => row.count > 0 && deckEntryKey(row) === key);
+      if (!current) return;
+      const next: DeckEntry = { ...replacement, count: current.count };
+      if (deckEntryKey(next) === key) return;
+      markDirty();
+      setDeck((prev) => ({
+        ...prev,
+        [section]: deduplicateEntries(prev[section].map((row) => (deckEntryKey(row) === key ? next : row))),
+      }));
+    },
+    [markDirty, replaceOnePrinting, setDeck],
+  );
+
+  /** Re-prints each target by `policy`; a card with no qualifying printing is skipped. */
+  const applyPrintingPolicy = useCallback<ApplyPrintingPolicy>(async (targets, policy) => {
+    const outcomes = await Promise.all(targets.map(async (target) => {
+      const printings = await getCardPrintingsByName(target.entry.name).catch((): PrintingEntry[] => []);
+      const chosen = choosePrinting(printings, policy);
+      if (!chosen) return false;
+      const finishIntent = finishAvailable(target.entry.finishIntent, chosen);
+      replaceRowPrinting(target, {
+        name: target.entry.name,
+        sourcePrinting: { ...printingSource(chosen), selection: "explicit" },
+        ...(finishIntent ? { finishIntent } : {}),
+      });
+      return true;
+    }));
+    const changed = outcomes.filter(Boolean).length;
+    return { changed, skipped: outcomes.length - changed };
+  }, [replaceRowPrinting]);
+  applyPrintingPolicyRef.current = applyPrintingPolicy;
+
+  /** Sets one finish on each target; a chosen printing that lacks it is skipped. */
+  const applyFinish = useCallback(async (targets: DeckCardTarget[], finish: FinishIntent | undefined) => {
+    const outcomes = await Promise.all(targets.map(async (target) => {
+      const { name, sourcePrinting } = target.entry;
+      if (finish) {
+        // A chosen printing must come in the finish; an unchosen one needs some paper printing that does.
+        const printings = await getCardPrintingsByName(name).catch((): PrintingEntry[] => []);
+        const candidates = sourcePrinting
+          ? printings.filter((candidate) =>
+            candidate.set.toLowerCase() === sourcePrinting.setCode.toLowerCase()
+            && candidate.collector_number === sourcePrinting.collectorNumber)
+          : printings.filter((candidate) => !candidate.games || candidate.games.includes("paper"));
+        if (candidates.length > 0 && !candidates.some((candidate) => finishAvailable(finish, candidate) !== undefined)) {
+          return false;
+        }
+      }
+      replaceRowPrinting(target, {
+        name,
+        ...(sourcePrinting ? { sourcePrinting } : {}),
+        ...(finish ? { finishIntent: finish } : {}),
+      });
+      return true;
+    }));
+    const changed = outcomes.filter(Boolean).length;
+    return { changed, skipped: outcomes.length - changed };
+  }, [replaceRowPrinting]);
+
+  /** Stores the deck's default printing and applies it to every card without a chosen one. */
+  const handleSetDefaultPrinting = useCallback(async (policy: DefaultPrintingPolicy | undefined) => {
+    updateOrganizer((prev) => setDefaultPrinting(prev, policy));
+    if (!policy) return { changed: 0, skipped: 0 };
+    const current = liveEditor.current.deck;
+    const targets = (["main", "sideboard"] as const).flatMap((section) =>
+      current[section]
+        .filter((entry) => entry.sourcePrinting?.selection !== "explicit")
+        .map((entry): DeckCardTarget => ({ entry, section })));
+    return applyPrintingPolicy(targets, policy);
+  }, [applyPrintingPolicy, updateOrganizer]);
+
   const handleResetPrinting = useCallback(
     (target: DeckCardTarget) => replaceOnePrinting(target, { name: target.entry.name, count: 1 }),
     [replaceOnePrinting],
@@ -640,6 +741,26 @@ export function useDeckBuilder({
       });
     },
     [deck, markDirty, setDeck],
+  );
+
+  /** Moves every copy of one row between the main deck and the sideboard. */
+  const handleMoveAllCopies = useCallback(
+    (entry: DeckEntry, from: "main" | "sideboard") => {
+      const to = from === "main" ? "sideboard" : "main";
+      const key = deckEntryKey(entry);
+      if (!liveEditor.current.deck[from].some((row) => row.count > 0 && deckEntryKey(row) === key)) return;
+      markDirty();
+      setDeck((prev) => {
+        const current = prev[from].find((row) => row.count > 0 && deckEntryKey(row) === key);
+        if (!current) return prev;
+        return {
+          ...prev,
+          [from]: prev[from].filter((row) => deckEntryKey(row) !== key),
+          [to]: deduplicateEntries([...prev[to], { ...current }]),
+        };
+      });
+    },
+    [markDirty, setDeck],
   );
 
   // User edits to the name, format and bracket advance editRevision like card edits, so a save that completes
@@ -751,7 +872,8 @@ export function useDeckBuilder({
       applyDeckToEditor(resolved);
     }
     // The editor can still hold spellings the saved-deck name repair already replaced.
-    const data = serializeSavedDeck(await canonicalizeDeckNames(resolved), format, bracket, comboDeclaration);
+    const canonical = await canonicalizeForSave(resolved, liveOrganizer.current);
+    const data = serializeSavedDeck(canonical.deck, format, bracket, comboDeclaration, canonical.organizer);
     const nextName = deckName.trim();
     const claimsEditor = () => !editorChangedSince(captured).reloaded;
     let writtenSleeve: DeckSleeveRecord | undefined;
@@ -817,7 +939,8 @@ export function useDeckBuilder({
     // capture it now, before any await lets a Load or rename-Save race this transaction.
     const folderAtClick = sourceAtClick ? getDeckMeta(sourceAtClick.name)?.folderId ?? null : null;
     const base = deckName.trim() || "Untitled Deck";
-    const data = serializeSavedDeck(await canonicalizeDeckNames(currentDeck), format, bracket, comboDeclaration);
+    const canonical = await canonicalizeForSave(currentDeck, liveOrganizer.current);
+    const data = serializeSavedDeck(canonical.deck, format, bracket, comboDeclaration, canonical.organizer);
     const cloned = await attemptSavedDeckWrite("clone", () =>
       withSavedDeckLibrary((txn) => {
         const name = freeDeckName(txn, `${base} copy`, (i) => `${base} copy ${i}`);
@@ -892,6 +1015,7 @@ export function useDeckBuilder({
       pendingSleeve.current = undefined;
       setBracket(getPreconBracket(deckId) ?? null);
       setComboDeclaration(UNDECLARED_COMBO);
+      publishOrganizer(EMPTY_ORGANIZER);
       return true;
     }
     const persisted = JSON.parse(stored.raw) as ParsedDeck & { format?: string };
@@ -916,8 +1040,9 @@ export function useDeckBuilder({
     pendingSleeve.current = undefined;
     setBracket(loadSavedDeckBracket(name));
     setComboDeclaration(loadSavedDeckComboDeclaration(name));
+    publishOrganizer(loadSavedDeckOrganizer(name));
     return true;
-  }, [applyDeckToEditor, onFormatChange, captureEditor, editorChangedSince]);
+  }, [applyDeckToEditor, onFormatChange, captureEditor, editorChangedSince, publishOrganizer]);
 
   // Returns the "keepMine" save's outcome, `"loaded"` once "load" actually replaced the editor,
   // or undefined for "dismiss" or a "load" that bailed, so a caller that resolved a conflict
@@ -1205,6 +1330,12 @@ export function useDeckBuilder({
     handleMoveCard,
     handleChangePrinting,
     handleResetPrinting,
+    handleMoveAllCopies,
+    organizer,
+    updateOrganizer,
+    applyPrintingPolicy,
+    applyFinish,
+    handleSetDefaultPrinting,
     handleImport,
     handleDeckNameChange,
     handleFormatChange,
@@ -1225,4 +1356,50 @@ export function useDeckBuilder({
     handleSetCompanion,
     handleRemoveCompanion,
   };
+}
+
+export type DeckView = "list" | "stack" | "grid";
+
+export type ApplyPrintingPolicy = (
+  targets: DeckCardTarget[],
+  policy: DefaultPrintingPolicy,
+) => Promise<{ changed: number; skipped: number }>;
+
+/** `intent` when `printing` comes in that finish, else undefined (non-foil). */
+function finishAvailable(intent: FinishIntent | undefined, printing: PrintingEntry): FinishIntent | undefined {
+  const finishes = printing.finishes ?? [];
+  switch (intent) {
+    case undefined: return undefined;
+    case "etched": return finishes.includes("etched") ? "etched" : undefined;
+    case "foil":
+    case "surge":
+      if (!finishes.includes("foil")) return undefined;
+      return printing.promo_types?.includes("surgefoil") ? "surge" : "foil";
+  }
+}
+
+/**
+ * The deck and organizer a save stores: the engine's canonical card names (as
+ * `canonicalizeDeckNames`), with card metadata moved to them and kept only for
+ * cards still in the deck. Names stay as typed when the engine cannot answer.
+ */
+async function canonicalizeForSave(deck: ParsedDeck, organizer: DeckOrganizer) {
+  let renamed = new Map<string, string>();
+  try {
+    renamed = await canonicalNameMap(deckCardNames(deck));
+  } catch {
+    // Keep the names as typed, as canonicalizeDeckNames does.
+  }
+  const canonical = applyCanonicalNames(deck, renamed);
+  return { deck: canonical, organizer: organizerFor(canonical, renameOrganizerCards(organizer, renamed)) };
+}
+
+/** The organizer a save stores: metadata only for cards still in the deck. */
+function organizerFor(deck: ParsedDeck, organizer: DeckOrganizer): DeckOrganizer {
+  const names = new Set([
+    ...deck.main.map((entry) => entry.name),
+    ...deck.sideboard.map((entry) => entry.name),
+    ...commanderNames(deck.commander),
+  ]);
+  return pruneOrganizer(organizer, names);
 }

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { deckEntryKey, type DeckEntry } from "../../services/deckParser";
@@ -48,6 +49,10 @@ export interface MoveListProps {
   /** Optional per-section header accent (leading bar + title tint). Omitted by
    *  the flat sideboard/BO3-modal lists, which keep the plain gray header. */
   accent?: GroupAccent;
+  /** Forwarded to each row. See `CardEntryRowProps.onOpenDetails`. */
+  onOpenDetails?: (entry: DeckEntry, section: "main" | "sideboard") => void;
+  /** A small marker after each row's name (label, owned). */
+  renderBadge?: (entry: DeckEntry) => ReactNode;
 }
 
 export function MoveList({
@@ -70,6 +75,8 @@ export function MoveList({
   onOpenArtPicker,
   moveTargetLabel,
   accent,
+  onOpenDetails,
+  renderBadge,
 }: MoveListProps) {
   const { t } = useTranslation("deck-builder");
   if (entries.length === 0 && !alwaysShow) return null;
@@ -118,6 +125,8 @@ export function MoveList({
             density={density}
             onOpenArtPicker={onOpenArtPicker}
             moveTargetLabel={moveTargetLabel}
+            onOpenDetails={onOpenDetails}
+            badge={renderBadge?.(entry)}
           />
         ))
       )}

@@ -162,6 +162,29 @@ describe("canonicalizeSavedDeckNames", () => {
     expect(record.commander).toEqual([{ ...commander, name: "The Wandering Minstrel" }]);
   });
 
+  it("moves the organizer's card metadata to the canonical names", async () => {
+    const key = STORAGE_KEY_PREFIX + "Organized";
+    localStorage.setItem(key, JSON.stringify({
+      format: "Modern",
+      main: [{ count: 1, name: "lightning bolt" }, { count: 1, name: "Shock" }],
+      sideboard: [],
+      organizer: {
+        categories: ["Removal"],
+        cards: { "lightning bolt": { categories: ["Removal"], owned: true }, Shock: { categories: ["Removal"] } },
+      },
+    }));
+    mocks.canonicalCardNames.mockImplementation(renameTo({ "lightning bolt": "Lightning Bolt" }));
+
+    await canonicalizeSavedDeckNames();
+
+    const stored = JSON.parse(localStorage.getItem(key) ?? "{}");
+    expect(stored.main.map((entry: { name: string }) => entry.name)).toEqual(["Lightning Bolt", "Shock"]);
+    expect(stored.organizer.cards).toEqual({
+      Shock: { categories: ["Removal"] },
+      "Lightning Bolt": { categories: ["Removal"], owned: true },
+    });
+  });
+
   it("rewrites saved decks to the engine's canonical names", async () => {
     localStorage.setItem(
       STORAGE_KEY_PREFIX + "A",

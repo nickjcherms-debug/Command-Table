@@ -11,7 +11,10 @@ import type { GameFormat } from "../../adapter/types";
 import { DeckCardContextMenu } from "./DeckCardContextMenu";
 import { PrintingPickerModal } from "./PrintingPickerModal";
 import { mouseHoverPreview, type CardHoverHandler } from "./hoverPreview";
-import { commanderRowKey, isCurrentDeckCardTarget, type CommanderTarget, groupAccent, groupKey, groupRank, printingLabel, repeatedEntryNames, useDeckCardMenuTrigger, useDeckEntryPrinting, useHasAlternatePrintings, type ChangeDeckCardPrinting, type DeckCardTarget, type DeckGroup, type GroupMode } from "./deckGrouping";
+import { boardSectionFor, boardSectionOrder, commanderRowKey, deckCardSelectionKey, isCurrentDeckCardTarget, type BoardGroupMode, type BoardSection, type CommanderTarget, groupAccent, printingLabel, repeatedEntryNames, useDeckCardMenuTrigger, useDeckEntryPrinting, useHasAlternatePrintings, type ChangeDeckCardPrinting, type DeckCardTarget, type DeckGroup, type GroupAccent } from "./deckGrouping";
+import { EMPTY_ORGANIZER, type DeckCardMeta, type DeckOrganizer } from "../../services/deckOrganizer";
+import { hasDragPayload, readDragPayload, writeDragPayload, type DeckDragPayload, type DeckDropTarget } from "./deckDragData";
+import { CardMetaBadges } from "./CardMetaBadges";
 import { isMaybeboardPolicy, useSideboardPolicy } from "./useSideboardPolicy";
 
 interface DeckStackProps {
@@ -33,8 +36,21 @@ interface DeckStackProps {
   /** Deck format — resolves the sideboard policy so the second section
    *  is labelled "Sideboard" or "Maybeboard" consistently with the list view. */
   format?: GameFormat;
-  /** Whether the main deck is sub-grouped by card type or by color. */
-  groupMode: GroupMode;
+  /** Whether the main deck is sub-grouped by card type, color or category. */
+  groupMode: BoardGroupMode;
+  /** The deck's categories and per-card labels, owned flags and notes. */
+  organizer?: DeckOrganizer;
+  /** "stack": overlapping columns, one per section (Archidekt). "grid": tiles. */
+  layout?: "stack" | "grid";
+  /** Opens the card-details window. */
+  onOpenDetails?: (target: DeckCardTarget) => void;
+  /** Multi-select: when set, tapping a card toggles it instead. */
+  selectedKeys?: ReadonlySet<string>;
+  onToggleSelect?: (target: Exclude<DeckCardTarget, CommanderTarget>) => void;
+  /** A card dragged from the deck or the search results onto a section. */
+  onDropCard?: (target: DeckDropTarget, payload: DeckDragPayload) => void;
+  /** Removes a custom category from the deck (its cards keep their other ones). */
+  onDeleteCategory?: (category: string) => void;
   onChangePrinting?: ChangeDeckCardPrinting;
   onResetPrinting?: (target: DeckCardTarget) => void;
   /** Stable deck surface restored after the nested printing picker closes. */
@@ -45,23 +61,27 @@ type DeckStackSection = "commander" | "main" | "sideboard";
 
 interface DeckStackItem extends DeckEntry {
   section: DeckStackSection;
-  groupTitle: DeckGroup | null;
+  boardSection: BoardSection | null;
+  meta?: DeckCardMeta;
   sortKey: [number, number, string];
   scryfallId?: string;
   printingLabel?: string;
   commanderTarget?: CommanderTarget;
 }
 
-type DeckStackTitle = DeckGroup | "maybeboardGroup" | "sideboardGroup";
-
 interface DeckStackGroup {
   key: string;
-  title: DeckStackTitle | null;
+  /** Display title; null for an untitled lane body. */
+  title: string | null;
+  accent?: GroupAccent;
   entries: DeckStackItem[];
+  dropTarget?: DeckDropTarget;
 }
 
 const CARD_HEIGHT = 156;
 const CARD_WIDTH = 112;
+/** The strip of each card left showing in an overlapping stack column. */
+const STACK_PEEK = 28;
 
 function sortDeckStackItems(items: DeckStackItem[]): DeckStackItem[] {
   const next = [...items];
@@ -80,8 +100,10 @@ function createDeckStackItems(
   commanders: string[],
   commanderTargets: CommanderTarget[] | undefined,
   cardDataCache: Map<string, ScryfallCard>,
-  mode: GroupMode,
+  mode: BoardGroupMode,
+  organizer: DeckOrganizer,
   translate: Parameters<typeof printingLabel>[2],
+  groupLabel: (group: DeckGroup) => string,
 ): Record<DeckStackSection, DeckStackItem[]> {
   const commandersItems: DeckStackItem[] = [];
   const slots = commanderTargets
@@ -96,7 +118,8 @@ function createDeckStackItems(
       printingLabel: printingLabel(entry, new Set(), translate, true),
       scryfallId: card?.id,
       section: "commander",
-      groupTitle: null,
+      boardSection: null,
+      meta: organizer.cards[name],
       sortKey: [0, card?.cmc ?? 0, name.toLowerCase()],
     });
   }
@@ -105,13 +128,15 @@ function createDeckStackItems(
   const mainRepeatedNames = repeatedEntryNames(deck.main);
   for (const entry of deck.main) {
     const card = cardDataCache.get(entry.name);
+    const boardSection = boardSectionFor(mode, card, entry.name, organizer, groupLabel);
     mainItems.push({
       ...entry,
       scryfallId: card?.id,
       printingLabel: printingLabel(entry, mainRepeatedNames, translate),
       section: "main",
-      groupTitle: groupKey(mode, card),
-      sortKey: [groupRank(mode, card), card?.cmc ?? 0, entry.name.toLowerCase()],
+      boardSection,
+      meta: organizer.cards[entry.name],
+      sortKey: [boardSection.rank, card?.cmc ?? 0, entry.name.toLowerCase()],
     });
   }
 
@@ -119,13 +144,15 @@ function createDeckStackItems(
   const sideboardRepeatedNames = repeatedEntryNames(deck.sideboard);
   for (const entry of deck.sideboard) {
     const card = cardDataCache.get(entry.name);
+    const boardSection = boardSectionFor(mode, card, entry.name, organizer, groupLabel);
     sideboardItems.push({
       ...entry,
       scryfallId: card?.id,
       printingLabel: printingLabel(entry, sideboardRepeatedNames, translate),
       section: "sideboard",
-      groupTitle: groupKey(mode, card),
-      sortKey: [groupRank(mode, card), card?.cmc ?? 0, entry.name.toLowerCase()],
+      boardSection,
+      meta: organizer.cards[entry.name],
+      sortKey: [boardSection.rank, card?.cmc ?? 0, entry.name.toLowerCase()],
     });
   }
 
@@ -140,34 +167,27 @@ function totalCards(entries: DeckEntry[]): number {
   return entries.reduce((sum, entry) => sum + entry.count, 0);
 }
 
-function buildGroups(entries: DeckStackItem[]): DeckStackGroup[] {
-  if (entries.length === 0) return [];
-
-  const groups: DeckStackGroup[] = [];
-  let currentTitle: DeckGroup | null = null;
-  let currentEntries: DeckStackItem[] = [];
-
-  const flush = () => {
-    if (currentTitle === null || currentEntries.length === 0) return;
-    groups.push({
-      key: `group-${currentTitle}`,
-      title: currentTitle,
-      entries: currentEntries,
-    });
-  };
-
+/**
+ * The main deck's sections in display order. Custom categories show even when
+ * empty, so a new category is a drop target before it holds any card.
+ */
+function buildGroups(entries: DeckStackItem[], order: readonly BoardSection[]): DeckStackGroup[] {
+  const bySection = new Map<string, DeckStackItem[]>();
   for (const entry of entries) {
-    if (currentTitle !== entry.groupTitle) {
-      flush();
-      currentTitle = entry.groupTitle;
-      currentEntries = [entry];
-      continue;
-    }
-    currentEntries.push(entry);
+    if (!entry.boardSection) continue;
+    const bucket = bySection.get(entry.boardSection.key);
+    if (bucket) bucket.push(entry);
+    else bySection.set(entry.boardSection.key, [entry]);
   }
-
-  flush();
-  return groups;
+  return order
+    .filter((section) => bySection.has(section.key) || section.category !== undefined)
+    .map((section) => ({
+      key: `group-${section.key}`,
+      title: section.label,
+      accent: section.accent,
+      entries: bySection.get(section.key) ?? [],
+      dropTarget: { kind: "section", section },
+    }));
 }
 
 function DeckStackCard({
@@ -184,9 +204,13 @@ function DeckStackCard({
   onContextMenu,
   onOpenCommanderPicker,
   onSetAsCommander,
+  onOpenDetails,
+  selected,
+  onToggleSelect,
+  draggable,
 }: {
   item: DeckStackItem;
-  zIndex: number;
+  zIndex?: number;
   className?: string;
   canAdd: boolean;
   isMaybeboard: boolean;
@@ -198,9 +222,18 @@ function DeckStackCard({
   onContextMenu?: (item: DeckStackItem, x: number, y: number) => void;
   onOpenCommanderPicker?: DeckStackProps["onOpenCommanderPicker"];
   onSetAsCommander?: DeckStackProps["onSetAsCommander"];
+  onOpenDetails?: DeckStackProps["onOpenDetails"];
+  /** Defined while multi-select is on: whether this card is selected. */
+  selected?: boolean;
+  onToggleSelect?: DeckStackProps["onToggleSelect"];
+  draggable?: boolean;
 }) {
   const { t } = useTranslation("deck-builder");
   const { oracleId, scryfallId } = useDeckEntryPrinting(item);
+  const target: DeckCardTarget | undefined = item.section === "commander"
+    ? item.commanderTarget
+    : { entry: item, section: item.section };
+  const selecting = selected !== undefined && item.section !== "commander";
   const { src, isLoading, rungs, advanceFailedSource } = useCardImage(item.name, {
     size: "normal", sourcePrinting: item.sourcePrinting, scryfallId,
   });
@@ -261,9 +294,19 @@ function DeckStackCard({
       data-card-name={isCommander ? item.name.toLowerCase() : undefined}
       data-commander-row={isCommander ? "" : undefined}
       style={{ zIndex, width: CARD_WIDTH }}
-      // Tap previews the card on touch; hover previews on mouse (guarded so the
+      draggable={draggable}
+      onDragStart={draggable && item.section !== "commander" ? (event) => {
+        writeDragPayload(event.dataTransfer, { source: "deck", section: item.section as "main" | "sideboard", key: deckEntryKey(item) });
+      } : undefined}
+      // A tap toggles the card while selecting, else opens its details (or, with
+      // no details window, previews it); hover previews on mouse (guarded so the
       // touch-compat mouseleave can't tear down the overlay the tap just opened).
-      onClick={() => { if (!menuTrigger.firedRef.current) onCardHover?.(hoverInfo); }}
+      onClick={() => {
+        if (menuTrigger.firedRef.current) return;
+        if (selecting && item.section !== "commander") onToggleSelect?.({ entry: item, section: item.section });
+        else if (onOpenDetails && target) onOpenDetails(target);
+        else onCardHover?.(hoverInfo);
+      }}
       {...mouseHoverPreview(onCardHover, hoverInfo)}
       {...menuTrigger.handlers}
     >
@@ -271,9 +314,21 @@ function DeckStackCard({
         className={`group relative overflow-hidden rounded-xl bg-black/35 shadow-[0_16px_36px_rgba(0,0,0,0.32)] ${
           isCommander
             ? "border-2 border-fuchsia-300/80 ring-2 ring-fuchsia-500/40"
-            : "border border-white/12"
+            : selected
+              ? "border-2 border-sky-300 ring-2 ring-sky-400/60"
+              : "border border-white/12"
         }`}
       >
+        {selecting && (
+          <input
+            type="checkbox"
+            checked={selected}
+            onClick={(event) => event.stopPropagation()}
+            onChange={() => { if (item.section !== "commander") onToggleSelect?.({ entry: item, section: item.section }); }}
+            aria-label={t("organizer.selectCard", { name: controlName })}
+            className="absolute bottom-2 left-2 z-20 h-5 w-5 accent-sky-400"
+          />
+        )}
         <div className="absolute left-2 top-2 z-10 flex items-center gap-1">
           <span className="rounded-full bg-black/80 px-2 py-0.5 text-[10px] font-semibold text-white">
             {item.count}x
@@ -283,6 +338,7 @@ function DeckStackCard({
               {t("stack.commanderBadge")}
             </span>
           )}
+          <CardMetaBadges meta={item.meta} />
           {hasAlternates && (item.commanderTarget && onOpenCommanderPicker ? (
             <button
               type="button"
@@ -316,6 +372,18 @@ function DeckStackCard({
             title={canAdd ? t("stack.addOne", { name: controlName }) : t("stack.copyLimit", { name: controlName })}
           >
             +
+          </button>
+        )}
+        {onOpenDetails && target && !selecting && (
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              onOpenDetails(target);
+            }}
+            className="sr-only focus:not-sr-only focus:absolute focus:bottom-2 focus:left-2 focus:z-20 focus:rounded-full focus:bg-black/80 focus:px-2 focus:py-1 focus:text-[10px] focus:text-white"
+          >
+            {t("organizer.openDetails", { name: controlName })}
           </button>
         )}
         <button
@@ -386,9 +454,10 @@ function DeckStackSectionLane({
   badge,
   entries,
   emptyLabel,
-  showGroupSections = false,
+  sectionOrder,
   extraGroups,
   isMaybeboard,
+  layout,
   onAddCard,
   canAddCard,
   onRemoveCard,
@@ -399,16 +468,23 @@ function DeckStackSectionLane({
   onOpenCommanderPicker,
   onSetAsCommander,
   isCommanderEligible,
+  onOpenDetails,
+  selectedKeys,
+  onToggleSelect,
+  onDropCard,
+  onDeleteCategory,
 }: {
   title: string;
   badge: string;
   entries: DeckStackItem[];
   emptyLabel: string;
-  showGroupSections?: boolean;
+  /** Splits the lane into sections in this order; omitted = one untitled body. */
+  sectionOrder?: readonly BoardSection[];
   /** Extra groups rendered after the main groups (e.g. Sideboard appended
    *  to the Main Deck lane below the Lands subsection). */
   extraGroups?: DeckStackGroup[];
   isMaybeboard: boolean;
+  layout: "stack" | "grid";
   onAddCard: (entry: DeckEntry) => void;
   canAddCard: (item: DeckStackItem) => boolean;
   onRemoveCard: (entry: DeckEntry, section: "main" | "sideboard") => void;
@@ -419,14 +495,106 @@ function DeckStackSectionLane({
   onOpenCommanderPicker?: DeckStackProps["onOpenCommanderPicker"];
   onSetAsCommander?: DeckStackProps["onSetAsCommander"];
   isCommanderEligible?: DeckStackProps["isCommanderEligible"];
+  onOpenDetails?: DeckStackProps["onOpenDetails"];
+  selectedKeys?: ReadonlySet<string>;
+  onToggleSelect?: DeckStackProps["onToggleSelect"];
+  onDropCard?: DeckStackProps["onDropCard"];
+  onDeleteCategory?: DeckStackProps["onDeleteCategory"];
 }) {
   const { t } = useTranslation("deck-builder");
   const groups = useMemo(() => {
-    const base = showGroupSections
-      ? buildGroups(entries)
+    const base: DeckStackGroup[] = sectionOrder
+      ? buildGroups(entries, sectionOrder)
       : [{ key: "all", title: null, entries }];
     return extraGroups && extraGroups.length > 0 ? [...base, ...extraGroups] : base;
-  }, [entries, showGroupSections, extraGroups]);
+  }, [entries, sectionOrder, extraGroups]);
+  const [dropHover, setDropHover] = useState<string | null>(null);
+
+  const dropProps = (group: DeckStackGroup) => {
+    const target = group.dropTarget;
+    if (!onDropCard || !target) return {};
+    return {
+      onDragOver: (event: React.DragEvent) => {
+        if (!hasDragPayload(event.dataTransfer)) return;
+        event.preventDefault();
+        if (dropHover !== group.key) setDropHover(group.key);
+      },
+      onDragLeave: (event: React.DragEvent) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropHover(null);
+      },
+      onDrop: (event: React.DragEvent) => {
+        setDropHover(null);
+        const payload = readDragPayload(event.dataTransfer);
+        if (!payload) return;
+        event.preventDefault();
+        onDropCard(target, payload);
+      },
+    };
+  };
+
+  const renderCard = (item: DeckStackItem, itemIndex: number, group: DeckStackGroup) => {
+    const selectable = selectedKeys && item.section !== "commander";
+    return (
+      <DeckStackCard
+        key={item.commanderTarget ? commanderRowKey(item.commanderTarget) : `${item.section}:${deckEntryKey(item)}`}
+        item={item}
+        zIndex={layout === "grid" ? group.entries.length - itemIndex : undefined}
+        className={layout === "stack"
+          ? `shrink-0 transition-[margin] duration-150 first:mt-0 [&:hover+div]:!-mt-3 [&:focus-within+div]:!-mt-3`
+          : undefined}
+        canAdd={canAddCard(item)}
+        isMaybeboard={isMaybeboard}
+        onAddCard={onAddCard}
+        onRemoveCard={onRemoveCard}
+        onMoveCard={onMoveCard}
+        onRemoveCommander={onRemoveCommander}
+        onCardHover={onCardHover}
+        onContextMenu={onContextMenu}
+        onOpenCommanderPicker={onOpenCommanderPicker}
+        onSetAsCommander={item.section === "main" && isCommanderEligible?.(item.name) ? onSetAsCommander : undefined}
+        onOpenDetails={onOpenDetails}
+        selected={selectable && item.section !== "commander"
+          ? selectedKeys.has(deckCardSelectionKey(item.section, item))
+          : undefined}
+        onToggleSelect={onToggleSelect}
+        draggable={Boolean(onDropCard) && item.section !== "commander"}
+      />
+    );
+  };
+
+  const groupHeader = (group: DeckStackGroup) => {
+    if (group.title === null) return null;
+    const accent = group.accent ?? groupAccent("");
+    const category = group.dropTarget?.kind === "section" ? group.dropTarget.section.category : undefined;
+    return (
+      <div className="mb-3 flex items-center gap-3">
+        <span className={`h-3.5 w-1 shrink-0 rounded-full ${accent.bar}`} aria-hidden="true" />
+        <div className={`truncate text-[0.68rem] font-semibold uppercase tracking-[0.22em] ${accent.text}`}>
+          {group.title}
+        </div>
+        <div className="h-px flex-1 bg-white/8" />
+        <div className="shrink-0 text-[11px] text-slate-500">
+          {t("stack.groupCards", {
+            count: group.entries.reduce<number>((sum, entry) => sum + entry.count, 0),
+          })}
+        </div>
+        {category !== undefined && onDeleteCategory && (
+          <button
+            type="button"
+            onClick={() => onDeleteCategory(category)}
+            aria-label={t("organizer.deleteCategory", { category })}
+            title={t("organizer.deleteCategory", { category })}
+            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-slate-400 hover:bg-red-500/30 hover:text-white"
+          >
+            ×
+          </button>
+        )}
+      </div>
+    );
+  };
+
+  const dropRing = (group: DeckStackGroup) =>
+    dropHover === group.key ? "rounded-[14px] bg-sky-500/10 outline outline-2 outline-dashed outline-sky-400/70" : "";
 
   return (
     <section className="flex min-w-0 flex-col rounded-[20px] border border-white/8 bg-black/14 px-3 py-3">
@@ -437,54 +605,61 @@ function DeckStackSectionLane({
         </span>
       </div>
 
-      {groups.every((group) => group.entries.length === 0) ? (
+      {groups.length === 0 || (groups.every((group) => group.entries.length === 0) && !groups.some((group) => group.dropTarget)) ? (
         <div className="flex min-h-[180px] items-center justify-center rounded-[16px] border border-dashed border-white/10 bg-black/10 text-sm text-slate-500">
           {emptyLabel}
+        </div>
+      ) : layout === "stack" ? (
+        // Archidekt-style: one column per section, cards overlapping so each
+        // shows its top strip; hovering or focusing a card slides the rest down.
+        <div className="flex flex-wrap items-start gap-4 pb-1">
+          {groups.map((group) => (
+            <div
+              key={group.key}
+              data-deck-section={group.key}
+              className={`flex flex-col p-1 ${dropRing(group)}`}
+              style={{ width: CARD_WIDTH + 8 }}
+              {...dropProps(group)}
+            >
+              {groupHeader(group)}
+              {group.entries.length === 0 ? (
+                <div
+                  className="flex items-center justify-center rounded-xl border border-dashed border-white/12 px-2 text-center text-[11px] text-slate-500"
+                  style={{ height: CARD_HEIGHT / 2 }}
+                >
+                  {t("organizer.dropHere")}
+                </div>
+              ) : (
+                <div className="flex flex-col [&>div:not(:first-child)]:-mt-[var(--stack-overlap)]" style={{ ["--stack-overlap" as string]: `${CARD_HEIGHT - STACK_PEEK}px` }}>
+                  {group.entries.map((item, itemIndex) => renderCard(item, itemIndex, group))}
+                </div>
+              )}
+            </div>
+          ))}
         </div>
       ) : (
         <div className="pb-1">
           <div className="flex min-w-0 flex-col gap-6">
             {groups.map((group, groupIndex) => (
-              <div key={group.key} className={groupIndex > 0 ? "pt-1" : undefined}>
-                {group.title !== null && ((title: DeckStackTitle) => {
-                  const accent = groupAccent(title);
-                  return (
-                  <div className="mb-3 flex items-center gap-3">
-                    <span className={`h-3.5 w-1 shrink-0 rounded-full ${accent.bar}`} aria-hidden="true" />
-                    <div className={`text-[0.68rem] font-semibold uppercase tracking-[0.22em] ${accent.text}`}>
-                      {t(`stack.${title}`)}
-                    </div>
-                    <div className="h-px flex-1 bg-white/8" />
-                    <div className="text-[11px] text-slate-500">
-                      {t("stack.groupCards", {
-                        count: group.entries.reduce<number>((sum, entry) => sum + entry.count, 0),
-                      })}
-                    </div>
+              <div
+                key={group.key}
+                data-deck-section={group.key}
+                className={`${groupIndex > 0 ? "pt-1" : ""} ${dropRing(group)}`}
+                {...dropProps(group)}
+              >
+                {groupHeader(group)}
+                {group.entries.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-white/12 px-3 py-4 text-center text-[11px] text-slate-500">
+                    {t("organizer.dropHere")}
                   </div>
-                  );
-                })(group.title)}
-                <div
-                  className="grid justify-start gap-4"
-                  style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${CARD_WIDTH}px, ${CARD_WIDTH}px))` }}
-                >
-                  {group.entries.map((item, itemIndex) => (
-                    <DeckStackCard
-                      key={item.commanderTarget ? commanderRowKey(item.commanderTarget) : `${item.section}:${deckEntryKey(item)}`}
-                      item={item}
-                      zIndex={group.entries.length - itemIndex}
-                      canAdd={canAddCard(item)}
-                      isMaybeboard={isMaybeboard}
-                      onAddCard={onAddCard}
-                      onRemoveCard={onRemoveCard}
-                      onMoveCard={onMoveCard}
-                      onRemoveCommander={onRemoveCommander}
-                      onCardHover={onCardHover}
-                      onContextMenu={onContextMenu}
-                      onOpenCommanderPicker={onOpenCommanderPicker}
-                      onSetAsCommander={item.section === "main" && isCommanderEligible?.(item.name) ? onSetAsCommander : undefined}
-                    />
-                  ))}
-                </div>
+                ) : (
+                  <div
+                    className="grid justify-start gap-4"
+                    style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${CARD_WIDTH}px, ${CARD_WIDTH}px))` }}
+                  >
+                    {group.entries.map((item, itemIndex) => renderCard(item, itemIndex, group))}
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -513,12 +688,24 @@ export function DeckStack({
   onChangePrinting,
   onResetPrinting,
   pickerReturnFocusRef,
+  organizer = EMPTY_ORGANIZER,
+  layout = "grid",
+  onOpenDetails,
+  selectedKeys,
+  onToggleSelect,
+  onDropCard,
+  onDeleteCategory,
 }: DeckStackProps) {
   const { t } = useTranslation("deck-builder");
   const isMaybeboard = isMaybeboardPolicy(useSideboardPolicy(format));
+  const groupLabel = useCallback((group: DeckGroup) => t(`stack.${group}`), [t]);
   const sections = useMemo(
-    () => createDeckStackItems(deck, commanders, commanderTargets, cardDataCache, groupMode, t),
-    [deck, commanders, commanderTargets, cardDataCache, groupMode, t],
+    () => createDeckStackItems(deck, commanders, commanderTargets, cardDataCache, groupMode, organizer, t, groupLabel),
+    [deck, commanders, commanderTargets, cardDataCache, groupMode, organizer, t, groupLabel],
+  );
+  const sectionOrder = useMemo(
+    () => boardSectionOrder(groupMode, organizer, groupLabel),
+    [groupMode, organizer, groupLabel],
   );
   const mainDeckCount = totalCards(deck.main) + sections.commander.length;
   const sideboardCount = totalCards(deck.sideboard);
@@ -540,18 +727,21 @@ export function DeckStack({
   // below the Lands subsection, so it shows up naturally as you scroll the
   // visual stack. Titled "Maybeboard" for Forbidden-policy formats, else
   // "Sideboard" — consistent with the list view.
+  // With drag-and-drop on, the second section always shows so it can take a drop.
   const sideboardGroups = useMemo<DeckStackGroup[]>(
     () =>
-      sections.sideboard.length > 0
+      sections.sideboard.length > 0 || onDropCard
         ? [
             {
               key: "sideboard",
-              title: isMaybeboard ? "maybeboardGroup" : "sideboardGroup",
+              title: t(isMaybeboard ? "stack.maybeboardGroup" : "stack.sideboardGroup"),
+              accent: groupAccent("sideboardGroup"),
               entries: sections.sideboard,
+              dropTarget: { kind: "sideboard" },
             },
           ]
         : [],
-    [sections.sideboard, isMaybeboard],
+    [sections.sideboard, isMaybeboard, onDropCard, t],
   );
 
   const [contextMenu, setContextMenu] = useState<{ item: DeckStackItem; x: number; y: number } | null>(null);
@@ -622,6 +812,8 @@ export function DeckStack({
                 entries={sections.commander}
                 emptyLabel={t("stack.noCommander")}
                 isMaybeboard={isMaybeboard}
+                layout="grid"
+                onOpenDetails={onOpenDetails}
                 onAddCard={onAddCard}
                 canAddCard={canAddStackCard}
                 onRemoveCard={onRemoveCard}
@@ -645,9 +837,15 @@ export function DeckStack({
               isCommanderEligible={isCommanderEligible}
               entries={sections.main}
               emptyLabel={t("stack.mainEmpty")}
-              showGroupSections
+              sectionOrder={sectionOrder}
               extraGroups={sideboardGroups}
               isMaybeboard={isMaybeboard}
+              layout={layout}
+              onOpenDetails={onOpenDetails}
+              selectedKeys={selectedKeys}
+              onToggleSelect={onToggleSelect}
+              onDropCard={onDropCard}
+              onDeleteCategory={onDeleteCategory}
               onAddCard={onAddCard}
               canAddCard={canAddStackCard}
               onRemoveCard={onRemoveCard}
