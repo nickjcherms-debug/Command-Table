@@ -7,6 +7,7 @@ import type {
   EngineEvent,
   Intent,
   IntentResult,
+  MatchLog,
   MatchSnapshot,
   PrebuiltDeck,
   Seat,
@@ -57,6 +58,8 @@ let session: EngineSession | undefined;
 let unsubscribe: (() => void) | undefined;
 let humanSeats: Seat[] = [];
 let sentCardIds = new Set<string>();
+// Seed, seats and every intent, so a stalled match can be replayed (issue #47).
+let matchLog: MatchLog | undefined;
 
 function collectCardIds(view: SeatView, decision: DecisionRequest | undefined, into: Set<string>) {
   const add = (cardId: string | undefined) => {
@@ -125,14 +128,19 @@ async function handle(request: WorkerRequest): Promise<unknown> {
       session?.dispose();
       sentCardIds = new Set();
       humanSeats = ([0, 1] as const).filter((seat) => request.seats[seat].kind === "human");
-      session = engine.createSession({ seed: request.seed, seats: request.seats.map(toEngineSeat) as [EngineSeat, EngineSeat] });
+      const seats = request.seats.map(toEngineSeat) as [EngineSeat, EngineSeat];
+      matchLog = { seed: request.seed, seats, intents: [] };
+      session = engine.createSession({ seed: request.seed, seats });
       unsubscribe = session.subscribe((update) => post({ type: "snapshot", snapshot: snapshot(engine, update) }));
       post({ type: "snapshot", snapshot: snapshot(engine, { events: [], rejections: [] }) });
       return true;
     }
     case "submit":
       if (!session) throw new Error("No Digimon match is running");
+      matchLog?.intents.push({ seat: request.seat, intent: request.intent });
       return session.submit(request.seat, request.intent);
+    case "log":
+      return matchLog ?? null;
     case "end":
       unsubscribe?.();
       session?.dispose();

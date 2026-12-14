@@ -70,7 +70,9 @@
     "inspectHint": "Touche ou survole une carte pour la lire.",
     "effect": "Effet",
     "inherited": "Effet hérité",
-    "securityEffect": "Effet de sécurité"
+    "securityEffect": "Effet de sécurité",
+    "copyMatchLog": "Copier le journal de la partie",
+    "matchLogCopied": "Journal copié : collez-le dans le ticket #47"
   },
   "actions": {
     "play": "Jouer ({{cost}} de mémoire)",

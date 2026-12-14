@@ -4,7 +4,7 @@
 // - crypto: SHA-256 and HMAC-SHA256 drive the seeded shuffles, so they must be
 //   exact (and synchronous). @noble/hashes gives byte-identical digests.
 // - async_hooks: AsyncLocalStorage scopes engine work. The browser has no async
-//   context, so this keeps a synchronous stack; see README.md, "Known limits".
+//   context, so AsyncLocalStorage below propagates its own; see README.md.
 // Everything else (file logs, replay files, worker threads) is server plumbing
 // the browser build never uses, so it becomes a no-op or a clear error.
 import { hmac } from "@noble/hashes/hmac";
@@ -119,31 +119,83 @@ export class Worker {
 }
 
 // async_hooks
-class SyncScopeStack {
-  #stack = [];
+//
+// AsyncLocalStorage for the browser. Aegis tags work with scopes that span
+// awaits (recomputeScope / ContinuousEffectScope.run(tier, async body)), so a
+// scope has to follow the continuation, as Node's does. The bundle is built with
+// async/await lowered to promise chains (build.mjs), so every await goes through
+// Promise.prototype.then: each reaction runs in the context that was current when
+// it was registered. setTimeout and queueMicrotask callbacks do the same.
+let current; // Map<BrowserAsyncLocalStorage, store> | undefined
+
+function bound(fn, context) {
+  if (typeof fn !== "function") return fn;
+  return function (...args) {
+    const previous = current;
+    current = context;
+    try {
+      return fn.apply(this, args);
+    } finally {
+      current = previous;
+    }
+  };
+}
+
+export class BrowserAsyncLocalStorage {
   run(store, callback, ...args) {
-    this.#stack.push(store);
+    const previous = current;
+    current = new Map(previous);
+    current.set(this, store);
     try {
       return callback(...args);
     } finally {
-      this.#stack.pop();
+      current = previous;
+    }
+  }
+  exit(callback, ...args) {
+    const previous = current;
+    current = new Map(previous);
+    current.delete(this);
+    try {
+      return callback(...args);
+    } finally {
+      current = previous;
     }
   }
   getStore() {
-    return this.#stack[this.#stack.length - 1];
+    return current?.get(this);
   }
   enterWith(store) {
-    this.#stack.push(store);
+    current = new Map(current);
+    current.set(this, store);
   }
   disable() {
-    this.#stack = [];
+    if (!current?.has(this)) return;
+    current = new Map(current);
+    current.delete(this);
   }
 }
 
+let propagating = false;
+/** Make promise reactions and timers carry the current context. Idempotent. */
+export function installContextPropagation(target = globalThis) {
+  if (propagating) return;
+  propagating = true;
+  const then = target.Promise.prototype.then;
+  target.Promise.prototype.then = function (onFulfilled, onRejected) {
+    return then.call(this, bound(onFulfilled, current), bound(onRejected, current));
+  };
+  const setTimeoutFn = target.setTimeout;
+  target.setTimeout = (callback, ...rest) => setTimeoutFn(bound(callback, current), ...rest);
+  const queueMicrotaskFn = target.queueMicrotask;
+  if (queueMicrotaskFn) target.queueMicrotask = (callback) => queueMicrotaskFn(bound(callback, current));
+}
+
+const nodeAsyncHooks = globalThis.process?.getBuiltinModule?.("node:async_hooks");
 // Under Node (tests of this bundle) use the real thing, so a run there can be
-// compared with the browser's synchronous stack.
-export const AsyncLocalStorage =
-  globalThis.process?.getBuiltinModule?.("node:async_hooks")?.AsyncLocalStorage ?? SyncScopeStack;
+// compared with the browser's.
+if (!nodeAsyncHooks) installContextPropagation();
+export const AsyncLocalStorage = nodeAsyncHooks?.AsyncLocalStorage ?? BrowserAsyncLocalStorage;
 
 export default {
   createHash,

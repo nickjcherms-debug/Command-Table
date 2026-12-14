@@ -203,6 +203,7 @@ export function DigimonPage() {
           onLeave={() => void leave()}
           onPlayAgain={() => void startMatch()}
           onNewSetup={() => void leave()}
+          matchLog={engine.matchLog}
         />
       )}
     </div>

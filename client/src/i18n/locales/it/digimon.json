@@ -70,7 +70,9 @@
     "inspectHint": "Tocca o passa sopra una carta per leggerla.",
     "effect": "Effetto",
     "inherited": "Effetto ereditato",
-    "securityEffect": "Effetto sicurezza"
+    "securityEffect": "Effetto sicurezza",
+    "copyMatchLog": "Copia il registro della partita",
+    "matchLogCopied": "Registro copiato: incollalo nella issue #47"
   },
   "actions": {
     "play": "Gioca ({{cost}} di memoria)",

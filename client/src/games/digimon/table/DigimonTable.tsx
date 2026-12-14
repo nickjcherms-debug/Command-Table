@@ -22,6 +22,8 @@ interface DigimonTableProps {
   onLeave: () => void;
   onPlayAgain: () => void;
   onNewSetup: () => void;
+  /** JSON of the match's seed, seats and intents, for replaying a stall. */
+  matchLog: () => Promise<string>;
 }
 
 const primary = "min-h-11 rounded bg-[#39ff88] px-4 text-sm font-bold text-[#05080a] hover:bg-[#7dffb4]";
@@ -46,6 +48,7 @@ export function DigimonTable(props: DigimonTableProps) {
   const [logOpen, setLogOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const stalled = useEngineStall(view);
+  const [logCopied, setLogCopied] = useState(false);
   const stackWidth = useStackWidth();
   const opponent = (seat === 0 ? 1 : 0) as Seat;
   const me = view.players[seat]!;
@@ -222,7 +225,14 @@ export function DigimonTable(props: DigimonTableProps) {
 
           {stalled && (
             <div role="alert" className="rounded border border-[#f2c230] bg-[#1d1806] px-3 py-2 text-sm text-[#ffe9a6]">
-              {t("table.stalled")}
+              {t("table.stalled")}{" "}
+              <button
+                type="button"
+                className="underline"
+                onClick={() => void props.matchLog().then((log) => navigator.clipboard.writeText(log)).then(() => setLogCopied(true), () => setLogCopied(false))}
+              >
+                {logCopied ? t("table.matchLogCopied") : t("table.copyMatchLog")}
+              </button>
             </div>
           )}
 
