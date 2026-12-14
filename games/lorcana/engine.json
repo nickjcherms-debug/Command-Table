@@ -1,0 +1,6 @@
+{
+  "$comment": "The tcg-engines commit the Lorcana engine is built from. Bump `commit` to take upstream changes (see games/lorcana/README.md).",
+  "repository": "https://github.com/TheCardGoat/tcg-engines",
+  "commit": "6de59de1c203827edc1bc6faa1bc6184cd126a5f",
+  "license": "MIT"
+}

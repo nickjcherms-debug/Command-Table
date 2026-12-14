@@ -1,0 +1,33 @@
+{
+  "$comment": "Lorcana rules-version registry. Every conformance test names the rule it checks; bump `version` only after reading the new rules' change list and updating the tests (see README.md).",
+  "game": "lorcana",
+  "version": "2.3.0",
+  "effective": "2026-10-16",
+  "source": "https://files.disneylorcana.com/CRUpdate_EN_Oct-2026.pdf",
+  "releaseNotes": "https://www.disneylorcana.com/en-US/news/2026/10/hyperia-city-set-release-notes",
+  "rules": {
+    "1.8.1.2": { "title": "Ending a turn with an empty deck loses", "test": "CR 1.8.1.2" },
+    "1.8.1.4": { "title": "Damage at or above willpower banishes", "test": "CR 4.6.6 + CR 1.8.1.4" },
+    "1.11.3": { "title": "20 lore wins", "test": "CR 1.11.3 + CR 1.8.1.1" },
+    "4.2.3": { "title": "One card into the inkwell per turn", "test": "CR 4.2.3" },
+    "4.5.1": { "title": "Questing exerts and gains lore", "test": "CR 4.5.1" },
+    "4.6.4": { "title": "Only exerted characters can be challenged", "test": "CR 4.6.4" },
+    "4.6.6": { "title": "Challenge damage is simultaneous", "test": "CR 4.6.6 + CR 1.8.1.4" },
+    "5.4.4.2": { "title": "Singing a song by exerting a character", "test": "CR 5.4.4.2" },
+    "8.2": { "title": "Alert", "test": "CR 8.6 + CR 8.2" },
+    "8.3": { "title": "Bodyguard", "test": "CR 8.3" },
+    "8.6": { "title": "Evasive", "test": "CR 8.6 + CR 8.2" },
+    "8.7": { "title": "Reckless", "test": "CR 8.7" },
+    "8.8": { "title": "Resist", "test": "CR 8.8" },
+    "8.9": { "title": "Rush", "test": "CR 8.9" },
+    "8.10": { "title": "Shift keeps the damage of the card under it", "test": "CR 8.10" },
+    "8.15": { "title": "Ward only stops choices", "test": "CR 8.15" },
+    "8.16": { "title": "Adventurous blocks ending the turn", "test": "CR 8.16" },
+    "Glossary: drying": { "title": "A drying character can't quest", "test": "Glossary 'drying' + CR 4.5" }
+  },
+  "openItems": [
+    { "rule": "8.16", "note": "Upstream still models Adventurous as the pre-2.3 'must quest if able' restriction. Behaviour matches the conformance test; the keyword itself isn't shown on cards." },
+    { "rule": "6.7.9 / 8.1.2 / 6.7.6.1", "note": "CR 2.3 changes (enters-play statics, keyword stacking, multi-part each-player effects) have no conformance test yet." },
+    { "rule": "9", "note": "Pods: the engine supports extra players in tests; turn order and player removal (9.2.1-9.2.3) have no conformance test yet." }
+  ]
+}
