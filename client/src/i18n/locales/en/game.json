@@ -264,7 +264,23 @@
     "emblemTag": "Emblem",
     "allPlayers": "All",
     "allZones": "All zones",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "pick": {
+      "prompt": "Click the card that misbehaved",
+      "list": "Choose from a list"
+    },
+    "focus": {
+      "subtitle": "Say what went wrong with this card.",
+      "turn": "Turn {{turn}}",
+      "coverage": "{{supported}}/{{total}} abilities understood",
+      "optional": "(optional)",
+      "placeholder": "For example: its attack trigger didn't make a token.",
+      "includes": "Sent with it: the card, where it was, the turn and the recent game log. Reports are checked against the card's real text overnight.",
+      "notSent": "Not sent. You may be signed out or offline, or have reached today's limit of 20 reports. Try again.",
+      "back": "Choose another card",
+      "done": "Done",
+      "sent": "Thanks. Follow it under Your card reports on the hub."
+    }
   },
   "board": {
     "reportCard": "Report a card problem",
@@ -3264,5 +3280,10 @@
     "yes": "Yes",
     "no": "No",
     "none": "—"
+  },
+  "cardMenu": {
+    "label": "Card actions",
+    "look": "Look at card",
+    "report": "Report a problem with this card"
   }
 }

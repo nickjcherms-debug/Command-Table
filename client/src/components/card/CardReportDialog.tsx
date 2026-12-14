@@ -1,4 +1,4 @@
-import { useMemo, useState, type RefObject } from "react";
+import { useId, useMemo, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { GameObject, PlayerId, Zone } from "../../adapter/types.ts";
@@ -11,6 +11,7 @@ import { getSeatColor, useSeatColor } from "../../hooks/useSeatColor.ts";
 import { cardImageLookup, tokenFiltersForObject } from "../../services/cardImageLookup.ts";
 import { useGameStore } from "../../stores/gameStore.ts";
 import { getPlayerDisplayName } from "../../stores/multiplayerStore.ts";
+import { REPORT_NOTE_MAX } from "../../services/members/cardReports.ts";
 import { useUiStore } from "../../stores/uiStore.ts";
 import { isObjectReportableToViewer } from "../../viewmodel/gameStateView.ts";
 import { ModalPanelShell } from "../ui/ModalPanelShell.tsx";
@@ -94,8 +95,20 @@ export function CardReportDialog({
   const { t } = useTranslation("game");
   const open = useUiStore((s) => s.cardReportDialogOpen);
   const close = useUiStore((s) => s.closeCardReportDialog);
+  const focusId = useUiStore((s) => s.cardReportFocusId);
+  const setFocus = useUiStore((s) => s.setCardReportFocus);
   const gameState = useGameStore((s) => s.gameState);
   const viewerId = usePlayerId();
+  // The card the dialog is about, when the player picked one on the table or
+  // in the list. A card that has since left view (or never was reportable)
+  // falls back to the list.
+  const focusObj = focusId != null ? gameState?.objects[focusId] : undefined;
+  const focused =
+    focusObj != null &&
+    focusObj.zone !== "Library" &&
+    isObjectReportableToViewer(gameState ?? null, focusObj, viewerId)
+      ? focusObj
+      : null;
   const seatOrder = gameState?.seat_order;
   const [search, setSearch] = useState("");
   // null = show every seat's cards; otherwise restrict to one seat's cards.
@@ -163,6 +176,28 @@ export function CardReportDialog({
     const zones = ZONE_ORDER.filter((zone) => zoneSet.has(zone));
     return { groups, seats, zones };
   }, [gameState, viewerId, search, playerFilter, zoneFilter, seatOrder]);
+
+  if (focused) {
+    return (
+      <ModalPanelShell
+        open={open}
+        title={t("cardReport.title")}
+        subtitle={t("cardReport.focus.subtitle")}
+        onClose={close}
+        returnFocusRef={returnFocusRef}
+        maxWidthClassName="max-w-lg"
+        bodyClassName="flex flex-col"
+      >
+        <CardReportFocus
+          key={focused.id}
+          obj={focused}
+          turn={gameState?.turn_number ?? null}
+          onBack={() => setFocus(null)}
+          onDone={close}
+        />
+      </ModalPanelShell>
+    );
+  }
 
   return (
     <ModalPanelShell
@@ -289,9 +324,9 @@ function FilterChip({
 
 /** One picker row. Fetches its own parse details (Rules of Hooks: one hook per
  *  rendered row, so this must be a component, not a `.map` callback body) and
- *  gates the report action until the parse resolves, so a transient `0/0`
- *  fraction can never be sent. The whole row is a tap target; tapping opens an
- *  inline Cancel/Report confirm, and once reported the row locks. */
+ *  stays disabled until the parse resolves, so a transient `0/0` fraction can
+ *  never be sent. The whole row is a tap target that opens the card's report
+ *  view ({@link CardReportFocus}); once reported the row locks. */
 function CardReportRow({
   obj,
   count,
@@ -302,7 +337,7 @@ function CardReportRow({
   viewerId: PlayerId;
 }) {
   const { t } = useTranslation("game");
-  const [confirming, setConfirming] = useState(false);
+  const setFocus = useUiStore((s) => s.setCardReportFocus);
   const identity = reportIdentity(obj);
   // Parse coverage keys on the identity name (the source card for emblems), so
   // an emblem gets its source's real, loadable parse fraction rather than the
@@ -349,10 +384,10 @@ function CardReportRow({
     supported,
     total,
   };
-  const { status, report } = useCardReport(context);
+  const { status } = useCardReport(context);
 
   // Tiny art icon; hovering it (or long-pressing on touch) opens the full
-  // preview. Shared across the row's three states, like `info`.
+  // preview. Shared across the row's states, like `info`.
   const thumb = (
     <span
       {...hoverHandlers}
@@ -371,7 +406,7 @@ function CardReportRow({
     </span>
   );
 
-  // Card name + owning seat — shared across the row's three states.
+  // Card name + owning seat — shared across the row's states.
   const info = (
     <div className="min-w-0 flex-1 text-left">
       <div className="flex items-baseline gap-1.5">
@@ -413,35 +448,6 @@ function CardReportRow({
     );
   }
 
-  // Second tap: an explicit confirm so a stray tap can't fire a report.
-  if (confirming) {
-    return (
-      <li className="flex items-center gap-3 rounded-[10px] border border-red-400/30 bg-red-500/[0.07] px-3 py-2">
-        {thumb}
-        {info}
-        <div className="flex shrink-0 items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setConfirming(false)}
-            className="rounded-[8px] px-2.5 py-1 text-[11px] font-medium text-slate-400 transition hover:text-slate-200"
-          >
-            {t("cardReport.cancel")}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              report();
-              setConfirming(false);
-            }}
-            className="rounded-[8px] bg-red-500/90 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-red-500"
-          >
-            {t("preview.report")}
-          </button>
-        </div>
-      </li>
-    );
-  }
-
   // Default: the whole row is one tap target. Disabled until parse details load
   // so a transient 0/0 fraction can never be sent.
   return (
@@ -451,8 +457,8 @@ function CardReportRow({
         disabled={!loaded}
         onClick={() => {
           // Suppress the tap that trails a touch long-press (which just opened
-          // the sticky preview), so previewing the art never fires a report.
-          if (!firedRef.current) setConfirming(true);
+          // the sticky preview), so previewing the art never opens a report.
+          if (!firedRef.current) setFocus(obj.id);
         }}
         className="flex w-full items-center gap-3 rounded-[10px] border border-white/8 bg-white/[0.03] px-3 py-2 transition hover:border-white/15 hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-50"
       >
@@ -489,5 +495,171 @@ function CardReportRow({
         </svg>
       </button>
     </li>
+  );
+}
+
+/**
+ * The report view for one card: who it is, where it was, how much of it the
+ * engine understands, an optional note, and Send. Reached by picking the card
+ * on the table (the HUD report flag), right-clicking it, or tapping its row in
+ * the list. Sending goes through {@link useCardReport}, the single send path,
+ * with the same context the list rows show.
+ */
+function CardReportFocus({
+  obj,
+  turn,
+  onBack,
+  onDone,
+}: {
+  obj: GameObject;
+  turn: number | null;
+  onBack: () => void;
+  onDone: () => void;
+}) {
+  const { t } = useTranslation("game");
+  const noteId = useId();
+  const [note, setNote] = useState("");
+  const identity = reportIdentity(obj);
+  const parseItems = useCardParseDetails(identity.name);
+  const loaded = parseItems != null;
+  const supported = (parseItems ?? []).filter((item) => item.supported).length;
+  const total = (parseItems ?? []).length;
+  const imageLookup = cardImageLookup(obj);
+  const isToken = obj.display_source === "Token";
+  const { src, rungs, advanceFailedSource } = useCardImage(imageLookup.name, {
+    size: "normal",
+    faceIndex: imageLookup.faceIndex,
+    isToken,
+    tokenFilters: isToken ? tokenFiltersForObject(obj) : undefined,
+    tokenImageRef: isToken ? obj.token_image_ref : undefined,
+    oracleId: imageLookup.oracleId,
+    faceName: imageLookup.faceName,
+  });
+  const { status, report } = useCardReport({
+    oracleId: identity.oracleId,
+    faceName: identity.faceName,
+    name: identity.name,
+    zone: obj.zone,
+    supported,
+    total,
+  });
+  // `Library` never reaches here: the dialog falls back to the list for it.
+  const zoneLabel = obj.zone === "Library" ? null : t(`cardReport.zone.${obj.zone}`);
+  const facts = [
+    zoneLabel,
+    turn != null ? t("cardReport.focus.turn", { turn }) : null,
+    loaded && total > 0 ? t("cardReport.focus.coverage", { supported, total }) : null,
+  ].filter((fact): fact is string => fact != null);
+
+  return (
+    <div className="flex flex-col gap-4 px-4 pt-4 pb-5 lg:px-6">
+      <div className="flex items-start gap-4">
+        <span className="block h-[5.6rem] w-16 shrink-0 overflow-hidden rounded-[6px] border border-ember/50 bg-black/30">
+          {src && (
+            <img
+              src={src}
+              {...getCardImageSrcSetProps(src, rungs)}
+              alt=""
+              draggable={false}
+              onError={() => advanceFailedSource?.(src)}
+              className="h-full w-full object-cover"
+            />
+          )}
+        </span>
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <h3 className="font-display text-lg font-bold leading-tight text-ember-text">
+            {identity.name}
+            {identity.isEmblem && (
+              <span className="ml-2 align-middle rounded-[4px] bg-amber-400/15 px-1.5 text-[9px] font-semibold uppercase tracking-[0.1em] text-amber-300">
+                {t("cardReport.emblemTag")}
+              </span>
+            )}
+          </h3>
+          <p className="text-[13px] leading-5 text-fg-muted">{facts.join(" · ")}</p>
+        </div>
+      </div>
+
+      {status === "sent" ? (
+        <div className="flex flex-col gap-4">
+          <p
+            role="status"
+            className="rounded-[10px] border border-emerald-400/30 bg-emerald-400/[0.07] px-3 py-3 text-sm text-emerald-200"
+          >
+            <span className="font-semibold text-emerald-300">{t("preview.reported")}</span>{" "}
+            {t("cardReport.focus.sent")}
+          </p>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={onBack}
+              className="min-h-11 rounded-lg px-4 text-sm font-medium text-slate-300 transition hover:text-white"
+            >
+              {t("cardReport.focus.back")}
+            </button>
+            <button
+              type="button"
+              onClick={onDone}
+              className="min-h-11 rounded-lg border border-ember-bright bg-ember px-5 text-sm font-semibold text-[#1a1026] transition hover:bg-ember-bright"
+            >
+              {t("cardReport.focus.done")}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            report(note.trim());
+          }}
+        >
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor={noteId} className="text-sm font-semibold text-slate-200">
+              {t("preview.reportNoteLabel")}{" "}
+              <span className="font-normal text-fg-meta">{t("cardReport.focus.optional")}</span>
+            </label>
+            <textarea
+              id={noteId}
+              value={note}
+              maxLength={REPORT_NOTE_MAX}
+              rows={4}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder={t("cardReport.focus.placeholder")}
+              className="w-full resize-none rounded-[10px] border border-white/12 bg-black/25 px-3 py-2.5 text-sm leading-5 text-white placeholder:text-slate-500 focus:border-ember/60 focus:outline-none"
+            />
+            <p className="text-right text-xs tabular-nums text-fg-meta">
+              {note.length} / {REPORT_NOTE_MAX}
+            </p>
+          </div>
+
+          <p className="rounded-[10px] bg-white/[0.04] px-3 py-2.5 text-[13px] leading-5 text-fg-muted">
+            {t("cardReport.focus.includes")}
+          </p>
+
+          {status === "notSent" && (
+            <p role="alert" className="text-sm text-amber-300">
+              {t("cardReport.focus.notSent")}
+            </p>
+          )}
+
+          <div className="flex flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              onClick={onBack}
+              className="min-h-11 rounded-lg px-4 text-sm font-medium text-slate-300 transition hover:text-white"
+            >
+              {t("cardReport.focus.back")}
+            </button>
+            <button
+              type="submit"
+              disabled={!loaded || status === "sending"}
+              className="min-h-11 rounded-lg border border-ember-bright bg-ember px-5 text-sm font-semibold text-[#1a1026] transition hover:bg-ember-bright disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {status === "sending" ? t("preview.reportSending") : t("preview.reportSend")}
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
   );
 }

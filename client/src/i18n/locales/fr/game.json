@@ -264,7 +264,23 @@
     "emblemTag": "Emblème",
     "allPlayers": "Tous",
     "allZones": "Toutes les zones",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "pick": {
+      "prompt": "Cliquez sur la carte qui a mal fonctionné",
+      "list": "Choisir dans une liste"
+    },
+    "focus": {
+      "subtitle": "Dites ce qui n'a pas marché avec cette carte.",
+      "turn": "Tour {{turn}}",
+      "coverage": "{{supported}}/{{total}} capacités comprises",
+      "optional": "(facultatif)",
+      "placeholder": "Par exemple : son déclencheur d'attaque n'a pas créé de jeton.",
+      "includes": "Envoyé avec : la carte, où elle était, le tour et le journal de partie récent. Les signalements sont vérifiés pendant la nuit avec le vrai texte de la carte.",
+      "notSent": "Non envoyé. Vous êtes peut-être déconnecté ou hors ligne, ou avez atteint la limite de 20 signalements par jour. Réessayez.",
+      "back": "Choisir une autre carte",
+      "done": "Terminé",
+      "sent": "Merci. Suivez-le dans Vos signalements de cartes, sur le hub."
+    }
   },
   "board": {
     "reportCard": "Signaler un problème de carte",
@@ -3264,5 +3280,10 @@
     "yes": "Oui",
     "no": "Non",
     "none": "—"
+  },
+  "cardMenu": {
+    "label": "Actions de la carte",
+    "look": "Voir la carte",
+    "report": "Signaler un problème avec cette carte"
   }
 }

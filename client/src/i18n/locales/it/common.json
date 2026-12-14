@@ -80,7 +80,8 @@
     "sections": {
       "view": "Vista",
       "tools": "Strumenti",
-      "game": "Partita"
+      "game": "Partita",
+      "leave": "Lascia la partita"
     },
     "reportCard": "Segnala una carta",
     "menu": "Menu di gioco",
@@ -112,7 +113,12 @@
     "backToDraft": "Torna al Draft",
     "mainMenu": "Menu principale",
     "cards": "carte {{commit}}",
-    "cardDataTitle": "Dati carte: {{date}}"
+    "cardDataTitle": "Dati carte: {{date}}",
+    "close": "Chiudi menu",
+    "sectionsLabel": "Sezioni del menu",
+    "reportFlag": "Segnala una carta: sceglila sul tavolo",
+    "reportFlagCancel": "Smetti di scegliere una carta da segnalare",
+    "reportCardHint": "Scegli la carta sul tavolo, poi spiega cosa non ha funzionato."
   },
   "volume": {
     "deviceBlocked": "Audio non disponibile — il server audio di sistema non risponde. Riavvia l'app per riprovare.",

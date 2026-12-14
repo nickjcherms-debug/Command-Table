@@ -80,7 +80,8 @@
     "sections": {
       "view": "视图",
       "tools": "工具",
-      "game": "游戏"
+      "game": "游戏",
+      "leave": "离开对局"
     },
     "reportCard": "报告卡牌问题",
     "menu": "游戏菜单",
@@ -112,7 +113,12 @@
     "backToDraft": "返回轮抽",
     "mainMenu": "主菜单",
     "cards": "卡牌 {{commit}}",
-    "cardDataTitle": "卡牌数据：{{date}}"
+    "cardDataTitle": "卡牌数据：{{date}}",
+    "close": "关闭菜单",
+    "sectionsLabel": "菜单分区",
+    "reportFlag": "报告牌：在桌面上选择",
+    "reportFlagCancel": "停止选择要报告的牌",
+    "reportCardHint": "在桌面上选择牌，然后说明哪里出了问题。"
   },
   "volume": {
     "deviceBlocked": "音频不可用 — 系统音频服务器无响应。重启应用后重试。",

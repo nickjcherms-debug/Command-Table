@@ -264,7 +264,23 @@
     "emblemTag": "Emblem",
     "allPlayers": "Alle",
     "allZones": "Alle Zonen",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "pick": {
+      "prompt": "Klicke auf die Karte, die falsch funktioniert",
+      "list": "Aus einer Liste wählen"
+    },
+    "focus": {
+      "subtitle": "Beschreibe, was mit dieser Karte schiefging.",
+      "turn": "Zug {{turn}}",
+      "coverage": "{{supported}}/{{total}} Fähigkeiten verstanden",
+      "optional": "(optional)",
+      "placeholder": "Zum Beispiel: Ihr Angriffsauslöser hat keinen Spielstein erzeugt.",
+      "includes": "Mitgesendet: die Karte, wo sie war, der Zug und das letzte Spielprotokoll. Meldungen werden über Nacht mit dem echten Kartentext abgeglichen.",
+      "notSent": "Nicht gesendet. Vielleicht bist du abgemeldet oder offline oder hast das Tageslimit von 20 Meldungen erreicht. Versuch es erneut.",
+      "back": "Andere Karte wählen",
+      "done": "Fertig",
+      "sent": "Danke. Verfolge sie unter „Deine Kartenmeldungen“ im Hub."
+    }
   },
   "board": {
     "reportCard": "Kartenproblem melden",
@@ -3264,5 +3280,10 @@
     "yes": "Ja",
     "no": "Nein",
     "none": "—"
+  },
+  "cardMenu": {
+    "label": "Kartenaktionen",
+    "look": "Karte ansehen",
+    "report": "Problem mit dieser Karte melden"
   }
 }

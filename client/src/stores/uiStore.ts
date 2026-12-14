@@ -21,6 +21,9 @@ import type { FilterKey } from "../components/modal/cardChoice/gridSelection";
  */
 export type BlockerAssignments = Map<ObjectId, Set<ObjectId>>;
 export type PreviewPlacement = "cursor" | "side";
+/** The game menu drawer's sections. */
+export type GameMenuTab = "view" | "tools" | "game";
+export const GAME_MENU_TABS: readonly GameMenuTab[] = ["view", "tools", "game"];
 /** Where a preview was opened, for a surface that must close only its own. */
 export type PreviewSource = "playerHand" | "stack";
 export type DebugContextMenuSurface =
@@ -372,9 +375,18 @@ interface UiStoreState {
    *  painted above the board (the game-over review banner) reads it to step
    *  out of the dropdown's way. */
   gameMenuOpen: boolean;
-  /** Whether the "Report a card problem" picker dialog is open. A plain boolean
-   *  open-flag, mirroring the sandbox-tools / help-sheet open patterns. */
+  /** The game menu drawer's selected section, kept across openings for the
+   *  life of the page so the drawer reopens where the player left it. */
+  gameMenuTab: GameMenuTab;
+  /** Whether the "Report a card problem" dialog is open. */
   cardReportDialogOpen: boolean;
+  /** The card the open report dialog is about, or null for the full picker
+   *  list. Set when the player picked the card on the table or right-clicked
+   *  it; the dialog falls back to the list when the card is gone. */
+  cardReportFocusId: ObjectId | null;
+  /** Pick-a-card mode from the HUD report flag: the next card the player
+   *  clicks opens the report dialog for that card instead of acting on it. */
+  cardReportPicking: boolean;
   /** Object currently being "previewed" by a debug-panel control (e.g. an
    *  ObjectSelect dropdown option under the cursor). Drives a distinct,
    *  always-obvious highlight on the board permanent / player avatar that is
@@ -496,8 +508,16 @@ interface UiStoreActions {
   setHelpSheetOpen: (open: boolean) => void;
   toggleHelpSheet: () => void;
   setGameMenuOpen: (open: boolean) => void;
-  openCardReportDialog: () => void;
+  setGameMenuTab: (tab: GameMenuTab) => void;
+  /** Open the report dialog: on one card when `focusObjectId` is given,
+   *  otherwise on the full picker list. Ends pick mode. */
+  openCardReportDialog: (focusObjectId?: ObjectId | null) => void;
   closeCardReportDialog: () => void;
+  /** Switch the open dialog between one card and the picker list. */
+  setCardReportFocus: (focusObjectId: ObjectId | null) => void;
+  /** Enter pick-a-card mode (closes the game menu). */
+  startCardReportPick: () => void;
+  cancelCardReportPick: () => void;
   /** Set or clear the debug-panel preview highlight for an object. */
   setDebugHighlightedObjectId: (id: ObjectId | null) => void;
   /** Set or clear the debug-panel preview highlight for a player. */
@@ -564,7 +584,10 @@ export const useUiStore = create<UiStore>()((set, get) => ({
   debugLibraryViewer: null,
   helpSheetOpen: false,
   gameMenuOpen: false,
+  gameMenuTab: "game",
   cardReportDialogOpen: false,
+  cardReportFocusId: null,
+  cardReportPicking: false,
   debugHighlightedObjectId: null,
   debugHighlightedPlayerId: null,
   logPanelOpen: false,
@@ -983,8 +1006,13 @@ export const useUiStore = create<UiStore>()((set, get) => ({
   setHelpSheetOpen: (open) => set({ helpSheetOpen: open }),
   toggleHelpSheet: () => set((state) => ({ helpSheetOpen: !state.helpSheetOpen })),
   setGameMenuOpen: (open) => set({ gameMenuOpen: open }),
-  openCardReportDialog: () => set({ cardReportDialogOpen: true }),
-  closeCardReportDialog: () => set({ cardReportDialogOpen: false }),
+  setGameMenuTab: (tab) => set({ gameMenuTab: tab }),
+  openCardReportDialog: (focusObjectId = null) =>
+    set({ cardReportDialogOpen: true, cardReportFocusId: focusObjectId, cardReportPicking: false }),
+  closeCardReportDialog: () => set({ cardReportDialogOpen: false, cardReportFocusId: null }),
+  setCardReportFocus: (focusObjectId) => set({ cardReportFocusId: focusObjectId }),
+  startCardReportPick: () => set({ cardReportPicking: true, gameMenuOpen: false }),
+  cancelCardReportPick: () => set({ cardReportPicking: false }),
   // Engine-initiated visibility. Deliberately does NOT remember: the mount
   // seed and the game-over reveal both open the panel without the user asking,
   // and remembering those would re-open the log at the start of every game for

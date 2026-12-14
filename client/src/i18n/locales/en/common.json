@@ -80,7 +80,8 @@
     "sections": {
       "view": "View",
       "tools": "Tools",
-      "game": "Game"
+      "game": "Game",
+      "leave": "Leave the game"
     },
     "reportCard": "Report a card",
     "menu": "Game menu",
@@ -112,7 +113,12 @@
     "backToDraft": "Back to Draft",
     "mainMenu": "Main Menu",
     "cards": "cards {{commit}}",
-    "cardDataTitle": "Card data: {{date}}"
+    "cardDataTitle": "Card data: {{date}}",
+    "close": "Close menu",
+    "sectionsLabel": "Menu sections",
+    "reportFlag": "Report a card: pick it on the table",
+    "reportFlagCancel": "Stop picking a card to report",
+    "reportCardHint": "Pick the card on the table, then say what went wrong."
   },
   "volume": {
     "deviceBlocked": "Audio unavailable — system audio server is not responding. Restart the app to retry.",

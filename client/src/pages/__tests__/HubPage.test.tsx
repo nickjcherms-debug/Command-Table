@@ -31,7 +31,6 @@ describe("HubPage", () => {
   it("shows the planned worlds as tiles without links", () => {
     renderAs("player");
     for (const name of ["Flesh and Blood", "Star Wars: Unlimited", "Gundam Card Game"]) {
-    for (const name of ["One Piece", "Flesh and Blood", "Star Wars: Unlimited", "Gundam Card Game"]) {
       const tile = screen.getByRole("heading", { name }).closest("article");
       expect(tile).toBeTruthy();
       expect(within(tile as HTMLElement).queryByRole("link")).toBeNull();

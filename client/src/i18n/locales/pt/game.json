@@ -264,7 +264,23 @@
     "emblemTag": "Emblema",
     "allPlayers": "Todos",
     "allZones": "Todas as zonas",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "pick": {
+      "prompt": "Clique na carta que funcionou errado",
+      "list": "Escolher de uma lista"
+    },
+    "focus": {
+      "subtitle": "Diga o que deu errado com esta carta.",
+      "turn": "Turno {{turn}}",
+      "coverage": "{{supported}}/{{total}} habilidades entendidas",
+      "optional": "(opcional)",
+      "placeholder": "Por exemplo: o gatilho de ataque não criou uma ficha.",
+      "includes": "Enviado junto: a carta, onde ela estava, o turno e o registro recente da partida. Os reportes são conferidos com o texto real da carta durante a noite.",
+      "notSent": "Não enviado. Você pode estar desconectado ou offline, ou ter atingido o limite de 20 reportes por dia. Tente de novo.",
+      "back": "Escolher outra carta",
+      "done": "Pronto",
+      "sent": "Obrigado. Acompanhe em Seus reportes de cartas, no hub."
+    }
   },
   "board": {
     "reportCard": "Relatar um problema com uma carta",
@@ -3264,5 +3280,10 @@
     "yes": "Sim",
     "no": "Não",
     "none": "—"
+  },
+  "cardMenu": {
+    "label": "Ações da carta",
+    "look": "Ver carta",
+    "report": "Reportar um problema com esta carta"
   }
 }

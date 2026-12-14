@@ -80,7 +80,8 @@
     "sections": {
       "view": "Ansicht",
       "tools": "Werkzeuge",
-      "game": "Spiel"
+      "game": "Spiel",
+      "leave": "Spiel verlassen"
     },
     "reportCard": "Karte melden",
     "menu": "Spielmenü",
@@ -112,7 +113,12 @@
     "backToDraft": "Zurück zum Draft",
     "mainMenu": "Hauptmenü",
     "cards": "Karten {{commit}}",
-    "cardDataTitle": "Kartendaten: {{date}}"
+    "cardDataTitle": "Kartendaten: {{date}}",
+    "close": "Menü schließen",
+    "sectionsLabel": "Menübereiche",
+    "reportFlag": "Karte melden: auf dem Tisch auswählen",
+    "reportFlagCancel": "Kartenauswahl zum Melden beenden",
+    "reportCardHint": "Wähle die Karte auf dem Tisch und beschreibe, was schiefging."
   },
   "volume": {
     "deviceBlocked": "Audio nicht verfügbar — der System-Audioserver antwortet nicht. App neu starten, um es erneut zu versuchen.",

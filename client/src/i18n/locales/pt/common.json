@@ -80,7 +80,8 @@
     "sections": {
       "view": "Visualização",
       "tools": "Ferramentas",
-      "game": "Jogo"
+      "game": "Jogo",
+      "leave": "Sair da partida"
     },
     "reportCard": "Relatar uma carta",
     "menu": "Menu do jogo",
@@ -112,7 +113,12 @@
     "backToDraft": "Voltar ao Draft",
     "mainMenu": "Menu Principal",
     "cards": "cartas {{commit}}",
-    "cardDataTitle": "Dados das cartas: {{date}}"
+    "cardDataTitle": "Dados das cartas: {{date}}",
+    "close": "Fechar menu",
+    "sectionsLabel": "Seções do menu",
+    "reportFlag": "Reportar uma carta: escolha-a na mesa",
+    "reportFlagCancel": "Parar de escolher uma carta para reportar",
+    "reportCardHint": "Escolha a carta na mesa e diga o que deu errado."
   },
   "volume": {
     "deviceBlocked": "Áudio indisponível — o servidor de áudio do sistema não responde. Reinicie o aplicativo para tentar novamente.",

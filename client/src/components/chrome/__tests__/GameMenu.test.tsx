@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createRef, useState } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -40,17 +40,23 @@ function renderGameMenu(
   return { ...view, onToggleMultiplayerBoardLayout };
 }
 
+/** Open the drawer, and pick a section tab when one is named. */
+function openMenu(tab?: "View" | "Tools" | "Game") {
+  fireEvent.click(screen.getByRole("button", { name: "Game menu" }));
+  if (tab) fireEvent.click(screen.getByRole("tab", { name: tab }));
+}
+
 describe("GameMenu", () => {
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
-    useUiStore.setState({ gameMenuOpen: false });
+    useUiStore.setState({ gameMenuOpen: false, gameMenuTab: "game", cardReportPicking: false });
   });
 
   it("renders the split/legacy board layout toggle inside the menu", () => {
     const { onToggleMultiplayerBoardLayout } = renderGameMenu();
 
-    fireEvent.click(screen.getByRole("button", { name: "Game menu" }));
+    openMenu("View");
     fireEvent.click(screen.getByRole("button", { name: "Switch to legacy focused view Split" }));
 
     expect(onToggleMultiplayerBoardLayout).toHaveBeenCalledTimes(1);
@@ -59,10 +65,8 @@ describe("GameMenu", () => {
   it("provides its own touch scroll region on short game viewports", () => {
     renderGameMenu();
 
-    fireEvent.click(screen.getByRole("button", { name: "Game menu" }));
-    const menuPanel = screen.getByRole("button", { name: "Concede" }).closest(
-      '[aria-label="Game menu"]',
-    );
+    openMenu();
+    const menuPanel = screen.getByRole("tabpanel");
 
     expect(menuPanel).toHaveClass(
       "game-menu-scroll",
@@ -84,7 +88,7 @@ describe("GameMenu", () => {
   it("labels the legacy state with the split destination", () => {
     renderGameMenu({ multiplayerBoardLayout: "focused" });
 
-    fireEvent.click(screen.getByRole("button", { name: "Game menu" }));
+    openMenu("View");
 
     expect(screen.getByRole("button", { name: "Switch to split table view Legacy" })).toBeInTheDocument();
   });
@@ -98,7 +102,7 @@ describe("GameMenu", () => {
       onDismissMultiplayerSplitLayoutNudge,
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "Game menu" }));
+    openMenu("View");
     fireEvent.click(screen.getByRole("button", { name: "Try split view" }));
 
     expect(onTryMultiplayerSplitLayout).toHaveBeenCalledOnce();
@@ -108,7 +112,7 @@ describe("GameMenu", () => {
   it("hides the split-layout nudge without its complete callback contract", () => {
     renderGameMenu({ showMultiplayerSplitLayoutNudge: true });
 
-    fireEvent.click(screen.getByRole("button", { name: "Game menu" }));
+    openMenu("View");
 
     expect(screen.queryByRole("button", { name: "Try split view" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Not now" })).toBeNull();
@@ -118,7 +122,7 @@ describe("GameMenu", () => {
     const onSandboxToolsClick = vi.fn();
     renderGameMenu({ showSandboxTools: true, onSandboxToolsClick });
 
-    fireEvent.click(screen.getByRole("button", { name: "Game menu" }));
+    openMenu("Tools");
     fireEvent.click(screen.getByRole("button", { name: "Open Sandbox Tools" }));
 
     expect(onSandboxToolsClick).toHaveBeenCalledTimes(1);
@@ -175,7 +179,7 @@ describe("GameMenu", () => {
     renderGameMenu({ showReportCard: true, onReportCardClick, onHelpClick });
 
     const trigger = screen.getByRole("button", { name: "Game menu" });
-    fireEvent.click(trigger);
+    openMenu("Tools");
     const reportItem = screen.getByRole("button", { name: "Report a card" });
     reportItem.focus();
     fireEvent.click(reportItem);
@@ -183,7 +187,7 @@ describe("GameMenu", () => {
     expect(onReportCardClick).toHaveBeenCalledOnce();
     expect(trigger).toHaveFocus();
 
-    fireEvent.click(trigger);
+    openMenu("Game");
     const helpItem = screen.getByRole("button", { name: "Help & Shortcuts ?" });
     helpItem.focus();
     fireEvent.click(helpItem);
@@ -249,7 +253,7 @@ describe("GameMenu", () => {
       onToggleDebugClickModeButtonVisible,
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "Game menu" }));
+    openMenu("Tools");
     fireEvent.click(screen.getByRole("button", { name: "Click Mode Button Hidden" }));
 
     expect(onToggleDebugClickModeButtonVisible).toHaveBeenCalledTimes(1);
@@ -263,7 +267,7 @@ describe("GameMenu", () => {
       onToggleDebugClickModeButtonVisible: vi.fn(),
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "Game menu" }));
+    openMenu("Tools");
 
     expect(screen.getByRole("button", { name: "Click Mode Button Shown" })).toHaveAttribute(
       "aria-pressed",
@@ -279,7 +283,7 @@ describe("GameMenu", () => {
       onToggleDebugInteractionMode,
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "Game menu" }));
+    openMenu("Tools");
     const toggle = screen.getByRole("button", { name: "Click Mode K" });
     expect(toggle).toHaveAttribute("aria-pressed", "false");
     fireEvent.click(toggle);
@@ -295,7 +299,7 @@ describe("GameMenu", () => {
       onToggleDebugInteractionMode: vi.fn(),
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "Game menu" }));
+    openMenu("Tools");
 
     expect(screen.getByRole("button", { name: "Click Mode K" })).toHaveAttribute(
       "aria-pressed",
@@ -306,7 +310,7 @@ describe("GameMenu", () => {
   it("offers no click mode toggle without its handler", () => {
     renderGameMenu({ showSandboxTools: true, onSandboxToolsClick: vi.fn() });
 
-    fireEvent.click(screen.getByRole("button", { name: "Game menu" }));
+    openMenu("Tools");
 
     // Reach guard: the Tools section rendered in this open menu.
     expect(screen.getByRole("button", { name: "Open Sandbox Tools" })).toBeInTheDocument();
@@ -449,7 +453,7 @@ describe("GameMenu", () => {
     const onToggleGameLog = vi.fn();
     renderGameMenu({ onToggleGameLog });
 
-    fireEvent.click(screen.getByRole("button", { name: "Game menu" }));
+    openMenu("View");
 
     expect(screen.queryByRole("button", { name: "Resume" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Open Game Log" }));
@@ -461,53 +465,86 @@ describe("GameMenu", () => {
   it("offers to close the game log while it is open", () => {
     renderGameMenu({ logPanelOpen: true });
 
-    fireEvent.click(screen.getByRole("button", { name: "Game menu" }));
+    openMenu("View");
 
     expect(screen.getByRole("button", { name: "Close Game Log" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Open Game Log" })).toBeNull();
   });
 
-  it.each([
-    {
-      preview: true,
-      origin: "https://preview.commandtable.win",
-      text: `v${__APP_VERSION__} ${__BUILD_HASH__}`,
-      href: `${__GIT_REPO_URL__}/commit/${__BUILD_HASH__}`,
-    },
-    {
-      preview: false,
-      origin: "https://preview.commandtable.win",
-      text: `v${__APP_VERSION__}`,
-      href: __GIT_REPO_URL__,
-    },
-    {
-      preview: true,
-      origin: "https://commandtable.win",
-      text: `v${__APP_VERSION__}`,
-      href: __GIT_REPO_URL__,
-    },
-  ])(
-    "shows the build hash beside the version only on preview builds at the preview origin (preview=$preview, origin=$origin)",
-    ({ preview, origin, text, href }) => {
-      const originalLocation = window.location;
-      vi.stubGlobal("__IS_PREVIEW_BUILD__", preview);
-      Object.defineProperty(window, "location", {
-        configurable: true,
-        value: { ...originalLocation, origin },
-        writable: true,
-      });
-      try {
-        renderGameMenu();
-        fireEvent.click(screen.getByRole("button", { name: "Game menu" }));
-        expect(screen.getByRole("link", { name: text })).toHaveAttribute("href", href);
-      } finally {
-        vi.unstubAllGlobals();
-        Object.defineProperty(window, "location", {
-          configurable: true,
-          value: originalLocation,
-          writable: true,
-        });
-      }
-    },
-  );
+
+  it("keeps the build line out of the drawer (it lives in Help now)", () => {
+    renderGameMenu();
+    openMenu();
+    expect(screen.queryByRole("link", { name: new RegExp(`^v${__APP_VERSION__}`) })).toBeNull();
+  });
+
+  it("puts each section on its own tab and remembers the last one", () => {
+    renderGameMenu({ showReportCard: true, onReportCardClick: vi.fn() });
+    openMenu();
+
+    // Game is the default section.
+    expect(screen.getByRole("tab", { name: "Game" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("button", { name: "Settings" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Open Game Log" })).toBeNull();
+
+    // Arrow keys move between tabs (WAI-ARIA tabs pattern).
+    fireEvent.keyDown(screen.getByRole("tab", { name: "Game" }), { key: "ArrowLeft" });
+    expect(screen.getByRole("tab", { name: "Tools" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("button", { name: "Report a card" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Close menu" }));
+    openMenu();
+    expect(screen.getByRole("tab", { name: "Tools" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("offers no Tools tab when there is nothing in it", () => {
+    renderGameMenu();
+    openMenu();
+
+    // Reach guard: the tab list rendered.
+    expect(screen.getByRole("tab", { name: "View" })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Tools" })).toBeNull();
+  });
+
+  it("keeps Concede and the exit in their own section on every tab", () => {
+    renderGameMenu();
+    openMenu("View");
+
+    const leave = screen.getByRole("region", { name: "Leave the game" });
+    expect(leave).toContainElement(screen.getByRole("button", { name: "Concede" }));
+    expect(leave).toContainElement(screen.getByRole("button", { name: "Main Menu" }));
+  });
+
+  it("closes on Escape and returns focus to the menu button", () => {
+    renderGameMenu();
+    openMenu();
+
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    expect(useUiStore.getState().gameMenuOpen).toBe(false);
+    expect(screen.getByRole("button", { name: "Game menu" })).toHaveFocus();
+  });
+
+  it("puts the report flag beside the menu button, and the flag ends pick mode while it is on", () => {
+    const onReportCardClick = vi.fn();
+    renderGameMenu({ showReportCard: true, onReportCardClick });
+
+    fireEvent.click(screen.getByRole("button", { name: "Report a card: pick it on the table" }));
+    expect(onReportCardClick).toHaveBeenCalledOnce();
+
+    act(() => useUiStore.setState({ cardReportPicking: true }));
+    const flag = screen.getByRole("button", { name: "Stop picking a card to report" });
+    expect(flag).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(flag);
+
+    expect(useUiStore.getState().cardReportPicking).toBe(false);
+    expect(onReportCardClick).toHaveBeenCalledOnce();
+  });
+
+  it("shows no report flag where reporting is not offered", () => {
+    renderGameMenu({ showReportCard: false, onReportCardClick: vi.fn() });
+
+    expect(screen.getByRole("button", { name: "Game menu" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Report a card/ })).toBeNull();
+  });
 });

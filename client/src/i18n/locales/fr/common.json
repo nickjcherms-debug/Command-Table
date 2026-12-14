@@ -80,7 +80,8 @@
     "sections": {
       "view": "Vue",
       "tools": "Outils",
-      "game": "Partie"
+      "game": "Partie",
+      "leave": "Quitter la partie"
     },
     "reportCard": "Signaler une carte",
     "menu": "Menu de la partie",
@@ -112,7 +113,12 @@
     "backToDraft": "Retour au Draft",
     "mainMenu": "Menu principal",
     "cards": "cartes {{commit}}",
-    "cardDataTitle": "Données de cartes : {{date}}"
+    "cardDataTitle": "Données de cartes : {{date}}",
+    "close": "Fermer le menu",
+    "sectionsLabel": "Sections du menu",
+    "reportFlag": "Signaler une carte : choisissez-la sur la table",
+    "reportFlagCancel": "Arrêter de choisir une carte à signaler",
+    "reportCardHint": "Choisissez la carte sur la table, puis dites ce qui n'a pas marché."
   },
   "volume": {
     "deviceBlocked": "Audio indisponible — le serveur audio du système ne répond pas. Redémarrez l'application pour réessayer.",
