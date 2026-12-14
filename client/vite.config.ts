@@ -423,6 +423,8 @@ export default defineConfig(({ mode }) => {
           // demand by its worker; precaching it would fail the build and make
           // every install download it.
           "**/digimon/**",
+          // The Lorcana engine (~8.5 MB) likewise loads only on /lorcana.
+          "**/lorcana/**",
         ],
         runtimeCaching: [
           {

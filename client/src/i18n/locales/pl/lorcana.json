@@ -1,0 +1,88 @@
+{
+  "backToHub": "Start",
+  "preview": "Podgląd",
+  "leave": "Wyjdź",
+  "loading": "Ładowanie silnika Lorcany…",
+  "shuffling": "Tasowanie talii…",
+  "engineError": "Nie udało się uruchomić silnika Lorcany: {{error}}",
+  "setup": {
+    "mode": "Graj",
+    "vsAi": "Przeciw SI",
+    "sameDevice": "Dwóch graczy, jedno urządzenie",
+    "deckFor": "Talia gracza {{name}}",
+    "level": "Siła SI",
+    "levels": {
+      "easy": "Łatwa",
+      "normal": "Normalna",
+      "hard": "Trudna (zna swoją talię)"
+    },
+    "start": "Rozpocznij grę",
+    "playerOne": "Gracz 1",
+    "playerTwo": "Gracz 2",
+    "ai": "SI",
+    "disclaimer": "Nieoficjalny podgląd fanowski. Disney Lorcana, jej karty i grafiki należą do Disneya i Ravensburgera. Obrazy kart są ładowane z Lorcast."
+  },
+  "handoff": {
+    "title": "Przekaż urządzenie: {{name}}",
+    "ready": "Jestem {{name}}, pokaż mój stół"
+  },
+  "hud": {
+    "deciding": "decyduje…",
+    "loreLabel": "Wiedza: {{lore}} z {{goal}}",
+    "ink": "Atrament {{available}}/{{total}}",
+    "inkLabel": "Gotowy atrament: {{available}} z {{total}}",
+    "hand": "Ręka {{n}}",
+    "deck": "Talia {{n}}",
+    "discard": "Odrzucone {{n}}"
+  },
+  "zone": {
+    "theirPlay": "Postacie, przedmioty i miejsca przeciwnika",
+    "yourPlay": "Twoje postacie, przedmioty i miejsca",
+    "yourHand": "Twoja ręka",
+    "discards": "Stosy kart odrzuconych",
+    "yourDiscard": "Twoje odrzucone",
+    "theirDiscard": "Odrzucone przeciwnika"
+  },
+  "status": {
+    "turn": "Tura {{turn}} · {{name}}",
+    "yourDecision": "Twój ruch",
+    "waiting": "Czekamy na: {{name}}",
+    "won": "Wygrana!",
+    "lost": "Przegrana",
+    "rejected": "Silnik odrzucił ruch: {{reason}}"
+  },
+  "card": {
+    "hidden": "Ukryta karta",
+    "unknown": "karta",
+    "exerted": "wyczerpana",
+    "drying": "schnie",
+    "damage": "Obrażenia: {{n}}",
+    "summary": "Koszt {{cost}} · {{type}} · {{ink}}",
+    "stats": "Siła {{strength}} / wola {{willpower}} / wiedza {{lore}}"
+  },
+  "action": {
+    "endTurn": "Zakończ turę",
+    "concede": "Poddaj się",
+    "confirmConcede": "Dotknij ponownie, aby się poddać",
+    "pickCard": "Wybierz podświetloną kartę, aby zobaczyć jej ruchy.",
+    "you": "ty",
+    "opponent": "przeciwnik",
+    "goFirst": "Zaczynam",
+    "goSecond": "Niech zacznie przeciwnik",
+    "keepHand": "Zostawiam tę rękę",
+    "mulligan": "Mulligan ({{n}}): {{cards}}",
+    "ink": "Włóż {{card}} do kałamarza",
+    "quest": "Wyrusz na wyprawę: {{card}}",
+    "challenge": "Wyzwij {{target}} kartą {{card}}",
+    "move": "Przenieś {{card}} do: {{target}}",
+    "ability": "Użyj zdolności {{ability}}: {{card}}",
+    "play": "Zagraj {{card}}",
+    "sing": "Zaśpiewaj {{card}}: {{payers}}",
+    "shift": "Przemień {{card}} na: {{payers}}",
+    "playOther": "Zagraj {{card}} ({{payment}})",
+    "resolve": "Rozpatrz {{card}}",
+    "decline": "Odrzuć {{card}}",
+    "withTargets": "{{action}} → {{targets}}",
+    "withChoice": "{{action}} (opcja {{option}})"
+  }
+}

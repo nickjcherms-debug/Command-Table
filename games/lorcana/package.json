@@ -1,0 +1,16 @@
+{
+  "name": "@commandtable/lorcana-engine",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Browser build of the tcg-engines Disney Lorcana engine for Command Table.",
+  "type": "module",
+  "license": "MIT OR Apache-2.0",
+  "scripts": {
+    "build": "node build.mjs",
+    "smoke": "node build.mjs --smoke"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright": "1.64.1"
+  }
+}

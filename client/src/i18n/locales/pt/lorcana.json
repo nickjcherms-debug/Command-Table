@@ -1,0 +1,88 @@
+{
+  "backToHub": "Início",
+  "preview": "Prévia",
+  "leave": "Sair",
+  "loading": "Carregando o motor de Lorcana…",
+  "shuffling": "Embaralhando os decks…",
+  "engineError": "O motor de Lorcana não pôde iniciar: {{error}}",
+  "setup": {
+    "mode": "Jogar",
+    "vsAi": "Contra a IA",
+    "sameDevice": "Dois jogadores, um dispositivo",
+    "deckFor": "Deck de {{name}}",
+    "level": "Força da IA",
+    "levels": {
+      "easy": "Fácil",
+      "normal": "Normal",
+      "hard": "Difícil (conhece o deck)"
+    },
+    "start": "Começar partida",
+    "playerOne": "Jogador 1",
+    "playerTwo": "Jogador 2",
+    "ai": "IA",
+    "disclaimer": "Prévia não oficial feita por fãs. Disney Lorcana, suas cartas e artes pertencem à Disney e à Ravensburger. As imagens das cartas vêm do Lorcast."
+  },
+  "handoff": {
+    "title": "Passe o dispositivo para {{name}}",
+    "ready": "Sou {{name}}, mostrar minha mesa"
+  },
+  "hud": {
+    "deciding": "decidindo…",
+    "loreLabel": "{{lore}} de {{goal}} de saber",
+    "ink": "{{available}}/{{total}} de tinta",
+    "inkLabel": "{{available}} de {{total}} de tinta pronta",
+    "hand": "Mão {{n}}",
+    "deck": "Deck {{n}}",
+    "discard": "Descarte {{n}}"
+  },
+  "zone": {
+    "theirPlay": "Personagens, itens e locais do oponente",
+    "yourPlay": "Seus personagens, itens e locais",
+    "yourHand": "Sua mão",
+    "discards": "Pilhas de descarte",
+    "yourDiscard": "Seu descarte",
+    "theirDiscard": "Descarte do oponente"
+  },
+  "status": {
+    "turn": "Turno {{turn}} · {{name}}",
+    "yourDecision": "Sua vez",
+    "waiting": "Aguardando {{name}}",
+    "won": "Você venceu!",
+    "lost": "Você perdeu",
+    "rejected": "O motor recusou: {{reason}}"
+  },
+  "card": {
+    "hidden": "Carta oculta",
+    "unknown": "uma carta",
+    "exerted": "exaurida",
+    "drying": "secando",
+    "damage": "{{n}} de dano",
+    "summary": "Custo {{cost}} · {{type}} · {{ink}}",
+    "stats": "{{strength}} de força / {{willpower}} de vontade / {{lore}} de saber"
+  },
+  "action": {
+    "endTurn": "Encerrar turno",
+    "concede": "Desistir",
+    "confirmConcede": "Toque de novo para desistir",
+    "pickCard": "Escolha uma carta destacada para ver o que ela pode fazer.",
+    "you": "você",
+    "opponent": "seu oponente",
+    "goFirst": "Começar primeiro",
+    "goSecond": "Deixar o oponente começar",
+    "keepHand": "Manter esta mão",
+    "mulligan": "Mulligan de {{n}}: {{cards}}",
+    "ink": "Colocar {{card}} no tinteiro",
+    "quest": "Buscar saber com {{card}}",
+    "challenge": "Desafiar {{target}} com {{card}}",
+    "move": "Mover {{card}} para {{target}}",
+    "ability": "Usar a habilidade {{ability}} de {{card}}",
+    "play": "Jogar {{card}}",
+    "sing": "Cantar {{card}} com {{payers}}",
+    "shift": "Transformar {{card}} sobre {{payers}}",
+    "playOther": "Jogar {{card}} ({{payment}})",
+    "resolve": "Resolver {{card}}",
+    "decline": "Recusar {{card}}",
+    "withTargets": "{{action}} → {{targets}}",
+    "withChoice": "{{action}} (opção {{option}})"
+  }
+}

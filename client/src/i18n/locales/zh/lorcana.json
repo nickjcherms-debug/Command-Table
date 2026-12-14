@@ -1,0 +1,88 @@
+{
+  "backToHub": "主页",
+  "preview": "预览",
+  "leave": "离开",
+  "loading": "正在加载洛卡纳引擎…",
+  "shuffling": "正在洗牌…",
+  "engineError": "洛卡纳引擎无法启动：{{error}}",
+  "setup": {
+    "mode": "游戏",
+    "vsAi": "对战 AI",
+    "sameDevice": "双人同设备",
+    "deckFor": "{{name}} 的套牌",
+    "level": "AI 强度",
+    "levels": {
+      "easy": "简单",
+      "normal": "普通",
+      "hard": "困难（了解套牌）"
+    },
+    "start": "开始对局",
+    "playerOne": "玩家 1",
+    "playerTwo": "玩家 2",
+    "ai": "AI",
+    "disclaimer": "非官方粉丝预览。迪士尼洛卡纳及其卡牌和美术归迪士尼和 Ravensburger 所有。卡图从 Lorcast 加载。"
+  },
+  "handoff": {
+    "title": "请把设备交给 {{name}}",
+    "ready": "我是 {{name}}，显示我的牌桌"
+  },
+  "hud": {
+    "deciding": "思考中…",
+    "loreLabel": "传说 {{lore}} / {{goal}}",
+    "ink": "墨水 {{available}}/{{total}}",
+    "inkLabel": "可用墨水 {{available}} / {{total}}",
+    "hand": "手牌 {{n}}",
+    "deck": "牌库 {{n}}",
+    "discard": "弃牌 {{n}}"
+  },
+  "zone": {
+    "theirPlay": "对手的角色、物品和地点",
+    "yourPlay": "你的角色、物品和地点",
+    "yourHand": "你的手牌",
+    "discards": "弃牌堆",
+    "yourDiscard": "你的弃牌",
+    "theirDiscard": "对手的弃牌"
+  },
+  "status": {
+    "turn": "第 {{turn}} 回合 · {{name}}",
+    "yourDecision": "轮到你了",
+    "waiting": "等待 {{name}}",
+    "won": "你赢了！",
+    "lost": "你输了",
+    "rejected": "引擎拒绝了该操作：{{reason}}"
+  },
+  "card": {
+    "hidden": "隐藏的牌",
+    "unknown": "一张牌",
+    "exerted": "已横置",
+    "drying": "未干",
+    "damage": "{{n}} 点伤害",
+    "summary": "费用 {{cost}} · {{type}} · {{ink}}",
+    "stats": "力量 {{strength}} / 意志 {{willpower}} / 传说 {{lore}}"
+  },
+  "action": {
+    "endTurn": "结束回合",
+    "concede": "认输",
+    "confirmConcede": "再点一次认输",
+    "pickCard": "选择一张高亮的牌，查看它能做什么。",
+    "you": "你",
+    "opponent": "对手",
+    "goFirst": "先手",
+    "goSecond": "让对手先手",
+    "keepHand": "保留这手牌",
+    "mulligan": "调度 {{n}} 张：{{cards}}",
+    "ink": "将 {{card}} 放入墨水池",
+    "quest": "用 {{card}} 探索",
+    "challenge": "用 {{card}} 挑战 {{target}}",
+    "move": "将 {{card}} 移动到 {{target}}",
+    "ability": "使用 {{card}} 的能力 {{ability}}",
+    "play": "打出 {{card}}",
+    "sing": "用 {{payers}} 演唱 {{card}}",
+    "shift": "将 {{card}} 转移到 {{payers}} 上",
+    "playOther": "打出 {{card}}（{{payment}}）",
+    "resolve": "结算 {{card}}",
+    "decline": "拒绝 {{card}}",
+    "withTargets": "{{action}} → {{targets}}",
+    "withChoice": "{{action}}（选项 {{option}}）"
+  }
+}

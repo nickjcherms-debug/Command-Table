@@ -1,0 +1,88 @@
+{
+  "backToHub": "ハブ",
+  "preview": "プレビュー",
+  "leave": "退出",
+  "loading": "ロルカナのエンジンを読み込み中…",
+  "shuffling": "デッキをシャッフル中…",
+  "engineError": "ロルカナのエンジンを起動できませんでした：{{error}}",
+  "setup": {
+    "mode": "プレイ",
+    "vsAi": "AIと対戦",
+    "sameDevice": "1台で2人対戦",
+    "deckFor": "{{name}}のデッキ",
+    "level": "AIの強さ",
+    "levels": {
+      "easy": "かんたん",
+      "normal": "ふつう",
+      "hard": "むずかしい（デッキ理解）"
+    },
+    "start": "対戦開始",
+    "playerOne": "プレイヤー1",
+    "playerTwo": "プレイヤー2",
+    "ai": "AI",
+    "disclaimer": "非公式のファンによるプレビューです。ディズニー・ロルカナとそのカード、アートはディズニーとラベンスバーガーに帰属します。カード画像はLorcastから読み込みます。"
+  },
+  "handoff": {
+    "title": "{{name}}に端末を渡してください",
+    "ready": "{{name}}です、自分の卓を表示"
+  },
+  "hud": {
+    "deciding": "考え中…",
+    "loreLabel": "ロア {{lore}} / {{goal}}",
+    "ink": "インク {{available}}/{{total}}",
+    "inkLabel": "使えるインク {{available}} / {{total}}",
+    "hand": "手札 {{n}}",
+    "deck": "デッキ {{n}}",
+    "discard": "捨て札 {{n}}"
+  },
+  "zone": {
+    "theirPlay": "相手のキャラクター・アイテム・ロケーション",
+    "yourPlay": "あなたのキャラクター・アイテム・ロケーション",
+    "yourHand": "あなたの手札",
+    "discards": "捨て札",
+    "yourDiscard": "あなたの捨て札",
+    "theirDiscard": "相手の捨て札"
+  },
+  "status": {
+    "turn": "ターン{{turn}}・{{name}}",
+    "yourDecision": "あなたの番です",
+    "waiting": "{{name}}を待っています",
+    "won": "勝利！",
+    "lost": "敗北",
+    "rejected": "エンジンが拒否しました：{{reason}}"
+  },
+  "card": {
+    "hidden": "非公開のカード",
+    "unknown": "カード",
+    "exerted": "疲労",
+    "drying": "乾燥中",
+    "damage": "ダメージ{{n}}",
+    "summary": "コスト{{cost}}・{{type}}・{{ink}}",
+    "stats": "攻撃力{{strength}}／意志力{{willpower}}／ロア{{lore}}"
+  },
+  "action": {
+    "endTurn": "ターン終了",
+    "concede": "投了",
+    "confirmConcede": "もう一度押すと投了",
+    "pickCard": "光っているカードを選ぶと、できることが表示されます。",
+    "you": "あなた",
+    "opponent": "相手",
+    "goFirst": "先攻",
+    "goSecond": "相手を先攻にする",
+    "keepHand": "この手札でいく",
+    "mulligan": "{{n}}枚マリガン：{{cards}}",
+    "ink": "{{card}}をインク壺に置く",
+    "quest": "{{card}}で探索",
+    "challenge": "{{card}}で{{target}}にチャレンジ",
+    "move": "{{card}}を{{target}}へ移動",
+    "ability": "{{card}}の能力{{ability}}を使う",
+    "play": "{{card}}をプレイ",
+    "sing": "{{payers}}で{{card}}を歌う",
+    "shift": "{{card}}を{{payers}}にシフト",
+    "playOther": "{{card}}をプレイ（{{payment}}）",
+    "resolve": "{{card}}を解決",
+    "decline": "{{card}}を断る",
+    "withTargets": "{{action}} → {{targets}}",
+    "withChoice": "{{action}}（選択肢{{option}}）"
+  }
+}

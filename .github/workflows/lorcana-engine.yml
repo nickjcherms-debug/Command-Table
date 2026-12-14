@@ -1,0 +1,40 @@
+# Builds the browser Lorcana engine from the pinned tcg-engines commit
+# (games/lorcana/upstream.json) and plays AI-vs-AI and person-vs-AI matches in
+# Node and an AI-vs-AI match in headless Chromium.
+name: Lorcana engine
+
+on:
+  pull_request:
+    paths:
+      - "games/lorcana/**"
+      - ".github/workflows/lorcana-engine.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: lorcana-engine-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-smoke:
+    name: Build and smoke match
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        with:
+          version: 10
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+      - name: Install build tools
+        working-directory: games/lorcana
+        run: pnpm install --frozen-lockfile
+      - name: Install Chromium
+        working-directory: games/lorcana
+        run: pnpm exec playwright install --with-deps chromium-headless-shell
+      - name: Build and play smoke matches
+        run: node games/lorcana/build.mjs --smoke

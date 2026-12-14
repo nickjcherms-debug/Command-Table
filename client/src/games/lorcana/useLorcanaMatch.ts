@@ -1,0 +1,57 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { LorcanaEngine } from "./engine/LorcanaEngine";
+import type { CardInfo, PrebuiltDeck, Seat, SeatSetup, SeatView } from "./engine/types";
+
+export type EngineStatus = "loading" | "ready" | "error";
+
+export function useLorcanaMatch() {
+  const engineRef = useRef<LorcanaEngine | null>(null);
+  const [status, setStatus] = useState<EngineStatus>("loading");
+  const [error, setError] = useState<string | null>(null);
+  const [decks, setDecks] = useState<PrebuiltDeck[]>([]);
+  const [cards, setCards] = useState<Record<string, CardInfo>>({});
+  const [views, setViews] = useState<Partial<Record<Seat, SeatView>> | null>(null);
+  const [rejection, setRejection] = useState<string | null>(null);
+
+  useEffect(() => {
+    const engine = new LorcanaEngine();
+    engineRef.current = engine;
+    const stop = engine.onSnapshot((snapshot) => {
+      if (Object.keys(snapshot.cards).length > 0) setCards((known) => ({ ...known, ...snapshot.cards }));
+      setViews(snapshot.views);
+      setRejection(snapshot.rejection ?? null);
+    });
+    engine.decks().then(
+      (list) => {
+        setDecks(list);
+        setStatus("ready");
+      },
+      (reason: unknown) => {
+        setError(reason instanceof Error ? reason.message : String(reason));
+        setStatus("error");
+      },
+    );
+    return () => {
+      stop();
+      engine.terminate();
+      engineRef.current = null;
+    };
+  }, []);
+
+  const start = useCallback(async (deckLists: [string, string], seats: [SeatSetup, SeatSetup]) => {
+    setViews(null);
+    await engineRef.current?.start(deckLists, seats);
+  }, []);
+
+  const act = useCallback((seat: Seat, index: number, stateId: number) => void engineRef.current?.act(seat, index, stateId), []);
+  const pass = useCallback((seat: Seat) => void engineRef.current?.pass(seat), []);
+  const concede = useCallback((seat: Seat) => void engineRef.current?.concede(seat), []);
+
+  const leave = useCallback(async () => {
+    await engineRef.current?.end();
+    setViews(null);
+  }, []);
+
+  return { status, error, decks, cards, views, rejection, start, act, pass, concede, leave };
+}
