@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { classify, errorExcerpt } from "./doctor.mjs";
+import { classify, errorExcerpt, supersededBy } from "./doctor.mjs";
 
 test("runner deaths are infra and get re-run", () => {
   assert.equal(classify("The hosted runner lost communication with the server. Anything in your workflow that terminates the runner process, starves it for CPU/Memory, or blocks its network access can cause this error.").kind, "infra");
@@ -34,4 +34,17 @@ test("the excerpt keeps error lines and drops debug noise and timestamps", () =>
   assert.ok(out.includes("digimon/engine.js is 17.2 MB"));
   assert.ok(!out.includes("##[debug]"));
   assert.ok(!out.includes("2026-12-13T"));
+});
+
+test("env dumps are not errors", () => {
+  const out = errorExcerpt(["  CACHE_ON_FAILURE: true", "  NODE_OPTIONS: --max-old-space-size=8192", "x", "error during build:"].join("\n"));
+  assert.ok(out.includes("error during build:"));
+  assert.ok(!out.includes("CACHE_ON_FAILURE: true\n  NODE_OPTIONS"), "env lines are not picked as errors themselves");
+});
+
+test("a failure is superseded only by a success of a later run", () => {
+  const failed = { id: 1, created_at: "2026-12-13T21:49:11Z" };
+  assert.equal(supersededBy(failed, [{ id: 2, created_at: "2026-12-14T00:10:16Z" }]), true);
+  assert.equal(supersededBy(failed, [{ id: 3, created_at: "2026-12-13T20:00:00Z" }]), false);
+  assert.equal(supersededBy(failed, []), false);
 });

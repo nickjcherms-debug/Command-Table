@@ -51,21 +51,32 @@ export const KNOWN = [
   },
 ];
 
+export function supersededBy(run, successes) {
+  return successes.some((r) => r.id !== run.id && Date.parse(r.created_at) > Date.parse(run.created_at));
+}
+
 export function classify(text) {
   if (INFRA.some((re) => re.test(text))) return { kind: "infra" };
   const known = KNOWN.find((k) => k.match.test(text));
   return { kind: "code", hint: known?.hint ?? null };
 }
 
+// Whole words only: env dumps carry names like CACHE_ON_FAILURE.
+const SETTING_LINE = /^\s*[\w-]+: /; // `key: value` lines of a step's env/with block
+const ERROR_LINE = /\berror\b|\bfail(ed|ure)?\b|FAIL\s|exceed|panicked|exit code [1-9]/i;
+
 /** The lines worth reading: errors and their neighbours, without debug noise. */
 export function errorExcerpt(log, max = 40) {
-  const lines = log
+  const all = log
     .split("\n")
     .filter((l) => !l.includes("##[debug]"))
     .map((l) => l.replace(/^\S+Z /, "").replace(/\x1b\[[0-9;]*m/g, ""));
+  // The failing step is the last one in the log; earlier steps only add setup noise.
+  const lastStep = all.findLastIndex((l) => l.startsWith("##[group]Run "));
+  const lines = all.slice(Math.max(0, lastStep));
   const hits = new Set();
   lines.forEach((l, i) => {
-    if (/error|fail|exceed|panicked|exit code [1-9]/i.test(l)) for (let j = Math.max(0, i - 2); j <= i + 4; j++) hits.add(j);
+    if (ERROR_LINE.test(l) && !SETTING_LINE.test(l)) for (let j = Math.max(0, i - 2); j <= i + 4; j++) hits.add(j);
   });
   const picked = [...hits].sort((a, b) => a - b).map((i) => lines[i]);
   return (picked.length ? picked : lines.slice(-max)).slice(-max).join("\n");
@@ -160,6 +171,9 @@ async function onWorkflowRun(run) {
     return;
   }
   if (!onMain) return;
+  // A re-run of an old commit that failed after a newer run already succeeded is history, not news.
+  const { workflow_runs: later } = await gh("GET", `/actions/workflows/${run.workflow_id}/runs?status=success&branch=${run.head_branch}&per_page=5`);
+  if (supersededBy(run, later)) return console.log(`run ${run.id} is superseded by a later success`);
   for (const failure of failures) await report(run, failure);
 }
 
