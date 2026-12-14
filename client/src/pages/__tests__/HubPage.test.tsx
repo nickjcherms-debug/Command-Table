@@ -58,7 +58,7 @@ describe("HubPage", () => {
     renderAs("player");
     const tile = screen.getByRole("heading", { name: "Disney Lorcana" }).closest("article");
     expect(within(tile as HTMLElement).getByText("Preview")).toBeTruthy();
-    expect(within(tile as HTMLElement).getByRole("link", { name: "Play the preview" }).getAttribute("href")).toBe("/lorcana");
+    expect(within(tile as HTMLElement).getByRole("link", { name: "Play the preview — Disney Lorcana" }).getAttribute("href")).toBe("/lorcana");
   });
 
   it("shows owner tools only to the owner and admins", () => {
