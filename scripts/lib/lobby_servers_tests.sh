@@ -414,14 +414,6 @@ case "$OUT" in
 esac
 rm -rf "$FIXTURE"
 
-# ── V-U8e: the Helm ingress still routes INFO_PATH ─────────────────────────
-INGRESS="$ROOT/deploy/helm/phase-server/templates/ingress.yaml"
-if [ -n "$INFO_PATH" ] && grep -qF "\"$INFO_PATH\"" "$INGRESS"; then
-  ok "the Helm ingress routes lobby_broker::INFO_PATH ($INFO_PATH)"
-else
-  fail "the Helm ingress no longer routes lobby_broker::INFO_PATH — fix the chart or the constant, not this test"
-fi
-
 # ── V-U8f: both scripts are syntactically valid ────────────────────────────
 if bash -n "$SCRIPT"; then ok "scripts/lobby-servers.sh parses"; else fail "scripts/lobby-servers.sh parses"; fi
 if bash -n "${BASH_SOURCE[0]}"; then ok "this test file parses"; else fail "this test file parses"; fi

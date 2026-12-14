@@ -54,7 +54,7 @@
     "playMagic": "Magicをプレイ",
     "privateRoom": "プライベートルームを開く",
     "chooseWorld": "世界を選ぶ",
-    "worldsStatus": "公開中 1 · 開発中 6",
+    "worldsStatus": "2 公開 · 2 プレビュー · 3 開発中",
     "openNow": "公開中",
     "nextUp": "次に公開",
     "planned": "予定",
@@ -106,6 +106,7 @@
     "report_fixing": "修正中",
     "report_fixed": "修正済み",
     "report_needs_owner": "管理者が確認中",
-    "reportIssue": "Issue #{{number}}"
+    "reportIssue": "Issue #{{number}}",
+    "inDigimonMatch": "デジモンで対戦中"
   }
 }

@@ -1,0 +1,88 @@
+{
+  "backToHub": "Start",
+  "preview": "Vorschau",
+  "leave": "Verlassen",
+  "loading": "Lorcana-Engine wird geladen…",
+  "shuffling": "Decks werden gemischt…",
+  "engineError": "Die Lorcana-Engine konnte nicht starten: {{error}}",
+  "setup": {
+    "mode": "Spielen",
+    "vsAi": "Gegen die KI",
+    "sameDevice": "Zwei Spieler, ein Gerät",
+    "deckFor": "Deck für {{name}}",
+    "level": "KI-Stärke",
+    "levels": {
+      "easy": "Leicht",
+      "normal": "Normal",
+      "hard": "Schwer (kennt ihr Deck)"
+    },
+    "start": "Partie starten",
+    "playerOne": "Spieler 1",
+    "playerTwo": "Spieler 2",
+    "ai": "KI",
+    "disclaimer": "Inoffizielle Fan-Vorschau. Disney Lorcana, die Karten und ihre Bilder gehören Disney und Ravensburger. Kartenbilder werden von Lorcast geladen."
+  },
+  "handoff": {
+    "title": "Gib das Gerät an {{name}}",
+    "ready": "Ich bin {{name}}, zeig meinen Tisch"
+  },
+  "hud": {
+    "deciding": "entscheidet…",
+    "loreLabel": "{{lore}} von {{goal}} Legenden",
+    "ink": "{{available}}/{{total}} Tinte",
+    "inkLabel": "{{available}} von {{total}} Tinte bereit",
+    "hand": "Hand {{n}}",
+    "deck": "Deck {{n}}",
+    "discard": "Ablage {{n}}"
+  },
+  "zone": {
+    "theirPlay": "Figuren, Gegenstände und Orte des Gegners",
+    "yourPlay": "Deine Figuren, Gegenstände und Orte",
+    "yourHand": "Deine Hand",
+    "discards": "Ablagestapel",
+    "yourDiscard": "Deine Ablage",
+    "theirDiscard": "Ablage des Gegners"
+  },
+  "status": {
+    "turn": "Zug {{turn}} · {{name}}",
+    "yourDecision": "Du bist dran",
+    "waiting": "Warte auf {{name}}",
+    "won": "Du hast gewonnen!",
+    "lost": "Du hast verloren",
+    "rejected": "Die Engine hat das abgelehnt: {{reason}}"
+  },
+  "card": {
+    "hidden": "Verdeckte Karte",
+    "unknown": "eine Karte",
+    "exerted": "erschöpft",
+    "drying": "trocknet",
+    "damage": "{{n}} Schaden",
+    "summary": "Kosten {{cost}} · {{type}} · {{ink}}",
+    "stats": "{{strength}} Stärke / {{willpower}} Willenskraft / {{lore}} Legende"
+  },
+  "action": {
+    "endTurn": "Zug beenden",
+    "concede": "Aufgeben",
+    "confirmConcede": "Nochmal tippen zum Aufgeben",
+    "pickCard": "Wähle eine hervorgehobene Karte, um ihre Aktionen zu sehen.",
+    "you": "dich",
+    "opponent": "deinen Gegner",
+    "goFirst": "Zuerst spielen",
+    "goSecond": "Gegner zuerst spielen lassen",
+    "keepHand": "Diese Hand behalten",
+    "mulligan": "Mulligan {{n}}: {{cards}}",
+    "ink": "{{card}} ins Tintenfass legen",
+    "quest": "Mit {{card}} auf Erkundung gehen",
+    "challenge": "{{target}} mit {{card}} herausfordern",
+    "move": "{{card}} nach {{target}} bewegen",
+    "ability": "Fähigkeit {{ability}} von {{card}} nutzen",
+    "play": "{{card}} ausspielen",
+    "sing": "{{card}} mit {{payers}} singen",
+    "shift": "{{card}} auf {{payers}} gestalten",
+    "playOther": "{{card}} ausspielen ({{payment}})",
+    "resolve": "{{card}} abhandeln",
+    "decline": "{{card}} ablehnen",
+    "withTargets": "{{action}} → {{targets}}",
+    "withChoice": "{{action}} (Option {{option}})"
+  }
+}

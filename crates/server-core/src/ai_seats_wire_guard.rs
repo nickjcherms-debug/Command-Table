@@ -9,8 +9,8 @@ use lobby_broker::validation::validate_token;
 
 use crate::protocol::{AiSeatRequest, DeckChoice};
 
-/// Full-mode game sessions support at most six seats.
-pub const MAX_FULL_GAME_PLAYER_COUNT: u8 = 6;
+/// Full-mode game sessions support at most twelve seats.
+pub const MAX_FULL_GAME_PLAYER_COUNT: u8 = 12;
 /// Max AI seat entries per create request (host occupies seat 0).
 pub const MAX_AI_SEATS: usize = (MAX_FULL_GAME_PLAYER_COUNT - 1) as usize;
 /// Max starter-deck name length accepted on the wire for AI seats.
@@ -42,7 +42,7 @@ pub fn guard_create_ai_seats(ai_seats: &[AiSeatRequest], player_count: u8) -> Re
     }
 
     let max_seat = player_count.clamp(2, MAX_FULL_GAME_PLAYER_COUNT);
-    let mut seen_seats = 0u8;
+    let mut seen_seats = 0u16;
     for (index, seat) in ai_seats.iter().enumerate() {
         let field = format!("ai_seats[{index}]");
         if seat.seat_index == 0 {
@@ -53,7 +53,7 @@ pub fn guard_create_ai_seats(ai_seats: &[AiSeatRequest], player_count: u8) -> Re
                 "{field}.seat_index must be less than player_count ({max_seat})"
             ));
         }
-        let seat_mask = 1u8 << seat.seat_index;
+        let seat_mask = 1u16 << seat.seat_index;
         if (seen_seats & seat_mask) != 0 {
             return Err(format!(
                 "{field}.seat_index ({}) is duplicated",
@@ -106,7 +106,7 @@ mod tests {
 
     #[test]
     fn ai_seats_rejects_seat_outside_effective_player_count() {
-        let err = guard_create_ai_seats(&[ai_seat(6)], 8).unwrap_err();
+        let err = guard_create_ai_seats(&[ai_seat(6)], 6).unwrap_err();
         assert!(err.contains("less than player_count (6)"));
     }
 

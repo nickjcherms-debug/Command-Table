@@ -25,7 +25,10 @@
     "start": "Rozpocznij grę",
     "playerOne": "Gracz 1",
     "playerTwo": "Gracz 2",
-    "ai": "SI"
+    "ai": "SI",
+    "yourSavedDecks": "Twoje talie",
+    "online": "Online ze znajomym",
+    "playOnline": "Graj online"
   },
   "table": {
     "turn": "Tura {{turn}}",
@@ -70,7 +73,9 @@
     "inspectHint": "Dotknij karty lub najedź na nią, aby ją przeczytać.",
     "effect": "Efekt",
     "inherited": "Efekt dziedziczony",
-    "securityEffect": "Efekt ochrony"
+    "securityEffect": "Efekt ochrony",
+    "copyMatchLog": "Kopiuj dziennik meczu",
+    "matchLogCopied": "Skopiowano dziennik: wklej go w zgłoszeniu #47"
   },
   "actions": {
     "play": "Zagraj ({{cost}} pamięci)",
@@ -125,5 +130,88 @@
     "deleted": "Usunięte: {{cards}}.",
     "effect": "{{card}}: {{effect}}",
     "gameOver": "Wygrywa {{name}}."
+  },
+  "decks": {
+    "openBuilder": "Buduj talie",
+    "backToPlay": "Wróć do gry",
+    "title": "Talie",
+    "untitled": "Nowa talia",
+    "imported": "Zaimportowana talia",
+    "yourDecks": "Twoje talie",
+    "newDeck": "Nowa talia",
+    "copyStarter": "Zacznij od talii startowej",
+    "noneSaved": "Brak zapisanych talii.",
+    "legal": "Legalna",
+    "notLegalShort": "Niegotowa",
+    "deck": "Talia",
+    "deckName": "Nazwa talii",
+    "counts": "Główna {{main}}/50 · Digi-Jajo {{egg}}/5",
+    "legalLong": "Gotowa do gry",
+    "checking": "Sprawdzanie…",
+    "save": "Zapisz",
+    "saved": "Zapisano",
+    "export": "Kopiuj jako tekst",
+    "delete": "Usuń",
+    "confirmDelete": "Usunąć „{{name}}”?",
+    "savedLegal": "Zapisano. Jest na liście talii do meczów.",
+    "savedNotLegal": "Zapisano. Dokończ ją, aby zagrać w meczu.",
+    "importResult": "Zaimportowano {{count}} kart ({{skipped}} nieznanych, {{trimmed}} ponad limit).",
+    "exported": "Skopiowano listę.",
+    "eggDeck": "Talia Digi-Jaj ({{count}}/5)",
+    "mainDeck": "Talia główna ({{count}}/50)",
+    "removeOne": "Usuń jedną: {{name}}",
+    "addOne": "Dodaj {{name}}",
+    "emptySection": "Jeszcze pusto.",
+    "importLabel": "Importuj listę",
+    "importPlaceholder": "Wklej listę (4 Agumon BT1-010) lub kod Tabletop Simulator",
+    "import": "Importuj",
+    "searchTitle": "Karty",
+    "searchLabel": "Szukaj kart",
+    "searchPlaceholder": "Nazwa, numer, cecha lub tekst",
+    "setLabel": "Dodatek",
+    "setPlaceholder": "Dodatek (BT1)",
+    "colors": "Kolory",
+    "kinds": "Typy kart",
+    "color": {
+      "Red": "Czerwony",
+      "Blue": "Niebieski",
+      "Yellow": "Żółty",
+      "Green": "Zielony",
+      "Black": "Czarny",
+      "Purple": "Fioletowy",
+      "White": "Biały"
+    },
+    "kind": {
+      "Digimon": "Digimon",
+      "Tamer": "Tamer",
+      "Option": "Opcja",
+      "DigiEgg": "Digi-Jajo"
+    },
+    "resultCount": "{{count}} kart",
+    "searching": "Szukanie…",
+    "more": "Pokaż więcej"
+  },
+  "online": {
+    "title": "Graj online",
+    "host": "Utwórz pokój",
+    "codeLabel": "Kod pokoju",
+    "codePlaceholder": "Kod pokoju",
+    "join": "Dołącz",
+    "shareCode": "Przekaż ten kod przeciwnikowi:",
+    "waiting": "Czekanie na przeciwnika…",
+    "starting": "Rozpoczynanie meczu z {{name}}…",
+    "joining": "Dołączanie do pokoju {{code}}…",
+    "reconnecting": "Utracono połączenie. Łączenie ponownie…",
+    "cancel": "Anuluj",
+    "hostFailed": "Nie udało się otworzyć pokoju: {{message}}",
+    "joinFailed": "Nie udało się połączyć z pokojem. Sprawdź kod i czy gospodarz nadal czeka.",
+    "badCode": "Wpisz 5-znakowy kod pokoju.",
+    "lostHost": "Utracono połączenie z gospodarzem.",
+    "guestDisconnected": "{{name}} rozłączył się. Może wrócić z tym samym kodem.",
+    "refused": {
+      "protocol": "Gospodarz ma inną wersję strony. Odświeżcie obaj stronę i spróbujcie ponownie.",
+      "deck": "Gospodarz nie mógł rozpocząć meczu z twoją talią. Wybierz legalną talię.",
+      "full": "W tym pokoju jest już przeciwnik."
+    }
   }
 }

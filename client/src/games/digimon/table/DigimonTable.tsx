@@ -2,6 +2,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { usePresenceStore } from "../../../hooks/useMemberPresence";
+import { recordDigimonMatch } from "../../../services/members/matchHistory";
 import type { CardInfo, DecisionRequest, EngineEvent, Intent, PermanentView, Seat, SeatView } from "../engine/types";
 import { canActInBreeding, canActInMain, handCardActions, memoryFor, permanentActions, type TableAction } from "./actions";
 import { CardFace } from "./CardFace";
@@ -20,8 +22,13 @@ interface DigimonTableProps {
   onDismissRejection: () => void;
   submit: (intent: Intent) => void;
   onLeave: () => void;
-  onPlayAgain: () => void;
+  /** Absent for an online guest: only the host can restart. */
+  onPlayAgain?: () => void;
   onNewSetup: () => void;
+  /** When set, the finished match is written to the member's history under this id (once). */
+  historyMatchId?: string;
+  /** JSON of the match's seed, seats and intents, for replaying a stall. */
+  matchLog: () => Promise<string>;
 }
 
 const primary = "min-h-11 rounded bg-[#39ff88] px-4 text-sm font-bold text-[#05080a] hover:bg-[#7dffb4]";
@@ -40,12 +47,30 @@ function useStackWidth(): number {
 export function DigimonTable(props: DigimonTableProps) {
   const { view, seat, decision, cards, names, submit } = props;
   const { t } = useTranslation("digimon");
+  const setInDigimonMatch = usePresenceStore((state) => state.setInDigimonMatch);
+  // Presence shows "In a Digimon match" while this table is up and the game runs.
+  useEffect(() => {
+    setInDigimonMatch(!view.gameOver);
+    return () => setInDigimonMatch(false);
+  }, [view.gameOver, setInDigimonMatch]);
+  const opponentSeat: Seat = seat === 0 ? 1 : 0;
+  useEffect(() => {
+    if (!view.gameOver || !props.historyMatchId) return;
+    recordDigimonMatch({
+      room: props.historyMatchId,
+      format: "Digimon",
+      opponents: [names[opponentSeat]],
+      outcome: view.winnerSeat === seat ? "won" : view.winnerSeat === opponentSeat ? "lost" : "draw",
+      startedAt: null,
+    });
+  }, [view.gameOver, view.winnerSeat, props.historyMatchId, names, seat, opponentSeat]);
   const [selection, setSelection] = useState<Selection>(null);
   const [inspect, setInspect] = useState<string | null>(null);
   const [trashSeat, setTrashSeat] = useState<Seat | null>(null);
   const [logOpen, setLogOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const stalled = useEngineStall(view);
+  const [logCopied, setLogCopied] = useState(false);
   const stackWidth = useStackWidth();
   const opponent = (seat === 0 ? 1 : 0) as Seat;
   const me = view.players[seat]!;
@@ -187,6 +212,15 @@ export function DigimonTable(props: DigimonTableProps) {
             )}
           </AnimatePresence>
 
+          {/* In the page flow right above the hand, so it never covers the hand. */}
+          <AnimatePresence>
+            {!view.gameOver && (
+              <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} className="mx-auto w-full max-w-xl">
+                <SeatPrompt view={view} seat={seat} decision={decision} cards={cards} submit={submit} />
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           <section aria-label={t("table.hand")} className="-mx-2 overflow-x-auto px-2 pb-2 pt-3">
             <div className="flex min-w-min justify-center">
               <AnimatePresence initial={false}>
@@ -222,7 +256,14 @@ export function DigimonTable(props: DigimonTableProps) {
 
           {stalled && (
             <div role="alert" className="rounded border border-[#f2c230] bg-[#1d1806] px-3 py-2 text-sm text-[#ffe9a6]">
-              {t("table.stalled")}
+              {t("table.stalled")}{" "}
+              <button
+                type="button"
+                className="underline"
+                onClick={() => void props.matchLog().then((log) => navigator.clipboard.writeText(log)).then(() => setLogCopied(true), () => setLogCopied(false))}
+              >
+                {logCopied ? t("table.matchLogCopied") : t("table.copyMatchLog")}
+              </button>
             </div>
           )}
 
@@ -266,18 +307,6 @@ export function DigimonTable(props: DigimonTableProps) {
         </div>
       )}
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-3">
-        <div className="pointer-events-auto w-full max-w-xl">
-          <AnimatePresence>
-            {!view.gameOver && (
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }}>
-                <SeatPrompt view={view} seat={seat} decision={decision} cards={cards} submit={submit} />
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      </div>
-
       {props.rejection && (
         <div role="alert" className="fixed right-4 top-16 z-50 flex items-center gap-3 rounded border border-[#e5483d] bg-[#1a0c0c] px-3 py-2 text-sm">
           {t("table.rejected", { reason: props.rejection.reason })}
@@ -309,7 +338,7 @@ export function DigimonTable(props: DigimonTableProps) {
                 {view.winnerSeat === seat ? t("result.youWin") : view.winnerSeat === opponent ? t("result.youLose") : ""}
               </h2>
               <div className="flex justify-center gap-2">
-                <button type="button" className={primary} onClick={props.onPlayAgain}>{t("result.playAgain")}</button>
+                {props.onPlayAgain && <button type="button" className={primary} onClick={props.onPlayAgain}>{t("result.playAgain")}</button>}
                 <button type="button" className={secondary} onClick={props.onNewSetup}>{t("result.newSetup")}</button>
               </div>
             </motion.div>

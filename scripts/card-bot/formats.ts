@@ -37,7 +37,7 @@ export const FORMATS: readonly LfgFormat[] = [
   { format: "HistoricBrawl", label: "Historic Brawl", min_players: 2, max_players: 2 },
   { format: "CommanderDraft", label: "Commander Draft", min_players: 3, max_players: 8 },
   { format: "FreeformCommander", label: "Freeform Commander", min_players: 2, max_players: 4 },
-  { format: "FreeForAll", label: "Free-for-All", min_players: 2, max_players: 6 },
+  { format: "FreeForAll", label: "Free-for-All", min_players: 2, max_players: 12 },
   { format: "TwoHeadedGiant", label: "Two-Headed Giant", min_players: 4, max_players: 4 },
   { format: "Archenemy", label: "Archenemy", min_players: 3, max_players: 6 },
   { format: "Planechase", label: "Planechase", min_players: 2, max_players: 4 },
@@ -51,16 +51,16 @@ export function findFormat(key: string): LfgFormat | undefined {
   return FORMATS.find((f) => f.format === key);
 }
 
-/** Mirrors `P2P_MAX_PEERS` in client/src/components/lobby/HostSetup.tsx (the P2P
+/** Mirrors `P2P_MAX_PLAYERS` in client/src/components/lobby/HostSetup.tsx (the P2P
  *  hub-and-spoke seat cap); pinned by __tests__/formats.test.ts. */
-export const P2P_MAX_PEERS = 6;
+export const P2P_MAX_PLAYERS = 12;
 
 /** The largest seat count any format allows (the `/lfg seats` option's maximum). */
 export const MAX_SEATS = Math.max(...FORMATS.map((f) => f.max_players));
 
 /** Most seats an /lfg game of this format can have in this mode. */
 export function seatCap(f: LfgFormat, mode: LfgMode): number {
-  return mode === "p2p" ? Math.min(f.max_players, P2P_MAX_PEERS) : f.max_players;
+  return mode === "p2p" ? Math.min(f.max_players, P2P_MAX_PLAYERS) : f.max_players;
 }
 
 /** Formats whose usual table is smaller than their cap. Kept apart from FORMATS,

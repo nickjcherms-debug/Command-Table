@@ -1,7 +1,13 @@
 import type {
   CardInfo,
+  CardSearch,
+  CardSearchResult,
+  DeckCheck,
+  DeckImport,
+  Decklist,
   Intent,
   IntentResult,
+  MatchLog,
   MatchSnapshot,
   PrebuiltDeck,
   Seat,
@@ -62,6 +68,27 @@ export class DigimonEngine {
 
   submit(seat: Seat, intent: Intent): Promise<IntentResult> {
     return this.request({ type: "submit", seat, intent });
+  }
+
+  /** The running match's seed, seats and intents (see MatchLog). */
+  log(): Promise<MatchLog | null> {
+    return this.request({ type: "log" });
+  }
+
+  searchCards(query: CardSearch): Promise<CardSearchResult> {
+    return this.request({ type: "searchCards", query });
+  }
+
+  checkDeck(deck: Decklist): Promise<DeckCheck> {
+    return this.request({ type: "checkDeck", deck });
+  }
+
+  importDeck(text: string): Promise<DeckImport> {
+    return this.request({ type: "importDeck", text });
+  }
+
+  exportDeck(deck: Decklist & { name?: string }): Promise<string> {
+    return this.request({ type: "exportDeck", deck });
   }
 
   end(): Promise<boolean> {

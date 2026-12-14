@@ -2,14 +2,16 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
+import { loadSavedDecks } from "../../services/digimonDecks";
 import { useMemberStore } from "../../stores/memberStore";
 import type { BotDifficulty, PrebuiltDeck, Seat, SeatSetup } from "./engine/types";
 import { seatToShow } from "./table/actions";
 import { colorHex } from "./table/colors";
 import { DigimonTable } from "./table/DigimonTable";
+import { DigimonOnline } from "./online/DigimonOnline";
 import { useDigimonMatch } from "./useDigimonMatch";
 
-type Mode = "ai" | "local";
+type Mode = "ai" | "local" | "online";
 
 const DIFFICULTIES: BotDifficulty[] = ["beginner", "casual", "standard", "expert", "master"];
 
@@ -21,8 +23,9 @@ interface Setup {
 
 function DeckSelect({ id, label, decks, value, onChange }: { id: string; label: string; decks: PrebuiltDeck[]; value: string; onChange: (deckId: string) => void }) {
   const { t } = useTranslation("digimon");
+  const own = decks.filter((deck) => deck.category === "saved");
   const starters = decks.filter((deck) => deck.category === "official-recipe");
-  const others = decks.filter((deck) => deck.category !== "official-recipe");
+  const others = decks.filter((deck) => deck.category !== "official-recipe" && deck.category !== "saved");
   const selected = decks.find((deck) => deck.deckId === value);
   return (
     <label htmlFor={id} className="flex flex-col gap-1 text-sm">
@@ -39,6 +42,13 @@ function DeckSelect({ id, label, decks, value, onChange }: { id: string; label: 
           onChange={(event) => onChange(event.target.value)}
           className="min-h-11 w-full rounded border border-[#1f6b45] bg-[#06110c] px-2 text-[#d9ffe9]"
         >
+          {own.length > 0 && (
+            <optgroup label={t("setup.yourSavedDecks")}>
+              {own.map((deck) => (
+                <option key={deck.deckId} value={deck.deckId}>{deck.name}</option>
+              ))}
+            </optgroup>
+          )}
           <optgroup label={t("setup.starterDecks")}>
             {starters.map((deck) => (
               <option key={deck.deckId} value={deck.deckId}>{deck.name}</option>
@@ -59,10 +69,22 @@ export function DigimonPage() {
   const { t } = useTranslation("digimon");
   const memberName = useMemberStore((s) => s.member?.displayName) ?? "";
   const engine = useDigimonMatch();
+  // The member's legal saved decks (deck builder), offered alongside the prebuilt ones.
+  const decks = useMemo<PrebuiltDeck[]>(
+    () => [
+      ...loadSavedDecks()
+        .filter((deck) => deck.legal)
+        .map((deck) => ({ deckId: `saved:${deck.id}`, name: deck.name, archetype: "", colors: [], category: "saved" as const, mainDeck: deck.mainDeck, eggDeck: deck.eggDeck })),
+      ...engine.decks,
+    ],
+    [engine.decks],
+  );
   const [setup, setSetup] = useState<Setup | null>(null);
   const [playing, setPlaying] = useState(false);
   const [shownSeat, setShownSeat] = useState<Seat>(0);
   const [handoffTo, setHandoffTo] = useState<Seat | null>(null);
+  const [online, setOnline] = useState(false);
+  const [aiMatchId, setAiMatchId] = useState<string | undefined>();
 
   useEffect(() => {
     if (setup || engine.decks.length === 0) return;
@@ -81,7 +103,7 @@ export function DigimonPage() {
   const startMatch = async () => {
     if (!setup) return;
     const deckFor = (seat: Seat) => {
-      const deck = engine.decks.find((candidate) => candidate.deckId === setup.deckIds[seat])!;
+      const deck = decks.find((candidate) => candidate.deckId === setup.deckIds[seat])!;
       return { mainDeck: deck.mainDeck, eggDeck: deck.eggDeck };
     };
     const seats: [SeatSetup, SeatSetup] = [
@@ -92,6 +114,7 @@ export function DigimonPage() {
     ];
     setShownSeat(0);
     setHandoffTo(null);
+    setAiMatchId(setup.mode === "ai" ? `digimon-ai-${Date.now()}` : undefined);
     setPlaying(true);
     await engine.start(seats);
   };
@@ -118,7 +141,7 @@ export function DigimonPage() {
       <header className="flex min-h-14 items-center justify-between gap-3 border-b border-[#1f3a2c] px-4">
         <Link to="/" className="text-sm text-[#8fd1aa] no-underline hover:text-white">← {t("backToHub")}</Link>
         <h1 className="font-['JetBrains_Mono_Variable'] text-lg text-[#39ff88]">
-          DIGIMON_ <span className="ml-2 rounded border border-[#39ff88] px-1.5 py-0.5 align-middle text-[10px] uppercase tracking-wider">{t("preview")}</span>
+          DIGIMON_
         </h1>
         <span className="w-24" />
       </header>
@@ -126,32 +149,49 @@ export function DigimonPage() {
       {engine.status === "loading" && <p className="p-6 text-[#8fd1aa]">{t("loadingEngine")}</p>}
       {engine.status === "error" && <p role="alert" className="p-6 text-[#ffb3ad]">{t("engineError", { message: engine.error })}</p>}
 
-      {engine.status === "ready" && !playing && setup && (
+      {engine.status === "ready" && online && setup && (
+        <DigimonOnline
+          engine={engine}
+          name={names[0]}
+          deck={(() => {
+            const deck = decks.find((candidate) => candidate.deckId === setup.deckIds[0])!;
+            return { mainDeck: deck.mainDeck, eggDeck: deck.eggDeck };
+          })()}
+          onExit={() => setOnline(false)}
+        />
+      )}
+
+      {engine.status === "ready" && !playing && !online && setup && (
         <main className="mx-auto flex max-w-2xl flex-col gap-5 p-4 sm:p-6">
-          <h2 className="text-xl font-bold">{t("setup.heading")}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xl font-bold">{t("setup.heading")}</h2>
+            <Link to="/digimon/decks" className="min-h-10 rounded border border-[#39ff88] px-3 py-2 text-sm text-[#d9ffe9] no-underline hover:bg-[#0f2a1c]">{t("decks.openBuilder")}</Link>
+          </div>
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 text-sm text-[#8fd1aa]">{t("setup.mode")}</legend>
-            {(["ai", "local"] as const).map((mode) => (
+            {(["ai", "local", "online"] as const).map((mode) => (
               <label key={mode} className="flex min-h-11 items-center gap-2 rounded border border-[#1f3a2c] px-3">
                 <input type="radio" name="mode" checked={setup.mode === mode} onChange={() => setSetup({ ...setup, mode })} />
-                {mode === "ai" ? t("setup.vsAi") : t("setup.sameDevice")}
+                {mode === "ai" ? t("setup.vsAi") : mode === "local" ? t("setup.sameDevice") : t("setup.online")}
               </label>
             ))}
           </fieldset>
           <DeckSelect
             id="deck-0"
-            label={setup.mode === "ai" ? t("setup.yourDeck") : `${t("setup.playerOne")} — ${t("setup.yourDeck")}`}
-            decks={engine.decks}
+            label={setup.mode === "local" ? `${t("setup.playerOne")} — ${t("setup.yourDeck")}` : t("setup.yourDeck")}
+            decks={decks}
             value={setup.deckIds[0]}
             onChange={(deckId) => setSetup({ ...setup, deckIds: [deckId, setup.deckIds[1]] })}
           />
-          <DeckSelect
-            id="deck-1"
-            label={setup.mode === "ai" ? t("setup.opponentDeck") : t("setup.playerTwoDeck")}
-            decks={engine.decks}
-            value={setup.deckIds[1]}
-            onChange={(deckId) => setSetup({ ...setup, deckIds: [setup.deckIds[0], deckId] })}
-          />
+          {setup.mode !== "online" && (
+            <DeckSelect
+              id="deck-1"
+              label={setup.mode === "ai" ? t("setup.opponentDeck") : t("setup.playerTwoDeck")}
+              decks={decks}
+              value={setup.deckIds[1]}
+              onChange={(deckId) => setSetup({ ...setup, deckIds: [setup.deckIds[0], deckId] })}
+            />
+          )}
           {setup.mode === "ai" && (
             <label htmlFor="difficulty" className="flex flex-col gap-1 text-sm">
               <span className="text-[#8fd1aa]">{t("setup.difficulty")}</span>
@@ -167,8 +207,12 @@ export function DigimonPage() {
               </select>
             </label>
           )}
-          <button type="button" onClick={() => void startMatch()} className="min-h-12 rounded bg-[#39ff88] font-bold text-[#05080a] hover:bg-[#7dffb4]">
-            {t("setup.start")}
+          <button
+            type="button"
+            onClick={() => (setup.mode === "online" ? setOnline(true) : void startMatch())}
+            className="min-h-12 rounded bg-[#39ff88] font-bold text-[#05080a] hover:bg-[#7dffb4]"
+          >
+            {setup.mode === "online" ? t("setup.playOnline") : t("setup.start")}
           </button>
         </main>
       )}
@@ -203,6 +247,8 @@ export function DigimonPage() {
           onLeave={() => void leave()}
           onPlayAgain={() => void startMatch()}
           onNewSetup={() => void leave()}
+          matchLog={engine.matchLog}
+          historyMatchId={aiMatchId}
         />
       )}
     </div>

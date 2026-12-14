@@ -1,4 +1,5 @@
 import { readDeckSleeve, type DeckSleeveRecord } from "../services/sleeves.ts";
+import { EMPTY_ORGANIZER, parseDeckOrganizer, type DeckOrganizer } from "../services/deckOrganizer";
 import { DRAFT_KINDS } from "../adapter/draftKinds";
 import {
   isCommanderBracket,
@@ -31,6 +32,8 @@ export const STORAGE_KEY_PREFIX = "phase-deck:";
 
 /** Key for the currently selected/active deck name in localStorage */
 export const ACTIVE_DECK_KEY = "phase-active-deck";
+/** Saved Digimon decks (services/digimonDecks.ts), carried by the member backup. */
+export const DIGIMON_DECKS_KEY = "commandtable.digimon.decks";
 
 /** Sentinel stored as the active deck when setup should randomize at game start. */
 export const RANDOM_DECK_SELECTION = "__phase_random_deck__";
@@ -161,6 +164,7 @@ export function isUserOwnedStorageKey(key: string): boolean {
     key === ACTIVE_DECK_KEY ||
     key === FEED_SUBSCRIPTIONS_KEY ||
     key === FEED_DECK_ORIGINS_KEY ||
+    key === DIGIMON_DECKS_KEY ||
     key.startsWith(STORAGE_KEY_PREFIX)
   );
 }
@@ -706,6 +710,18 @@ export function loadSavedDeckFormat(deckName: string): string | undefined {
  * `null` when the deck does not exist, has no bracket field, or carries
  * an invalid value.
  */
+/** Read the builder-only `organizer` sidecar (categories, labels, owned flags, notes). */
+export function loadSavedDeckOrganizer(deckName: string): DeckOrganizer {
+  if (isRandomDeckSelection(deckName)) return EMPTY_ORGANIZER;
+  const raw = localStorage.getItem(STORAGE_KEY_PREFIX + deckName);
+  if (!raw) return EMPTY_ORGANIZER;
+  try {
+    return parseDeckOrganizer((JSON.parse(raw) as { organizer?: unknown }).organizer);
+  } catch {
+    return EMPTY_ORGANIZER;
+  }
+}
+
 export function loadSavedDeckBracket(deckName: string): CommanderBracket | null {
   if (isRandomDeckSelection(deckName)) return null;
   const raw = localStorage.getItem(STORAGE_KEY_PREFIX + deckName);

@@ -1,0 +1,50 @@
+# Workflow doctor (scripts/workflow-doctor/doctor.mjs): after every run of the
+# workflows below, re-runs jobs whose runner died, redeploys main when a
+# cancelled deploy left it undeployed, and files one `workflow-failure` issue
+# per failing step of main/scheduled runs (closed again when a run succeeds).
+# Every 6 hours it also checks that commandtable.win serves the last deployed
+# build and redeploys once if something replaced it.
+name: Workflow doctor
+
+on:
+  workflow_run:
+    workflows:
+      - Deploy CommandTable.win
+      - PR checks
+      - Card reports
+      - Card accuracy
+      - Digimon engine
+      - Refresh deck feeds
+      - Simulations
+      - Upstream sync
+      - Aegis sync
+    types: [completed]
+  schedule:
+    - cron: "40 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  checks: read
+  contents: read
+  issues: write
+
+concurrency:
+  group: workflow-doctor-${{ github.event.workflow_run.id || 'site' }}
+  cancel-in-progress: false
+
+jobs:
+  doctor:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/workflow-doctor
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+      - run: node scripts/workflow-doctor/doctor.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

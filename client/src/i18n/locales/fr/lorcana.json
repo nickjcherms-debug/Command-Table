@@ -1,0 +1,88 @@
+{
+  "backToHub": "Accueil",
+  "preview": "Aperçu",
+  "leave": "Quitter",
+  "loading": "Chargement du moteur Lorcana…",
+  "shuffling": "Mélange des decks…",
+  "engineError": "Le moteur Lorcana n'a pas pu démarrer : {{error}}",
+  "setup": {
+    "mode": "Jouer",
+    "vsAi": "Contre l'IA",
+    "sameDevice": "Deux joueurs, un appareil",
+    "deckFor": "Deck de {{name}}",
+    "level": "Niveau de l'IA",
+    "levels": {
+      "easy": "Facile",
+      "normal": "Normal",
+      "hard": "Difficile (connaît son deck)"
+    },
+    "start": "Lancer la partie",
+    "playerOne": "Joueur 1",
+    "playerTwo": "Joueur 2",
+    "ai": "IA",
+    "disclaimer": "Aperçu non officiel réalisé par des fans. Disney Lorcana, ses cartes et ses illustrations appartiennent à Disney et Ravensburger. Les images des cartes viennent de Lorcast."
+  },
+  "handoff": {
+    "title": "Passez l'appareil à {{name}}",
+    "ready": "Je suis {{name}}, afficher ma table"
+  },
+  "hud": {
+    "deciding": "réfléchit…",
+    "loreLabel": "{{lore}} sur {{goal}} éclats de Lore",
+    "ink": "{{available}}/{{total}} encre",
+    "inkLabel": "{{available}} encre prête sur {{total}}",
+    "hand": "Main {{n}}",
+    "deck": "Deck {{n}}",
+    "discard": "Défausse {{n}}"
+  },
+  "zone": {
+    "theirPlay": "Personnages, objets et lieux adverses",
+    "yourPlay": "Vos personnages, objets et lieux",
+    "yourHand": "Votre main",
+    "discards": "Défausses",
+    "yourDiscard": "Votre défausse",
+    "theirDiscard": "Défausse adverse"
+  },
+  "status": {
+    "turn": "Tour {{turn}} · {{name}}",
+    "yourDecision": "À vous",
+    "waiting": "En attente de {{name}}",
+    "won": "Vous avez gagné !",
+    "lost": "Vous avez perdu",
+    "rejected": "Le moteur a refusé : {{reason}}"
+  },
+  "card": {
+    "hidden": "Carte cachée",
+    "unknown": "une carte",
+    "exerted": "épuisée",
+    "drying": "en train de sécher",
+    "damage": "{{n}} dégâts",
+    "summary": "Coût {{cost}} · {{type}} · {{ink}}",
+    "stats": "{{strength}} force / {{willpower}} volonté / {{lore}} Lore"
+  },
+  "action": {
+    "endTurn": "Finir le tour",
+    "concede": "Abandonner",
+    "confirmConcede": "Touchez encore pour abandonner",
+    "pickCard": "Choisissez une carte en surbrillance pour voir ses actions.",
+    "you": "vous",
+    "opponent": "votre adversaire",
+    "goFirst": "Commencer",
+    "goSecond": "Laisser l'adversaire commencer",
+    "keepHand": "Garder cette main",
+    "mulligan": "Mulligan de {{n}} : {{cards}}",
+    "ink": "Mettre {{card}} dans votre encrier",
+    "quest": "Partir en quête avec {{card}}",
+    "challenge": "Défier {{target}} avec {{card}}",
+    "move": "Déplacer {{card}} vers {{target}}",
+    "ability": "Utiliser la capacité {{ability}} de {{card}}",
+    "play": "Jouer {{card}}",
+    "sing": "Chanter {{card}} avec {{payers}}",
+    "shift": "Alter {{card}} sur {{payers}}",
+    "playOther": "Jouer {{card}} ({{payment}})",
+    "resolve": "Résoudre {{card}}",
+    "decline": "Refuser {{card}}",
+    "withTargets": "{{action}} → {{targets}}",
+    "withChoice": "{{action}} (option {{option}})"
+  }
+}

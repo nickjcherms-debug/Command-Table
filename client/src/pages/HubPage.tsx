@@ -24,12 +24,12 @@ const SKY_STYLE = {
   ].join(", "),
 };
 
-type WorldKey = "lorcana" | "onepiece" | "digimon" | "fab" | "swu" | "gundam";
+type WorldKey = "mtg" | "lorcana" | "onepiece" | "digimon" | "fab" | "swu" | "gundam";
 
 interface World {
   key: WorldKey;
   name: string; // proper noun, not translated
-  status: "preview" | "nextUp" | "planned";
+  status: "openNow" | "preview" | "nextUp" | "planned";
   bg: string;
   border: string;
   text: string;
@@ -40,19 +40,19 @@ interface World {
 
 const WORLDS: World[] = [
   {
-    key: "lorcana", name: "Disney Lorcana", status: "nextUp",
+    key: "lorcana", name: "Disney Lorcana", status: "preview",
     bg: "#13204a", border: "#e8c46a", text: "#f4ecd6", accent: "#f3d993",
     font: "font-['Cormorant_Garamond'] italic text-[28px] font-semibold",
     emblem: (<><path d="M22 3L39 12.5V31.5L22 41L5 31.5V12.5Z" fill="none" stroke="#e8c46a" strokeWidth="1.5" /><path d="M22 12C27 19 29 22 29 26A7 7 0 0 1 15 26C15 22 17 19 22 12Z" fill="#e8c46a" /></>),
   },
   {
-    key: "onepiece", name: "One Piece", status: "planned",
+    key: "onepiece", name: "One Piece", status: "preview",
     bg: "#0f4c5c", border: "#f2e6c9", text: "#f2e6c9", accent: "#ffd8c4",
     font: "font-serif font-black uppercase text-[24px] tracking-wide",
     emblem: (<><circle cx="22" cy="22" r="18" fill="none" stroke="#f2e6c9" strokeWidth="1.5" /><path d="M22 3L26 22L22 41L18 22Z" fill="#e24b36" /><path d="M3 22L22 18L41 22L22 26Z" fill="#f2e6c9" /></>),
   },
   {
-    key: "digimon", name: "DIGIMON_", status: "preview",
+    key: "digimon", name: "DIGIMON_", status: "openNow",
     bg: "#05080a", border: "#39ff88", text: "#d9ffe9", accent: "#39ff88",
     font: "font-['JetBrains_Mono_Variable'] text-[24px]",
     emblem: (<><path d="M22 3L39 12.5V31.5L22 41L5 31.5V12.5Z" fill="none" stroke="#39ff88" strokeWidth="1.5" /><path d="M14 22H30M22 14V30" stroke="#22d3ee" strokeWidth="1.5" /><circle cx="14" cy="22" r="2.5" fill="#39ff88" /><circle cx="30" cy="22" r="2.5" fill="#39ff88" /><circle cx="22" cy="14" r="2.5" fill="#22d3ee" /><circle cx="22" cy="30" r="2.5" fill="#22d3ee" /></>),
@@ -100,10 +100,15 @@ function Crest({ size }: { size: number }) {
 const ORBIT_CENTER = 210;
 const ORBIT_RADIUS = 180;
 const PLANET_RADIUS = 24;
-const ORBIT_PLANETS = [
-  { key: "mtg", name: "Magic: The Gathering", bg: "#2a1b3d", border: "#c9a24a", emblem: CREST_PATHS, viewBox: 34 },
-  ...WORLDS.map((w) => ({ key: w.key, name: w.name, bg: w.bg, border: w.border, emblem: w.emblem, viewBox: 44 })),
-];
+/** Magic as one world among the others; its crest is drawn on a 34-unit grid. */
+const MTG_WORLD: World = {
+  key: "mtg", name: "Magic: The Gathering", status: "openNow",
+  bg: "#2a1b3d", border: "#c9a24a", text: "#efe6d2", accent: "#c9a24a",
+  font: "font-display text-[26px]",
+  emblem: <g transform="scale(1.294)">{CREST_PATHS}</g>,
+};
+const ALL_WORLDS = [MTG_WORLD, ...WORLDS];
+const ORBIT_PLANETS = ALL_WORLDS.map((w) => ({ key: w.key, name: w.name, bg: w.bg, border: w.border, emblem: w.emblem, viewBox: 44 }));
 
 function PortalOrbit({ label }: { label: string }) {
   const emblemSize = PLANET_RADIUS * 1.25;
@@ -198,18 +203,7 @@ export function HubPage() {
             <span className="text-sm text-[#9d99b3]">{t("hub.worldsStatus")}</span>
           </div>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(270px,1fr))] gap-4">
-            <article className="flex min-h-[220px] items-center gap-6 border border-[#c9a24a] bg-[#2a1b3d] p-6 text-[#efe6d2] min-[620px]:col-span-2">
-              <span className="hidden shrink-0 min-[520px]:block"><Crest size={96} /></span>
-              <div className="min-w-0 flex-1">
-                <span className="bg-[#c9a24a] px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.15em] text-[#1a1024]">{t("hub.openNow")}</span>
-                <h3 className="mb-1.5 mt-3 font-display text-[26px]">Magic: The Gathering</h3>
-                <p className="mb-4 text-[#d7cbe6]">{t("hub.mtgBlurb")}</p>
-                <Link to="/mtg" className="inline-flex min-h-11 items-center bg-[#c9a24a] px-5 font-bold text-[#1a1024] no-underline hover:bg-[#e0c27a]">
-                  {t("hub.openTable")}
-                </Link>
-              </div>
-            </article>
-            {WORLDS.map((world) => (
+            {ALL_WORLDS.map((world) => (
               <article
                 key={world.key}
                 style={{ background: world.bg, borderColor: world.border, color: world.text }}
@@ -222,14 +216,15 @@ export function HubPage() {
                   </span>
                 </div>
                 <h3 style={{ color: world.key === "digimon" ? world.accent : undefined }} className={`mt-1.5 ${world.font}`}>{world.name}</h3>
-                <p className="flex-1 opacity-85">{t(`hub.${world.key}`)}</p>
-                {world.status === "preview" && (
+                <p className="flex-1 opacity-85">{t(world.key === "mtg" ? "hub.mtgBlurb" : `hub.${world.key}`)}</p>
+                {(world.status === "openNow" || world.status === "preview") && (
                   <Link
                     to={`/${world.key}`}
+                    aria-label={`${t(world.status === "openNow" ? "hub.openTable" : "hub.openPreview")} — ${world.name}`}
                     style={{ background: world.accent, color: world.bg }}
                     className="inline-flex min-h-11 items-center justify-center px-4 font-bold no-underline hover:opacity-90"
                   >
-                    {t("hub.openPreview")}
+                    {t(world.status === "openNow" ? "hub.openTable" : "hub.openPreview")}
                   </Link>
                 )}
               </article>

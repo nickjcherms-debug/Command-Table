@@ -71,3 +71,19 @@ export function installMatchHistoryRecorder(): void {
     });
   });
 }
+
+const recordedDigimon = new Set<string>();
+
+/** Writes a finished Digimon match to the member's history (same table, game "digimon"), once per match id. */
+export function recordDigimonMatch(record: MatchRecord): void {
+  if (!isSupabaseConfigured() || useMemberStore.getState().status !== "member" || recordedDigimon.has(record.room)) return;
+  recordedDigimon.add(record.room);
+  void getSupabaseClient().rpc("record_match", {
+    p_room: record.room,
+    p_game: "digimon",
+    p_format: record.format,
+    p_opponents: record.opponents,
+    p_outcome: record.outcome,
+    p_started_at: record.startedAt,
+  });
+}

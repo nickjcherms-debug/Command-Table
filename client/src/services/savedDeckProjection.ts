@@ -2,6 +2,7 @@ import type { GameFormat } from "../adapter/types";
 import type { CommanderBracket, ComboDeclaration } from "../types/bracket";
 import { formatMetadata } from "../data/formatRegistry";
 import { removeOneCopy, type ParsedDeck } from "./deckParser";
+import { EMPTY_ORGANIZER, isOrganizerEmpty, type DeckOrganizer } from "./deckOrganizer";
 
 /**
  * Persisted marker: this record's commander-family companion is not also listed
@@ -18,6 +19,7 @@ export function serializeSavedDeck(
   format: GameFormat,
   bracket: CommanderBracket | null,
   comboDeclaration: ComboDeclaration,
+  organizer: DeckOrganizer = EMPTY_ORGANIZER,
 ): string {
   return JSON.stringify({
     ...projectSignatureSpellForFormat(deck, format),
@@ -25,6 +27,7 @@ export function serializeSavedDeck(
     ...(bracket !== null ? { bracket } : {}),
     ...(comboDeclaration.kind !== "undeclared" ? { combo_declaration: comboDeclaration } : {}),
     ...(deck.companion ? { [COMPANION_NETTED]: true } : {}),
+    ...(isOrganizerEmpty(organizer) ? {} : { organizer }),
   });
 }
 

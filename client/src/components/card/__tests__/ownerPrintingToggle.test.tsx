@@ -1267,6 +1267,7 @@ describe("owner printing remaining carrier surfaces (group 2)", () => {
     expect(failures, failures.join("\n")).toEqual([]);
     expect(hooks).toEqual({ ...objectHooks, ...excludedHooks, ...draftHooks });
     expect(Object.values(hooks).reduce((sum, count) => sum + count, 0)).toBe(32);
+    expect(Object.values(hooks).reduce((sum, count) => sum + count, 0)).toBe(31);
     expect(draftCarriers).toEqual(expectedDraftCarriers);
     expect(Object.values(objectHooks).reduce((sum, count) => sum + count, 0)).toBe(18);
     expect(images).toEqual(expectedImages);

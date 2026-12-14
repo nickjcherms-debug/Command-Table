@@ -98,6 +98,9 @@ async function bundle() {
     format: "esm",
     platform: "browser",
     target: "es2022",
+    // Lower async/await so every await goes through Promise.prototype.then, which
+    // the AsyncLocalStorage shim (shims/node.mjs) uses to carry scopes across awaits.
+    supported: { "async-await": false, "async-generator": false, "for-await": false },
     minify: true,
     sourcemap: false,
     legalComments: "eof",
@@ -177,6 +180,7 @@ function test() {
   );
   run("npx", ["tsc", "-p", tsconfig], api);
   run("npx", ["vitest", "run", "src/__commandtable/"], api);
+  run(process.execPath, ["--test", join(here, "shims", "node.test.mjs")], here);
 }
 
 function copyToClient() {

@@ -6,6 +6,7 @@ import { useLongPress } from "../../hooks/useLongPress";
 import type { BrowserLegalityFilter } from "./CardSearch";
 import { LegalityBadge } from "./LegalityBadge";
 import { mouseHoverPreview, type CardHoverHandler } from "./hoverPreview";
+import { writeDragPayload } from "./deckDragData";
 
 interface CardGridProps {
   cards: ScryfallCard[];
@@ -13,6 +14,8 @@ interface CardGridProps {
   onCardHover?: CardHoverHandler;
   cardCounts?: Map<string, number>;
   legalityFormat?: BrowserLegalityFilter;
+  /** Lets each result be dragged onto a deck section. */
+  draggableCards?: boolean;
 }
 
 function isFormatLegal(card: ScryfallCard, format: BrowserLegalityFilter): boolean {
@@ -28,6 +31,7 @@ export function CardGrid({
   onCardHover,
   cardCounts,
   legalityFormat = "all",
+  draggableCards = false,
 }: CardGridProps) {
   return (
     <div className="grid auto-rows-min grid-cols-[repeat(auto-fill,minmax(110px,1fr))] gap-2 overflow-y-auto p-2 sm:grid-cols-[repeat(auto-fill,minmax(130px,1fr))]">
@@ -41,6 +45,7 @@ export function CardGrid({
             legalityFormat={legalityFormat}
             onAddCard={onAddCard}
             onCardHover={onCardHover}
+            draggable={draggableCards}
           />
         ))}
       </AnimatePresence>
@@ -55,6 +60,7 @@ interface CardGridTileProps {
   legalityFormat: BrowserLegalityFilter;
   onAddCard: (card: ScryfallCard) => void;
   onCardHover?: CardHoverHandler;
+  draggable: boolean;
 }
 
 function CardGridTile({
@@ -64,6 +70,7 @@ function CardGridTile({
   legalityFormat,
   onAddCard,
   onCardHover,
+  draggable,
 }: CardGridTileProps) {
   const { t } = useTranslation("deck-builder");
   const { src, isLoading, advanceFailedSource } = useCardImage(card.name, {
@@ -99,6 +106,10 @@ function CardGridTile({
       exit={{ opacity: 0, scale: 0.9 }}
       transition={{ duration: 0.15 }}
       onClick={handleClick}
+      draggable={draggable && legal}
+      onDragStartCapture={draggable && legal
+        ? (event: React.DragEvent) => writeDragPayload(event.dataTransfer, { source: "search", name: card.name })
+        : undefined}
       {...mouseHoverPreview(onCardHover, hoverInfo)}
       {...handlers}
       disabled={!legal}

@@ -25,23 +25,48 @@ describe("HubPage", () => {
   it("greets the member and opens Magic at /mtg", () => {
     renderAs("player");
     expect(screen.getByText(/welcome back, Nick/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Open the table" }).getAttribute("href")).toBe("/mtg");
+    expect(screen.getByRole("link", { name: "Open the table — Magic: The Gathering" }).getAttribute("href")).toBe("/mtg");
   });
 
   it("shows the planned worlds as tiles without links", () => {
     renderAs("player");
-    for (const name of ["Disney Lorcana", "One Piece", "Flesh and Blood", "Star Wars: Unlimited", "Gundam Card Game"]) {
+    for (const name of ["Flesh and Blood", "Star Wars: Unlimited", "Gundam Card Game"]) {
+    for (const name of ["One Piece", "Flesh and Blood", "Star Wars: Unlimited", "Gundam Card Game"]) {
       const tile = screen.getByRole("heading", { name }).closest("article");
       expect(tile).toBeTruthy();
       expect(within(tile as HTMLElement).queryByRole("link")).toBeNull();
     }
   });
 
-  it("links the Digimon tile to its preview", () => {
+  it("shows Magic as one tile among the worlds, first, in the same grid", () => {
+    renderAs("player");
+    const tiles = screen.getAllByRole("article");
+    expect(tiles).toHaveLength(7);
+    const magic = tiles[0];
+    expect(within(magic).getByRole("heading", { name: "Magic: The Gathering" })).toBeTruthy();
+    expect(within(magic).getByRole("link", { name: "Open the table — Magic: The Gathering" }).getAttribute("href")).toBe("/mtg");
+    expect(magic.parentElement).toBe(tiles[1].parentElement);
+  });
+
+  it("opens the One Piece preview from its tile", () => {
+    renderAs("player");
+    const tile = screen.getByRole("heading", { name: "One Piece" }).closest("article");
+    expect(within(tile as HTMLElement).getByText("Preview")).toBeTruthy();
+    expect(within(tile as HTMLElement).getByRole("link", { name: "Play the preview — One Piece" }).getAttribute("href")).toBe("/onepiece");
+  });
+
+  it("opens the Digimon table from its tile", () => {
     renderAs("player");
     const tile = screen.getByRole("heading", { name: "DIGIMON_" }).closest("article");
+    expect(within(tile as HTMLElement).getByText("Open now")).toBeTruthy();
+    expect(within(tile as HTMLElement).getByRole("link", { name: "Open the table — DIGIMON_" }).getAttribute("href")).toBe("/digimon");
+  });
+
+  it("links the Lorcana tile to its preview", () => {
+    renderAs("player");
+    const tile = screen.getByRole("heading", { name: "Disney Lorcana" }).closest("article");
     expect(within(tile as HTMLElement).getByText("Preview")).toBeTruthy();
-    expect(within(tile as HTMLElement).getByRole("link", { name: "Play the preview" }).getAttribute("href")).toBe("/digimon");
+    expect(within(tile as HTMLElement).getByRole("link", { name: "Play the preview — Disney Lorcana" }).getAttribute("href")).toBe("/lorcana");
   });
 
   it("shows owner tools only to the owner and admins", () => {

@@ -419,6 +419,12 @@ export default defineConfig(({ mode }) => {
           // one would never be read. Same mechanism as the wasm entries above:
           // the runtime rule below fetches it from the network instead.
           "**/config.js",
+          // The Digimon engine (~17 MB, over the precache limit) is fetched on
+          // demand by its worker; precaching it would fail the build and make
+          // every install download it.
+          "**/digimon/**",
+          // The Lorcana engine (~8.5 MB) likewise loads only on /lorcana.
+          "**/lorcana/**",
         ],
         runtimeCaching: [
           {
@@ -628,7 +634,17 @@ export default defineConfig(({ mode }) => {
         ],
       },
     }),
-    compression({ algorithms: ["brotliCompress"] }),
+    compression({
+      algorithms: ["brotliCompress"],
+      // deploy-cf.sh strips these from dist and serves them from R2 (already
+      // compressed there). Brotli-11 on ~1 GB of card data pinned every CPU
+      // and the deploy runner lost contact with GitHub.
+      exclude: [
+        /card-data[^/]*\.json$/,
+        /coverage-(data|summary)\.json$/,
+        ...dataFilesManifest().map((f) => new RegExp(`(^|/)${f.replaceAll(".", "\\.")}$`)),
+      ],
+    }),
   ],
   define,
   worker: {

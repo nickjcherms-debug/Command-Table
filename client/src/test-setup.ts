@@ -13,6 +13,9 @@ import settings from "./i18n/locales/en/settings.json";
 import multiplayer from "./i18n/locales/en/multiplayer.json";
 import tournament from "./i18n/locales/en/tournament.json";
 import members from "./i18n/locales/en/members.json";
+import digimon from "./i18n/locales/en/digimon.json";
+import lorcana from "./i18n/locales/en/lorcana.json";
+import onepiece from "./i18n/locales/en/onepiece.json";
 
 if (typeof window !== "undefined" && typeof window.Animation !== "undefined") {
   const cancel = window.Animation.prototype.cancel;
@@ -40,7 +43,7 @@ if (typeof window !== "undefined" && typeof window.Animation !== "undefined") {
 void i18n.use(initReactI18next).init({
   lng: "en",
   fallbackLng: "en",
-  ns: ["common", "menu", "game", "deck-builder", "draft", "settings", "multiplayer", "tournament", "members"],
+  ns: ["common", "menu", "game", "deck-builder", "draft", "settings", "multiplayer", "tournament", "members", "digimon", "lorcana", "onepiece"],
   defaultNS: "common",
   resources: {
     en: {
@@ -53,6 +56,9 @@ void i18n.use(initReactI18next).init({
       multiplayer,
       tournament,
       members,
+      digimon,
+      lorcana,
+      onepiece,
     },
   },
   interpolation: { escapeValue: false }, // React already escapes

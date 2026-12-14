@@ -25,7 +25,10 @@
     "start": "开始对局",
     "playerOne": "玩家 1",
     "playerTwo": "玩家 2",
-    "ai": "AI"
+    "ai": "AI",
+    "yourSavedDecks": "我的卡组",
+    "online": "与好友在线对战",
+    "playOnline": "在线对战"
   },
   "table": {
     "turn": "第 {{turn}} 回合",
@@ -70,7 +73,9 @@
     "inspectHint": "点击或悬停卡牌即可查看。",
     "effect": "效果",
     "inherited": "进化源效果",
-    "securityEffect": "安防效果"
+    "securityEffect": "安防效果",
+    "copyMatchLog": "复制对局日志",
+    "matchLogCopied": "已复制日志：请粘贴到 Issue #47"
   },
   "actions": {
     "play": "登场（{{cost}} 内存）",
@@ -125,5 +130,88 @@
     "deleted": "被消灭：{{cards}}",
     "effect": "{{card}}：{{effect}}",
     "gameOver": "{{name}} 获胜。"
+  },
+  "decks": {
+    "openBuilder": "组建卡组",
+    "backToPlay": "返回对战",
+    "title": "卡组",
+    "untitled": "新卡组",
+    "imported": "导入的卡组",
+    "yourDecks": "我的卡组",
+    "newDeck": "新卡组",
+    "copyStarter": "从起始卡组开始",
+    "noneSaved": "还没有保存的卡组。",
+    "legal": "可用",
+    "notLegalShort": "未完成",
+    "deck": "卡组",
+    "deckName": "卡组名称",
+    "counts": "主卡组 {{main}}/50 · 数码蛋 {{egg}}/5",
+    "legalLong": "可以对战",
+    "checking": "检查中…",
+    "save": "保存",
+    "saved": "已保存",
+    "export": "复制为文本",
+    "delete": "删除",
+    "confirmDelete": "删除“{{name}}”？",
+    "savedLegal": "已保存，已加入对战卡组列表。",
+    "savedNotLegal": "已保存。完成后即可在对战中使用。",
+    "importResult": "已导入 {{count}} 张卡（{{skipped}} 张未知，{{trimmed}} 张超出上限）。",
+    "exported": "卡表已复制。",
+    "eggDeck": "数码蛋卡组（{{count}}/5）",
+    "mainDeck": "主卡组（{{count}}/50）",
+    "removeOne": "移除一张 {{name}}",
+    "addOne": "添加 {{name}}",
+    "emptySection": "暂无内容。",
+    "importLabel": "导入卡表",
+    "importPlaceholder": "粘贴卡表（4 Agumon BT1-010）或 Tabletop Simulator 代码",
+    "import": "导入",
+    "searchTitle": "卡牌",
+    "searchLabel": "搜索卡牌",
+    "searchPlaceholder": "名称、编号、特征或文本",
+    "setLabel": "系列",
+    "setPlaceholder": "系列（BT1）",
+    "colors": "颜色",
+    "kinds": "卡牌类型",
+    "color": {
+      "Red": "红",
+      "Blue": "蓝",
+      "Yellow": "黄",
+      "Green": "绿",
+      "Black": "黑",
+      "Purple": "紫",
+      "White": "白"
+    },
+    "kind": {
+      "Digimon": "数码宝贝",
+      "Tamer": "驯兽师",
+      "Option": "选项",
+      "DigiEgg": "数码蛋"
+    },
+    "resultCount": "{{count}} 张",
+    "searching": "搜索中…",
+    "more": "显示更多"
+  },
+  "online": {
+    "title": "在线对战",
+    "host": "创建房间",
+    "codeLabel": "房间代码",
+    "codePlaceholder": "房间代码",
+    "join": "加入",
+    "shareCode": "把这个代码发给你的对手：",
+    "waiting": "等待对手加入…",
+    "starting": "正在开始与 {{name}} 的对局…",
+    "joining": "正在加入房间 {{code}}…",
+    "reconnecting": "连接中断，正在重连…",
+    "cancel": "取消",
+    "hostFailed": "无法创建房间：{{message}}",
+    "joinFailed": "无法连接该房间。请检查代码以及房主是否仍在等待。",
+    "badCode": "请输入 5 位房间代码。",
+    "lostHost": "与房主的连接已断开。",
+    "guestDisconnected": "{{name}} 已断开，可用同一代码重新加入。",
+    "refused": {
+      "protocol": "房主使用的网站版本不同。请双方刷新页面后重试。",
+      "deck": "房主无法用你的卡组开始对局。请选择可用的卡组。",
+      "full": "该房间已有对手。"
+    }
   }
 }

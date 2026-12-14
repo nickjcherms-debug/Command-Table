@@ -5,6 +5,7 @@ import { getCardPrintings, getCanonicalFinishPrinting, hasAlternatePrintingsSync
 import { usePreferencesStore } from "../../stores/preferencesStore";
 import type { DeckEntry, FinishIntent } from "../../services/deckParser";
 import type { ScryfallCard } from "../../services/scryfall";
+import { primaryCategory, type DeckOrganizer } from "../../services/deckOrganizer";
 
 /** How the main deck is sub-grouped: by card type or by color. Lands stay
  *  their own section in both modes. */
@@ -130,6 +131,86 @@ const NEUTRAL_ACCENT: GroupAccent = { bar: "bg-white/15", text: "text-slate-400"
 export function groupAccent(key: string): GroupAccent {
   const raw = key.includes(".") ? key.slice(key.lastIndexOf(".") + 1) : key;
   return GROUP_ACCENTS[raw] ?? NEUTRAL_ACCENT;
+}
+
+/** The deck canvas's grouping: the type/color groups, or the deck's own
+ *  categories (a card without one falls back to its type group, as on
+ *  Archidekt). */
+export type BoardGroupMode = GroupMode | "category";
+
+/** One deck-canvas section: a type/color group or a custom category. */
+export interface BoardSection {
+  key: string;
+  label: string;
+  accent: GroupAccent;
+  rank: number;
+  /** Set for a custom-category section: the category's name. */
+  category?: string;
+}
+
+const CATEGORY_ACCENTS: readonly GroupAccent[] = [
+  { bar: "bg-violet-500", text: "text-violet-300" },
+  { bar: "bg-cyan-500", text: "text-cyan-300" },
+  { bar: "bg-lime-500", text: "text-lime-300" },
+  { bar: "bg-rose-500", text: "text-rose-300" },
+  { bar: "bg-amber-500", text: "text-amber-300" },
+  { bar: "bg-teal-500", text: "text-teal-300" },
+  { bar: "bg-pink-500", text: "text-pink-300" },
+  { bar: "bg-sky-500", text: "text-sky-300" },
+];
+
+export function categorySectionKey(category: string): string {
+  return `category:${category.toLowerCase()}`;
+}
+
+function categorySection(category: string, index: number): BoardSection {
+  return {
+    key: categorySectionKey(category),
+    label: category,
+    accent: CATEGORY_ACCENTS[index % CATEGORY_ACCENTS.length],
+    rank: index,
+    category,
+  };
+}
+
+function baseMode(mode: BoardGroupMode): GroupMode {
+  return mode === "category" ? "type" : mode;
+}
+
+/** The section a main-deck card shows in. `groupLabel` names a type/color group. */
+export function boardSectionFor(
+  mode: BoardGroupMode,
+  card: ScryfallCard | undefined,
+  name: string,
+  organizer: DeckOrganizer,
+  groupLabel: (group: DeckGroup) => string,
+): BoardSection {
+  const category = mode === "category" ? primaryCategory(organizer, name) : undefined;
+  if (category !== undefined) {
+    const index = organizer.categories.findIndex((existing) => existing.toLowerCase() === category.toLowerCase());
+    return categorySection(category, Math.max(index, 0));
+  }
+  const group = groupKey(baseMode(mode), card);
+  const offset = mode === "category" ? organizer.categories.length : 0;
+  return { key: group, label: groupLabel(group), accent: groupAccent(group), rank: offset + groupRank(baseMode(mode), card) };
+}
+
+/** Every section of `mode`, in display order (empty ones included). */
+export function boardSectionOrder(
+  mode: BoardGroupMode,
+  organizer: DeckOrganizer,
+  groupLabel: (group: DeckGroup) => string,
+): BoardSection[] {
+  const offset = mode === "category" ? organizer.categories.length : 0;
+  const groups = groupOrder(baseMode(mode)).map((group, index): BoardSection => ({
+    key: group, label: groupLabel(group), accent: groupAccent(group), rank: offset + index,
+  }));
+  return mode === "category" ? [...organizer.categories.map(categorySection), ...groups] : groups;
+}
+
+/** Identifies a card for multi-select: by name, so a printing change keeps it selected. */
+export function deckCardSelectionKey(section: "main" | "sideboard", entry: Pick<DeckEntry, "name">): string {
+  return `${section}:${entry.name}`;
 }
 
 export function repeatedEntryNames(entries: DeckEntry[]): Set<string> {

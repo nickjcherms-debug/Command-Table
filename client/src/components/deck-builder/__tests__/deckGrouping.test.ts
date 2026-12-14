@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { classifyByColor, classifyByType, groupAccent, groupRank } from "../deckGrouping";
+import { boardSectionFor, boardSectionOrder, classifyByColor, classifyByType, deckCardSelectionKey, groupAccent, groupRank } from "../deckGrouping";
+import { EMPTY_ORGANIZER, updateCardMeta } from "../../../services/deckOrganizer";
 import type { ScryfallCard } from "../../../services/scryfall";
 
 function makeCard(typeLine: string, colorIdentity: string[] = []): ScryfallCard {
@@ -99,5 +100,41 @@ describe("groupAccent", () => {
     expect(neutral.bar).toBe("bg-white/15");
     expect(groupAccent("maybeboardGroup")).toEqual(neutral);
     expect(groupAccent("")).toEqual(neutral);
+  });
+});
+
+describe("board sections", () => {
+  const label = (group: string) => `label:${group}`;
+  const organizer = updateCardMeta(
+    { categories: ["Ramp", "Removal"], cards: {} },
+    ["Sol Ring"],
+    (meta) => ({ ...meta, categories: ["Ramp"] }),
+  );
+
+  it("puts a categorized card in its primary category in category mode", () => {
+    const section = boardSectionFor("category", makeCard("Artifact"), "Sol Ring", organizer, label);
+    expect(section).toMatchObject({ key: "category:ramp", label: "Ramp", category: "Ramp", rank: 0 });
+  });
+
+  it("falls back to the type group, after every category, for an uncategorized card", () => {
+    const section = boardSectionFor("category", makeCard("Creature — Elf"), "Llanowar Elves", organizer, label);
+    expect(section).toMatchObject({ key: "group.Creatures", label: "label:group.Creatures" });
+    expect(section.category).toBeUndefined();
+    expect(section.rank).toBe(organizer.categories.length + groupRank("type", makeCard("Creature")));
+  });
+
+  it("ignores categories in type and color modes", () => {
+    expect(boardSectionFor("type", makeCard("Artifact"), "Sol Ring", organizer, label).key).toBe("group.Artifacts");
+    expect(boardSectionFor("color", makeCard("Artifact"), "Sol Ring", organizer, label).key).toBe("colorGroup.Colorless");
+  });
+
+  it("orders the deck's categories before the type groups", () => {
+    const order = boardSectionOrder("category", organizer, label).map((section) => section.key);
+    expect(order.slice(0, 3)).toEqual(["category:ramp", "category:removal", "group.Creatures"]);
+    expect(boardSectionOrder("type", EMPTY_ORGANIZER, label)[0].key).toBe("group.Creatures");
+  });
+
+  it("keys a multi-select by section and card name", () => {
+    expect(deckCardSelectionKey("main", { name: "Sol Ring" })).toBe("main:Sol Ring");
   });
 });

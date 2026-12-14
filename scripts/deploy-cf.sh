@@ -197,6 +197,28 @@ echo "Uploading engine WASM to R2 as $ENGINE_KEY..."
 rm -f "$ENGINE_BR"
 export ENGINE_WASM_URL="$R2_PUBLIC/$ENGINE_KEY"
 
+# --- Browser game engines (Digimon, Lorcana) -> R2 ---
+# The deploy's engine steps (games/<game>/build.mjs --client) leave each bundle
+# (Digimon ~17 MB, Lorcana ~8.5 MB) in client/public/<game>/. Host them on R2
+# like the WASM above (the name carries the upstream commit, so it is immutable)
+# and keep only engine.json on the site, pointing at it; each game's worker
+# imports from `url` when present.
+for GAME in digimon lorcana; do
+  GAME_MANIFEST="client/public/$GAME/engine.json"
+  [ -f "$GAME_MANIFEST" ] || continue
+  GAME_FILE="$(jq -r .file "$GAME_MANIFEST")"
+  GAME_KEY="$GAME/$GAME_FILE"
+  GAME_BR="$(mktemp)"
+  brotli -q 9 -c "client/public/$GAME/$GAME_FILE" > "$GAME_BR"
+  echo "Uploading $GAME engine to R2 as $GAME_KEY..."
+  (cd client && pnpm wrangler r2 object put "$R2_BUCKET/$GAME_KEY" --file "$GAME_BR" \
+    --content-type text/javascript --content-encoding br \
+    --cache-control "public, max-age=31536000, immutable" --remote)
+  rm -f "$GAME_BR" "client/public/$GAME/$GAME_FILE"
+  jq --arg url "$R2_PUBLIC/$GAME_KEY" '. + {url: $url}' "$GAME_MANIFEST" > "$GAME_MANIFEST.tmp"
+  mv "$GAME_MANIFEST.tmp" "$GAME_MANIFEST"
+done
+
 # --- Frontend build ---
 echo "Building frontend..."
 echo "  CARD_DATA_URL=$CARD_DATA_URL"

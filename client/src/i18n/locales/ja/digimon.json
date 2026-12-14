@@ -25,7 +25,10 @@
     "start": "対戦開始",
     "playerOne": "プレイヤー1",
     "playerTwo": "プレイヤー2",
-    "ai": "AI"
+    "ai": "AI",
+    "yourSavedDecks": "自分のデッキ",
+    "online": "フレンドとオンライン",
+    "playOnline": "オンラインで遊ぶ"
   },
   "table": {
     "turn": "ターン{{turn}}",
@@ -70,7 +73,9 @@
     "inspectHint": "カードをタップするかポインターを合わせると内容を確認できます。",
     "effect": "効果",
     "inherited": "進化元効果",
-    "securityEffect": "セキュリティ効果"
+    "securityEffect": "セキュリティ効果",
+    "copyMatchLog": "対戦ログをコピー",
+    "matchLogCopied": "ログをコピーしました：Issue #47 に貼り付けてください"
   },
   "actions": {
     "play": "登場（メモリー{{cost}}）",
@@ -125,5 +130,88 @@
     "deleted": "消滅：{{cards}}",
     "effect": "{{card}}：{{effect}}",
     "gameOver": "{{name}}の勝ち。"
+  },
+  "decks": {
+    "openBuilder": "デッキ構築",
+    "backToPlay": "対戦に戻る",
+    "title": "デッキ",
+    "untitled": "新しいデッキ",
+    "imported": "インポートしたデッキ",
+    "yourDecks": "自分のデッキ",
+    "newDeck": "新しいデッキ",
+    "copyStarter": "スターターデッキから作る",
+    "noneSaved": "保存したデッキはまだありません。",
+    "legal": "使用可",
+    "notLegalShort": "未完成",
+    "deck": "デッキ",
+    "deckName": "デッキ名",
+    "counts": "メイン {{main}}/50 · デジタマ {{egg}}/5",
+    "legalLong": "対戦に使えます",
+    "checking": "確認中…",
+    "save": "保存",
+    "saved": "保存済み",
+    "export": "テキストでコピー",
+    "delete": "削除",
+    "confirmDelete": "「{{name}}」を削除しますか？",
+    "savedLegal": "保存しました。対戦のデッキ一覧に表示されます。",
+    "savedNotLegal": "保存しました。完成させると対戦で使えます。",
+    "importResult": "{{count}}枚をインポートしました（不明 {{skipped}}、上限超過 {{trimmed}}）。",
+    "exported": "デッキリストをコピーしました。",
+    "eggDeck": "デジタマデッキ（{{count}}/5）",
+    "mainDeck": "メインデッキ（{{count}}/50）",
+    "removeOne": "{{name}}を1枚減らす",
+    "addOne": "{{name}}を追加",
+    "emptySection": "まだありません。",
+    "importLabel": "デッキリストをインポート",
+    "importPlaceholder": "リスト（4 Agumon BT1-010）か Tabletop Simulator のコードを貼り付け",
+    "import": "インポート",
+    "searchTitle": "カード",
+    "searchLabel": "カードを検索",
+    "searchPlaceholder": "名前、番号、特徴、テキスト",
+    "setLabel": "弾",
+    "setPlaceholder": "弾（BT1）",
+    "colors": "色",
+    "kinds": "カードの種類",
+    "color": {
+      "Red": "赤",
+      "Blue": "青",
+      "Yellow": "黄",
+      "Green": "緑",
+      "Black": "黒",
+      "Purple": "紫",
+      "White": "白"
+    },
+    "kind": {
+      "Digimon": "デジモン",
+      "Tamer": "テイマー",
+      "Option": "オプション",
+      "DigiEgg": "デジタマ"
+    },
+    "resultCount": "{{count}}枚",
+    "searching": "検索中…",
+    "more": "もっと見る"
+  },
+  "online": {
+    "title": "オンライン対戦",
+    "host": "ルームを作る",
+    "codeLabel": "ルームコード",
+    "codePlaceholder": "ルームコード",
+    "join": "参加",
+    "shareCode": "このコードを相手に伝えてください：",
+    "waiting": "相手の参加を待っています…",
+    "starting": "{{name}}との対戦を開始しています…",
+    "joining": "ルーム{{code}}に参加中…",
+    "reconnecting": "接続が切れました。再接続中…",
+    "cancel": "キャンセル",
+    "hostFailed": "ルームを開けませんでした：{{message}}",
+    "joinFailed": "ルームに接続できません。コードとホストが待機中か確認してください。",
+    "badCode": "5文字のルームコードを入力してください。",
+    "lostHost": "ホストとの接続が切れました。",
+    "guestDisconnected": "{{name}}が切断しました。同じコードで再参加できます。",
+    "refused": {
+      "protocol": "ホストのサイトのバージョンが違います。お互いにページを再読み込みしてください。",
+      "deck": "あなたのデッキでは対戦を開始できませんでした。使用可能なデッキを選んでください。",
+      "full": "このルームにはすでに対戦相手がいます。"
+    }
   }
 }

@@ -3896,7 +3896,7 @@ impl GameFormat {
                 format: GameFormat::FreeForAll,
                 label: "Free-for-All",
                 short_label: "FFA",
-                description: "3\u{2013}6 player battle royale",
+                description: "3\u{2013}12 player battle royale",
                 group: FormatGroup::Multiplayer,
                 legality_key: GameFormat::FreeForAll.legality_key(),
                 companion_slot: FormatConfig::free_for_all().companion_slot(),
@@ -4714,7 +4714,7 @@ impl FormatConfig {
     /// Standard is a two-player constructed format (registry range 2..=2);
     /// a 4-player "Standard" game would be incoherent regardless of which
     /// call site produces it. Free-for-All shares Standard's
-    /// `IndividualSeats` topology and admits 2..=6, so the chosen default
+    /// `IndividualSeats` topology and admits 2..=12, so the chosen default
     /// stays internally coherent (and survives a later
     /// `to_persisted`/`from_persisted` round-trip) instead of persisting a
     /// Standard config next to a `player_count` its own registry range
@@ -4725,7 +4725,7 @@ impl FormatConfig {
     /// `min_players`/`max_players` rows in
     /// `built_in_axes_no_looser_than_rules` are Locked for built-in
     /// formats), bricking the very session this default is meant to keep
-    /// restorable. Above Free-for-All's 6-seat ceiling, the caller's own
+    /// restorable. Above Free-for-All's 12-seat ceiling, the caller's own
     /// `validate_for_player_count` bound correctly rejects the request —
     /// that is intentional, not a gap for this function to widen.
     ///
@@ -4806,7 +4806,7 @@ impl FormatConfig {
             // DraftProcedure::min_pod_size for DraftKind::CommanderDraft.
             min_players: 3,
             // The draft pod becomes the game; draft_wire_guard admits pods up
-            // to MAX_PLAYER_COUNT (8), and seat-reducer rejects any seat index
+            // to MAX_PLAYER_COUNT (12), and seat-reducer rejects any seat index
             // >= max_players, so a narrower ceiling here would reject seats the
             // draft already seated. CR 903.13 fixes no pod size.
             max_players: 8,
@@ -5070,7 +5070,7 @@ impl FormatConfig {
             format: GameFormat::FreeForAll,
             starting_life: 20,
             min_players: 2,
-            max_players: 6,
+            max_players: 12,
             deck_size: DeckSizeRule::Minimum(60),
             singleton: false,
             command_zone: false,
@@ -6119,7 +6119,7 @@ mod tests {
         let config = FormatConfig::free_for_all();
         assert_eq!(config.starting_life, 20);
         assert_eq!(config.min_players, 2);
-        assert_eq!(config.max_players, 6);
+        assert_eq!(config.max_players, 12);
         assert_eq!(config.deck_size, DeckSizeRule::Minimum(60));
         assert!(!config.singleton);
         assert!(!config.command_zone);
@@ -6155,11 +6155,15 @@ mod tests {
             FormatConfig::default_for_player_count(6).format,
             GameFormat::FreeForAll
         );
+        assert_eq!(
+            FormatConfig::default_for_player_count(12).format,
+            GameFormat::FreeForAll
+        );
     }
 
     #[test]
     fn default_for_player_count_is_always_valid_for_the_count_it_was_chosen_for() {
-        for n in 2..=6u8 {
+        for n in 2..=12u8 {
             let config = FormatConfig::default_for_player_count(n);
             assert!(
                 config.validate_for_player_count(n).is_ok(),

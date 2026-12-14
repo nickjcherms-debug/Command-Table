@@ -366,7 +366,8 @@
     "alpha": "Alpha",
     "profile": "个人资料",
     "settings": "设置",
-    "whatsNew": "最新动态"
+    "whatsNew": "最新动态",
+    "allGames": "所有游戏"
   },
   "folder": {
     "actionsMenu": "文件夹选项",

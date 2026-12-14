@@ -419,3 +419,104 @@ describe("DeckStack", () => {
     await waitFor(() => expect(deckSurfaceRef.current).toHaveFocus());
   });
 });
+
+describe("DeckStack organizer", () => {
+  beforeEach(() => {
+    vi.stubGlobal("ResizeObserver", ResizeObserverMock);
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  const organizer = {
+    categories: ["Ramp", "Wincons"],
+    cards: { "Sol Ring": { categories: ["Ramp"], owned: true } },
+  };
+
+  function renderBoard(props: Partial<React.ComponentProps<typeof DeckStack>> = {}) {
+    return render(
+      <DeckStack
+        deck={{ main: [{ name: "Sol Ring", count: 1 }, { name: "Llanowar Elves", count: 1 }], sideboard: [] }}
+        commanders={[]}
+        cardDataCache={new Map([
+          ["Sol Ring", makeCard("Sol Ring", "Artifact", 1)],
+          ["Llanowar Elves", makeCard("Llanowar Elves", "Creature — Elf Druid", 1)],
+        ])}
+        onAddCard={vi.fn()}
+        canAddCard={() => true}
+        onRemoveCard={vi.fn()}
+        onMoveCard={vi.fn()}
+        onRemoveCommander={vi.fn()}
+        groupMode="category"
+        organizer={organizer}
+        layout="stack"
+        {...props}
+      />,
+    );
+  }
+
+  it("shows a column per category, empty ones as drop targets, and uncategorized cards by type", () => {
+    renderBoard({ onDropCard: vi.fn() });
+    const ramp = document.querySelector('[data-deck-section="group-category:ramp"]');
+    const wincons = document.querySelector('[data-deck-section="group-category:wincons"]');
+    const creatures = document.querySelector('[data-deck-section="group-group.Creatures"]');
+    expect(ramp?.textContent).toContain("Sol Ring");
+    expect(wincons?.textContent).toContain("Drop a card here");
+    expect(creatures?.textContent).toContain("Llanowar Elves");
+    expect(screen.getByRole("img", { name: "Owned" })).toBeInTheDocument();
+  });
+
+  it("reports a card dropped on a category column", () => {
+    const onDropCard = vi.fn();
+    renderBoard({ onDropCard });
+    const wincons = document.querySelector('[data-deck-section="group-category:wincons"]') as HTMLElement;
+    const data = new Map<string, string>([[
+      "application/x-commandtable-deck-card",
+      JSON.stringify({ source: "search", name: "Craterhoof Behemoth" }),
+    ]]);
+    const dataTransfer = {
+      types: [...data.keys()],
+      getData: (type: string) => data.get(type) ?? "",
+    };
+    fireEvent.dragOver(wincons, { dataTransfer });
+    fireEvent.drop(wincons, { dataTransfer });
+    expect(onDropCard).toHaveBeenCalledWith(
+      { kind: "section", section: expect.objectContaining({ category: "Wincons" }) },
+      { source: "search", name: "Craterhoof Behemoth" },
+    );
+  });
+
+  it("opens details on tap, and toggles the card instead while selecting", () => {
+    const onOpenDetails = vi.fn();
+    const onToggleSelect = vi.fn();
+    const { rerender } = renderBoard({ onOpenDetails });
+    fireEvent.click(screen.getByTitle("Remove one Sol Ring").parentElement!.parentElement!);
+    expect(onOpenDetails).toHaveBeenCalledWith(expect.objectContaining({ section: "main" }));
+
+    rerender(
+      <DeckStack
+        deck={{ main: [{ name: "Sol Ring", count: 1 }], sideboard: [] }}
+        commanders={[]}
+        cardDataCache={new Map([["Sol Ring", makeCard("Sol Ring", "Artifact", 1)]])}
+        onAddCard={vi.fn()}
+        canAddCard={() => true}
+        onRemoveCard={vi.fn()}
+        onMoveCard={vi.fn()}
+        onRemoveCommander={vi.fn()}
+        groupMode="category"
+        organizer={organizer}
+        onOpenDetails={onOpenDetails}
+        selectedKeys={new Set(["main:Sol Ring"])}
+        onToggleSelect={onToggleSelect}
+      />,
+    );
+    const checkbox = screen.getByRole("checkbox", { name: "Select Sol Ring" });
+    expect(checkbox).toBeChecked();
+    fireEvent.click(checkbox);
+    expect(onToggleSelect).toHaveBeenCalledWith(expect.objectContaining({ section: "main" }));
+    expect(onOpenDetails).toHaveBeenCalledTimes(1);
+  });
+});

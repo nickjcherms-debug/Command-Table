@@ -54,7 +54,7 @@
     "playMagic": "Magic spielen",
     "privateRoom": "Privaten Raum öffnen",
     "chooseWorld": "Wähle eine Welt",
-    "worldsStatus": "1 offen · 6 im Aufbau",
+    "worldsStatus": "2 offen · 2 Vorschauen · 3 in Entwicklung",
     "openNow": "Offen",
     "nextUp": "Als Nächstes",
     "planned": "Geplant",
@@ -106,6 +106,7 @@
     "report_fixing": "Korrektur in Arbeit",
     "report_fixed": "Behoben",
     "report_needs_owner": "Prüfung durch den Betreiber",
-    "reportIssue": "Issue #{{number}}"
+    "reportIssue": "Issue #{{number}}",
+    "inDigimonMatch": "In einer Digimon-Partie"
   }
 }

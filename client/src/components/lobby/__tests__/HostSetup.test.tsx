@@ -1165,13 +1165,13 @@ describe("HostSetup", () => {
   });
 
   it("hides saved formats whose minimum exceeds the P2P ceiling", () => {
-    const saved = saveCustomFormat("Eight-seat format", {
+    const saved = saveCustomFormat("Fourteen-seat format", {
       rules: {
         id: 0,
         structural: {
           starting_life: 20,
-          min_players: 7,
-          max_players: 8,
+          min_players: 13,
+          max_players: 14,
           deck_size: { type: "Minimum", data: 60 },
           singleton: false,
           command_zone_mode: "Disabled",
@@ -1192,9 +1192,9 @@ describe("HostSetup", () => {
           },
         },
       },
-      label: "Eight-seat format",
+      label: "Fourteen-seat format",
       short_label: "EIG",
-      description: "Seven to eight players",
+      description: "Thirteen to fourteen players",
       reprint_policy: null,
       printing_fidelity: "NotApplicable",
     });
@@ -1208,8 +1208,8 @@ describe("HostSetup", () => {
   /**
    * Hiding such a format from the PICKER is not enough: one already selected in
    * server mode survives a flip to P2P, and a minimum above the ceiling cannot
-   * be clamped into range — only replaced. Without the guard, `maxPlayers` (6)
-   * falls below `formatConfig.min_players` (7), `Array.from` coerces the
+   * be clamped into range — only replaced. Without the guard, P2P ceiling (12)
+   * falls below `formatConfig.min_players` (13), `Array.from` coerces the
    * negative length to 0, and the seat picker renders EMPTY while Host submits
    * a configuration the format itself rejects.
    */
@@ -1224,8 +1224,8 @@ describe("HostSetup", () => {
       formatConfig: {
         ...FORMAT_DEFAULTS.Commander,
         format: "Custom:0",
-        min_players: 7,
-        max_players: 8,
+        min_players: 13,
+        max_players: 14,
       },
     });
 
@@ -1241,7 +1241,7 @@ describe("HostSetup", () => {
 
     // Reach-guard: the over-ceiling format really is in force, so the seats
     // below are the guard's doing and not a form that never left its defaults.
-    expect(screen.getByRole("button", { name: "8" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "14" })).toBeInTheDocument();
 
     rerender(
       <HostSetup
@@ -1254,7 +1254,7 @@ describe("HostSetup", () => {
     );
 
     // Replaced, not clamped: the seat range is Commander's 2–6. Without the
-    // guard this range is empty (6 − 7 + 1 = 0) and NO seat button renders.
+    // guard, the P2P range is empty (12 − 13 + 1 = 0) and NO seat button renders.
     expect(screen.getByRole("button", { name: "2" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "6" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "7" })).not.toBeInTheDocument();
@@ -1374,28 +1374,10 @@ describe("HostSetup", () => {
    * submitting 8 after a flip to P2P while the seat picker rendered 3–6 with
    * nothing selected — and the AI seat at index 7 rode along with it.
    */
-  it("clamps seats, and the AI seats past them, when the mode drops the ceiling", async () => {
+  it("offers twelve player tables for P2P Free-for-All", async () => {
     const user = userEvent.setup();
     const onHost = vi.fn();
-    const { rerender } = render(
-      <HostSetup
-        preparationEpoch={testPreparationEpoch}
-        onHost={onHost}
-        onBack={vi.fn()}
-        connectionMode="server"
-        onConnectionModeChange={vi.fn()}
-      />,
-    );
-
-    await user.click(screen.getByRole("button", { name: "Format" }));
-    await user.click(screen.getByRole("option", { name: "Commander Draft" }));
-    await user.click(screen.getByRole("button", { name: "8" }));
-    // Seat 8 (index 7) is an AI, so the clamp has to prune it rather than only
-    // lower the count — an unpruned seat is submitted via `effectiveAiSeats`.
-    const humans = screen.getAllByRole("button", { name: "Human" });
-    await user.click(humans[humans.length - 1]);
-
-    rerender(
+    render(
       <HostSetup
         preparationEpoch={testPreparationEpoch}
         onHost={onHost}
@@ -1405,20 +1387,16 @@ describe("HostSetup", () => {
       />,
     );
 
-    // Said, not silent — and the number comes from `P2P_MAX_PEERS`.
-    expect(
-      screen.getByText(
-        "P2P tables seat at most 6 players, so the seat count is capped.",
-      ),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "8" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Format" }));
+    await user.click(screen.getByRole("option", { name: "Free-for-All" }));
+    expect(screen.getByRole("button", { name: "12" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "12" }));
 
     await user.click(screen.getByRole("button", { name: "Host P2P Game" }));
 
     expect(onHost).toHaveBeenCalledWith(
       expect.objectContaining({
-        formatConfig: expect.objectContaining({ max_players: 6 }),
-        aiSeats: [],
+        formatConfig: expect.objectContaining({ max_players: 12 }),
       }),
       null,
     );

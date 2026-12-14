@@ -25,7 +25,10 @@
     "start": "Começar partida",
     "playerOne": "Jogador 1",
     "playerTwo": "Jogador 2",
-    "ai": "IA"
+    "ai": "IA",
+    "yourSavedDecks": "Seus decks",
+    "online": "Online com um amigo",
+    "playOnline": "Jogar online"
   },
   "table": {
     "turn": "Turno {{turn}}",
@@ -70,7 +73,9 @@
     "inspectHint": "Toque ou passe o cursor sobre uma carta para lê-la.",
     "effect": "Efeito",
     "inherited": "Efeito herdado",
-    "securityEffect": "Efeito de segurança"
+    "securityEffect": "Efeito de segurança",
+    "copyMatchLog": "Copiar registro da partida",
+    "matchLogCopied": "Registro copiado: cole no issue #47"
   },
   "actions": {
     "play": "Jogar ({{cost}} de memória)",
@@ -125,5 +130,88 @@
     "deleted": "Excluídos: {{cards}}.",
     "effect": "{{card}}: {{effect}}",
     "gameOver": "{{name}} venceu."
+  },
+  "decks": {
+    "openBuilder": "Montar decks",
+    "backToPlay": "Voltar a jogar",
+    "title": "Decks",
+    "untitled": "Novo deck",
+    "imported": "Deck importado",
+    "yourDecks": "Seus decks",
+    "newDeck": "Novo deck",
+    "copyStarter": "Começar de um deck inicial",
+    "noneSaved": "Nenhum deck salvo ainda.",
+    "legal": "Legal",
+    "notLegalShort": "Incompleto",
+    "deck": "Deck",
+    "deckName": "Nome do deck",
+    "counts": "Principal {{main}}/50 · Digi-Ovo {{egg}}/5",
+    "legalLong": "Pronto para jogar",
+    "checking": "Verificando…",
+    "save": "Salvar",
+    "saved": "Salvo",
+    "export": "Copiar como texto",
+    "delete": "Excluir",
+    "confirmDelete": "Excluir \"{{name}}\"?",
+    "savedLegal": "Salvo. Já está na sua lista para partidas.",
+    "savedNotLegal": "Salvo. Termine-o para usar numa partida.",
+    "importResult": "{{count}} cartas importadas ({{skipped}} desconhecidas, {{trimmed}} acima de um limite).",
+    "exported": "Lista copiada.",
+    "eggDeck": "Deck de Digi-Ovos ({{count}}/5)",
+    "mainDeck": "Deck principal ({{count}}/50)",
+    "removeOne": "Remover uma {{name}}",
+    "addOne": "Adicionar {{name}}",
+    "emptySection": "Nada aqui ainda.",
+    "importLabel": "Importar uma lista",
+    "importPlaceholder": "Cole uma lista (4 Agumon BT1-010) ou um código do Tabletop Simulator",
+    "import": "Importar",
+    "searchTitle": "Cartas",
+    "searchLabel": "Buscar cartas",
+    "searchPlaceholder": "Nome, número, traço ou texto",
+    "setLabel": "Coleção",
+    "setPlaceholder": "Coleção (BT1)",
+    "colors": "Cores",
+    "kinds": "Tipos de carta",
+    "color": {
+      "Red": "Vermelho",
+      "Blue": "Azul",
+      "Yellow": "Amarelo",
+      "Green": "Verde",
+      "Black": "Preto",
+      "Purple": "Roxo",
+      "White": "Branco"
+    },
+    "kind": {
+      "Digimon": "Digimon",
+      "Tamer": "Domador",
+      "Option": "Opção",
+      "DigiEgg": "Digi-Ovo"
+    },
+    "resultCount": "{{count}} cartas",
+    "searching": "Buscando…",
+    "more": "Mostrar mais"
+  },
+  "online": {
+    "title": "Jogar online",
+    "host": "Criar sala",
+    "codeLabel": "Código da sala",
+    "codePlaceholder": "Código da sala",
+    "join": "Entrar",
+    "shareCode": "Compartilhe este código com seu oponente:",
+    "waiting": "Esperando seu oponente entrar…",
+    "starting": "Começando a partida com {{name}}…",
+    "joining": "Entrando na sala {{code}}…",
+    "reconnecting": "Conexão perdida. Reconectando…",
+    "cancel": "Cancelar",
+    "hostFailed": "Não foi possível abrir uma sala: {{message}}",
+    "joinFailed": "Não foi possível chegar à sala. Confira o código e se o anfitrião ainda está esperando.",
+    "badCode": "Digite o código de sala de 5 caracteres.",
+    "lostHost": "A conexão com o anfitrião caiu.",
+    "guestDisconnected": "{{name}} desconectou. Pode voltar com o mesmo código.",
+    "refused": {
+      "protocol": "O anfitrião está em outra versão do site. Recarreguem a página e tentem de novo.",
+      "deck": "O anfitrião não conseguiu começar com seu deck. Escolha um deck legal e tente de novo.",
+      "full": "Essa sala já tem um oponente."
+    }
   }
 }

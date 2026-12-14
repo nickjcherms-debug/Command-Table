@@ -6,6 +6,8 @@
 import type common from "./locales/en/common.json";
 import type deckBuilder from "./locales/en/deck-builder.json";
 import type digimon from "./locales/en/digimon.json";
+import type lorcana from "./locales/en/lorcana.json";
+import type onepiece from "./locales/en/onepiece.json";
 import type draft from "./locales/en/draft.json";
 import type game from "./locales/en/game.json";
 import type members from "./locales/en/members.json";
@@ -30,6 +32,8 @@ declare module "i18next" {
       tournament: typeof tournament;
       members: typeof members;
       digimon: typeof digimon;
+      lorcana: typeof lorcana;
+      onepiece: typeof onepiece;
     };
   }
 }
