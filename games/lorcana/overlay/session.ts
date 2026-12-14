@@ -165,8 +165,13 @@ export class LorcanaSession {
     return decision;
   }
 
-  /** Plays the action at `index` of the list `decision(seat)` returned for the current state. */
-  actAt(seat: Seat, index: number) {
+  /**
+   * Plays the action at `index` of the list `decision(seat)` returned for state
+   * `stateId`. An action chosen from an older state is refused, so a repeated
+   * tap can never play whatever now sits at the same index.
+   */
+  actAt(seat: Seat, index: number, stateId: number) {
+    if (stateId !== this.server.getStateID()) return { success: false as const, error: "The table changed before that action arrived" };
     const action = this.decision(seat)?.actions[index];
     if (!action) return { success: false as const, error: "That action is no longer available" };
     return this.act(seat, action);

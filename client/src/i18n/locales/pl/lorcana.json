@@ -63,6 +63,7 @@
   "action": {
     "endTurn": "Zakończ turę",
     "concede": "Poddaj się",
+    "confirmConcede": "Dotknij ponownie, aby się poddać",
     "pickCard": "Wybierz podświetloną kartę, aby zobaczyć jej ruchy.",
     "you": "ty",
     "opponent": "przeciwnik",

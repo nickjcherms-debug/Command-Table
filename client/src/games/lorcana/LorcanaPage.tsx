@@ -99,7 +99,7 @@ export function LorcanaPage() {
           <fieldset className="flex gap-2">
             <legend className="mb-2 text-sm text-[#f3d993]">{t("setup.mode")}</legend>
             {(["ai", "local"] as const).map((mode) => (
-              <label key={mode} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded border px-3 ${setup.mode === mode ? "border-[#e8c46a] bg-[#e8c46a]/15" : "border-[#e8c46a]/40"}`}>
+              <label key={mode} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded border px-3 focus-within:ring-2 focus-within:ring-[#f3d993] ${setup.mode === mode ? "border-[#e8c46a] bg-[#e8c46a]/15" : "border-[#e8c46a]/40"}`}>
                 <input type="radio" name="mode" value={mode} checked={setup.mode === mode} onChange={() => setSetup({ ...setup, mode })} className="sr-only" />
                 {t(mode === "ai" ? "setup.vsAi" : "setup.sameDevice")}
               </label>
@@ -162,7 +162,7 @@ export function LorcanaPage() {
           names={names}
           cards={engine.cards}
           rejection={engine.rejection}
-          onAct={(index) => engine.act(shownSeat, index)}
+          onAct={(index) => engine.act(shownSeat, index, view.stateId)}
           onPass={() => engine.pass(shownSeat)}
           onConcede={() => engine.concede(shownSeat)}
         />

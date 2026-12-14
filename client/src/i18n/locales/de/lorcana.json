@@ -63,6 +63,7 @@
   "action": {
     "endTurn": "Zug beenden",
     "concede": "Aufgeben",
+    "confirmConcede": "Nochmal tippen zum Aufgeben",
     "pickCard": "Wähle eine hervorgehobene Karte, um ihre Aktionen zu sehen.",
     "you": "dich",
     "opponent": "deinen Gegner",

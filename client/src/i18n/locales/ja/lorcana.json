@@ -63,6 +63,7 @@
   "action": {
     "endTurn": "ターン終了",
     "concede": "投了",
+    "confirmConcede": "もう一度押すと投了",
     "pickCard": "光っているカードを選ぶと、できることが表示されます。",
     "you": "あなた",
     "opponent": "相手",

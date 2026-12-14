@@ -63,6 +63,7 @@
   "action": {
     "endTurn": "Encerrar turno",
     "concede": "Desistir",
+    "confirmConcede": "Toque de novo para desistir",
     "pickCard": "Escolha uma carta destacada para ver o que ela pode fazer.",
     "you": "você",
     "opponent": "seu oponente",

@@ -63,6 +63,7 @@
   "action": {
     "endTurn": "Finir le tour",
     "concede": "Abandonner",
+    "confirmConcede": "Touchez encore pour abandonner",
     "pickCard": "Choisissez une carte en surbrillance pour voir ses actions.",
     "you": "vous",
     "opponent": "votre adversaire",

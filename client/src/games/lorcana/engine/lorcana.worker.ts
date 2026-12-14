@@ -8,7 +8,8 @@ interface EngineSession {
   isBot(seat: Seat): boolean;
   winner(): Seat | undefined;
   stepBot(): { acted: boolean; conceded: boolean };
-  actAt(seat: Seat, index: number): { success: boolean; error?: string };
+  actAt(seat: Seat, index: number, stateId: number): { success: boolean; error?: string };
+  readonly server: { getStateID(): number };
   passTurn(seat: Seat): { success: boolean; error?: string };
   concede(seat: Seat): { success: boolean; error?: string };
 }
@@ -30,9 +31,9 @@ function loadEngine(): Promise<EngineModule> {
   enginePromise ??= (async () => {
     const response = await fetch("/lorcana/engine.json", { cache: "no-cache" });
     if (!response.ok) throw new Error(`Lorcana engine manifest: HTTP ${response.status}`);
-    const manifest = (await response.json()) as { file: string };
-    // An absolute URL, so the dev server serves the file from public/ as-is.
-    const url = new URL(`/lorcana/${manifest.file}`, self.location.href).href;
+    const manifest = (await response.json()) as { file: string; url?: string };
+    // Deploys host the bundle on R2 (`url`); locally it is served from public/.
+    const url = manifest.url ?? new URL(`/lorcana/${manifest.file}`, self.location.href).href;
     return (await import(/* @vite-ignore */ url)) as EngineModule;
   })();
   return enginePromise;
@@ -42,6 +43,10 @@ let session: EngineSession | undefined;
 let humanSeats: Seat[] = [];
 let sentCards = new Set<string>();
 let botTimer: ReturnType<typeof setTimeout> | undefined;
+let botStalls = 0;
+
+/** A bot action that leaves the state unchanged this many times in a row is stuck. */
+const BOT_STALL_LIMIT = 50;
 
 function publish(engine: EngineModule, rejection?: string) {
   if (!session) return;
@@ -71,7 +76,19 @@ function runBots(engine: EngineModule) {
   if (!current || !actor || !current.isBot(actor)) return;
   botTimer = setTimeout(() => {
     if (session !== current) return;
-    current.stepBot();
+    try {
+      const before = current.server.getStateID();
+      current.stepBot();
+      botStalls = current.server.getStateID() === before ? botStalls + 1 : 0;
+    } catch (error) {
+      // Stop and say so; a silent stop would leave "waiting for the AI" forever.
+      publish(engine, `The AI stopped: ${error instanceof Error ? error.message : String(error)}`);
+      return;
+    }
+    if (botStalls >= BOT_STALL_LIMIT) {
+      publish(engine, "The AI could not find a move");
+      return;
+    }
     publish(engine);
     runBots(engine);
   }, BOT_PACE_MS);
@@ -84,6 +101,7 @@ async function handle(request: WorkerRequest): Promise<unknown> {
       return engine.PREBUILT_DECKS;
     case "start": {
       clearTimeout(botTimer);
+      botStalls = 0;
       sentCards = new Set();
       humanSeats = (["player_one", "player_two"] as const).filter((_, i) => request.seats[i]!.kind === "human");
       session = new engine.LorcanaSession({ seed: crypto.randomUUID(), decks: request.decks, seats: request.seats });
@@ -96,7 +114,7 @@ async function handle(request: WorkerRequest): Promise<unknown> {
     case "concede": {
       if (!session) throw new Error("No Lorcana match is running");
       const result =
-        request.type === "act" ? session.actAt(request.seat, request.index)
+        request.type === "act" ? session.actAt(request.seat, request.index, request.stateId)
         : request.type === "pass" ? session.passTurn(request.seat)
         : session.concede(request.seat);
       publish(engine, result.success ? undefined : (result.error ?? "The engine refused that action"));

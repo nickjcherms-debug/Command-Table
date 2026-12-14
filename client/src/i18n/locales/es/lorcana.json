@@ -63,6 +63,7 @@
   "action": {
     "endTurn": "Terminar turno",
     "concede": "Rendirse",
+    "confirmConcede": "Toca otra vez para rendirte",
     "pickCard": "Elige una carta resaltada para ver qué puede hacer.",
     "you": "ti",
     "opponent": "tu rival",

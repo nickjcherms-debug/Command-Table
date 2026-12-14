@@ -125,7 +125,8 @@ function playPersonMatch(engine, decks) {
       // Mostly act, sometimes end the turn early, so turns keep moving.
       const pass = view.canPassTurn && (choices.length === 0 || random(4) === 0);
       if (!pass && choices.length === 0) throw new Error("the person has no legal action and cannot pass");
-      const result = pass ? session.passTurn(actor) : session.actAt(actor, choices[random(choices.length)].index);
+      if (choices.length > 0 && session.actAt(actor, 0, view.stateId - 1).success) throw new Error("an action from an older state was played");
+      const result = pass ? session.passTurn(actor) : session.actAt(actor, choices[random(choices.length)].index, view.stateId);
       if (!result.success) throw new Error(`the engine rejected a listed action: ${JSON.stringify(result)}`);
     }
     actions += 1;

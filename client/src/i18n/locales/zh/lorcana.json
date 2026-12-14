@@ -63,6 +63,7 @@
   "action": {
     "endTurn": "结束回合",
     "concede": "认输",
+    "confirmConcede": "再点一次认输",
     "pickCard": "选择一张高亮的牌，查看它能做什么。",
     "you": "你",
     "opponent": "对手",

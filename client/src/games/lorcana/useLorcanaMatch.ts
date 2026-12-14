@@ -44,7 +44,7 @@ export function useLorcanaMatch() {
     await engineRef.current?.start(deckLists, seats);
   }, []);
 
-  const act = useCallback((seat: Seat, index: number) => void engineRef.current?.act(seat, index), []);
+  const act = useCallback((seat: Seat, index: number, stateId: number) => void engineRef.current?.act(seat, index, stateId), []);
   const pass = useCallback((seat: Seat) => void engineRef.current?.pass(seat), []);
   const concede = useCallback((seat: Seat) => void engineRef.current?.concede(seat), []);
 

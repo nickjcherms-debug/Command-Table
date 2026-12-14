@@ -113,7 +113,7 @@ export interface MatchSnapshot {
 export type WorkerRequest =
   | { id: number; type: "decks" }
   | { id: number; type: "start"; decks: [string, string]; seats: [SeatSetup, SeatSetup] }
-  | { id: number; type: "act"; seat: Seat; index: number }
+  | { id: number; type: "act"; seat: Seat; index: number; stateId: number }
   | { id: number; type: "pass"; seat: Seat }
   | { id: number; type: "concede"; seat: Seat }
   | { id: number; type: "end" };

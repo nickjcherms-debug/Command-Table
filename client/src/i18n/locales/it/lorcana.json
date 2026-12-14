@@ -63,6 +63,7 @@
   "action": {
     "endTurn": "Fine turno",
     "concede": "Arrenditi",
+    "confirmConcede": "Tocca di nuovo per arrenderti",
     "pickCard": "Scegli una carta evidenziata per vedere cosa può fare.",
     "you": "te",
     "opponent": "il tuo avversario",

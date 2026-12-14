@@ -63,6 +63,7 @@
   "action": {
     "endTurn": "End turn",
     "concede": "Concede",
+    "confirmConcede": "Tap again to concede",
     "pickCard": "Pick a highlighted card to see what it can do.",
     "you": "you",
     "opponent": "your opponent",

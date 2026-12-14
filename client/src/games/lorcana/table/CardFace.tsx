@@ -23,6 +23,7 @@ export function CardFace({
   if (!card.definitionId) {
     return (
       <div
+        role="img"
         aria-label={t("card.hidden")}
         className={`${width} aspect-[5/7] shrink-0 rounded-md border border-[#e8c46a]/50 bg-[radial-gradient(circle,#2a3f86,#13204a)]`}
       />

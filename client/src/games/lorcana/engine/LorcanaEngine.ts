@@ -46,8 +46,8 @@ export class LorcanaEngine {
     return this.request({ type: "start", decks, seats });
   }
 
-  act(seat: Seat, index: number): Promise<boolean> {
-    return this.request({ type: "act", seat, index });
+  act(seat: Seat, index: number, stateId: number): Promise<boolean> {
+    return this.request({ type: "act", seat, index, stateId });
   }
 
   pass(seat: Seat): Promise<boolean> {

@@ -5,6 +5,7 @@ import type { ActionView, CardInfo, CardView, PlayerView, Seat, SeatView } from 
 import { actionLabel } from "./actionLabel";
 import { CardFace } from "./CardFace";
 
+const NONE: ReadonlySet<string> = new Set();
 const PENDING_FAMILIES = new Set<ActionView["family"]>(["chooseWhoGoesFirst", "alterHand", "resolveBag", "resolveEffect"]);
 
 function cardName(info: CardInfo | undefined, fallback: string): string {
@@ -46,7 +47,7 @@ function PlayerHud({ player, name, active, deciding }: { player: PlayerView; nam
 function Row({ cards, cardsInfo, actionableIds, selectedId, onSelect, label, size }: {
   cards: CardView[];
   cardsInfo: Record<string, CardInfo>;
-  actionableIds: Set<string>;
+  actionableIds: ReadonlySet<string>;
   selectedId: string | null;
   onSelect: (id: string) => void;
   label: string;
@@ -89,6 +90,7 @@ export function LorcanaTable({
 }) {
   const { t } = useTranslation("lorcana");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [confirmingConcede, setConfirmingConcede] = useState(false);
   const me = view.seat;
   const other: Seat = me === "player_one" ? "player_two" : "player_one";
   const you = view.players[me];
@@ -130,7 +132,7 @@ export function LorcanaTable({
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-2 px-2 py-3 sm:px-4">
       <PlayerHud player={them} name={names[other]} active={view.turnSeat === other} deciding={view.actor === other} />
-      <Row label={t("zone.theirPlay")} cards={them.play} cardsInfo={cards} actionableIds={new Set(actions.flatMap((a) => a.targetIds))} selectedId={selectedId} onSelect={select} />
+      <Row label={t("zone.theirPlay")} cards={them.play} cardsInfo={cards} actionableIds={NONE} selectedId={selectedId} onSelect={select} />
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-y border-[#e8c46a]/25 py-2 text-sm">
         <span>{t("status.turn", { turn: view.turn, name: view.turnSeat ? names[view.turnSeat] : "—" })}</span>
@@ -142,8 +144,13 @@ export function LorcanaTable({
             </button>
           )}
           {!view.winner && (
-            <button type="button" onClick={onConcede} className="min-h-11 rounded px-3 text-[#f4ecd6]/70 hover:text-white">
-              {t("action.concede")}
+            <button
+              type="button"
+              onClick={() => (confirmingConcede ? onConcede() : setConfirmingConcede(true))}
+              onBlur={() => setConfirmingConcede(false)}
+              className={`min-h-11 rounded px-3 ${confirmingConcede ? "bg-red-800 text-white" : "text-[#f4ecd6]/70 hover:text-white"}`}
+            >
+              {t(confirmingConcede ? "action.confirmConcede" : "action.concede")}
             </button>
           )}
         </span>
@@ -187,8 +194,8 @@ export function LorcanaTable({
 
       <details className="text-sm text-[#f4ecd6]/80">
         <summary className="cursor-pointer py-2">{t("zone.discards")}</summary>
-        <Row label={t("zone.yourDiscard")} cards={you.discard} cardsInfo={cards} actionableIds={new Set()} selectedId={selectedId} onSelect={select} size="sm" />
-        <Row label={t("zone.theirDiscard")} cards={them.discard} cardsInfo={cards} actionableIds={new Set()} selectedId={selectedId} onSelect={select} size="sm" />
+        <Row label={t("zone.yourDiscard")} cards={you.discard} cardsInfo={cards} actionableIds={NONE} selectedId={selectedId} onSelect={select} size="sm" />
+        <Row label={t("zone.theirDiscard")} cards={them.discard} cardsInfo={cards} actionableIds={NONE} selectedId={selectedId} onSelect={select} size="sm" />
       </details>
     </div>
   );
