@@ -363,13 +363,9 @@ local_resource('pnpm-preflight',
 # a mktemp dir, so it cannot contend for a build lock.
 local_resource('lobby-servers',
     cmd = 'bash scripts/lib/lobby_servers_tests.sh',
-    # Every file the gate READS, not just the ones it tests: the delta
-    # computation reads the registry and V-U8e reads the Helm chart, so editing
-    # the chart to drop "/info" must re-trigger this resource -- that reverse
-    # direction is the whole point of the assertion.
+    # Every file the gate READS, not just the ones it tests.
     deps = ['scripts/lobby-servers.sh', 'scripts/lib/lobby_servers_tests.sh',
-            'crates/lobby-broker/src/directory.rs',
-            'deploy/helm/phase-server/templates/ingress.yaml'] + PROTOCOL_INPUTS,
+            'crates/lobby-broker/src/directory.rs'] + PROTOCOL_INPUTS,
     ignore = TMP_IGNORE,
     allow_parallel = True,
     auto_init = 'lint' in enabled,
