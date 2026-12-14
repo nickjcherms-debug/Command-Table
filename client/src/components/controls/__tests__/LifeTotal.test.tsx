@@ -120,6 +120,37 @@ describe("LifeTotal", () => {
     expect(screen.getByText("15")).toBeInTheDocument();
   });
 
+  it("never leaves duplicate life numbers when the pop counter equals the total", () => {
+    // The first pop's counter is 1; with life at 1 its key once matched the
+    // number's key and React left stale copies of the number behind.
+    act(() => {
+      setLife(0, 2);
+    });
+    const { container } = render(<LifeTotal playerId={0} pop />);
+    act(() => {
+      setLife(0, 1);
+      useAnimationStore.setState({
+        activeStep: {
+          duration: 300,
+          snapshotSeq: 1,
+          effects: [{ event: { type: "LifeChanged", data: { player_id: 0, amount: -1 } }, duration: 300 }],
+        },
+      });
+      const step = useAnimationStore.getState().activeStep!;
+      stepLandings(step.effects).presentLife(step.effects[0], () => {});
+    });
+    expect(container.querySelector('[data-testid="life-pop"]')).not.toBeNull();
+    act(() => {
+      setLife(0, 0);
+      useAnimationStore.setState({ activeStep: null });
+    });
+    act(() => {
+      setLife(0, 1);
+    });
+    expect(screen.getAllByText("1")).toHaveLength(1);
+    expect(screen.queryByText("0")).not.toBeInTheDocument();
+  });
+
   it("does not derive a grouped flurry life total from its display event", () => {
     render(<LifeTotal playerId={0} />);
     expect(screen.getByText("20")).toBeInTheDocument();
