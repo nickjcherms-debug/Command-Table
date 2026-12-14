@@ -1,4 +1,5 @@
 use std::collections::{BTreeMap, HashMap};
+use std::sync::LazyLock;
 
 use serde::{Deserialize, Serialize};
 
@@ -143,7 +144,66 @@ impl LegalityStatus {
     }
 }
 
-pub fn normalize_legalities(raw: &HashMap<String, String>) -> CardLegalities {
+/// The tracked `data/legality_overrides.json`, compiled in so the browser
+/// engine applies it too.
+const BUNDLED_OVERRIDES_JSON: &str = include_str!("../../../../data/legality_overrides.json");
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LegalityOverrideFile {
+    #[allow(dead_code)]
+    description: String,
+    overrides: Vec<LegalityOverride>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LegalityOverride {
+    card: String,
+    format: LegalityFormat,
+    status: LegalityStatus,
+    #[allow(dead_code)]
+    source: LegalityOverrideSource,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LegalityOverrideSource {
+    #[allow(dead_code)]
+    url: String,
+    #[allow(dead_code)]
+    published: String,
+}
+
+/// Announced legality changes keyed by lowercased card name.
+static LEGALITY_OVERRIDES: LazyLock<HashMap<String, Vec<(LegalityFormat, LegalityStatus)>>> =
+    LazyLock::new(|| {
+        let file: LegalityOverrideFile = serde_json::from_str(BUNDLED_OVERRIDES_JSON)
+            .expect("data/legality_overrides.json must parse");
+        let mut by_card: HashMap<String, Vec<(LegalityFormat, LegalityStatus)>> = HashMap::new();
+        for entry in file.overrides {
+            by_card
+                .entry(entry.card.to_lowercase())
+                .or_default()
+                .push((entry.format, entry.status));
+        }
+        by_card
+    });
+
+/// A card's legalities: MTGJSON's, with any announced change from
+/// `data/legality_overrides.json` applied over them. The single authority for
+/// reading legality — every loader and the card-data export go through it.
+pub fn card_legalities(card_name: &str, raw: &HashMap<String, String>) -> CardLegalities {
+    let mut legalities = normalize_legalities(raw);
+    if let Some(changes) = LEGALITY_OVERRIDES.get(&card_name.to_lowercase()) {
+        for &(format, status) in changes {
+            legalities.insert(format, status);
+        }
+    }
+    legalities
+}
+
+fn normalize_legalities(raw: &HashMap<String, String>) -> CardLegalities {
     let mut legalities = HashMap::new();
     for (key, value) in raw {
         let Some(format) = LegalityFormat::from_key(key) else {
@@ -306,6 +366,43 @@ mod tests {
             LegalityStatus::from_raw("Restricted"),
             Some(LegalityStatus::Restricted)
         );
+    }
+
+    #[test]
+    fn announced_unbans_override_stale_mtgjson_bans() {
+        // MTGJSON still says banned; the December 14, 2026 announcement unbanned it.
+        let raw = HashMap::from([
+            ("commander".to_string(), "Banned".to_string()),
+            ("legacy".to_string(), "Legal".to_string()),
+        ]);
+        for name in ["Griselbrand", "griselbrand", "Sylvan Primordial"] {
+            let result = card_legalities(name, &raw);
+            assert_eq!(
+                result.get(&LegalityFormat::Commander),
+                Some(&LegalityStatus::Legal),
+                "{name}"
+            );
+            assert_eq!(
+                result.get(&LegalityFormat::Legacy),
+                Some(&LegalityStatus::Legal),
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
+    fn cards_without_an_override_keep_mtgjson_legality() {
+        let raw = HashMap::from([("commander".to_string(), "Banned".to_string())]);
+        let result = card_legalities("Biorhythm", &raw);
+        assert_eq!(
+            result.get(&LegalityFormat::Commander),
+            Some(&LegalityStatus::Banned)
+        );
+    }
+
+    #[test]
+    fn bundled_overrides_parse() {
+        assert!(!LEGALITY_OVERRIDES.is_empty());
     }
 
     #[test]
