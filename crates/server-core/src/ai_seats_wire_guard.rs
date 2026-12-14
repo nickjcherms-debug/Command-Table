@@ -73,7 +73,9 @@ pub fn guard_create_ai_seats(ai_seats: &[AiSeatRequest], player_count: u8) -> Re
 mod tests {
     use phase_ai::config::AiDifficulty;
 
-    use super::{guard_create_ai_seats, MAX_AI_DECK_NAME_LEN, MAX_AI_SEATS};
+    use super::{
+        guard_create_ai_seats, MAX_AI_DECK_NAME_LEN, MAX_AI_SEATS, MAX_FULL_GAME_PLAYER_COUNT,
+    };
     use crate::protocol::{AiSeatRequest, DeckChoice};
 
     fn ai_seat(seat_index: u8) -> AiSeatRequest {
@@ -108,6 +110,18 @@ mod tests {
     fn ai_seats_rejects_seat_outside_effective_player_count() {
         let err = guard_create_ai_seats(&[ai_seat(6)], 6).unwrap_err();
         assert!(err.contains("less than player_count (6)"));
+    }
+
+    #[test]
+    fn ai_seats_rejects_seat_outside_full_game_player_cap() {
+        let err = guard_create_ai_seats(
+            &[ai_seat(MAX_FULL_GAME_PLAYER_COUNT)],
+            MAX_FULL_GAME_PLAYER_COUNT + 1,
+        )
+        .unwrap_err();
+        assert!(err.contains(&format!(
+            "less than player_count ({MAX_FULL_GAME_PLAYER_COUNT})"
+        )));
     }
 
     #[test]

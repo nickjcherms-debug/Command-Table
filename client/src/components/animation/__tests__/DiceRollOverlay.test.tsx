@@ -107,9 +107,9 @@ describe("DiceRollOverlay with an unavailable 3D chunk", () => {
 
     expect(onEscape).not.toHaveBeenCalled();
     expect(screen.queryByTestId("app-error-boundary")).toBeNull();
-    // The Suspense fallback already shows "17"; only the settled static face
-    // also pops the result badge, so two matches prove the safeLazy fallback
-    // replaced the pending placeholder and reported itself settled.
+    // The Suspense fallback is blank (it must not give the roll away); the
+    // settled static face shows "17" and pops the result badge, so two matches
+    // prove the safeLazy fallback replaced it and reported itself settled.
     await waitFor(() => expect(screen.getAllByText("17")).toHaveLength(2));
     // ...and it was safeLazy's fallback, not the render boundary catching a throw.
     expect(reportBoundaryError).not.toHaveBeenCalled();

@@ -517,7 +517,7 @@ function ContestDice({
               >
                 {(handleSettle) =>
                   animate ? (
-                    <Suspense fallback={<DiePlaceholder label={String(roll.value)} />}>
+                    <Suspense fallback={<DiePlaceholder label="" />}>
                       <Dice3D
                         sides={payload.sides}
                         result={roll.value}
@@ -601,7 +601,7 @@ function InGameDice({
         >
           {(handleSettle) =>
             animate ? (
-              <Suspense fallback={<DiePlaceholder label={String(roll.value)} />}>
+              <Suspense fallback={<DiePlaceholder label="" />}>
                 <Dice3D
                   sides={roll.sides ?? payload.sides}
                   result={roll.value}
