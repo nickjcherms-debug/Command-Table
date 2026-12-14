@@ -30,6 +30,7 @@ describe("HubPage", () => {
 
   it("shows the planned worlds as tiles without links", () => {
     renderAs("player");
+    for (const name of ["Flesh and Blood", "Star Wars: Unlimited", "Gundam Card Game"]) {
     for (const name of ["One Piece", "Flesh and Blood", "Star Wars: Unlimited", "Gundam Card Game"]) {
       const tile = screen.getByRole("heading", { name }).closest("article");
       expect(tile).toBeTruthy();
@@ -45,6 +46,13 @@ describe("HubPage", () => {
     expect(within(magic).getByRole("heading", { name: "Magic: The Gathering" })).toBeTruthy();
     expect(within(magic).getByRole("link", { name: "Open the table — Magic: The Gathering" }).getAttribute("href")).toBe("/mtg");
     expect(magic.parentElement).toBe(tiles[1].parentElement);
+  });
+
+  it("opens the One Piece preview from its tile", () => {
+    renderAs("player");
+    const tile = screen.getByRole("heading", { name: "One Piece" }).closest("article");
+    expect(within(tile as HTMLElement).getByText("Preview")).toBeTruthy();
+    expect(within(tile as HTMLElement).getByRole("link", { name: "Play the preview — One Piece" }).getAttribute("href")).toBe("/onepiece");
   });
 
   it("opens the Digimon table from its tile", () => {

@@ -46,7 +46,7 @@ const WORLDS: World[] = [
     emblem: (<><path d="M22 3L39 12.5V31.5L22 41L5 31.5V12.5Z" fill="none" stroke="#e8c46a" strokeWidth="1.5" /><path d="M22 12C27 19 29 22 29 26A7 7 0 0 1 15 26C15 22 17 19 22 12Z" fill="#e8c46a" /></>),
   },
   {
-    key: "onepiece", name: "One Piece", status: "planned",
+    key: "onepiece", name: "One Piece", status: "preview",
     bg: "#0f4c5c", border: "#f2e6c9", text: "#f2e6c9", accent: "#ffd8c4",
     font: "font-serif font-black uppercase text-[24px] tracking-wide",
     emblem: (<><circle cx="22" cy="22" r="18" fill="none" stroke="#f2e6c9" strokeWidth="1.5" /><path d="M22 3L26 22L22 41L18 22Z" fill="#e24b36" /><path d="M3 22L22 18L41 22L22 26Z" fill="#f2e6c9" /></>),
