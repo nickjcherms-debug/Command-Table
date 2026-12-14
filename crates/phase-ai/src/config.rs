@@ -1724,7 +1724,7 @@ impl AiConfig {
 /// Reduces search depth and budget as player count grows:
 /// - 2 players: unchanged
 /// - 3-4 players: max depth 2, reduced node budget (paranoid search)
-/// - 5-6 players: max depth 1, heuristic-heavy (or search disabled)
+/// - 5+ players: max depth 1, heuristic-heavy (or search disabled)
 pub fn create_config_for_players(
     difficulty: AiDifficulty,
     platform: Platform,
@@ -1746,7 +1746,7 @@ pub fn create_config_for_players(
             }
         },
         _ => {
-            // 5-6+ players: heuristic-only or minimal search
+            // 5+ players: heuristic-only or minimal search
             if config.difficulty <= AiDifficulty::Medium {
                 config.search.enabled = false;
             } else {

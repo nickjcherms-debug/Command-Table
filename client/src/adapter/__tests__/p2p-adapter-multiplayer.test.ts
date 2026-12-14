@@ -2739,7 +2739,7 @@ describe("P2PHostAdapter — 3-4p multiplayer", () => {
     adapter.dispose();
   });
 
-  it("rejects construction with playerCount outside 2-6", () => {
+  it("rejects construction with playerCount outside 2-12", () => {
     const { peer, onGuestConnected } = createFakePeer();
     const hostDeck = {
       player: { main_deck: [], sideboard: [] },
@@ -2748,10 +2748,10 @@ describe("P2PHostAdapter — 3-4p multiplayer", () => {
     };
     expect(
       () => new P2PHostAdapter(hostDeck, peer as unknown as Peer, onGuestConnected, 1),
-    ).toThrow("P2P supports 2-6 players");
+    ).toThrow("P2P supports 2-12 players");
     expect(
-      () => new P2PHostAdapter(hostDeck, peer as unknown as Peer, onGuestConnected, 7),
-    ).toThrow("P2P supports 2-6 players");
+      () => new P2PHostAdapter(hostDeck, peer as unknown as Peer, onGuestConnected, 13),
+    ).toThrow("P2P supports 2-12 players");
   });
 
   it("claims the engine through the atomic host-start call, never a client flag flip", async () => {

@@ -197,6 +197,26 @@ echo "Uploading engine WASM to R2 as $ENGINE_KEY..."
 rm -f "$ENGINE_BR"
 export ENGINE_WASM_URL="$R2_PUBLIC/$ENGINE_KEY"
 
+# --- Digimon engine -> R2 ---
+# The deploy's Digimon step (games/digimon/build.mjs --client) leaves the ~17 MB
+# bundle in client/public/digimon/. Host it on R2 like the WASM above (the name
+# carries the Aegis commit, so it is immutable) and keep only engine.json on the
+# site, pointing at it; the Digimon worker imports from `url` when present.
+DIGIMON_MANIFEST="client/public/digimon/engine.json"
+if [ -f "$DIGIMON_MANIFEST" ]; then
+  DIGIMON_FILE="$(jq -r .file "$DIGIMON_MANIFEST")"
+  DIGIMON_KEY="digimon/$DIGIMON_FILE"
+  DIGIMON_BR="$(mktemp)"
+  brotli -q 9 -c "client/public/digimon/$DIGIMON_FILE" > "$DIGIMON_BR"
+  echo "Uploading Digimon engine to R2 as $DIGIMON_KEY..."
+  (cd client && pnpm wrangler r2 object put "$R2_BUCKET/$DIGIMON_KEY" --file "$DIGIMON_BR" \
+    --content-type text/javascript --content-encoding br \
+    --cache-control "public, max-age=31536000, immutable" --remote)
+  rm -f "$DIGIMON_BR" "client/public/digimon/$DIGIMON_FILE"
+  jq --arg url "$R2_PUBLIC/$DIGIMON_KEY" '. + {url: $url}' "$DIGIMON_MANIFEST" > "$DIGIMON_MANIFEST.tmp"
+  mv "$DIGIMON_MANIFEST.tmp" "$DIGIMON_MANIFEST"
+fi
+
 # --- Frontend build ---
 echo "Building frontend..."
 echo "  CARD_DATA_URL=$CARD_DATA_URL"
