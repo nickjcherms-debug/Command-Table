@@ -106,8 +106,8 @@ mod tests {
 
     #[test]
     fn ai_seats_rejects_seat_outside_effective_player_count() {
-        let err = guard_create_ai_seats(&[ai_seat(8)], 8).unwrap_err();
-        assert!(err.contains("less than player_count (8)"));
+        let err = guard_create_ai_seats(&[ai_seat(6)], 6).unwrap_err();
+        assert!(err.contains("less than player_count (6)"));
     }
 
     #[test]
