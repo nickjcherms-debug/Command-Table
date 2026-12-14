@@ -431,7 +431,7 @@ pub fn reading_from_estimate(estimate: &BracketEstimate) -> CorpusReading {
 /// Game Changers is armed because it comes from WotC's authoritative dated
 /// list. Mass Land Denial is reported because its names are assembled from the
 /// separately dated `mass_land_sweepers` and `mass_mana_denial` lists in
-/// `data/bracket_lists.json` version `2026-02-09-wotc`; completeness is what the
+/// `data/bracket_lists.json` version `2026-12-14-wotc`; completeness is what the
 /// corpus measures. Extra Turns is likewise curated and reported. Efficient
 /// Tutors remains evidence-only because WotC retired that restriction.
 pub const ARMED_RULES: &[BracketAxis] = &[BracketAxis::GameChangers];

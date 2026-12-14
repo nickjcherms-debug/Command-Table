@@ -41,6 +41,16 @@
       "anchor": "tool to guide pregame conversations",
       "paraphrase": "Latest update; adds Farewell and Biorhythm to Game Changers and restates that brackets guide a pregame conversation rather than arbitrate one.",
       "implements": []
+    },
+    {
+      "slug": "commander-brackets-beta-update-december-14-2026",
+      "url": "https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026",
+      "published": "2026-12-14",
+      "retrieved": "2026-12-14",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "anchor": "Commander Brackets Beta Update",
+      "paraphrase": "Game Changers become 59: Griselbrand, Sylvan Primordial, Entomb, Demonic Consultation, Tainted Pact, Displacer Kitten, Mana Drain, Mox Opal, Mox Amber and Gemstone Caverns added; Biorhythm, Coalition Victory, Consecrated Sphinx and Panoptic Mirror removed. Also merges Brackets 4 and 5 and caps Game Changers per bracket. The digest is a placeholder: this page could not be fetched where the list was updated, so the fetch script reports drift and prints the real digest.",
+      "implements": []
     }
   ]
 }
