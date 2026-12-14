@@ -37,11 +37,28 @@ Playwright install for `--smoke`.
   collector number) for loading the image at runtime.
 - `playBotMatch` is the AI-vs-AI smoke match.
 
+## The client
+
+`client/src/games/lorcana/` loads the bundle in a Web Worker and serves the
+`/lorcana` preview: against the AI (easy, normal, hard) or two players on one
+device, with any of the eight decks. The table shows each player's lore race,
+ink, hand, deck and discard, both play areas and the person's hand; picking a
+card lists what the engine allows it to do. The deploy workflow builds the
+bundle with `--client`, and the **Lorcana engine** workflow runs `--smoke` on
+pull requests that touch this folder.
+
 ## Known limits
 
 - **Not deterministic per seed.** The engine numbers card copies with
   `Math.random`, so the same seed can deal a different game. Replays will need
   the engine's own snapshot, not a seed.
+- **Choices come from the bot planner.** A person picks from the actions the
+  engine's planner enumerates. For effects that choose several cards (discard
+  down to 2, look at the top N and arrange) and for mulligans, the planner lists
+  only its own selections, so a person cannot yet pick freely. Next step: a
+  selection prompt built on the engine's `getEffectTargetInfo`.
+- **Desktop app.** The Tauri app's content security policy allows Scryfall
+  images only, so Lorcast card images (like Digimon's) don't show there yet.
 - **Bundle size.** About 8.5 MB minified, mostly card modules. The client loads
   it lazily, only on the Lorcana routes.
 - **Card text and art** belong to Disney and Ravensburger. They are not part of

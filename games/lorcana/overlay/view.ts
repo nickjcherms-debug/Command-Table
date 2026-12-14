@@ -2,6 +2,7 @@
 // game values come from the engine's projection for that seat; the client
 // formats them and never derives game state itself.
 import { cardInfo } from "./cards";
+import { DEFAULT_LORE_TO_WIN } from "#lorcana-game-state-check";
 import { SEATS, type LorcanaAction, type LorcanaSession, type Seat } from "./session";
 
 export interface CardView {
@@ -23,6 +24,8 @@ export interface CardView {
 export interface PlayerView {
   seat: Seat;
   lore: number;
+  /** Lore this player needs to win: 20 unless a card in play raises it. */
+  loreToWin: number;
   inkAvailable: number;
   inkTotal: number;
   deckCount: number;
@@ -158,12 +161,14 @@ export function seatView(session: LorcanaSession, seat: Seat): SeatView {
   const sources = new Map<string, string | undefined>();
   for (const effect of [...board.pendingEffects, ...board.bagEffects]) sources.set(effect.id, effect.sourceId);
   const zone = (ids: string[]) => ids.map((id) => cardView(board.cards[id], id));
+  const loreToWin = (session.server.getGameState() as { loreToWin?: Record<string, number> }).loreToWin;
   const players = {} as Record<Seat, PlayerView>;
   for (const owner of SEATS) {
     const p = board.players[owner]!;
     players[owner] = {
       seat: owner,
       lore: p.lore,
+      loreToWin: loreToWin?.[owner] ?? DEFAULT_LORE_TO_WIN,
       inkAvailable: session.server.getAvailableInk(owner),
       inkTotal: session.server.getTotalInk(owner),
       deckCount: p.deckCount,

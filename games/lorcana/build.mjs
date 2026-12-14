@@ -82,6 +82,7 @@ async function bundle() {
       "#lorcana-core": join(engineSrc, "core", "index.ts"),
       "#lorcana-move-adapter": join(engineSrc, "automation", "move-adapter.ts"),
       "#lorcana-automation-types": join(engineSrc, "automation", "types.ts"),
+      "#lorcana-game-state-check": join(engineSrc, "runtime-moves", "state", "game-state-check.ts"),
       "#lorcana-decks": join(packages, "lorcana-simulator", "src", "lib", "features", "simulator-devtools", "deck-fixtures", "index.ts"),
     },
     nodePaths: [join(packages, "lorcana-engine", "node_modules"), join(packages, "lorcana-cards", "node_modules"), join(workspace, "node_modules")],
@@ -146,6 +147,15 @@ function playPersonMatch(engine, decks) {
 async function smoke() {
   const engine = await import(pathToFileURL(outFile).href);
   const decks = [engine.PREBUILT_DECKS[0].cards, engine.PREBUILT_DECKS[2].cards];
+  // The client renders card info as-is, so every field it shows must be plain text.
+  for (const deck of engine.PREBUILT_DECKS) {
+    for (const { cardId } of engine.resolveDeck(deck.cards).entries) {
+      const info = engine.cardInfo(cardId);
+      if (!info || typeof info.name !== "string" || !["string", "undefined"].includes(typeof info.text)) {
+        throw new Error(`card ${cardId} in ${deck.id} has no displayable info: ${JSON.stringify(info)}`);
+      }
+    }
+  }
   checkMatch("node bot match", engine.playBotMatch({ seed: "commandtable-smoke", decks }));
   checkMatch("node person-vs-bot match", playPersonMatch(engine, decks));
 
