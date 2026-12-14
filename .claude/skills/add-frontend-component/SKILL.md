@@ -99,7 +99,7 @@ User action
   → Save to localStorage
 ```
 
-### WaitingFor → UI Routing — `client/src/pages/GamePage.tsx`
+### WaitingFor → UI Routing — `client/src/games/mtg/routes/GamePage.tsx`
 
 Conditional rendering based on `waitingFor.type` + `playerId` check:
 
@@ -234,7 +234,7 @@ See `client/src/i18n/README.md` for the full convention set.
 
 ### Phase 3 — GamePage Routing
 
-- [ ] **`client/src/pages/GamePage.tsx` — conditional render**
+- [ ] **`client/src/games/mtg/routes/GamePage.tsx` — conditional render**
   Add your overlay to the `GamePageContent` component alongside existing overlays:
   ```tsx
   {waitingFor?.type === "YourChoice" && waitingFor.data.player === playerId && (
@@ -370,7 +370,7 @@ test -f client/src/adapter/types.ts && \
 test -f client/src/stores/gameStore.ts && \
 test -f client/src/stores/uiStore.ts && \
 test -f client/src/stores/animationStore.ts && \
-test -f client/src/pages/GamePage.tsx && \
+test -f client/src/games/mtg/routes/GamePage.tsx && \
 test -f client/src/game/dispatch.ts && \
 test -f client/src/animation/eventNormalizer.ts && \
 test -f client/src/components/modal/CardChoiceModal.tsx && \

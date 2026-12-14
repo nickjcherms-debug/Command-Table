@@ -51,11 +51,11 @@ vi.mock("../components/modal/EngineLostModal", () => ({ EngineLostModal: () => n
 vi.mock("../components/modal/NonFatalPanicToast", () => ({ NonFatalPanicToast: () => null }));
 vi.mock("../components/modal/StuckDecisionToast", () => ({ StuckDecisionToast: () => null }));
 vi.mock("../components/splash/SplashScreen", () => ({ SplashScreen: () => null }));
-vi.mock("../pages/MenuPage", () => ({ MenuPage: () => null }));
+vi.mock("../games/mtg/routes/MenuPage", () => ({ MenuPage: () => null }));
 // The hub is the lazy route at "/" (this test's URL). Left real, its dynamic
 // import can resolve after the environment is torn down on a busy CI worker,
 // and React's retry render then throws "window is not defined".
-vi.mock("../pages/HubPage", () => ({ HubPage: () => null }));
+vi.mock("../platform/routes/HubPage", () => ({ HubPage: () => null }));
 
 import { App } from "../App";
 
@@ -81,7 +81,7 @@ afterEach(async () => {
   // Let the lazy hub route settle inside act() so no render is left pending
   // when the environment tears down.
   await act(async () => {
-    await import("../pages/HubPage");
+    await import("../platform/routes/HubPage");
   });
   vi.restoreAllMocks();
 });

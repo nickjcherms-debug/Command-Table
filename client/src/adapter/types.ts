@@ -7138,7 +7138,7 @@ export interface PlayerSummary {
  * talks to a pre-v6 broker that emits a pairing with no `report_gate` at all. A
  * consumer treats its absence as "fall back to the outcome-only reportability
  * heuristic" and its presence as the authority — see
- * `isPairingReportable` in `pages/tournamentPageState.ts`.
+ * `isPairingReportable` in `games/mtg/routes/tournamentPageState.ts`.
  */
 export interface TournamentPairingView {
   id: PairingId;

@@ -146,6 +146,9 @@ jobs:
       - name: Install tools
         run: sudo apt-get update && sudo apt-get install -y brotli jq
 
+      - name: Verify public game routes
+        run: node --test scripts/web-route-layout.test.mjs
+
       # Generated data (card data, Scryfall sidecars, draft pools, combos) is
       # reused when none of its inputs changed: same generator code and the
       # same weekly data window (it turns over at Tuesday's 15:17 UTC refresh).

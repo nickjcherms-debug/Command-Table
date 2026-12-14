@@ -123,6 +123,10 @@ jobs:
           node scripts/check-protocol-version.mjs --base "$PROTOCOL_BASE"
       - name: Protocol and engine fingerprint tests
         run: node --test scripts/protocol-versions.test.mjs scripts/engine-fingerprint.test.mjs
+      - name: Game routes and Phase sync layout
+        run: |
+          node --test scripts/web-route-layout.test.mjs
+          python3 scripts/phase-source-layout.test.py
       - name: Install dependencies
         run: cd client && pnpm install --frozen-lockfile
       - name: Lint

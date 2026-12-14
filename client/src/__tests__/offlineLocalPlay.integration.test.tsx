@@ -672,9 +672,9 @@ describe("offline local play integration", () => {
     const { ACTIVE_DECK_KEY } = await import("../constants/storage");
     const { buildDeckCatalog } = await import("../services/deckCatalog");
     const { PreconDeckModal } = await import("../components/menu/PreconDeckModal");
-    await import("../pages/GameSetupPage");
-    await import("../pages/DeckBuilderPage");
-    await import("../pages/GamePage");
+    await import("../games/mtg/routes/GameSetupPage");
+    await import("../games/mtg/routes/DeckBuilderPage");
+    await import("../games/mtg/routes/GamePage");
 
     localStorage.setItem(`${STORAGE_KEY_PREFIX}Offline Saved`, JSON.stringify({
       main: [{ name: "Lightning Bolt", count: 60, sourcePrinting: { setCode: "LEA", collectorNumber: "161" } }],

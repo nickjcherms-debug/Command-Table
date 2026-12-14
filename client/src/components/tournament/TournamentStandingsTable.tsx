@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import type { TournamentStanding } from "../../adapter/types";
-import { formatTiebreakValue, tiebreakCells } from "../../pages/tournamentPageState";
+import { formatTiebreakValue, tiebreakCells } from "../../games/mtg/routes/tournamentPageState";
 
 interface TournamentStandingsTableProps {
   /**

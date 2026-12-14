@@ -29,7 +29,7 @@ import type {
   LobbySource,
 } from "../../stores/multiplayerStore";
 import { refreshServerDirectory, type DirectorySource } from "../../services/serverDirectory";
-import type { HostSeed } from "../../pages/multiplayerPageState";
+import type { HostSeed } from "../../games/mtg/routes/multiplayerPageState";
 import { DEFAULT_MULTIPLAYER_SERVER_URL } from "../../config/multiplayerServer";
 import { submitCandidateSeatDeck, useAiDeckCatalog } from "../../services/aiDeckCatalog";
 import { useHordeSeating } from "../../hooks/useHordeSeating";

@@ -60,8 +60,8 @@ Required repository secrets: `CLOUDFLARE_API_TOKEN` (R2 and Workers edit permiss
 | Change | Start here |
 |---|---|
 | Magic rules, Oracle parsing, AI, or browser bindings | [Rust workspace](crates/) |
-| Hub, account screens, or Magic UI | [React client](client/src/) |
-| Digimon, Lorcana, or One Piece | [Game directory](games/README.md) |
+| Game selection, member administration, or desktop handoff | [Platform routes](client/src/platform/routes/) |
+| Magic, Digimon, Lorcana, or One Piece | [Game directory](games/README.md) |
 | Lobby, deck imports, or card reports | [Lobby Worker](lobby-worker/) and [reports Worker](reports-worker/) |
 | Accounts, platform data, or database policies | [Supabase SQL](supabase/) |
 | Build, deploy, or upstream sync | [Repository guide](docs/REPOSITORY.md) |

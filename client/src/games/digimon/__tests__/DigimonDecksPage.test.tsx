@@ -3,7 +3,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { loadSavedDecks } from "../../../services/digimonDecks";
-import { DigimonDecksPage } from "../DigimonDecksPage";
+import { DigimonDecksPage } from "../routes/DigimonDecksPage";
 import type { CardInfo, Decklist } from "../engine/types";
 
 const card = (cardId: string, name: string, kinds = ["Digimon"]): CardInfo => ({

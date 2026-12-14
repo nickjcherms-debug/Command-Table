@@ -617,7 +617,7 @@ export function matchTypeNeedsCapability(
  * omitting `scoring` against a pre-v6 broker is a hard `missing field \`scoring\``
  * parse error, not a degrade, so below {@link MIN_LOBBY_PROTOCOL_FOR_DEFAULT_SCORING}
  * the send path substitutes this explicit policy. It lives here, beside its sole
- * consumer, rather than in `pages/tournamentPageState.ts`: a value import from
+ * consumer, rather than in `games/mtg/routes/tournamentPageState.ts`: a value import from
  * that module would close the runtime cycle
  * `tournamentClient → tournamentPageState → multiplayerStore → tournamentClient`.
  *

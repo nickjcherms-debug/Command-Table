@@ -121,7 +121,7 @@ For executable examples, use the named production-entry recipes in [card-test](.
 - [ ] **`client/src/adapter/types.ts` — `WaitingFor` + `GameAction` types**
   Add TypeScript discriminated union variants. `tsify` may auto-generate these from Rust — check `client/src/wasm/` for generated types and whether manual overrides exist in `types.ts`.
 
-- [ ] **`client/src/pages/GamePage.tsx` or `client/src/components/` — UI component**
+- [ ] **`client/src/games/mtg/routes/GamePage.tsx` or `client/src/components/` — UI component**
   Render the choice when `waitingFor.type === "YourChoice"`. Follow existing patterns:
   - `CardChoiceModal` → `ScryModal` — card reordering (top/bottom)
   - `CardChoiceModal` → `DigModal` — card selection (keep N)

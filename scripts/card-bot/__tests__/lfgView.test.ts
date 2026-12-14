@@ -55,7 +55,7 @@ Object.assign(globalThis, {
   __OFFICIAL_MULTIPLAYER_SERVER_URL__: "wss://lobby.commandtable.win/ws",
   __DEFAULT_MULTIPLAYER_SERVER_URL__: "wss://lobby.commandtable.win/ws",
 });
-const { parseBotLink } = await import("../../../client/src/pages/multiplayerPageState");
+const { parseBotLink } = await import("../../../client/src/games/mtg/routes/multiplayerPageState");
 
 describe("host link (Phase B grammar)", () => {
   test("P2P: exactly code, format, players, room — in order, no view; players = seated count", () => {

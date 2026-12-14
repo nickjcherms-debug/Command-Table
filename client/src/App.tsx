@@ -21,35 +21,35 @@ import { ensurePreload, subscribePreload } from "./startup/preloadAssets";
 import { useCardDataStore } from "./stores/cardDataStore";
 import { useCloudSyncStore } from "./stores/cloudSyncStore";
 import { useEffectiveOffline } from "./stores/connectivityStore";
-import { MenuPage } from "./pages/MenuPage";
+import { MenuPage } from "./games/mtg/routes/MenuPage";
 import { MemberGate } from "./components/members/MemberGate";
 
 const GamePage = lazy(() =>
-  import("./pages/GamePage").then((m) => ({ default: m.GamePage })),
+  import("./games/mtg/routes/GamePage").then((m) => ({ default: m.GamePage })),
 );
 const GameSetupPage = lazy(() =>
-  import("./pages/GameSetupPage").then((m) => ({ default: m.GameSetupPage })),
+  import("./games/mtg/routes/GameSetupPage").then((m) => ({ default: m.GameSetupPage })),
 );
-const MultiplayerPage = lazy(() => import("./pages/MultiplayerPage").then((m) => ({ default: m.MultiplayerPage })));
-const DeckBuilderPage = lazy(() => import("./pages/DeckBuilderPage").then((m) => ({ default: m.DeckBuilderPage })));
-const MyDecksPage = lazy(() => import("./pages/MyDecksPage").then((m) => ({ default: m.MyDecksPage })));
-const CoveragePage = lazy(() => import("./pages/CoveragePage").then((m) => ({ default: m.CoveragePage })));
-const DraftLandingPage = lazy(() => import("./pages/DraftLandingPage").then((m) => ({ default: m.DraftLandingPage })));
-const DraftPage = lazy(() => import("./pages/DraftPage").then((m) => ({ default: m.DraftPage })));
-const DraftPodPage = lazy(() => import("./pages/DraftPodPage").then((m) => ({ default: m.DraftPodPage })));
+const MultiplayerPage = lazy(() => import("./games/mtg/routes/MultiplayerPage").then((m) => ({ default: m.MultiplayerPage })));
+const DeckBuilderPage = lazy(() => import("./games/mtg/routes/DeckBuilderPage").then((m) => ({ default: m.DeckBuilderPage })));
+const MyDecksPage = lazy(() => import("./games/mtg/routes/MyDecksPage").then((m) => ({ default: m.MyDecksPage })));
+const CoveragePage = lazy(() => import("./games/mtg/routes/CoveragePage").then((m) => ({ default: m.CoveragePage })));
+const DraftLandingPage = lazy(() => import("./games/mtg/routes/DraftLandingPage").then((m) => ({ default: m.DraftLandingPage })));
+const DraftPage = lazy(() => import("./games/mtg/routes/DraftPage").then((m) => ({ default: m.DraftPage })));
+const DraftPodPage = lazy(() => import("./games/mtg/routes/DraftPodPage").then((m) => ({ default: m.DraftPodPage })));
 const DraftSpectatorPage = lazy(() =>
-  import("./pages/DraftSpectatorPage").then((m) => ({ default: m.DraftSpectatorPage })),
+  import("./games/mtg/routes/DraftSpectatorPage").then((m) => ({ default: m.DraftSpectatorPage })),
 );
-const ReplayPage = lazy(() => import("./pages/ReplayPage").then((m) => ({ default: m.ReplayPage })));
-const OpenDesktopPage = lazy(() => import("./pages/OpenDesktopPage").then((m) => ({ default: m.OpenDesktopPage })));
-const TournamentLandingPage = lazy(() => import("./pages/TournamentLandingPage").then((m) => ({ default: m.TournamentLandingPage })));
-const HubPage = lazy(() => import("./pages/HubPage").then((m) => ({ default: m.HubPage })));
-const DigimonPage = lazy(() => import("./games/digimon/DigimonPage").then((m) => ({ default: m.DigimonPage })));
-const OnePiecePage = lazy(() => import("./games/onepiece/OnePiecePage").then((m) => ({ default: m.OnePiecePage })));
-const DigimonDecksPage = lazy(() => import("./games/digimon/DigimonDecksPage").then((m) => ({ default: m.DigimonDecksPage })));
-const LorcanaPage = lazy(() => import("./games/lorcana/LorcanaPage").then((m) => ({ default: m.LorcanaPage })));
-const AdminPage = lazy(() => import("./pages/AdminPage").then((m) => ({ default: m.AdminPage })));
-const TournamentPage = lazy(() => import("./pages/TournamentPage").then((m) => ({ default: m.TournamentPage })));
+const ReplayPage = lazy(() => import("./games/mtg/routes/ReplayPage").then((m) => ({ default: m.ReplayPage })));
+const OpenDesktopPage = lazy(() => import("./platform/routes/OpenDesktopPage").then((m) => ({ default: m.OpenDesktopPage })));
+const TournamentLandingPage = lazy(() => import("./games/mtg/routes/TournamentLandingPage").then((m) => ({ default: m.TournamentLandingPage })));
+const HubPage = lazy(() => import("./platform/routes/HubPage").then((m) => ({ default: m.HubPage })));
+const DigimonPage = lazy(() => import("./games/digimon/routes/DigimonPage").then((m) => ({ default: m.DigimonPage })));
+const OnePiecePage = lazy(() => import("./games/onepiece/routes/OnePiecePage").then((m) => ({ default: m.OnePiecePage })));
+const DigimonDecksPage = lazy(() => import("./games/digimon/routes/DigimonDecksPage").then((m) => ({ default: m.DigimonDecksPage })));
+const LorcanaPage = lazy(() => import("./games/lorcana/routes/LorcanaPage").then((m) => ({ default: m.LorcanaPage })));
+const AdminPage = lazy(() => import("./platform/routes/AdminPage").then((m) => ({ default: m.AdminPage })));
+const TournamentPage = lazy(() => import("./games/mtg/routes/TournamentPage").then((m) => ({ default: m.TournamentPage })));
 
 function DevStrict({ children }: { children: ReactNode }) {
   if (!import.meta.env.DEV) return children;

@@ -281,7 +281,7 @@ describe("abilityChoiceLabel per-variant formatting", () => {
     expect(result.label).toBe("Add {R}{R}");          // reach-guard: proves the mana branch ran
     expect(result.description).toBeUndefined();       // CR 605.1a gate: no cost line
 
-    // Mirrors pages/GamePage.tsx (`label: description ?? stripLoyaltyCostPrefix(label)`,
+    // Mirrors games/mtg/routes/GamePage.tsx (`label: description ?? stripLoyaltyCostPrefix(label)`,
     // currently :2918, inside the badge branch opened at :2912). Replicated here because
     // mounting GamePage is prohibitively expensive; if GamePage's expression changes,
     // update this replica with it.

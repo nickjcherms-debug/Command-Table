@@ -9,7 +9,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Route, Routes } from "react-router";
 
-import { DeckBuilderPage } from "../../../pages/DeckBuilderPage";
+import { DeckBuilderPage } from "../../../games/mtg/routes/DeckBuilderPage";
 import { AppShell } from "../AppShell";
 
 vi.mock("../../../hooks/useChangelog", () => ({

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import type { TournamentSummary } from "../../adapter/types";
-import { arityLabel } from "../../pages/tournamentPageState";
+import { arityLabel } from "../../games/mtg/routes/tournamentPageState";
 
 interface TournamentListItemProps {
   /**

@@ -5,8 +5,8 @@
 #        adds and fetches the `upstream` remote, https://github.com/phase-rs/phase)
 #
 # The fork shares no git history with upstream, so a merge is impossible: this
-# applies `git diff <last synced> <upstream-ref>` with `git apply -3`, then the
-# rebrand, then records the new upstream commit in .upstream-sync.
+# translates both Phase snapshots into Command Table paths, applies their diff
+# with `git apply -3`, rebrands changed files, then records the upstream commit.
 #
 # Left out on purpose (CommandTable removed or replaced them):
 #   - upstream's .github/workflows, CODEOWNERS, FUNDING.yml, dependabot.yml
@@ -31,6 +31,13 @@ if [ "$base" = "$head" ]; then
   exit 0
 fi
 
+# Build both sides with the same path and import mapping. Three-way application
+# can then compare the normalized base blob with the local moved file.
+layout_trees="$(python3 scripts/phase-source-layout.py "$base" "$head")"
+mapfile -t trees <<< "$layout_trees"
+before_tree="${trees[0]}"
+after_tree="${trees[1]}"
+
 fixed_excludes=(
   '.github/workflows/*'
   '.github/CODEOWNERS'
@@ -48,39 +55,55 @@ fixed_excludes=(
 )
 excluded_paths=()
 deleted_upstream=() # removed after the apply: a delete fails if the fork edited the file
-while IFS=$'\t' read -r status path; do
+touched=()
+is_fixed_exclude() {
+  local pattern
+  for pattern in "${fixed_excludes[@]}"; do
+    [[ "$1" == $pattern ]] && return 0
+  done
+  return 1
+}
+
+while IFS= read -r -d '' status && IFS= read -r -d '' path; do
+  is_fixed_exclude "$path" && continue
   case "$status" in
-    M) [ -e "$path" ] || excluded_paths+=("$path") ;; # fork deleted it
-    D) if [ -e "$path" ]; then deleted_upstream+=("$path"); else excluded_paths+=("$path"); fi ;;
-    A) [ -e "$path" ] && excluded_paths+=("$path") ;;  # fork already has one
+    M|T)
+      if [[ -e "$path" || -L "$path" ]]; then touched+=("$path"); else excluded_paths+=("$path"); fi ;;
+    D)
+      if [[ -e "$path" || -L "$path" ]]; then deleted_upstream+=("$path"); else excluded_paths+=("$path"); fi ;;
+    A)
+      if [[ -e "$path" || -L "$path" ]]; then excluded_paths+=("$path"); else touched+=("$path"); fi ;;
   esac
-done < <(git diff --no-renames --name-status "$base" "$head")
+done < <(git diff --no-renames --name-status -z "$before_tree" "$after_tree")
 
 args=()
 for p in "${fixed_excludes[@]}" "${excluded_paths[@]}" "${deleted_upstream[@]}"; do args+=(--exclude="$p"); done
 
-patch="$(mktemp)"
-git diff --binary --no-renames "$base" "$head" > "$patch"
-set +e
-git apply -3 "${args[@]}" "$patch" > /tmp/upstream-sync-apply.log 2>&1
-apply_status=$?
-set -e
-if [ "$apply_status" -ne 0 ] && grep -q '^error:' /tmp/upstream-sync-apply.log; then
-  # Errors other than conflicts: nothing was applied.
-  cat /tmp/upstream-sync-apply.log >&2
-  exit 1
+scratch="$(mktemp -d)"
+trap 'rm -rf "$scratch"' EXIT
+git diff --binary --no-renames "$before_tree" "$after_tree" > "$scratch/upstream.patch"
+if [ -s "$scratch/upstream.patch" ]; then
+  if git apply -3 "${args[@]}" "$scratch/upstream.patch" > "$scratch/apply.log" 2>&1; then
+    :
+  elif [ -z "$(git ls-files -u)" ]; then
+    cat "$scratch/apply.log" >&2
+    exit 1
+  fi
 fi
 for p in "${deleted_upstream[@]}"; do git rm -q -- "$p"; done
 
 # Rebrand everything the patch touched (added or modified, text only).
-mapfile -t touched < <(git diff --no-renames --name-only --diff-filter=AM "$base" "$head" \
-  | grep -vxF -f <(printf '%s\n' "${excluded_paths[@]:-}") || true)
 bash scripts/commandtable-rebrand.sh "${touched[@]}"
 echo "$head" > .upstream-sync
 # CommandTable tracks the generated protocol-version mirror; refresh it.
 node scripts/protocol-versions.mjs generate >/dev/null
 
-mapfile -t conflicts < <(git diff --name-only --diff-filter=U; git grep -lE '^(<<<<<<< ours|>>>>>>> theirs)$' -- "${touched[@]}" 2>/dev/null || true)
+mapfile -t conflicts < <(
+  git diff --name-only --diff-filter=U
+  if [ "${#touched[@]}" -gt 0 ]; then
+    git grep -lE '^(<<<<<<< ours|>>>>>>> theirs)$' -- "${touched[@]}" 2>/dev/null || true
+  fi
+)
 mapfile -t conflicts < <(printf '%s\n' "${conflicts[@]}" | sed '/^$/d' | sort -u)
 
 {

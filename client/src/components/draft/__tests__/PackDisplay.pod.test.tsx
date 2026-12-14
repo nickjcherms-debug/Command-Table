@@ -5,7 +5,7 @@ import { MemoryRouter } from "react-router";
 import type { DraftPlayerView } from "../../../adapter/draft-adapter";
 import { useMultiplayerDraftStore } from "../../../stores/multiplayerDraftStore";
 import { DRAFT_WORKSPACE_PREFERENCES_KEY } from "../../../constants/storage";
-import { DraftPodPage } from "../../../pages/DraftPodPage";
+import { DraftPodPage } from "../../../games/mtg/routes/DraftPodPage";
 import type { PackDisplayController } from "../PackDisplay";
 import { PackDisplay } from "../PackDisplay";
 import { createDefaultDraftWorkspacePreferences } from "../workspace/workspacePreferences";

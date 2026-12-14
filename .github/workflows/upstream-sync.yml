@@ -32,6 +32,9 @@ jobs:
         with:
           node-version: 24
 
+      - name: Verify the Phase source layout
+        run: python3 scripts/phase-source-layout.test.py
+
       - name: Fetch upstream
         run: |
           git remote add upstream https://github.com/phase-rs/phase.git
