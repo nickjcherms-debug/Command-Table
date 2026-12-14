@@ -9,6 +9,7 @@ import type digimon from "./locales/en/digimon.json";
 import type draft from "./locales/en/draft.json";
 import type game from "./locales/en/game.json";
 import type members from "./locales/en/members.json";
+import type onepiece from "./locales/en/onepiece.json";
 import type menu from "./locales/en/menu.json";
 import type multiplayer from "./locales/en/multiplayer.json";
 import type replay from "./locales/en/replay.json";
@@ -30,6 +31,7 @@ declare module "i18next" {
       tournament: typeof tournament;
       members: typeof members;
       digimon: typeof digimon;
+      onepiece: typeof onepiece;
     };
   }
 }

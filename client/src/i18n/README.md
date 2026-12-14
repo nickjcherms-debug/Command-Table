@@ -57,7 +57,7 @@ i18n/
 ```
 
 Namespaces: `common` (default), `menu`, `game`, `deck-builder`, `draft`,
-`settings`, `multiplayer`. **A component's namespace is its source directory**
+`settings`, `multiplayer`, `members`, `digimon`, `onepiece`. **A component's namespace is its source directory**
 (`components/draft/*` → `draft`), not its subject matter.
 
 ## Conventions

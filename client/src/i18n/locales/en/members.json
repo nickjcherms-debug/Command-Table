@@ -54,7 +54,7 @@
     "playMagic": "Play Magic",
     "privateRoom": "Open a private room",
     "chooseWorld": "Choose a world",
-    "worldsStatus": "1 open · 6 being built",
+    "worldsStatus": "1 open · 2 previews · 4 being built",
     "openNow": "Open now",
     "nextUp": "Next up",
     "planned": "Planned",
@@ -106,7 +106,6 @@
     "report_fixing": "Fix in progress",
     "report_fixed": "Fixed",
     "report_needs_owner": "Owner reviewing",
-    "reportIssue": "Issue #{{number}}",
-    "inDigimonMatch": "In a Digimon match"
+    "reportIssue": "Issue #{{number}}"
   }
 }
