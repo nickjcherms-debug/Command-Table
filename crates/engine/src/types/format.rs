@@ -3896,7 +3896,7 @@ impl GameFormat {
                 format: GameFormat::FreeForAll,
                 label: "Free-for-All",
                 short_label: "FFA",
-                description: "3\u{2013}6 player battle royale",
+                description: "3\u{2013}12 player battle royale",
                 group: FormatGroup::Multiplayer,
                 legality_key: GameFormat::FreeForAll.legality_key(),
                 companion_slot: FormatConfig::free_for_all().companion_slot(),
@@ -5070,7 +5070,7 @@ impl FormatConfig {
             format: GameFormat::FreeForAll,
             starting_life: 20,
             min_players: 2,
-            max_players: 6,
+            max_players: 12,
             deck_size: DeckSizeRule::Minimum(60),
             singleton: false,
             command_zone: false,
@@ -6119,7 +6119,7 @@ mod tests {
         let config = FormatConfig::free_for_all();
         assert_eq!(config.starting_life, 20);
         assert_eq!(config.min_players, 2);
-        assert_eq!(config.max_players, 6);
+        assert_eq!(config.max_players, 12);
         assert_eq!(config.deck_size, DeckSizeRule::Minimum(60));
         assert!(!config.singleton);
         assert!(!config.command_zone);
@@ -6155,11 +6155,15 @@ mod tests {
             FormatConfig::default_for_player_count(6).format,
             GameFormat::FreeForAll
         );
+        assert_eq!(
+            FormatConfig::default_for_player_count(12).format,
+            GameFormat::FreeForAll
+        );
     }
 
     #[test]
     fn default_for_player_count_is_always_valid_for_the_count_it_was_chosen_for() {
-        for n in 2..=6u8 {
+        for n in 2..=12u8 {
             let config = FormatConfig::default_for_player_count(n);
             assert!(
                 config.validate_for_player_count(n).is_ok(),
