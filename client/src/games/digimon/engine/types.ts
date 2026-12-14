@@ -31,7 +31,8 @@ export interface PrebuiltDeck {
   name: string;
   archetype: string;
   colors: string[];
-  category: "official-recipe" | "historical-meta" | "tournament-result";
+  /** "saved" marks the member's own decks from the deck builder (client only). */
+  category: "official-recipe" | "historical-meta" | "tournament-result" | "saved";
   mainDeck: string[];
   eggDeck: string[];
 }
@@ -225,7 +226,46 @@ export type WorkerRequest =
   | { id: number; type: "start"; seed: number; seats: [SeatSetup, SeatSetup] }
   | { id: number; type: "submit"; seat: Seat; intent: Intent }
   | { id: number; type: "end" }
-  | { id: number; type: "log" };
+  | { id: number; type: "log" }
+  | { id: number; type: "searchCards"; query: CardSearch }
+  | { id: number; type: "checkDeck"; deck: Decklist }
+  | { id: number; type: "importDeck"; text: string }
+  | { id: number; type: "exportDeck"; deck: Decklist & { name?: string } };
+
+/** A deck as the engine reads it: 50 main-deck card ids and up to 5 Digi-Eggs. */
+export interface Decklist {
+  mainDeck: string[];
+  eggDeck: string[];
+}
+
+export interface CardSearch {
+  text?: string;
+  colors?: string[];
+  kinds?: ("Digimon" | "Tamer" | "Option" | "DigiEgg")[];
+  levels?: number[];
+  set?: string;
+  offset?: number;
+  limit?: number;
+}
+
+export interface CardSearchResult {
+  total: number;
+  cards: CardInfo[];
+}
+
+/** The engine's verdict on a deck (Aegis's deck validator). */
+export interface DeckCheck {
+  ok: boolean;
+  reason?: string;
+  mainCount: number;
+  eggCount: number;
+  copyLimits: Record<string, number>;
+}
+
+export interface DeckImport extends Decklist {
+  skipped: number;
+  trimmed: number;
+}
 
 /** Everything needed to replay a match in Node: `node games/digimon/build.mjs --replay <file>`. */
 export interface MatchLog {

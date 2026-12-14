@@ -3,6 +3,11 @@
 // `node games/digimon/build.mjs --client`) and loaded on first use.
 import type {
   CardInfo,
+  CardSearch,
+  CardSearchResult,
+  DeckCheck,
+  DeckImport,
+  Decklist,
   DecisionRequest,
   EngineEvent,
   Intent,
@@ -33,6 +38,10 @@ interface EngineModule {
   }): EngineSession;
   cardInfo(cardId: string, artId?: string): CardInfo | null;
   prebuiltDecks(): PrebuiltDeck[];
+  searchCards(query: CardSearch): CardSearchResult;
+  checkDeck(deck: Decklist): DeckCheck;
+  importDeckList(text: string): DeckImport;
+  exportDeckList(deck: Decklist & { name?: string }): string;
 }
 
 type EngineSeat =
@@ -141,6 +150,14 @@ async function handle(request: WorkerRequest): Promise<unknown> {
       return session.submit(request.seat, request.intent);
     case "log":
       return matchLog ?? null;
+    case "searchCards":
+      return engine.searchCards(request.query);
+    case "checkDeck":
+      return engine.checkDeck(request.deck);
+    case "importDeck":
+      return engine.importDeckList(request.text);
+    case "exportDeck":
+      return engine.exportDeckList(request.deck);
     case "end":
       unsubscribe?.();
       session?.dispose();
