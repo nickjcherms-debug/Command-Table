@@ -46,6 +46,11 @@ replaces only the server plumbing.
   `overlay/digivolutionSources.ts`). `overlay/*.test.ts` cover it.
 - `cardInfo(cardId)` returns card text and image URLs. `prebuiltDecks()` returns
   the official starter recipes and Aegis's validated tournament decks.
+- Deck building (`overlay/decks.ts`): `searchCards(query)` filters every deckable card
+  by text, color, type, level and set; `checkDeck(deck)` runs Aegis's server-side deck
+  validator and returns each card's copy limit; `importDeckList(text)` reads text lists
+  (DigimonCard.io, digimoncard.app, Untap, DCGO) and Tabletop Simulator codes;
+  `exportDeckList(deck)` writes the DigimonCard.io text format.
 - `playBotMatch` is the AI-vs-AI smoke match.
 
 The client loads the bundle in a Web Worker (`client/src/games/digimon/engine/`).
