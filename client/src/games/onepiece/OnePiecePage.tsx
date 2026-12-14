@@ -228,7 +228,7 @@ export function OnePiecePage() {
                     return null;
                   })}
                 </div>
-                <div className="mt-5 border-t border-slate-800 pt-3"><h3 className="mb-2 text-[10px] font-bold uppercase tracking-widest text-amber-200">{t("gameLog")}</h3><div className="max-h-64 space-y-1 overflow-y-auto">{snapshot.log.map((entry, i) => <p key={`${entry.key}-${i}`} className="border-b border-slate-800/60 py-1.5 text-xs text-slate-400">{t(`logs.${entry.key}`, entry.data)}</p>)}</div></div>
+                <div className="mt-5 border-t border-slate-800 pt-3"><h3 className="mb-2 text-[10px] font-bold uppercase tracking-widest text-amber-200">{t("gameLog")}</h3><div className="max-h-64 space-y-1 overflow-y-auto">{snapshot.log.map((entry, i) => <p key={`${entry.key}-${i}`} className="border-b border-slate-800/60 py-1.5 text-xs text-slate-400">{t(`logs.${entry.key}`, { defaultValue: entry.key, ...entry.data })}</p>)}</div></div>
                 <p className="mt-3 text-[11px] text-slate-500">{t("previewLimits")}</p>
               </aside>
             </div>
