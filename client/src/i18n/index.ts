@@ -19,6 +19,7 @@ export const NAMESPACES = [
   "tournament",
   "members",
   "digimon",
+  "lorcana",
   "onepiece",
 ] as const;
 
