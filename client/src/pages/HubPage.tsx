@@ -40,7 +40,7 @@ interface World {
 
 const WORLDS: World[] = [
   {
-    key: "lorcana", name: "Disney Lorcana", status: "nextUp",
+    key: "lorcana", name: "Disney Lorcana", status: "preview",
     bg: "#13204a", border: "#e8c46a", text: "#f4ecd6", accent: "#f3d993",
     font: "font-['Cormorant_Garamond'] italic text-[28px] font-semibold",
     emblem: (<><path d="M22 3L39 12.5V31.5L22 41L5 31.5V12.5Z" fill="none" stroke="#e8c46a" strokeWidth="1.5" /><path d="M22 12C27 19 29 22 29 26A7 7 0 0 1 15 26C15 22 17 19 22 12Z" fill="#e8c46a" /></>),
