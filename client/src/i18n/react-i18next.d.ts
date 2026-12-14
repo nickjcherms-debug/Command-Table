@@ -6,10 +6,10 @@
 import type common from "./locales/en/common.json";
 import type deckBuilder from "./locales/en/deck-builder.json";
 import type digimon from "./locales/en/digimon.json";
+import type onepiece from "./locales/en/onepiece.json";
 import type draft from "./locales/en/draft.json";
 import type game from "./locales/en/game.json";
 import type members from "./locales/en/members.json";
-import type onepiece from "./locales/en/onepiece.json";
 import type menu from "./locales/en/menu.json";
 import type multiplayer from "./locales/en/multiplayer.json";
 import type replay from "./locales/en/replay.json";
