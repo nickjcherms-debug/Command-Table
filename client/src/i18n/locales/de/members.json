@@ -106,6 +106,7 @@
     "report_fixing": "Korrektur in Arbeit",
     "report_fixed": "Behoben",
     "report_needs_owner": "Prüfung durch den Betreiber",
-    "reportIssue": "Issue #{{number}}"
+    "reportIssue": "Issue #{{number}}",
+    "inDigimonMatch": "In einer Digimon-Partie"
   }
 }

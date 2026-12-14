@@ -52,17 +52,18 @@ export function createGame(decks: [DeckList, DeckList], catalog: ReadonlyMap<str
   const unsupported = decks.flatMap((deck) => Object.keys(deck.cards).filter((id) => !isPlaytestSupported(catalog.get(id)!)));
   if (unsupported.length) throw new Error(`The current local rules slice cannot play these card records yet: ${unsupported.join(", ")}`);
   let rng = seed >>> 0 || 1;
-  const players = decks.map((deck, index) => {
+  const makePlayer = (deck: DeckList, index: Seat): PlayerState => {
     const shuffled = shuffle(Object.entries(deck.cards).flatMap(([id, n]) => Array.from({ length: n }, () => id)), rng);
     rng = shuffled.seed;
     const main = shuffled.cards;
     return {
-      name: index === 0 ? "Player 1" : "Player 2",
+      name: `Player ${index + 1}`,
       leader: makeInstance(`leader-${index}`, deck.leaderId!),
       deck: main.slice(5), hand: main.slice(0, 5), life: [], characters: [], trash: [],
       don: { total: 0, ready: 0, rested: 0 }, mulliganed: false,
-    } satisfies PlayerState;
-  }) as [PlayerState, PlayerState];
+    };
+  };
+  const players: [PlayerState, PlayerState] = [makePlayer(decks[0], 0), makePlayer(decks[1], 1)];
   return {
     status: "setup", phase: "Mulligan", turn: 0, nextInstance: 0, rng, firstSeat, activeSeat: firstSeat,
     players, mulliganQueue: [firstSeat, firstSeat === 0 ? 1 : 0], battle: null, winner: null,
@@ -150,7 +151,7 @@ function refresh(player: PlayerState): PlayerState {
     don: { total: player.don.total, ready: player.don.ready + player.don.rested + attached, rested: 0 },
   };
 }
-function mainTarget(state: GameState, target: AttackTarget, defender: PlayerState): CardInstance | null {
+function mainTarget(target: AttackTarget, defender: PlayerState): CardInstance | null {
   return target.kind === "leader" ? defender.leader : defender.characters.find((c) => c.instanceId === target.instanceId) ?? null;
 }
 
@@ -242,7 +243,7 @@ export function applyAction(state: GameState, action: GameAction, catalog: Reado
     const attackingPlayer = state.players[battle.attackerSeat];
     const defendingPlayer = players[seat];
     const attacker = battle.attacker === "leader" ? attackingPlayer.leader : attackingPlayer.characters.find((c) => c.instanceId === battle.attacker)!;
-    const target = mainTarget(state, battle.target, defendingPlayer)!;
+    const target = mainTarget(battle.target, defendingPlayer)!;
     const attackPower = cardPower(attacker, catalog);
     const defensePower = cardPower(target, catalog) + battle.counterPower;
     const wins = attackPower >= defensePower;

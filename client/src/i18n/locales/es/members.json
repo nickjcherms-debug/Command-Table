@@ -106,6 +106,7 @@
     "report_fixing": "Arreglo en curso",
     "report_fixed": "Arreglado",
     "report_needs_owner": "Lo revisa el dueño",
-    "reportIssue": "Issue #{{number}}"
+    "reportIssue": "Issue #{{number}}",
+    "inDigimonMatch": "En una partida de Digimon"
   }
 }

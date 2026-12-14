@@ -121,7 +121,10 @@ export function OnePiecePage() {
               <div className="flex flex-wrap gap-2 border-b border-slate-800 p-3">
                 <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("search")} className="min-w-[200px] flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm outline-none focus:border-amber-500" />
                 <select value={type} onChange={(e) => setType(e.target.value)} aria-label={t("type")} className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm">
-                  {(["All", "Leader", "Character", "Event", "Stage"] as const).map((entry) => <option key={entry} value={entry}>{t(entry === "All" ? "allTypes" : entry.toLowerCase())}</option>)}
+                  {(["All", "Leader", "Character", "Event", "Stage"] as const).map((entry) => {
+                    const label = entry === "All" ? "allTypes" : entry === "Leader" ? "leader" : entry === "Character" ? "character" : entry === "Event" ? "event" : "stage";
+                    return <option key={entry} value={entry}>{t(label)}</option>;
+                  })}
                 </select>
                 <select value={color} onChange={(e) => setColor(e.target.value as Color | "All" | "Multicolor")} aria-label={t("colorFilter")} className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm">
                   {(["All", "Red", "Green", "Blue", "Purple", "Black", "Yellow", "Multicolor"] as const).map((entry) => <option key={entry} value={entry}>{entry === "All" ? t("allColors") : entry === "Multicolor" ? t("multicolor") : entry}</option>)}
@@ -212,7 +215,8 @@ export function OnePiecePage() {
                       let label: string;
                       if (action.target.kind === "leader") label = t("attackLeader", { name });
                       else {
-                        const target = opposing?.characters.find((entry) => entry.card.instanceId === action.target.instanceId);
+                        const targetId = action.target.instanceId;
+                        const target = opposing?.characters.find((entry) => entry.card.instanceId === targetId);
                         label = t("attackCharacter", { name, target: target ? cardById(target.card.cardId)?.name : "" });
                       }
                       return <ActionButton key={`attack-${i}`} label={label} onClick={() => dispatch(action)} />;
