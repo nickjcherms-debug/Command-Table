@@ -55,9 +55,10 @@ function loadEngine(): Promise<EngineModule> {
   enginePromise ??= (async () => {
     const response = await fetch("/digimon/engine.json", { cache: "no-cache" });
     if (!response.ok) throw new Error(`Digimon engine manifest: HTTP ${response.status}`);
-    const manifest = (await response.json()) as { file: string };
-    // An absolute URL, so the dev server serves the file from public/ as-is.
-    const url = new URL(`/digimon/${manifest.file}`, self.location.href).href;
+    const manifest = (await response.json()) as { file: string; url?: string };
+    // Deployed: `url` points at R2 (scripts/deploy-cf.sh). Local dev: the file in
+    // public/, as an absolute URL so the dev server serves it as-is.
+    const url = manifest.url ?? new URL(`/digimon/${manifest.file}`, self.location.href).href;
     return (await import(/* @vite-ignore */ url)) as EngineModule;
   })();
   return enginePromise;

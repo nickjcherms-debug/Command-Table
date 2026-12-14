@@ -141,7 +141,7 @@ export function DigimonPage() {
       <header className="flex min-h-14 items-center justify-between gap-3 border-b border-[#1f3a2c] px-4">
         <Link to="/" className="text-sm text-[#8fd1aa] no-underline hover:text-white">← {t("backToHub")}</Link>
         <h1 className="font-['JetBrains_Mono_Variable'] text-lg text-[#39ff88]">
-          DIGIMON_ <span className="ml-2 rounded border border-[#39ff88] px-1.5 py-0.5 align-middle text-[10px] uppercase tracking-wider">{t("preview")}</span>
+          DIGIMON_
         </h1>
         <span className="w-24" />
       </header>

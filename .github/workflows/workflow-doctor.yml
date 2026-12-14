@@ -17,6 +17,7 @@ on:
       - Refresh deck feeds
       - Simulations
       - Upstream sync
+      - Aegis sync
     types: [completed]
   schedule:
     - cron: "40 */6 * * *"

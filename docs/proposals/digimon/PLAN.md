@@ -54,7 +54,7 @@ client/src/games/digimon/    (M2+) routes, table, HUD, deck builder
 | 3 | Table and HUD (merged, #49) | Board per the hub design: memory gauge, breeding area, security, trash; digivolution stacks per **#38**; attack, block and counter prompts; effect choices; animations |
 | 4 | Decks (#65) | Card search with images, deck builder with Aegis's validator, import and export (text lists and Tabletop Simulator codes), saved decks synced with the member backup |
 | **5** | **Online 1v1** (in review) | Room codes over the existing peer-to-peer rooms (host runs the engine; guest sees only its own seat), reconnect with the same code, match history recorded as `digimon` (online and vs AI), presence "in a Digimon match" from every page |
-| 6 | Live on the hub | Digimon tile opens `/digimon`, "Next up" moves to Digimon, weekly Aegis pin-bump PR like the phase-rs sync, deploy uploads the engine bundle to R2 |
+| **6** | **Live on the hub** (in review) | Digimon tile is a live game (Open now → Open the table), "Preview" labels removed, weekly Aegis pin-bump PR (`aegis-sync.yml`) like the phase-rs sync, deploy serves the engine bundle from R2 |
 
 Each milestone is its own pull request and is playable or testable on its own.
 

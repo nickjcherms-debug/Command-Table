@@ -25,7 +25,7 @@ describe("HubPage", () => {
   it("greets the member and opens Magic at /mtg", () => {
     renderAs("player");
     expect(screen.getByText(/welcome back, Nick/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Open the table" }).getAttribute("href")).toBe("/mtg");
+    expect(screen.getByRole("link", { name: "Open the table — Magic: The Gathering" }).getAttribute("href")).toBe("/mtg");
   });
 
   it("shows the planned worlds as tiles without links", () => {
@@ -43,15 +43,15 @@ describe("HubPage", () => {
     expect(tiles).toHaveLength(7);
     const magic = tiles[0];
     expect(within(magic).getByRole("heading", { name: "Magic: The Gathering" })).toBeTruthy();
-    expect(within(magic).getByRole("link", { name: "Open the table" }).getAttribute("href")).toBe("/mtg");
+    expect(within(magic).getByRole("link", { name: "Open the table — Magic: The Gathering" }).getAttribute("href")).toBe("/mtg");
     expect(magic.parentElement).toBe(tiles[1].parentElement);
   });
 
-  it("links the Digimon tile to its preview", () => {
+  it("opens the Digimon table from its tile", () => {
     renderAs("player");
     const tile = screen.getByRole("heading", { name: "DIGIMON_" }).closest("article");
-    expect(within(tile as HTMLElement).getByText("Preview")).toBeTruthy();
-    expect(within(tile as HTMLElement).getByRole("link", { name: "Play the preview" }).getAttribute("href")).toBe("/digimon");
+    expect(within(tile as HTMLElement).getByText("Open now")).toBeTruthy();
+    expect(within(tile as HTMLElement).getByRole("link", { name: "Open the table — DIGIMON_" }).getAttribute("href")).toBe("/digimon");
   });
 
   it("shows owner tools only to the owner and admins", () => {
