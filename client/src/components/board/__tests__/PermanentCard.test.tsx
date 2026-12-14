@@ -1478,6 +1478,16 @@ describe("PermanentCard", () => {
     expect(useUiStore.getState().inspectedObjectId).toBeNull();
   });
 
+  it("reserves the attachment peek beside the host so the next permanent can't cover it", () => {
+    const { container } = renderPermanent();
+
+    const host = container.querySelector<HTMLElement>('[data-permanent-card="1"]');
+    expect(host?.style.marginRight).toBe("22px");
+    for (const attached of container.querySelectorAll<HTMLElement>("[data-permanent-card]")) {
+      if (attached !== host) expect(attached.style.marginRight).toBe("");
+    }
+  });
+
   it("labels the fan control from the projected card count rather than raw attachments", () => {
     const gameState = makeState();
     gameState.objects[1].attachments = [2, 4];

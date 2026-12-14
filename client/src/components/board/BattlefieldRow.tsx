@@ -2,12 +2,14 @@ import { Fragment, useRef, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useIsCompactHeight } from "../../hooks/useIsCompactHeight.ts";
+import { useGameStore } from "../../stores/gameStore.ts";
 import { usePreferencesStore } from "../../stores/preferencesStore.ts";
 import { observeViewportSize, screenScale } from "../../utils/screenScale.ts";
 import { useUiStore } from "../../stores/uiStore.ts";
 import type { GroupedPermanent } from "../../viewmodel/battlefieldProps";
 import { useBoardInteractionState } from "./BoardInteractionContext.tsx";
 import { GroupedPermanentDisplay } from "./GroupedPermanent.tsx";
+import { attachmentPeekPx } from "./tapGeometry.ts";
 import {
   getGroupRenderMode,
   groupCardScale,
@@ -94,6 +96,7 @@ export function BattlefieldRow({
   const [viewportScale, setViewportScale] = useState(screenScale);
   useEffect(() => observeViewportSize(() => setViewportScale(screenScale())), []);
   const { blockableAttackerIds } = useBoardInteractionState();
+  const objects = useGameStore((s) => s.gameState?.objects);
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerSize, setContainerSize] = useState<{ width: number; height: number } | null>(null);
   const [expandedGroupIds, setExpandedGroupIds] = useState<Set<number>>(() => new Set());
@@ -177,7 +180,13 @@ export function BattlefieldRow({
     0,
   );
   const tallestCardScale = Math.max(1, ...renderedGroups.map(({ group }) => groupCardScale(group)));
-  const totalVisibleStagger = renderedGroups.reduce(
+  // Equipped/enchanted permanents reserve their first attachment peek as a right
+  // margin (PermanentCard); count it with the stagger so the row still fits.
+  const attachmentReservePx = renderedGroups.reduce(
+    (total, { group }) => total + group.ids.filter((id) => (objects?.[id]?.attachments.length ?? 0) > 0).length * attachmentPeekPx(0),
+    0,
+  );
+  const totalVisibleStagger = attachmentReservePx + renderedGroups.reduce(
     (total, { group, renderMode }) => total + visibleStaggerCount(renderMode, group) * groupStaggerPx(rowType),
     0,
   );
