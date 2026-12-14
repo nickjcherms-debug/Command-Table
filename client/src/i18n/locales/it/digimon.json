@@ -26,7 +26,9 @@
     "playerOne": "Giocatore 1",
     "playerTwo": "Giocatore 2",
     "ai": "IA",
-    "yourSavedDecks": "I tuoi mazzi"
+    "yourSavedDecks": "I tuoi mazzi",
+    "online": "Online con un amico",
+    "playOnline": "Gioca online"
   },
   "table": {
     "turn": "Turno {{turn}}",
@@ -188,5 +190,28 @@
     "resultCount": "{{count}} carte",
     "searching": "Ricerca…",
     "more": "Mostra altre"
+  },
+  "online": {
+    "title": "Gioca online",
+    "host": "Crea una stanza",
+    "codeLabel": "Codice stanza",
+    "codePlaceholder": "Codice stanza",
+    "join": "Entra",
+    "shareCode": "Condividi questo codice con l'avversario:",
+    "waiting": "In attesa dell'avversario…",
+    "starting": "Inizio della partita con {{name}}…",
+    "joining": "Accesso alla stanza {{code}}…",
+    "reconnecting": "Connessione persa. Riconnessione…",
+    "cancel": "Annulla",
+    "hostFailed": "Impossibile aprire una stanza: {{message}}",
+    "joinFailed": "Impossibile raggiungere la stanza. Controlla il codice e che l'host stia ancora aspettando.",
+    "badCode": "Inserisci il codice stanza di 5 caratteri.",
+    "lostHost": "Connessione con l'host persa.",
+    "guestDisconnected": "{{name}} si è disconnesso. Può rientrare con lo stesso codice.",
+    "refused": {
+      "protocol": "L'host usa un'altra versione del sito. Ricaricate entrambi la pagina e riprovate.",
+      "deck": "L'host non ha potuto iniziare con il tuo mazzo. Scegli un mazzo legale e riprova.",
+      "full": "Quella stanza ha già un avversario."
+    }
   }
 }

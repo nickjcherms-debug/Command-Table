@@ -26,7 +26,9 @@
     "playerOne": "玩家 1",
     "playerTwo": "玩家 2",
     "ai": "AI",
-    "yourSavedDecks": "我的卡组"
+    "yourSavedDecks": "我的卡组",
+    "online": "与好友在线对战",
+    "playOnline": "在线对战"
   },
   "table": {
     "turn": "第 {{turn}} 回合",
@@ -188,5 +190,28 @@
     "resultCount": "{{count}} 张",
     "searching": "搜索中…",
     "more": "显示更多"
+  },
+  "online": {
+    "title": "在线对战",
+    "host": "创建房间",
+    "codeLabel": "房间代码",
+    "codePlaceholder": "房间代码",
+    "join": "加入",
+    "shareCode": "把这个代码发给你的对手：",
+    "waiting": "等待对手加入…",
+    "starting": "正在开始与 {{name}} 的对局…",
+    "joining": "正在加入房间 {{code}}…",
+    "reconnecting": "连接中断，正在重连…",
+    "cancel": "取消",
+    "hostFailed": "无法创建房间：{{message}}",
+    "joinFailed": "无法连接该房间。请检查代码以及房主是否仍在等待。",
+    "badCode": "请输入 5 位房间代码。",
+    "lostHost": "与房主的连接已断开。",
+    "guestDisconnected": "{{name}} 已断开，可用同一代码重新加入。",
+    "refused": {
+      "protocol": "房主使用的网站版本不同。请双方刷新页面后重试。",
+      "deck": "房主无法用你的卡组开始对局。请选择可用的卡组。",
+      "full": "该房间已有对手。"
+    }
   }
 }

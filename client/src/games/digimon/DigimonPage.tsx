@@ -8,9 +8,10 @@ import type { BotDifficulty, PrebuiltDeck, Seat, SeatSetup } from "./engine/type
 import { seatToShow } from "./table/actions";
 import { colorHex } from "./table/colors";
 import { DigimonTable } from "./table/DigimonTable";
+import { DigimonOnline } from "./online/DigimonOnline";
 import { useDigimonMatch } from "./useDigimonMatch";
 
-type Mode = "ai" | "local";
+type Mode = "ai" | "local" | "online";
 
 const DIFFICULTIES: BotDifficulty[] = ["beginner", "casual", "standard", "expert", "master"];
 
@@ -82,6 +83,8 @@ export function DigimonPage() {
   const [playing, setPlaying] = useState(false);
   const [shownSeat, setShownSeat] = useState<Seat>(0);
   const [handoffTo, setHandoffTo] = useState<Seat | null>(null);
+  const [online, setOnline] = useState(false);
+  const [aiMatchId, setAiMatchId] = useState<string | undefined>();
 
   useEffect(() => {
     if (setup || engine.decks.length === 0) return;
@@ -111,6 +114,7 @@ export function DigimonPage() {
     ];
     setShownSeat(0);
     setHandoffTo(null);
+    setAiMatchId(setup.mode === "ai" ? `digimon-ai-${Date.now()}` : undefined);
     setPlaying(true);
     await engine.start(seats);
   };
@@ -145,7 +149,19 @@ export function DigimonPage() {
       {engine.status === "loading" && <p className="p-6 text-[#8fd1aa]">{t("loadingEngine")}</p>}
       {engine.status === "error" && <p role="alert" className="p-6 text-[#ffb3ad]">{t("engineError", { message: engine.error })}</p>}
 
-      {engine.status === "ready" && !playing && setup && (
+      {engine.status === "ready" && online && setup && (
+        <DigimonOnline
+          engine={engine}
+          name={names[0]}
+          deck={(() => {
+            const deck = decks.find((candidate) => candidate.deckId === setup.deckIds[0])!;
+            return { mainDeck: deck.mainDeck, eggDeck: deck.eggDeck };
+          })()}
+          onExit={() => setOnline(false)}
+        />
+      )}
+
+      {engine.status === "ready" && !playing && !online && setup && (
         <main className="mx-auto flex max-w-2xl flex-col gap-5 p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-xl font-bold">{t("setup.heading")}</h2>
@@ -153,27 +169,29 @@ export function DigimonPage() {
           </div>
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 text-sm text-[#8fd1aa]">{t("setup.mode")}</legend>
-            {(["ai", "local"] as const).map((mode) => (
+            {(["ai", "local", "online"] as const).map((mode) => (
               <label key={mode} className="flex min-h-11 items-center gap-2 rounded border border-[#1f3a2c] px-3">
                 <input type="radio" name="mode" checked={setup.mode === mode} onChange={() => setSetup({ ...setup, mode })} />
-                {mode === "ai" ? t("setup.vsAi") : t("setup.sameDevice")}
+                {mode === "ai" ? t("setup.vsAi") : mode === "local" ? t("setup.sameDevice") : t("setup.online")}
               </label>
             ))}
           </fieldset>
           <DeckSelect
             id="deck-0"
-            label={setup.mode === "ai" ? t("setup.yourDeck") : `${t("setup.playerOne")} — ${t("setup.yourDeck")}`}
+            label={setup.mode === "local" ? `${t("setup.playerOne")} — ${t("setup.yourDeck")}` : t("setup.yourDeck")}
             decks={decks}
             value={setup.deckIds[0]}
             onChange={(deckId) => setSetup({ ...setup, deckIds: [deckId, setup.deckIds[1]] })}
           />
-          <DeckSelect
-            id="deck-1"
-            label={setup.mode === "ai" ? t("setup.opponentDeck") : t("setup.playerTwoDeck")}
-            decks={decks}
-            value={setup.deckIds[1]}
-            onChange={(deckId) => setSetup({ ...setup, deckIds: [setup.deckIds[0], deckId] })}
-          />
+          {setup.mode !== "online" && (
+            <DeckSelect
+              id="deck-1"
+              label={setup.mode === "ai" ? t("setup.opponentDeck") : t("setup.playerTwoDeck")}
+              decks={decks}
+              value={setup.deckIds[1]}
+              onChange={(deckId) => setSetup({ ...setup, deckIds: [setup.deckIds[0], deckId] })}
+            />
+          )}
           {setup.mode === "ai" && (
             <label htmlFor="difficulty" className="flex flex-col gap-1 text-sm">
               <span className="text-[#8fd1aa]">{t("setup.difficulty")}</span>
@@ -189,8 +207,12 @@ export function DigimonPage() {
               </select>
             </label>
           )}
-          <button type="button" onClick={() => void startMatch()} className="min-h-12 rounded bg-[#39ff88] font-bold text-[#05080a] hover:bg-[#7dffb4]">
-            {t("setup.start")}
+          <button
+            type="button"
+            onClick={() => (setup.mode === "online" ? setOnline(true) : void startMatch())}
+            className="min-h-12 rounded bg-[#39ff88] font-bold text-[#05080a] hover:bg-[#7dffb4]"
+          >
+            {setup.mode === "online" ? t("setup.playOnline") : t("setup.start")}
           </button>
         </main>
       )}
@@ -226,6 +248,7 @@ export function DigimonPage() {
           onPlayAgain={() => void startMatch()}
           onNewSetup={() => void leave()}
           matchLog={engine.matchLog}
+          historyMatchId={aiMatchId}
         />
       )}
     </div>

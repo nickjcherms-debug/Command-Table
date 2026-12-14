@@ -26,7 +26,9 @@
     "playerOne": "Player 1",
     "playerTwo": "Player 2",
     "ai": "AI",
-    "yourSavedDecks": "Your decks"
+    "yourSavedDecks": "Your decks",
+    "online": "Online with a friend",
+    "playOnline": "Play online"
   },
   "table": {
     "turn": "Turn {{turn}}",
@@ -188,5 +190,28 @@
     "resultCount": "{{count}} cards",
     "searching": "Searching…",
     "more": "Show more"
+  },
+  "online": {
+    "title": "Play online",
+    "host": "Host a room",
+    "codeLabel": "Room code",
+    "codePlaceholder": "Room code",
+    "join": "Join",
+    "shareCode": "Share this code with your opponent:",
+    "waiting": "Waiting for your opponent to join…",
+    "starting": "Starting the match with {{name}}…",
+    "joining": "Joining room {{code}}…",
+    "reconnecting": "Connection lost. Reconnecting…",
+    "cancel": "Cancel",
+    "hostFailed": "Couldn't open a room: {{message}}",
+    "joinFailed": "Couldn't reach that room. Check the code and that the host is still waiting.",
+    "badCode": "Enter the 5-character room code.",
+    "lostHost": "Lost the connection to the host.",
+    "guestDisconnected": "{{name}} disconnected. They can rejoin with the same room code.",
+    "refused": {
+      "protocol": "The host is on a different version of the site. Both of you reload the page and try again.",
+      "deck": "The host couldn't start the match with your deck. Pick a legal deck and try again.",
+      "full": "That room already has an opponent."
+    }
   }
 }
