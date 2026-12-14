@@ -162,3 +162,6 @@ scripts/changelog/backfill-drafts.json
 
 # Digimon engine bundle, copied in by games/digimon/build.mjs --client
 client/public/digimon/
+
+# Lorcana engine bundle, copied in by games/lorcana/build.mjs --client
+client/public/lorcana/
