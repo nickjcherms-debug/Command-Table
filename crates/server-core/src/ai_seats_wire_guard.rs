@@ -73,7 +73,9 @@ pub fn guard_create_ai_seats(ai_seats: &[AiSeatRequest], player_count: u8) -> Re
 mod tests {
     use phase_ai::config::AiDifficulty;
 
-    use super::{guard_create_ai_seats, MAX_AI_DECK_NAME_LEN, MAX_AI_SEATS};
+    use super::{
+        guard_create_ai_seats, MAX_AI_DECK_NAME_LEN, MAX_AI_SEATS, MAX_FULL_GAME_PLAYER_COUNT,
+    };
     use crate::protocol::{AiSeatRequest, DeckChoice};
 
     fn ai_seat(seat_index: u8) -> AiSeatRequest {
