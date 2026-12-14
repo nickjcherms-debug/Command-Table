@@ -403,7 +403,7 @@ mod tests {
     /// behind on this path — a deleted `?` here would leave an
     /// out-of-registry-range `player_count` admitted straight through to
     /// session creation. Commander's registry range is 2..=6; `player_count`
-    /// is clamped to `MAX_PLAYER_COUNT` (8) before the bounds check, so 8
+    /// is clamped to `MAX_PLAYER_COUNT` (12) before the bounds check, so 8
     /// still lands outside the range and must be rejected.
     #[test]
     fn borrowed_create_guard_rejects_player_count_outside_format_registry_range() {
