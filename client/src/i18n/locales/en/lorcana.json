@@ -1,0 +1,88 @@
+{
+  "backToHub": "Hub",
+  "preview": "Preview",
+  "leave": "Leave",
+  "loading": "Loading the Lorcana engine…",
+  "shuffling": "Shuffling decks…",
+  "engineError": "The Lorcana engine could not start: {{error}}",
+  "setup": {
+    "mode": "Play",
+    "vsAi": "Against the AI",
+    "sameDevice": "Two players, one device",
+    "deckFor": "Deck for {{name}}",
+    "level": "AI strength",
+    "levels": {
+      "easy": "Easy",
+      "normal": "Normal",
+      "hard": "Hard (deck-aware)"
+    },
+    "start": "Start match",
+    "playerOne": "Player 1",
+    "playerTwo": "Player 2",
+    "ai": "AI",
+    "disclaimer": "Unofficial fan preview. Disney Lorcana, its cards and art belong to Disney and Ravensburger. Card images load from Lorcast."
+  },
+  "handoff": {
+    "title": "Pass the device to {{name}}",
+    "ready": "I'm {{name}}, show my table"
+  },
+  "hud": {
+    "deciding": "deciding…",
+    "loreLabel": "{{lore}} of {{goal}} lore",
+    "ink": "{{available}}/{{total}} ink",
+    "inkLabel": "{{available}} of {{total}} ink ready",
+    "hand": "Hand {{n}}",
+    "deck": "Deck {{n}}",
+    "discard": "Discard {{n}}"
+  },
+  "zone": {
+    "theirPlay": "Opponent's characters, items and locations",
+    "yourPlay": "Your characters, items and locations",
+    "yourHand": "Your hand",
+    "discards": "Discard piles",
+    "yourDiscard": "Your discard",
+    "theirDiscard": "Opponent's discard"
+  },
+  "status": {
+    "turn": "Turn {{turn}} · {{name}}",
+    "yourDecision": "Your move",
+    "waiting": "Waiting for {{name}}",
+    "won": "You won!",
+    "lost": "You lost",
+    "rejected": "The engine refused that: {{reason}}"
+  },
+  "card": {
+    "hidden": "Hidden card",
+    "unknown": "a card",
+    "exerted": "exerted",
+    "drying": "drying",
+    "damage": "{{n}} damage",
+    "summary": "Cost {{cost}} · {{type}} · {{ink}}",
+    "stats": "{{strength}} strength / {{willpower}} willpower / {{lore}} lore"
+  },
+  "action": {
+    "endTurn": "End turn",
+    "concede": "Concede",
+    "confirmConcede": "Tap again to concede",
+    "pickCard": "Pick a highlighted card to see what it can do.",
+    "you": "you",
+    "opponent": "your opponent",
+    "goFirst": "Go first",
+    "goSecond": "Let my opponent go first",
+    "keepHand": "Keep this hand",
+    "mulligan": "Mulligan {{n}}: {{cards}}",
+    "ink": "Put {{card}} into your inkwell",
+    "quest": "Quest with {{card}}",
+    "challenge": "Challenge {{target}} with {{card}}",
+    "move": "Move {{card}} to {{target}}",
+    "ability": "Use {{card}}'s ability {{ability}}",
+    "play": "Play {{card}}",
+    "sing": "Sing {{card}} with {{payers}}",
+    "shift": "Shift {{card}} onto {{payers}}",
+    "playOther": "Play {{card}} ({{payment}})",
+    "resolve": "Resolve {{card}}",
+    "decline": "Decline {{card}}",
+    "withTargets": "{{action}} → {{targets}}",
+    "withChoice": "{{action}} (option {{option}})"
+  }
+}

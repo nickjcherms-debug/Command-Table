@@ -250,6 +250,14 @@ jobs:
           pnpm install --frozen-lockfile
           node build.mjs --client
 
+      # The Lorcana preview's engine (pinned tcg-engines build, games/lorcana). Copied
+      # into client/public/lorcana/ so the web client below serves it at /lorcana/.
+      - name: Lorcana engine
+        run: |
+          cd games/lorcana
+          pnpm install --frozen-lockfile
+          node build.mjs --client
+
       - name: Publish data to R2 and web client to the Worker
         env:
           SKIP_WASM_BUILD: ${{ steps.wasm-cache.outputs.cache-hit }}

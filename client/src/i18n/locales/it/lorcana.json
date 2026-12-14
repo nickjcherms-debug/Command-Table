@@ -1,0 +1,88 @@
+{
+  "backToHub": "Home",
+  "preview": "Anteprima",
+  "leave": "Esci",
+  "loading": "Caricamento del motore di Lorcana…",
+  "shuffling": "Mescolando i mazzi…",
+  "engineError": "Il motore di Lorcana non è partito: {{error}}",
+  "setup": {
+    "mode": "Gioca",
+    "vsAi": "Contro l'IA",
+    "sameDevice": "Due giocatori, un dispositivo",
+    "deckFor": "Mazzo di {{name}}",
+    "level": "Forza dell'IA",
+    "levels": {
+      "easy": "Facile",
+      "normal": "Normale",
+      "hard": "Difficile (conosce il mazzo)"
+    },
+    "start": "Inizia la partita",
+    "playerOne": "Giocatore 1",
+    "playerTwo": "Giocatore 2",
+    "ai": "IA",
+    "disclaimer": "Anteprima non ufficiale creata da fan. Disney Lorcana, le sue carte e illustrazioni appartengono a Disney e Ravensburger. Le immagini delle carte arrivano da Lorcast."
+  },
+  "handoff": {
+    "title": "Passa il dispositivo a {{name}}",
+    "ready": "Sono {{name}}, mostra il mio tavolo"
+  },
+  "hud": {
+    "deciding": "sta decidendo…",
+    "loreLabel": "{{lore}} su {{goal}} leggenda",
+    "ink": "{{available}}/{{total}} inchiostro",
+    "inkLabel": "{{available}} inchiostro pronto su {{total}}",
+    "hand": "Mano {{n}}",
+    "deck": "Mazzo {{n}}",
+    "discard": "Scarti {{n}}"
+  },
+  "zone": {
+    "theirPlay": "Personaggi, oggetti e luoghi dell'avversario",
+    "yourPlay": "I tuoi personaggi, oggetti e luoghi",
+    "yourHand": "La tua mano",
+    "discards": "Pile degli scarti",
+    "yourDiscard": "I tuoi scarti",
+    "theirDiscard": "Scarti dell'avversario"
+  },
+  "status": {
+    "turn": "Turno {{turn}} · {{name}}",
+    "yourDecision": "Tocca a te",
+    "waiting": "In attesa di {{name}}",
+    "won": "Hai vinto!",
+    "lost": "Hai perso",
+    "rejected": "Il motore ha rifiutato: {{reason}}"
+  },
+  "card": {
+    "hidden": "Carta nascosta",
+    "unknown": "una carta",
+    "exerted": "esausta",
+    "drying": "si sta asciugando",
+    "damage": "{{n}} danni",
+    "summary": "Costo {{cost}} · {{type}} · {{ink}}",
+    "stats": "{{strength}} forza / {{willpower}} volontà / {{lore}} leggenda"
+  },
+  "action": {
+    "endTurn": "Fine turno",
+    "concede": "Arrenditi",
+    "confirmConcede": "Tocca di nuovo per arrenderti",
+    "pickCard": "Scegli una carta evidenziata per vedere cosa può fare.",
+    "you": "te",
+    "opponent": "il tuo avversario",
+    "goFirst": "Inizio io",
+    "goSecond": "Lascia iniziare l'avversario",
+    "keepHand": "Tengo questa mano",
+    "mulligan": "Mulligan di {{n}}: {{cards}}",
+    "ink": "Metti {{card}} nel calamaio",
+    "quest": "Vai in missione con {{card}}",
+    "challenge": "Sfida {{target}} con {{card}}",
+    "move": "Sposta {{card}} in {{target}}",
+    "ability": "Usa l'abilità {{ability}} di {{card}}",
+    "play": "Gioca {{card}}",
+    "sing": "Canta {{card}} con {{payers}}",
+    "shift": "Trasforma {{card}} su {{payers}}",
+    "playOther": "Gioca {{card}} ({{payment}})",
+    "resolve": "Risolvi {{card}}",
+    "decline": "Rifiuta {{card}}",
+    "withTargets": "{{action}} → {{targets}}",
+    "withChoice": "{{action}} (opzione {{option}})"
+  }
+}
