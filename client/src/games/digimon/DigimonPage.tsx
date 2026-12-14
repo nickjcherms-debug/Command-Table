@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
+import { loadSavedDecks } from "../../services/digimonDecks";
 import { useMemberStore } from "../../stores/memberStore";
 import type { BotDifficulty, PrebuiltDeck, Seat, SeatSetup } from "./engine/types";
 import { seatToShow } from "./table/actions";
@@ -21,8 +22,9 @@ interface Setup {
 
 function DeckSelect({ id, label, decks, value, onChange }: { id: string; label: string; decks: PrebuiltDeck[]; value: string; onChange: (deckId: string) => void }) {
   const { t } = useTranslation("digimon");
+  const own = decks.filter((deck) => deck.category === "saved");
   const starters = decks.filter((deck) => deck.category === "official-recipe");
-  const others = decks.filter((deck) => deck.category !== "official-recipe");
+  const others = decks.filter((deck) => deck.category !== "official-recipe" && deck.category !== "saved");
   const selected = decks.find((deck) => deck.deckId === value);
   return (
     <label htmlFor={id} className="flex flex-col gap-1 text-sm">
@@ -39,6 +41,13 @@ function DeckSelect({ id, label, decks, value, onChange }: { id: string; label: 
           onChange={(event) => onChange(event.target.value)}
           className="min-h-11 w-full rounded border border-[#1f6b45] bg-[#06110c] px-2 text-[#d9ffe9]"
         >
+          {own.length > 0 && (
+            <optgroup label={t("setup.yourSavedDecks")}>
+              {own.map((deck) => (
+                <option key={deck.deckId} value={deck.deckId}>{deck.name}</option>
+              ))}
+            </optgroup>
+          )}
           <optgroup label={t("setup.starterDecks")}>
             {starters.map((deck) => (
               <option key={deck.deckId} value={deck.deckId}>{deck.name}</option>
@@ -59,6 +68,16 @@ export function DigimonPage() {
   const { t } = useTranslation("digimon");
   const memberName = useMemberStore((s) => s.member?.displayName) ?? "";
   const engine = useDigimonMatch();
+  // The member's legal saved decks (deck builder), offered alongside the prebuilt ones.
+  const decks = useMemo<PrebuiltDeck[]>(
+    () => [
+      ...loadSavedDecks()
+        .filter((deck) => deck.legal)
+        .map((deck) => ({ deckId: `saved:${deck.id}`, name: deck.name, archetype: "", colors: [], category: "saved" as const, mainDeck: deck.mainDeck, eggDeck: deck.eggDeck })),
+      ...engine.decks,
+    ],
+    [engine.decks],
+  );
   const [setup, setSetup] = useState<Setup | null>(null);
   const [playing, setPlaying] = useState(false);
   const [shownSeat, setShownSeat] = useState<Seat>(0);
@@ -81,7 +100,7 @@ export function DigimonPage() {
   const startMatch = async () => {
     if (!setup) return;
     const deckFor = (seat: Seat) => {
-      const deck = engine.decks.find((candidate) => candidate.deckId === setup.deckIds[seat])!;
+      const deck = decks.find((candidate) => candidate.deckId === setup.deckIds[seat])!;
       return { mainDeck: deck.mainDeck, eggDeck: deck.eggDeck };
     };
     const seats: [SeatSetup, SeatSetup] = [
@@ -128,7 +147,10 @@ export function DigimonPage() {
 
       {engine.status === "ready" && !playing && setup && (
         <main className="mx-auto flex max-w-2xl flex-col gap-5 p-4 sm:p-6">
-          <h2 className="text-xl font-bold">{t("setup.heading")}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xl font-bold">{t("setup.heading")}</h2>
+            <Link to="/digimon/decks" className="min-h-10 rounded border border-[#39ff88] px-3 py-2 text-sm text-[#d9ffe9] no-underline hover:bg-[#0f2a1c]">{t("decks.openBuilder")}</Link>
+          </div>
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 text-sm text-[#8fd1aa]">{t("setup.mode")}</legend>
             {(["ai", "local"] as const).map((mode) => (
@@ -141,14 +163,14 @@ export function DigimonPage() {
           <DeckSelect
             id="deck-0"
             label={setup.mode === "ai" ? t("setup.yourDeck") : `${t("setup.playerOne")} — ${t("setup.yourDeck")}`}
-            decks={engine.decks}
+            decks={decks}
             value={setup.deckIds[0]}
             onChange={(deckId) => setSetup({ ...setup, deckIds: [deckId, setup.deckIds[1]] })}
           />
           <DeckSelect
             id="deck-1"
             label={setup.mode === "ai" ? t("setup.opponentDeck") : t("setup.playerTwoDeck")}
-            decks={engine.decks}
+            decks={decks}
             value={setup.deckIds[1]}
             onChange={(deckId) => setSetup({ ...setup, deckIds: [setup.deckIds[0], deckId] })}
           />
