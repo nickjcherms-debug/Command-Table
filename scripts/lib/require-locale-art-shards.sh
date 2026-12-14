@@ -18,8 +18,8 @@
 #     deploy, answer every shard request with index.html, and never localize
 #     the art. External mode reads the shards from DATA_BASE_URL instead.
 #
-# Callers: scripts/deploy-cf.sh (bundled), scripts/build-selfhost-web.sh
-# (external), each before its build. Runs on macOS bash 3.2 (deploy-cf.sh).
+# Caller: scripts/deploy-cf.sh (external: shards are served from R2), before its
+# build. Runs on macOS bash 3.2 (deploy-cf.sh).
 # Tests: scripts/lib/require_locale_art_shards_tests.py.
 set -euo pipefail
 

@@ -3,8 +3,8 @@
 against a stale locale card-art layout in the public dir.
 
 The guard runs over a throwaway manifest and public dir in both modes:
-`bundled` (deploy-cf.sh, which serves the shards from the bundle) and
-`external` (build-selfhost-web.sh, which reads them from DATA_BASE_URL).
+`bundled` (shards shipped inside the client bundle) and
+`external` (deploy-cf.sh, which serves them from R2 via DATA_BASE_URL).
 Needs bash and jq (both present on the CI runner); stdlib only.
 """
 import json
@@ -86,10 +86,11 @@ class RequireLocaleArtShardsTests(unittest.TestCase):
             result = self.run_guard(mode, SHARDS + neighbours)
             self.assertEqual(result.returncode, 0, f"{mode}: {result.stderr}")
 
-    def test_both_web_builds_call_the_guard_before_building(self):
-        for script, mode in (("deploy-cf.sh", "bundled"), ("build-selfhost-web.sh", "external")):
+    def test_the_web_build_calls_the_guard_before_building(self):
+        # CommandTable's deploy-cf.sh serves the shards from R2 (external mode).
+        for script, mode in (("deploy-cf.sh", "external"),):
             text = (ROOT / "scripts" / script).read_text(encoding="utf-8")
-            calls = re.findall(r"^bash scripts/lib/require-locale-art-shards\.sh (\S+) data-files\.json client/public$",
+            calls = re.findall(r"^\s*bash scripts/lib/require-locale-art-shards\.sh (\S+) data-files\.json client/public$",
                                text, re.MULTILINE)
             self.assertEqual(calls, [mode], script)
             guard_at = text.index("bash scripts/lib/require-locale-art-shards.sh")

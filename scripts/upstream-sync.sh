@@ -11,6 +11,7 @@
 # Left out on purpose (CommandTable removed or replaced them):
 #   - upstream's .github/workflows, CODEOWNERS, FUNDING.yml, dependabot.yml
 #   - upstream music (CommandTable ships CC0/CC-BY tracks, see CREDITS.md)
+#   - upstream's self-hosted server setup (Docker, deploy/), which CommandTable removed
 #   - any file upstream changes that the fork has deleted, and any file upstream
 #     adds that the fork already has (listed for review)
 #
@@ -36,6 +37,14 @@ fixed_excludes=(
   '.github/FUNDING.yml'
   '.github/dependabot.yml'
   'client/public/audio/music/*'
+  # Self-hosted server setup, removed (CommandTable runs on Cloudflare).
+  'deploy/*'
+  'docker/*'
+  'Dockerfile'
+  '.dockerignore'
+  'scripts/build-selfhost-web.sh'
+  'client/src/config/__tests__/chartUrlGrammar.test.ts'
+  'client/deploy/phase-web/*'
 )
 excluded_paths=()
 deleted_upstream=() # removed after the apply: a delete fails if the fork edited the file
