@@ -26,7 +26,9 @@
     "playerOne": "Jogador 1",
     "playerTwo": "Jogador 2",
     "ai": "IA",
-    "yourSavedDecks": "Seus decks"
+    "yourSavedDecks": "Seus decks",
+    "online": "Online com um amigo",
+    "playOnline": "Jogar online"
   },
   "table": {
     "turn": "Turno {{turn}}",
@@ -188,5 +190,28 @@
     "resultCount": "{{count}} cartas",
     "searching": "Buscando…",
     "more": "Mostrar mais"
+  },
+  "online": {
+    "title": "Jogar online",
+    "host": "Criar sala",
+    "codeLabel": "Código da sala",
+    "codePlaceholder": "Código da sala",
+    "join": "Entrar",
+    "shareCode": "Compartilhe este código com seu oponente:",
+    "waiting": "Esperando seu oponente entrar…",
+    "starting": "Começando a partida com {{name}}…",
+    "joining": "Entrando na sala {{code}}…",
+    "reconnecting": "Conexão perdida. Reconectando…",
+    "cancel": "Cancelar",
+    "hostFailed": "Não foi possível abrir uma sala: {{message}}",
+    "joinFailed": "Não foi possível chegar à sala. Confira o código e se o anfitrião ainda está esperando.",
+    "badCode": "Digite o código de sala de 5 caracteres.",
+    "lostHost": "A conexão com o anfitrião caiu.",
+    "guestDisconnected": "{{name}} desconectou. Pode voltar com o mesmo código.",
+    "refused": {
+      "protocol": "O anfitrião está em outra versão do site. Recarreguem a página e tentem de novo.",
+      "deck": "O anfitrião não conseguiu começar com seu deck. Escolha um deck legal e tente de novo.",
+      "full": "Essa sala já tem um oponente."
+    }
   }
 }

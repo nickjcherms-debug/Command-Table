@@ -26,7 +26,9 @@
     "playerOne": "プレイヤー1",
     "playerTwo": "プレイヤー2",
     "ai": "AI",
-    "yourSavedDecks": "自分のデッキ"
+    "yourSavedDecks": "自分のデッキ",
+    "online": "フレンドとオンライン",
+    "playOnline": "オンラインで遊ぶ"
   },
   "table": {
     "turn": "ターン{{turn}}",
@@ -188,5 +190,28 @@
     "resultCount": "{{count}}枚",
     "searching": "検索中…",
     "more": "もっと見る"
+  },
+  "online": {
+    "title": "オンライン対戦",
+    "host": "ルームを作る",
+    "codeLabel": "ルームコード",
+    "codePlaceholder": "ルームコード",
+    "join": "参加",
+    "shareCode": "このコードを相手に伝えてください：",
+    "waiting": "相手の参加を待っています…",
+    "starting": "{{name}}との対戦を開始しています…",
+    "joining": "ルーム{{code}}に参加中…",
+    "reconnecting": "接続が切れました。再接続中…",
+    "cancel": "キャンセル",
+    "hostFailed": "ルームを開けませんでした：{{message}}",
+    "joinFailed": "ルームに接続できません。コードとホストが待機中か確認してください。",
+    "badCode": "5文字のルームコードを入力してください。",
+    "lostHost": "ホストとの接続が切れました。",
+    "guestDisconnected": "{{name}}が切断しました。同じコードで再参加できます。",
+    "refused": {
+      "protocol": "ホストのサイトのバージョンが違います。お互いにページを再読み込みしてください。",
+      "deck": "あなたのデッキでは対戦を開始できませんでした。使用可能なデッキを選んでください。",
+      "full": "このルームにはすでに対戦相手がいます。"
+    }
   }
 }

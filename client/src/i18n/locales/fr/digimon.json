@@ -26,7 +26,9 @@
     "playerOne": "Joueur 1",
     "playerTwo": "Joueur 2",
     "ai": "IA",
-    "yourSavedDecks": "Vos decks"
+    "yourSavedDecks": "Vos decks",
+    "online": "En ligne avec un ami",
+    "playOnline": "Jouer en ligne"
   },
   "table": {
     "turn": "Tour {{turn}}",
@@ -188,5 +190,28 @@
     "resultCount": "{{count}} cartes",
     "searching": "Recherche…",
     "more": "Afficher plus"
+  },
+  "online": {
+    "title": "Jouer en ligne",
+    "host": "Créer une salle",
+    "codeLabel": "Code de salle",
+    "codePlaceholder": "Code de salle",
+    "join": "Rejoindre",
+    "shareCode": "Partagez ce code avec votre adversaire :",
+    "waiting": "En attente de votre adversaire…",
+    "starting": "Début de la partie avec {{name}}…",
+    "joining": "Connexion à la salle {{code}}…",
+    "reconnecting": "Connexion perdue. Reconnexion…",
+    "cancel": "Annuler",
+    "hostFailed": "Impossible d'ouvrir une salle : {{message}}",
+    "joinFailed": "Impossible de joindre cette salle. Vérifiez le code et que l'hôte attend toujours.",
+    "badCode": "Saisissez le code de salle à 5 caractères.",
+    "lostHost": "Connexion à l'hôte perdue.",
+    "guestDisconnected": "{{name}} s'est déconnecté. Il peut revenir avec le même code.",
+    "refused": {
+      "protocol": "L'hôte utilise une autre version du site. Rechargez tous les deux la page et réessayez.",
+      "deck": "L'hôte n'a pas pu lancer la partie avec votre deck. Choisissez un deck légal et réessayez.",
+      "full": "Cette salle a déjà un adversaire."
+    }
   }
 }
