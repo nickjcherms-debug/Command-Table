@@ -15,6 +15,22 @@ import {
 import { fromDeckToCardInstances, resolveLorcanaDeckListTextFromPool } from "@tcg/lorcana-cards";
 import { getAllCardsSync, getLorcanaCardCatalogSync } from "@tcg/lorcana-cards/cards/sync";
 import { createInMemoryTransportPair } from "#lorcana-core";
+import { buildAutomatedActionMoveRequest } from "#lorcana-move-adapter";
+import type { AutomatedActionCandidate } from "#lorcana-automation-types";
+
+/**
+ * One legal action for a person, exactly as the engine's planner enumerates it
+ * (targets, costs and choices already filled in), so the client never builds
+ * or validates a move itself.
+ */
+export type LorcanaAction = AutomatedActionCandidate;
+
+export interface SeatDecision {
+  /** Every legal action the engine enumerates for this seat right now. */
+  actions: LorcanaAction[];
+  /** The seat may end its turn (main phase priority). */
+  canPassTurn: boolean;
+}
 
 export type Seat = "player_one" | "player_two";
 export const SEATS: readonly Seat[] = ["player_one", "player_two"];
@@ -134,9 +150,36 @@ export class LorcanaSession {
     return { acted: true, conceded: result.fallbackTaken === "concede" };
   }
 
-  /** A person's move, validated by the engine for that seat. */
-  submit(seat: Seat, moveType: string, payload: Record<string, unknown>) {
-    return this.server.dispatch(moveType, seat, payload);
+  #decision: { stateId: number; seat: Seat; decision: SeatDecision } | undefined;
+
+  /** The legal actions for `seat`, or undefined when it is not that seat's decision. */
+  decision(seat: Seat): SeatDecision | undefined {
+    if (this.actor() !== seat) return undefined;
+    const stateId = this.server.getStateID();
+    if (this.#decision?.stateId === stateId && this.#decision.seat === seat) return this.#decision.decision;
+    const { actorId, candidates } = this.server.enumerateAutomatedActionsForCurrentActor();
+    if (actorId !== seat) return undefined;
+    const canPassTurn = this.availableMoves(seat).some((move) => move.moveId === "passTurn");
+    const decision = { actions: candidates, canPassTurn };
+    this.#decision = { stateId, seat, decision };
+    return decision;
+  }
+
+  /** Plays the action at `index` of the list `decision(seat)` returned for the current state. */
+  actAt(seat: Seat, index: number) {
+    const action = this.decision(seat)?.actions[index];
+    if (!action) return { success: false as const, error: "That action is no longer available" };
+    return this.act(seat, action);
+  }
+
+  /** Plays one of the actions `decision(seat)` listed; the engine re-validates it. */
+  act(seat: Seat, action: LorcanaAction) {
+    const request = buildAutomatedActionMoveRequest(seat as PlayerId, action, SEATS as unknown as PlayerId[]);
+    return this.server.dispatch(request.moveId, seat, (request.input as { args: Record<string, unknown> }).args);
+  }
+
+  passTurn(seat: Seat) {
+    return this.server.dispatch("passTurn", seat, {});
   }
 
   concede(seat: Seat) {
