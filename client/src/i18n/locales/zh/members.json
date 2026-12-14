@@ -106,6 +106,7 @@
     "report_fixing": "修复中",
     "report_fixed": "已修复",
     "report_needs_owner": "所有者审核中",
-    "reportIssue": "Issue #{{number}}"
+    "reportIssue": "Issue #{{number}}",
+    "inDigimonMatch": "数码宝贝对战中"
   }
 }

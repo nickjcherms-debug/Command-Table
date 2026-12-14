@@ -1,0 +1,61 @@
+# Weekly: when Aegis (the Digimon rules engine, games/digimon/aegis.json) has new
+# commits, open a PR that bumps the pin. The Digimon engine check builds it,
+# runs Command Table's session and deck tests against the new source and plays an
+# AI-vs-AI match in Chromium; merge when it passes. Mirrors upstream-sync.yml.
+name: Aegis sync
+
+on:
+  schedule:
+    - cron: "47 13 * * 1" # Mondays ~5:47 am Pacific, after the phase-rs sync
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write # start the Digimon engine check on the bump branch
+
+concurrency:
+  group: aegis-sync
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - name: Bump the Aegis pin when upstream moved
+        run: |
+          set -euo pipefail
+          pin=games/digimon/aegis.json
+          repo="$(jq -r .repository "$pin")"
+          current="$(jq -r .commit "$pin")"
+          latest="$(git ls-remote "$repo" HEAD | cut -f1)"
+          if [ -z "$latest" ]; then echo "::error::Could not read $repo"; exit 1; fi
+          if [ "$latest" = "$current" ]; then echo "Aegis is already at ${current:0:10}."; exit 0; fi
+          branch="aegis-sync/${latest:0:10}"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            echo "$branch already exists; nothing to do."
+            exit 0
+          fi
+          jq --arg commit "$latest" '.commit = $commit' "$pin" > "$pin.tmp" && mv "$pin.tmp" "$pin"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git commit -qam "Bump Aegis to ${latest:0:10}"
+          git push -q origin "$branch"
+          compare="${repo%.git}/compare/${current}...${latest}"
+          printf '%s\n\n%s\n\n%s\n' \
+            "Moves the Digimon engine from Aegis \`${current:0:10}\` to \`${latest:0:10}\`." \
+            "Upstream changes: ${compare}" \
+            "Opened by the weekly Aegis sync. The **Digimon engine** check builds the new commit, runs the session and deck tests against it and plays an AI-vs-AI match in Chromium. Merge when it passes; if the overlay no longer fits the new Aegis, fix it on this branch." \
+            > /tmp/pr-body.md
+          gh pr create --base main --head "$branch" --title "Bump Aegis (Digimon engine) to ${latest:0:10}" --body-file /tmp/pr-body.md
+          # PRs opened with GITHUB_TOKEN do not trigger pull_request workflows.
+          gh workflow run digimon-engine.yml --ref "$branch"
+          gh workflow run pr-checks.yml --ref "$branch"

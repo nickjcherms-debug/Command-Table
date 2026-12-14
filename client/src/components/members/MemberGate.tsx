@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useMemberPresenceTracker } from "../../hooks/useMemberPresence";
 import { useCloudSyncStore } from "../../stores/cloudSyncStore";
 import { signInErrorFromUrl, useMemberStore } from "../../stores/memberStore";
 
@@ -15,6 +16,7 @@ export function MemberGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+  useMemberPresenceTracker();
   if (status === "member" || status === "unconfigured") return children;
   return <SignInWall />;
 }

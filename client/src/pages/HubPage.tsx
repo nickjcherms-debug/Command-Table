@@ -52,7 +52,7 @@ const WORLDS: World[] = [
     emblem: (<><circle cx="22" cy="22" r="18" fill="none" stroke="#f2e6c9" strokeWidth="1.5" /><path d="M22 3L26 22L22 41L18 22Z" fill="#e24b36" /><path d="M3 22L22 18L41 22L22 26Z" fill="#f2e6c9" /></>),
   },
   {
-    key: "digimon", name: "DIGIMON_", status: "preview",
+    key: "digimon", name: "DIGIMON_", status: "openNow",
     bg: "#05080a", border: "#39ff88", text: "#d9ffe9", accent: "#39ff88",
     font: "font-['JetBrains_Mono_Variable'] text-[24px]",
     emblem: (<><path d="M22 3L39 12.5V31.5L22 41L5 31.5V12.5Z" fill="none" stroke="#39ff88" strokeWidth="1.5" /><path d="M14 22H30M22 14V30" stroke="#22d3ee" strokeWidth="1.5" /><circle cx="14" cy="22" r="2.5" fill="#39ff88" /><circle cx="30" cy="22" r="2.5" fill="#39ff88" /><circle cx="22" cy="14" r="2.5" fill="#22d3ee" /><circle cx="22" cy="30" r="2.5" fill="#22d3ee" /></>),
@@ -220,6 +220,7 @@ export function HubPage() {
                 {(world.status === "openNow" || world.status === "preview") && (
                   <Link
                     to={`/${world.key}`}
+                    aria-label={`${t(world.status === "openNow" ? "hub.openTable" : "hub.openPreview")} — ${world.name}`}
                     style={{ background: world.accent, color: world.bg }}
                     className="inline-flex min-h-11 items-center justify-center px-4 font-bold no-underline hover:opacity-90"
                   >

@@ -41,7 +41,7 @@ pub const MAX_TOKEN_LEN: usize = 128;
 pub const MAX_TIMER_SECONDS: u32 = 86_400;
 /// Hard ceiling on requested seat count. Exact per-format legality is enforced
 /// later by the engine; this just rejects absurd values at the boundary.
-pub const MAX_PLAYER_COUNT: u8 = 8;
+pub const MAX_PLAYER_COUNT: u8 = 12;
 /// Max number of consumed-reservation tokens accepted in one metadata update.
 pub const MAX_CONSUMED_TOKENS: usize = 64;
 /// Max draft set-code length, in bytes. Real set codes are much shorter; this

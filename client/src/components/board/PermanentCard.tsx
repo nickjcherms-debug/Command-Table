@@ -1253,6 +1253,11 @@ export const PermanentCard = memo(function PermanentCard({
           visibleExileLinks.length > 0
             ? `${visibleExileLinks.length * EXILE_GHOST_OFFSET_PX}px`
             : undefined,
+        // Reserve the first attachment's peek so the next permanent in the row
+        // doesn't cover it (the row gap is 8px, the peek 22px) and steal its
+        // clicks; reported with Mask of Griselbrand's re-equip. Further peeks
+        // lift above neighbours on hover (attachmentsLifted).
+        marginRight: obj.attachments.length > 0 && attachmentRenderPath.length === 0 ? `${attachmentPeekPx(0)}px` : undefined,
       }}
       animate={{
         rotate: declarativeRotate,

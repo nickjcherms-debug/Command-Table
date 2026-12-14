@@ -19,6 +19,15 @@ node games/digimon/build.mjs --client     # ...and copy it to client/public/digi
 The first run fetches Aegis into `games/digimon/.aegis/` and installs its
 dependencies (about a minute). Later runs reuse that folder until the pin changes.
 
+In production the deploy runs `--client`, then `scripts/deploy-cf.sh` uploads the
+bundle to R2 (`data.commandtable.win/digimon/engine-<commit>.js`, brotli, immutable)
+and leaves only `engine.json` on the site, with a `url` pointing at it. Locally
+there is no `url`, so the worker loads the file from `client/public/digimon/`.
+
+`aegis.json` pins the Aegis commit. Every Monday `.github/workflows/aegis-sync.yml`
+opens a PR when Aegis has moved; the **Digimon engine** check on that PR builds the
+new commit, runs these tests and plays a match before it is merged.
+
 ## What the build changes
 
 Aegis's engine runs on Node. The bundle keeps all of its rules and card code and
@@ -46,6 +55,11 @@ replaces only the server plumbing.
   `overlay/digivolutionSources.ts`). `overlay/*.test.ts` cover it.
 - `cardInfo(cardId)` returns card text and image URLs. `prebuiltDecks()` returns
   the official starter recipes and Aegis's validated tournament decks.
+- Deck building (`overlay/decks.ts`): `searchCards(query)` filters every deckable card
+  by text, color, type, level and set; `checkDeck(deck)` runs Aegis's server-side deck
+  validator and returns each card's copy limit; `importDeckList(text)` reads text lists
+  (DigimonCard.io, digimoncard.app, Untap, DCGO) and Tabletop Simulator codes;
+  `exportDeckList(deck)` writes the DigimonCard.io text format.
 - `playBotMatch` is the AI-vs-AI smoke match.
 
 The client loads the bundle in a Web Worker (`client/src/games/digimon/engine/`).

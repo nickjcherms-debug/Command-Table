@@ -1894,10 +1894,10 @@ export class P2PHostAdapter implements EngineAdapter {
     private readonly boundMatchConcede?: BoundP2PMatchConcede,
   ) {
     this.supportsMatchConcede = boundMatchConcede ? true : undefined;
-    if (playerCount < 2 || playerCount > 6) {
+    if (playerCount < 2 || playerCount > 12) {
       throw new AdapterError(
         "P2P_PLAYER_COUNT",
-        `P2P supports 2-6 players; got ${playerCount}`,
+        `P2P supports 2-12 players; got ${playerCount}`,
         false,
       );
     }

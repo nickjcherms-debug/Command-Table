@@ -618,7 +618,7 @@ export const FORMAT_REGISTRY: readonly FormatMetadata[] = [
     format: "FreeForAll",
     label: "Free-for-All",
     short_label: "FFA",
-    description: "3–6 player battle royale",
+    description: "2–12 player battle royale",
     group: "Multiplayer",
     legality_key: null,
     companion_slot: { type: "SideboardOnly" },

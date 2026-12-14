@@ -14,6 +14,7 @@ import {
   ACTIVE_DECK_KEY,
   bumpProfileReplacementGeneration,
   DECK_FOLDERS_KEY,
+  DIGIMON_DECKS_KEY,
   DECK_METADATA_KEY,
   DRAFT_WORKSPACE_PREFERENCES_KEY,
   FEED_DECK_ORIGINS_KEY,
@@ -29,6 +30,7 @@ import {
 import { withSavedDeckLibrary, type SavedDeckTxn } from "./savedDeckTransaction";
 import { readDeckSleeve, readProfileSleeve, type DeckSleeveRecord, type ProfileSleeve, type SleeveStyle } from "./sleeves.ts";
 import type { FeedSubscription } from "../types/feed";
+import { mergeSavedDecks } from "./digimonDecks";
 
 /** Versioned envelope. Future shapes go in a `PhaseBackupV2 | …` union. */
 export interface PhaseBackupV1 {
@@ -54,6 +56,8 @@ export interface PhaseBackupV1 {
   feedSubscriptions: string | null;
   /** Raw JSON of the deck→feed origin map, or null. */
   feedDeckOrigins: string | null;
+  /** Raw JSON of the saved Digimon decks (services/digimonDecks.ts). Optional on read: older backups omit it. */
+  digimonDecks?: string | null;
 }
 
 export type PhaseBackup = PhaseBackupV1;
@@ -117,6 +121,7 @@ export function mergeDeckCollections(
     deckMetadata,
     deckFolders: folders,
     feedDeckOrigins,
+    digimonDecks: mergeSavedDecks(local.digimonDecks, cloud.digimonDecks),
   };
 }
 
@@ -345,6 +350,7 @@ export function buildBackup(): PhaseBackupV1 {
     activeDeck: localStorage.getItem(ACTIVE_DECK_KEY),
     feedSubscriptions: localStorage.getItem(FEED_SUBSCRIPTIONS_KEY),
     feedDeckOrigins: localStorage.getItem(FEED_DECK_ORIGINS_KEY),
+    digimonDecks: localStorage.getItem(DIGIMON_DECKS_KEY),
   };
 }
 
@@ -469,7 +475,8 @@ function isBackupV1(value: unknown): value is PhaseBackupV1 {
     optionalStringOrNull(v.deckFolders) &&
     stringOrNull(v.activeDeck) &&
     stringOrNull(v.feedSubscriptions) &&
-    stringOrNull(v.feedDeckOrigins)
+    stringOrNull(v.feedDeckOrigins) &&
+    optionalStringOrNull(v.digimonDecks)
   );
 }
 
@@ -522,6 +529,12 @@ export function applyBackup(
   const matchingLocalDecks = mode === "overwrite" ? Object.entries(localMetadata).filter(([name, meta]) =>
     typeof meta?.sleeve?.choice === "object" && meta.sleeve.choice.custom &&
     Object.prototype.hasOwnProperty.call(backup.decks, name) && localStorage.getItem(STORAGE_KEY_PREFIX + name) === backup.decks[name]) : [];
+
+  // Saved Digimon decks: merged by deck in merge mode; kept when an older backup has none.
+  const localDigimonDecks = localStorage.getItem(DIGIMON_DECKS_KEY);
+  const digimonDecks = mode === "merge" || backup.digimonDecks === undefined
+    ? mergeSavedDecks(localDigimonDecks, backup.digimonDecks)
+    : backup.digimonDecks;
 
   if (mode === "overwrite") {
     const toRemove: string[] = [];
@@ -638,6 +651,8 @@ export function applyBackup(
   writeValidated(ACTIVE_DECK_KEY, backup.activeDeck, false);
   writeValidated(FEED_SUBSCRIPTIONS_KEY, backup.feedSubscriptions, true);
   writeValidated(FEED_DECK_ORIGINS_KEY, backup.feedDeckOrigins, true);
+  if (digimonDecks === null) localStorage.removeItem(DIGIMON_DECKS_KEY);
+  else localStorage.setItem(DIGIMON_DECKS_KEY, digimonDecks);
 
   // A feed sync already queued behind this transaction's lock
   // (`feedService.ts::publishUnlessSuperseded`) must detect this replacement and

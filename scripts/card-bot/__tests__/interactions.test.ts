@@ -256,7 +256,7 @@ describe("/lfg command (T-cmd)", () => {
       [opt("format", "Commander"), opt("server", "wss://evil.example/ws")],
       "isn't available for Discord games",
     ],
-    ["seats above the P2P cap", () => cache(), [opt("format", "CommanderDraft"), opt("seats", 7)], "take 3–6 players"],
+    ["seats above the P2P cap", () => cache(), [opt("format", "CommanderDraft"), opt("seats", 9)], "take 3–8 players"],
     ["seats below the format minimum", () => cache(), [opt("format", "TwoHeadedGiant"), opt("seats", 3)], "take 4 players"],
     [
       "explicit mode:p2p with a server",

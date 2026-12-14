@@ -50,7 +50,7 @@ export function HubSocial() {
   const onlineCount = friends.filter((f) => presence.has(f.userId)).length;
 
   const stateLabel = (state: PresenceState | undefined) =>
-    state === "in_match" ? t("hub.inMatch") : state === "online" ? t("hub.online") : t("hub.offline");
+    state === "in_digimon_match" ? t("hub.inDigimonMatch") : state === "in_match" ? t("hub.inMatch") : state === "online" ? t("hub.online") : t("hub.offline");
 
   const row = (entry: DirectoryEntry) => {
     const state = presence.get(entry.userId);

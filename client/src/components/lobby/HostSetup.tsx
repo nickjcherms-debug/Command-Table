@@ -191,9 +191,8 @@ function hostRejection(listing: DirectorySource | null): string | null {
 
 /** P2P uses a hub-and-spoke topology (see `p2p-adapter.ts` `P2PHostAdapter`):
  * the host holds one connection per guest and fans out filtered state, which
- * scales linearly. The ceiling here matches the engine's Free-for-All maximum
- * (`format.rs` `free_for_all`, max_players 6) rather than a transport limit. */
-const P2P_MAX_PEERS = 6;
+ * scales linearly. This is the supported total seat count, including the host. */
+const P2P_MAX_PLAYERS = 12;
 /** The AI layout the lobby asks `useHordeSeating` with: its reservation never depends on it. */
 const NO_AI_LAYOUT: readonly boolean[] = [];
 
@@ -455,14 +454,14 @@ export function HostSetup({
   const seedFormat: FormatConfig | null =
     seed?.format != null
     && isKnownFormat(seed.format)
-    && (!isP2P || FORMAT_DEFAULTS[seed.format].min_players <= P2P_MAX_PEERS)
+    && (!isP2P || FORMAT_DEFAULTS[seed.format].min_players <= P2P_MAX_PLAYERS)
       ? FORMAT_DEFAULTS[seed.format]
       : null;
   const seedPlayers: number | null =
     seedFormat !== null
     && seed?.playerCount != null
     && seed.playerCount >= seedFormat.min_players
-    && seed.playerCount <= (isP2P ? Math.min(seedFormat.max_players, P2P_MAX_PEERS) : seedFormat.max_players)
+    && seed.playerCount <= (isP2P ? Math.min(seedFormat.max_players, P2P_MAX_PLAYERS) : seedFormat.max_players)
       ? seed.playerCount
       : null;
   const seedIgnored =
@@ -480,14 +479,14 @@ export function HostSetup({
     seed === undefined
     && lastHostConfig != null
     && rememberedMinPlayers != null
-    && (!isP2P || rememberedMinPlayers <= P2P_MAX_PEERS)
+    && (!isP2P || rememberedMinPlayers <= P2P_MAX_PLAYERS)
       ? lastHostConfig
       : null;
   const initialFormatConfig =
     seedFormat ?? remembered?.formatConfig ?? storeFormatConfig ?? FORMAT_DEFAULTS.Commander;
   // Clamp a remembered player count to what this mode/format can actually seat.
   const seatCeiling = isP2P
-    ? Math.min(initialFormatConfig.max_players, P2P_MAX_PEERS)
+    ? Math.min(initialFormatConfig.max_players, P2P_MAX_PLAYERS)
     : initialFormatConfig.max_players;
 
   const [roomName, setRoomName] = useState(seed?.roomName?.slice(0, 40) ?? "");
@@ -712,7 +711,7 @@ export function HostSetup({
   }, [formatConfig, playerCount, setCompatibilityPlayerCount, setFormatConfig]);
 
   const maxPlayers = isP2P
-    ? Math.min(formatConfig.max_players, P2P_MAX_PEERS)
+    ? Math.min(formatConfig.max_players, P2P_MAX_PLAYERS)
     : formatConfig.max_players;
   // Horde: the seat count holds one survivor plus the roster — the engine's
   // seating floor, applied whether or not this form may staff the roster
@@ -866,7 +865,7 @@ export function HostSetup({
   // `formatConfig.min_players`: the seat picker renders an empty range
   // (`Array.from` coerces the negative length to 0) and Host submits a
   // configuration the format itself rejects. Only a custom format can reach
-  // this — every built-in one seats at most `P2P_MAX_PEERS` — so the fallback
+  // this — every built-in one seats at most `P2P_MAX_PLAYERS` — so the fallback
   // is the same default the mount path uses, applied through
   // `applyResolvedFormat` so every dependent field resets with it. Both effects
   // run in the SAME commit, so the clamp below would otherwise read this
@@ -874,13 +873,13 @@ export function HostSetup({
   // landing on the ceiling rather than the replacement format's own minimum.
   // It yields to this guard instead; see its own comment.
   useEffect(() => {
-    if (!isP2P || formatConfig.min_players <= P2P_MAX_PEERS) return;
+    if (!isP2P || formatConfig.min_players <= P2P_MAX_PLAYERS) return;
     applyResolvedFormat("Commander", FORMAT_DEFAULTS.Commander, null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isP2P, formatConfig.min_players]);
 
   // The mode switch above this form can lower the seat ceiling while the form
-  // is mounted (P2P seats at most `P2P_MAX_PEERS`), and this component is not
+  // is mounted (P2P seats at most `P2P_MAX_PLAYERS`), and this component is not
   // remounted on a mode change — so the mount-time clamp on `playerCount`
   // above is not enough. Anchored to the LIVE ceiling (`maxPlayers`, which is
   // also what the seat buttons render from), and routed through
@@ -896,7 +895,7 @@ export function HostSetup({
     // it replaces the whole format and seats it at the replacement's own
     // minimum, and clamping to the ceiling here would overwrite that. The next
     // render re-evaluates both against the format that actually landed.
-    if (isP2P && formatConfig.min_players > P2P_MAX_PEERS) return;
+    if (isP2P && formatConfig.min_players > P2P_MAX_PLAYERS) return;
     handlePlayerCountChange(maxPlayers);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playerCount, maxPlayers, isP2P, formatConfig.min_players]);
@@ -1065,7 +1064,7 @@ export function HostSetup({
     }
   };
 
-  // Filter formats: P2P supports 2-6 players (hub-and-spoke, see P2P_MAX_PEERS),
+  // Filter formats: P2P supports 2-12 players (hub-and-spoke, see P2P_MAX_PLAYERS),
   // so any format whose minimum is reachable from that ceiling is listable.
   // Formats requiring more seats than the ceiling are hidden here to avoid
   // advertising a configuration we can't actually host.
@@ -1073,7 +1072,7 @@ export function HostSetup({
     () =>
       isP2P
         ? FORMAT_OPTIONS.filter(
-            (f) => FORMAT_DEFAULTS[f.format].min_players <= P2P_MAX_PEERS,
+            (f) => FORMAT_DEFAULTS[f.format].min_players <= P2P_MAX_PLAYERS,
           )
         : FORMAT_OPTIONS,
     [isP2P],
@@ -1113,7 +1112,7 @@ export function HostSetup({
   const activeSavedFormat = savedFormats.find((s) => s.id === savedCustomFormatId) ?? null;
   const availableSavedFormats = isP2P
     ? savedFormats.filter(
-        (saved) => saved.def.rules.structural.min_players <= P2P_MAX_PEERS,
+        (saved) => saved.def.rules.structural.min_players <= P2P_MAX_PLAYERS,
       )
     : savedFormats;
   // A custom format has no registry metadata, so its label/description come
@@ -1376,10 +1375,10 @@ export function HostSetup({
           </div>
           {/* The seat ceiling is a live consequence of the mode switch above,
               so say so rather than letting seats vanish from the picker. The
-              number is `P2P_MAX_PEERS` — never a literal. */}
-          {isP2P && formatConfig.max_players > P2P_MAX_PEERS && (
+              number is `P2P_MAX_PLAYERS` — never a literal. */}
+          {isP2P && formatConfig.max_players > P2P_MAX_PLAYERS && (
             <p role="status" className="-mt-1 text-xs text-fg-meta">
-              {t("hostSetup.p2pSeatCap", { max: P2P_MAX_PEERS })}
+              {t("hostSetup.p2pSeatCap", { max: P2P_MAX_PLAYERS })}
             </p>
           )}
           {playerCount !== 2 && <p className="-mt-1 text-xs text-fg-meta">{t("hostSetup.bo3Note")}</p>}
