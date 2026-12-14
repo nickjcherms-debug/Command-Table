@@ -1165,7 +1165,7 @@ describe("HostSetup", () => {
   });
 
   it("hides saved formats whose minimum exceeds the P2P ceiling", () => {
-    const saved = saveCustomFormat("Thirteen-seat format", {
+    const saved = saveCustomFormat("Fourteen-seat format", {
       rules: {
         id: 0,
         structural: {
@@ -1192,8 +1192,8 @@ describe("HostSetup", () => {
           },
         },
       },
-      label: "Thirteen-seat format",
-      short_label: "THI",
+      label: "Fourteen-seat format",
+      short_label: "EIG",
       description: "Thirteen to fourteen players",
       reprint_policy: null,
       printing_fidelity: "NotApplicable",
@@ -1208,8 +1208,8 @@ describe("HostSetup", () => {
   /**
    * Hiding such a format from the PICKER is not enough: one already selected in
    * server mode survives a flip to P2P, and a minimum above the ceiling cannot
-   * be clamped into range — only replaced. Without the guard, `maxPlayers` (6)
-   * falls below `formatConfig.min_players` (7), `Array.from` coerces the
+   * be clamped into range — only replaced. Without the guard, P2P ceiling (12)
+   * falls below `formatConfig.min_players` (13), `Array.from` coerces the
    * negative length to 0, and the seat picker renders EMPTY while Host submits
    * a configuration the format itself rejects.
    */
@@ -1254,7 +1254,7 @@ describe("HostSetup", () => {
     );
 
     // Replaced, not clamped: the seat range is Commander's 2–6. Without the
-    // guard this range is empty (6 − 13 + 1 = 0) and NO seat button renders.
+    // guard, the P2P range is empty (12 − 13 + 1 = 0) and NO seat button renders.
     expect(screen.getByRole("button", { name: "2" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "6" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "7" })).not.toBeInTheDocument();
@@ -1368,8 +1368,11 @@ describe("HostSetup", () => {
   });
 
   /**
-   * The P2P hub-and-spoke ceiling includes 12 seats, so P2P Free-for-All
-   * must expose the twelfth seat and submit it as the active player count.
+   * The mode is mutable while this form is mounted and the form is not
+   * remounted on a change, so the mount-time seat clamp is not enough: before
+   * this, a Commander Draft table set to 8 seats in server mode kept
+   * submitting 8 after a flip to P2P while the seat picker rendered 3–6 with
+   * nothing selected — and the AI seat at index 7 rode along with it.
    */
   it("offers twelve player tables for P2P Free-for-All", async () => {
     const user = userEvent.setup();
