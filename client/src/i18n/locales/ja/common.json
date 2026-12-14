@@ -80,7 +80,8 @@
     "sections": {
       "view": "表示",
       "tools": "ツール",
-      "game": "ゲーム"
+      "game": "ゲーム",
+      "leave": "ゲームを終える"
     },
     "reportCard": "カードを報告",
     "menu": "ゲームメニュー",
@@ -112,7 +113,12 @@
     "backToDraft": "ドラフトに戻る",
     "mainMenu": "メインメニュー",
     "cards": "カード {{commit}}",
-    "cardDataTitle": "カードデータ: {{date}}"
+    "cardDataTitle": "カードデータ: {{date}}",
+    "close": "メニューを閉じる",
+    "sectionsLabel": "メニューのセクション",
+    "reportFlag": "カードを報告：テーブル上で選択",
+    "reportFlagCancel": "報告するカードの選択をやめる",
+    "reportCardHint": "テーブル上のカードを選び、何がおかしかったかを伝えてください。"
   },
   "volume": {
     "deviceBlocked": "音声を利用できません — システムの音声サーバーが応答していません。アプリを再起動して再試行してください。",

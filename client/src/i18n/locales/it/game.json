@@ -264,7 +264,23 @@
     "emblemTag": "Emblema",
     "allPlayers": "Tutti",
     "allZones": "Tutte le zone",
-    "cancel": "Annulla"
+    "cancel": "Annulla",
+    "pick": {
+      "prompt": "Fai clic sulla carta che non ha funzionato",
+      "list": "Scegli da un elenco"
+    },
+    "focus": {
+      "subtitle": "Spiega cosa non ha funzionato con questa carta.",
+      "turn": "Turno {{turn}}",
+      "coverage": "{{supported}}/{{total}} abilità comprese",
+      "optional": "(facoltativo)",
+      "placeholder": "Per esempio: il suo innesco d'attacco non ha creato una pedina.",
+      "includes": "Inviati insieme: la carta, dove si trovava, il turno e il registro recente della partita. Le segnalazioni vengono confrontate con il testo reale della carta durante la notte.",
+      "notSent": "Non inviata. Potresti essere disconnesso o offline, o aver raggiunto il limite di 20 segnalazioni al giorno. Riprova.",
+      "back": "Scegli un'altra carta",
+      "done": "Fatto",
+      "sent": "Grazie. Seguila in Le tue segnalazioni di carte, nell'hub."
+    }
   },
   "board": {
     "reportCard": "Segnala un problema con una carta",
@@ -3264,5 +3280,10 @@
     "yes": "Sì",
     "no": "No",
     "none": "—"
+  },
+  "cardMenu": {
+    "label": "Azioni della carta",
+    "look": "Guarda la carta",
+    "report": "Segnala un problema con questa carta"
   }
 }

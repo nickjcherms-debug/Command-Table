@@ -1024,12 +1024,33 @@
     "placeFile": "然后将生成的文件放入<code>client/public/card-data.json</code>并重新加载。",
     "title": "缺少牌张数据"
   },
+  "cardMenu": {
+    "label": "牌操作",
+    "look": "查看牌",
+    "report": "报告这张牌的问题"
+  },
   "cardReport": {
     "allPlayers": "全部",
     "allZones": "全部区域",
     "cancel": "取消",
     "emblemTag": "徽记",
     "empty": "当前视图中没有可报告的牌。",
+    "focus": {
+      "back": "选择另一张牌",
+      "coverage": "已理解 {{supported}}/{{total}} 项异能",
+      "done": "完成",
+      "includes": "一并发送：牌、它所在的位置、回合以及最近的对局日志。报告会在夜间与牌的真实文字进行核对。",
+      "notSent": "未发送。你可能已退出登录或处于离线状态，或已达到每天 20 条报告的上限。请重试。",
+      "optional": "（可选）",
+      "placeholder": "例如：它的攻击触发没有产生衍生物。",
+      "sent": "谢谢。可在大厅的“你的牌报告”中查看进度。",
+      "subtitle": "说明这张牌哪里出了问题。",
+      "turn": "第 {{turn}} 回合"
+    },
+    "pick": {
+      "list": "从列表中选择",
+      "prompt": "点击出问题的牌"
+    },
     "search": "搜寻牌…",
     "subtitle": "选择运行不正确的牌。",
     "title": "报告牌的问题",

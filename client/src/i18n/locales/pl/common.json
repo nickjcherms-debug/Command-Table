@@ -80,7 +80,8 @@
     "sections": {
       "view": "Widok",
       "tools": "Narzędzia",
-      "game": "Gra"
+      "game": "Gra",
+      "leave": "Opuść grę"
     },
     "reportCard": "Zgłoś kartę",
     "menu": "Menu gry",
@@ -112,7 +113,12 @@
     "backToDraft": "Wróć do draftu",
     "mainMenu": "Menu główne",
     "cards": "karty {{commit}}",
-    "cardDataTitle": "Dane kart: {{date}}"
+    "cardDataTitle": "Dane kart: {{date}}",
+    "close": "Zamknij menu",
+    "sectionsLabel": "Sekcje menu",
+    "reportFlag": "Zgłoś kartę: wybierz ją na stole",
+    "reportFlagCancel": "Przestań wybierać kartę do zgłoszenia",
+    "reportCardHint": "Wybierz kartę na stole i opisz, co poszło nie tak."
   },
   "volume": {
     "deviceBlocked": "Dźwięk niedostępny — serwer audio systemu nie odpowiada. Uruchom aplikację ponownie, aby spróbować jeszcze raz.",

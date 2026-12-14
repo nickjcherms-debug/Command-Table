@@ -264,7 +264,23 @@
     "emblemTag": "Emblemat",
     "allPlayers": "Wszyscy",
     "allZones": "Wszystkie strefy",
-    "cancel": "Anuluj"
+    "cancel": "Anuluj",
+    "pick": {
+      "prompt": "Kliknij kartę, która działała źle",
+      "list": "Wybierz z listy"
+    },
+    "focus": {
+      "subtitle": "Opisz, co poszło nie tak z tą kartą.",
+      "turn": "Tura {{turn}}",
+      "coverage": "Zrozumiane zdolności: {{supported}}/{{total}}",
+      "optional": "(opcjonalnie)",
+      "placeholder": "Na przykład: jej wyzwalacz ataku nie stworzył żetonu.",
+      "includes": "Wysyłane razem: karta, gdzie była, tura i ostatni dziennik gry. Zgłoszenia są w nocy porównywane z prawdziwym tekstem karty.",
+      "notSent": "Nie wysłano. Możesz być wylogowany lub offline albo osiągnąłeś dzienny limit 20 zgłoszeń. Spróbuj ponownie.",
+      "back": "Wybierz inną kartę",
+      "done": "Gotowe",
+      "sent": "Dziękujemy. Śledź je w sekcji Twoje zgłoszenia kart w hubie."
+    }
   },
   "board": {
     "reportCard": "Zgłoś problem z kartą",
@@ -3264,5 +3280,10 @@
     "yes": "Tak",
     "no": "Nie",
     "none": "—"
+  },
+  "cardMenu": {
+    "label": "Akcje karty",
+    "look": "Zobacz kartę",
+    "report": "Zgłoś problem z tą kartą"
   }
 }

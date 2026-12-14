@@ -83,6 +83,8 @@ import { GameBoard } from "../components/board/GameBoard.tsx";
 import { CardImage } from "../components/card/CardImage.tsx";
 import { GameCardPreview } from "../components/card/GameCardPreview.tsx";
 import { CardReportDialog } from "../components/card/CardReportDialog.tsx";
+import { CardReportPickLayer } from "../components/card/CardReportPickLayer.tsx";
+import { CardContextMenuHost } from "../components/board/CardContextMenuHost.tsx";
 import { isFocusTargetAvailable } from "../components/ui/focusTarget.ts";
 import { ActionButton } from "../components/board/ActionButton.tsx";
 import { ActionRailStatusRow } from "../components/board/ActionRailStatusRow.tsx";
@@ -1723,7 +1725,7 @@ function GamePageContent({
         // Anything else is considered the board background.
         if (
           target?.closest(
-            "button, a, input, select, textarea, [role='menuitem'], [role='menu'], [data-card-hover], [data-card-preview], [data-context-menu-ignore]",
+            "button, a, input, select, textarea, [role='menuitem'], [role='menu'], [data-card-hover], [data-object-id], [data-card-preview], [data-context-menu-ignore]",
           )
         ) {
           return;
@@ -2147,7 +2149,7 @@ function GamePageContent({
         debugClickModeButtonVisible={debugClickModeButtonVisible}
         onToggleDebugClickModeButtonVisible={toggleDebugClickModeButtonVisible}
         showReportCard={canReportCard}
-        onReportCardClick={() => useUiStore.getState().openCardReportDialog()}
+        onReportCardClick={() => useUiStore.getState().startCardReportPick()}
       />
       {/* Share the viewport stacking order with arrow portals while keeping
           the board's paint containment and the overlay subtree mounted. */}
@@ -2155,6 +2157,8 @@ function GamePageContent({
         <div className="game-no-select text-white" style={gamePageStyle}>
           <HelpSheet />
           <CardReportDialog returnFocusRef={gameMenuTriggerRef} />
+          {canReportCard && <CardReportPickLayer />}
+          {canReportCard && <CardContextMenuHost />}
 
           {/* The page's toast surface, not an online-only one: solo games raise
               toasts too (the native-engine fallback notice). Only online games get

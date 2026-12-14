@@ -14,6 +14,7 @@ import { canExportAuthoritativeState, useGameStore } from "../../stores/gameStor
 import { useUiStore } from "../../stores/uiStore.ts";
 
 import { TroubleshootingDialog } from "./TroubleshootingDialog";
+import { BuildInfoLine } from "../chrome/BuildInfoLine.tsx";
 
 type HelpSection = "Flow" | "Shortcuts" | "Recovery";
 
@@ -429,6 +430,7 @@ export function HelpSheet() {
                   </button>
                 </div>
                 {status && <p className="mt-2 text-xs text-emerald-300">{status}</p>}
+                <BuildInfoLine className="mt-4" />
               </section>
             </div>
           </motion.div>

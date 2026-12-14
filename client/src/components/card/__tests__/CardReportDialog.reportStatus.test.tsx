@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useCardImage } from "../../../hooks/useCardImage.ts";
@@ -34,7 +34,7 @@ vi.mock("../../../services/members/cardReports.ts", () => ({
  * oracle id: the reported-cards store lives for the session and is never
  * reset, so a shared card would carry one case's "Reported" into the next.
  */
-function openPickerOn(oracleId: string): void {
+function openPickerOn(oracleId: string, focus = false): void {
   const card = gameObjectFactory
     .onBattlefield()
     .named("Starship Enterprise")
@@ -47,14 +47,15 @@ function openPickerOn(oracleId: string): void {
     gameMode: "local",
     gameState: gameStateFactory.withPlayers(0, 1).withObjects(card).build(),
   });
-  useUiStore.setState({ cardReportDialogOpen: true });
+  useUiStore.setState({ cardReportDialogOpen: true, cardReportFocusId: focus ? card.id : null });
   render(<CardReportDialog />);
 }
 
-/** Tap the card's row, then confirm the report. */
-function reportTheCard(): void {
+/** Tap the card's row, which opens its report view, then send. */
+function reportTheCard(note = ""): void {
   fireEvent.click(screen.getByRole("button", { name: /Starship Enterprise/ }));
-  fireEvent.click(screen.getByRole("button", { name: "Report a problem" }));
+  if (note) fireEvent.change(screen.getByRole("textbox", { name: /What went wrong/ }), { target: { value: note } });
+  fireEvent.click(screen.getByRole("button", { name: "Send report" }));
 }
 
 beforeEach(() => {
@@ -69,24 +70,35 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
-  useUiStore.setState({ cardReportDialogOpen: false });
+  useUiStore.setState({ cardReportDialogOpen: false, cardReportFocusId: null });
   useGameStore.setState({ gameState: null, gameMode: null });
 });
 
 // The picker must not lock a row as "Reported" before the report was stored.
 describe("CardReportDialog report status", () => {
-  it("locks the row as Reported once the report was stored", async () => {
+  it("sends from the card's report view, then locks its row as Reported", async () => {
     vi.mocked(submitCardReport).mockResolvedValue(true);
     openPickerOn("oracle-picker-queued");
 
-    reportTheCard();
+    reportTheCard("Its trigger did nothing");
 
     expect(submitCardReport).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(submitCardReport).mock.calls[0][0]).toMatchObject({
+      name: "Starship Enterprise",
+      zone: "Battlefield",
+      note: "Its trigger did nothing",
+      supported: 1,
+      total: 2,
+    });
     expect(await screen.findByText("Reported ✓")).toBeInTheDocument();
+
+    // Back on the list, the row is locked.
+    fireEvent.click(screen.getByRole("button", { name: "Choose another card" }));
     expect(screen.queryByRole("button", { name: /Starship Enterprise/ })).toBeNull();
+    expect(screen.getByText("Reported ✓")).toBeInTheDocument();
   });
 
-  it("says Not sent for a report that was not stored, and keeps the row tappable", async () => {
+  it("says Not sent for a report that was not stored, and lets the player try again", async () => {
     vi.mocked(submitCardReport).mockResolvedValue(false);
     openPickerOn("oracle-picker-dropped");
     // Before the report, the idle row shows the parse fraction.
@@ -95,12 +107,19 @@ describe("CardReportDialog report status", () => {
     reportTheCard();
 
     expect(submitCardReport).toHaveBeenCalledTimes(1);
-    await waitFor(() => expect(screen.getByRole("button", { name: /Starship Enterprise/ })).toHaveTextContent("Not sent"));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/^Not sent/);
     expect(screen.queryByText(/Reported/)).toBeNull();
-    const row = screen.getByRole("button", { name: /Starship Enterprise/ });
-    expect(row).toHaveTextContent("Not sent");
-    // The label takes the parse fraction's place.
-    expect(row).not.toHaveTextContent("1/2");
-    expect(row).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Send report" })).toBeEnabled();
+  });
+
+  it("opens straight on one card when the dialog is given that card", () => {
+    vi.mocked(submitCardReport).mockResolvedValue(true);
+    openPickerOn("oracle-picker-focused", true);
+
+    expect(screen.getByRole("heading", { name: "Starship Enterprise" })).toBeInTheDocument();
+    expect(screen.getByText(/Battlefield/)).toHaveTextContent("1/2 abilities understood");
+    // The list is one step back, not on screen.
+    expect(screen.queryByRole("textbox", { name: "Search cards…" })).toBeNull();
+    expect(screen.queryByPlaceholderText("Search cards…")).toBeNull();
   });
 });

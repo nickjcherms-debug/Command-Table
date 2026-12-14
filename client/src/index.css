@@ -2012,6 +2012,20 @@ select.select-dark option:checked {
   outline-offset: -6px;
 }
 
+/* ---- Card report pick mode (HUD report flag) ----
+   While the player picks a card to report, every card outlines in gold and
+   the cursor says "choose". `CardReportPickLayer` sets the body attribute. */
+body[data-card-report-picking] [data-object-id] {
+  outline: 2px dashed rgba(233, 196, 106, 0.7);
+  outline-offset: 2px;
+  cursor: crosshair;
+}
+body[data-card-report-picking] [data-object-id]:hover {
+  outline-style: solid;
+  outline-color: var(--color-ember-bright);
+  box-shadow: 0 0 22px rgba(233, 196, 106, 0.45);
+}
+
 /* Native sliders, checkboxes and radios default to the browser's blue. Base
    layer, so a component's own accent-* utility still wins. */
 @layer base {
