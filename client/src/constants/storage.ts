@@ -32,6 +32,8 @@ export const STORAGE_KEY_PREFIX = "phase-deck:";
 
 /** Key for the currently selected/active deck name in localStorage */
 export const ACTIVE_DECK_KEY = "phase-active-deck";
+/** Saved Digimon decks (services/digimonDecks.ts), carried by the member backup. */
+export const DIGIMON_DECKS_KEY = "commandtable.digimon.decks";
 
 /** Sentinel stored as the active deck when setup should randomize at game start. */
 export const RANDOM_DECK_SELECTION = "__phase_random_deck__";
@@ -162,6 +164,7 @@ export function isUserOwnedStorageKey(key: string): boolean {
     key === ACTIVE_DECK_KEY ||
     key === FEED_SUBSCRIPTIONS_KEY ||
     key === FEED_DECK_ORIGINS_KEY ||
+    key === DIGIMON_DECKS_KEY ||
     key.startsWith(STORAGE_KEY_PREFIX)
   );
 }
