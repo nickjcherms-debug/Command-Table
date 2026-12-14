@@ -457,74 +457,61 @@ test("migration rejects missing, renamed, expression, duplicate and partial hist
 });
 
 function integrationShell() {
-  const workflow = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
-  const frontend = workflow.split("  frontend:\n")[1].split("\n  draft-match-wasm-proof:")[0];
-  // Checkout is SHA-pinned per scripts/check_action_pins.py; the load-bearing
-  // part here is fetch-depth: 0 (full history for the protocol base lookup).
-  assert.match(frontend, /uses: actions\/checkout@[0-9a-f]{40} # v[0-9]+\.[0-9]+\.[0-9]+\n        with:\n          fetch-depth: 0/);
+  const workflow = readFileSync(join(root, ".github/workflows/pr-checks.yml"), "utf8");
+  const frontend = workflow.split("  frontend:\n")[1].split("\n  lobby-worker:")[0];
+  assert.match(workflow, /^  pull_request:$/m);
   assert.match(frontend, /run: node --test scripts\/protocol-versions.test.mjs scripts\/engine-fingerprint.test.mjs/);
-  assert.match(workflow.split("  pull_request:")[0], /- 'protocol\/\*\*'/);
   const blocks = [...frontend.matchAll(/      - name: Protocol integration history\n([\s\S]*?)(?=\n      - name:)/g)];
   assert.equal(blocks.length, 1);
   const block = blocks[0][1];
-  for (const [key, field] of [["EVENT", "event_name"], ["PR_BASE", "event.pull_request.base.sha"],
-    ["MERGE_BASE", "event.merge_group.base_sha"], ["PUSH_BASE", "event.before"]]) {
-    assert.ok(block.includes("PROTOCOL_" + key + ": ${{ github." + field + " }}"));
-  }
+  assert.match(block, /PROTOCOL_BASE: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/);
+  assert.match(block, /PROTOCOL_BASE_BRANCH: \$\{\{ github\.event\.repository\.default_branch \}\}/);
   assert.doesNotMatch(block, /continue-on-error:|\n\s+if:/);
-  const shell = block.split("        run: |\n")[1].split("\n").map((line) => line.replace(/^          /, "")).join("\n");
+  const shell = block.split("        run: |\n")[1].split("\n").map((line) => line.slice(10)).join("\n");
   assert.ok(shell.trim());
   return shell;
 }
 
-function runIntegration(path, env) {
-  return spawnSync("bash", ["-c", integrationShell()], {
-    cwd: path, encoding: "utf8", env: { ...process.env, PROTOCOL_PR_BASE: "", PROTOCOL_MERGE_BASE: "", PROTOCOL_PUSH_BASE: "", ...env },
+function runIntegration(path, base, event = "pull_request") {
+  return spawnSync("bash", ["-e", "-o", "pipefail", "-c", integrationShell()], {
+    cwd: path,
+    encoding: "utf8",
+    env: { ...process.env, GITHUB_EVENT_NAME: event, PROTOCOL_BASE: base, PROTOCOL_BASE_BRANCH: "main" },
   });
 }
 
-test("actual CI shell selects each event snapshot and enforces even nonancestor push history", (t) => {
+test("actual PR workflow checks the exact event base and rejects invalid bases", (t) => {
   const path = fixture(t);
   ownershipFixture(path);
   git(path, "init", "-b", "main");
   const initial = commit(path);
-  const branches = [];
-  for (const event of ["pull_request", "merge_group", "push"]) {
-    git(path, "checkout", "-b", event, initial);
-    const file = record(path);
-    branches.push({ event, file, bytes: readFileSync(file), sha: commit(path) });
-  }
+  git(path, "checkout", "-b", "event-base", initial);
+  const file = record(path);
+  const bytes = readFileSync(file);
+  const base = commit(path);
   git(path, "checkout", "main");
-  for (const { file, bytes } of branches) writeFileSync(file, bytes);
   git(path, "update-ref", "refs/remotes/origin/main", initial);
-  const fields = { PROTOCOL_PR_BASE: branches[0].sha, PROTOCOL_MERGE_BASE: branches[1].sha, PROTOCOL_PUSH_BASE: branches[2].sha };
-  for (const { event, file, bytes, sha } of branches) {
-    const env = { ...fields, PROTOCOL_EVENT: event };
-    let result = runIntegration(path, env);
-    assert.equal(result.status, 0, result.stderr);
-    rmSync(file);
-    result = runIntegration(path, env);
+  writeFileSync(file, bytes);
+  generateProtocolVersions(path);
+
+  const accepted = runIntegration(path, base);
+  assert.equal(accepted.status, 0, accepted.stderr);
+  rmSync(file);
+  const rejected = runIntegration(path, base);
+  assert.notEqual(rejected.status, 0);
+  assert.ok(rejected.stderr.includes(file.split("/").at(-1)) && rejected.stderr.includes(base), rejected.stderr);
+
+  for (const invalid of ["", "invalid", "0".repeat(40)]) {
+    const result = runIntegration(path, invalid);
     assert.notEqual(result.status, 0);
-    assert.ok(result.stderr.includes(file.split("/").at(-1)) && result.stderr.includes(sha), result.stderr);
-    writeFileSync(file, bytes);
+    assert.match(result.stderr, /Invalid protocol base/);
   }
-  for (const [event, field] of [["push", "PROTOCOL_PUSH_BASE"], ["pull_request", "PROTOCOL_PR_BASE"], ["merge_group", "PROTOCOL_MERGE_BASE"]]) {
-    for (const invalid of ["", "invalid", "f".repeat(40), ...(event === "push" ? [] : ["0".repeat(40)])]) {
-      const result = runIntegration(path, { ...fields, PROTOCOL_EVENT: event, [field]: invalid });
-      assert.notEqual(result.status, 0, `${event} ${invalid}`);
-      assert.match(result.stderr, /Invalid protocol base|origin|remote/);
-    }
-  }
-  assert.notEqual(runIntegration(path, { ...fields, PROTOCOL_EVENT: "unknown" }).status, 0);
-  const firstPush = { ...fields, PROTOCOL_EVENT: "push", PROTOCOL_PUSH_BASE: "0".repeat(40) };
-  const bootstrap = runIntegration(path, firstPush);
-  assert.equal(bootstrap.status, 0, bootstrap.stderr);
-  assert.match(bootstrap.stdout, /Branch creation has no predecessor/);
-  writeFileSync(join(path, "client/src/network/protocol.ts"), "export const WIRE_PROTOCOL_VERSION = 141;\n");
-  assert.notEqual(runIntegration(path, firstPush).status, 0);
+  const missing = runIntegration(path, "f".repeat(40));
+  assert.notEqual(missing.status, 0);
+  assert.match(missing.stderr, /origin|remote/);
 });
 
-test("actual CI shell fetches the exact absent base from origin", (t) => {
+test("actual workflow fetches the exact PR base and uses the default branch on dispatch", (t) => {
   const origin = fixture(t);
   ownershipFixture(origin);
   git(origin, "init", "-b", "main");
@@ -536,15 +523,20 @@ test("actual CI shell fetches the exact absent base from origin", (t) => {
   git(path, "init", "-b", "main");
   commit(path);
   git(path, "remote", "add", "origin", origin);
-  assert.throws(() => git(path, "cat-file", "-e", `${base}^{commit}`));
+  assert.throws(() => git(path, "cat-file", "-e", base + "^{commit}"));
   const current = join(path, "protocol/changes", file.split("/").at(-1));
   copyFileSync(file, current);
-  const env = { PROTOCOL_EVENT: "push", PROTOCOL_PUSH_BASE: base };
-  const result = runIntegration(path, env);
+  generateProtocolVersions(path);
+  const result = runIntegration(path, base);
   assert.equal(result.status, 0, result.stderr);
-  git(path, "cat-file", "-e", `${base}^{commit}`);
+  git(path, "cat-file", "-e", base + "^{commit}");
+  const dispatch = runIntegration(path, "", "workflow_dispatch");
+  assert.equal(dispatch.status, 0, dispatch.stderr);
   rmSync(current);
-  assert.notEqual(runIntegration(path, env).status, 0);
+  assert.notEqual(runIntegration(path, base).status, 0);
+  const dispatchWithoutRecord = runIntegration(path, "", "workflow_dispatch");
+  assert.notEqual(dispatchWithoutRecord.status, 0);
+  assert.ok(dispatchWithoutRecord.stderr.includes(base), dispatchWithoutRecord.stderr);
 });
 
 test("history refuses malformed historical entries and current record symlinks", (t) => {

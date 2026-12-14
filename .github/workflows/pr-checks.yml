@@ -103,6 +103,26 @@ jobs:
           node-version: 24
           cache: pnpm
           cache-dependency-path: client/pnpm-lock.yaml
+      - name: Protocol integration history
+        env:
+          PROTOCOL_BASE: ${{ github.event.pull_request.base.sha }}
+          PROTOCOL_BASE_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          # The upstream sync starts these checks via workflow_dispatch.
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            git fetch --no-tags --depth=1 origin "refs/heads/$PROTOCOL_BASE_BRANCH"
+            PROTOCOL_BASE="$(git rev-parse --verify FETCH_HEAD)"
+          fi
+          if [[ ! "$PROTOCOL_BASE" =~ ^[0-9a-f]{40}$ || "$PROTOCOL_BASE" == 0000000000000000000000000000000000000000 ]]; then
+            echo "Invalid protocol base: $PROTOCOL_BASE" >&2
+            exit 1
+          fi
+          if ! git cat-file -e "$PROTOCOL_BASE^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$PROTOCOL_BASE"
+          fi
+          node scripts/check-protocol-version.mjs --base "$PROTOCOL_BASE"
+      - name: Protocol and engine fingerprint tests
+        run: node --test scripts/protocol-versions.test.mjs scripts/engine-fingerprint.test.mjs
       - name: Install dependencies
         run: cd client && pnpm install --frozen-lockfile
       - name: Lint

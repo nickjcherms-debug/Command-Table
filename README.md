@@ -39,7 +39,7 @@ Requirements: Rust (see `rust-toolchain.toml`), Node 24 + pnpm, and the `wasm32-
 cd client && pnpm dev       # http://localhost:5173
 ```
 
-Deck import and Archidekt sync run in the Cloudflare Worker in `lobby-worker/` (`npx wrangler dev`), which the dev server proxies.
+Deck import and Archidekt sync run in the Cloudflare Worker in `lobby-worker/`. Run `npx wrangler dev` from that directory to use it through the client dev server's proxy. See the [game directory](games/README.md) for Digimon, Lorcana, and One Piece previews.
 
 ## Deployment (Cloudflare)
 
@@ -50,19 +50,21 @@ Deck import and Archidekt sync run in the Cloudflare Worker in `lobby-worker/` (
 | Web client | Worker `command-table` static assets (`client/wrangler.jsonc`) → `commandtable.win` |
 | Card data, rulings, engine WASM | R2 bucket `commandtable-data` → `data.commandtable.win` |
 | Lobby, deck import, Archidekt sync | Worker `commandtable-lobby` → `lobby.commandtable.win` |
+| Card report triage | Worker `commandtable-reports` |
+| Accounts, deck sync, and social data | Supabase |
 
 Required repository secrets: `CLOUDFLARE_API_TOKEN` (R2 and Workers edit permissions) and `CLOUDFLARE_ACCOUNT_ID`. See `docs/DEPLOY-COMMANDTABLE.md` for the one-time Cloudflare setup.
 
 ## Project layout
 
-| Path | What's there |
+| Change | Start here |
 |---|---|
-| `crates/engine` | Rules engine: game state, stack, combat, layers, triggers |
-| `crates/phase-parser` | Oracle-text parser that turns card text into typed abilities |
-| `crates/phase-ai` | AI opponents: search, evaluation, Commander politics |
-| `crates/engine-wasm` | WebAssembly bindings used by the browser client |
-| `client/` | React + TypeScript game client |
-| `lobby-worker/` | Cloudflare Worker: lobby, deck import, deck feeds |
+| Magic rules, Oracle parsing, AI, or browser bindings | [Rust workspace](crates/) |
+| Hub, account screens, or Magic UI | [React client](client/src/) |
+| Digimon, Lorcana, or One Piece | [Game directory](games/README.md) |
+| Lobby, deck imports, or card reports | [Lobby Worker](lobby-worker/) and [reports Worker](reports-worker/) |
+| Accounts, platform data, or database policies | [Supabase SQL](supabase/) |
+| Build, deploy, or upstream sync | [Repository guide](docs/REPOSITORY.md) |
 
 ## Legal
 
