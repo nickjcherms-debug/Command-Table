@@ -24,7 +24,7 @@ fn date_is_shaped(value: &str) -> bool {
 
 #[test]
 fn data_file_parses_under_the_new_schema() {
-    assert_eq!(load_lists().version, "2026-02-09-wotc");
+    assert_eq!(load_lists().version, "2026-12-14-wotc");
 }
 
 #[test]
