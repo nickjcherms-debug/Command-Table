@@ -190,6 +190,15 @@ export function DigimonTable(props: DigimonTableProps) {
             )}
           </AnimatePresence>
 
+          {/* In the page flow right above the hand, so it never covers the hand. */}
+          <AnimatePresence>
+            {!view.gameOver && (
+              <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} className="mx-auto w-full max-w-xl">
+                <SeatPrompt view={view} seat={seat} decision={decision} cards={cards} submit={submit} />
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           <section aria-label={t("table.hand")} className="-mx-2 overflow-x-auto px-2 pb-2 pt-3">
             <div className="flex min-w-min justify-center">
               <AnimatePresence initial={false}>
@@ -275,18 +284,6 @@ export function DigimonTable(props: DigimonTableProps) {
           </div>
         </div>
       )}
-
-      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-3">
-        <div className="pointer-events-auto w-full max-w-xl">
-          <AnimatePresence>
-            {!view.gameOver && (
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }}>
-                <SeatPrompt view={view} seat={seat} decision={decision} cards={cards} submit={submit} />
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      </div>
 
       {props.rejection && (
         <div role="alert" className="fixed right-4 top-16 z-50 flex items-center gap-3 rounded border border-[#e5483d] bg-[#1a0c0c] px-3 py-2 text-sm">
