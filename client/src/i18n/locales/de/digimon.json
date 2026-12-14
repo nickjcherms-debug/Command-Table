@@ -70,7 +70,9 @@
     "inspectHint": "Tippe oder zeige auf eine Karte, um sie zu lesen.",
     "effect": "Effekt",
     "inherited": "Vererbter Effekt",
-    "securityEffect": "Sicherheitseffekt"
+    "securityEffect": "Sicherheitseffekt",
+    "copyMatchLog": "Spielprotokoll kopieren",
+    "matchLogCopied": "Protokoll kopiert: bitte in Issue #47 einfügen"
   },
   "actions": {
     "play": "Spielen ({{cost}} Speicher)",

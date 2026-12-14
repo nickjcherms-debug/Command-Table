@@ -70,7 +70,9 @@
     "inspectHint": "点击或悬停卡牌即可查看。",
     "effect": "效果",
     "inherited": "进化源效果",
-    "securityEffect": "安防效果"
+    "securityEffect": "安防效果",
+    "copyMatchLog": "复制对局日志",
+    "matchLogCopied": "已复制日志：请粘贴到 Issue #47"
   },
   "actions": {
     "play": "登场（{{cost}} 内存）",

@@ -224,7 +224,15 @@ export type WorkerRequest =
   | { id: number; type: "cards"; cardIds: string[] }
   | { id: number; type: "start"; seed: number; seats: [SeatSetup, SeatSetup] }
   | { id: number; type: "submit"; seat: Seat; intent: Intent }
-  | { id: number; type: "end" };
+  | { id: number; type: "end" }
+  | { id: number; type: "log" };
+
+/** Everything needed to replay a match in Node: `node games/digimon/build.mjs --replay <file>`. */
+export interface MatchLog {
+  seed: number;
+  seats: unknown[];
+  intents: { seat: Seat; intent: Intent }[];
+}
 
 export type WorkerMessage =
   | { type: "result"; id: number; value: unknown }

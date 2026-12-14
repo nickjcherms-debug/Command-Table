@@ -70,7 +70,9 @@
     "inspectHint": "カードをタップするかポインターを合わせると内容を確認できます。",
     "effect": "効果",
     "inherited": "進化元効果",
-    "securityEffect": "セキュリティ効果"
+    "securityEffect": "セキュリティ効果",
+    "copyMatchLog": "対戦ログをコピー",
+    "matchLogCopied": "ログをコピーしました：Issue #47 に貼り付けてください"
   },
   "actions": {
     "play": "登場（メモリー{{cost}}）",

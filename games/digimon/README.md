@@ -27,7 +27,7 @@ replaces only the server plumbing.
 | Upstream | Browser build |
 |---|---|
 | `node:crypto` SHA-256 / HMAC (seeded shuffles) | `@noble/hashes`, byte-identical digests (`shims/node.mjs`) |
-| `node:async_hooks` `AsyncLocalStorage` | a synchronous scope stack (see Known limits) |
+| `node:async_hooks` `AsyncLocalStorage` | a scope that follows promise continuations (see Known limits) |
 | `Buffer`, `process`, timer `unref()` | globals from `shims/globals.mjs` |
 | bot search in a `worker_threads` pool | runs on the calling thread (`overlay/runLiveSearchInThread.ts`); the client runs the whole engine in a Web Worker |
 | engine fingerprint hashed from source files | the pinned commit (`overlay/getEngineCodeFingerprint.ts`) |
@@ -62,15 +62,16 @@ same check on every pull request that touches this folder.
   room's clients. A local match has no such reports, so the session paces bots with
   a plain think delay (`BOT_PACE_SCALE` of Aegis's timings), the same way Aegis's
   headless harness drives them.
-- **Same-device wedge (open).** In some two-person matches the engine stops mid-effect
-  and nobody can act. It has been seen after a triggered `<Delay>` from Saneiketsu
-  Invitation. The table shows a notice after 15 seconds and logs what the engine was
-  resolving. It has not been reproduced outside the page yet.
-- **Async scopes.** Browsers have no `AsyncLocalStorage`, so the shim keeps scopes on a
-  synchronous stack, and a scope set around an `await` does not follow the
-  continuation. Under Node the bundle uses the real one. Scripted matches finish
-  under both, but the same seed can play out differently, so some continuous effects
-  that span awaited steps may resolve differently in the browser.
+- **Same-device wedge (#47).** Some two-person matches stopped mid-effect, seen after a
+  triggered `<Delay>` from Saneiketsu Invitation. The likely cause was the async-scope
+  gap below, now fixed. If it happens again, the table's stall notice has **Copy match
+  log**: save it to a file and run `node games/digimon/replay.mjs <file>` to replay the
+  match in Node with the real `AsyncLocalStorage`.
+- **Async scopes.** Browsers have no `AsyncLocalStorage`. The bundle is built with
+  async/await lowered to promise chains, and the shim (`shims/node.mjs`) carries the
+  current scope through every `then`, `setTimeout` and `queueMicrotask`, so a scope set
+  around an `await` follows its continuation as in Node (`shims/node.test.mjs`). Under
+  Node the bundle uses the real one.
 - **Bundle size.** About 17 MB minified (2 MB gzipped), mostly card modules and card
   data. The client will load it lazily, only on the Digimon routes.
 - **Card text and art** belong to Bandai. They are not part of Aegis's MIT license

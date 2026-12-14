@@ -2,6 +2,7 @@ import type {
   CardInfo,
   Intent,
   IntentResult,
+  MatchLog,
   MatchSnapshot,
   PrebuiltDeck,
   Seat,
@@ -62,6 +63,11 @@ export class DigimonEngine {
 
   submit(seat: Seat, intent: Intent): Promise<IntentResult> {
     return this.request({ type: "submit", seat, intent });
+  }
+
+  /** The running match's seed, seats and intents (see MatchLog). */
+  log(): Promise<MatchLog | null> {
+    return this.request({ type: "log" });
   }
 
   end(): Promise<boolean> {

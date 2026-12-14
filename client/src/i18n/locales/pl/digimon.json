@@ -70,7 +70,9 @@
     "inspectHint": "Dotknij karty lub najedź na nią, aby ją przeczytać.",
     "effect": "Efekt",
     "inherited": "Efekt dziedziczony",
-    "securityEffect": "Efekt ochrony"
+    "securityEffect": "Efekt ochrony",
+    "copyMatchLog": "Kopiuj dziennik meczu",
+    "matchLogCopied": "Skopiowano dziennik: wklej go w zgłoszeniu #47"
   },
   "actions": {
     "play": "Zagraj ({{cost}} pamięci)",

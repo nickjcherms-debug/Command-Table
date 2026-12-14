@@ -70,7 +70,9 @@
     "inspectHint": "Toque ou passe o cursor sobre uma carta para lê-la.",
     "effect": "Efeito",
     "inherited": "Efeito herdado",
-    "securityEffect": "Efeito de segurança"
+    "securityEffect": "Efeito de segurança",
+    "copyMatchLog": "Copiar registro da partida",
+    "matchLogCopied": "Registro copiado: cole no issue #47"
   },
   "actions": {
     "play": "Jogar ({{cost}} de memória)",

@@ -70,7 +70,9 @@
     "inspectHint": "Tap or hover a card to read it.",
     "effect": "Effect",
     "inherited": "Inherited effect",
-    "securityEffect": "Security effect"
+    "securityEffect": "Security effect",
+    "copyMatchLog": "Copy match log",
+    "matchLogCopied": "Match log copied: paste it into issue #47"
   },
   "actions": {
     "play": "Play ({{cost}} memory)",

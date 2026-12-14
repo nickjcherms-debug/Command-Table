@@ -73,6 +73,8 @@ export function useDigimonMatch() {
     void engineRef.current?.submit(seat, intent);
   }, []);
 
+  const matchLog = useCallback(async () => JSON.stringify(await engineRef.current?.log(), null, 1), []);
+
   const leave = useCallback(async () => {
     await engineRef.current?.end();
     setMatch(null);
@@ -82,5 +84,5 @@ export function useDigimonMatch() {
     setMatch((current) => (current ? { ...current, lastRejection: null } : current));
   }, []);
 
-  return { status, error, decks, cards, match, loadCards, start, submit, leave, clearRejection };
+  return { status, error, decks, cards, match, loadCards, start, submit, leave, clearRejection, matchLog };
 }
