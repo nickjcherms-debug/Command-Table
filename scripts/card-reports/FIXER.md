@@ -22,7 +22,8 @@ mechanics, patches the engine and merges the fix when every guardrail passes.
   `crates/engine/tests/integration/` registered in the right shard root.
 - **Scope:** only `crates/engine/`, `crates/phase-ast/`, `crates/phase-parser/`.
   Anything else (client, lobby, Supabase, workflows, scripts, secrets) means the
-  card needs the owner: stop and hand it over (below).
+  card needs the owner: stop and hand it over (below). Workflow-failure fixes
+  (step 7) may touch any file except secrets, and are never merged by you.
 - Never merge, close or edit anything that is not this run's own work.
 - The sandbox cannot build the engine (it runs out of memory). Run
   `cargo fmt --all`, then let the PR checks build and test.
@@ -73,5 +74,17 @@ mechanics, patches the engine and merges the fix when every guardrail passes.
    the allowed crates, or you are not sure the card is wrong: leave the PR open
    as a draft (if any), add `needs-owner`, remove `fixing`, and comment what you
    found and what is left.
-7. Finish with a short summary of the night: fixed, played correctly, handed
+7. **Workflow failures** (after the cards): the workflow doctor files an issue
+   labelled `workflow-failure` for each failing step of a deploy or scheduled
+   run (`.github/workflows/workflow-doctor.yml`). For up to **2** open ones
+   without a linked PR, oldest first:
+   1. Read the issue, the run's job log (`gh api $R/actions/jobs/<id>/logs`)
+      and the workflow and scripts it ran. Find the root cause; the issue's
+      "Seen before" hint names the usual fix.
+   2. Fix it on branch `workflow-fix/<issue>-<slug>` and open a PR that says
+      `Fixes #<issue>`, what failed, why, and how the fix was checked.
+   3. **Never merge these.** Comment the PR link on the issue and leave it for
+      the owner. A runner crash, a Cloudflare outage or a missing secret is
+      not a code fix: comment what the owner needs to do instead.
+8. Finish with a short summary of the night: fixed, played correctly, handed
    to the owner, and what was left for tomorrow.
