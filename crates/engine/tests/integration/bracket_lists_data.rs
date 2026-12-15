@@ -182,23 +182,40 @@ fn correction_c_records_the_game_changer_overlap() {
             BracketCardClass::EfficientTutors
         ),
         BTreeSet::from([
+            "demonic consultation",
             "demonic tutor",
             "enlightened tutor",
             "imperial seal",
             "mystical tutor",
+            "tainted pact",
             "vampiric tutor",
             "worldly tutor",
         ])
     );
 }
 
+/// The December 14, 2026 list: the February list's 53, less 4 removals, plus
+/// 10 additions (two of them unbanned that day).
 #[test]
-fn game_changers_list_is_the_verified_53() {
+fn game_changers_list_is_the_verified_59() {
     let lists = load_lists();
     let names = &lists.get(BracketCardClass::GameChangers).unwrap().names;
-    assert_eq!(names.len(), 53);
-    for name in ["farewell", "biorhythm", "tergrid, god of fright"] {
+    assert_eq!(names.len(), 59);
+    for name in [
+        "farewell",
+        "griselbrand",
+        "mana drain",
+        "tergrid, god of fright",
+    ] {
         assert!(names.contains(name));
+    }
+    for removed in [
+        "biorhythm",
+        "coalition victory",
+        "consecrated sphinx",
+        "panoptic mirror",
+    ] {
+        assert!(!names.contains(removed));
     }
     assert!(!names.contains("tergrid, god of fright // tergrid's lantern"));
 }
