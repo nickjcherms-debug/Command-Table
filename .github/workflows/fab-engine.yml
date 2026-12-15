@@ -1,0 +1,42 @@
+# Builds the browser Flesh and Blood engine and its card database from the
+# pinned tcg-engines commit (games/fab/upstream.json), tests the card database
+# builder, and plays AI-vs-AI matches in Node and headless Chromium.
+name: Flesh and Blood engine
+
+on:
+  pull_request:
+    paths:
+      - "games/fab/**"
+      - ".github/workflows/fab-engine.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: fab-engine-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-smoke:
+    name: Build and smoke match
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        with:
+          version: 10
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+      - name: Install build tools
+        working-directory: games/fab
+        run: pnpm install --frozen-lockfile
+      - name: Install Chromium
+        working-directory: games/fab
+        run: pnpm exec playwright install --with-deps chromium-headless-shell
+      - name: Test the card database builder
+        run: node --test games/fab/build.test.mjs
+      - name: Build and play smoke matches
+        run: node games/fab/build.mjs --smoke
