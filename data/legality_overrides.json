@@ -1,0 +1,23 @@
+{
+  "description": "Announced card legality changes to apply ahead of MTGJSON data updates",
+  "overrides": [
+    {
+      "card": "Griselbrand",
+      "format": "commander",
+      "status": "legal",
+      "source": {
+        "url": "https://magic.wizards.com/en/news/announcements/commander-banned-and-restricted-december-14-2026",
+        "published": "2026-12-14"
+      }
+    },
+    {
+      "card": "Sylvan Primordial",
+      "format": "commander",
+      "status": "legal",
+      "source": {
+        "url": "https://magic.wizards.com/en/news/announcements/commander-banned-and-restricted-december-14-2026",
+        "published": "2026-12-14"
+      }
+    }
+  ]
+}

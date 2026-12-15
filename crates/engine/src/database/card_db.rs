@@ -7,7 +7,7 @@ use std::sync::{Arc, OnceLock};
 use serde::{Deserialize, Serialize};
 
 use super::bracket_lists::{BracketLists, BracketSignals};
-use super::legality::{normalize_legalities, CardLegalities, LegalityFormat, LegalityStatus};
+use super::legality::{card_legalities, CardLegalities, LegalityFormat, LegalityStatus};
 use super::mtgjson::Ruling;
 use crate::game::bracket_estimate::BracketAxis;
 use crate::types::card::{CardFace, CardRules, LayoutKind, PrintedCardRef};
@@ -435,7 +435,7 @@ impl CardDatabase {
                 rulings_index.insert(storage_key.clone(), entry.rulings);
             }
 
-            let normalized = normalize_legalities(&entry.legalities);
+            let normalized = card_legalities(&export_key, &entry.legalities);
             if !normalized.is_empty() {
                 legalities.insert(storage_key.clone(), normalized);
             }

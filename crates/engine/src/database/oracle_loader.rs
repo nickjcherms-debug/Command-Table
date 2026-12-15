@@ -7,7 +7,7 @@ use crate::database::card_db::{
     build_name_alias_index, build_search_face_keys, collect_creature_type_vocabulary, CardDatabase,
     FaceIndex,
 };
-use crate::database::legality::normalize_legalities;
+use crate::database::legality::card_legalities;
 use crate::database::mtgjson::{load_atomic_cards, AtomicCardsFile};
 use crate::database::name_copy_gate::gate_unmaterializable_name_copies;
 use crate::database::synthesis::{
@@ -45,11 +45,11 @@ pub(crate) fn load_from_atomic_cards(atomic: AtomicCardsFile) -> CardDatabase {
             let face_a = build_oracle_face_multi(&faces[0], oracle_id.clone());
             let face_b = build_oracle_face_multi(&faces[1], oracle_id.clone());
             let mut legalities_by_name = HashMap::new();
-            let legalities_a = normalize_legalities(&faces[0].legalities);
+            let legalities_a = card_legalities(&faces[0].name, &faces[0].legalities);
             if !legalities_a.is_empty() {
                 legalities_by_name.insert(face_a.name.to_lowercase(), legalities_a);
             }
-            let legalities_b = normalize_legalities(&faces[1].legalities);
+            let legalities_b = card_legalities(&faces[1].name, &faces[1].legalities);
             if !legalities_b.is_empty() {
                 legalities_by_name.insert(face_b.name.to_lowercase(), legalities_b);
             }
@@ -117,7 +117,7 @@ pub(crate) fn load_from_atomic_cards(atomic: AtomicCardsFile) -> CardDatabase {
                     .push(key.clone());
                 face_order_index.insert(key.clone(), 0);
             }
-            let card_legalities = normalize_legalities(&faces[0].legalities);
+            let face_legalities = card_legalities(&faces[0].name, &faces[0].legalities);
             let rules = CardRules {
                 layout: CardLayout::Single(face.clone()),
                 meld_with: None,
@@ -133,8 +133,8 @@ pub(crate) fn load_from_atomic_cards(atomic: AtomicCardsFile) -> CardDatabase {
                     },
                 );
             }
-            if !card_legalities.is_empty() {
-                legalities.insert(key, card_legalities);
+            if !face_legalities.is_empty() {
+                legalities.insert(key, face_legalities);
             }
         }
     }

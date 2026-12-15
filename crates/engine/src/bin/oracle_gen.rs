@@ -8,7 +8,7 @@ use std::thread;
 use serde::{Deserialize, Serialize};
 
 use engine::database::card_data_provenance::CardDataProvenance;
-use engine::database::legality::{legalities_to_export_map, normalize_legalities};
+use engine::database::legality::{card_legalities, legalities_to_export_map};
 use engine::database::mtgjson::{
     load_atomic_cards_from_bytes, load_card_types, AtomicCard, AtomicCardsFile, Ruling, SetCard,
     SetFile,
@@ -891,7 +891,8 @@ fn build_card_work<'a>(
             }
             stamp_token_source_metadata(&mut face, source, ctx.token_source_metadata);
             let key = face.name.to_lowercase();
-            let legalities = legalities_to_export_map(&normalize_legalities(&source.legalities));
+            let legalities =
+                legalities_to_export_map(&card_legalities(&source.name, &source.legalities));
 
             if card_face_has_unimplemented_parts(&face) {
                 work.unimplemented_faces += 1;
@@ -929,7 +930,7 @@ fn build_card_work<'a>(
         for (face, source) in layout_faces(&layout).iter().zip(faces.iter()) {
             legalities_by_face.insert(
                 face.name.to_lowercase(),
-                legalities_to_export_map(&normalize_legalities(&source.legalities)),
+                legalities_to_export_map(&card_legalities(&source.name, &source.legalities)),
             );
         }
 
@@ -1000,7 +1001,8 @@ fn build_card_work<'a>(
         }
         stamp_token_source_metadata(&mut face, &faces[0], ctx.token_source_metadata);
         let key = face.name.to_lowercase();
-        let legalities = legalities_to_export_map(&normalize_legalities(&faces[0].legalities));
+        let legalities =
+            legalities_to_export_map(&card_legalities(&faces[0].name, &faces[0].legalities));
 
         if card_face_has_unimplemented_parts(&face) {
             work.unimplemented_faces += 1;
