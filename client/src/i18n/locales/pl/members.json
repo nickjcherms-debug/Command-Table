@@ -1,15 +1,8 @@
 {
   "wall": {
     "tagline": "Prywatny stół dla znajomych",
-    "title": "Tylko dla członków",
-    "body": "CommandTable działa tylko na zaproszenie. Zaloguj się kontem Google, na które wysłano zaproszenie.",
-    "signIn": "Zaloguj się przez Google",
-    "notInvited": "Tego konta Google nie ma na liście zaproszonych. Poproś właściciela o zaproszenie, a potem zaloguj się zaproszonym adresem.",
     "disabled": "Twój dostęp został wyłączony. Skontaktuj się z właścicielem, jeśli to pomyłka.",
-    "error": "Nie udało się potwierdzić członkostwa. Sprawdź połączenie i spróbuj ponownie.",
-    "retry": "Spróbuj ponownie",
-    "signOut": "Wyloguj się",
-    "checking": "Sprawdzanie członkostwa…"
+    "signOut": "Wyloguj się"
   },
   "admin": {
     "title": "Członkowie",

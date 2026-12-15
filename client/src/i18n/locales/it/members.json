@@ -1,15 +1,8 @@
 {
   "wall": {
     "tagline": "Un tavolo privato tra amici",
-    "title": "Solo membri",
-    "body": "CommandTable è solo su invito. Accedi con l'account Google a cui è stato inviato l'invito.",
-    "signIn": "Accedi con Google",
-    "notInvited": "Quell'account Google non è nella lista degli invitati. Chiedi un invito al proprietario, poi accedi con l'email invitata.",
     "disabled": "Il tuo accesso è stato disattivato. Chiedi al proprietario se pensi sia un errore.",
-    "error": "Non siamo riusciti a confermare la tua iscrizione. Controlla la connessione e riprova.",
-    "retry": "Riprova",
-    "signOut": "Esci",
-    "checking": "Verifica dell'iscrizione…"
+    "signOut": "Esci"
   },
   "admin": {
     "title": "Membri",

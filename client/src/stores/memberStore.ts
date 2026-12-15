@@ -3,9 +3,9 @@ import { create } from "zustand";
 import { getSupabaseClient, isSupabaseConfigured } from "../services/cloudSync/supabaseClient";
 
 /**
- * Who may use the site (private, invite-only platform: supabase/platform.sql).
- * The database is the authority: it refuses uninvited sign-ups and scopes every
- * table to active members. This store only decides what to SHOW.
+ * The signed-in visitor's membership (supabase/platform.sql). Sign-up is open;
+ * the database scopes every table to active members, and this store only
+ * decides what to SHOW.
  */
 export type MemberRole = "owner" | "admin" | "player";
 
@@ -107,10 +107,3 @@ export const useMemberStore = create<MemberState>()((set) => ({
     void client.rpc("touch_last_seen");
   },
 }));
-
-/** Supabase returns here with an error when the sign-up trigger refuses an email. */
-export function signInErrorFromUrl(location: Location = window.location): string | null {
-  const params = new URLSearchParams(location.search);
-  const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
-  return params.get("error_description") ?? hash.get("error_description");
-}

@@ -4,9 +4,7 @@
 
 -- Fixed ids: owner (…1), friend (…2).
 insert into public.invites (email, role, expires_at, accepted_at) values ('owner@x.com', 'owner', null, now());
-alter table auth.users disable trigger enforce_invite; -- the owner predates the gate
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-000000000001', 'owner@x.com');
-alter table auth.users enable trigger enforce_invite;
 
 create function pg_temp.fails(sql text) returns boolean language plpgsql as $$
 begin
@@ -18,7 +16,8 @@ end $$;
 
 do $$ begin
   assert (select role from public.members where email = 'owner@x.com') = 'owner', 'owner member row from invite';
-  assert pg_temp.fails($q$insert into auth.users (email) values ('stranger@x.com')$q$), 'uninvited signup must fail';
+  insert into auth.users (id, email) values ('00000000-0000-0000-0000-000000000009', 'stranger@x.com');
+  assert (select role || '/' || status from public.members where email = 'stranger@x.com') = 'player/active', 'open sign-up makes an active player';
 end $$;
 
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
@@ -30,7 +29,6 @@ values ('00000000-0000-0000-0000-000000000002', 'friend@x.com', '{"full_name":"F
 do $$ begin
   assert (select role || '/' || display_name from public.members where email = 'friend@x.com') = 'player/Friend Person', 'invite becomes a player';
   assert (select accepted_at is not null from public.invites where email = 'friend@x.com'), 'invite marked accepted';
-  assert pg_temp.fails($q$insert into auth.users (email) values ('friend@x.com')$q$), 'an accepted invite cannot be reused';
 end $$;
 
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
@@ -50,7 +48,8 @@ set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
 select public.record_match('room1', 'mtg', 'commander', array['Owner'], 'won', now());
 do $$ begin
-  assert (select count(*) from public.members) = 2, 'members see the directory';
+  assert (select count(*) from public.members) = 1, 'players read only their own member row (no emails)';
+  assert (select count(*) from public.member_directory()) = 3, 'players see every active member by name';
   assert (select count(*) from public.invites) = 0, 'players cannot read invites';
   assert (select count(*) from public.match_history) = 1, 'own history recorded';
 end $$;
@@ -76,7 +75,7 @@ do $$ begin
 end $$;
 select public.admin_revoke('00000000-0000-0000-0000-000000000002');
 do $$ begin
-  assert (select count(*) from auth.users) = 1, 'revoke deletes the account';
+  assert (select count(*) from auth.users) = 2, 'revoke deletes the account (owner and stranger remain)';
   assert (select count(*) from public.friendships) + (select count(*) from public.match_history) = 0, 'revoke cascades';
   assert not exists (select 1 from public.invites where email = 'friend@x.com'), 'revoke clears the invite';
 end $$;

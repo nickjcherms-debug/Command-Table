@@ -1,15 +1,8 @@
 {
   "wall": {
     "tagline": "朋友间的私人牌桌",
-    "title": "仅限成员",
-    "body": "CommandTable 仅限受邀者使用。请使用接收邀请的 Google 帐户登录。",
-    "signIn": "使用 Google 登录",
-    "notInvited": "该 Google 帐户不在邀请名单上。请向所有者索取邀请，然后用受邀邮箱登录。",
     "disabled": "你的访问权限已被关闭。如认为有误，请联系所有者。",
-    "error": "无法确认你的成员资格。请检查网络连接后重试。",
-    "retry": "重试",
-    "signOut": "退出登录",
-    "checking": "正在确认成员资格…"
+    "signOut": "退出登录"
   },
   "admin": {
     "title": "成员",

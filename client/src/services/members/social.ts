@@ -46,7 +46,7 @@ export function friendStates(
 export async function loadDirectory(me: string): Promise<DirectoryEntry[]> {
   const client = getSupabaseClient();
   const [members, friendships] = await Promise.all([
-    client.from("members").select("user_id, display_name, status").order("display_name"),
+    client.rpc("member_directory"),
     client.from("friendships").select("user_a, user_b, requested_by, status"),
   ]);
   if (members.error) throw members.error;
