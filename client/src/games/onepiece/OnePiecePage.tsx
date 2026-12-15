@@ -9,6 +9,9 @@ import type { DeckImportError } from "./data/deckCodec";
 import { assessDeck, searchCatalog } from "./data/catalogProvider";
 import { OnePieceEngine } from "./engine/OnePieceEngine";
 import type { CardDefinition, Color, DeckList, GameAction, GameSnapshot, Seat } from "./engine/types";
+import { useHubTableLayout } from "../shared/useHubTableLayout";
+import { actionText } from "./table/actionText";
+import { OnePieceArcanaTable } from "./table/OnePieceArcanaTable";
 
 const SAVE_KEY = "commandtable.onepiece.deck.v1";
 function loadDeck(): DeckList {
@@ -37,6 +40,7 @@ export function OnePiecePage() {
   const [snapshot, setSnapshot] = useState<GameSnapshot | null>(null);
   const [engineError, setEngineError] = useState<string | null>(null);
   const engine = useRef<OnePieceEngine | null>(null);
+  const { arcana, toggle: toggleLayout } = useHubTableLayout();
   const assessment = useMemo(() => assessDeck(deck), [deck]);
   const cards = useMemo(() => searchCatalog({ query, type: type as "All" | CardDefinition["type"], color }), [query, type, color]);
   const leader = searchCatalog({}).find((card) => card.id === deck.leaderId);
@@ -93,7 +97,6 @@ export function OnePiecePage() {
   };
 
   const current = snapshot?.players[snapshot.activeSeat];
-  const opposing = snapshot?.players[snapshot.activeSeat === 0 ? 1 : 0];
   const actions = snapshot?.legalActions ?? [];
   const cardById = (id: string) => searchCatalog({}).find((card) => card.id === id);
 
@@ -190,6 +193,8 @@ export function OnePiecePage() {
               <button type="button" onClick={startMatch} disabled={!assessment.playtestable} className="mt-4 rounded-lg bg-amber-300 px-5 py-3 font-bold text-slate-950 disabled:opacity-40">{t("start")}</button>
               <button type="button" onClick={() => { setSnapshot(null); setPage("builder"); }} className="ml-2 rounded-lg border border-slate-700 px-4 py-3">{t("restart")}</button>
             </section>
+          ) : arcana ? (
+            <OnePieceArcanaTable snapshot={snapshot} dispatch={dispatch} cardById={cardById} t={t} onToggleLayout={toggleLayout} />
           ) : (
             <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
               <section className="rounded-2xl border border-emerald-900 bg-[radial-gradient(ellipse_at_center,#17372c,#101b1d_70%,#111722)] p-3 sm:p-5">
@@ -204,32 +209,13 @@ export function OnePiecePage() {
                 <div className="mb-3 flex items-center justify-between"><h2 className="font-bold">{t("player", { number: snapshot.activeSeat + 1 })}</h2><span className="rounded-full bg-emerald-950 px-3 py-1 text-xs text-emerald-200">{t(`phase.${snapshot.phase}`, { turn: snapshot.turn })}</span></div>
                 {snapshot.status === "setup" && <p className="mb-3 text-sm text-slate-400">{t("openingPrompt", { number: snapshot.activeSeat + 1 })}</p>}
                 <div className="space-y-2">
-                  {actions.map((action, i) => {
-                    if (action.type === "keep" || action.type === "mulligan") return <ActionButton key={`${action.type}-${i}`} label={t(action.type)} onClick={() => dispatch(action)} />;
-                    if (action.type === "advance") return <ActionButton key="advance" label={snapshot.phase === "Main" ? t("endMain") : t("next")} onClick={() => dispatch(action)} />;
-                    if (action.type === "play") { const card = cardById(action.cardId); return <ActionButton key={`play-${i}`} label={t("playCard", { name: card?.name, cost: card?.cost })} onClick={() => dispatch(action)} />; }
-                    if (action.type === "attachDon") { const card = action.target === "leader" ? null : current?.characters.find((entry) => entry.card.instanceId === action.target); return <ActionButton key={`attach-${i}`} label={action.target === "leader" ? t("attachLeader") : t("attachCharacter", { name: card ? cardById(card.card.cardId)?.name : "" })} onClick={() => dispatch(action)} />; }
-                    if (action.type === "attack") {
-                      const attackerCard = action.attacker === "leader" ? current?.leader.card : current?.characters.find((entry) => entry.card.instanceId === action.attacker)?.card;
-                      const name = attackerCard ? cardById(attackerCard.cardId)?.name ?? "" : "";
-                      let label: string;
-                      if (action.target.kind === "leader") label = t("attackLeader", { name });
-                      else {
-                        const targetId = action.target.instanceId;
-                        const target = opposing?.characters.find((entry) => entry.card.instanceId === targetId);
-                        label = t("attackCharacter", { name, target: target ? cardById(target.card.cardId)?.name : "" });
-                      }
-                      return <ActionButton key={`attack-${i}`} label={label} onClick={() => dispatch(action)} />;
-                    }
-                    if (action.type === "block") { const card = current?.characters.find((entry) => entry.card.instanceId === action.characterId); return <ActionButton key={`block-${i}`} label={t("blockWith", { name: card ? cardById(card.card.cardId)?.name : "" })} onClick={() => dispatch(action)} />; }
-                    if (action.type === "passBlock") return <ActionButton key="pass-block" label={t("passBlock")} onClick={() => dispatch(action)} />;
-                    if (action.type === "counter") { const card = cardById(action.cardId); return <ActionButton key={`counter-${i}`} label={t("counter", { name: card?.name, power: card?.counter })} onClick={() => dispatch(action)} />; }
-                    if (action.type === "passCounter") return <ActionButton key="pass-counter" label={t("passCounter")} onClick={() => dispatch(action)} />;
-                    return null;
-                  })}
+                  {actions.map((action, i) => (
+                    <ActionButton key={`${action.type}-${i}`} label={actionText(t, action, snapshot, cardById)} onClick={() => dispatch(action)} />
+                  ))}
                 </div>
                 <div className="mt-5 border-t border-slate-800 pt-3"><h3 className="mb-2 text-[10px] font-bold uppercase tracking-widest text-amber-200">{t("gameLog")}</h3><div className="max-h-64 space-y-1 overflow-y-auto">{snapshot.log.map((entry, i) => <p key={`${entry.key}-${i}`} className="border-b border-slate-800/60 py-1.5 text-xs text-slate-400">{t(`logs.${entry.key}`, { defaultValue: entry.key, ...entry.data })}</p>)}</div></div>
                 <p className="mt-3 text-[11px] text-slate-500">{t("previewLimits")}</p>
+                <button type="button" onClick={toggleLayout} className="mt-3 min-h-11 rounded-lg px-3 text-sm text-slate-400 hover:text-white">{t("layoutArcana")}</button>
               </aside>
             </div>
           )}

@@ -71,6 +71,8 @@ interface PlayerAreaProps {
   onOpenTrash: () => void;
   flipped?: boolean;
   stackWidth: number;
+  /** "arcana": the Memory Spine layout — piles fold into the name strip as counts. */
+  variant?: "classic" | "arcana";
 }
 
 /**
@@ -79,7 +81,7 @@ interface PlayerAreaProps {
  * opponent's side is flipped so both battle areas meet at the memory gauge.
  */
 export function PlayerArea(props: PlayerAreaProps) {
-  const { player, name, isTurn, view, seat, cards, selection, onSelect, onInspect, flipped = false, stackWidth } = props;
+  const { player, name, isTurn, view, seat, cards, selection, onSelect, onInspect, flipped = false, stackWidth, variant = "classic" } = props;
   const { t } = useTranslation("digimon");
   const mine = player.seat === seat;
   const nameOf = (cardId?: string) => (cardId ? (cards[cardId]?.name ?? cardId) : "?");
@@ -113,6 +115,50 @@ export function PlayerArea(props: PlayerAreaProps) {
       </span>
     </div>
   );
+
+  if (variant === "arcana") {
+    const count = "font-['JetBrains_Mono_Variable'] text-xs uppercase tracking-wider text-[#8fd1aa]";
+    return (
+      <section aria-label={name} data-variant="arcana" className={`flex flex-col gap-2 ${flipped ? "flex-col-reverse" : ""}`}>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span className={`flex items-center gap-2 font-semibold ${isTurn ? "text-[#39ff88]" : mine ? "text-[#b8ffd6]" : "text-[#ffc7c1]"}`}>
+            <span className={`h-2 w-2 rounded-full ${isTurn ? "bg-[#39ff88] shadow-[0_0_8px_#39ff88]" : "bg-[#1f3a2c]"}`} aria-hidden="true" />
+            {name}
+          </span>
+          <SecurityPips count={player.securityCount} />
+          {!mine && <span className={count}>{t("table.hand")} {player.handCount}</span>}
+          <span className={count}>{t("table.deck")} {player.deckCount}</span>
+          <span className={count}>{t("table.eggs")} {player.eggDeckCount}</span>
+          <button
+            type="button"
+            onClick={props.onOpenTrash}
+            className={`${count} min-h-9 rounded border border-[#1f3a2c] px-2 hover:border-[#39ff88]`}
+            aria-label={`${t("table.trash")}: ${player.trash.length}`}
+          >
+            {t("table.trash")} {player.trash.length}
+          </button>
+        </div>
+        <div className="flex gap-2 sm:gap-3">
+          <div
+            aria-label={t("table.breeding")}
+            className={`flex min-h-[132px] w-[84px] shrink-0 flex-col items-center gap-1 rounded-lg border p-1 sm:w-[100px] ${
+              player.breeding ? (mine ? "border-[#1f6b45] bg-[#08140e]" : "border-[#5a2a26] bg-[#140807]") : `border-dashed ${mine ? "border-[#1f3a2c]" : "border-[#3a1d1a]"}`
+            }`}
+          >
+            <span className={label}>{t("table.breedingShort")}</span>
+            <AnimatePresence>{player.breeding ? renderStack(player.breeding) : null}</AnimatePresence>
+          </div>
+          <div
+            aria-label={t("table.battleArea")}
+            className="flex min-h-[150px] flex-1 flex-wrap content-start items-start gap-2 rounded-lg border border-[#173226] bg-[radial-gradient(ellipse_at_center,rgba(57,255,136,0.06),transparent_70%)] p-2"
+          >
+            <AnimatePresence>{player.battleArea.map(renderStack)}</AnimatePresence>
+            {player.battleArea.length === 0 && <span className="m-auto text-xs text-[#3f6b55]">{t("table.battleArea")}</span>}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section aria-label={name} className={`flex flex-col gap-2 ${flipped ? "flex-col-reverse" : ""}`}>
@@ -182,6 +228,44 @@ export function MemoryGauge({ memory, label: title }: { memory: number; label: s
           </span>
         ))}
       </div>
+    </div>
+  );
+}
+
+/**
+ * The Memory Spine: the shared memory gauge stood on end between the board and
+ * the side panel. The opponent's side is on top, yours at the bottom, so the
+ * marker sits nearer whichever player holds the memory. `memory` is from the
+ * viewing seat (positive = yours), as `memoryFor` gives it.
+ */
+export function MemorySpine({ memory, label: title }: { memory: number; label: string }) {
+  const { t } = useTranslation("digimon");
+  const cells = Array.from({ length: 21 }, (_, i) => i - 10);
+  return (
+    <div
+      data-testid="memory-spine"
+      aria-label={`${title}: ${memory}`}
+      className="flex h-full flex-col items-center gap-[2px] rounded-lg border border-[#1f3a2c] bg-[#071009]/95 px-1.5 py-2"
+    >
+      <span className="pb-1 font-['JetBrains_Mono_Variable'] text-[9px] uppercase tracking-widest text-[#ff8a7f]">{t("table.memoryTheirs")}</span>
+      {cells.map((value) => (
+        <span
+          key={value}
+          className={`relative flex min-h-6 w-10 flex-1 items-center justify-center rounded-[3px] font-['JetBrains_Mono_Variable'] text-[11px] ${
+            value > 0 ? "bg-[#0c2418] text-[#4fbf80]" : value < 0 ? "bg-[#26100f] text-[#c06c64]" : "bg-[#171c1e] text-[#9aa]"
+          }`}
+        >
+          {value === memory && (
+            <motion.span
+              layoutId="memory-spine-marker"
+              transition={{ type: "spring", stiffness: 380, damping: 30 }}
+              className={`absolute inset-0 rounded-[3px] ${memory >= 0 ? "bg-[#39ff88] shadow-[0_0_14px_#39ff88]" : "bg-[#ff6b5f] shadow-[0_0_14px_#ff6b5f]"}`}
+            />
+          )}
+          <span className={`relative ${value === memory ? "font-bold text-[#05080a]" : ""}`}>{Math.abs(value)}</span>
+        </span>
+      ))}
+      <span className="pt-1 font-['JetBrains_Mono_Variable'] text-[9px] uppercase tracking-widest text-[#39ff88]">{t("table.memoryYours")}</span>
     </div>
   );
 }

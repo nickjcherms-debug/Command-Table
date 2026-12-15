@@ -75,6 +75,8 @@
     "inherited": "Inherited effect",
     "securityEffect": "Security effect",
     "copyMatchLog": "Copy match log",
+    "layoutArcana": "Arcana table",
+    "layoutClassic": "Classic table",
     "matchLogCopied": "Match log copied: paste it into issue #47"
   },
   "actions": {

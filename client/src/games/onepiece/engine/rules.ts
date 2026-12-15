@@ -1,4 +1,4 @@
-import type { AttackTarget, CardDefinition, CardInstance, DeckIssue, DeckList, GameAction, GameLogEvent, GameSnapshot, GameState, PlayerState, Seat } from "./types";
+import type { AttackTarget, BattleView, CardDefinition, CardInstance, DeckIssue, DeckList, GameAction, GameLogEvent, GameSnapshot, GameState, PlayerState, Seat } from "./types";
 
 export function validateDeck(deck: DeckList, catalog: ReadonlyMap<string, CardDefinition>): DeckIssue[] {
   const issues: DeckIssue[] = [];
@@ -156,6 +156,21 @@ function mainTarget(target: AttackTarget, defender: PlayerState): CardInstance |
 }
 
 /** Bandai Comprehensive Rules §§6-2–6-5 and 7. */
+/** Attack and defense power for the battle in progress: the one figure both the result and the table use. */
+function battleView(state: GameState, catalog: ReadonlyMap<string, CardDefinition>): BattleView | null {
+  const battle = state.battle;
+  if (!battle) return null;
+  const attackingPlayer = state.players[battle.attackerSeat];
+  const defendingPlayer = state.players[battle.attackerSeat === 0 ? 1 : 0];
+  const attacker = battle.attacker === "leader" ? attackingPlayer.leader : attackingPlayer.characters.find((c) => c.instanceId === battle.attacker);
+  const defender = mainTarget(battle.target, defendingPlayer);
+  if (!attacker || !defender) return null;
+  const attackPower = cardPower(attacker, catalog);
+  const defenderPower = cardPower(defender, catalog);
+  const defensePower = defenderPower + battle.counterPower;
+  return { attackerSeat: battle.attackerSeat, attacker, target: battle.target, defender, attackPower, defenderPower, counterPower: battle.counterPower, defensePower, attackLead: attackPower - defensePower, attackerWins: attackPower >= defensePower };
+}
+
 export function applyAction(state: GameState, action: GameAction, catalog: ReadonlyMap<string, CardDefinition>): GameState {
   if (!legalActions(state, catalog).some((candidate) => JSON.stringify(candidate) === JSON.stringify(action))) return state;
   const seat = action.seat;
@@ -242,11 +257,8 @@ export function applyAction(state: GameState, action: GameAction, catalog: Reado
     const battle = state.battle!;
     const attackingPlayer = state.players[battle.attackerSeat];
     const defendingPlayer = players[seat];
-    const attacker = battle.attacker === "leader" ? attackingPlayer.leader : attackingPlayer.characters.find((c) => c.instanceId === battle.attacker)!;
     const target = mainTarget(battle.target, defendingPlayer)!;
-    const attackPower = cardPower(attacker, catalog);
-    const defensePower = cardPower(target, catalog) + battle.counterPower;
-    const wins = attackPower >= defensePower;
+    const { attackPower, defensePower, attackerWins: wins } = battleView(state, catalog)!;
     if (wins && battle.target.kind === "leader") {
       if (defendingPlayer.life.length === 0) return finish(state, battle.attackerSeat, event("wonByLife", { player: attackingPlayer.name }));
       const lifeCard = defendingPlayer.life.pop()!;
@@ -277,5 +289,5 @@ export function toSnapshot(state: GameState, catalog: ReadonlyMap<string, CardDe
     trashCount: player.trash.length,
     don: player.don,
   })) as [GameSnapshot["players"][0], GameSnapshot["players"][1]];
-  return { viewer, status: state.status, phase: state.phase, turn: state.turn, activeSeat: state.activeSeat, winner: state.winner, players, legalActions: viewer === state.activeSeat ? legalActions(state, catalog) : [], log: state.log };
+  return { viewer, status: state.status, phase: state.phase, turn: state.turn, activeSeat: state.activeSeat, winner: state.winner, players, legalActions: viewer === state.activeSeat ? legalActions(state, catalog) : [], log: state.log, battle: battleView(state, catalog) };
 }

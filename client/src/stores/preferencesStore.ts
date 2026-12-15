@@ -104,6 +104,11 @@ export type HudLayout = "inline" | "floating";
  *  plate plus the grimoire ledger listing every tracker (`"grimoire"`). */
 export type HudStyle = "classic" | "grimoire";
 export const HUD_STYLES: HudStyle[] = ["classic", "grimoire"];
+/** Which table the hub games (Digimon, Lorcana, One Piece) show: the original
+ *  table (`"classic"`), or the Arcana layout built from the HUD mock-ups
+ *  (`"arcana"`). Magic keeps its own HUD settings and ignores this. */
+export type HubTableLayout = "classic" | "arcana";
+export const HUB_TABLE_LAYOUTS: HubTableLayout[] = ["arcana", "classic"];
 export type LogPanelVisibility = "open" | "closed";
 export type BattlefieldCardDisplay = "art_crop" | "full_card";
 /** How the command zone (commander card, tax, emblems, commander damage) is laid
@@ -340,6 +345,7 @@ function buildDefaultPreferences(): PreferencesState {
     confirmActivations: false,
     experimentalTournamentsEnabled: false,
     hudStyle: "classic",
+    hubTableLayout: "arcana",
     attackAnimations: false,
     masterVolume: 100,
     sfxVolume: 70,
@@ -447,6 +453,9 @@ interface PreferencesState {
   experimentalTournamentsEnabled: boolean;
   /** Classic HUD or the grimoire ledger HUD. Classic stays the default. */
   hudStyle: HudStyle;
+  /** Table layout for the hub games. The Arcana layout is the default; the
+   *  original table stays one switch away. */
+  hubTableLayout: HubTableLayout;
   /** Attack animations: the attacker lunge, the strike flying at its target,
    *  knockback, screen shake and the damage flash. Off by default so combat
    *  damage lands immediately; the damage number and sound still play. */
@@ -593,6 +602,7 @@ interface PreferencesActions {
   setConfirmActivations: (enabled: boolean) => void;
   setExperimentalTournamentsEnabled: (enabled: boolean) => void;
   setHudStyle: (style: HudStyle) => void;
+  setHubTableLayout: (layout: HubTableLayout) => void;
   setAttackAnimations: (enabled: boolean) => void;
   setMasterVolume: (vol: number) => void;
   setSfxVolume: (vol: number) => void;
@@ -765,6 +775,7 @@ export const usePreferencesStore = create<PreferencesState & PreferencesActions>
       setConfirmActivations: (enabled) => set({ confirmActivations: enabled }),
       setExperimentalTournamentsEnabled: (enabled) => set({ experimentalTournamentsEnabled: enabled }),
       setHudStyle: (style) => set({ hudStyle: style }),
+      setHubTableLayout: (layout) => set({ hubTableLayout: layout }),
       setAttackAnimations: (enabled) => set({ attackAnimations: enabled }),
       setMasterVolume: (vol) => set({ masterVolume: vol }),
       setSfxVolume: (vol) => set({ sfxVolume: vol }),
@@ -970,7 +981,7 @@ export const usePreferencesStore = create<PreferencesState & PreferencesActions>
     }),
     {
       name: "phase-preferences",
-      version: 44,
+      version: 45,
       // v0 → v1: flat aiDifficulty + aiDeckName become aiSeats[0].
       // v1 → v2: discrete animationSpeed/combatPacing enums become numeric
       //          animationSpeedMultiplier/combatPacingMultiplier.
@@ -1078,6 +1089,8 @@ export const usePreferencesStore = create<PreferencesState & PreferencesActions>
       //          no migrate block is needed.
       // v43 → v44: Add attackAnimations (default off, for faster combat). The
       //          shallow merge gives existing users the new default too.
+      // v44 → v45: Add hubTableLayout. Everyone gets "arcana" through the
+      //          shallow merge; "classic" brings back the original tables.
       migrate: (persisted: unknown, version: number) => {
         if (!persisted || typeof persisted !== "object") return persisted;
         let migrated = persisted as Record<string, unknown>;
