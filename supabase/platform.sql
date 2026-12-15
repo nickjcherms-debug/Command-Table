@@ -1,5 +1,5 @@
--- CommandTable private platform: invite-only members, admin controls,
--- friends, presence and match history.
+-- CommandTable platform: open sign-up, admin controls, friends, presence and
+-- match history.
 --
 -- Run after schema.sql, in the Supabase SQL editor or via the CLI. Idempotent.
 -- Then seed the owner once (not committed, so no email lives in the repo):
@@ -11,11 +11,12 @@
 --   from auth.users where lower(email) = '<owner email>'
 --   on conflict (user_id) do update set role = 'owner', status = 'active';
 --
--- Access model: nobody can create an account without an open invite for their
--- email (trigger on auth.users, so a modified client cannot skip it). Every
--- table is RLS-scoped to ACTIVE members; a disabled member keeps their account
--- but reads and writes nothing. Admin actions go through security-definer
--- functions that check the caller's role.
+-- Access model: anyone can sign in; a new account becomes an active player
+-- (or the role an open invite gives it). Every table is RLS-scoped to ACTIVE
+-- members; a disabled member keeps their account but reads and writes nothing.
+-- Emails are visible only to admins: other members see names through
+-- member_directory(). Admin actions go through security-definer functions that
+-- check the caller's role.
 
 -- ---------------------------------------------------------------- members --
 
@@ -56,11 +57,20 @@ returns text language sql stable security definer set search_path = '' as $$
   where m.user_id = auth.uid() and m.status = 'active';
 $$;
 
--- Every active member sees the member directory (names, roles, last seen):
--- the group is small and private, and invites need it.
+-- Sign-up is open, so the full rows (emails) are for admins only.
 drop policy if exists members_read on public.members;
 create policy members_read on public.members
-  for select to authenticated using (public.is_active_member());
+  for select to authenticated using (public.member_role() in ('owner', 'admin'));
+
+-- Names and status of active members, for the friends list.
+create or replace function public.member_directory()
+returns table (user_id uuid, display_name text, status text)
+language sql stable security definer set search_path = '' as $$
+  select m.user_id, m.display_name, m.status from public.members m
+  where public.is_active_member() and m.status = 'active'
+  order by m.display_name;
+$$;
+-- Grants for member_directory are set with the other functions at the end.
 
 -- A disabled member still reads their own row, so the app can say why.
 drop policy if exists members_read_self on public.members;
@@ -75,26 +85,10 @@ grant select on public.members, public.invites to authenticated;
 
 -- ------------------------------------------------------------ sign-up gate --
 
-create or replace function public.enforce_invite()
-returns trigger language plpgsql security definer set search_path = '' as $$
-begin
-  if not exists (
-    select 1 from public.invites i
-    where i.email = lower(new.email)
-      and i.accepted_at is null
-      and (i.expires_at is null or i.expires_at > now())
-  ) then
-    -- Surfaces to the client as a failed sign-in; nothing is stored.
-    raise exception 'not_invited';
-  end if;
-  return new;
-end;
-$$;
-
+-- Sign-up used to require an invite; it is open now. Dropped so this file
+-- also migrates a database that still has the gate.
 drop trigger if exists enforce_invite on auth.users;
-create trigger enforce_invite
-  before insert on auth.users
-  for each row execute function public.enforce_invite();
+drop function if exists public.enforce_invite();
 
 create or replace function public.accept_invite()
 returns trigger language plpgsql security definer set search_path = '' as $$
@@ -368,12 +362,11 @@ begin
     'public.admin_set_status(uuid, text)', 'public.admin_set_role(uuid, text)',
     'public.admin_revoke(uuid)', 'public.set_display_name(text)', 'public.touch_last_seen()',
     'public.friend_request(uuid)', 'public.friend_accept(uuid)', 'public.friend_remove(uuid)',
-    'public.record_match(text, text, text, text[], text, timestamptz)'
+    'public.record_match(text, text, text, text[], text, timestamptz)', 'public.member_directory()'
   ] loop
     execute format('revoke execute on function %s from public, anon', f);
     execute format('grant execute on function %s to authenticated', f);
   end loop;
   -- Trigger functions are never called directly.
-  revoke execute on function public.enforce_invite() from public, anon, authenticated;
   revoke execute on function public.accept_invite() from public, anon, authenticated;
 end $$;

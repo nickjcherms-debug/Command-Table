@@ -1,15 +1,8 @@
 {
   "wall": {
     "tagline": "A private table for friends",
-    "title": "Members only",
-    "body": "CommandTable is invite-only. Sign in with the Google account your invite was sent to.",
-    "signIn": "Sign in with Google",
-    "notInvited": "That Google account isn't on the invite list. Ask the owner for an invite, then sign in with the invited email.",
     "disabled": "Your access has been turned off. Ask the owner if you think this is a mistake.",
-    "error": "We couldn't confirm your membership. Check your connection and try again.",
-    "retry": "Try again",
-    "signOut": "Sign out",
-    "checking": "Checking your membership…"
+    "signOut": "Sign out"
   },
   "admin": {
     "title": "Members",

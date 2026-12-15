@@ -1,15 +1,8 @@
 {
   "wall": {
     "tagline": "Uma mesa privada para amigos",
-    "title": "Só para membros",
-    "body": "O CommandTable funciona só por convite. Entre com a conta Google para a qual o convite foi enviado.",
-    "signIn": "Entrar com Google",
-    "notInvited": "Essa conta Google não está na lista de convidados. Peça um convite ao dono e depois entre com o e-mail convidado.",
     "disabled": "Seu acesso foi desativado. Fale com o dono se achar que é um engano.",
-    "error": "Não foi possível confirmar sua associação. Verifique a conexão e tente de novo.",
-    "retry": "Tentar de novo",
-    "signOut": "Sair",
-    "checking": "Verificando sua associação…"
+    "signOut": "Sair"
   },
   "admin": {
     "title": "Membros",

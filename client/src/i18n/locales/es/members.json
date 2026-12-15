@@ -1,15 +1,8 @@
 {
   "wall": {
     "tagline": "Una mesa privada para amigos",
-    "title": "Solo miembros",
-    "body": "CommandTable funciona solo con invitación. Inicia sesión con la cuenta de Google a la que se envió tu invitación.",
-    "signIn": "Iniciar sesión con Google",
-    "notInvited": "Esa cuenta de Google no está en la lista de invitados. Pide una invitación al propietario y luego inicia sesión con el correo invitado.",
     "disabled": "Tu acceso está desactivado. Pregunta al propietario si crees que es un error.",
-    "error": "No pudimos confirmar tu membresía. Revisa tu conexión e inténtalo de nuevo.",
-    "retry": "Reintentar",
-    "signOut": "Cerrar sesión",
-    "checking": "Comprobando tu membresía…"
+    "signOut": "Cerrar sesión"
   },
   "admin": {
     "title": "Miembros",

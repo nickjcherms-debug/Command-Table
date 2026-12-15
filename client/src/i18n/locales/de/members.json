@@ -1,15 +1,8 @@
 {
   "wall": {
     "tagline": "Ein privater Tisch für Freunde",
-    "title": "Nur für Mitglieder",
-    "body": "CommandTable ist nur auf Einladung zugänglich. Melde dich mit dem Google-Konto an, an das deine Einladung ging.",
-    "signIn": "Mit Google anmelden",
-    "notInvited": "Dieses Google-Konto steht nicht auf der Einladungsliste. Bitte den Besitzer um eine Einladung und melde dich dann mit der eingeladenen Adresse an.",
     "disabled": "Dein Zugang wurde deaktiviert. Wende dich an den Besitzer, falls das ein Fehler ist.",
-    "error": "Deine Mitgliedschaft konnte nicht bestätigt werden. Prüfe deine Verbindung und versuche es erneut.",
-    "retry": "Erneut versuchen",
-    "signOut": "Abmelden",
-    "checking": "Mitgliedschaft wird geprüft…"
+    "signOut": "Abmelden"
   },
   "admin": {
     "title": "Mitglieder",

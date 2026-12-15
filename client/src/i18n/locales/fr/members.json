@@ -1,15 +1,8 @@
 {
   "wall": {
     "tagline": "Une table privée entre amis",
-    "title": "Réservé aux membres",
-    "body": "CommandTable fonctionne sur invitation. Connectez-vous avec le compte Google qui a reçu votre invitation.",
-    "signIn": "Se connecter avec Google",
-    "notInvited": "Ce compte Google n'est pas sur la liste des invités. Demandez une invitation au propriétaire, puis connectez-vous avec l'adresse invitée.",
     "disabled": "Votre accès a été désactivé. Contactez le propriétaire si vous pensez qu'il s'agit d'une erreur.",
-    "error": "Impossible de confirmer votre adhésion. Vérifiez votre connexion et réessayez.",
-    "retry": "Réessayer",
-    "signOut": "Se déconnecter",
-    "checking": "Vérification de votre adhésion…"
+    "signOut": "Se déconnecter"
   },
   "admin": {
     "title": "Membres",
