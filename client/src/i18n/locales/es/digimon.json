@@ -75,7 +75,9 @@
     "inherited": "Efecto heredado",
     "securityEffect": "Efecto de seguridad",
     "copyMatchLog": "Copiar registro de la partida",
-    "matchLogCopied": "Registro copiado: pégalo en el issue #47"
+    "matchLogCopied": "Registro copiado: pégalo en el issue #47",
+    "layoutArcana": "Mesa Arcana",
+    "layoutClassic": "Mesa clásica"
   },
   "actions": {
     "play": "Jugar ({{cost}} de memoria)",

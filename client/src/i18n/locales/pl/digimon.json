@@ -75,7 +75,9 @@
     "inherited": "Efekt dziedziczony",
     "securityEffect": "Efekt ochrony",
     "copyMatchLog": "Kopiuj dziennik meczu",
-    "matchLogCopied": "Skopiowano dziennik: wklej go w zgłoszeniu #47"
+    "matchLogCopied": "Skopiowano dziennik: wklej go w zgłoszeniu #47",
+    "layoutArcana": "Stół Arcana",
+    "layoutClassic": "Stół klasyczny"
   },
   "actions": {
     "play": "Zagraj ({{cost}} pamięci)",

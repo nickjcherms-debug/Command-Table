@@ -160,7 +160,13 @@
     "hudStyleHint": "Grimoire ajoute à côté de ton HUD un registre de tous les compteurs. Classique est le HUD d'origine.",
     "attackAnimations": "Animations d'attaque",
     "attackAnimationsToggle": "Jouer les animations d'attaque",
-    "attackAnimationsHint": "Désactivées par défaut : les blessures de combat s'appliquent aussitôt, avec seulement le nombre et le son. Activez-les pour la charge, la frappe, le tremblement d'écran et le flash de dégâts."
+    "attackAnimationsHint": "Désactivées par défaut : les blessures de combat s'appliquent aussitôt, avec seulement le nombre et le son. Activez-les pour la charge, la frappe, le tremblement d'écran et le flash de dégâts.",
+    "hubTableLayout": "Table de Digimon, Lorcana et One Piece",
+    "hubTableLayoutOptions": {
+      "arcana": "Arcana",
+      "classic": "Classique"
+    },
+    "hubTableLayoutHint": "Arcana est la nouvelle disposition de ces jeux. Classique est la table d'origine. Magic utilise le réglage HUD du joueur ci-dessus."
   },
   "flexLayout": {
     "title": "Disposition flexible",

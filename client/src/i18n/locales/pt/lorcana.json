@@ -84,5 +84,16 @@
     "decline": "Recusar {{card}}",
     "withTargets": "{{action}} → {{targets}}",
     "withChoice": "{{action}} (opção {{option}})"
+  },
+  "layout": {
+    "arcana": "Mesa Arcana",
+    "classic": "Mesa clássica"
+  },
+  "dock": {
+    "inkwell": "Tinteiro",
+    "inkReady": "{{available}} de {{total}} prontas",
+    "inkPick": "Escolha uma carta destacada na sua mão para tingi-la",
+    "inkNone": "Nenhuma carta pode ser tingida agora",
+    "loreOf": "de {{goal}} de saber"
   }
 }

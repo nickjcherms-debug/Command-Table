@@ -84,5 +84,16 @@
     "decline": "{{card}}を断る",
     "withTargets": "{{action}} → {{targets}}",
     "withChoice": "{{action}}（選択肢{{option}}）"
+  },
+  "layout": {
+    "arcana": "アルカナテーブル",
+    "classic": "クラシックテーブル"
+  },
+  "dock": {
+    "inkwell": "インクウェル",
+    "inkReady": "{{total}}中{{available}}使用可",
+    "inkPick": "手札の強調表示されたカードを選んでインクにします",
+    "inkNone": "今はインクにできるカードがありません",
+    "loreOf": "/ {{goal}} ロア"
   }
 }

@@ -84,5 +84,16 @@
     "decline": "Rechazar {{card}}",
     "withTargets": "{{action}} → {{targets}}",
     "withChoice": "{{action}} (opción {{option}})"
+  },
+  "layout": {
+    "arcana": "Mesa Arcana",
+    "classic": "Mesa clásica"
+  },
+  "dock": {
+    "inkwell": "Tintero",
+    "inkReady": "{{available}} de {{total}} listas",
+    "inkPick": "Elige una carta resaltada de tu mano para entintarla",
+    "inkNone": "Ahora no puedes entintar ninguna carta",
+    "loreOf": "de {{goal}} de saber"
   }
 }

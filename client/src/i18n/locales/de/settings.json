@@ -160,7 +160,13 @@
     "hudStyleHint": "Grimoire ergänzt dein HUD um ein Register mit jedem Zähler. Klassisch ist das ursprüngliche HUD.",
     "attackAnimations": "Angriffsanimationen",
     "attackAnimationsToggle": "Angriffsanimationen abspielen",
-    "attackAnimationsHint": "Standardmäßig aus: Kampfschaden wird sofort angezeigt, nur mit Zahl und Ton. Einschalten für Ausfallschritt, Schlag, Bildschirmwackeln und Schadensblitz."
+    "attackAnimationsHint": "Standardmäßig aus: Kampfschaden wird sofort angezeigt, nur mit Zahl und Ton. Einschalten für Ausfallschritt, Schlag, Bildschirmwackeln und Schadensblitz.",
+    "hubTableLayout": "Tisch für Digimon, Lorcana & One Piece",
+    "hubTableLayoutOptions": {
+      "arcana": "Arcana",
+      "classic": "Klassisch"
+    },
+    "hubTableLayoutHint": "Arcana ist das neue Layout für diese Spiele. Klassisch ist der ursprüngliche Tisch. Magic nutzt die Einstellung Spieler-HUD oben."
   },
   "flexLayout": {
     "title": "Flexibles Layout",
