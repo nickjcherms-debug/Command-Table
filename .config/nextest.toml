@@ -28,3 +28,16 @@ slow-timeout = { period = "60s", terminate-after = 4 }
 [[profile.ci.overrides]]
 filter = "test(/^mandatory_loop_draws::a_coin_flip_no_player_can_stop_is_a_draw_on_seed_(9|12)$/)"
 threads-required = "num-test-threads"
+
+# The other loop-proof tests (mandatory_loop_draws, loop_shortcut) each replay
+# a loop many times and run for one to four minutes. Three of them at once
+# exhausted a 16 GB runner, and the shard holding them died with "The hosted
+# runner lost communication with the server" and no failing test. They now run
+# one at a time; the shard's other tests still use the remaining threads.
+# Seeds 9 and 12 stay out of the group: they already take the whole runner.
+[test-groups]
+loop-proofs = { max-threads = 1 }
+
+[[profile.ci.overrides]]
+filter = "test(/^(mandatory_loop_draws|loop_shortcut)::/) & not test(/^mandatory_loop_draws::a_coin_flip_no_player_can_stop_is_a_draw_on_seed_(9|12)$/)"
+test-group = "loop-proofs"
