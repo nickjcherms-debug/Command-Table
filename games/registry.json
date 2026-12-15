@@ -1,0 +1,59 @@
+{
+  "$comment": "Every game on the site, where its official rules are published, and where its card data and engine come from. scripts/game-data/watch-rules.mjs checks each rules source weekly and opens a PR when one changes. `signature` is filled in by that job; engines are never changed automatically.",
+  "games": [
+    {
+      "id": "mtg",
+      "name": "Magic: The Gathering",
+      "rules": { "page": "https://magic.wizards.com/en/rules", "watch": "links", "pattern": "MagicCompRules[ %0-9A-Za-z]*\\.txt", "signature": null },
+      "cards": "MTGJSON + Scryfall (scripts/, deploy workflow)",
+      "engine": "crates/engine"
+    },
+    {
+      "id": "lorcana",
+      "name": "Disney Lorcana",
+      "rules": { "page": "https://www.disneylorcana.com/en-US/resources", "watch": "links", "pattern": "CRUpdate_EN_[A-Za-z0-9-]+\\.pdf", "signature": null },
+      "cards": "Lorcast API",
+      "engine": "games/lorcana"
+    },
+    {
+      "id": "onepiece",
+      "name": "One Piece Card Game",
+      "rules": { "page": "https://en.onepiece-cardgame.com/rules/", "watch": "links", "pattern": "rule_comprehensive\\.pdf\\?\\d+", "signature": null },
+      "cards": "Official card list",
+      "engine": "client/src/games/onepiece/engine"
+    },
+    {
+      "id": "digimon",
+      "name": "Digimon Card Game",
+      "rules": { "page": "https://world.digimoncard.com/rule/", "watch": "links", "pattern": "general_rule\\.pdf\\?\\d+", "signature": null },
+      "cards": "Aegis (games/digimon)",
+      "engine": "games/digimon"
+    },
+    {
+      "id": "fab",
+      "name": "Flesh and Blood",
+      "rules": { "page": "https://rules.fabtcg.com/txt/latest/en-fab-cr.txt", "watch": "hash", "signature": null },
+      "cards": "the-fab-cube/flesh-and-blood-cards",
+      "engine": null
+    },
+    {
+      "id": "swu",
+      "name": "Star Wars: Unlimited",
+      "rules": {
+        "page": "https://starwarsunlimited.com/how-to-play?chapter=rules",
+        "watch": "manual",
+        "known": "Comprehensive Rules v8.0, 2026-07-08",
+        "why": "The rules page is built in the browser, so its PDF link can't be read by a script."
+      },
+      "cards": "OpenSWU data",
+      "engine": null
+    },
+    {
+      "id": "gundam",
+      "name": "Gundam Card Game",
+      "rules": { "page": "https://www.gundam-gcg.com/en/rules", "watch": "links", "pattern": "comprehensiverules_en\\.pdf\\?\\d+", "signature": null },
+      "cards": "Official card list",
+      "engine": null
+    }
+  ]
+}

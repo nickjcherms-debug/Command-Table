@@ -1,0 +1,71 @@
+# Weekly: checks every game's official rules source (games/registry.json) and,
+# when one changed, opens a PR that records the new version with a report.
+# Engines are never changed here: a rules change is reviewed by a person, who
+# then updates that game's rules registry and conformance tests.
+name: Game rules watch
+
+on:
+  schedule:
+    - cron: "23 14 * * 1" # Mondays ~6:23 am Pacific, after the engine syncs
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: game-rules-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+
+      - name: Check rules sources
+        id: watch
+        # A broken watch fails the job (and the workflow doctor files an issue),
+        # but only after any real change has been turned into a PR below.
+        run: |
+          set +e
+          node scripts/game-data/watch-rules.mjs --update --report /tmp/rules-report.md
+          echo "exit=$?" >> "$GITHUB_OUTPUT"
+          cat /tmp/rules-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open a PR when a rules source changed
+        run: |
+          set -euo pipefail
+          if git diff --quiet games/registry.json; then echo "No rules changes."; exit 0; fi
+          branch="rules-watch/$(date -u +%Y-%m-%d)"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            echo "$branch already exists; nothing to do."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git commit -qam "Record new official rules versions"
+          git push -q origin "$branch"
+          {
+            echo "The weekly rules watch found new or first-seen official rules documents."
+            echo
+            cat /tmp/rules-report.md
+            echo
+            echo "For each **changed** game: read the publisher's change notes, then update that game's rules registry and conformance tests (for Lorcana, \`games/lorcana/rules.json\`). Merging this PR only records the new version; it changes no engine."
+          } > /tmp/pr-body.md
+          gh pr create --base main --head "$branch" --title "Official rules changed: $(date -u +%Y-%m-%d)" --body-file /tmp/pr-body.md
+
+      - name: Fail on a broken watch
+        if: steps.watch.outputs.exit != '0'
+        run: |
+          echo "::error::A rules source couldn't be read or no longer matches its pattern. See the job summary and fix games/registry.json."
+          exit 1

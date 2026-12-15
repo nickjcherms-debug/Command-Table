@@ -18,6 +18,7 @@ on:
       - Simulations
       - Upstream sync
       - Aegis sync
+      - Game rules watch
     types: [completed]
   schedule:
     - cron: "40 */6 * * *"

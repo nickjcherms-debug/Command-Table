@@ -165,7 +165,7 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 24
-      - run: node --test reports-worker/index.test.mjs scripts/card-reports/nightly.test.mjs scripts/workflow-doctor/doctor.test.mjs
+      - run: node --test reports-worker/index.test.mjs scripts/card-reports/nightly.test.mjs scripts/workflow-doctor/doctor.test.mjs scripts/game-data/watch-rules.test.mjs
 
   # The midnight fixer (scripts/card-reports/FIXER.md) merges its own PRs, so
   # its branches may only change the engine, parser and AST crates, and must
