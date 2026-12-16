@@ -75,7 +75,9 @@
     "inherited": "Effet hérité",
     "securityEffect": "Effet de sécurité",
     "copyMatchLog": "Copier le journal de la partie",
-    "matchLogCopied": "Journal copié : collez-le dans le ticket #47"
+    "matchLogCopied": "Journal copié : collez-le dans le ticket #47",
+    "layoutArcana": "Table Arcana",
+    "layoutClassic": "Table classique"
   },
   "actions": {
     "play": "Jouer ({{cost}} de mémoire)",

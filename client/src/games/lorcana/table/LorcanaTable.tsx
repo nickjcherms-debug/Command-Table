@@ -1,85 +1,14 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { ActionView, CardInfo, CardView, PlayerView, Seat, SeatView } from "../engine/types";
+import type { ActionView, CardInfo, CardView, Seat, SeatView } from "../engine/types";
+import { useHubTableLayout } from "../../shared/useHubTableLayout";
 import { actionLabel } from "./actionLabel";
-import { CardFace } from "./CardFace";
+import { LorcanaArcanaTable } from "./LorcanaArcanaTable";
+import { PlayerHud, Row } from "./tableParts";
+import { cardName, NONE, PENDING_FAMILIES } from "./tableShared";
 
-const NONE: ReadonlySet<string> = new Set();
-const PENDING_FAMILIES = new Set<ActionView["family"]>(["chooseWhoGoesFirst", "alterHand", "resolveBag", "resolveEffect"]);
-
-function cardName(info: CardInfo | undefined, fallback: string): string {
-  if (!info) return fallback;
-  return info.version ? `${info.name} – ${info.version}` : info.name;
-}
-
-function PlayerHud({ player, name, active, deciding }: { player: PlayerView; name: string; active: boolean; deciding: boolean }) {
-  const { t } = useTranslation("lorcana");
-  const filled = Math.min(player.lore, player.loreToWin);
-  return (
-    <div
-      data-testid={`hud-${player.seat}`}
-      className={`flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border px-3 py-2 ${active ? "border-[#e8c46a]" : "border-[#e8c46a]/25"} bg-[#0d173a]/90`}
-    >
-      <span className="font-['Cormorant_Garamond'] text-lg font-semibold italic text-[#f3d993]">
-        {name}
-        {deciding && <span className="ml-2 align-middle text-xs not-italic text-[#f4ecd6]/80">{t("hud.deciding")}</span>}
-      </span>
-      <span className="flex items-center gap-2" aria-label={t("hud.loreLabel", { lore: player.lore, goal: player.loreToWin })}>
-        <span className="text-2xl font-bold tabular-nums text-[#f3d993]">{player.lore}</span>
-        <span aria-hidden="true" className="hidden gap-0.5 sm:flex">
-          {Array.from({ length: player.loreToWin }, (_, i) => (
-            <span key={i} className={`h-3 w-2 rotate-45 ${i < filled ? "bg-[#e8c46a]" : "bg-[#e8c46a]/15"}`} />
-          ))}
-        </span>
-      </span>
-      <span className="text-sm" aria-label={t("hud.inkLabel", { available: player.inkAvailable, total: player.inkTotal })}>
-        <span aria-hidden="true">◆ </span>
-        {t("hud.ink", { available: player.inkAvailable, total: player.inkTotal })}
-      </span>
-      <span className="text-sm text-[#f4ecd6]/80">{t("hud.hand", { n: player.handCount })}</span>
-      <span className="text-sm text-[#f4ecd6]/80">{t("hud.deck", { n: player.deckCount })}</span>
-      <span className="text-sm text-[#f4ecd6]/80">{t("hud.discard", { n: player.discard.length })}</span>
-    </div>
-  );
-}
-
-function Row({ cards, cardsInfo, actionableIds, selectedId, onSelect, label, size }: {
-  cards: CardView[];
-  cardsInfo: Record<string, CardInfo>;
-  actionableIds: ReadonlySet<string>;
-  selectedId: string | null;
-  onSelect: (id: string) => void;
-  label: string;
-  size?: "sm" | "md";
-}) {
-  return (
-    <section aria-label={label} className="flex min-h-[132px] items-center gap-2 overflow-x-auto px-1 py-2">
-      {cards.length === 0 && <span className="text-xs text-[#f4ecd6]/40">{label}</span>}
-      {cards.map((card) => (
-        <CardFace
-          key={card.id}
-          card={card}
-          info={card.definitionId ? cardsInfo[card.definitionId] : undefined}
-          actionable={actionableIds.has(card.id)}
-          selected={selectedId === card.id}
-          onSelect={() => onSelect(card.id)}
-          size={size}
-        />
-      ))}
-    </section>
-  );
-}
-
-export function LorcanaTable({
-  view,
-  names,
-  cards,
-  rejection,
-  onAct,
-  onPass,
-  onConcede,
-}: {
+export interface LorcanaTableProps {
   view: SeatView;
   names: Record<Seat, string>;
   cards: Record<string, CardInfo>;
@@ -87,7 +16,24 @@ export function LorcanaTable({
   onAct: (index: number) => void;
   onPass: () => void;
   onConcede: () => void;
-}) {
+}
+
+/** The table in the layout chosen in settings: Arcana (Inkwell Dock) or the original. */
+export function LorcanaTable(props: LorcanaTableProps) {
+  const { arcana, toggle } = useHubTableLayout();
+  return arcana ? <LorcanaArcanaTable {...props} onToggleLayout={toggle} /> : <LorcanaClassicTable {...props} onToggleLayout={toggle} />;
+}
+
+function LorcanaClassicTable({
+  view,
+  names,
+  cards,
+  rejection,
+  onAct,
+  onPass,
+  onConcede,
+  onToggleLayout,
+}: LorcanaTableProps & { onToggleLayout: () => void }) {
   const { t } = useTranslation("lorcana");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [confirmingConcede, setConfirmingConcede] = useState(false);
@@ -153,6 +99,9 @@ export function LorcanaTable({
               {t(confirmingConcede ? "action.confirmConcede" : "action.concede")}
             </button>
           )}
+          <button type="button" onClick={onToggleLayout} className="min-h-11 rounded px-3 text-[#f4ecd6]/70 hover:text-white">
+            {t("layout.arcana")}
+          </button>
         </span>
       </div>
 

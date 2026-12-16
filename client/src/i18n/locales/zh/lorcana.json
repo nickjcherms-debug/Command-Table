@@ -84,5 +84,16 @@
     "decline": "拒绝 {{card}}",
     "withTargets": "{{action}} → {{targets}}",
     "withChoice": "{{action}}（选项 {{option}}）"
+  },
+  "layout": {
+    "arcana": "Arcana 牌桌",
+    "classic": "经典牌桌"
+  },
+  "dock": {
+    "inkwell": "墨水池",
+    "inkReady": "{{available}}/{{total}} 可用",
+    "inkPick": "选择手牌中高亮的卡牌放入墨水池",
+    "inkNone": "现在没有可放入墨水池的卡牌",
+    "loreOf": "/ {{goal}} 传奇值"
   }
 }

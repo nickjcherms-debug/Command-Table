@@ -9,7 +9,10 @@ import { canActInBreeding, canActInMain, handCardActions, memoryFor, permanentAc
 import { CardFace } from "./CardFace";
 import { eventLine, type LogLine } from "./eventText";
 import { SeatPrompt } from "./Prompts";
-import { MemoryGauge, PlayerArea, type Selection, TrashViewer } from "./Zones";
+import { useHubTableLayout } from "../../shared/useHubTableLayout";
+import { MemoryGauge, MemorySpine, PlayerArea, type Selection, TrashViewer } from "./Zones";
+
+const SPINE_PHASES = ["Active", "Draw", "Breeding", "Main"] as const;
 
 interface DigimonTableProps {
   view: SeatView;
@@ -72,6 +75,7 @@ export function DigimonTable(props: DigimonTableProps) {
   const stalled = useEngineStall(view);
   const [logCopied, setLogCopied] = useState(false);
   const stackWidth = useStackWidth();
+  const { arcana, toggle: toggleLayout } = useHubTableLayout();
   const opponent = (seat === 0 ? 1 : 0) as Seat;
   const me = view.players[seat]!;
   const them = view.players[opponent]!;
@@ -134,7 +138,7 @@ export function DigimonTable(props: DigimonTableProps) {
       data-combat={view.combatWindow ? `${view.combatWindow.kind}:${view.combatWindow.seat}` : ""}
       className="min-h-[calc(100vh-56px)] bg-[#05080a] bg-[linear-gradient(rgba(57,255,136,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(57,255,136,0.035)_1px,transparent_1px)] bg-[size:28px_28px] text-[#d9ffe9]"
     >
-      <div className="mx-auto grid max-w-[1500px] gap-3 px-2 py-3 sm:px-4 lg:grid-cols-[1fr_320px]">
+      <div className={`mx-auto grid max-w-[1500px] gap-3 px-2 py-3 sm:px-4 ${arcana ? "lg:grid-cols-[1fr_60px_300px]" : "lg:grid-cols-[1fr_320px]"}`}>
         <div className="flex min-w-0 flex-col gap-3">
           <PlayerArea
             player={them}
@@ -149,14 +153,31 @@ export function DigimonTable(props: DigimonTableProps) {
             onOpenTrash={() => setTrashSeat(opponent)}
             flipped
             stackWidth={stackWidth}
+            variant={arcana ? "arcana" : "classic"}
           />
 
           <div className="flex flex-col items-stretch gap-2 rounded-lg border border-[#1f3a2c] bg-[#071009]/90 px-3 py-2 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <span className="font-['JetBrains_Mono_Variable'] text-xs text-[#8fd1aa]">{t("table.turn", { turn: view.turnCount })}</span>
-              <span className="rounded border border-[#1f6b45] px-2 py-0.5 font-['JetBrains_Mono_Variable'] text-xs uppercase tracking-wider text-[#39ff88]">
-                {t(`table.phases.${view.phase}`)}
-              </span>
+              {arcana && (SPINE_PHASES as readonly string[]).includes(view.phase) ? (
+                <span className="flex gap-1" aria-label={t(`table.phases.${view.phase}`)}>
+                  {SPINE_PHASES.map((phase) => (
+                    <span
+                      key={phase}
+                      aria-hidden="true"
+                      className={`rounded border px-2 py-0.5 font-['JetBrains_Mono_Variable'] text-[10px] uppercase tracking-wider ${
+                        phase === view.phase ? "border-[#39ff88] text-[#39ff88]" : "border-[#1f3a2c] text-[#4f7a63]"
+                      }`}
+                    >
+                      {t(`table.phases.${phase}`)}
+                    </span>
+                  ))}
+                </span>
+              ) : (
+                <span className="rounded border border-[#1f6b45] px-2 py-0.5 font-['JetBrains_Mono_Variable'] text-xs uppercase tracking-wider text-[#39ff88]">
+                  {t(`table.phases.${view.phase}`)}
+                </span>
+              )}
               <AnimatePresence mode="wait">
                 <motion.span key={status} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} className="font-semibold">
                   {status}
@@ -164,7 +185,7 @@ export function DigimonTable(props: DigimonTableProps) {
               </AnimatePresence>
               {waitingOnOther && <span className="text-xs text-[#8fd1aa]">{t("table.waiting", { name: names[view.inputSeat as Seat] })}</span>}
             </div>
-            <div className="overflow-x-auto">
+            <div className={`overflow-x-auto ${arcana ? "lg:hidden" : ""}`}>
               <MemoryGauge memory={memory} label={t("table.memory")} />
             </div>
             <div className="flex flex-wrap gap-2">
@@ -192,6 +213,7 @@ export function DigimonTable(props: DigimonTableProps) {
             onInspect={setInspect}
             onOpenTrash={() => setTrashSeat(seat)}
             stackWidth={stackWidth}
+            variant={arcana ? "arcana" : "classic"}
           />
 
           <AnimatePresence>
@@ -277,8 +299,17 @@ export function DigimonTable(props: DigimonTableProps) {
             <button type="button" className="min-h-10 rounded border border-[#1f6b45] px-3 text-sm lg:hidden" onClick={() => setLogOpen((open) => !open)}>
               {t("table.log")}
             </button>
+            <button type="button" className="min-h-10 rounded border border-[#1f6b45] px-3 text-sm" aria-pressed={arcana} onClick={toggleLayout}>
+              {arcana ? t("table.layoutClassic") : t("table.layoutArcana")}
+            </button>
           </div>
         </div>
+
+        {arcana && (
+          <div className="max-lg:hidden lg:sticky lg:top-3 lg:h-[calc(100vh-80px)]">
+            <MemorySpine memory={memory} label={t("table.memory")} />
+          </div>
+        )}
 
         <aside className={`flex flex-col gap-3 ${logOpen ? "" : "max-lg:hidden"} lg:sticky lg:top-3 lg:max-h-[calc(100vh-80px)]`}>
           <CardDetail info={inspectInfo} />

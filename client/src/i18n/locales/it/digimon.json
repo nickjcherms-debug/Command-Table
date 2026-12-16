@@ -75,7 +75,9 @@
     "inherited": "Effetto ereditato",
     "securityEffect": "Effetto sicurezza",
     "copyMatchLog": "Copia il registro della partita",
-    "matchLogCopied": "Registro copiato: incollalo nella issue #47"
+    "matchLogCopied": "Registro copiato: incollalo nella issue #47",
+    "layoutArcana": "Tavolo Arcana",
+    "layoutClassic": "Tavolo classico"
   },
   "actions": {
     "play": "Gioca ({{cost}} di memoria)",

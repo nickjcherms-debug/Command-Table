@@ -75,7 +75,9 @@
     "inherited": "Efeito herdado",
     "securityEffect": "Efeito de segurança",
     "copyMatchLog": "Copiar registro da partida",
-    "matchLogCopied": "Registro copiado: cole no issue #47"
+    "matchLogCopied": "Registro copiado: cole no issue #47",
+    "layoutArcana": "Mesa Arcana",
+    "layoutClassic": "Mesa clássica"
   },
   "actions": {
     "play": "Jogar ({{cost}} de memória)",

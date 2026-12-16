@@ -160,7 +160,13 @@
     "hudStyleHint": "Grimorio aggiunge accanto al tuo HUD un registro con ogni contatore. Classico è l'HUD originale.",
     "attackAnimations": "Animazioni d'attacco",
     "attackAnimationsToggle": "Riproduci animazioni d'attacco",
-    "attackAnimationsHint": "Disattivate di default: il danno da combattimento arriva subito, solo con numero e suono. Attivale per lo slancio, il colpo, lo scuotimento dello schermo e il lampo di danno."
+    "attackAnimationsHint": "Disattivate di default: il danno da combattimento arriva subito, solo con numero e suono. Attivale per lo slancio, il colpo, lo scuotimento dello schermo e il lampo di danno.",
+    "hubTableLayout": "Tavolo di Digimon, Lorcana e One Piece",
+    "hubTableLayoutOptions": {
+      "arcana": "Arcana",
+      "classic": "Classico"
+    },
+    "hubTableLayoutHint": "Arcana è il nuovo layout per questi giochi. Classico è il tavolo originale. Magic usa l'impostazione HUD giocatore qui sopra."
   },
   "flexLayout": {
     "title": "Layout flessibile",

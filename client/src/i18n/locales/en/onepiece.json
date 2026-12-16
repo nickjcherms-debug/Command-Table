@@ -112,6 +112,21 @@
   "openingPrompt": "Player {{number}}: redraw your whole opening hand or keep it.",
   "gameLog": "Game log",
   "previewLimits": "Character cards with no full text effects only. Trigger, Stage/Event effects, other keywords, AI, and online play are not part of this preview.",
+  "layoutArcana": "Arcana table",
+  "layoutClassic": "Classic table",
+  "battle": {
+    "attacker": "Attacker",
+    "defender": "Defender",
+    "attackLine": "{{don}} DON!! attached",
+    "defenseLine": "{{power}} power + {{counter}} Counter",
+    "short": "{{gap}} short. Ties go to the attacker.",
+    "even": "Even. Ties go to the attacker.",
+    "holding": "The defense holds by {{gap}}.",
+    "tapCounter": "Tap a Counter card to add its power",
+    "turn": "Turn {{turn}}",
+    "donCost": "{{cost}} DON!!",
+    "donAttached": "DON!! {{n}}"
+  },
   "phase": {
     "Mulligan": "Mulligan",
     "Refresh": "Refresh",

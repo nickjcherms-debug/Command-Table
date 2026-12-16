@@ -158,6 +158,12 @@
       "grimoire": "Grimoire"
     },
     "hudStyleHint": "Grimoire adds a ledger beside your HUD that lists every tracker. Classic is the original HUD.",
+    "hubTableLayout": "Digimon, Lorcana & One Piece table",
+    "hubTableLayoutOptions": {
+      "arcana": "Arcana",
+      "classic": "Classic"
+    },
+    "hubTableLayoutHint": "Arcana is the new layout for these games. Classic is the original table. Magic uses the Player HUD setting above.",
     "attackAnimations": "Attack animations",
     "attackAnimationsToggle": "Play attack animations",
     "attackAnimationsHint": "Off by default: combat damage lands immediately with just its number and sound. Turn on for the attacker lunge, strike, screen shake and damage flash."

@@ -61,6 +61,23 @@ export interface BattleState {
   target: AttackTarget;
   counterPower: number;
 }
+/** The battle in progress as the table shows it. Every power is the engine's own figure. */
+export interface BattleView {
+  attackerSeat: Seat;
+  attacker: CardInstance;
+  target: AttackTarget;
+  /** The leader or character being attacked (after any block). */
+  defender: CardInstance;
+  attackPower: number;
+  /** The defender's power before counters. */
+  defenderPower: number;
+  counterPower: number;
+  defensePower: number;
+  /** attackPower − defensePower: above 0 the defense is that much short, 0 is a tie, below 0 it holds. */
+  attackLead: number;
+  /** Ties go to the attacker: true while attackPower >= defensePower. */
+  attackerWins: boolean;
+}
 export interface GameLogEvent {
   key: string;
   data?: Record<string, string | number>;
@@ -100,6 +117,8 @@ export interface GameSnapshot {
   players: [PlayerView, PlayerView];
   legalActions: GameAction[];
   log: GameLogEvent[];
+  /** The battle being fought (blocker and counter steps), visible to both seats. */
+  battle: BattleView | null;
 }
 
 export type OnePieceWorkerRequest =

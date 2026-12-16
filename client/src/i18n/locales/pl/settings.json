@@ -160,7 +160,13 @@
     "hudStyleHint": "Grimuar dodaje obok HUD rejestr ze wszystkimi licznikami. Klasyczny to oryginalny HUD.",
     "attackAnimations": "Animacje ataku",
     "attackAnimationsToggle": "Odtwarzaj animacje ataku",
-    "attackAnimationsHint": "Domyślnie wyłączone: obrażenia w walce pojawiają się od razu, tylko z liczbą i dźwiękiem. Włącz, aby zobaczyć wypad, uderzenie, wstrząs ekranu i błysk obrażeń."
+    "attackAnimationsHint": "Domyślnie wyłączone: obrażenia w walce pojawiają się od razu, tylko z liczbą i dźwiękiem. Włącz, aby zobaczyć wypad, uderzenie, wstrząs ekranu i błysk obrażeń.",
+    "hubTableLayout": "Stół w Digimon, Lorcana i One Piece",
+    "hubTableLayoutOptions": {
+      "arcana": "Arcana",
+      "classic": "Klasyczny"
+    },
+    "hubTableLayoutHint": "Arcana to nowy układ tych gier. Klasyczny to oryginalny stół. Magic korzysta z ustawienia HUD gracza powyżej."
   },
   "flexLayout": {
     "title": "Elastyczny układ",

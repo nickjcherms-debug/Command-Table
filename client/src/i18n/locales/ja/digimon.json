@@ -75,7 +75,9 @@
     "inherited": "進化元効果",
     "securityEffect": "セキュリティ効果",
     "copyMatchLog": "対戦ログをコピー",
-    "matchLogCopied": "ログをコピーしました：Issue #47 に貼り付けてください"
+    "matchLogCopied": "ログをコピーしました：Issue #47 に貼り付けてください",
+    "layoutArcana": "アルカナテーブル",
+    "layoutClassic": "クラシックテーブル"
   },
   "actions": {
     "play": "登場（メモリー{{cost}}）",

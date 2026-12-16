@@ -84,5 +84,16 @@
     "decline": "Rifiuta {{card}}",
     "withTargets": "{{action}} → {{targets}}",
     "withChoice": "{{action}} (opzione {{option}})"
+  },
+  "layout": {
+    "arcana": "Tavolo Arcana",
+    "classic": "Tavolo classico"
+  },
+  "dock": {
+    "inkwell": "Calamaio",
+    "inkReady": "{{available}} su {{total}} pronte",
+    "inkPick": "Scegli una carta evidenziata nella tua mano per inchiostrarla",
+    "inkNone": "Al momento nessuna carta può essere inchiostrata",
+    "loreOf": "su {{goal}} di leggenda"
   }
 }

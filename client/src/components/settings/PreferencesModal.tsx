@@ -21,6 +21,7 @@ import {
   CARD_PREVIEW_HOVER_DELAY_MIN,
   CARD_PREVIEW_HOVER_DELAY_STEP,
   HUD_STYLES,
+  HUB_TABLE_LAYOUTS,
   usePreferencesStore,
 } from "../../stores/preferencesStore.ts";
 import { ESCALATE_AFTER_MS } from "../../game/priorityAttention.ts";
@@ -216,6 +217,8 @@ export function PreferencesModal({
   const attackAnimations = usePreferencesStore((s) => s.attackAnimations);
   const setAttackAnimations = usePreferencesStore((s) => s.setAttackAnimations);
   const setHudStyle = usePreferencesStore((s) => s.setHudStyle);
+  const hubTableLayout = usePreferencesStore((s) => s.hubTableLayout);
+  const setHubTableLayout = usePreferencesStore((s) => s.setHubTableLayout);
   const animationSpeedMultiplier = usePreferencesStore((s) => s.animationSpeedMultiplier);
   const pacingMultipliers = usePreferencesStore((s) => s.pacingMultipliers);
   const setCardSize = usePreferencesStore((s) => s.setCardSize);
@@ -681,6 +684,18 @@ export function PreferencesModal({
                     />
                     <p className="mt-1.5 text-xs text-slate-400">
                       {t("visual.hudStyleHint")}
+                    </p>
+                  </SettingGroup>
+
+                  <SettingGroup label={t("visual.hubTableLayout")}>
+                    <SegmentedControl
+                      options={HUB_TABLE_LAYOUTS}
+                      value={hubTableLayout}
+                      onChange={setHubTableLayout}
+                      renderLabel={(opt) => t(`visual.hubTableLayoutOptions.${opt}`)}
+                    />
+                    <p className="mt-1.5 text-xs text-slate-400">
+                      {t("visual.hubTableLayoutHint")}
                     </p>
                   </SettingGroup>
 
