@@ -1,60 +1,105 @@
-import type { DeckList, GameAction, GameSnapshot, Seat, OnePieceWorkerRequest, OnePieceWorkerResponse } from "./types";
+import type { CardInfo, CustomDeck, DeckCheck, DeckSpec, MatchSnapshot, PrebuiltDeck, PromptAnswer, RandomDeckOptions, RandomThemes, Seat, SeatSetup, WorkerMessage, WorkerRequest } from "./types";
 
-/** Client for the isolated game worker. The page never owns mutable rule state. */
+type RequestBody = WorkerRequest extends infer R ? (R extends { id: number } ? Omit<R, "id"> : never) : never;
+
+/** Main-thread handle on the One Piece engine worker. One per page visit. */
 export class OnePieceEngine {
   private readonly worker: Worker;
   private nextId = 1;
-  private readonly pending = new Map<number, { resolve: (snapshot: GameSnapshot | null) => void; reject: (error: Error) => void }>();
+  private readonly pending = new Map<number, { resolve: (value: unknown) => void; reject: (error: Error) => void }>();
+  private readonly listeners = new Set<(snapshot: MatchSnapshot) => void>();
 
   constructor() {
     this.worker = new Worker(new URL("./onepiece.worker.ts", import.meta.url), { type: "module" });
-    this.worker.onmessage = (event: MessageEvent<OnePieceWorkerResponse>) => {
-      const response = event.data;
-      const pending = this.pending.get(response.id);
-      if (!pending) return;
-      this.pending.delete(response.id);
-      if (response.type === "result") pending.resolve(response.snapshot);
-      else pending.reject(new Error(response.message));
+    this.worker.onmessage = (event: MessageEvent<WorkerMessage>) => {
+      const message = event.data;
+      if (message.type === "snapshot") {
+        for (const listener of this.listeners) listener(message.snapshot);
+        return;
+      }
+      const entry = this.pending.get(message.id);
+      if (!entry) return;
+      this.pending.delete(message.id);
+      if (message.type === "result") entry.resolve(message.value);
+      else entry.reject(new Error(message.message));
     };
-    this.worker.onerror = (event) => this.rejectAll(new Error(event.message || "The One Piece rules worker stopped."));
+    this.worker.onerror = (event) => {
+      const error = new Error(event.message || "The One Piece engine stopped");
+      for (const entry of this.pending.values()) entry.reject(error);
+      this.pending.clear();
+    };
   }
 
-  start(decks: [DeckList, DeckList], firstSeat: Seat): Promise<GameSnapshot> {
-    return this.request({ type: "start", decks, firstSeat }).then((snapshot) => {
-      if (!snapshot) throw new Error("The rules worker did not return a game snapshot.");
-      return snapshot;
+  private request<T>(body: RequestBody): Promise<T> {
+    const id = this.nextId++;
+    return new Promise<T>((resolve, reject) => {
+      this.pending.set(id, { resolve: resolve as (value: unknown) => void, reject });
+      this.worker.postMessage({ ...body, id } as WorkerRequest);
     });
   }
 
-  snapshot(viewer: Seat): Promise<GameSnapshot> {
-    return this.request({ type: "snapshot", viewer }).then((snapshot) => {
-      if (!snapshot) throw new Error("Start a match before requesting a game snapshot.");
-      return snapshot;
-    });
+  decks(): Promise<PrebuiltDeck[]> {
+    return this.request({ type: "decks" });
   }
 
-  submit(action: GameAction): Promise<GameSnapshot> {
-    return this.request({ type: "submit", action }).then((snapshot) => {
-      if (!snapshot) throw new Error("The rules worker did not return a game snapshot.");
-      return snapshot;
-    });
+  cards(): Promise<CardInfo[]> {
+    return this.request({ type: "cards" });
+  }
+
+  check(deck: CustomDeck): Promise<DeckCheck> {
+    return this.request({ type: "check", deck });
+  }
+
+  prebuilt(deckId: string): Promise<CustomDeck> {
+    return this.request({ type: "prebuilt", deckId });
+  }
+
+  importText(text: string, name: string): Promise<{ deck: CustomDeck | null; unknown: string[] }> {
+    return this.request({ type: "import", text, name });
+  }
+
+  exportText(deck: CustomDeck): Promise<string> {
+    return this.request({ type: "export", deck });
+  }
+
+  themes(): Promise<RandomThemes> {
+    return this.request({ type: "themes" });
+  }
+
+  random(options: RandomDeckOptions): Promise<{ deck: CustomDeck; check: DeckCheck }> {
+    return this.request({ type: "random", options });
+  }
+
+  start(decks: [DeckSpec, DeckSpec], seats: [SeatSetup, SeatSetup]): Promise<boolean> {
+    return this.request({ type: "start", decks, seats });
+  }
+
+  act(seat: Seat, index: number, stateId: number): Promise<boolean> {
+    return this.request({ type: "act", seat, index, stateId });
+  }
+
+  answer(seat: Seat, stateId: number, answer: PromptAnswer): Promise<boolean> {
+    return this.request({ type: "answer", seat, stateId, answer });
+  }
+
+  concede(seat: Seat): Promise<boolean> {
+    return this.request({ type: "concede", seat });
+  }
+
+  end(): Promise<boolean> {
+    return this.request({ type: "end" });
+  }
+
+  onSnapshot(listener: (snapshot: MatchSnapshot) => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
   }
 
   terminate(): void {
     this.worker.terminate();
-    this.rejectAll(new Error("The One Piece rules worker was closed."));
-  }
-
-  private request(body: { type: "start"; decks: [DeckList, DeckList]; firstSeat: Seat } | { type: "snapshot"; viewer: Seat } | { type: "submit"; action: GameAction }): Promise<GameSnapshot | null> {
-    const id = this.nextId++;
-    return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
-      this.worker.postMessage({ ...body, id } as OnePieceWorkerRequest);
-    });
-  }
-
-  private rejectAll(error: Error): void {
-    for (const pending of this.pending.values()) pending.reject(error);
+    const error = new Error("The One Piece engine was closed");
+    for (const entry of this.pending.values()) entry.reject(error);
     this.pending.clear();
+    this.listeners.clear();
   }
 }

@@ -267,6 +267,15 @@ jobs:
           pnpm install --frozen-lockfile
           node build.mjs --client
 
+      # The One Piece preview's engine and card database (pinned tcg-engines
+      # build, games/onepiece). Copied into client/public/onepiece/; deploy-cf.sh
+      # moves both files to R2 and leaves engine.json pointing at them.
+      - name: One Piece engine
+        run: |
+          cd games/onepiece
+          pnpm install --frozen-lockfile
+          node build.mjs --client
+
       - name: Publish data to R2 and web client to the Worker
         env:
           SKIP_WASM_BUILD: ${{ steps.wasm-cache.outputs.cache-hit }}
