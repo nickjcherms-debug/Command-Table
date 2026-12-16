@@ -18,6 +18,39 @@
   @media (pointer: coarse) and (min-width: 700px) and (min-height: 700px) { @slot; }
 }
 
+/* On a touch tablet, give a small control a touch area of at least 44x44px,
+   centred on it, without changing how it looks (the same invisible ::before
+   area the game HUD uses; e2e/hitTargetReach measures it). A control already
+   absolute, fixed or sticky keeps its position; anything else becomes the
+   area's positioning box. Controls already 44px or larger are unchanged. */
+@utility touch-target {
+  @media (pointer: coarse) and (min-width: 700px) and (min-height: 700px) {
+    &:not(.absolute, .fixed, .sticky) {
+      position: relative;
+    }
+    &::before {
+      content: "";
+      position: absolute;
+      inset: min(0px, calc(50% - 22px)) min(0px, calc(50% - 22px));
+    }
+  }
+}
+
+/* The same touch area for every control inside an element, for dense pages
+   whose controls are hand-styled (My Decks). Form fields keep their own size. */
+@utility touch-targets {
+  @media (pointer: coarse) and (min-width: 700px) and (min-height: 700px) {
+    & :is(button, a[href], [role="button"], summary):not(.absolute, .fixed, .sticky) {
+      position: relative;
+    }
+    & :is(button, a[href], [role="button"], summary)::before {
+      content: "";
+      position: absolute;
+      inset: min(0px, calc(50% - 22px)) min(0px, calc(50% - 22px));
+    }
+  }
+}
+
 /* ============================================================================
    Design-system theme — the "modern client" redesign vocabulary, registered as
    Tailwind v4 @theme tokens so they generate first-class utilities

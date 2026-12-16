@@ -268,7 +268,7 @@ function DeckLibrary({
   return (
     <div className="min-h-screen bg-[#1a1414] text-[#eee3dc]">
       <header className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-[#8c2a24]/50 px-4">
-        <Link to="/fab" className="text-sm text-[#ff8a7f] no-underline hover:text-white">← {t("decks.backToTable")}</Link>
+        <Link to="/fab" className="touch-target text-sm text-[#ff8a7f] no-underline hover:text-white">← {t("decks.backToTable")}</Link>
         <h1 className="font-display text-2xl">{t("decks.title")}</h1>
         <span className="w-12" />
       </header>

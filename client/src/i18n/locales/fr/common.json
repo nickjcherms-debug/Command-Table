@@ -528,5 +528,21 @@
     "customColor": "Custom color",
     "yourImage": "Your image",
     "noImage": "None"
+  },
+  "install": {
+    "button": "Installer l'app",
+    "title": "Installer CommandTable",
+    "why": "Une fois installé, CommandTable s'ouvre depuis votre écran d'accueil ou votre liste d'apps, dans sa propre fenêtre, sans la barre du navigateur, et se met à jour tout seul.",
+    "steps": {
+      "android": "Ouvrez le menu du navigateur (⋮ en haut à droite).\nTouchez Installer l'application ou Ajouter à l'écran d'accueil.\nTouchez Installer.",
+      "ios": "Touchez le bouton Partager (le carré avec une flèche).\nFaites défiler et touchez Sur l'écran d'accueil.\nTouchez Ajouter.",
+      "desktop": "Cherchez l'icône d'installation au bout de la barre d'adresse, ou ouvrez le menu du navigateur.\nChoisissez Installer CommandTable (dans Edge : Applications, puis Installer ce site en tant qu'application).\nConfirmez avec Installer."
+    },
+    "close": "Compris"
+  },
+  "rotateTablet": {
+    "title": "Tournez votre tablette",
+    "body": "CommandTable est conçu pour les tablettes tenues à l'horizontale.",
+    "continue": "Continuer quand même"
   }
 }

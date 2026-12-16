@@ -112,7 +112,7 @@ export function BuildBadge({ className = "", inline = false, compact = false }: 
             onClick={handleCheckUpdate}
             aria-label={t("buildBadge.checkForUpdates")}
             title={tooltip}
-            className="inline-flex flex-col items-center gap-0.5 font-mono text-[10.5px] leading-none text-slate-400 transition-colors hover:text-white"
+            className="touch-target inline-flex flex-col items-center gap-0.5 font-mono text-[10.5px] leading-none text-slate-400 transition-colors hover:text-white"
           >
             <span className="inline-flex items-center gap-1">
               <span>v{__APP_VERSION__}</span>
@@ -152,7 +152,7 @@ export function BuildBadge({ className = "", inline = false, compact = false }: 
     <div
       className={inline ? className : `fixed left-2 bottom-[calc(env(safe-area-inset-bottom)+0.5rem)] z-20 ${className}`.trim()}
     >
-      <div className="relative flex items-center gap-1 rounded-full border border-white/10 bg-black/18 px-2.5 py-1.5 text-[10px] text-slate-400 shadow-lg shadow-black/30 backdrop-blur-md overflow-hidden">
+      <div className="relative flex items-center gap-1 rounded-full border border-white/10 bg-black/18 px-2.5 py-1.5 text-[10px] text-slate-400 shadow-lg shadow-black/30 backdrop-blur-md overflow-hidden touch-tablet:gap-3 touch-tablet:px-4 touch-tablet:py-0 touch-tablet:text-xs touch-tablet:[&>a]:py-3 touch-tablet:[&>button]:px-2 touch-tablet:[&>button]:py-3">
         <a
           href={versionUrl}
           target="_blank"

@@ -72,12 +72,12 @@ export function LorcanaPage() {
   return (
     <div className="min-h-screen bg-[#13204a] text-[#f4ecd6]">
       <header className="flex min-h-14 items-center justify-between gap-3 border-b border-[#e8c46a]/30 px-4">
-        <Link to="/" className="text-sm text-[#f3d993] no-underline hover:text-white">← {t("backToHub")}</Link>
+        <Link to="/" className="touch-target text-sm text-[#f3d993] no-underline hover:text-white">← {t("backToHub")}</Link>
         <h1 className="font-['Cormorant_Garamond'] text-2xl font-semibold italic text-[#f3d993]">
           Disney Lorcana <span className="align-middle text-xs not-italic text-[#f4ecd6]/70">{t("preview")}</span>
         </h1>
         {playing ? (
-          <button type="button" onClick={() => void leave()} className="min-h-11 text-sm text-[#f3d993] hover:text-white">{t("leave")}</button>
+          <button type="button" onClick={() => void leave()} className="touch-target min-h-11 text-sm text-[#f3d993] hover:text-white">{t("leave")}</button>
         ) : (
           <span className="w-12" />
         )}

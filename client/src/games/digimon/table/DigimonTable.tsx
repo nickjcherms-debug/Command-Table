@@ -291,15 +291,15 @@ export function DigimonTable(props: DigimonTableProps) {
 
           <div className="flex flex-wrap gap-2">
             {!view.gameOver && (
-              <button type="button" className="min-h-10 rounded border border-[#e5483d] px-3 text-sm text-[#ffb3ad]" onClick={() => submit({ type: "surrender" })}>
+              <button type="button" className="touch-target min-h-10 rounded border border-[#e5483d] px-3 text-sm text-[#ffb3ad]" onClick={() => submit({ type: "surrender" })}>
                 {t("table.surrender")}
               </button>
             )}
-            <button type="button" className="min-h-10 rounded border border-[#1f6b45] px-3 text-sm" onClick={props.onLeave}>{t("table.leave")}</button>
-            <button type="button" className="min-h-10 rounded border border-[#1f6b45] px-3 text-sm lg:hidden" onClick={() => setLogOpen((open) => !open)}>
+            <button type="button" className="touch-target min-h-10 rounded border border-[#1f6b45] px-3 text-sm" onClick={props.onLeave}>{t("table.leave")}</button>
+            <button type="button" className="touch-target min-h-10 rounded border border-[#1f6b45] px-3 text-sm lg:hidden" onClick={() => setLogOpen((open) => !open)}>
               {t("table.log")}
             </button>
-            <button type="button" className="min-h-10 rounded border border-[#1f6b45] px-3 text-sm" aria-pressed={arcana} onClick={toggleLayout}>
+            <button type="button" className="touch-target min-h-10 rounded border border-[#1f6b45] px-3 text-sm" aria-pressed={arcana} onClick={toggleLayout}>
               {arcana ? t("table.layoutClassic") : t("table.layoutArcana")}
             </button>
           </div>

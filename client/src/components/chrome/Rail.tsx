@@ -60,7 +60,7 @@ export function Rail({ onSettings, onWhatsNew, hasUnread }: RailProps) {
               key={key}
               to={path}
               aria-current={on ? "page" : undefined}
-              className={`group flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-[10px] border px-2.5 py-1 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember/60 xl:flex-row xl:gap-2.5 xl:px-3 ${
+              className={`group flex shrink-0 flex-col items-center justify-center gap-0.5 min-h-11 rounded-[10px] border px-2.5 py-1 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember/60 xl:flex-row xl:gap-2.5 xl:px-3 ${
                 on
                   ? "border-ember/50 bg-[#241838]"
                   : "border-transparent hover:border-ember/25 hover:bg-white/[0.03]"

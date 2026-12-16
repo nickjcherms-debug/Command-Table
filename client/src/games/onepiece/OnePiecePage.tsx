@@ -124,12 +124,12 @@ export function OnePiecePage() {
   return (
     <div className="min-h-screen bg-[#0a1622] text-[#f3ead8]">
       <header className="flex min-h-14 items-center justify-between gap-3 border-b border-[#f2c14e]/30 px-4">
-        <Link to="/" className="text-sm text-[#f2c14e] no-underline hover:text-white">← {t("backToHub")}</Link>
+        <Link to="/" className="touch-target text-sm text-[#f2c14e] no-underline hover:text-white">← {t("backToHub")}</Link>
         <h1 className="font-display text-2xl text-[#f3ead8]">
           One Piece <span className="align-middle text-xs text-[#f3ead8]/70">{t("preview")}</span>
         </h1>
         {playing ? (
-          <button type="button" onClick={() => void leave()} className="min-h-11 text-sm text-[#f2c14e] hover:text-white">{t("leave")}</button>
+          <button type="button" onClick={() => void leave()} className="touch-target min-h-11 text-sm text-[#f2c14e] hover:text-white">{t("leave")}</button>
         ) : (
           <span className="w-12" />
         )}

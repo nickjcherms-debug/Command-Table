@@ -542,7 +542,8 @@ export function DeckBuilder({
   ) : null;
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-transparent">
+    // touch-targets: every builder control reaches 44px on touch tablets.
+    <div className="touch-targets flex h-full min-h-0 flex-col bg-transparent">
       <DeckBuilderToolbar
         onBack={requestBack}
         deckName={deckName}

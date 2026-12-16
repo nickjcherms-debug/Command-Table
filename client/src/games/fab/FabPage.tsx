@@ -132,12 +132,12 @@ export function FabPage() {
   return (
     <div className="min-h-screen bg-[#1a1414] text-[#eee3dc]">
       <header className="flex min-h-14 items-center justify-between gap-3 border-b border-[#8c2a24]/50 px-4">
-        <Link to="/" className="text-sm text-[#ff8a7f] no-underline hover:text-white">← {t("backToHub")}</Link>
+        <Link to="/" className="touch-target text-sm text-[#ff8a7f] no-underline hover:text-white">← {t("backToHub")}</Link>
         <h1 className="font-display text-2xl text-[#eee3dc]">
           Flesh and Blood <span className="align-middle text-xs text-[#eee3dc]/70">{t("preview")}</span>
         </h1>
         {playing ? (
-          <button type="button" onClick={() => void leave()} className="min-h-11 text-sm text-[#ff8a7f] hover:text-white">{t("leave")}</button>
+          <button type="button" onClick={() => void leave()} className="touch-target min-h-11 text-sm text-[#ff8a7f] hover:text-white">{t("leave")}</button>
         ) : (
           <span className="w-12" />
         )}
