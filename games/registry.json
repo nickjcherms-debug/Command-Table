@@ -33,8 +33,8 @@
       "id": "fab",
       "name": "Flesh and Blood",
       "rules": { "page": "https://rules.fabtcg.com/txt/latest/en-fab-cr.txt", "watch": "hash", "signature": null },
-      "cards": "the-fab-cube/flesh-and-blood-cards",
-      "engine": null
+      "cards": "the-fab-cube data as pinned by the engine (games/fab writes fab-cards.json)",
+      "engine": "games/fab"
     },
     {
       "id": "swu",
