@@ -8,7 +8,7 @@ on:
     branches: [preview-assets]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   assets:
@@ -25,21 +25,17 @@ jobs:
             client/src/wasm/*.d.ts
           key: wasm-none
           restore-keys: wasm-
-      - name: Restore generated data
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .data-cache
-          key: data-none
-          restore-keys: data-
-      - name: Pack
+      # Artifact downloads come from a host the preview machine can't reach,
+      # so the compressed engine files are committed to this throwaway branch.
+      - name: Commit compressed engine files
         run: |
-          mkdir -p out
-          ls -la client/src/wasm .data-cache || true
-          tar -cf out/wasm.tar client/src/wasm
-          cp .data-cache/generated.tar out/ || echo "no generated data cache"
-          du -sh out/*
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
-        with:
-          name: preview-assets
-          path: out/
-          retention-days: 2
+          mkdir -p preview
+          tar -cf - client/src/wasm | xz -6 -T0 > preview/wasm.tar.xz
+          split -b 45m preview/wasm.tar.xz preview/wasm.tar.xz.part-
+          rm preview/wasm.tar.xz
+          ls -la preview
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add preview
+          git commit -m "Preview engine files [skip ci]"
+          git push
