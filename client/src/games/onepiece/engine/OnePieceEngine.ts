@@ -70,8 +70,9 @@ export class OnePieceEngine {
     return this.request({ type: "random", options });
   }
 
-  start(decks: [DeckSpec, DeckSpec], seats: [SeatSetup, SeatSetup]): Promise<boolean> {
-    return this.request({ type: "start", decks, seats });
+  /** Starts a match; a fixed `seed` replays the same shuffles (the guided first game). */
+  start(decks: [DeckSpec, DeckSpec], seats: [SeatSetup, SeatSetup], seed?: string): Promise<boolean> {
+    return this.request({ type: "start", decks, seats, ...(seed ? { seed } : {}) });
   }
 
   act(seat: Seat, index: number, stateId: number): Promise<boolean> {

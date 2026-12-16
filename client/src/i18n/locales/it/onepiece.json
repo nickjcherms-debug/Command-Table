@@ -198,5 +198,135 @@
       "showing": "Mostrate {{shown}} di {{n}}; restringi la ricerca",
       "add": "Aggiungi {{name}} ({{n}} nel mazzo)"
     }
+  },
+  "learn": {
+    "newHere": "Nuovo a One Piece?",
+    "playGuided": "Gioca la prima partita guidata",
+    "readPrimer": "Leggi la guida alle regole"
+  },
+  "guided": {
+    "goal": {
+      "title": "Come si vince",
+      "body": "Questo è il lato dell'IA. Ogni Leader inizia con delle carte Vita. Ogni colpo a un Leader ne toglie una. Colpisci il Leader dell'IA quando non ha più Vita e vinci."
+    },
+    "setup": {
+      "title": "Preparati",
+      "body": "Sasso, carta, forbici decide chi sceglie di iniziare. Poi guarda le tue cinque carte: tienile, oppure fai un mulligan una volta per pescarne altre cinque. Usa i pulsanti qui."
+    },
+    "leader": {
+      "title": "Il tuo lato",
+      "body": "Qui c'è il tuo Leader, con cinque spazi per i Personaggi e uno per uno Scenario. La tua Vita e le tue DON!! sono a sinistra."
+    },
+    "don": {
+      "title": "Le DON!! sono i tuoi soldi",
+      "body": "Ogni turno ricevi altre due DON!! (chi inizia ne riceve una sola nel suo primissimo turno). Giocare una carta mette a riposo tante DON!! quanto il suo costo. Tornano all'inizio del tuo turno successivo."
+    },
+    "play": {
+      "title": "Gioca un Personaggio",
+      "body": "Le carte luminose nella tua mano sono quelle che puoi pagare. Toccane una e scegli Gioca. I nuovi Personaggi non possono attaccare in questo turno, a meno che non abbiano Rush."
+    },
+    "giveDon": {
+      "title": "Assegna DON!! per la potenza",
+      "body": "Tocca il tuo Leader o un Personaggio e scegli di assegnare una DON!!. Ogni DON!! assegnata dà +1000 di potenza durante il tuo turno."
+    },
+    "endFirst": {
+      "title": "Termina il turno",
+      "body": "Nessuno può attaccare nel proprio primo turno, quindi per ora hai finito. Termina il turno e guarda cosa fa l'IA."
+    },
+    "attack": {
+      "title": "All'attacco!",
+      "body": "Tocca il tuo Leader o un Personaggio pronto e scegli un bersaglio: il Leader dell'IA o uno dei suoi Personaggi a riposo. Se la tua potenza è almeno pari alla sua, l'attacco va a segno."
+    },
+    "defend": {
+      "title": "Difendersi",
+      "body": "Quando l'IA attacca, il motore chiede prima a te. Nel passo di Counter puoi giocare carte Counter dalla tua mano per aggiungere potenza al difensore. Se la sua potenza finisce più alta, l'attacco fallisce. La carta Vita che perdi va nella tua mano, e se ha [Innesco] puoi usarla gratis."
+    },
+    "done": {
+      "title": "Conosci le basi",
+      "body": "Gioca questa partita fino alla fine. I consigli restano attivi nelle tue prime partite, e il pulsante ? spiega qualsiasi cosa sul tavolo."
+    }
+  },
+  "hints": {
+    "setup": "Scegli sasso, carta o forbici, poi tieni la mano o fai un mulligan una volta.",
+    "firstTurn": "Nessuno può attaccare nel proprio primo turno. Gioca carte, poi termina il turno.",
+    "play": "Le carte luminose nella tua mano sono quelle che puoi pagare. Toccane una per giocarla.",
+    "don": "Assegna le DON!! in più al tuo Leader o a un Personaggio per +1000 di potenza in questo turno.",
+    "attack": "Il tuo Leader e i Personaggi pronti possono attaccare. Toccane uno e scegli un bersaglio.",
+    "endTurn": "Non resta niente da fare? Termina il turno.",
+    "theirTurn": "L'IA sta giocando il suo turno. Segui il registro a destra.",
+    "battle": "È in corso una battaglia: la potenza dell'attaccante contro quella del difensore.",
+    "defend": "Stai difendendo. Le carte Counter aggiungono potenza; passa se preferisci tenerle.",
+    "prompt": "Il motore ha bisogno di una tua scelta. Leggi la domanda a destra."
+  },
+  "explain": {
+    "leader": "Il tuo Leader. Può attaccare ed essere attaccato. Se viene colpito senza carte Vita, il suo giocatore perde.",
+    "life": "Le carte Vita rimaste. Ogni colpo al Leader porta una carta Vita nella mano di quel giocatore.",
+    "don": "DON!!: quelle attive pagano costi o danno +1000 di potenza; quelle a riposo sono spese fino al tuo prossimo turno.",
+    "characters": "Fino a cinque Personaggi. Attaccano, bloccano e usano le loro abilità. Un Personaggio colpito da un attacco più forte va K.O.",
+    "stage": "Uno Scenario resta in gioco e dà un effetto duraturo. Uno alla volta.",
+    "trash": "Gli scarti: Eventi usati, Personaggi K.O. e carte scartate.",
+    "hand": "La tua mano. Le carte luminose si possono giocare ora.",
+    "battle": "La battaglia in corso: la potenza dell'attaccante contro quella del difensore, più eventuali Counter.",
+    "log": "Tutto ciò che è successo, il più recente in basso.",
+    "deck": "Carte in mano, carte rimaste nel mazzo e carte negli scarti. Restare senza carte nel mazzo fa perdere la partita.",
+    "prompt": "Una domanda del motore. Rispondi per far proseguire la partita."
+  },
+  "primer": {
+    "win": {
+      "title": "Come si vince",
+      "body": "Ogni giocatore ha un Leader e una pila di carte Vita coperte (la maggior parte dei Leader ne ha quattro o cinque).\n\nQuando un attacco colpisce un Leader, il suo giocatore prende in mano la carta Vita in cima. Colpisci un Leader che non ha più carte Vita e quel giocatore perde.\n\nPerde anche chi deve pescare da un mazzo vuoto.",
+      "q": "All'IA resta 1 carta Vita. Quanti colpi al suo Leader ti servono per vincere?",
+      "a": "Due: il primo prende la sua ultima carta Vita, il secondo vince."
+    },
+    "turn": {
+      "title": "Il tuo turno",
+      "body": "Ripristino: tutto ciò che hai si raddrizza, e le DON!! sulle tue carte tornano a te.\n\nPesca: pesca una carta (chi inizia la salta nel suo primissimo turno).\n\nDON!!: aggiungi due DON!! (chi inizia ne aggiunge una nel primissimo turno).\n\nPrincipale: gioca carte, assegna DON!!, usa abilità e attacca, nell'ordine che vuoi. Poi termina il turno.",
+      "q": "È il tuo primo turno e inizi tu. Quante DON!! hai?",
+      "a": "Una. Chi inizia mette una sola DON!! nel suo primo turno."
+    },
+    "card": {
+      "title": "Leggere una carta",
+      "body": "Ogni carta mette i suoi numeri negli stessi punti. Imparali una volta e saprai leggere qualsiasi carta.",
+      "sample": {
+        "name": "Spadaccino d'esempio",
+        "type": "Personaggio · Ciurma d'esempio",
+        "text": "[Quando viene giocata] Pesca 1 carta."
+      },
+      "where": {
+        "topLeft": "In alto a sinistra",
+        "topRight": "In alto a destra",
+        "side": "Bordo sinistro",
+        "bottom": "In basso"
+      },
+      "cost": {
+        "name": "Costo",
+        "text": "Le DON!! che metti a riposo per giocarla."
+      },
+      "power": {
+        "name": "Potenza",
+        "text": "La sua forza in battaglia."
+      },
+      "counter": {
+        "name": "Counter",
+        "text": "La potenza che aggiunge a un difensore se la giochi dalla mano nel passo di Counter."
+      },
+      "traits": {
+        "name": "Tipo e tratti",
+        "text": "La sua ciurma o gruppo. Molti effetti dicono \"i tuoi Personaggi Straw Hat Crew\"."
+      },
+      "note": "Una carta inventata per questa pagina. Le carte vere stampano il valore di Counter lungo il bordo sinistro.",
+      "q": "Hai 3 DON!! attive. Puoi giocare questa carta e assegnare comunque una DON!! al tuo Leader?",
+      "a": "No. Giocarla mette a riposo tutte e 3 le DON!!, quindi non ne resta nessuna da assegnare."
+    },
+    "battle": {
+      "title": "Attaccare e difendere",
+      "body": "Per attaccare, metti a riposo il tuo Leader o un Personaggio e scegli un bersaglio: l'altro Leader o uno dei suoi Personaggi a riposo. I Personaggi non possono attaccare nel turno in cui vengono giocati, a meno che non abbiano [Rush]. Nessuno attacca nel proprio primo turno.\n\nIl difensore può deviare l'attacco su un Personaggio con [Bloccante], poi giocare carte Counter dalla mano per aggiungere potenza.\n\nSe la potenza dell'attaccante è almeno pari a quella del difensore, l'attacco va a segno: un Leader perde una carta Vita, un Personaggio va K.O.",
+      "q": "Il tuo Leader con 5000 di potenza attacca il loro Leader da 5000. Non giocano Counter. Va a segno?",
+      "a": "Sì. In caso di parità vince l'attaccante."
+    },
+    "words": {
+      "title": "Parole da sapere",
+      "body": "Attiva / a riposo: una carta in verticale può agire; una a riposo (girata) ha già agito.\n\nDON!!: le carte con cui paghi i costi, o che assegni per +1000 di potenza nel tuo turno.\n\n[Rush]: può attaccare nel turno in cui viene giocata.\n\n[Bloccante]: può prendere un attacco diretto a un'altra carta.\n\n[Innesco]: una carta Vita con questa parola si può usare gratis quando la perdi.\n\n[Quando viene giocata]: succede quando la carta viene giocata.\n\nK.O.: un Personaggio messo K.O. va negli scarti."
+    }
   }
 }

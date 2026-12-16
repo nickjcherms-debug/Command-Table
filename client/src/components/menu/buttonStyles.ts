@@ -31,13 +31,14 @@ const GHOST_TONES: Record<MenuButtonTone, string> = {
   purple: "text-purple-300 hover:text-purple-200",
 };
 
+// The three sizes under 44px get a 44px touch area on touch tablets (`touch-target`).
 const SIZES: Record<MenuButtonSize, string> = {
-  icon: "min-h-8 h-8 w-8 p-0 rounded-[8px] text-base",
-  xs: "min-h-8 px-2.5 py-1 rounded-[7px] text-xs",
+  icon: "min-h-8 h-8 w-8 p-0 rounded-[8px] text-base touch-target",
+  xs: "min-h-8 px-2.5 py-1 rounded-[7px] text-xs touch-target",
   // Chrome cluster (FullscreenButton/VolumeControl/AccountControl peers):
   // a true 36×36 square — `min-h-9 h-9 min-w-9` together prevent any caller's
   // `h-*` override from being defeated by an upstream `min-h-*` baseline.
-  chrome: "min-h-9 h-9 min-w-9 px-1.5 py-0 rounded-[8px] text-sm",
+  chrome: "min-h-9 h-9 min-w-9 px-1.5 py-0 rounded-[8px] text-sm touch-target",
   sm: "min-h-11 px-4 py-2 rounded-[9px] text-sm",
   md: "min-h-11 px-6 py-3 rounded-[10px] text-base",
   lg: "min-h-11 px-10 py-4 rounded-[12px] text-lg",

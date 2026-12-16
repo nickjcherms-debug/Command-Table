@@ -132,7 +132,7 @@ export function PlayerArea(props: PlayerAreaProps) {
           <button
             type="button"
             onClick={props.onOpenTrash}
-            className={`${count} min-h-9 rounded border border-[#1f3a2c] px-2 hover:border-[#39ff88]`}
+            className={`${count} touch-target min-h-9 rounded border border-[#1f3a2c] px-2 hover:border-[#39ff88]`}
             aria-label={`${t("table.trash")}: ${player.trash.length}`}
           >
             {t("table.trash")} {player.trash.length}
@@ -141,7 +141,7 @@ export function PlayerArea(props: PlayerAreaProps) {
         <div className="flex gap-2 sm:gap-3">
           <div
             aria-label={t("table.breeding")}
-            className={`flex min-h-[132px] w-[84px] shrink-0 flex-col items-center gap-1 rounded-lg border p-1 sm:w-[100px] ${
+            className={`flex min-h-[132px] w-[84px] shrink-0 flex-col [@media(max-height:860px)]:min-h-[112px] items-center gap-1 rounded-lg border p-1 sm:w-[100px] ${
               player.breeding ? (mine ? "border-[#1f6b45] bg-[#08140e]" : "border-[#5a2a26] bg-[#140807]") : `border-dashed ${mine ? "border-[#1f3a2c]" : "border-[#3a1d1a]"}`
             }`}
           >
@@ -150,7 +150,7 @@ export function PlayerArea(props: PlayerAreaProps) {
           </div>
           <div
             aria-label={t("table.battleArea")}
-            className="flex min-h-[150px] flex-1 flex-wrap content-start items-start gap-2 rounded-lg border border-[#173226] bg-[radial-gradient(ellipse_at_center,rgba(57,255,136,0.06),transparent_70%)] p-2"
+            className="flex min-h-[150px] flex-1 flex-wrap content-start items-start gap-2 rounded-lg border border-[#173226] [@media(max-height:860px)]:min-h-[112px] bg-[radial-gradient(ellipse_at_center,rgba(57,255,136,0.06),transparent_70%)] p-2"
           >
             <AnimatePresence>{player.battleArea.map(renderStack)}</AnimatePresence>
             {player.battleArea.length === 0 && <span className="m-auto text-xs text-[#3f6b55]">{t("table.battleArea")}</span>}
@@ -176,7 +176,7 @@ export function PlayerArea(props: PlayerAreaProps) {
 
         <div
           aria-label={t("table.battleArea")}
-          className="flex min-h-[150px] flex-1 flex-wrap content-start items-start gap-2 rounded-lg border border-[#173226] bg-[radial-gradient(ellipse_at_center,rgba(57,255,136,0.06),transparent_70%)] p-2"
+          className="flex min-h-[150px] flex-1 flex-wrap content-start items-start gap-2 rounded-lg border border-[#173226] [@media(max-height:860px)]:min-h-[112px] bg-[radial-gradient(ellipse_at_center,rgba(57,255,136,0.06),transparent_70%)] p-2"
         >
           <AnimatePresence>{player.battleArea.map(renderStack)}</AnimatePresence>
           {player.battleArea.length === 0 && <span className="m-auto text-xs text-[#3f6b55]">{t("table.battleArea")}</span>}

@@ -78,12 +78,13 @@ export function DeckBuilderToolbar({
   );
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-white/8 bg-black/18 px-3 py-2 backdrop-blur-md lg:px-4">
+    // touch-targets: every toolbar control reaches 44px on touch tablets.
+    <div className="touch-targets flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-white/8 bg-black/18 px-3 py-2 backdrop-blur-md lg:px-4">
       <div className="flex min-w-0 flex-1 items-center gap-3 lg:flex-none">
         <button
           type="button"
           onClick={onBack}
-          className="shrink-0 text-sm text-slate-400 hover:text-white"
+          className="touch-target shrink-0 text-sm text-slate-400 hover:text-white"
         >
           &larr; {t("toolbar.menu")}
         </button>
@@ -111,8 +112,10 @@ export function DeckBuilderToolbar({
       </div>
 
       <div className="order-3 flex w-full flex-col gap-2 lg:order-none lg:w-auto lg:flex-row lg:items-center">
-        {/* Format: MenuSelect below lg (full-width trigger matches Load deck);
-            button row at lg+ where there's room for the ~15-format wall. */}
+        {/* Format: MenuSelect below 2xl (full-width trigger matches Load deck);
+            the button row only at 2xl+, where the ~25-format wall fits one line.
+            On a tablet held sideways (about 1280px) it wrapped to three rows and
+            pushed the deck halfway down the screen. */}
         <MenuSelect
           ariaLabel={t("toolbar.format")}
           label={formatLabel}
@@ -120,9 +123,9 @@ export function DeckBuilderToolbar({
           items={formatMenuItems}
           onSelect={(value) => onFormatChange(value as GameFormat)}
           fitContainer
-          wrapperClassName="w-full min-w-0 lg:hidden"
+          wrapperClassName="w-full min-w-0 lg:w-64 2xl:hidden"
         />
-        <div className="hidden lg:block">
+        <div className="hidden 2xl:block">
           <FormatFilter selected={format} onChange={onFormatChange} />
         </div>
       </div>

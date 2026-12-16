@@ -146,7 +146,7 @@ export function VolumeControl({ variant }: VolumeControlProps) {
       >
         <button
           onClick={handleToggleMute}
-          className="flex h-7 w-7 shrink-0 items-center justify-center text-gray-400 transition-colors hover:text-gray-200"
+          className="touch-target flex h-7 w-7 shrink-0 items-center justify-center text-gray-400 transition-colors hover:text-gray-200"
           aria-label={actionLabel}
           aria-describedby={unavailableMessage ? unavailableStatusId : undefined}
           title={muteTitle}
@@ -181,14 +181,16 @@ export function VolumeControl({ variant }: VolumeControlProps) {
   return (
     <div
       ref={containerRef}
-      className="flex flex-row-reverse min-h-9 items-center overflow-hidden rounded-[8px] border border-white/12 bg-slate-950/82 transition-all duration-200"
-      style={{ width: expanded ? 180 : 36 }}
+      // Collapsed width grows to 44px on touch tablets so the mute toggle is a full touch target.
+      className={`flex flex-row-reverse min-h-9 items-center overflow-hidden rounded-[8px] border border-white/12 bg-slate-950/82 transition-all duration-200 touch-tablet:min-h-11 ${
+        expanded ? "w-[180px]" : "w-9 touch-tablet:w-11"
+      }`}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
       <button
         onClick={handleToggleMute}
-        className="flex min-h-9 min-w-9 shrink-0 items-center justify-center text-white/46 transition-colors hover:text-white/72"
+        className="flex min-h-9 min-w-9 shrink-0 items-center justify-center touch-tablet:min-h-11 touch-tablet:min-w-11 text-white/46 transition-colors hover:text-white/72"
         aria-label={actionLabel}
         aria-describedby={unavailableMessage ? unavailableStatusId : undefined}
         title={muteTitle}

@@ -17,7 +17,7 @@ export function FlowHelpNudge() {
         <button
           type="button"
           onClick={() => setDismissed(true)}
-          className="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 transition hover:bg-white/8 hover:text-slate-200"
+          className="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 transition hover:bg-white/8 hover:text-slate-200 touch-tablet:min-h-11 touch-tablet:px-4"
         >
           {t("help.flowNudge.dismiss")}
         </button>
@@ -27,7 +27,7 @@ export function FlowHelpNudge() {
             setDismissed(true);
             setHelpSheetOpen(true);
           }}
-          className="rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-cyan-300"
+          className="rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-cyan-300 touch-tablet:min-h-11 touch-tablet:px-4"
         >
           {t("help.flowNudge.learnFlow")}
         </button>

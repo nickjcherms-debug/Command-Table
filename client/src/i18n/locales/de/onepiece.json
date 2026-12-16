@@ -198,5 +198,135 @@
       "showing": "{{shown}} von {{n}} angezeigt; Suche eingrenzen",
       "add": "{{name}} hinzufügen ({{n}} im Deck)"
     }
+  },
+  "learn": {
+    "newHere": "Neu bei One Piece?",
+    "playGuided": "Die geführte erste Partie spielen",
+    "readPrimer": "Die Regel-Einführung lesen"
+  },
+  "guided": {
+    "goal": {
+      "title": "So gewinnst du",
+      "body": "Das ist die Seite der KI. Jeder Anführer beginnt mit Lebenskarten. Jeder Treffer gegen einen Anführer nimmt eine weg. Triff den Anführer der KI, wenn er kein Leben mehr hat, und du gewinnst."
+    },
+    "setup": {
+      "title": "Mach dich bereit",
+      "body": "Schere, Stein, Papier entscheidet, wer bestimmt, wer anfängt. Dann sieh dir deine fünf Karten an: behalte sie oder nimm einmal einen Mulligan für fünf neue. Nutze die Schaltflächen hier."
+    },
+    "leader": {
+      "title": "Deine Seite",
+      "body": "Hier steht dein Anführer, mit fünf Plätzen für Charaktere und einem für einen Schauplatz. Dein Leben und deine DON!! stehen links."
+    },
+    "don": {
+      "title": "DON!! sind dein Geld",
+      "body": "Jeden Zug bekommst du zwei weitere DON!! (wer anfängt, bekommt im allerersten Zug nur eine). Eine Karte zu spielen erschöpft so viele DON!!, wie sie kostet. Zu Beginn deines nächsten Zugs kommen sie zurück."
+    },
+    "play": {
+      "title": "Spiel einen Charakter",
+      "body": "Leuchtende Karten auf deiner Hand kannst du bezahlen. Tippe eine an und wähle Spielen. Neue Charaktere können in diesem Zug nicht angreifen, außer sie haben Rush."
+    },
+    "giveDon": {
+      "title": "Gib DON!! für Stärke",
+      "body": "Tippe deinen Anführer oder einen Charakter an und wähle DON!! anlegen. Jede angelegte DON!! gibt während deines Zugs +1000 Stärke."
+    },
+    "endFirst": {
+      "title": "Beende deinen Zug",
+      "body": "Im eigenen ersten Zug kann niemand angreifen, also bist du vorerst fertig. Beende deinen Zug und sieh zu, was die KI macht."
+    },
+    "attack": {
+      "title": "Angriff!",
+      "body": "Tippe deinen Anführer oder einen bereiten Charakter an und wähle ein Ziel: den Anführer der KI oder einen ihrer erschöpften Charaktere. Ist deine Stärke mindestens so hoch wie ihre, trifft der Angriff."
+    },
+    "defend": {
+      "title": "Verteidigen",
+      "body": "Wenn die KI angreift, fragt dich die Engine zuerst. Im Konterschritt kannst du Konterkarten aus deiner Hand spielen, um dem Verteidiger Stärke zu geben. Ist seine Stärke am Ende höher, geht der Angriff daneben. Eine verlorene Lebenskarte kommt auf deine Hand, und mit [Auslöser] kannst du sie gratis nutzen."
+    },
+    "done": {
+      "title": "Du kennst die Grundlagen",
+      "body": "Spiel diese Partie zu Ende. In deinen ersten Partien bleiben die Tipps an, und der ?-Knopf erklärt alles auf dem Tisch."
+    }
+  },
+  "hints": {
+    "setup": "Wähle Schere, Stein oder Papier, dann behalte deine Hand oder nimm einmal einen Mulligan.",
+    "firstTurn": "Im eigenen ersten Zug kann niemand angreifen. Spiel Karten und beende dann deinen Zug.",
+    "play": "Leuchtende Karten auf deiner Hand kannst du bezahlen. Tippe eine an, um sie zu spielen.",
+    "don": "Lege übrige DON!! an deinen Anführer oder einen Charakter an, für +1000 Stärke in diesem Zug.",
+    "attack": "Dein Anführer und bereite Charaktere können angreifen. Tippe einen an und wähle ein Ziel.",
+    "endTurn": "Nichts mehr zu tun? Beende deinen Zug.",
+    "theirTurn": "Die KI ist am Zug. Verfolge das Protokoll rechts.",
+    "battle": "Ein Kampf läuft: die Stärke des Angreifers gegen die des Verteidigers.",
+    "defend": "Du verteidigst. Konterkarten geben Stärke; passe, wenn du sie lieber behältst.",
+    "prompt": "Die Engine braucht eine Entscheidung von dir. Lies die Frage rechts."
+  },
+  "explain": {
+    "leader": "Dein Anführer. Er kann angreifen und angegriffen werden. Wird er ohne Lebenskarten getroffen, verliert sein Spieler.",
+    "life": "Verbleibende Lebenskarten. Jeder Treffer am Anführer bringt eine Lebenskarte auf die Hand dieses Spielers.",
+    "don": "DON!!: aktive bezahlen Kosten oder geben +1000 Stärke; erschöpfte sind bis zu deinem nächsten Zug verbraucht.",
+    "characters": "Bis zu fünf Charaktere. Sie greifen an, blocken und nutzen ihre Fähigkeiten. Ein Charakter, den ein stärkerer Angriff trifft, wird K.O. geschlagen.",
+    "stage": "Ein Schauplatz bleibt im Spiel und hat eine dauerhafte Wirkung. Immer nur einer.",
+    "trash": "Die Ablage: benutzte Ereignisse, K.O. geschlagene Charaktere und abgeworfene Karten.",
+    "hand": "Deine Hand. Leuchtende Karten können jetzt gespielt werden.",
+    "battle": "Der laufende Kampf: die Stärke des Angreifers gegen die des Verteidigers, plus Konter.",
+    "log": "Alles, was passiert ist, das Neueste unten.",
+    "deck": "Karten auf der Hand, Karten im Deck und Karten in der Ablage. Wer keine Deckkarten mehr hat, verliert.",
+    "prompt": "Eine Frage der Engine. Beantworte sie, damit das Spiel weitergeht."
+  },
+  "primer": {
+    "win": {
+      "title": "So gewinnst du",
+      "body": "Jeder Spieler hat einen Anführer und einen Stapel verdeckter Lebenskarten (die meisten Anführer haben vier oder fünf).\n\nTrifft ein Angriff einen Anführer, nimmt sein Spieler die oberste Lebenskarte auf die Hand. Triffst du einen Anführer ohne Lebenskarten, verliert dieser Spieler.\n\nWer aus einem leeren Deck ziehen muss, verliert ebenfalls.",
+      "q": "Die KI hat noch 1 Lebenskarte. Wie viele Treffer am Anführer brauchst du zum Sieg?",
+      "a": "Zwei: Der erste nimmt die letzte Lebenskarte, der zweite gewinnt."
+    },
+    "turn": {
+      "title": "Dein Zug",
+      "body": "Auffrischen: Alles von dir richtet sich wieder auf, und DON!! auf deinen Karten kommen zu dir zurück.\n\nZiehen: Zieh eine Karte (wer anfängt, lässt das im allerersten Zug aus).\n\nDON!!: Nimm zwei DON!! dazu (wer anfängt, im allerersten Zug nur eine).\n\nHauptphase: Spiel Karten, lege DON!! an, nutze Fähigkeiten und greif an, in beliebiger Reihenfolge. Dann beende deinen Zug.",
+      "q": "Es ist dein erster Zug und du fängst an. Wie viele DON!! hast du?",
+      "a": "Eine. Wer anfängt, legt im ersten Zug nur eine DON!!."
+    },
+    "card": {
+      "title": "Eine Karte lesen",
+      "body": "Jede Karte zeigt ihre Zahlen an denselben Stellen. Lern sie einmal, und du kannst jede Karte lesen.",
+      "sample": {
+        "name": "Beispiel-Schwertkämpfer",
+        "type": "Charakter · Beispiel-Crew",
+        "text": "[Beim Spielen] Zieh 1 Karte."
+      },
+      "where": {
+        "topLeft": "Oben links",
+        "topRight": "Oben rechts",
+        "side": "Linker Rand",
+        "bottom": "Unten"
+      },
+      "cost": {
+        "name": "Kosten",
+        "text": "Die DON!!, die du zum Spielen erschöpfst."
+      },
+      "power": {
+        "name": "Stärke",
+        "text": "Ihre Kraft im Kampf."
+      },
+      "counter": {
+        "name": "Konter",
+        "text": "Die Stärke, die sie einem Verteidiger gibt, wenn du sie im Konterschritt aus der Hand spielst."
+      },
+      "traits": {
+        "name": "Typ und Merkmale",
+        "text": "Ihre Crew oder Gruppe. Viele Effekte sagen „deine Straw Hat Crew-Charaktere“."
+      },
+      "note": "Eine erfundene Karte für diese Seite. Echte Karten zeigen den Konterwert am linken Rand.",
+      "q": "Du hast 3 aktive DON!!. Kannst du diese Karte spielen und trotzdem eine DON!! an deinen Anführer legen?",
+      "a": "Nein. Sie zu spielen erschöpft alle 3 DON!!, es bleibt keine zum Anlegen."
+    },
+    "battle": {
+      "title": "Angreifen und verteidigen",
+      "body": "Zum Angreifen erschöpfst du deinen Anführer oder einen Charakter und wählst ein Ziel: den anderen Anführer oder einen seiner erschöpften Charaktere. Charaktere können in dem Zug, in dem sie gespielt werden, nicht angreifen, außer sie haben [Rush]. Im eigenen ersten Zug greift niemand an.\n\nDer Verteidiger kann das Ziel auf einen Charakter mit [Blocker] umlenken und dann Konterkarten aus der Hand spielen, um Stärke hinzuzufügen.\n\nIst die Stärke des Angreifers mindestens so hoch wie die des Verteidigers, trifft der Angriff: Ein Anführer verliert eine Lebenskarte, ein Charakter wird K.O. geschlagen.",
+      "q": "Dein Anführer mit 5000 Stärke greift ihren Anführer mit 5000 an. Sie spielen keinen Konter. Trifft er?",
+      "a": "Ja. Bei Gleichstand gewinnt der Angreifer."
+    },
+    "words": {
+      "title": "Wichtige Begriffe",
+      "body": "Aktiv / erschöpft: Eine aufrechte Karte kann handeln; eine erschöpfte (quer gedrehte) hat schon gehandelt.\n\nDON!!: die Karten, mit denen du Kosten bezahlst oder die du für +1000 Stärke in deinem Zug anlegst.\n\n[Rush]: kann in dem Zug angreifen, in dem sie gespielt wird.\n\n[Blocker]: kann einen Angriff auf eine andere Karte abfangen.\n\n[Auslöser]: Eine Lebenskarte damit kannst du gratis nutzen, wenn du sie verlierst.\n\n[Beim Spielen]: passiert, wenn die Karte gespielt wird.\n\nK.O.: Ein K.O. geschlagener Charakter kommt in die Ablage."
+    }
   }
 }

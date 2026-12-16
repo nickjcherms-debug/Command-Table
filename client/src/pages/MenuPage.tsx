@@ -72,7 +72,7 @@ export function MenuPage() {
       <div className="mx-auto flex w-full flex-col items-center gap-4 px-7 pb-12">
         <button
           onClick={() => setLoadModalOpen(true)}
-          className="flex items-center gap-2 rounded-[8px] border border-hairline-strong bg-slate-950/72 px-4 py-1.5 text-xs font-medium text-fg-muted transition-colors hover:border-hairline-hover hover:bg-slate-900 hover:text-white"
+          className="touch-target flex items-center gap-2 rounded-[8px] border border-hairline-strong bg-slate-950/72 px-4 py-1.5 text-xs font-medium text-fg-muted transition-colors hover:border-hairline-hover hover:bg-slate-900 hover:text-white"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0 fill-current">
             <path d="M12 3a1 1 0 0 1 1 1v8.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.42l2.3 2.3V4a1 1 0 0 1 1-1ZM5 19a1 1 0 0 1 1-1h12a1 1 0 1 1 0 2H6a1 1 0 0 1-1-1Z" />
@@ -99,7 +99,7 @@ export function MenuPage() {
         <p className="max-w-2xl text-balance text-center text-[0.68rem] leading-5 text-slate-500/70">
           {t("shell.disclaimer")}
         </p>
-        <a href="/credits.html" className="text-[0.68rem] text-fg-meta underline-offset-2 hover:text-ember hover:underline">
+        <a href="/credits.html" className="touch-target text-[0.68rem] text-fg-meta underline-offset-2 hover:text-ember hover:underline">
           {t("home.credits")}
         </a>
       </div>

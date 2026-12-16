@@ -198,5 +198,135 @@
       "showing": "Mostrando {{shown}} de {{n}}; afina la búsqueda",
       "add": "Añadir {{name}} ({{n}} en el mazo)"
     }
+  },
+  "learn": {
+    "newHere": "¿Nuevo en One Piece?",
+    "playGuided": "Jugar la primera partida guiada",
+    "readPrimer": "Leer la guía de reglas"
+  },
+  "guided": {
+    "goal": {
+      "title": "Cómo se gana",
+      "body": "Este es el lado de la IA. Cada Líder empieza con cartas de Vida. Cada golpe a un Líder le quita una. Golpea al Líder de la IA cuando ya no le quede Vida y ganarás."
+    },
+    "setup": {
+      "title": "Prepárate",
+      "body": "Piedra, papel o tijera decide quién elige empezar. Luego mira tus cinco cartas: quédatelas o haz un mulligan una vez para robar otras cinco. Usa los botones de aquí."
+    },
+    "leader": {
+      "title": "Tu lado",
+      "body": "Aquí está tu Líder, con cinco espacios para Personajes y uno para un Escenario. Tu Vida y tus DON!! están a la izquierda."
+    },
+    "don": {
+      "title": "Las DON!! son tu dinero",
+      "body": "Cada turno recibes dos DON!! más (quien empieza recibe una en su primer turno). Jugar una carta pone en reposo tantas DON!! como su coste. Vuelven al inicio de tu siguiente turno."
+    },
+    "play": {
+      "title": "Juega un Personaje",
+      "body": "Las cartas iluminadas de tu mano son las que puedes pagar. Toca una y elige Jugar. Los Personajes nuevos no pueden atacar este turno salvo que tengan Rush."
+    },
+    "giveDon": {
+      "title": "Da DON!! para ganar poder",
+      "body": "Toca tu Líder o un Personaje y elige adjuntar DON!!. Cada DON!! adjunta da +1000 de poder durante tu turno."
+    },
+    "endFirst": {
+      "title": "Termina tu turno",
+      "body": "Nadie puede atacar en su propio primer turno, así que por ahora has terminado. Acaba el turno y mira lo que hace la IA."
+    },
+    "attack": {
+      "title": "¡Al ataque!",
+      "body": "Toca tu Líder o un Personaje listo y elige objetivo: el Líder de la IA o uno de sus Personajes en reposo. Si tu poder es al menos igual al suyo, el ataque golpea."
+    },
+    "defend": {
+      "title": "Defenderse",
+      "body": "Cuando la IA ataca, el motor te pregunta primero. En el paso de contraataque puedes jugar cartas de Contraataque de tu mano para sumar poder al defensor. Si su poder acaba siendo mayor, el ataque falla. La carta de Vida que pierdes va a tu mano, y si tiene [Activador] puedes usarla gratis."
+    },
+    "done": {
+      "title": "Ya sabes lo básico",
+      "body": "Sigue jugando esta partida hasta el final. Los consejos siguen activos en tus primeras partidas, y el botón ? explica cualquier cosa de la mesa."
+    }
+  },
+  "hints": {
+    "setup": "Elige piedra, papel o tijera, y luego quédate tu mano o haz un mulligan una vez.",
+    "firstTurn": "Nadie puede atacar en su propio primer turno. Juega cartas y termina el turno.",
+    "play": "Las cartas iluminadas de tu mano son las que puedes pagar. Toca una para jugarla.",
+    "don": "Adjunta las DON!! que te sobren a tu Líder o a un Personaje para tener +1000 de poder este turno.",
+    "attack": "Tu Líder y tus Personajes listos pueden atacar. Toca uno y elige objetivo.",
+    "endTurn": "¿No queda nada por hacer? Termina tu turno.",
+    "theirTurn": "La IA está jugando su turno. Mira el registro de la derecha.",
+    "battle": "Hay un combate: el poder del atacante contra el del defensor.",
+    "defend": "Estás defendiendo. Las cartas de Contraataque suman poder; pasa si prefieres guardarlas.",
+    "prompt": "El motor necesita que elijas algo. Lee la pregunta de la derecha."
+  },
+  "explain": {
+    "leader": "Tu Líder. Puede atacar y ser atacado. Si recibe un golpe sin cartas de Vida, su jugador pierde.",
+    "life": "Cartas de Vida que quedan. Cada golpe al Líder pasa una carta de Vida a la mano de ese jugador.",
+    "don": "DON!!: las activas pagan costes o dan +1000 de poder; las que están en reposo están gastadas hasta tu siguiente turno.",
+    "characters": "Hasta cinco Personajes. Atacan, bloquean y usan sus habilidades. Un Personaje golpeado por un ataque más fuerte queda K.O.",
+    "stage": "Un Escenario se queda en juego y da un efecto duradero. Solo uno a la vez.",
+    "trash": "El descarte: Eventos usados, Personajes K.O. y cartas descartadas.",
+    "hand": "Tu mano. Las cartas iluminadas se pueden jugar ahora.",
+    "battle": "El combate en curso: el poder del atacante contra el del defensor, más cualquier Contraataque.",
+    "log": "Todo lo que ha pasado; lo más reciente, abajo.",
+    "deck": "Cartas en la mano, cartas que quedan en el mazo y cartas en el descarte. Quedarse sin mazo hace perder la partida.",
+    "prompt": "Una pregunta del motor. Respóndela para que siga la partida."
+  },
+  "primer": {
+    "win": {
+      "title": "Cómo se gana",
+      "body": "Cada jugador tiene un Líder y un montón de cartas de Vida boca abajo (la mayoría de Líderes tienen cuatro o cinco).\n\nCuando un ataque golpea a un Líder, su jugador se lleva a la mano su carta de Vida de arriba. Si golpeas a un Líder sin cartas de Vida, ese jugador pierde.\n\nTambién pierde quien tenga que robar de un mazo vacío.",
+      "q": "A la IA le queda 1 carta de Vida. ¿Cuántos golpes a su Líder necesitas para ganar?",
+      "a": "Dos: el primero le quita su última carta de Vida y el segundo gana."
+    },
+    "turn": {
+      "title": "Tu turno",
+      "body": "Renovación: todo lo tuyo se endereza y las DON!! de tus cartas vuelven a ti.\n\nRobo: roba una carta (quien empieza se lo salta en su primer turno).\n\nDON!!: añade dos DON!! (quien empieza añade una en su primer turno).\n\nPrincipal: juega cartas, adjunta DON!!, usa habilidades y ataca, en el orden que quieras. Luego termina el turno.",
+      "q": "Es tu primer turno y empiezas tú. ¿Cuántas DON!! tienes?",
+      "a": "Una. Quien empieza solo coloca una DON!! en su primer turno."
+    },
+    "card": {
+      "title": "Leer una carta",
+      "body": "Todas las cartas ponen sus números en los mismos sitios. Apréndelos una vez y podrás leer cualquier carta.",
+      "sample": {
+        "name": "Espadachín de muestra",
+        "type": "Personaje · Tripulación de muestra",
+        "text": "[Al jugarse] Roba 1 carta."
+      },
+      "where": {
+        "topLeft": "Arriba a la izquierda",
+        "topRight": "Arriba a la derecha",
+        "side": "Borde izquierdo",
+        "bottom": "Abajo"
+      },
+      "cost": {
+        "name": "Coste",
+        "text": "Las DON!! que pones en reposo para jugarla."
+      },
+      "power": {
+        "name": "Poder",
+        "text": "Su fuerza en combate."
+      },
+      "counter": {
+        "name": "Contraataque",
+        "text": "El poder que suma a un defensor si la juegas desde la mano en el paso de contraataque."
+      },
+      "traits": {
+        "name": "Tipo y rasgos",
+        "text": "Su tripulación o grupo. Muchos efectos dicen \"tus Personajes de Straw Hat Crew\"."
+      },
+      "note": "Una carta inventada para esta página. Las cartas reales imprimen el valor de Contraataque en el borde izquierdo.",
+      "q": "Tienes 3 DON!! activas. ¿Puedes jugar esta carta y además adjuntar una DON!! a tu Líder?",
+      "a": "No. Jugarla pone en reposo las 3 DON!!, así que no queda ninguna para adjuntar."
+    },
+    "battle": {
+      "title": "Atacar y defender",
+      "body": "Para atacar, pon en reposo tu Líder o un Personaje y elige objetivo: el otro Líder o uno de sus Personajes en reposo. Los Personajes no pueden atacar el turno en que se juegan salvo que tengan [Rush]. Nadie ataca en su propio primer turno.\n\nEl defensor puede desviar el ataque a un Personaje con [Bloqueador] y luego jugar cartas de Contraataque de su mano para sumar poder.\n\nSi el poder del atacante es al menos igual al del defensor, el ataque golpea: un Líder pierde una carta de Vida y un Personaje queda K.O.",
+      "q": "Tu Líder de 5000 de poder ataca a su Líder de 5000. No juegan Contraataque. ¿Golpea?",
+      "a": "Sí. El empate favorece al atacante."
+    },
+    "words": {
+      "title": "Palabras clave",
+      "body": "Activa / en reposo: una carta en vertical puede actuar; una en reposo (girada) ya ha actuado.\n\nDON!!: las cartas con las que pagas costes, o que adjuntas para +1000 de poder en tu turno.\n\n[Rush]: puede atacar el turno en que se juega.\n\n[Bloqueador]: puede recibir un ataque dirigido a otra carta.\n\n[Activador]: una carta de Vida con esto se puede usar gratis al perderla.\n\n[Al jugarse]: ocurre cuando la carta se juega.\n\nK.O.: un Personaje derrotado va al descarte."
+    }
   }
 }

@@ -156,5 +156,127 @@
       "showing": "Showing {{shown}} of {{n}}; narrow the search",
       "add": "Add {{name}} ({{n}} in deck)"
     }
+  },
+  "learn": {
+    "newHere": "New to Flesh and Blood?",
+    "playGuided": "Play the guided first game",
+    "readPrimer": "Read the rules primer"
+  },
+  "guided": {
+    "goal": {
+      "title": "How you win",
+      "body": "This is the AI's hero. Every hero starts with life (40 for most Classic Constructed heroes). Bring the other hero's life to 0 and you win."
+    },
+    "points": {
+      "title": "Action points",
+      "body": "Your turn starts with 1 action point. Playing an attack or an action from your hand uses it. Cards with \"go again\" give it back, so you can keep going."
+    },
+    "attack": {
+      "title": "Play an attack",
+      "body": "Glowing cards in your hand can be played. Tap an attack, then choose Play. Next you'll pay for it."
+    },
+    "pitch": {
+      "title": "Pay for your attack",
+      "body": "You pay by pitching cards from your hand: red makes 1 resource, yellow 2, blue 3. Pick a card to pitch on the right. Pitched cards go to the bottom of your deck at the end of the turn."
+    },
+    "resolve": {
+      "title": "The attack resolves",
+      "body": "Your attack is on the combat chain. The AI may defend with cards from its hand; each card's defense stops that much damage. Pass when you have nothing to add, and the attack deals the rest."
+    },
+    "endTurn": {
+      "title": "End your turn",
+      "body": "When you're out of action points, end your turn. You may put one card from your hand face down in your arsenal to use later. Then you draw back up to your hero's intellect (4 for Bravo)."
+    },
+    "defend": {
+      "title": "Defending",
+      "body": "On the AI's turn it will attack you. You can defend with cards from your hand (or your equipment): add their defense to stop damage. Or pass and take the hit, keeping your cards for your own turn."
+    },
+    "done": {
+      "title": "You know the basics",
+      "body": "Play this game to the end. Hints stay on for your first few games, and the ? button explains anything on the table."
+    }
+  },
+  "hints": {
+    "theirTurn": "The AI is taking its turn.",
+    "theirAttack": "The AI is attacking. Its power, minus your defense, is the damage you take.",
+    "defend": "Choose cards from your hand to defend with, or pass to take the hit and keep them.",
+    "pitch": "Pick a card to pitch: red makes 1 resource, yellow 2, blue 3.",
+    "decision": "The engine needs a choice from you. The choices are on the right.",
+    "chain": "Your attack is on the combat chain. Pass to let it resolve.",
+    "play": "Glowing cards can be played. Attacks and actions use your action point unless they have go again.",
+    "arsenal": "Ending now? You can put one card into your arsenal, face down, for a later turn.",
+    "endTurn": "Nothing left to do? End your turn."
+  },
+  "explain": {
+    "hero": "A hero: life, intellect (cards drawn each turn) and a special ability. Bring the other hero to 0 life to win.",
+    "life": "Life left. When it reaches 0, that hero loses.",
+    "points": "Action points let you play attacks and actions; resources come from pitching cards and pay costs.",
+    "counts": "Cards in hand, cards left in the deck, and cards in the graveyard.",
+    "weapons": "Weapons attack without using a card from your hand. Pay their cost; most can attack once a turn.",
+    "equipment": "Head, chest, arms and legs. They can defend like a card from hand, and some have abilities.",
+    "arena": "Permanents in play: items, auras and allies.",
+    "arsenal": "One face-down card saved from a previous turn. You can play it from here.",
+    "pitch": "Cards you pitched this turn. They go to the bottom of your deck when the turn ends.",
+    "graveyard": "Used and destroyed cards. Its top card is shown.",
+    "combat": "The combat chain: the attack in progress, its power, and the cards defending against it.",
+    "hand": "Your hand. Glowing cards have something you can do now."
+  },
+  "primer": {
+    "win": {
+      "title": "How you win",
+      "body": "Each player has a hero with a life total (most Classic Constructed heroes have 40, young heroes in Silver Age about 20).\n\nAttacks deal damage equal to their power, minus the defense of the cards blocking them. Bring the other hero to 0 life and you win.",
+      "q": "An attack with 6 power is blocked by a card with 3 defense. How much damage does the hero take?",
+      "a": "3: the 6 power minus the 3 defense."
+    },
+    "turn": {
+      "title": "Your turn",
+      "body": "Start: your turn begins with 1 action point.\n\nAction: play attacks and actions (each uses an action point unless it has go again), attack with weapons, and use abilities.\n\nEnd: you may put one card from hand face down into your arsenal. Pitched cards go to the bottom of your deck. Then you draw back up to your hero's intellect.",
+      "q": "You play an attack with go again. How many action points do you have left?",
+      "a": "One: go again gives back the point the attack used."
+    },
+    "card": {
+      "title": "Reading a card",
+      "body": "Every number on a card sits in the same place. Learn the four corners and you can read any card.",
+      "sample": {
+        "name": "Sample Strike",
+        "type": "Generic Action – Attack",
+        "text": "If this hits, draw a card."
+      },
+      "where": {
+        "topLeft": "Top left",
+        "topRight": "Top right",
+        "bottomLeft": "Bottom left",
+        "bottomRight": "Bottom right"
+      },
+      "pitch": {
+        "name": "Pitch",
+        "text": "Pitch the card to make resources: red makes 1, yellow 2, blue 3. The colored strip shows which."
+      },
+      "cost": {
+        "name": "Cost",
+        "text": "The resources you pay to play it."
+      },
+      "power": {
+        "name": "Power",
+        "text": "The damage it deals if the attack hits."
+      },
+      "defense": {
+        "name": "Defense",
+        "text": "How much damage it stops when you defend with it from your hand."
+      },
+      "note": "A made-up card for this page.",
+      "q": "You have this card and one blue card in hand. Can you play Sample Strike?",
+      "a": "Yes: pitch the blue card for 3 resources and pay the 2."
+    },
+    "combat": {
+      "title": "Attacking and defending",
+      "body": "An attack goes on the combat chain. The defending player may block with cards from hand and with equipment; their defense adds up.\n\nThen both players may play reactions: attack reactions make the attack stronger, defense reactions add defense.\n\nThe attack deals its power minus the total defense. If it has go again, you can keep attacking; otherwise the combat chain closes when you're done.",
+      "q": "Why might you not block, even when you could?",
+      "a": "Cards you block with are gone. Keeping them lets you pitch them or attack with them on your turn."
+    },
+    "words": {
+      "title": "Words to know",
+      "body": "Pitch: put a card from hand into your pitch zone to make resources.\n\nGo again: after this resolves, you get an action point back.\n\nArsenal: one face-down card you saved to play later.\n\nIntellect: how many cards you draw up to at the end of your turn.\n\nDominate: can't be blocked by more than one card from hand.\n\nIntimidate: banish a random card from the other hand face down until the end of the turn.\n\nBlade Break / Battleworn: equipment that breaks or weakens after it defends.\n\nCrush: an effect that happens when an attack deals 4 or more damage."
+    }
   }
 }

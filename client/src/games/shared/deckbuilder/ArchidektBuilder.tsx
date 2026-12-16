@@ -143,22 +143,38 @@ export function ArchidektBuilder(props: ArchidektBuilderProps) {
   );
 }
 
+/** Landscape tablets and short laptop screens: the banner gives the deck its height back. */
+const SHORT_SCREEN = "(max-height: 860px)";
+
+function useShortScreen(): boolean {
+  const [short, setShort] = useState(() => typeof window !== "undefined" && window.matchMedia?.(SHORT_SCREEN).matches === true);
+  useEffect(() => {
+    const query = window.matchMedia?.(SHORT_SCREEN);
+    if (!query) return;
+    const update = () => setShort(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return short;
+}
+
 function DeckBanner({ theme, name, onRename, face, facts, total }: ArchidektBuilderProps & { total: number }) {
   const { t } = useTranslation("builder");
+  const short = useShortScreen();
   return (
     <header className="relative overflow-hidden border-b" style={{ borderColor: theme.border, background: theme.panel }}>
       {face?.image && (
         <img src={face.image} alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20 blur-sm" />
       )}
-      <div className="relative mx-auto flex max-w-[1600px] flex-wrap items-end gap-4 px-3 py-5 sm:px-5">
-        {face && <BuilderCardTile card={face} theme={theme} width={96} label={t("banner.face", { name: face.name })} />}
+      <div className={`relative mx-auto flex max-w-[1600px] flex-wrap items-end gap-4 px-3 sm:px-5 ${short ? "py-2" : "py-5"}`}>
+        {face && <BuilderCardTile card={face} theme={theme} width={short ? 56 : 96} label={t("banner.face", { name: face.name })} />}
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <label className="flex flex-col">
             <span className="text-[10px] uppercase tracking-widest" style={{ color: theme.muted }}>{t("banner.name")}</span>
             <input
               value={name}
               onChange={(event) => onRename(event.target.value)}
-              className={`w-full max-w-xl border-b bg-transparent text-2xl font-semibold outline-none sm:text-3xl ${theme.headingFont}`}
+              className={`w-full max-w-xl border-b bg-transparent font-semibold outline-none ${short ? "text-xl" : "text-2xl sm:text-3xl"} ${theme.headingFont}`}
               style={{ borderColor: theme.border, color: theme.text }}
             />
           </label>

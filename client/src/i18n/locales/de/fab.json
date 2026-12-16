@@ -156,5 +156,127 @@
       "showing": "{{shown}} von {{n}} angezeigt; Suche eingrenzen",
       "add": "{{name}} hinzufügen ({{n}} im Deck)"
     }
+  },
+  "learn": {
+    "newHere": "Neu bei Flesh and Blood?",
+    "playGuided": "Die geführte erste Partie spielen",
+    "readPrimer": "Die Regel-Einführung lesen"
+  },
+  "guided": {
+    "goal": {
+      "title": "So gewinnst du",
+      "body": "Das ist der Held der KI. Jeder Held beginnt mit Leben (40 bei den meisten Helden in Classic Constructed). Bring das Leben des anderen Helden auf 0, und du gewinnst."
+    },
+    "points": {
+      "title": "Aktionspunkte",
+      "body": "Dein Zug beginnt mit 1 Aktionspunkt. Einen Angriff oder eine Aktion aus der Hand zu spielen verbraucht ihn. Karten mit „go again“ geben ihn zurück, sodass du weitermachen kannst."
+    },
+    "attack": {
+      "title": "Spiel einen Angriff",
+      "body": "Leuchtende Karten auf deiner Hand kannst du spielen. Tippe einen Angriff an und wähle Spielen. Danach bezahlst du ihn."
+    },
+    "pitch": {
+      "title": "Bezahl deinen Angriff",
+      "body": "Du bezahlst, indem du Karten aus der Hand pitchst: Rot gibt 1 Ressource, Gelb 2, Blau 3. Wähle rechts eine Karte zum Pitchen. Gepitchte Karten kommen am Zugende unter dein Deck."
+    },
+    "resolve": {
+      "title": "Der Angriff wird abgehandelt",
+      "body": "Dein Angriff liegt auf der Kampfkette. Die KI kann sich mit Karten aus ihrer Hand verteidigen; die Verteidigung jeder Karte stoppt so viel Schaden. Passe, wenn du nichts mehr hinzufügen willst, und der Angriff richtet den Rest an."
+    },
+    "endTurn": {
+      "title": "Beende deinen Zug",
+      "body": "Wenn du keine Aktionspunkte mehr hast, beende deinen Zug. Du kannst eine Karte aus deiner Hand verdeckt in dein Arsenal legen, um sie später zu nutzen. Dann ziehst du bis zum Intellekt deines Helden nach (4 bei Bravo)."
+    },
+    "defend": {
+      "title": "Verteidigen",
+      "body": "In ihrem Zug wird die KI dich angreifen. Du kannst mit Karten aus deiner Hand (oder deiner Ausrüstung) verteidigen: Ihre Verteidigung zusammen stoppt Schaden. Oder passe und nimm den Treffer, damit du deine Karten für deinen Zug behältst."
+    },
+    "done": {
+      "title": "Du kennst die Grundlagen",
+      "body": "Spiel diese Partie zu Ende. In deinen ersten Partien bleiben die Tipps an, und der ?-Knopf erklärt alles auf dem Tisch."
+    }
+  },
+  "hints": {
+    "theirTurn": "Die KI ist am Zug.",
+    "theirAttack": "Die KI greift an. Ihre Stärke minus deine Verteidigung ist der Schaden, den du nimmst.",
+    "defend": "Wähle Karten aus deiner Hand zum Verteidigen, oder passe, um den Treffer zu nehmen und sie zu behalten.",
+    "pitch": "Wähle eine Karte zum Pitchen: Rot gibt 1 Ressource, Gelb 2, Blau 3.",
+    "decision": "Die Engine braucht eine Entscheidung von dir. Die Optionen stehen rechts.",
+    "chain": "Dein Angriff liegt auf der Kampfkette. Passe, damit er abgehandelt wird.",
+    "play": "Leuchtende Karten kannst du spielen. Angriffe und Aktionen verbrauchen deinen Aktionspunkt, außer sie haben go again.",
+    "arsenal": "Du beendest den Zug? Du kannst eine Karte verdeckt in dein Arsenal legen, für einen späteren Zug.",
+    "endTurn": "Nichts mehr zu tun? Beende deinen Zug."
+  },
+  "explain": {
+    "hero": "Ein Held: Leben, Intellekt (Karten, die du jeden Zug ziehst) und eine besondere Fähigkeit. Bring den anderen Helden auf 0 Leben, um zu gewinnen.",
+    "life": "Verbleibendes Leben. Bei 0 verliert dieser Held.",
+    "points": "Aktionspunkte erlauben Angriffe und Aktionen; Ressourcen kommen vom Pitchen und bezahlen Kosten.",
+    "counts": "Karten auf der Hand, Karten im Deck und Karten auf dem Friedhof.",
+    "weapons": "Waffen greifen an, ohne eine Handkarte zu verbrauchen. Bezahl ihre Kosten; die meisten können einmal pro Zug angreifen.",
+    "equipment": "Kopf, Brust, Arme und Beine. Sie können wie eine Handkarte verteidigen, und manche haben Fähigkeiten.",
+    "arena": "Permanente im Spiel: Gegenstände, Auren und Verbündete.",
+    "arsenal": "Eine verdeckte Karte, die du aus einem früheren Zug aufgehoben hast. Du kannst sie von hier spielen.",
+    "pitch": "Karten, die du in diesem Zug gepitcht hast. Am Zugende kommen sie unter dein Deck.",
+    "graveyard": "Benutzte und zerstörte Karten. Die oberste wird gezeigt.",
+    "combat": "Die Kampfkette: der laufende Angriff, seine Stärke und die Karten, die ihn abwehren.",
+    "hand": "Deine Hand. Mit leuchtenden Karten kannst du jetzt etwas tun."
+  },
+  "primer": {
+    "win": {
+      "title": "So gewinnst du",
+      "body": "Jeder Spieler hat einen Helden mit einem Lebenswert (die meisten Helden in Classic Constructed haben 40, junge Helden in Silver Age etwa 20).\n\nAngriffe richten Schaden in Höhe ihrer Stärke an, minus die Verteidigung der Karten, die sie blocken. Bring den anderen Helden auf 0 Leben, und du gewinnst.",
+      "q": "Ein Angriff mit 6 Stärke wird von einer Karte mit 3 Verteidigung geblockt. Wie viel Schaden nimmt der Held?",
+      "a": "3: die 6 Stärke minus die 3 Verteidigung."
+    },
+    "turn": {
+      "title": "Dein Zug",
+      "body": "Start: Dein Zug beginnt mit 1 Aktionspunkt.\n\nAktion: Spiel Angriffe und Aktionen (jede verbraucht einen Aktionspunkt, außer sie hat go again), greif mit Waffen an und nutze Fähigkeiten.\n\nEnde: Du kannst eine Karte aus der Hand verdeckt in dein Arsenal legen. Gepitchte Karten kommen unter dein Deck. Dann ziehst du bis zum Intellekt deines Helden nach.",
+      "q": "Du spielst einen Angriff mit go again. Wie viele Aktionspunkte hast du noch?",
+      "a": "Einen: go again gibt den Punkt zurück, den der Angriff verbraucht hat."
+    },
+    "card": {
+      "title": "Eine Karte lesen",
+      "body": "Jede Zahl auf einer Karte steht immer an derselben Stelle. Lerne die vier Ecken, und du kannst jede Karte lesen.",
+      "sample": {
+        "name": "Beispielschlag",
+        "type": "Generische Aktion – Angriff",
+        "text": "Wenn er trifft, zieh eine Karte."
+      },
+      "where": {
+        "topLeft": "Oben links",
+        "topRight": "Oben rechts",
+        "bottomLeft": "Unten links",
+        "bottomRight": "Unten rechts"
+      },
+      "pitch": {
+        "name": "Pitch",
+        "text": "Pitche die Karte für Ressourcen: Rot gibt 1, Gelb 2, Blau 3. Der farbige Streifen zeigt, welche."
+      },
+      "cost": {
+        "name": "Kosten",
+        "text": "Die Ressourcen, die du zum Spielen bezahlst."
+      },
+      "power": {
+        "name": "Stärke",
+        "text": "Der Schaden, wenn der Angriff trifft."
+      },
+      "defense": {
+        "name": "Verteidigung",
+        "text": "Wie viel Schaden sie stoppt, wenn du mit ihr aus der Hand verteidigst."
+      },
+      "note": "Eine erfundene Karte für diese Seite.",
+      "q": "Du hast diese Karte und eine blaue Karte auf der Hand. Kannst du den Beispielschlag spielen?",
+      "a": "Ja: Pitche die blaue Karte für 3 Ressourcen und bezahl die 2."
+    },
+    "combat": {
+      "title": "Angreifen und verteidigen",
+      "body": "Ein Angriff kommt auf die Kampfkette. Der verteidigende Spieler kann mit Handkarten und mit Ausrüstung blocken; ihre Verteidigung zählt zusammen.\n\nDann können beide Spieler Reaktionen spielen: Angriffsreaktionen machen den Angriff stärker, Verteidigungsreaktionen geben Verteidigung.\n\nDer Angriff richtet seine Stärke minus die gesamte Verteidigung an. Hat er go again, kannst du weiter angreifen; sonst schließt sich die Kampfkette, wenn du fertig bist.",
+      "q": "Warum würdest du vielleicht nicht blocken, obwohl du könntest?",
+      "a": "Karten, mit denen du blockst, sind weg. Behältst du sie, kannst du sie in deinem Zug pitchen oder mit ihnen angreifen."
+    },
+    "words": {
+      "title": "Wichtige Begriffe",
+      "body": "Pitch: Lege eine Karte aus der Hand in deine Pitch-Zone, um Ressourcen zu bekommen.\n\nGo again: Nach dem Abhandeln bekommst du einen Aktionspunkt zurück.\n\nArsenal: eine verdeckte Karte, die du für später aufgehoben hast.\n\nIntellekt: bis zu wie vielen Karten du am Ende deines Zugs nachziehst.\n\nDominate: kann nicht von mehr als einer Handkarte geblockt werden.\n\nIntimidate: Verbanne eine zufällige Karte aus der anderen Hand verdeckt bis zum Ende des Zugs.\n\nBlade Break / Battleworn: Ausrüstung, die nach dem Verteidigen zerbricht oder schwächer wird.\n\nCrush: ein Effekt, der eintritt, wenn ein Angriff 4 oder mehr Schaden anrichtet."
+    }
   }
 }

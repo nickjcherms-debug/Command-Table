@@ -156,5 +156,127 @@
       "showing": "Mostrate {{shown}} di {{n}}; restringi la ricerca",
       "add": "Aggiungi {{name}} ({{n}} nel mazzo)"
     }
+  },
+  "learn": {
+    "newHere": "Nuovo a Flesh and Blood?",
+    "playGuided": "Gioca la prima partita guidata",
+    "readPrimer": "Leggi la guida alle regole"
+  },
+  "guided": {
+    "goal": {
+      "title": "Come si vince",
+      "body": "Questo è l'eroe dell'IA. Ogni eroe inizia con dei punti vita (40 per la maggior parte degli eroi di Classic Constructed). Porta a 0 la vita dell'altro eroe e vinci."
+    },
+    "points": {
+      "title": "Punti azione",
+      "body": "Il tuo turno inizia con 1 punto azione. Giocare un attacco o un'azione dalla mano lo consuma. Le carte con \"go again\" te lo restituiscono, così puoi continuare."
+    },
+    "attack": {
+      "title": "Gioca un attacco",
+      "body": "Le carte luminose nella tua mano si possono giocare. Tocca un attacco e scegli Gioca. Poi lo pagherai."
+    },
+    "pitch": {
+      "title": "Paga il tuo attacco",
+      "body": "Paghi facendo pitch con carte dalla tua mano: la rossa dà 1 risorsa, la gialla 2, la blu 3. Scegli a destra la carta da usare. Le carte usate per il pitch vanno in fondo al mazzo a fine turno."
+    },
+    "resolve": {
+      "title": "L'attacco si risolve",
+      "body": "Il tuo attacco è sulla catena di combattimento. L'IA può difendersi con carte dalla sua mano; la difesa di ogni carta blocca altrettanti danni. Passa quando non hai altro da aggiungere, e l'attacco infligge il resto."
+    },
+    "endTurn": {
+      "title": "Termina il turno",
+      "body": "Quando hai finito i punti azione, termina il turno. Puoi mettere una carta dalla mano a faccia in giù nel tuo arsenale per usarla più tardi. Poi peschi fino all'intelletto del tuo eroe (4 per Bravo)."
+    },
+    "defend": {
+      "title": "Difendersi",
+      "body": "Nel suo turno l'IA ti attaccherà. Puoi difenderti con carte dalla mano (o con il tuo equipaggiamento): la loro difesa si somma per fermare i danni. Oppure passa e subisci il colpo, tenendo le carte per il tuo turno."
+    },
+    "done": {
+      "title": "Conosci le basi",
+      "body": "Gioca questa partita fino alla fine. I consigli restano attivi nelle tue prime partite, e il pulsante ? spiega qualsiasi cosa sul tavolo."
+    }
+  },
+  "hints": {
+    "theirTurn": "L'IA sta giocando il suo turno.",
+    "theirAttack": "L'IA sta attaccando. La sua potenza meno la tua difesa è il danno che subisci.",
+    "defend": "Scegli carte dalla mano con cui difenderti, oppure passa per subire il colpo e tenerle.",
+    "pitch": "Scegli una carta per il pitch: la rossa dà 1 risorsa, la gialla 2, la blu 3.",
+    "decision": "Il motore ha bisogno di una tua scelta. Le opzioni sono a destra.",
+    "chain": "Il tuo attacco è sulla catena di combattimento. Passa per farlo risolvere.",
+    "play": "Le carte luminose si possono giocare. Attacchi e azioni consumano il punto azione, a meno che non abbiano go again.",
+    "arsenal": "Stai per finire? Puoi mettere una carta nell'arsenale, a faccia in giù, per un altro turno.",
+    "endTurn": "Non resta niente da fare? Termina il turno."
+  },
+  "explain": {
+    "hero": "Un eroe: vita, intelletto (le carte che peschi ogni turno) e un'abilità speciale. Porta l'altro eroe a 0 vita per vincere.",
+    "life": "La vita rimasta. Quando arriva a 0, quell'eroe perde.",
+    "points": "I punti azione permettono di giocare attacchi e azioni; le risorse vengono dal pitch e pagano i costi.",
+    "counts": "Carte in mano, carte rimaste nel mazzo e carte nel cimitero.",
+    "weapons": "Le armi attaccano senza usare una carta dalla mano. Paga il loro costo; la maggior parte può attaccare una volta per turno.",
+    "equipment": "Testa, torso, braccia e gambe. Possono difendere come una carta dalla mano, e alcuni hanno abilità.",
+    "arena": "I permanenti in gioco: oggetti, aure e alleati.",
+    "arsenal": "Una carta a faccia in giù conservata da un turno precedente. Puoi giocarla da qui.",
+    "pitch": "Le carte usate per il pitch in questo turno. Vanno in fondo al mazzo a fine turno.",
+    "graveyard": "Carte usate e distrutte. Si vede quella in cima.",
+    "combat": "La catena di combattimento: l'attacco in corso, la sua potenza e le carte che lo difendono.",
+    "hand": "La tua mano. Le carte luminose hanno qualcosa che puoi fare ora."
+  },
+  "primer": {
+    "win": {
+      "title": "Come si vince",
+      "body": "Ogni giocatore ha un eroe con un totale di vita (la maggior parte degli eroi di Classic Constructed ne ha 40, gli eroi giovani di Silver Age circa 20).\n\nGli attacchi infliggono danni pari alla loro potenza, meno la difesa delle carte che li bloccano. Porta l'altro eroe a 0 vita e vinci.",
+      "q": "Un attacco da 6 di potenza è bloccato da una carta con 3 di difesa. Quanti danni subisce l'eroe?",
+      "a": "3: i 6 di potenza meno i 3 di difesa."
+    },
+    "turn": {
+      "title": "Il tuo turno",
+      "body": "Inizio: il tuo turno inizia con 1 punto azione.\n\nAzione: gioca attacchi e azioni (ognuno consuma un punto azione, a meno che non abbia go again), attacca con le armi e usa abilità.\n\nFine: puoi mettere una carta dalla mano a faccia in giù nel tuo arsenale. Le carte usate per il pitch vanno in fondo al mazzo. Poi peschi fino all'intelletto del tuo eroe.",
+      "q": "Giochi un attacco con go again. Quanti punti azione ti restano?",
+      "a": "Uno: go again restituisce il punto usato dall'attacco."
+    },
+    "card": {
+      "title": "Leggere una carta",
+      "body": "Ogni numero su una carta è sempre nello stesso punto. Impara i quattro angoli e saprai leggere qualsiasi carta.",
+      "sample": {
+        "name": "Colpo d'esempio",
+        "type": "Azione generica – Attacco",
+        "text": "Se colpisce, pesca una carta."
+      },
+      "where": {
+        "topLeft": "In alto a sinistra",
+        "topRight": "In alto a destra",
+        "bottomLeft": "In basso a sinistra",
+        "bottomRight": "In basso a destra"
+      },
+      "pitch": {
+        "name": "Pitch",
+        "text": "Usa la carta per il pitch e ottieni risorse: la rossa dà 1, la gialla 2, la blu 3. La striscia colorata lo indica."
+      },
+      "cost": {
+        "name": "Costo",
+        "text": "Le risorse da pagare per giocarla."
+      },
+      "power": {
+        "name": "Potenza",
+        "text": "Il danno che infligge se l'attacco colpisce."
+      },
+      "defense": {
+        "name": "Difesa",
+        "text": "Quanti danni ferma quando difendi con lei dalla mano."
+      },
+      "note": "Una carta inventata per questa pagina.",
+      "q": "Hai questa carta e una carta blu in mano. Puoi giocare Colpo d'esempio?",
+      "a": "Sì: usa la carta blu per il pitch, ottieni 3 risorse e paghi 2."
+    },
+    "combat": {
+      "title": "Attaccare e difendere",
+      "body": "Un attacco va sulla catena di combattimento. Il giocatore che difende può bloccare con carte dalla mano e con l'equipaggiamento; le loro difese si sommano.\n\nPoi entrambi i giocatori possono giocare reazioni: le reazioni d'attacco rendono l'attacco più forte, quelle di difesa aggiungono difesa.\n\nL'attacco infligge la sua potenza meno la difesa totale. Se ha go again puoi continuare ad attaccare; altrimenti la catena di combattimento si chiude quando hai finito.",
+      "q": "Perché potresti non bloccare, anche se potresti farlo?",
+      "a": "Le carte con cui blocchi sono perse. Tenendole puoi usarle per il pitch o attaccare nel tuo turno."
+    },
+    "words": {
+      "title": "Parole da sapere",
+      "body": "Pitch: metti una carta dalla mano nella tua zona di pitch per ottenere risorse.\n\nGo again: dopo che si risolve, riprendi un punto azione.\n\nArsenale: una carta a faccia in giù che hai conservato per dopo.\n\nIntelletto: fino a quante carte peschi alla fine del tuo turno.\n\nDominate: non può essere bloccato da più di una carta dalla mano.\n\nIntimidate: esilia a faccia in giù una carta a caso dell'altra mano fino a fine turno.\n\nBlade Break / Battleworn: equipaggiamento che si rompe o si indebolisce dopo aver difeso.\n\nCrush: un effetto che avviene quando un attacco infligge 4 o più danni."
+    }
   }
 }

@@ -156,7 +156,7 @@ async function handle(request: WorkerRequest): Promise<unknown> {
       botStalls = 0;
       sentCards = new Set();
       humanSeats = (["player_one", "player_two"] as const).filter((_, i) => request.seats[i]!.kind === "human");
-      session = new loaded.engine.FabSession({ seed: crypto.randomUUID(), decks: request.decks, seats: request.seats });
+      session = new loaded.engine.FabSession({ seed: request.seed ?? crypto.randomUUID(), decks: request.decks, seats: request.seats });
       publish(loaded);
       runBots(loaded);
       return true;

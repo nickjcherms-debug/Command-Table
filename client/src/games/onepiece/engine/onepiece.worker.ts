@@ -161,7 +161,7 @@ async function handle(request: WorkerRequest): Promise<unknown> {
       botStalls = 0;
       sentCards = new Set();
       humanSeats = (["south", "north"] as const).filter((_, i) => request.seats[i]!.kind === "human");
-      session = new loaded.engine.OnePieceSession({ seed: crypto.randomUUID(), decks: request.decks, seats: request.seats });
+      session = new loaded.engine.OnePieceSession({ seed: request.seed ?? crypto.randomUUID(), decks: request.decks, seats: request.seats });
       publish(loaded);
       runBots(loaded);
       return true;

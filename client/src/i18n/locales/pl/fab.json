@@ -156,5 +156,127 @@
       "showing": "Pokazano {{shown}} z {{n}}; zawęź wyszukiwanie",
       "add": "Dodaj {{name}} ({{n}} w talii)"
     }
+  },
+  "learn": {
+    "newHere": "Nowy we Flesh and Blood?",
+    "playGuided": "Zagraj pierwszą partię z przewodnikiem",
+    "readPrimer": "Przeczytaj przewodnik po zasadach"
+  },
+  "guided": {
+    "goal": {
+      "title": "Jak wygrać",
+      "body": "To bohater SI. Każdy bohater zaczyna z życiem (40 u większości bohaterów Classic Constructed). Sprowadź życie drugiego bohatera do 0, a wygrasz."
+    },
+    "points": {
+      "title": "Punkty akcji",
+      "body": "Twoja tura zaczyna się z 1 punktem akcji. Zagranie ataku lub akcji z ręki go zużywa. Karty z „go again” go oddają, więc możesz grać dalej."
+    },
+    "attack": {
+      "title": "Zagraj atak",
+      "body": "Świecące karty w ręce można zagrać. Stuknij atak i wybierz Zagraj. Potem za niego zapłacisz."
+    },
+    "pitch": {
+      "title": "Zapłać za atak",
+      "body": "Płacisz, pitchując karty z ręki: czerwona daje 1 zasób, żółta 2, niebieska 3. Wybierz po prawej kartę do pitchowania. Pitchowane karty trafiają na spód talii na koniec tury."
+    },
+    "resolve": {
+      "title": "Atak się rozpatruje",
+      "body": "Twój atak jest w łańcuchu walki. SI może bronić się kartami z ręki; obrona każdej karty zatrzymuje tyle obrażeń. Spasuj, gdy nie masz nic do dodania, a atak zada resztę."
+    },
+    "endTurn": {
+      "title": "Zakończ turę",
+      "body": "Gdy skończą ci się punkty akcji, zakończ turę. Możesz położyć jedną kartę z ręki zakrytą do arsenału, by użyć jej później. Potem dobierasz do intelektu swojego bohatera (4 u Bravo)."
+    },
+    "defend": {
+      "title": "Obrona",
+      "body": "W swojej turze SI cię zaatakuje. Możesz bronić się kartami z ręki (lub ekwipunkiem): ich obrona się sumuje i zatrzymuje obrażenia. Albo spasuj i przyjmij cios, zachowując karty na swoją turę."
+    },
+    "done": {
+      "title": "Znasz podstawy",
+      "body": "Dograj tę partię do końca. Wskazówki zostają włączone w pierwszych partiach, a przycisk ? wyjaśnia wszystko na stole."
+    }
+  },
+  "hints": {
+    "theirTurn": "SI rozgrywa swoją turę.",
+    "theirAttack": "SI atakuje. Jej siła minus twoja obrona to obrażenia, które otrzymasz.",
+    "defend": "Wybierz karty z ręki do obrony albo spasuj, by przyjąć cios i je zachować.",
+    "pitch": "Wybierz kartę do pitchowania: czerwona daje 1 zasób, żółta 2, niebieska 3.",
+    "decision": "Silnik potrzebuje twojej decyzji. Opcje są po prawej.",
+    "chain": "Twój atak jest w łańcuchu walki. Spasuj, by się rozpatrzył.",
+    "play": "Świecące karty można zagrać. Ataki i akcje zużywają punkt akcji, chyba że mają go again.",
+    "arsenal": "Kończysz? Możesz położyć kartę zakrytą do arsenału na kolejną turę.",
+    "endTurn": "Nie ma już nic do zrobienia? Zakończ turę."
+  },
+  "explain": {
+    "hero": "Bohater: życie, intelekt (karty dobierane co turę) i specjalna zdolność. Sprowadź drugiego bohatera do 0 życia, by wygrać.",
+    "life": "Pozostałe życie. Przy 0 ten bohater przegrywa.",
+    "points": "Punkty akcji pozwalają zagrywać ataki i akcje; zasoby pochodzą z pitchowania i płacą koszty.",
+    "counts": "Karty w ręce, karty w talii i karty na cmentarzu.",
+    "weapons": "Broń atakuje bez zużywania karty z ręki. Zapłać jej koszt; większość może atakować raz na turę.",
+    "equipment": "Głowa, tors, ręce i nogi. Mogą bronić jak karta z ręki, a niektóre mają zdolności.",
+    "arena": "Trwałe karty w grze: przedmioty, aury i sojusznicy.",
+    "arsenal": "Jedna zakryta karta odłożona z wcześniejszej tury. Możesz ją stąd zagrać.",
+    "pitch": "Karty pitchowane w tej turze. Na koniec tury trafiają na spód talii.",
+    "graveyard": "Użyte i zniszczone karty. Pokazana jest wierzchnia.",
+    "combat": "Łańcuch walki: trwający atak, jego siła i karty, które go blokują.",
+    "hand": "Twoja ręka. Świecące karty mają coś, co możesz teraz zrobić."
+  },
+  "primer": {
+    "win": {
+      "title": "Jak wygrać",
+      "body": "Każdy gracz ma bohatera z pulą życia (większość bohaterów Classic Constructed ma 40, młodzi bohaterowie w Silver Age około 20).\n\nAtaki zadają obrażenia równe swojej sile, minus obrona kart, które je blokują. Sprowadź drugiego bohatera do 0 życia, a wygrasz.",
+      "q": "Atak z siłą 6 jest blokowany kartą z obroną 3. Ile obrażeń otrzymuje bohater?",
+      "a": "3: siła 6 minus obrona 3."
+    },
+    "turn": {
+      "title": "Twoja tura",
+      "body": "Początek: twoja tura zaczyna się z 1 punktem akcji.\n\nAkcja: zagrywaj ataki i akcje (każda zużywa punkt akcji, chyba że ma go again), atakuj bronią i używaj zdolności.\n\nKoniec: możesz położyć jedną kartę z ręki zakrytą do arsenału. Pitchowane karty idą na spód talii. Potem dobierasz do intelektu swojego bohatera.",
+      "q": "Zagrywasz atak z go again. Ile punktów akcji ci zostaje?",
+      "a": "Jeden: go again oddaje punkt, który zużył atak."
+    },
+    "card": {
+      "title": "Jak czytać kartę",
+      "body": "Każda liczba na karcie jest zawsze w tym samym miejscu. Naucz się czterech rogów, a przeczytasz każdą kartę.",
+      "sample": {
+        "name": "Przykładowe uderzenie",
+        "type": "Akcja ogólna – Atak",
+        "text": "Jeśli trafi, dobierz kartę."
+      },
+      "where": {
+        "topLeft": "Lewy górny róg",
+        "topRight": "Prawy górny róg",
+        "bottomLeft": "Lewy dolny róg",
+        "bottomRight": "Prawy dolny róg"
+      },
+      "pitch": {
+        "name": "Pitch",
+        "text": "Pitchuj kartę, by zdobyć zasoby: czerwona daje 1, żółta 2, niebieska 3. Kolorowy pasek pokazuje którą."
+      },
+      "cost": {
+        "name": "Koszt",
+        "text": "Zasoby, które płacisz, by ją zagrać."
+      },
+      "power": {
+        "name": "Siła",
+        "text": "Obrażenia, jakie zadaje, jeśli atak trafi."
+      },
+      "defense": {
+        "name": "Obrona",
+        "text": "Ile obrażeń zatrzymuje, gdy bronisz się nią z ręki."
+      },
+      "note": "Zmyślona karta na potrzeby tej strony.",
+      "q": "Masz w ręce tę kartę i jedną niebieską. Czy możesz zagrać Przykładowe uderzenie?",
+      "a": "Tak: pitchuj niebieską kartę za 3 zasoby i zapłać 2."
+    },
+    "combat": {
+      "title": "Atak i obrona",
+      "body": "Atak trafia do łańcucha walki. Broniący się gracz może blokować kartami z ręki i ekwipunkiem; ich obrona się sumuje.\n\nPotem obaj gracze mogą zagrywać reakcje: reakcje ataku wzmacniają atak, reakcje obrony dodają obrony.\n\nAtak zadaje swoją siłę minus całkowitą obronę. Jeśli ma go again, możesz atakować dalej; jeśli nie, łańcuch walki zamyka się, gdy skończysz.",
+      "q": "Dlaczego czasem warto nie blokować, choć można?",
+      "a": "Karty użyte do blokowania przepadają. Zachowane możesz pitchować albo nimi zaatakować w swojej turze."
+    },
+    "words": {
+      "title": "Słowa, które warto znać",
+      "body": "Pitch: połóż kartę z ręki w strefie pitchu, by zdobyć zasoby.\n\nGo again: po rozpatrzeniu odzyskujesz punkt akcji.\n\nArsenał: jedna zakryta karta odłożona na później.\n\nIntelekt: do ilu kart dobierasz na koniec swojej tury.\n\nDominate: nie może być blokowany więcej niż jedną kartą z ręki.\n\nIntimidate: wygnaj zakrytą losową kartę z drugiej ręki do końca tury.\n\nBlade Break / Battleworn: ekwipunek, który pęka lub słabnie po obronie.\n\nCrush: efekt, który zachodzi, gdy atak zada 4 lub więcej obrażeń."
+    }
   }
 }

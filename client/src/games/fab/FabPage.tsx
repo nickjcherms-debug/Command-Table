@@ -1,9 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 
 import { loadHubDecks, type SavedHubDeck } from "../../services/hubDecks";
 import { useMemberStore } from "../../stores/memberStore";
+import { HintLayer } from "../shared/tutorial/Hints";
+import { hintsOn, loadProgress, saveProgress, type TutorialProgress } from "../shared/tutorial/progress";
+import { SpotlightTour } from "../shared/tutorial/SpotlightTour";
+import { FAB_THEME } from "./decks/theme";
+import { explainText, fabHint, GUIDED_DECKS, GUIDED_SEED, guidedSteps } from "./learn/guided";
 import type { BotLevel, CustomDeck, DeckSpec, PrebuiltDeck, Seat, SeatSetup } from "./engine/types";
 import { FabTable } from "./table/FabTable";
 import { useFabMatch } from "./useFabMatch";
@@ -31,12 +36,17 @@ export function FabPage() {
   const { t } = useTranslation("fab");
   const memberName = useMemberStore((s) => s.member?.displayName) ?? "";
   const engine = useFabMatch();
+  const { start: startEngine, act: actEngine } = engine;
   const [setup, setSetup] = useState<Setup | null>(null);
   const [playing, setPlaying] = useState(false);
   const [shownSeat, setShownSeat] = useState<Seat>("player_one");
   const [handoffTo, setHandoffTo] = useState<Seat | null>(null);
   const groups = useMemo(() => byHero(engine.decks), [engine.decks]);
   const [saved] = useState<SavedHubDeck[]>(() => loadHubDecks("fab"));
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [guided, setGuided] = useState(false);
+  const [progress, setProgress] = useState<TutorialProgress>(() => loadProgress("fab"));
+  const updateProgress = useCallback((change: Partial<TutorialProgress>) => setProgress((current) => saveProgress("fab", { ...current, ...change })), []);
 
   useEffect(() => {
     if (setup || engine.decks.length === 0) return;
@@ -84,19 +94,50 @@ export function FabPage() {
   const leave = async () => {
     await engine.leave();
     setPlaying(false);
+    setGuided(false);
   };
+
+  // The guided first game: Bravo against the easy AI, same shuffle every time.
+  const startGuided = useCallback(async () => {
+    setSetup((current) => (current ? { ...current, mode: "ai", level: "easy" } : current));
+    setShownSeat("player_one");
+    setHandoffTo(null);
+    setGuided(true);
+    setPlaying(true);
+    await startEngine(GUIDED_DECKS, [{ kind: "human" }, { kind: "bot", level: "easy" }], GUIDED_SEED);
+  }, [startEngine]);
+
+  // "/fab?guided=1" (from the primer) starts the guided game once the engine is ready.
+  useEffect(() => {
+    if (searchParams.get("guided") !== "1" || engine.status !== "ready" || playing) return;
+    setSearchParams({}, { replace: true });
+    void startGuided();
+  }, [searchParams, setSearchParams, engine.status, playing, startGuided]);
+
+  // Each finished game counts toward hints fading out.
+  const finished = engine.views?.[shownSeat]?.ended ?? false;
+  useEffect(() => {
+    if (playing && finished) updateProgress({ gamesPlayed: loadProgress("fab").gamesPlayed + 1 });
+  }, [playing, finished, updateProgress]);
+
+  const steps = useMemo(() => guidedSteps(t, (index, stateId) => actEngine(shownSeat, index, stateId)), [t, actEngine, shownSeat]);
+  // Finished or skipped, the guided game is done for this device; the match itself goes on.
+  const endTour = useCallback(() => {
+    updateProgress({ tourDone: true });
+    setGuided(false);
+  }, [updateProgress]);
 
   const view = engine.views?.[shownSeat];
 
   return (
     <div className="min-h-screen bg-[#1a1414] text-[#eee3dc]">
       <header className="flex min-h-14 items-center justify-between gap-3 border-b border-[#8c2a24]/50 px-4">
-        <Link to="/" className="text-sm text-[#ff8a7f] no-underline hover:text-white">← {t("backToHub")}</Link>
+        <Link to="/" className="touch-target text-sm text-[#ff8a7f] no-underline hover:text-white">← {t("backToHub")}</Link>
         <h1 className="font-display text-2xl text-[#eee3dc]">
           Flesh and Blood <span className="align-middle text-xs text-[#eee3dc]/70">{t("preview")}</span>
         </h1>
         {playing ? (
-          <button type="button" onClick={() => void leave()} className="min-h-11 text-sm text-[#ff8a7f] hover:text-white">{t("leave")}</button>
+          <button type="button" onClick={() => void leave()} className="touch-target min-h-11 text-sm text-[#ff8a7f] hover:text-white">{t("leave")}</button>
         ) : (
           <span className="w-12" />
         )}
@@ -165,6 +206,13 @@ export function FabPage() {
               </select>
             </label>
           )}
+          <div className={`flex flex-col gap-2 rounded-lg border p-3 ${progress.tourDone ? "border-[#8c2a24]/50" : "border-[#ff8a7f]"}`}>
+            <span className="text-sm text-[#ff8a7f]">{t("learn.newHere")}</span>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => void startGuided()} className="min-h-11 flex-1 rounded border border-[#ff8a7f] px-3 text-sm hover:bg-[#8c2a24]/30">{t("learn.playGuided")}</button>
+              <Link to="/fab/learn" className="flex min-h-11 flex-1 items-center justify-center rounded border border-[#8c2a24] px-3 text-sm text-[#eee3dc] no-underline hover:bg-[#8c2a24]/30">{t("learn.readPrimer")}</Link>
+            </div>
+          </div>
           <button type="submit" className="min-h-12 rounded bg-[#8c2a24] font-semibold text-[#eee3dc] hover:bg-[#a8332b]">{t("setup.start")}</button>
           <Link to="/fab/decks" className="flex min-h-11 items-center justify-center rounded border border-[#8c2a24] text-sm text-[#eee3dc] no-underline hover:bg-[#8c2a24]/30">{t("setup.buildDecks")}</Link>
           <p className="text-xs text-[#eee3dc]/60">{t("setup.disclaimer")}</p>
@@ -190,15 +238,18 @@ export function FabPage() {
 
       {playing && !view && engine.status === "ready" && <p className="mt-10 text-center" role="status">{t("shuffling")}</p>}
       {playing && view && !handoffTo && (
-        <FabTable
-          view={view}
-          names={names}
-          cards={engine.cards}
-          rejection={engine.rejection}
-          onAct={(index) => engine.act(shownSeat, index, view.stateId)}
-          onConcede={() => engine.concede(shownSeat)}
-        />
+        <HintLayer theme={FAB_THEME} hint={fabHint(t, view)} showHints={hintsOn(progress)} onToggleHints={(on) => updateProgress({ hints: on })} explain={(key) => explainText(t, key)}>
+          <FabTable
+            view={view}
+            names={names}
+            cards={engine.cards}
+            rejection={engine.rejection}
+            onAct={(index) => engine.act(shownSeat, index, view.stateId)}
+            onConcede={() => engine.concede(shownSeat)}
+          />
+        </HintLayer>
       )}
+      {playing && guided && view && !handoffTo && <SpotlightTour theme={FAB_THEME} steps={steps} view={view} ended={view.ended} onDone={endTour} />}
     </div>
   );
 }

@@ -1,0 +1,27 @@
+{
+  "stepOf": "ステップ {{n}} / {{total}}",
+  "skip": "チュートリアルをスキップ",
+  "back": "戻る",
+  "next": "次へ",
+  "finish": "完了",
+  "doIt": "代わりにやって",
+  "minimize": "ヒントを小さくする",
+  "show": "ヒントを表示",
+  "waiting": "そのまま遊んでください。次のステップは、その場面になると始まります。",
+  "explainButton": "テーブルの何かを説明する",
+  "explainOn": "テーブル上のものをタップすると説明が出ます。もう一度 ? を押すとプレイに戻ります。",
+  "hintLabel": "ヒント：",
+  "showHints": "ヒント",
+  "close": "閉じる",
+  "noExplanation": "ここには説明するものがありません。ゾーン、数字、カードを試してください。",
+  "primer": {
+    "back": "テーブルに戻る",
+    "title": "{{game}} 入門",
+    "pageOf": "{{n}} / {{total}} ページ",
+    "chapters": "章",
+    "tryIt": "やってみよう",
+    "showAnswer": "答えを見る",
+    "nextChapter": "次：{{title}}",
+    "playGuided": "ガイド付きの最初のゲームを遊ぶ"
+  }
+}

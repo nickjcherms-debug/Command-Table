@@ -108,7 +108,7 @@ export function FullscreenButton({ variant }: FullscreenButtonProps) {
     return (
       <button
         onClick={() => void toggle()}
-        className="flex h-7 w-7 items-center justify-center rounded-md bg-white/6 text-gray-400 transition-colors hover:bg-white/10 hover:text-gray-200"
+        className="touch-target flex h-7 w-7 items-center justify-center rounded-md bg-white/6 text-gray-400 transition-colors hover:bg-white/10 hover:text-gray-200"
         aria-label={label}
         title={label}
       >
@@ -120,7 +120,7 @@ export function FullscreenButton({ variant }: FullscreenButtonProps) {
   return (
     <button
       onClick={() => void toggle()}
-      className="flex min-h-9 min-w-9 items-center justify-center rounded-[12px] border border-white/12 bg-black/18 text-white/46 backdrop-blur-sm transition-colors hover:text-white/72"
+      className="flex min-h-9 min-w-9 touch-tablet:min-h-11 touch-tablet:min-w-11 items-center justify-center rounded-[12px] border border-white/12 bg-black/18 text-white/46 backdrop-blur-sm transition-colors hover:text-white/72"
       aria-label={label}
       title={label}
     >
