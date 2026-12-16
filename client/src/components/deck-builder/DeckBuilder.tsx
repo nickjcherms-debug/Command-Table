@@ -156,11 +156,10 @@ export function DeckBuilder({
   const showNotification = useAppNotificationStore((s) => s.showNotification);
   const isMaybeboard = isMaybeboardPolicy(useSideboardPolicy(format));
 
-  // Wide screens: filters on the left, results or the full deck in the center,
-  // and the spellbook rail on the right. Phones keep one surface at a time.
   const searchActive = hasSearchCriteria(searchFilters);
-  // Wide screens: the center shows search results or the full deck. A new
-  // search brings the results forward; "View deck" swaps back.
+  // Wide screens: filters on the left, search results or the full deck in the
+  // center, and the spellbook rail on the right. A new search brings the
+  // results forward; "View deck" swaps back. Phones keep one surface at a time.
   const [centerView, setCenterView] = useState<"results" | "deck">(() => (searchActive ? "results" : "deck"));
   const handleFiltersChange = useCallback((filters: CardSearchFilters) => {
     onSearchFiltersChange(filters);
@@ -518,7 +517,6 @@ export function DeckBuilder({
 
   // Phone: tab bar picks one surface. md+: both columns show (the info rail can be hidden).
   const mainVisible = activeSurface === "deck" ? "flex" : "hidden md:flex";
-  const infoVisible = `${activeSurface === "info" ? "flex" : "hidden"} ${infoOpen ? "md:flex" : "md:hidden"}`;
 
   const handlePlaytest = useCallback(() => {
     try {
@@ -530,6 +528,9 @@ export function DeckBuilder({
   }, [deckName, navigate]);
   const canPlaytest = !dirty && deckCount > 0 && savedDecks.includes(deckName);
   const showResultsCenter = !isNarrow && centerView === "results";
+  // The rail holds the deck list while results fill the center, so "Hide panel"
+  // (offered in deck view) only applies there.
+  const infoVisible = `${activeSurface === "info" ? "flex" : "hidden"} ${infoOpen || showResultsCenter ? "md:flex" : "md:hidden"}`;
 
   const cardSearch = (
     <CardSearch
@@ -661,8 +662,8 @@ export function DeckBuilder({
           </aside>
         )}
 
-        {/* Main canvas: the deck (idle) or search results (searching). Tab panel
-            for the phone tab bar; on md+ it's simply a visible column (the
+        {/* Center: search results or the full deck canvas. Tab panel for the
+            phone tab bar; on md+ it's simply a visible column (the
             controlling tab is display:none, but aria-labelledby still resolves
             its name from the hidden node, so the region stays labelled). */}
         <section
@@ -981,7 +982,6 @@ export function DeckBuilder({
           id={panelId("info")}
           role="tabpanel"
           aria-labelledby={tabId("info")}
-          aria-label={isNarrow ? undefined : t("spellbook.yourSpellbook")}
           className={`${infoVisible} min-h-0 w-full flex-col overflow-hidden border-ember/18 bg-[#160f22] md:w-80 md:shrink-0 md:border-l lg:w-96`}
         >
           <div className="thin-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pt-5 pb-16">

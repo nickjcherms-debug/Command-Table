@@ -96,6 +96,23 @@ describe("Spellbooks deck builder layout", () => {
     expect(within(screen.getByRole("tabpanel", { name: /info/i })).queryByRole("list", { name: "deck-list" })).toBeNull();
   });
 
+  it("shows the spellbook rail in results view even after Hide panel, since it holds the deck list", async () => {
+    renderBuilder();
+    await waitFor(() => expect(screen.getByRole("textbox", { name: "Deck name" })).toHaveValue("Deck A"));
+    const rail = screen.getByRole("tabpanel", { name: /info/i });
+    fireEvent.click(screen.getByRole("button", { name: "Hide panel" }));
+    expect(rail.className).toContain("md:hidden");
+
+    fireEvent.click(screen.getByRole("button", { name: "Search results" }));
+    expect(rail.className).toContain("md:flex");
+    expect(rail.className).not.toContain("md:hidden");
+    expect(within(rail).getByRole("list", { name: "deck-list" })).toBeTruthy();
+
+    // Back in deck view the panel stays hidden as chosen.
+    fireEvent.click(screen.getByRole("button", { name: "View deck · 2" }));
+    expect(rail.className).toContain("md:hidden");
+  });
+
   it("offers Playtest vs AI only for a saved, unchanged deck and opens setup with it", async () => {
     renderBuilder();
     const nameInput = await screen.findByRole("textbox", { name: "Deck name" });
