@@ -54,3 +54,6 @@ export function playBotMatch(options: { seed: string; decks?: [string, string]; 
     ...(played.error ? { error: played.error } : {}),
   };
 }
+
+export { FabSession, SEATS, playSessionBotMatch } from "./session.ts";
+export { seatView } from "./view.ts";

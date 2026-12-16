@@ -1,0 +1,90 @@
+{
+  "backToHub": "Start",
+  "preview": "Podgląd",
+  "leave": "Wyjdź",
+  "loading": "Wczytywanie silnika Flesh and Blood…",
+  "shuffling": "Tasowanie talii…",
+  "engineError": "Nie udało się uruchomić silnika Flesh and Blood: {{error}}",
+  "setup": {
+    "mode": "Graj",
+    "vsAi": "Przeciw SI",
+    "sameDevice": "Dwóch graczy, jedno urządzenie",
+    "deckFor": "Talia gracza {{name}}",
+    "level": "Siła SI",
+    "levels": {
+      "easy": "Łatwa",
+      "normal": "Normalna",
+      "hard": "Trudna (zależna od bohatera)"
+    },
+    "start": "Rozpocznij grę",
+    "playerOne": "Gracz 1",
+    "playerTwo": "Gracz 2",
+    "ai": "SI",
+    "disclaimer": "Nieoficjalny podgląd fanowski. Flesh and Blood, jego karty i grafiki należą do Legend Story Studios. Obrazy kart są wczytywane z tcg.online."
+  },
+  "handoff": {
+    "title": "Przekaż urządzenie graczowi {{name}}",
+    "ready": "Jestem {{name}}, pokaż mój stół"
+  },
+  "hud": {
+    "deciding": "decyduje…",
+    "lifeLabel": "{{n}} życia",
+    "points": "{{ap}} akcji · {{res}} zasobów",
+    "counts": "Ręka {{hand}} · Talia {{deck}} · Cmentarz {{grave}}"
+  },
+  "zone": {
+    "theirSide": "Strona gracza {{name}}",
+    "yourSide": "Twoja strona",
+    "yourHand": "Twoja ręka",
+    "combat": "Łańcuch walki",
+    "chainLink": "Ogniwo {{n}}",
+    "noCombat": "Brak walki",
+    "stack": "Stos",
+    "weapons": "Broń",
+    "equipment": "Ekwipunek",
+    "arena": "Arena",
+    "arsenal": "Arsenał",
+    "pitch": "Strefa pitch",
+    "graveyard": "Cmentarz"
+  },
+  "combat": {
+    "power": "{{n}} siły",
+    "attacking": "{{attacker}} atakuje {{defender}}"
+  },
+  "status": {
+    "turn": "Tura {{turn}} · {{name}}",
+    "yourDecision": "Twój ruch",
+    "waiting": "Czekam na: {{name}}",
+    "won": "Wygrana!",
+    "lost": "Przegrana",
+    "ended": "Koniec gry",
+    "rejected": "Silnik odrzucił ruch: {{reason}}"
+  },
+  "endReason": {
+    "life": "Bohater spadł do 0 życia",
+    "concede": "Gracz się poddał"
+  },
+  "card": {
+    "faceDown": "Zakryta karta",
+    "unknown": "karta",
+    "tapped": "przekręcona",
+    "power": "{{n}} siły",
+    "defense": "{{n}} obrony",
+    "canAct": "ma akcje"
+  },
+  "stat": {
+    "cost": "Koszt {{n}}",
+    "pitch": "Pitch {{n}}",
+    "power": "Siła {{n}}",
+    "defense": "Obrona {{n}}",
+    "life": "Życie {{n}}",
+    "intellect": "Intelekt {{n}}"
+  },
+  "action": {
+    "pickCard": "Wybierz podświetloną kartę, aby zobaczyć, co może zrobić.",
+    "forCard": "Ta karta",
+    "all": "Twoje opcje",
+    "concede": "Poddaj się",
+    "confirmConcede": "Dotknij ponownie, aby się poddać"
+  }
+}

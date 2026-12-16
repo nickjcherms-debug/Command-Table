@@ -1,0 +1,90 @@
+{
+  "backToHub": "ハブ",
+  "preview": "プレビュー",
+  "leave": "退出",
+  "loading": "Flesh and Blood のエンジンを読み込み中…",
+  "shuffling": "デッキをシャッフル中…",
+  "engineError": "Flesh and Blood のエンジンを起動できませんでした：{{error}}",
+  "setup": {
+    "mode": "プレイ",
+    "vsAi": "AI と対戦",
+    "sameDevice": "1 台で 2 人対戦",
+    "deckFor": "{{name}} のデッキ",
+    "level": "AI の強さ",
+    "levels": {
+      "easy": "かんたん",
+      "normal": "ふつう",
+      "hard": "むずかしい（ヒーロー別）"
+    },
+    "start": "対戦開始",
+    "playerOne": "プレイヤー 1",
+    "playerTwo": "プレイヤー 2",
+    "ai": "AI",
+    "disclaimer": "非公式のファン制作プレビューです。Flesh and Blood とそのカード、イラストは Legend Story Studios に帰属します。カード画像は tcg.online から読み込みます。"
+  },
+  "handoff": {
+    "title": "{{name}} に端末を渡してください",
+    "ready": "{{name}} です、テーブルを表示"
+  },
+  "hud": {
+    "deciding": "考え中…",
+    "lifeLabel": "ライフ {{n}}",
+    "points": "アクション {{ap}} · リソース {{res}}",
+    "counts": "手札 {{hand}} · デッキ {{deck}} · 墓地 {{grave}}"
+  },
+  "zone": {
+    "theirSide": "{{name}} の場",
+    "yourSide": "あなたの場",
+    "yourHand": "あなたの手札",
+    "combat": "コンバットチェーン",
+    "chainLink": "チェーンリンク {{n}}",
+    "noCombat": "戦闘なし",
+    "stack": "スタック",
+    "weapons": "武器",
+    "equipment": "装備",
+    "arena": "アリーナ",
+    "arsenal": "アーセナル",
+    "pitch": "ピッチゾーン",
+    "graveyard": "墓地"
+  },
+  "combat": {
+    "power": "パワー {{n}}",
+    "attacking": "{{attacker}} が {{defender}} を攻撃"
+  },
+  "status": {
+    "turn": "ターン {{turn}} · {{name}}",
+    "yourDecision": "あなたの番です",
+    "waiting": "{{name}} を待っています",
+    "won": "勝利！",
+    "lost": "敗北",
+    "ended": "ゲーム終了",
+    "rejected": "エンジンが拒否しました：{{reason}}"
+  },
+  "endReason": {
+    "life": "ヒーローのライフが 0 になりました",
+    "concede": "プレイヤーが投了しました"
+  },
+  "card": {
+    "faceDown": "裏向きのカード",
+    "unknown": "カード",
+    "tapped": "タップ状態",
+    "power": "パワー {{n}}",
+    "defense": "防御 {{n}}",
+    "canAct": "アクションあり"
+  },
+  "stat": {
+    "cost": "コスト {{n}}",
+    "pitch": "ピッチ {{n}}",
+    "power": "パワー {{n}}",
+    "defense": "防御 {{n}}",
+    "life": "ライフ {{n}}",
+    "intellect": "知性 {{n}}"
+  },
+  "action": {
+    "pickCard": "光っているカードを選ぶと、できることが表示されます。",
+    "forCard": "このカード",
+    "all": "選択肢",
+    "concede": "投了",
+    "confirmConcede": "もう一度タップで投了"
+  }
+}

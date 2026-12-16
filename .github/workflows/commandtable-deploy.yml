@@ -258,6 +258,15 @@ jobs:
           pnpm install --frozen-lockfile
           node build.mjs --client
 
+      # The Flesh and Blood preview's engine and card database (pinned tcg-engines
+      # build, games/fab). Copied into client/public/fab/; deploy-cf.sh moves both
+      # files to R2 and leaves engine.json on the site pointing at them.
+      - name: Flesh and Blood engine
+        run: |
+          cd games/fab
+          pnpm install --frozen-lockfile
+          node build.mjs --client
+
       - name: Publish data to R2 and web client to the Worker
         env:
           SKIP_WASM_BUILD: ${{ steps.wasm-cache.outputs.cache-hit }}

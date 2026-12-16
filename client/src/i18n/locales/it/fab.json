@@ -1,0 +1,90 @@
+{
+  "backToHub": "Home",
+  "preview": "Anteprima",
+  "leave": "Esci",
+  "loading": "Caricamento del motore di Flesh and Blood…",
+  "shuffling": "Mescolo i mazzi…",
+  "engineError": "Il motore di Flesh and Blood non è partito: {{error}}",
+  "setup": {
+    "mode": "Gioca",
+    "vsAi": "Contro l'IA",
+    "sameDevice": "Due giocatori, un dispositivo",
+    "deckFor": "Mazzo di {{name}}",
+    "level": "Forza dell'IA",
+    "levels": {
+      "easy": "Facile",
+      "normal": "Normale",
+      "hard": "Difficile (in base all'eroe)"
+    },
+    "start": "Inizia la partita",
+    "playerOne": "Giocatore 1",
+    "playerTwo": "Giocatore 2",
+    "ai": "IA",
+    "disclaimer": "Anteprima non ufficiale creata dai fan. Flesh and Blood, le sue carte e le illustrazioni appartengono a Legend Story Studios. Le immagini delle carte arrivano da tcg.online."
+  },
+  "handoff": {
+    "title": "Passa il dispositivo a {{name}}",
+    "ready": "Sono {{name}}, mostra il mio tavolo"
+  },
+  "hud": {
+    "deciding": "sta decidendo…",
+    "lifeLabel": "{{n}} di vita",
+    "points": "{{ap}} azione · {{res}} risorsa",
+    "counts": "Mano {{hand}} · Mazzo {{deck}} · Cimitero {{grave}}"
+  },
+  "zone": {
+    "theirSide": "Lato di {{name}}",
+    "yourSide": "Il tuo lato",
+    "yourHand": "La tua mano",
+    "combat": "Catena di combattimento",
+    "chainLink": "Anello {{n}}",
+    "noCombat": "Nessun combattimento",
+    "stack": "Pila",
+    "weapons": "Armi",
+    "equipment": "Equipaggiamento",
+    "arena": "Arena",
+    "arsenal": "Arsenale",
+    "pitch": "Zona pitch",
+    "graveyard": "Cimitero"
+  },
+  "combat": {
+    "power": "{{n}} di potenza",
+    "attacking": "{{attacker}} attacca {{defender}}"
+  },
+  "status": {
+    "turn": "Turno {{turn}} · {{name}}",
+    "yourDecision": "Tocca a te",
+    "waiting": "In attesa di {{name}}",
+    "won": "Hai vinto!",
+    "lost": "Hai perso",
+    "ended": "Partita finita",
+    "rejected": "Il motore l'ha rifiutato: {{reason}}"
+  },
+  "endReason": {
+    "life": "Un eroe è sceso a 0 di vita",
+    "concede": "Un giocatore si è arreso"
+  },
+  "card": {
+    "faceDown": "Carta coperta",
+    "unknown": "una carta",
+    "tapped": "tappata",
+    "power": "{{n}} di potenza",
+    "defense": "{{n}} di difesa",
+    "canAct": "ha azioni"
+  },
+  "stat": {
+    "cost": "Costo {{n}}",
+    "pitch": "Pitch {{n}}",
+    "power": "Potenza {{n}}",
+    "defense": "Difesa {{n}}",
+    "life": "Vita {{n}}",
+    "intellect": "Intelletto {{n}}"
+  },
+  "action": {
+    "pickCard": "Scegli una carta illuminata per vedere cosa può fare.",
+    "forCard": "Questa carta",
+    "all": "Le tue scelte",
+    "concede": "Arrenditi",
+    "confirmConcede": "Tocca di nuovo per arrenderti"
+  }
+}

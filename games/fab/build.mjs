@@ -4,6 +4,7 @@
 //
 //   node games/fab/build.mjs            fetch (if needed), install, bundle, write the card database
 //   node games/fab/build.mjs --smoke    ...and play AI-vs-AI matches in Node and in Chromium
+//   node games/fab/build.mjs --client   ...and copy the engine and card database into client/public/fab/
 //
 // Output (gitignored): games/fab/dist/fab-engine.js (ES module) and
 // games/fab/dist/fab-cards.json (every card: text, stats, legality, image, and
@@ -24,6 +25,7 @@ const generated = join(workspace, "packages", "cards", "src", "generated");
 const overlayDir = join(enginePkg, "__commandtable");
 const outFile = join(here, "dist", "fab-engine.js");
 const cardsFile = join(here, "dist", "fab-cards.json");
+const clientDir = join(here, "..", "..", "client", "public", "fab");
 const require = createRequire(import.meta.url);
 
 const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, stdio: "inherit", env: { ...process.env, CI: "1" } });
@@ -153,10 +155,41 @@ function checkMatch(label, result) {
   if (result.termination !== "life" || !result.winner) throw new Error(`${label}: the match ended without a winner (${result.termination})`);
 }
 
+/**
+ * A person against the AI through the table's session API: the person always
+ * takes their first listed action. Checks the seat view hides the other hand,
+ * offers actions exactly when the engine waits on the person, and survives
+ * postMessage.
+ */
+export function checkSeatSession(engine, seed, decks) {
+  const session = new engine.FabSession({ seed, decks, seats: [{ kind: "human" }, { kind: "bot", level: "normal" }] });
+  let steps = 0;
+  while (!session.ended() && steps++ < 3000) {
+    const actor = session.actor();
+    if (!actor) throw new Error("no seat can act and the game has not ended");
+    if (session.isBot(actor)) {
+      const step = session.stepBot();
+      if (step.error) throw new Error(`bot: ${step.error}`);
+      continue;
+    }
+    const view = structuredClone(engine.seatView(session, actor));
+    if (view.actions.length === 0) throw new Error("the person must act but has no actions");
+    if (view.players.player_two.hand.some((card) => card !== null)) throw new Error("the AI's hand is visible");
+    const result = session.actAt(actor, 0, view.stateId);
+    if (!result.success) throw new Error(`person: ${result.error}`);
+  }
+  const final = engine.seatView(session, "player_one");
+  const summary = { winner: final.winner ?? null, termination: final.endReason, steps };
+  console.log("[fab] person vs AI session:", JSON.stringify(summary));
+  if (!final.ended || !final.winner) throw new Error(`the session game ended without a winner (${final.endReason})`);
+  return summary;
+}
+
 async function smoke(engine) {
   for (const [i, seed] of ["commandtable-smoke-1", "commandtable-smoke-2"].entries()) {
     checkMatch(`node bot match ${i + 1}`, engine.playBotMatch({ seed, decks: [engine.PREBUILT_DECKS[i].id, engine.PREBUILT_DECKS[i + 2].id] }));
   }
+  checkSeatSession(engine, "commandtable-smoke-session", [engine.PREBUILT_DECKS[5].id, engine.PREBUILT_DECKS[9].id]);
   const { chromium } = require(process.env.FAB_PLAYWRIGHT ?? "playwright");
   const { createServer } = await import("node:http");
   const page = `<script type="module">
@@ -188,6 +221,18 @@ async function smoke(engine) {
   }
 }
 
+function copyToClient() {
+  rmSync(clientDir, { recursive: true, force: true });
+  mkdirSync(clientDir, { recursive: true });
+  const tag = pin.commit.slice(0, 12);
+  const file = `engine-${tag}.js`;
+  const cards = `cards-${tag}.json`;
+  cpSync(outFile, join(clientDir, file));
+  cpSync(cardsFile, join(clientDir, cards));
+  writeFileSync(join(clientDir, "engine.json"), `${JSON.stringify({ file, cards, commit: pin.commit })}\n`);
+  console.log(`[fab] copied to client/public/fab/${file} and ${cards}`);
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = new Set(process.argv.slice(2));
   const fetched = fetchUpstream();
@@ -197,4 +242,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const engine = await import(pathToFileURL(outFile).href);
   await writeCardDatabase(engine);
   if (args.has("--smoke")) await smoke(engine);
+  if (args.has("--client")) copyToClient();
 }

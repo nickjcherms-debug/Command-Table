@@ -1,0 +1,90 @@
+{
+  "backToHub": "Start",
+  "preview": "Vorschau",
+  "leave": "Verlassen",
+  "loading": "Flesh-and-Blood-Engine wird geladen…",
+  "shuffling": "Decks werden gemischt…",
+  "engineError": "Die Flesh-and-Blood-Engine konnte nicht starten: {{error}}",
+  "setup": {
+    "mode": "Spielen",
+    "vsAi": "Gegen die KI",
+    "sameDevice": "Zwei Spieler, ein Gerät",
+    "deckFor": "Deck für {{name}}",
+    "level": "KI-Stärke",
+    "levels": {
+      "easy": "Leicht",
+      "normal": "Normal",
+      "hard": "Schwer (heldenbezogen)"
+    },
+    "start": "Partie starten",
+    "playerOne": "Spieler 1",
+    "playerTwo": "Spieler 2",
+    "ai": "KI",
+    "disclaimer": "Inoffizielle Fan-Vorschau. Flesh and Blood, seine Karten und Bilder gehören Legend Story Studios. Kartenbilder werden von tcg.online geladen."
+  },
+  "handoff": {
+    "title": "Gib das Gerät an {{name}} weiter",
+    "ready": "Ich bin {{name}}, zeig meinen Tisch"
+  },
+  "hud": {
+    "deciding": "überlegt…",
+    "lifeLabel": "{{n}} Leben",
+    "points": "{{ap}} Aktion · {{res}} Ressource",
+    "counts": "Hand {{hand}} · Deck {{deck}} · Friedhof {{grave}}"
+  },
+  "zone": {
+    "theirSide": "Seite von {{name}}",
+    "yourSide": "Deine Seite",
+    "yourHand": "Deine Hand",
+    "combat": "Kampfkette",
+    "chainLink": "Kettenglied {{n}}",
+    "noCombat": "Kein Kampf",
+    "stack": "Stapel",
+    "weapons": "Waffen",
+    "equipment": "Ausrüstung",
+    "arena": "Arena",
+    "arsenal": "Arsenal",
+    "pitch": "Pitch-Zone",
+    "graveyard": "Friedhof"
+  },
+  "combat": {
+    "power": "{{n}} Stärke",
+    "attacking": "{{attacker}} greift {{defender}} an"
+  },
+  "status": {
+    "turn": "Zug {{turn}} · {{name}}",
+    "yourDecision": "Du bist dran",
+    "waiting": "Warte auf {{name}}",
+    "won": "Du hast gewonnen!",
+    "lost": "Du hast verloren",
+    "ended": "Spiel vorbei",
+    "rejected": "Die Engine hat das abgelehnt: {{reason}}"
+  },
+  "endReason": {
+    "life": "Ein Held fiel auf 0 Leben",
+    "concede": "Ein Spieler hat aufgegeben"
+  },
+  "card": {
+    "faceDown": "Verdeckte Karte",
+    "unknown": "eine Karte",
+    "tapped": "getappt",
+    "power": "{{n}} Stärke",
+    "defense": "{{n}} Verteidigung",
+    "canAct": "hat Aktionen"
+  },
+  "stat": {
+    "cost": "Kosten {{n}}",
+    "pitch": "Pitch {{n}}",
+    "power": "Stärke {{n}}",
+    "defense": "Verteidigung {{n}}",
+    "life": "Leben {{n}}",
+    "intellect": "Intellekt {{n}}"
+  },
+  "action": {
+    "pickCard": "Wähle eine leuchtende Karte, um zu sehen, was sie kann.",
+    "forCard": "Diese Karte",
+    "all": "Deine Optionen",
+    "concede": "Aufgeben",
+    "confirmConcede": "Zum Aufgeben erneut tippen"
+  }
+}

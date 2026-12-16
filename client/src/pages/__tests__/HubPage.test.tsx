@@ -30,7 +30,7 @@ describe("HubPage", () => {
 
   it("shows the planned worlds as tiles without links", () => {
     renderAs("player");
-    for (const name of ["Flesh and Blood", "Star Wars: Unlimited", "Gundam Card Game"]) {
+    for (const name of ["Star Wars: Unlimited", "Gundam Card Game"]) {
       const tile = screen.getByRole("heading", { name }).closest("article");
       expect(tile).toBeTruthy();
       expect(within(tile as HTMLElement).queryByRole("link")).toBeNull();
@@ -59,6 +59,13 @@ describe("HubPage", () => {
     const tile = screen.getByRole("heading", { name: "DIGIMON_" }).closest("article");
     expect(within(tile as HTMLElement).getByText("Open now")).toBeTruthy();
     expect(within(tile as HTMLElement).getByRole("link", { name: "Open the table — DIGIMON_" }).getAttribute("href")).toBe("/digimon");
+  });
+
+  it("links the Flesh and Blood tile to its preview", () => {
+    renderAs("player");
+    const tile = screen.getByRole("heading", { name: "Flesh and Blood" }).closest("article");
+    expect(within(tile as HTMLElement).getByText("Preview")).toBeTruthy();
+    expect(within(tile as HTMLElement).getByRole("link", { name: "Play the preview — Flesh and Blood" }).getAttribute("href")).toBe("/fab");
   });
 
   it("links the Lorcana tile to its preview", () => {

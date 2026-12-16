@@ -45,6 +45,7 @@ const OpenDesktopPage = lazy(() => import("./pages/OpenDesktopPage").then((m) =>
 const TournamentLandingPage = lazy(() => import("./pages/TournamentLandingPage").then((m) => ({ default: m.TournamentLandingPage })));
 const HubPage = lazy(() => import("./pages/HubPage").then((m) => ({ default: m.HubPage })));
 const DigimonPage = lazy(() => import("./games/digimon/DigimonPage").then((m) => ({ default: m.DigimonPage })));
+const FabPage = lazy(() => import("./games/fab/FabPage").then((m) => ({ default: m.FabPage })));
 const OnePiecePage = lazy(() => import("./games/onepiece/OnePiecePage").then((m) => ({ default: m.OnePiecePage })));
 const DigimonDecksPage = lazy(() => import("./games/digimon/DigimonDecksPage").then((m) => ({ default: m.DigimonDecksPage })));
 const LorcanaPage = lazy(() => import("./games/lorcana/LorcanaPage").then((m) => ({ default: m.LorcanaPage })));
@@ -164,6 +165,7 @@ function AppContent() {
           <Route path="/" element={<DevStrict><HubPage /></DevStrict>} />
           <Route path="/digimon" element={<DevStrict><DigimonPage /></DevStrict>} />
           <Route path="/onepiece" element={<DevStrict><OnePiecePage /></DevStrict>} />
+          <Route path="/fab" element={<DevStrict><FabPage /></DevStrict>} />
           <Route path="/digimon/decks" element={<DevStrict><DigimonDecksPage /></DevStrict>} />
           <Route path="/lorcana" element={<DevStrict><LorcanaPage /></DevStrict>} />
           <Route path="/admin" element={<DevStrict><AdminPage /></DevStrict>} />
