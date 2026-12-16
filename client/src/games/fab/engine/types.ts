@@ -7,6 +7,27 @@ export const SEATS: readonly Seat[] = ["player_one", "player_two"];
 export type BotLevel = "easy" | "normal" | "hard";
 export type SeatSetup = { kind: "human" } | { kind: "bot"; level: BotLevel };
 
+export type FabFormat = "classic-constructed" | "silver-age";
+
+/** A deck someone built: a hero plus every arena and main-deck card (canonical ids). */
+export interface CustomDeck {
+  name: string;
+  format: FabFormat;
+  heroId: string;
+  cards: { id: string; count: number }[];
+}
+
+/** A prebuilt deck id or a custom deck. */
+export type DeckSpec = string | CustomDeck;
+
+/** The engine's construction check for a custom deck. */
+export interface DeckCheck {
+  valid: boolean;
+  issues: string[];
+  unresolved: string[];
+  unplayable: string[];
+}
+
 export interface PrebuiltDeck {
   id: string;
   name: string;
@@ -117,7 +138,12 @@ export interface MatchSnapshot {
 
 export type WorkerRequest =
   | { id: number; type: "decks" }
-  | { id: number; type: "start"; decks: [string, string]; seats: [SeatSetup, SeatSetup] }
+  | { id: number; type: "cards" }
+  | { id: number; type: "check"; deck: CustomDeck }
+  | { id: number; type: "prebuilt"; deckId: string }
+  | { id: number; type: "import"; text: string; name: string; format: FabFormat }
+  | { id: number; type: "export"; deck: CustomDeck }
+  | { id: number; type: "start"; decks: [DeckSpec, DeckSpec]; seats: [SeatSetup, SeatSetup] }
   | { id: number; type: "act"; seat: Seat; index: number; stateId: number }
   | { id: number; type: "concede"; seat: Seat }
   | { id: number; type: "end" };

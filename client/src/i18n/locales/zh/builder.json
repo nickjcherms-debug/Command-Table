@@ -1,0 +1,34 @@
+{
+  "search": {
+    "title": "卡牌搜索"
+  },
+  "view": {
+    "label": "套牌视图",
+    "stacks": "堆叠",
+    "list": "列表"
+  },
+  "check": {
+    "title": "套牌检查",
+    "ok": "这副套牌符合赛制规则。",
+    "problems": "{{n}} 个问题",
+    "more": "还有 {{n}} 个"
+  },
+  "empty": "套牌是空的。从搜索中添加卡牌。",
+  "banner": {
+    "name": "套牌名称",
+    "face": "{{name}}，套牌的代表牌",
+    "cards": "{{n}} 张"
+  },
+  "count": {
+    "add": "添加一张 {{name}}",
+    "remove": "移除一张 {{name}}"
+  },
+  "details": {
+    "close": "关闭",
+    "inDeck": "套牌中 {{n}} 张",
+    "noRules": "引擎暂无这张牌的规则，因此无法使用。"
+  },
+  "card": {
+    "noRules": "暂无规则"
+  }
+}

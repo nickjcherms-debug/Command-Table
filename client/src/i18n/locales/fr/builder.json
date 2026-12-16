@@ -1,0 +1,34 @@
+{
+  "search": {
+    "title": "Recherche de cartes"
+  },
+  "view": {
+    "label": "Affichage du deck",
+    "stacks": "Piles",
+    "list": "Liste"
+  },
+  "check": {
+    "title": "Vérification du deck",
+    "ok": "Ce deck respecte les règles du format.",
+    "problems": "{{n}} problèmes",
+    "more": "et {{n}} de plus"
+  },
+  "empty": "Le deck est vide. Ajoutez des cartes depuis la recherche.",
+  "banner": {
+    "name": "Nom du deck",
+    "face": "{{name}}, la carte phare du deck",
+    "cards": "{{n}} cartes"
+  },
+  "count": {
+    "add": "Ajouter un exemplaire de {{name}}",
+    "remove": "Retirer un exemplaire de {{name}}"
+  },
+  "details": {
+    "close": "Fermer",
+    "inDeck": "{{n}} dans le deck",
+    "noRules": "Le moteur n'a pas encore de règles pour cette carte ; elle ne peut pas être jouée."
+  },
+  "card": {
+    "noRules": "pas encore de règles"
+  }
+}

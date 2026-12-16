@@ -20,7 +20,9 @@
     "playerOne": "Jugador 1",
     "playerTwo": "Jugador 2",
     "ai": "IA",
-    "disclaimer": "Vista previa no oficial hecha por fans. Flesh and Blood, sus cartas y su arte pertenecen a Legend Story Studios. Las imágenes de cartas se cargan desde tcg.online."
+    "disclaimer": "Vista previa no oficial hecha por fans. Flesh and Blood, sus cartas y su arte pertenecen a Legend Story Studios. Las imágenes de cartas se cargan desde tcg.online.",
+    "yourDecks": "Tus mazos",
+    "buildDecks": "Crear y editar mazos"
   },
   "handoff": {
     "title": "Pasa el dispositivo a {{name}}",
@@ -86,5 +88,73 @@
     "all": "Tus opciones",
     "concede": "Rendirse",
     "confirmConcede": "Toca otra vez para rendirte"
+  },
+  "decks": {
+    "title": "Mazos de Flesh and Blood",
+    "backToTable": "Mesa",
+    "yourDecks": "Tus mazos",
+    "none": "Aún no hay mazos guardados. Empieza uno a la derecha.",
+    "untitled": "Mazo nuevo",
+    "imported": "Mazo importado",
+    "saved": "Guardado",
+    "save": "Guardar mazo",
+    "close": "Cerrar",
+    "edit": "Editar",
+    "delete": "Borrar",
+    "confirmDelete": "Toca otra vez para borrar",
+    "favorite": "Favorito",
+    "unfavorite": "Quitar de favoritos",
+    "favoriteNamed": "Marcar {{name}} como favorito",
+    "unfavoriteNamed": "Quitar {{name}} de favoritos",
+    "export": "Exportar texto",
+    "copy": "Copiar",
+    "done": "Listo",
+    "new": "Mazo nuevo",
+    "format": "Formato",
+    "hero": "Héroe",
+    "create": "Crear mazo",
+    "fromPrebuilt": "Empezar con un mazo de torneo",
+    "openCopy": "Abrir una copia",
+    "import": "Importar una lista",
+    "importButton": "Importar",
+    "importPlaceholder": "1x Rhinar, Reckless Rampage\n1x Romping Club\n3x Pack Hunt (red)",
+    "importSkipped": "Se omitieron {{n}} líneas que el motor no conoce: {{lines}}",
+    "cardCount": "{{n}} cartas",
+    "legal": "Cumple las reglas del formato",
+    "notLegal": "incumple las reglas del formato",
+    "random": "Aleatorio",
+    "unknownCard": "El motor no conoce {{name}}",
+    "noRules": "Aún no hay reglas para {{name}}",
+    "formats": {
+      "classic-constructed": "Classic Constructed",
+      "silver-age": "Silver Age"
+    },
+    "pitch": {
+      "red": "Rojo (pitch 1)",
+      "yellow": "Amarillo (pitch 2)",
+      "blue": "Azul (pitch 3)"
+    },
+    "groups": {
+      "weapons": "Armas",
+      "equipment": "Equipo",
+      "attacks": "Ataques",
+      "actions": "Acciones sin ataque",
+      "reactions": "Reacciones",
+      "instants": "Instantáneas",
+      "other": "Otras"
+    },
+    "search": {
+      "title": "Buscar cartas",
+      "query": "Nombre o texto",
+      "placeholder": "p. ej. go again",
+      "type": "Tipo de carta",
+      "pitch": "Pitch",
+      "any": "Cualquiera",
+      "forHero": "Solo cartas que {{hero}} puede usar",
+      "playableOnly": "Solo cartas con reglas en el motor",
+      "found": "{{n}} cartas",
+      "showing": "Mostrando {{shown}} de {{n}}; afina la búsqueda",
+      "add": "Añadir {{name}} ({{n}} en el mazo)"
+    }
   }
 }

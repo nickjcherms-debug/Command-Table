@@ -20,7 +20,9 @@
     "playerOne": "Spieler 1",
     "playerTwo": "Spieler 2",
     "ai": "KI",
-    "disclaimer": "Inoffizielle Fan-Vorschau. Flesh and Blood, seine Karten und Bilder gehören Legend Story Studios. Kartenbilder werden von tcg.online geladen."
+    "disclaimer": "Inoffizielle Fan-Vorschau. Flesh and Blood, seine Karten und Bilder gehören Legend Story Studios. Kartenbilder werden von tcg.online geladen.",
+    "yourDecks": "Deine Decks",
+    "buildDecks": "Decks bauen und bearbeiten"
   },
   "handoff": {
     "title": "Gib das Gerät an {{name}} weiter",
@@ -86,5 +88,73 @@
     "all": "Deine Optionen",
     "concede": "Aufgeben",
     "confirmConcede": "Zum Aufgeben erneut tippen"
+  },
+  "decks": {
+    "title": "Flesh-and-Blood-Decks",
+    "backToTable": "Tisch",
+    "yourDecks": "Deine Decks",
+    "none": "Noch keine gespeicherten Decks. Beginne rechts eines.",
+    "untitled": "Neues Deck",
+    "imported": "Importiertes Deck",
+    "saved": "Gespeichert",
+    "save": "Deck speichern",
+    "close": "Schließen",
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "confirmDelete": "Zum Löschen erneut tippen",
+    "favorite": "Favorit",
+    "unfavorite": "Kein Favorit mehr",
+    "favoriteNamed": "{{name}} als Favorit",
+    "unfavoriteNamed": "{{name}} nicht mehr als Favorit",
+    "export": "Als Text exportieren",
+    "copy": "Kopieren",
+    "done": "Fertig",
+    "new": "Neues Deck",
+    "format": "Format",
+    "hero": "Held",
+    "create": "Deck anlegen",
+    "fromPrebuilt": "Mit einem Turnierdeck beginnen",
+    "openCopy": "Kopie öffnen",
+    "import": "Deckliste importieren",
+    "importButton": "Importieren",
+    "importPlaceholder": "1x Rhinar, Reckless Rampage\n1x Romping Club\n3x Pack Hunt (red)",
+    "importSkipped": "{{n}} Zeilen übersprungen, die die Engine nicht kennt: {{lines}}",
+    "cardCount": "{{n}} Karten",
+    "legal": "Erfüllt die Formatregeln",
+    "notLegal": "verstößt gegen Formatregeln",
+    "random": "Zufall",
+    "unknownCard": "Die Engine kennt {{name}} nicht",
+    "noRules": "Noch keine Regeln für {{name}}",
+    "formats": {
+      "classic-constructed": "Classic Constructed",
+      "silver-age": "Silver Age"
+    },
+    "pitch": {
+      "red": "Rot (Pitch 1)",
+      "yellow": "Gelb (Pitch 2)",
+      "blue": "Blau (Pitch 3)"
+    },
+    "groups": {
+      "weapons": "Waffen",
+      "equipment": "Ausrüstung",
+      "attacks": "Angriffe",
+      "actions": "Aktionen ohne Angriff",
+      "reactions": "Reaktionen",
+      "instants": "Spontan",
+      "other": "Sonstige"
+    },
+    "search": {
+      "title": "Karten finden",
+      "query": "Name oder Text",
+      "placeholder": "z. B. go again",
+      "type": "Kartentyp",
+      "pitch": "Pitch",
+      "any": "Alle",
+      "forHero": "Nur Karten, die {{hero}} nutzen kann",
+      "playableOnly": "Nur Karten mit Regeln in der Engine",
+      "found": "{{n}} Karten",
+      "showing": "{{shown}} von {{n}} angezeigt; Suche eingrenzen",
+      "add": "{{name}} hinzufügen ({{n}} im Deck)"
+    }
   }
 }

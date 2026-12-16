@@ -1,0 +1,34 @@
+{
+  "search": {
+    "title": "Búsqueda de cartas"
+  },
+  "view": {
+    "label": "Vista del mazo",
+    "stacks": "Pilas",
+    "list": "Lista"
+  },
+  "check": {
+    "title": "Revisión del mazo",
+    "ok": "Este mazo cumple las reglas del formato.",
+    "problems": "{{n}} problemas",
+    "more": "y {{n}} más"
+  },
+  "empty": "El mazo está vacío. Añade cartas desde la búsqueda.",
+  "banner": {
+    "name": "Nombre del mazo",
+    "face": "{{name}}, la carta principal del mazo",
+    "cards": "{{n}} cartas"
+  },
+  "count": {
+    "add": "Añadir una copia de {{name}}",
+    "remove": "Quitar una copia de {{name}}"
+  },
+  "details": {
+    "close": "Cerrar",
+    "inDeck": "{{n}} en el mazo",
+    "noRules": "El motor aún no tiene reglas para esta carta, así que no se puede jugar."
+  },
+  "card": {
+    "noRules": "sin reglas aún"
+  }
+}

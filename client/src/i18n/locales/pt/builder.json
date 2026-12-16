@@ -1,0 +1,34 @@
+{
+  "search": {
+    "title": "Busca de cards"
+  },
+  "view": {
+    "label": "Visualização do deck",
+    "stacks": "Pilhas",
+    "list": "Lista"
+  },
+  "check": {
+    "title": "Verificação do deck",
+    "ok": "Este deck segue as regras do formato.",
+    "problems": "{{n}} problemas",
+    "more": "e mais {{n}}"
+  },
+  "empty": "O deck está vazio. Adicione cards pela busca.",
+  "banner": {
+    "name": "Nome do deck",
+    "face": "{{name}}, o card de capa do deck",
+    "cards": "{{n}} cards"
+  },
+  "count": {
+    "add": "Adicionar uma cópia de {{name}}",
+    "remove": "Remover uma cópia de {{name}}"
+  },
+  "details": {
+    "close": "Fechar",
+    "inDeck": "{{n}} no deck",
+    "noRules": "O motor ainda não tem regras para este card, então ele não pode ser jogado."
+  },
+  "card": {
+    "noRules": "sem regras ainda"
+  }
+}

@@ -1,4 +1,4 @@
-import type { MatchSnapshot, PrebuiltDeck, Seat, SeatSetup, WorkerMessage, WorkerRequest } from "./types";
+import type { CardInfo, CustomDeck, DeckCheck, DeckSpec, FabFormat, MatchSnapshot, PrebuiltDeck, Seat, SeatSetup, WorkerMessage, WorkerRequest } from "./types";
 
 type RequestBody = WorkerRequest extends infer R ? (R extends { id: number } ? Omit<R, "id"> : never) : never;
 
@@ -42,7 +42,27 @@ export class FabEngine {
     return this.request({ type: "decks" });
   }
 
-  start(decks: [string, string], seats: [SeatSetup, SeatSetup]): Promise<boolean> {
+  cards(): Promise<CardInfo[]> {
+    return this.request({ type: "cards" });
+  }
+
+  check(deck: CustomDeck): Promise<DeckCheck> {
+    return this.request({ type: "check", deck });
+  }
+
+  prebuilt(deckId: string): Promise<CustomDeck> {
+    return this.request({ type: "prebuilt", deckId });
+  }
+
+  importText(text: string, name: string, format: FabFormat): Promise<{ deck: CustomDeck | null; unknown: string[] }> {
+    return this.request({ type: "import", text, name, format });
+  }
+
+  exportText(deck: CustomDeck): Promise<string> {
+    return this.request({ type: "export", deck });
+  }
+
+  start(decks: [DeckSpec, DeckSpec], seats: [SeatSetup, SeatSetup]): Promise<boolean> {
     return this.request({ type: "start", decks, seats });
   }
 

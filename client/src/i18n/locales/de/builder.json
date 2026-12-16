@@ -1,0 +1,34 @@
+{
+  "search": {
+    "title": "Kartensuche"
+  },
+  "view": {
+    "label": "Deckansicht",
+    "stacks": "Stapel",
+    "list": "Liste"
+  },
+  "check": {
+    "title": "Deckprüfung",
+    "ok": "Dieses Deck erfüllt die Formatregeln.",
+    "problems": "{{n}} Probleme",
+    "more": "und {{n}} weitere"
+  },
+  "empty": "Das Deck ist leer. Füge Karten aus der Suche hinzu.",
+  "banner": {
+    "name": "Deckname",
+    "face": "{{name}}, die Leitkarte des Decks",
+    "cards": "{{n}} Karten"
+  },
+  "count": {
+    "add": "Eine Kopie von {{name}} hinzufügen",
+    "remove": "Eine Kopie von {{name}} entfernen"
+  },
+  "details": {
+    "close": "Schließen",
+    "inDeck": "{{n}} im Deck",
+    "noRules": "Die Engine hat noch keine Regeln für diese Karte, daher kann sie nicht gespielt werden."
+  },
+  "card": {
+    "noRules": "noch keine Regeln"
+  }
+}

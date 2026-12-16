@@ -15,6 +15,7 @@ import {
   bumpProfileReplacementGeneration,
   DECK_FOLDERS_KEY,
   DIGIMON_DECKS_KEY,
+  HUB_DECKS_KEY,
   DECK_METADATA_KEY,
   DRAFT_WORKSPACE_PREFERENCES_KEY,
   FEED_DECK_ORIGINS_KEY,
@@ -31,6 +32,7 @@ import { withSavedDeckLibrary, type SavedDeckTxn } from "./savedDeckTransaction"
 import { readDeckSleeve, readProfileSleeve, type DeckSleeveRecord, type ProfileSleeve, type SleeveStyle } from "./sleeves.ts";
 import type { FeedSubscription } from "../types/feed";
 import { mergeSavedDecks } from "./digimonDecks";
+import { mergeHubDecks } from "./hubDecks";
 
 /** Versioned envelope. Future shapes go in a `PhaseBackupV2 | …` union. */
 export interface PhaseBackupV1 {
@@ -58,6 +60,8 @@ export interface PhaseBackupV1 {
   feedDeckOrigins: string | null;
   /** Raw JSON of the saved Digimon decks (services/digimonDecks.ts). Optional on read: older backups omit it. */
   digimonDecks?: string | null;
+  /** Raw JSON of the saved Flesh and Blood, One Piece and Lorcana decks (services/hubDecks.ts). Optional on read. */
+  hubDecks?: string | null;
 }
 
 export type PhaseBackup = PhaseBackupV1;
@@ -122,6 +126,7 @@ export function mergeDeckCollections(
     deckFolders: folders,
     feedDeckOrigins,
     digimonDecks: mergeSavedDecks(local.digimonDecks, cloud.digimonDecks),
+    hubDecks: mergeHubDecks(local.hubDecks, cloud.hubDecks),
   };
 }
 
@@ -351,6 +356,7 @@ export function buildBackup(): PhaseBackupV1 {
     feedSubscriptions: localStorage.getItem(FEED_SUBSCRIPTIONS_KEY),
     feedDeckOrigins: localStorage.getItem(FEED_DECK_ORIGINS_KEY),
     digimonDecks: localStorage.getItem(DIGIMON_DECKS_KEY),
+    hubDecks: localStorage.getItem(HUB_DECKS_KEY),
   };
 }
 
@@ -476,7 +482,8 @@ function isBackupV1(value: unknown): value is PhaseBackupV1 {
     stringOrNull(v.activeDeck) &&
     stringOrNull(v.feedSubscriptions) &&
     stringOrNull(v.feedDeckOrigins) &&
-    optionalStringOrNull(v.digimonDecks)
+    optionalStringOrNull(v.digimonDecks) &&
+    optionalStringOrNull(v.hubDecks)
   );
 }
 
@@ -535,6 +542,10 @@ export function applyBackup(
   const digimonDecks = mode === "merge" || backup.digimonDecks === undefined
     ? mergeSavedDecks(localDigimonDecks, backup.digimonDecks)
     : backup.digimonDecks;
+  const localHubDecks = localStorage.getItem(HUB_DECKS_KEY);
+  const hubDecks = mode === "merge" || backup.hubDecks === undefined
+    ? mergeHubDecks(localHubDecks, backup.hubDecks)
+    : backup.hubDecks;
 
   if (mode === "overwrite") {
     const toRemove: string[] = [];
@@ -653,6 +664,8 @@ export function applyBackup(
   writeValidated(FEED_DECK_ORIGINS_KEY, backup.feedDeckOrigins, true);
   if (digimonDecks === null) localStorage.removeItem(DIGIMON_DECKS_KEY);
   else localStorage.setItem(DIGIMON_DECKS_KEY, digimonDecks);
+  if (hubDecks === null) localStorage.removeItem(HUB_DECKS_KEY);
+  else localStorage.setItem(HUB_DECKS_KEY, hubDecks);
 
   // A feed sync already queued behind this transaction's lock
   // (`feedService.ts::publishUnlessSuperseded`) must detect this replacement and

@@ -20,7 +20,9 @@
     "playerOne": "プレイヤー 1",
     "playerTwo": "プレイヤー 2",
     "ai": "AI",
-    "disclaimer": "非公式のファン制作プレビューです。Flesh and Blood とそのカード、イラストは Legend Story Studios に帰属します。カード画像は tcg.online から読み込みます。"
+    "disclaimer": "非公式のファン制作プレビューです。Flesh and Blood とそのカード、イラストは Legend Story Studios に帰属します。カード画像は tcg.online から読み込みます。",
+    "yourDecks": "自分のデッキ",
+    "buildDecks": "デッキを作る・編集する"
   },
   "handoff": {
     "title": "{{name}} に端末を渡してください",
@@ -86,5 +88,73 @@
     "all": "選択肢",
     "concede": "投了",
     "confirmConcede": "もう一度タップで投了"
+  },
+  "decks": {
+    "title": "Flesh and Blood のデッキ",
+    "backToTable": "テーブル",
+    "yourDecks": "自分のデッキ",
+    "none": "保存したデッキはまだありません。右から作りましょう。",
+    "untitled": "新しいデッキ",
+    "imported": "インポートしたデッキ",
+    "saved": "保存しました",
+    "save": "デッキを保存",
+    "close": "閉じる",
+    "edit": "編集",
+    "delete": "削除",
+    "confirmDelete": "もう一度タップで削除",
+    "favorite": "お気に入り",
+    "unfavorite": "お気に入り解除",
+    "favoriteNamed": "{{name}} をお気に入りに",
+    "unfavoriteNamed": "{{name}} のお気に入りを解除",
+    "export": "テキストで書き出す",
+    "copy": "コピー",
+    "done": "完了",
+    "new": "新しいデッキ",
+    "format": "フォーマット",
+    "hero": "ヒーロー",
+    "create": "デッキを作成",
+    "fromPrebuilt": "大会デッキから始める",
+    "openCopy": "コピーを開く",
+    "import": "デッキリストを読み込む",
+    "importButton": "読み込む",
+    "importPlaceholder": "1x Rhinar, Reckless Rampage\n1x Romping Club\n3x Pack Hunt (red)",
+    "importSkipped": "エンジンが知らない {{n}} 行を飛ばしました：{{lines}}",
+    "cardCount": "{{n}} 枚",
+    "legal": "フォーマットの規則を満たしています",
+    "notLegal": "フォーマットの規則に反しています",
+    "random": "ランダム",
+    "unknownCard": "エンジンは {{name}} を知りません",
+    "noRules": "{{name}} のルールはまだありません",
+    "formats": {
+      "classic-constructed": "Classic Constructed",
+      "silver-age": "Silver Age"
+    },
+    "pitch": {
+      "red": "赤（ピッチ 1）",
+      "yellow": "黄（ピッチ 2）",
+      "blue": "青（ピッチ 3）"
+    },
+    "groups": {
+      "weapons": "武器",
+      "equipment": "装備",
+      "attacks": "攻撃",
+      "actions": "攻撃以外のアクション",
+      "reactions": "リアクション",
+      "instants": "インスタント",
+      "other": "その他"
+    },
+    "search": {
+      "title": "カードを探す",
+      "query": "名前またはテキスト",
+      "placeholder": "例：go again",
+      "type": "カードの種類",
+      "pitch": "ピッチ",
+      "any": "すべて",
+      "forHero": "{{hero}} が使えるカードのみ",
+      "playableOnly": "エンジンにルールがあるカードのみ",
+      "found": "{{n}} 枚",
+      "showing": "{{n}} 枚中 {{shown}} 枚を表示。検索を絞り込んでください",
+      "add": "{{name}} を追加（デッキに {{n}} 枚）"
+    }
   }
 }
