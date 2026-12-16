@@ -65,7 +65,9 @@
     "savedToastTitle": "Mazzo salvato",
     "savedToastDescription": "\"{{name}}\" è stato salvato nei tuoi mazzi.",
     "clonedToastTitle": "Mazzo clonato",
-    "clonedToastDescription": "Una copia è stata salvata come \"{{name}}\"."
+    "clonedToastDescription": "Una copia è stata salvata come \"{{name}}\".",
+    "playtest": "Prova contro l'IA",
+    "playtestNeedsSave": "Salva il mazzo per provarlo"
   },
   "unsaved": {
     "title": "Modifiche non salvate",
@@ -515,5 +517,14 @@
       "purple": "Viola"
     },
     "groupByCategory": "Raggruppa per categoria"
+  },
+  "spellbook": {
+    "searchTitle": "Cerca negli archivi",
+    "yourSpellbook": "Il tuo grimorio",
+    "yourDeck": "Il tuo mazzo",
+    "showResults": "Risultati",
+    "viewDeck": "Vedi mazzo · {{count}}",
+    "centerView": "Mostra al centro",
+    "emptyResults": "Cerca negli archivi a sinistra per trovare carte per questo mazzo."
   }
 }

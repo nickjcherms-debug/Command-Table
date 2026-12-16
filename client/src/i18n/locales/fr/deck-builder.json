@@ -65,7 +65,9 @@
     "savedToastTitle": "Deck enregistré",
     "savedToastDescription": "« {{name}} » a été enregistré dans vos decks.",
     "clonedToastTitle": "Deck dupliqué",
-    "clonedToastDescription": "Une copie a été enregistrée sous « {{name}} »."
+    "clonedToastDescription": "Une copie a été enregistrée sous « {{name}} ».",
+    "playtest": "Tester contre l'IA",
+    "playtestNeedsSave": "Enregistrez le deck pour le tester"
   },
   "unsaved": {
     "title": "Modifications non enregistrées",
@@ -515,5 +517,14 @@
       "purple": "Violet"
     },
     "groupByCategory": "Grouper par catégorie"
+  },
+  "spellbook": {
+    "searchTitle": "Fouiller les archives",
+    "yourSpellbook": "Votre grimoire",
+    "yourDeck": "Votre deck",
+    "showResults": "Résultats",
+    "viewDeck": "Voir le deck · {{count}}",
+    "centerView": "Afficher au centre",
+    "emptyResults": "Fouillez les archives à gauche pour trouver des cartes pour ce deck."
   }
 }

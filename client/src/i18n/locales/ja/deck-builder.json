@@ -65,7 +65,9 @@
     "savedToastTitle": "デッキを保存しました",
     "savedToastDescription": "「{{name}}」をデッキに保存しました。",
     "clonedToastTitle": "デッキを複製しました",
-    "clonedToastDescription": "「{{name}}」としてコピーを保存しました。"
+    "clonedToastDescription": "「{{name}}」としてコピーを保存しました。",
+    "playtest": "AIとテストプレイ",
+    "playtestNeedsSave": "テストプレイするにはデッキを保存してください"
   },
   "unsaved": {
     "title": "未保存の変更",
@@ -515,5 +517,14 @@
       "purple": "紫"
     },
     "groupByCategory": "カテゴリー別にグループ化"
+  },
+  "spellbook": {
+    "searchTitle": "アーカイブを検索",
+    "yourSpellbook": "あなたの呪文書",
+    "yourDeck": "あなたのデッキ",
+    "showResults": "検索結果",
+    "viewDeck": "デッキを見る · {{count}}",
+    "centerView": "中央に表示",
+    "emptyResults": "左のアーカイブを検索して、このデッキのカードを探しましょう。"
   }
 }

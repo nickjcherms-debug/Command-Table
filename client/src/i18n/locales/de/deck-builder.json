@@ -65,7 +65,9 @@
     "savedToastTitle": "Deck gespeichert",
     "savedToastDescription": "„{{name}}“ wurde in deinen Decks gespeichert.",
     "clonedToastTitle": "Deck dupliziert",
-    "clonedToastDescription": "Eine Kopie wurde als „{{name}}“ gespeichert."
+    "clonedToastDescription": "Eine Kopie wurde als „{{name}}“ gespeichert.",
+    "playtest": "Gegen die KI testen",
+    "playtestNeedsSave": "Speichere das Deck, um es zu testen"
   },
   "unsaved": {
     "title": "Ungespeicherte Änderungen",
@@ -515,5 +517,14 @@
       "purple": "Lila"
     },
     "groupByCategory": "Nach Kategorie gruppieren"
+  },
+  "spellbook": {
+    "searchTitle": "Die Archive durchsuchen",
+    "yourSpellbook": "Dein Zauberbuch",
+    "yourDeck": "Dein Deck",
+    "showResults": "Suchergebnisse",
+    "viewDeck": "Deck ansehen · {{count}}",
+    "centerView": "In der Mitte zeigen",
+    "emptyResults": "Durchsuche links die Archive, um Karten für dieses Deck zu finden."
   }
 }

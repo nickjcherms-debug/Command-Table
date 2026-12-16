@@ -79,6 +79,7 @@ export default defineConfig({
     __SCRYFALL_SETS_URL__: JSON.stringify("/scryfall-sets.json"),
     __DRAFT_POOLS_URL__: JSON.stringify("/draft-pools.json"),
     __DECKS_URL__: JSON.stringify("/decks.json"),
+    __SET_LIST_URL__: JSON.stringify("/set-list.json"),
     __CARD_DATA_URL__: JSON.stringify("/card-data.json"),
       __CARD_DATA_META_URL__: JSON.stringify("/card-data-meta.json"),
     __CARD_DATA_LOCALE_URL_TEMPLATE__: JSON.stringify("/card-data.{lng}.json"),

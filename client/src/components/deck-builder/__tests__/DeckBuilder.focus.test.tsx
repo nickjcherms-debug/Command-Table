@@ -185,7 +185,7 @@ describe("DeckBuilder art-picker focus restoration", () => {
     const launcher = screen.getByRole("button", { name: "Choose art for Sol Ring" });
     const deckPanel = screen.getByRole("tabpanel", { name: /deck/i });
 
-    screen.getByRole("button", { name: "Search" }).focus();
+    screen.getByRole("button", { name: "Search results" }).focus();
     fireEvent.click(launcher);
 
     const dialog = screen.getByRole("dialog", { name: "Choose Art" });

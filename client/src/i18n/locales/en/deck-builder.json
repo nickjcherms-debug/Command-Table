@@ -65,7 +65,9 @@
     "savedToastTitle": "Deck saved",
     "savedToastDescription": "\"{{name}}\" was saved to your decks.",
     "clonedToastTitle": "Deck cloned",
-    "clonedToastDescription": "A copy was saved as \"{{name}}\"."
+    "clonedToastDescription": "A copy was saved as \"{{name}}\".",
+    "playtest": "Playtest vs AI",
+    "playtestNeedsSave": "Save the deck to playtest it"
   },
   "unsaved": {
     "title": "Unsaved changes",
@@ -515,5 +517,14 @@
       "purple": "Purple"
     },
     "groupByCategory": "Group by category"
+  },
+  "spellbook": {
+    "searchTitle": "Search the archives",
+    "yourSpellbook": "Your spellbook",
+    "yourDeck": "Your deck",
+    "showResults": "Search results",
+    "viewDeck": "View deck · {{count}}",
+    "centerView": "Show in the center",
+    "emptyResults": "Search the archives on the left to find cards for this deck."
   }
 }
