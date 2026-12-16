@@ -152,12 +152,6 @@
     },
     "cardAnimationPreviewHintHover": "Pasa el cursor para ver",
     "cardAnimationPreviewHintTap": "Toca para ver",
-    "hudStyle": "HUD del jugador",
-    "hudStyleOptions": {
-      "classic": "Clásico",
-      "grimoire": "Grimorio"
-    },
-    "hudStyleHint": "Grimorio añade un registro junto a tu HUD con todos los contadores. Clásico es el HUD original.",
     "attackAnimations": "Animaciones de ataque",
     "attackAnimationsToggle": "Reproducir animaciones de ataque",
     "attackAnimationsHint": "Desactivadas por defecto: el daño de combate se aplica al instante, solo con su número y sonido. Actívalas para la embestida, el golpe, la sacudida de pantalla y el destello de daño.",

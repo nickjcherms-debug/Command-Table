@@ -20,7 +20,6 @@ import {
   CARD_PREVIEW_HOVER_DELAY_MAX,
   CARD_PREVIEW_HOVER_DELAY_MIN,
   CARD_PREVIEW_HOVER_DELAY_STEP,
-  HUD_STYLES,
   HUB_TABLE_LAYOUTS,
   usePreferencesStore,
 } from "../../stores/preferencesStore.ts";
@@ -213,10 +212,8 @@ export function PreferencesModal({
   const boardBackground = usePreferencesStore((s) => s.boardBackground);
   const vfxQuality = usePreferencesStore((s) => s.vfxQuality);
   const cardAnimationStyle = usePreferencesStore((s) => s.cardAnimationStyle);
-  const hudStyle = usePreferencesStore((s) => s.hudStyle);
   const attackAnimations = usePreferencesStore((s) => s.attackAnimations);
   const setAttackAnimations = usePreferencesStore((s) => s.setAttackAnimations);
-  const setHudStyle = usePreferencesStore((s) => s.setHudStyle);
   const hubTableLayout = usePreferencesStore((s) => s.hubTableLayout);
   const setHubTableLayout = usePreferencesStore((s) => s.setHubTableLayout);
   const animationSpeedMultiplier = usePreferencesStore((s) => s.animationSpeedMultiplier);
@@ -675,17 +672,6 @@ export function PreferencesModal({
                     </p>
                   </SettingGroup>
 
-                  <SettingGroup label={t("visual.hudStyle")}>
-                    <SegmentedControl
-                      options={HUD_STYLES}
-                      value={hudStyle}
-                      onChange={setHudStyle}
-                      renderLabel={(opt) => t(`visual.hudStyleOptions.${opt}`)}
-                    />
-                    <p className="mt-1.5 text-xs text-slate-400">
-                      {t("visual.hudStyleHint")}
-                    </p>
-                  </SettingGroup>
 
                   <SettingGroup label={t("visual.hubTableLayout")}>
                     <SegmentedControl
