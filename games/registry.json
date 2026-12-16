@@ -19,8 +19,8 @@
       "id": "onepiece",
       "name": "One Piece Card Game",
       "rules": { "page": "https://en.onepiece-cardgame.com/rules/", "watch": "links", "pattern": "rule_comprehensive\\.pdf\\?\\d+", "signature": null },
-      "cards": "Official card list",
-      "engine": "client/src/games/onepiece/engine"
+      "cards": "the tcg-engines One Piece card data as pinned by the engine (games/onepiece writes onepiece-cards.json)",
+      "engine": "games/onepiece"
     },
     {
       "id": "digimon",
