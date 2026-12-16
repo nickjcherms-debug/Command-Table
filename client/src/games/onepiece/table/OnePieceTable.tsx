@@ -92,7 +92,7 @@ export function OnePieceTable({ view, names, cards, rejection, onAct, onAnswer, 
         <main className="order-2 flex min-w-0 flex-col gap-2 lg:order-none">
           <Side label={t("zone.theirSide", { name: names[other] })} player={them} name={names[other]} active={view.activeSeat === other} deciding={view.actor === other} slot={slot} />
 
-          <section aria-label={t("zone.battle")} className="flex min-h-[110px] flex-wrap items-center gap-3 rounded-xl border border-[#f2c14e]/30 bg-[#13263b]/70 px-3 py-2">
+          <section aria-label={t("zone.battle")} data-tour="battle" data-explain="battle" className="flex min-h-[110px] flex-wrap items-center gap-3 rounded-xl border border-[#f2c14e]/30 bg-[#13263b]/70 px-3 py-2">
             <span className="flex flex-col text-xs text-[#f3ead8]/70">
               <span>{t("status.turn", { turn: view.turn, name: names[view.activeSeat] })}</span>
               <span className="uppercase tracking-wide text-[#f2c14e]">{t(`phase.${phaseKey(view.phase)}`)}</span>
@@ -118,7 +118,7 @@ export function OnePieceTable({ view, names, cards, rejection, onAct, onAnswer, 
 
           <Side label={t("zone.yourSide")} player={you} name={names[me]} active={view.activeSeat === me} deciding={view.actor === me} slot={slot} mine />
 
-          <section aria-label={t("zone.yourHand")} className="flex min-h-[150px] items-center gap-2 overflow-x-auto rounded-xl border border-[#f2c14e]/30 bg-[#0d1b2a]/80 px-2 py-2">
+          <section aria-label={t("zone.yourHand")} data-tour="hand" data-explain="hand" className="flex min-h-[150px] items-center gap-2 overflow-x-auto rounded-xl border border-[#f2c14e]/30 bg-[#0d1b2a]/80 px-2 py-2">
             {you.hand.length === 0 && <span className="text-xs text-[#f3ead8]/40">{t("zone.yourHand")}</span>}
             {you.hand.map((card, i) => slot(card, "lg", card.instanceId ?? `hand-${i}`))}
           </section>
@@ -133,7 +133,7 @@ export function OnePieceTable({ view, names, cards, rejection, onAct, onAnswer, 
           {view.prompt && <PromptPanel key={view.prompt.id} prompt={view.prompt} byId={byId} cards={cards} onAnswer={onAnswer} />}
 
           {flow.length > 0 && (
-            <div className="flex flex-wrap gap-2">
+            <div data-tour="flow" className="flex flex-wrap gap-2">
               {flow.map((action) => (
                 <button
                   key={action.index}
@@ -323,7 +323,7 @@ function PromptPanel({ prompt, byId, cards, onAnswer }: { prompt: PromptView; by
   }
 
   return (
-    <section aria-label={t("prompt.title")} className="flex flex-col gap-2 rounded-lg border border-[#f2c14e] bg-[#13263b] p-3">
+    <section aria-label={t("prompt.title")} data-tour="prompt" data-explain="prompt" className="flex flex-col gap-2 rounded-lg border border-[#f2c14e] bg-[#13263b] p-3">
       <h2 className="font-display text-base text-[#f2c14e]">{prompt.label}</h2>
       {prompt.details && <p className="text-sm text-[#f3ead8]/85">{prompt.details}</p>}
       {body}
@@ -335,7 +335,7 @@ function GameLog({ entries }: { entries: LogEntry[] }) {
   const { t } = useTranslation("onepiece");
   if (entries.length === 0) return null;
   return (
-    <details className="text-xs text-[#f3ead8]/75" open>
+    <details data-explain="log" className="text-xs text-[#f3ead8]/75" open>
       <summary className="min-h-11 cursor-pointer py-2 uppercase tracking-wide text-[#f2c14e]">{t("log.title")}</summary>
       <ol className="flex max-h-48 flex-col-reverse gap-1 overflow-y-auto">
         {[...entries].reverse().map((entry) => (
@@ -365,39 +365,40 @@ function Side({
 }) {
   const { t } = useTranslation("onepiece");
   const counts = (
-    <div data-testid={`hud-${player.seat}`} className="flex min-w-[150px] flex-col gap-0.5 text-sm">
+    <div data-testid={`hud-${player.seat}`} data-tour={mine ? "hud-you" : undefined} className="flex min-w-[150px] flex-col gap-0.5 text-sm">
       <span className="font-display text-base text-[#f3ead8]">
         {name}
         {deciding && <span className="ml-2 text-xs text-[#f3ead8]/70">{t("hud.deciding")}</span>}
       </span>
-      <span className="text-2xl font-bold tabular-nums text-[#f2c14e]" aria-label={t("hud.lifeLabel", { n: player.lifeCount })}>
+      <span data-explain="life" className="text-2xl font-bold tabular-nums text-[#f2c14e]" aria-label={t("hud.lifeLabel", { n: player.lifeCount })}>
         {player.lifeCount}
         <span aria-hidden="true" className="ml-1 text-sm font-normal text-[#f3ead8]/70">{t("hud.life")}</span>
       </span>
-      <span className="text-xs text-[#f3ead8]/85">{t("hud.don", { active: player.activeDon, rested: player.restedDon, deck: player.donDeckCount })}</span>
-      <span className="text-xs text-[#f3ead8]/70">{t("hud.counts", { hand: player.handCount, deck: player.deckCount, trash: player.trash.length })}</span>
+      <span data-explain="don" className="text-xs text-[#f3ead8]/85">{t("hud.don", { active: player.activeDon, rested: player.restedDon, deck: player.donDeckCount })}</span>
+      <span data-explain="deck" className="text-xs text-[#f3ead8]/70">{t("hud.counts", { hand: player.handCount, deck: player.deckCount, trash: player.trash.length })}</span>
     </div>
   );
   return (
     <section
       aria-label={label}
+      data-tour={mine ? "side-you" : "side-them"}
       className={`flex flex-wrap items-center gap-3 overflow-x-auto rounded-xl border bg-[#0d1b2a]/80 px-3 py-2 ${active ? "border-[#f2c14e]/70" : "border-[#f3ead8]/15"} ${mine ? "" : "flex-row"}`}
     >
       {counts}
-      <div className="flex flex-col items-center gap-1">
+      <div data-explain="leader" className="flex flex-col items-center gap-1">
         <span className="text-[10px] uppercase tracking-wide text-[#f3ead8]/50">{t("zone.leader")}</span>
         {slot(player.leader, "md", `${player.seat}-leader`)}
       </div>
-      <div className="flex flex-col gap-1">
+      <div data-explain="characters" className="flex flex-col gap-1">
         <span className="text-[10px] uppercase tracking-wide text-[#f3ead8]/50">{t("zone.characters")}</span>
         <div className="flex items-center gap-1 sm:gap-1.5">{player.characters.map((card, i) => slot(card, "md", card?.instanceId ?? `${player.seat}-c${i}`))}</div>
       </div>
-      <div className="flex flex-col items-center gap-1">
+      <div data-explain="stage" className="flex flex-col items-center gap-1">
         <span className="text-[10px] uppercase tracking-wide text-[#f3ead8]/50">{t("zone.stage")}</span>
         {slot(player.stage, "sm", `${player.seat}-stage`)}
       </div>
       {player.trash.length > 0 && (
-        <div className="flex flex-col items-center gap-1">
+        <div data-explain="trash" className="flex flex-col items-center gap-1">
           <span className="text-[10px] uppercase tracking-wide text-[#f3ead8]/50">{t("zone.trash")}</span>
           {slot(player.trash[player.trash.length - 1]!, "sm", `${player.seat}-trash`)}
         </div>

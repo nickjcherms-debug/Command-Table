@@ -143,7 +143,7 @@ export type WorkerRequest =
   | { id: number; type: "prebuilt"; deckId: string }
   | { id: number; type: "import"; text: string; name: string; format: FabFormat }
   | { id: number; type: "export"; deck: CustomDeck }
-  | { id: number; type: "start"; decks: [DeckSpec, DeckSpec]; seats: [SeatSetup, SeatSetup] }
+  | { id: number; type: "start"; decks: [DeckSpec, DeckSpec]; seats: [SeatSetup, SeatSetup]; seed?: string }
   | { id: number; type: "act"; seat: Seat; index: number; stateId: number }
   | { id: number; type: "concede"; seat: Seat }
   | { id: number; type: "end" };

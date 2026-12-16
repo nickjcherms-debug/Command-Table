@@ -1,0 +1,27 @@
+{
+  "stepOf": "Step {{n}} of {{total}}",
+  "skip": "Skip tutorial",
+  "back": "Back",
+  "next": "Next",
+  "finish": "Finish",
+  "doIt": "Do it for me",
+  "minimize": "Shrink these tips",
+  "show": "Show tips",
+  "waiting": "Keep playing. The next step starts when its moment comes.",
+  "explainButton": "Explain something on the table",
+  "explainOn": "Tap anything on the table to have it explained. Press ? again to play.",
+  "hintLabel": "Hint:",
+  "showHints": "Hints",
+  "close": "Close",
+  "noExplanation": "Nothing to explain here. Try a zone, a counter or a card.",
+  "primer": {
+    "back": "Back to the table",
+    "title": "{{game}} primer",
+    "pageOf": "Page {{n}} of {{total}}",
+    "chapters": "Chapters",
+    "tryIt": "Try it",
+    "showAnswer": "Show the answer",
+    "nextChapter": "Next: {{title}}",
+    "playGuided": "Play the guided first game"
+  }
+}

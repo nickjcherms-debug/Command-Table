@@ -187,7 +187,7 @@ export type WorkerRequest =
   | { id: number; type: "export"; deck: CustomDeck }
   | { id: number; type: "themes" }
   | { id: number; type: "random"; options: RandomDeckOptions }
-  | { id: number; type: "start"; decks: [DeckSpec, DeckSpec]; seats: [SeatSetup, SeatSetup] }
+  | { id: number; type: "start"; decks: [DeckSpec, DeckSpec]; seats: [SeatSetup, SeatSetup]; seed?: string }
   | { id: number; type: "act"; seat: Seat; index: number; stateId: number }
   | { id: number; type: "answer"; seat: Seat; stateId: number; answer: PromptAnswer }
   | { id: number; type: "concede"; seat: Seat }

@@ -1,0 +1,27 @@
+{
+  "stepOf": "Schritt {{n}} von {{total}}",
+  "skip": "Tutorial überspringen",
+  "back": "Zurück",
+  "next": "Weiter",
+  "finish": "Fertig",
+  "doIt": "Für mich erledigen",
+  "minimize": "Tipps verkleinern",
+  "show": "Tipps zeigen",
+  "waiting": "Spiel einfach weiter. Der nächste Schritt beginnt, wenn sein Moment kommt.",
+  "explainButton": "Etwas auf dem Tisch erklären",
+  "explainOn": "Tippe auf irgendetwas auf dem Tisch, um es erklärt zu bekommen. Drücke noch einmal ?, um zu spielen.",
+  "hintLabel": "Tipp:",
+  "showHints": "Tipps",
+  "close": "Schließen",
+  "noExplanation": "Hier gibt es nichts zu erklären. Versuch es mit einer Zone, einem Zähler oder einer Karte.",
+  "primer": {
+    "back": "Zurück zum Tisch",
+    "title": "{{game}}-Einführung",
+    "pageOf": "Seite {{n}} von {{total}}",
+    "chapters": "Kapitel",
+    "tryIt": "Probier's aus",
+    "showAnswer": "Antwort zeigen",
+    "nextChapter": "Weiter: {{title}}",
+    "playGuided": "Die geführte erste Partie spielen"
+  }
+}

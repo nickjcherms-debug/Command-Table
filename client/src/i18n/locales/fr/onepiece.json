@@ -198,5 +198,135 @@
       "showing": "{{shown}} sur {{n}} affichées ; affinez la recherche",
       "add": "Ajouter {{name}} ({{n}} dans le deck)"
     }
+  },
+  "learn": {
+    "newHere": "Nouveau à One Piece ?",
+    "playGuided": "Jouer la première partie guidée",
+    "readPrimer": "Lire le guide des règles"
+  },
+  "guided": {
+    "goal": {
+      "title": "Comment gagner",
+      "body": "Voici le côté de l'IA. Chaque Leader commence avec des cartes Vie. Chaque coup porté à un Leader lui en retire une. Touchez le Leader de l'IA quand il n'a plus de Vie, et vous gagnez."
+    },
+    "setup": {
+      "title": "Préparez-vous",
+      "body": "Pierre-feuille-ciseaux décide qui choisit de commencer. Regardez ensuite vos cinq cartes : gardez-les, ou faites un mulligan une fois pour en piocher cinq autres. Utilisez les boutons ici."
+    },
+    "leader": {
+      "title": "Votre côté",
+      "body": "Votre Leader se trouve ici, avec cinq emplacements pour des Personnages et un pour un Lieu. Votre Vie et vos DON!! sont à gauche."
+    },
+    "don": {
+      "title": "Les DON!! sont votre argent",
+      "body": "À chaque tour, vous recevez deux DON!! de plus (le premier joueur n'en reçoit qu'une à son tout premier tour). Jouer une carte épuise autant de DON!! que son coût. Elles reviennent au début de votre prochain tour."
+    },
+    "play": {
+      "title": "Jouez un Personnage",
+      "body": "Les cartes lumineuses de votre main sont celles que vous pouvez payer. Touchez-en une, puis choisissez Jouer. Les nouveaux Personnages ne peuvent pas attaquer ce tour-ci, sauf s'ils ont Rush."
+    },
+    "giveDon": {
+      "title": "Donnez des DON!! pour la puissance",
+      "body": "Touchez votre Leader ou un Personnage et choisissez d'attacher une DON!!. Chaque DON!! attachée donne +1000 de puissance pendant votre tour."
+    },
+    "endFirst": {
+      "title": "Terminez votre tour",
+      "body": "Personne ne peut attaquer pendant son propre premier tour, donc vous avez fini pour l'instant. Terminez votre tour et regardez ce que fait l'IA."
+    },
+    "attack": {
+      "title": "À l'attaque !",
+      "body": "Touchez votre Leader ou un Personnage prêt, puis choisissez une cible : le Leader de l'IA ou un de ses Personnages épuisés. Si votre puissance est au moins égale à la sienne, l'attaque touche."
+    },
+    "defend": {
+      "title": "Se défendre",
+      "body": "Quand l'IA attaque, le moteur vous demande d'abord. À l'étape de contre, vous pouvez jouer des cartes Contre de votre main pour ajouter de la puissance au défenseur. Si sa puissance finit plus haute, l'attaque échoue. La carte Vie que vous perdez va dans votre main, et si elle a [Déclenchement], vous pouvez l'utiliser gratuitement."
+    },
+    "done": {
+      "title": "Vous connaissez les bases",
+      "body": "Jouez cette partie jusqu'au bout. Les conseils restent actifs pendant vos premières parties, et le bouton ? explique n'importe quel élément de la table."
+    }
+  },
+  "hints": {
+    "setup": "Choisissez pierre, feuille ou ciseaux, puis gardez votre main ou faites un mulligan une fois.",
+    "firstTurn": "Personne ne peut attaquer pendant son propre premier tour. Jouez des cartes, puis terminez votre tour.",
+    "play": "Les cartes lumineuses de votre main sont celles que vous pouvez payer. Touchez-en une pour la jouer.",
+    "don": "Attachez vos DON!! en trop à votre Leader ou à un Personnage pour +1000 de puissance ce tour-ci.",
+    "attack": "Votre Leader et vos Personnages prêts peuvent attaquer. Touchez-en un et choisissez une cible.",
+    "endTurn": "Plus rien à faire ? Terminez votre tour.",
+    "theirTurn": "L'IA joue son tour. Suivez le journal à droite.",
+    "battle": "Un combat est en cours : la puissance de l'attaquant contre celle du défenseur.",
+    "defend": "Vous défendez. Les cartes Contre ajoutent de la puissance ; passez si vous préférez les garder.",
+    "prompt": "Le moteur attend un choix de votre part. Lisez la question à droite."
+  },
+  "explain": {
+    "leader": "Votre Leader. Il peut attaquer et être attaqué. S'il est touché sans carte Vie, son joueur perd.",
+    "life": "Les cartes Vie restantes. Chaque coup porté au Leader fait passer une carte Vie dans la main de son joueur.",
+    "don": "DON!! : les actives paient les coûts ou donnent +1000 de puissance ; les épuisées sont dépensées jusqu'à votre prochain tour.",
+    "characters": "Jusqu'à cinq Personnages. Ils attaquent, bloquent et utilisent leurs capacités. Un Personnage touché par une attaque plus forte est mis K.O.",
+    "stage": "Un Lieu reste en jeu et donne un effet durable. Un seul à la fois.",
+    "trash": "La défausse : Événements utilisés, Personnages mis K.O. et cartes défaussées.",
+    "hand": "Votre main. Les cartes lumineuses peuvent être jouées maintenant.",
+    "battle": "Le combat en cours : la puissance de l'attaquant contre celle du défenseur, plus les éventuels Contres.",
+    "log": "Tout ce qui s'est passé, le plus récent en bas.",
+    "deck": "Cartes en main, cartes restant dans le deck et cartes dans la défausse. Ne plus avoir de cartes dans le deck fait perdre la partie.",
+    "prompt": "Une question du moteur. Répondez-y pour que la partie continue."
+  },
+  "primer": {
+    "win": {
+      "title": "Comment gagner",
+      "body": "Chaque joueur a un Leader et une pile de cartes Vie face cachée (la plupart des Leaders en ont quatre ou cinq).\n\nQuand une attaque touche un Leader, son joueur prend en main sa carte Vie du dessus. Touchez un Leader qui n'a plus de carte Vie, et ce joueur perd.\n\nUn joueur qui doit piocher dans un deck vide perd aussi.",
+      "q": "L'IA a 1 carte Vie. Combien de coups sur son Leader vous faut-il pour gagner ?",
+      "a": "Deux : le premier prend sa dernière carte Vie, le second gagne la partie."
+    },
+    "turn": {
+      "title": "Votre tour",
+      "body": "Redressement : tout ce que vous avez se redresse, et les DON!! posées sur vos cartes vous reviennent.\n\nPioche : piochez une carte (le premier joueur ne pioche pas à son tout premier tour).\n\nDON!! : ajoutez deux DON!! (le premier joueur en ajoute une à son tout premier tour).\n\nPrincipale : jouez des cartes, attachez des DON!!, utilisez des capacités et attaquez, dans l'ordre de votre choix. Puis terminez votre tour.",
+      "q": "C'est votre premier tour et vous commencez. Combien de DON!! avez-vous ?",
+      "a": "Une. Le premier joueur ne place qu'une DON!! à son premier tour."
+    },
+    "card": {
+      "title": "Lire une carte",
+      "body": "Chaque carte place ses chiffres aux mêmes endroits. Apprenez-les une fois et vous saurez lire n'importe quelle carte.",
+      "sample": {
+        "name": "Épéiste d'exemple",
+        "type": "Personnage · Équipage d'exemple",
+        "text": "[Jouée] Piochez 1 carte."
+      },
+      "where": {
+        "topLeft": "En haut à gauche",
+        "topRight": "En haut à droite",
+        "side": "Bord gauche",
+        "bottom": "En bas"
+      },
+      "cost": {
+        "name": "Coût",
+        "text": "Les DON!! que vous épuisez pour la jouer."
+      },
+      "power": {
+        "name": "Puissance",
+        "text": "Sa force en combat."
+      },
+      "counter": {
+        "name": "Contre",
+        "text": "La puissance qu'elle ajoute à un défenseur quand vous la jouez de votre main à l'étape de contre."
+      },
+      "traits": {
+        "name": "Type et caractéristiques",
+        "text": "Son équipage ou groupe. Beaucoup d'effets disent « vos Personnages Straw Hat Crew »."
+      },
+      "note": "Une carte inventée pour cette page. Les vraies cartes impriment la valeur de Contre le long du bord gauche.",
+      "q": "Vous avez 3 DON!! actives. Pouvez-vous jouer cette carte et attacher quand même une DON!! à votre Leader ?",
+      "a": "Non. La jouer épuise les 3 DON!!, il n'en reste aucune à attacher."
+    },
+    "battle": {
+      "title": "Attaquer et défendre",
+      "body": "Pour attaquer, épuisez votre Leader ou un Personnage et choisissez une cible : l'autre Leader ou un de ses Personnages épuisés. Les Personnages ne peuvent pas attaquer le tour où ils sont joués, sauf s'ils ont [Rush]. Personne n'attaque pendant son propre premier tour.\n\nLe défenseur peut rediriger l'attaque vers un Personnage avec [Bloqueur], puis jouer des cartes Contre de sa main pour ajouter de la puissance.\n\nSi la puissance de l'attaquant est au moins égale à celle du défenseur, l'attaque touche : un Leader perd une carte Vie, un Personnage est mis K.O.",
+      "q": "Votre Leader de 5000 de puissance attaque son Leader de 5000. Il ne joue pas de Contre. L'attaque touche-t-elle ?",
+      "a": "Oui. L'égalité profite à l'attaquant."
+    },
+    "words": {
+      "title": "Vocabulaire",
+      "body": "Actif / épuisé : une carte debout peut agir ; une carte épuisée (tournée) a déjà agi.\n\nDON!! : les cartes avec lesquelles vous payez les coûts, ou que vous attachez pour +1000 de puissance pendant votre tour.\n\n[Rush] : peut attaquer le tour où elle est jouée.\n\n[Bloqueur] : peut recevoir une attaque visant une autre carte.\n\n[Déclenchement] : une carte Vie avec ce mot-clé peut être utilisée gratuitement quand vous la perdez.\n\n[Jouée] : se produit quand la carte est jouée.\n\nK.O. : un Personnage mis K.O. va dans la défausse."
+    }
   }
 }

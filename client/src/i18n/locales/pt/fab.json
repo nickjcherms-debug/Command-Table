@@ -156,5 +156,127 @@
       "showing": "Mostrando {{shown}} de {{n}}; refine a busca",
       "add": "Adicionar {{name}} ({{n}} no deck)"
     }
+  },
+  "learn": {
+    "newHere": "Novo em Flesh and Blood?",
+    "playGuided": "Jogar a primeira partida guiada",
+    "readPrimer": "Ler o guia de regras"
+  },
+  "guided": {
+    "goal": {
+      "title": "Como vencer",
+      "body": "Este é o herói da IA. Cada herói começa com vida (40 para a maioria dos heróis de Classic Constructed). Leve a vida do outro herói a 0 e você vence."
+    },
+    "points": {
+      "title": "Pontos de ação",
+      "body": "Seu turno começa com 1 ponto de ação. Jogar um ataque ou uma ação da mão gasta esse ponto. Cartas com \"go again\" devolvem o ponto, e você pode continuar."
+    },
+    "attack": {
+      "title": "Jogue um ataque",
+      "body": "As cartas brilhantes na sua mão podem ser jogadas. Toque em um ataque e escolha Jogar. Depois você vai pagar por ele."
+    },
+    "pitch": {
+      "title": "Pague o seu ataque",
+      "body": "Você paga fazendo pitch com cartas da mão: vermelha gera 1 recurso, amarela 2, azul 3. Escolha à direita a carta para o pitch. As cartas usadas vão para o fundo do deck no fim do turno."
+    },
+    "resolve": {
+      "title": "O ataque se resolve",
+      "body": "Seu ataque está na cadeia de combate. A IA pode se defender com cartas da mão; a defesa de cada carta impede esse tanto de dano. Passe quando não tiver nada a acrescentar, e o ataque causa o resto."
+    },
+    "endTurn": {
+      "title": "Encerre o turno",
+      "body": "Quando acabarem seus pontos de ação, encerre o turno. Você pode colocar uma carta da mão virada para baixo no seu arsenal para usar depois. Então você compra até o intelecto do seu herói (4 para Bravo)."
+    },
+    "defend": {
+      "title": "Defendendo",
+      "body": "No turno da IA, ela vai atacar você. Você pode se defender com cartas da mão (ou com seu equipamento): somam a defesa para impedir dano. Ou passe e aguente o golpe, guardando suas cartas para o seu turno."
+    },
+    "done": {
+      "title": "Você já sabe o básico",
+      "body": "Jogue esta partida até o fim. As dicas ficam ligadas nas suas primeiras partidas, e o botão ? explica qualquer coisa da mesa."
+    }
+  },
+  "hints": {
+    "theirTurn": "A IA está jogando o turno dela.",
+    "theirAttack": "A IA está atacando. O poder dela menos a sua defesa é o dano que você sofre.",
+    "defend": "Escolha cartas da mão para se defender, ou passe para aguentar o golpe e guardá-las.",
+    "pitch": "Escolha uma carta para o pitch: vermelha gera 1 recurso, amarela 2, azul 3.",
+    "decision": "O motor precisa de uma escolha sua. As opções estão à direita.",
+    "chain": "Seu ataque está na cadeia de combate. Passe para ele se resolver.",
+    "play": "As cartas brilhantes podem ser jogadas. Ataques e ações gastam o ponto de ação, a menos que tenham go again.",
+    "arsenal": "Vai encerrar? Você pode colocar uma carta no seu arsenal, virada para baixo, para outro turno.",
+    "endTurn": "Nada mais a fazer? Encerre o turno."
+  },
+  "explain": {
+    "hero": "Um herói: vida, intelecto (cartas que você compra a cada turno) e uma habilidade especial. Leve o outro herói a 0 de vida para vencer.",
+    "life": "Vida restante. Ao chegar a 0, esse herói perde.",
+    "points": "Pontos de ação permitem jogar ataques e ações; recursos vêm do pitch e pagam custos.",
+    "counts": "Cartas na mão, cartas restantes no deck e cartas no cemitério.",
+    "weapons": "Armas atacam sem usar uma carta da mão. Pague o custo; a maioria pode atacar uma vez por turno.",
+    "equipment": "Cabeça, peito, braços e pernas. Podem defender como uma carta da mão, e alguns têm habilidades.",
+    "arena": "Permanentes em jogo: itens, auras e aliados.",
+    "arsenal": "Uma carta virada para baixo guardada de um turno anterior. Você pode jogá-la daqui.",
+    "pitch": "Cartas usadas no pitch neste turno. Vão para o fundo do deck quando o turno termina.",
+    "graveyard": "Cartas usadas e destruídas. A do topo é mostrada.",
+    "combat": "A cadeia de combate: o ataque em andamento, o poder dele e as cartas que o defendem.",
+    "hand": "Sua mão. As cartas brilhantes têm algo que você pode fazer agora."
+  },
+  "primer": {
+    "win": {
+      "title": "Como vencer",
+      "body": "Cada jogador tem um herói com um total de vida (a maioria dos heróis de Classic Constructed tem 40; os heróis jovens de Silver Age, cerca de 20).\n\nAtaques causam dano igual ao seu poder, menos a defesa das cartas que os bloqueiam. Leve o outro herói a 0 de vida e você vence.",
+      "q": "Um ataque de 6 de poder é bloqueado por uma carta de 3 de defesa. Quanto dano o herói sofre?",
+      "a": "3: os 6 de poder menos os 3 de defesa."
+    },
+    "turn": {
+      "title": "Seu turno",
+      "body": "Início: seu turno começa com 1 ponto de ação.\n\nAção: jogue ataques e ações (cada um gasta um ponto de ação, a menos que tenha go again), ataque com armas e use habilidades.\n\nFim: você pode colocar uma carta da mão virada para baixo no seu arsenal. As cartas do pitch vão para o fundo do deck. Então você compra até o intelecto do seu herói.",
+      "q": "Você joga um ataque com go again. Quantos pontos de ação sobram?",
+      "a": "Um: go again devolve o ponto que o ataque gastou."
+    },
+    "card": {
+      "title": "Lendo uma carta",
+      "body": "Cada número de uma carta fica sempre no mesmo lugar. Aprenda os quatro cantos e você lê qualquer carta.",
+      "sample": {
+        "name": "Golpe de exemplo",
+        "type": "Ação genérica – Ataque",
+        "text": "Se acertar, compre uma carta."
+      },
+      "where": {
+        "topLeft": "Canto superior esquerdo",
+        "topRight": "Canto superior direito",
+        "bottomLeft": "Canto inferior esquerdo",
+        "bottomRight": "Canto inferior direito"
+      },
+      "pitch": {
+        "name": "Pitch",
+        "text": "Use a carta no pitch para gerar recursos: vermelha gera 1, amarela 2, azul 3. A faixa colorida mostra qual."
+      },
+      "cost": {
+        "name": "Custo",
+        "text": "Os recursos que você paga para jogá-la."
+      },
+      "power": {
+        "name": "Poder",
+        "text": "O dano que ela causa se o ataque acertar."
+      },
+      "defense": {
+        "name": "Defesa",
+        "text": "Quanto dano ela impede quando você se defende com ela da mão."
+      },
+      "note": "Uma carta inventada para esta página.",
+      "q": "Você tem esta carta e uma carta azul na mão. Pode jogar Golpe de exemplo?",
+      "a": "Sim: use a carta azul no pitch para gerar 3 recursos e pague os 2."
+    },
+    "combat": {
+      "title": "Atacar e defender",
+      "body": "Um ataque entra na cadeia de combate. O jogador que defende pode bloquear com cartas da mão e com equipamento; as defesas se somam.\n\nDepois os dois jogadores podem jogar reações: reações de ataque deixam o ataque mais forte, reações de defesa somam defesa.\n\nO ataque causa o seu poder menos a defesa total. Se tiver go again, você pode continuar atacando; senão, a cadeia de combate se fecha quando você terminar.",
+      "q": "Por que você talvez não bloqueie, mesmo podendo?",
+      "a": "As cartas usadas para bloquear se vão. Guardá-las deixa você usá-las no pitch ou atacar com elas no seu turno."
+    },
+    "words": {
+      "title": "Palavras-chave",
+      "body": "Pitch: coloque uma carta da mão na sua zona de pitch para gerar recursos.\n\nGo again: depois que se resolve, você recupera um ponto de ação.\n\nArsenal: uma carta virada para baixo que você guardou para jogar depois.\n\nIntelecto: até quantas cartas você compra no fim do turno.\n\nDominate: não pode ser bloqueado por mais de uma carta da mão.\n\nIntimidate: bane, virada para baixo, uma carta aleatória da outra mão até o fim do turno.\n\nBlade Break / Battleworn: equipamento que quebra ou enfraquece depois de defender.\n\nCrush: um efeito que acontece quando um ataque causa 4 ou mais de dano."
+    }
   }
 }

@@ -198,5 +198,135 @@
       "showing": "Pokazano {{shown}} z {{n}}; zawęź wyszukiwanie",
       "add": "Dodaj {{name}} (w talii: {{n}})"
     }
+  },
+  "learn": {
+    "newHere": "Nowy w One Piece?",
+    "playGuided": "Zagraj pierwszą partię z przewodnikiem",
+    "readPrimer": "Przeczytaj przewodnik po zasadach"
+  },
+  "guided": {
+    "goal": {
+      "title": "Jak wygrać",
+      "body": "To strona SI. Każdy Lider zaczyna z kartami Życia. Każde trafienie Lidera odbiera jedną. Traf Lidera SI, gdy nie ma już Życia, a wygrasz."
+    },
+    "setup": {
+      "title": "Przygotuj się",
+      "body": "Papier, kamień, nożyce decyduje, kto wybiera, kto zaczyna. Potem obejrzyj swoje pięć kart: zatrzymaj je albo raz weź mulligana, by dobrać pięć nowych. Użyj przycisków tutaj."
+    },
+    "leader": {
+      "title": "Twoja strona",
+      "body": "Tu stoi twój Lider, z pięcioma miejscami na Postacie i jednym na Scenę. Twoje Życie i DON!! są po lewej."
+    },
+    "don": {
+      "title": "DON!! to twoje pieniądze",
+      "body": "W każdej turze dostajesz dwie kolejne DON!! (zaczynający dostaje w pierwszej turze tylko jedną). Zagranie karty kładzie na odpoczynek tyle DON!!, ile wynosi jej koszt. Wracają na początku twojej następnej tury."
+    },
+    "play": {
+      "title": "Zagraj Postać",
+      "body": "Świecące karty w twojej ręce to te, na które cię stać. Stuknij jedną i wybierz Zagraj. Nowe Postacie nie mogą atakować w tej turze, chyba że mają Rush."
+    },
+    "giveDon": {
+      "title": "Daj DON!! dla siły",
+      "body": "Stuknij swojego Lidera albo Postać i wybierz dołączenie DON!!. Każda dołączona DON!! daje +1000 siły w twojej turze."
+    },
+    "endFirst": {
+      "title": "Zakończ turę",
+      "body": "W swojej pierwszej turze nikt nie może atakować, więc na razie to wszystko. Zakończ turę i zobacz, co zrobi SI."
+    },
+    "attack": {
+      "title": "Do ataku!",
+      "body": "Stuknij swojego Lidera albo gotową Postać i wybierz cel: Lidera SI albo jedną z jej odpoczywających Postaci. Jeśli twoja siła jest co najmniej równa jej sile, atak trafia."
+    },
+    "defend": {
+      "title": "Obrona",
+      "body": "Gdy SI atakuje, silnik najpierw pyta ciebie. W kroku kontry możesz zagrać karty Kontry z ręki, by dodać siły obrońcy. Jeśli jego siła okaże się wyższa, atak chybia. Utracona karta Życia trafia do twojej ręki, a jeśli ma [Wyzwalacz], możesz ją użyć za darmo."
+    },
+    "done": {
+      "title": "Znasz podstawy",
+      "body": "Dograj tę partię do końca. Wskazówki zostają włączone w pierwszych partiach, a przycisk ? wyjaśnia wszystko na stole."
+    }
+  },
+  "hints": {
+    "setup": "Wybierz papier, kamień lub nożyce, potem zatrzymaj rękę albo raz weź mulligana.",
+    "firstTurn": "W swojej pierwszej turze nikt nie może atakować. Zagraj karty i zakończ turę.",
+    "play": "Świecące karty w ręce to te, na które cię stać. Stuknij jedną, by ją zagrać.",
+    "don": "Dołącz zbędne DON!! do Lidera lub Postaci, by mieć +1000 siły w tej turze.",
+    "attack": "Twój Lider i gotowe Postacie mogą atakować. Stuknij jedną i wybierz cel.",
+    "endTurn": "Nie ma już nic do zrobienia? Zakończ turę.",
+    "theirTurn": "SI rozgrywa swoją turę. Śledź dziennik po prawej.",
+    "battle": "Trwa walka: siła atakującego przeciw sile obrońcy.",
+    "defend": "Bronisz się. Karty Kontry dodają siły; spasuj, jeśli wolisz je zachować.",
+    "prompt": "Silnik potrzebuje twojej decyzji. Przeczytaj pytanie po prawej."
+  },
+  "explain": {
+    "leader": "Twój Lider. Może atakować i być atakowany. Gdy zostanie trafiony bez kart Życia, jego gracz przegrywa.",
+    "life": "Pozostałe karty Życia. Każde trafienie Lidera przenosi jedną kartę Życia do ręki tego gracza.",
+    "don": "DON!!: aktywne płacą koszty lub dają +1000 siły; odpoczywające są zużyte do twojej następnej tury.",
+    "characters": "Do pięciu Postaci. Atakują, blokują i używają swoich zdolności. Postać trafiona silniejszym atakiem zostaje znokautowana (K.O.).",
+    "stage": "Scena zostaje w grze i daje trwały efekt. Tylko jedna naraz.",
+    "trash": "Odrzucone: użyte Wydarzenia, znokautowane Postacie i odrzucone karty.",
+    "hand": "Twoja ręka. Świecące karty można zagrać teraz.",
+    "battle": "Trwająca walka: siła atakującego przeciw sile obrońcy, plus ewentualne Kontry.",
+    "log": "Wszystko, co się wydarzyło, najnowsze na dole.",
+    "deck": "Karty w ręce, karty w talii i karty w odrzuconych. Koniec kart w talii oznacza przegraną.",
+    "prompt": "Pytanie od silnika. Odpowiedz, aby gra toczyła się dalej."
+  },
+  "primer": {
+    "win": {
+      "title": "Jak wygrać",
+      "body": "Każdy gracz ma Lidera i stos zakrytych kart Życia (większość Liderów ma cztery lub pięć).\n\nGdy atak trafi Lidera, jego gracz bierze do ręki wierzchnią kartę Życia. Traf Lidera, który nie ma już kart Życia, a ten gracz przegrywa.\n\nPrzegrywa też ten, kto musi dobrać z pustej talii.",
+      "q": "SI ma 1 kartę Życia. Ile trafień w jej Lidera potrzebujesz do wygranej?",
+      "a": "Dwóch: pierwsze zabiera ostatnią kartę Życia, drugie daje wygraną."
+    },
+    "turn": {
+      "title": "Twoja tura",
+      "body": "Odświeżenie: wszystko twoje znów staje, a DON!! z twoich kart wracają do ciebie.\n\nDobieranie: dobierz kartę (zaczynający pomija to w pierwszej turze).\n\nDON!!: dodaj dwie DON!! (zaczynający dodaje jedną w pierwszej turze).\n\nFaza główna: zagrywaj karty, dołączaj DON!!, używaj zdolności i atakuj w dowolnej kolejności. Potem zakończ turę.",
+      "q": "To twoja pierwsza tura i zaczynasz. Ile masz DON!!?",
+      "a": "Jedną. Zaczynający kładzie w pierwszej turze tylko jedną DON!!."
+    },
+    "card": {
+      "title": "Jak czytać kartę",
+      "body": "Każda karta ma liczby w tych samych miejscach. Naucz się ich raz, a przeczytasz każdą kartę.",
+      "sample": {
+        "name": "Przykładowy szermierz",
+        "type": "Postać · Przykładowa załoga",
+        "text": "[Po zagraniu] Dobierz 1 kartę."
+      },
+      "where": {
+        "topLeft": "Lewy górny róg",
+        "topRight": "Prawy górny róg",
+        "side": "Lewa krawędź",
+        "bottom": "Dół"
+      },
+      "cost": {
+        "name": "Koszt",
+        "text": "DON!!, które kładziesz na odpoczynek, by ją zagrać."
+      },
+      "power": {
+        "name": "Siła",
+        "text": "Jej moc w walce."
+      },
+      "counter": {
+        "name": "Kontra",
+        "text": "Siła, którą dodaje obrońcy, gdy zagrasz ją z ręki w kroku kontry."
+      },
+      "traits": {
+        "name": "Typ i cechy",
+        "text": "Jej załoga lub grupa. Wiele efektów mówi „twoje Postacie Straw Hat Crew”."
+      },
+      "note": "Zmyślona karta na potrzeby tej strony. Prawdziwe karty mają wartość Kontry wzdłuż lewej krawędzi.",
+      "q": "Masz 3 aktywne DON!!. Czy możesz zagrać tę kartę i jeszcze dołączyć DON!! do Lidera?",
+      "a": "Nie. Zagranie jej kładzie na odpoczynek wszystkie 3 DON!!, więc nie zostaje żadna do dołączenia."
+    },
+    "battle": {
+      "title": "Atak i obrona",
+      "body": "Aby zaatakować, połóż na odpoczynek swojego Lidera lub Postać i wybierz cel: drugiego Lidera albo jedną z jego odpoczywających Postaci. Postacie nie mogą atakować w turze, w której zostały zagrane, chyba że mają [Rush]. Nikt nie atakuje w swojej pierwszej turze.\n\nObrońca może przekierować atak na Postać z [Bloker], a potem zagrać karty Kontry z ręki, by dodać siły.\n\nJeśli siła atakującego jest co najmniej równa sile obrońcy, atak trafia: Lider traci kartę Życia, a Postać zostaje znokautowana (K.O.).",
+      "q": "Twój Lider z siłą 5000 atakuje ich Lidera z siłą 5000. Nie zagrywają Kontry. Czy atak trafia?",
+      "a": "Tak. Remis wygrywa atakujący."
+    },
+    "words": {
+      "title": "Słowa, które warto znać",
+      "body": "Aktywna / odpoczywająca: stojąca karta może działać; odpoczywająca (obrócona) już działała.\n\nDON!!: karty, którymi płacisz koszty, albo które dołączasz dla +1000 siły w swojej turze.\n\n[Rush]: może atakować w turze, w której została zagrana.\n\n[Bloker]: może przejąć atak wymierzony w inną kartę.\n\n[Wyzwalacz]: kartę Życia z tym słowem możesz użyć za darmo, gdy ją tracisz.\n\n[Po zagraniu]: dzieje się, gdy karta zostanie zagrana.\n\nK.O.: znokautowana Postać trafia do odrzuconych."
+    }
   }
 }

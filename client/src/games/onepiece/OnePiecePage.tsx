@@ -1,8 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 
 import { loadHubDecks, type SavedHubDeck } from "../../services/hubDecks";
+import { HintLayer } from "../shared/tutorial/Hints";
+import { hintsOn, loadProgress, saveProgress, type TutorialProgress } from "../shared/tutorial/progress";
+import { SpotlightTour } from "../shared/tutorial/SpotlightTour";
+import { ONEPIECE_THEME } from "./decks/theme";
+import { explainText, GUIDED_DECKS, GUIDED_SEED, guidedSteps, oneHint } from "./learn/guided";
 import { useMemberStore } from "../../stores/memberStore";
 import type { BotLevel, CustomDeck, DeckSpec, Seat, SeatSetup } from "./engine/types";
 import { OnePieceTable } from "./table/OnePieceTable";
@@ -24,11 +29,16 @@ export function OnePiecePage() {
   const { t } = useTranslation("onepiece");
   const memberName = useMemberStore((s) => s.member?.displayName) ?? "";
   const engine = useOnePieceMatch();
+  const { start: startEngine, act: actEngine, answer: answerEngine } = engine;
   const [setup, setSetup] = useState<Setup | null>(null);
   const [playing, setPlaying] = useState(false);
   const [shownSeat, setShownSeat] = useState<Seat>("south");
   const [handoffTo, setHandoffTo] = useState<Seat | null>(null);
   const [saved] = useState<SavedHubDeck[]>(() => loadHubDecks("onepiece"));
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [guided, setGuided] = useState(false);
+  const [progress, setProgress] = useState<TutorialProgress>(() => loadProgress("onepiece"));
+  const updateProgress = useCallback((change: Partial<TutorialProgress>) => setProgress((current) => saveProgress("onepiece", { ...current, ...change })), []);
 
   useEffect(() => {
     if (setup || engine.decks.length === 0) return;
@@ -73,7 +83,41 @@ export function OnePiecePage() {
   const leave = async () => {
     await engine.leave();
     setPlaying(false);
+    setGuided(false);
   };
+
+  // The guided first game: the starter deck against the easy AI, same shuffle every time.
+  const startGuided = useCallback(async () => {
+    setSetup((current) => (current ? { ...current, mode: "ai", level: "easy" } : current));
+    setShownSeat("south");
+    setHandoffTo(null);
+    setGuided(true);
+    setPlaying(true);
+    await startEngine(GUIDED_DECKS, [{ kind: "human" }, { kind: "bot", level: "easy" }], GUIDED_SEED);
+  }, [startEngine]);
+
+  // "/onepiece?guided=1" (from the primer or the hub) starts the guided game once the engine is ready.
+  useEffect(() => {
+    if (searchParams.get("guided") !== "1" || engine.status !== "ready" || playing) return;
+    setSearchParams({}, { replace: true });
+    void startGuided();
+  }, [searchParams, setSearchParams, engine.status, playing, startGuided]);
+
+  // Each finished game counts toward hints fading out.
+  const finished = engine.views?.[shownSeat]?.ended ?? false;
+  useEffect(() => {
+    if (playing && finished) updateProgress({ gamesPlayed: loadProgress("onepiece").gamesPlayed + 1 });
+  }, [playing, finished, updateProgress]);
+
+  const steps = useMemo(
+    () => guidedSteps(t, { act: (index, stateId) => actEngine(shownSeat, index, stateId), answer: (reply, stateId) => answerEngine(shownSeat, stateId, reply) }),
+    [t, actEngine, answerEngine, shownSeat],
+  );
+  // Finished or skipped, the guided game is done for this device; the match itself goes on.
+  const endTour = useCallback(() => {
+    updateProgress({ tourDone: true });
+    setGuided(false);
+  }, [updateProgress]);
 
   const view = engine.views?.[shownSeat];
 
@@ -152,6 +196,13 @@ export function OnePiecePage() {
               </select>
             </label>
           )}
+          <div className={`flex flex-col gap-2 rounded-lg border p-3 ${progress.tourDone ? "border-[#f2c14e]/30" : "border-[#f2c14e]"}`}>
+            <span className="text-sm text-[#f2c14e]">{t("learn.newHere")}</span>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => void startGuided()} className="min-h-11 flex-1 rounded border border-[#f2c14e] px-3 text-sm hover:bg-[#f2c14e]/15">{t("learn.playGuided")}</button>
+              <Link to="/onepiece/learn" className="flex min-h-11 flex-1 items-center justify-center rounded border border-[#f2c14e]/50 px-3 text-sm text-[#f3ead8] no-underline hover:bg-[#f2c14e]/15">{t("learn.readPrimer")}</Link>
+            </div>
+          </div>
           <button type="submit" className="min-h-12 rounded bg-[#c8302c] font-semibold text-white hover:bg-[#e03a35]">{t("setup.start")}</button>
           <Link to="/onepiece/decks" className="flex min-h-11 items-center justify-center rounded border border-[#f2c14e]/50 text-sm text-[#f3ead8] no-underline hover:bg-[#f2c14e]/15">{t("setup.buildDecks")}</Link>
           <p className="text-xs text-[#f3ead8]/60">{t("setup.disclaimer")}</p>
@@ -177,16 +228,25 @@ export function OnePiecePage() {
 
       {playing && !view && engine.status === "ready" && <p className="mt-10 text-center" role="status">{t("shuffling")}</p>}
       {playing && view && !handoffTo && (
-        <OnePieceTable
-          view={view}
-          names={names}
-          cards={engine.cards}
-          rejection={engine.rejection}
-          onAct={(index) => engine.act(shownSeat, index, view.stateId)}
-          onAnswer={(answer) => engine.answer(shownSeat, view.stateId, answer)}
-          onConcede={() => engine.concede(shownSeat)}
-        />
+        <HintLayer
+          theme={ONEPIECE_THEME}
+          hint={oneHint(t, view)}
+          showHints={hintsOn(progress)}
+          onToggleHints={(on) => updateProgress({ hints: on })}
+          explain={(key) => explainText(t, key)}
+        >
+          <OnePieceTable
+            view={view}
+            names={names}
+            cards={engine.cards}
+            rejection={engine.rejection}
+            onAct={(index) => engine.act(shownSeat, index, view.stateId)}
+            onAnswer={(answer) => engine.answer(shownSeat, view.stateId, answer)}
+            onConcede={() => engine.concede(shownSeat)}
+          />
+        </HintLayer>
       )}
+      {playing && guided && view && !handoffTo && <SpotlightTour theme={ONEPIECE_THEME} steps={steps} view={view} ended={view.ended} onDone={endTour} />}
     </div>
   );
 }

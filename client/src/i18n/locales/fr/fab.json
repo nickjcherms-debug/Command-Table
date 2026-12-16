@@ -156,5 +156,127 @@
       "showing": "{{shown}} sur {{n}} affichées ; affinez la recherche",
       "add": "Ajouter {{name}} ({{n}} dans le deck)"
     }
+  },
+  "learn": {
+    "newHere": "Nouveau à Flesh and Blood ?",
+    "playGuided": "Jouer la première partie guidée",
+    "readPrimer": "Lire le guide des règles"
+  },
+  "guided": {
+    "goal": {
+      "title": "Comment gagner",
+      "body": "Voici le héros de l'IA. Chaque héros commence avec de la vie (40 pour la plupart des héros de Classic Constructed). Ramenez la vie de l'autre héros à 0 et vous gagnez."
+    },
+    "points": {
+      "title": "Points d'action",
+      "body": "Votre tour commence avec 1 point d'action. Jouer une attaque ou une action de votre main le dépense. Les cartes avec « go again » vous le rendent, et vous pouvez continuer."
+    },
+    "attack": {
+      "title": "Jouez une attaque",
+      "body": "Les cartes lumineuses de votre main peuvent être jouées. Touchez une attaque, puis choisissez Jouer. Ensuite, vous la paierez."
+    },
+    "pitch": {
+      "title": "Payez votre attaque",
+      "body": "Vous payez en « pitchant » des cartes de votre main : rouge donne 1 ressource, jaune 2, bleue 3. Choisissez à droite la carte à pitcher. Les cartes pitchées vont sous votre deck à la fin du tour."
+    },
+    "resolve": {
+      "title": "L'attaque se résout",
+      "body": "Votre attaque est sur la chaîne de combat. L'IA peut se défendre avec des cartes de sa main ; la défense de chaque carte arrête autant de dégâts. Passez quand vous n'avez rien à ajouter, et l'attaque inflige le reste."
+    },
+    "endTurn": {
+      "title": "Terminez votre tour",
+      "body": "Quand vous n'avez plus de points d'action, terminez votre tour. Vous pouvez placer une carte de votre main face cachée dans votre arsenal pour plus tard. Puis vous piochez jusqu'à l'intellect de votre héros (4 pour Bravo)."
+    },
+    "defend": {
+      "title": "Se défendre",
+      "body": "Pendant le tour de l'IA, elle va vous attaquer. Vous pouvez défendre avec des cartes de votre main (ou votre équipement) : leur défense s'additionne pour arrêter les dégâts. Ou passez et encaissez le coup, en gardant vos cartes pour votre tour."
+    },
+    "done": {
+      "title": "Vous connaissez les bases",
+      "body": "Jouez cette partie jusqu'au bout. Les conseils restent actifs pendant vos premières parties, et le bouton ? explique n'importe quel élément de la table."
+    }
+  },
+  "hints": {
+    "theirTurn": "L'IA joue son tour.",
+    "theirAttack": "L'IA attaque. Sa puissance moins votre défense, c'est ce que vous subissez.",
+    "defend": "Choisissez des cartes de votre main pour défendre, ou passez pour encaisser et les garder.",
+    "pitch": "Choisissez une carte à pitcher : rouge donne 1 ressource, jaune 2, bleue 3.",
+    "decision": "Le moteur attend un choix de votre part. Les options sont à droite.",
+    "chain": "Votre attaque est sur la chaîne de combat. Passez pour la résoudre.",
+    "play": "Les cartes lumineuses peuvent être jouées. Attaques et actions dépensent votre point d'action, sauf avec go again.",
+    "arsenal": "Vous terminez ? Vous pouvez placer une carte dans votre arsenal, face cachée, pour un autre tour.",
+    "endTurn": "Plus rien à faire ? Terminez votre tour."
+  },
+  "explain": {
+    "hero": "Un héros : vie, intellect (cartes piochées à chaque tour) et une capacité spéciale. Ramenez l'autre héros à 0 vie pour gagner.",
+    "life": "La vie restante. À 0, ce héros perd.",
+    "points": "Les points d'action permettent de jouer attaques et actions ; les ressources viennent des cartes pitchées et paient les coûts.",
+    "counts": "Cartes en main, cartes restant dans le deck et cartes au cimetière.",
+    "weapons": "Les armes attaquent sans utiliser de carte de votre main. Payez leur coût ; la plupart peuvent attaquer une fois par tour.",
+    "equipment": "Tête, torse, bras et jambes. Ils peuvent défendre comme une carte de la main, et certains ont des capacités.",
+    "arena": "Les permanents en jeu : objets, auras et alliés.",
+    "arsenal": "Une carte face cachée gardée d'un tour précédent. Vous pouvez la jouer d'ici.",
+    "pitch": "Les cartes pitchées ce tour-ci. Elles vont sous votre deck à la fin du tour.",
+    "graveyard": "Les cartes utilisées et détruites. Celle du dessus est montrée.",
+    "combat": "La chaîne de combat : l'attaque en cours, sa puissance et les cartes qui défendent.",
+    "hand": "Votre main. Les cartes lumineuses ont quelque chose à faire maintenant."
+  },
+  "primer": {
+    "win": {
+      "title": "Comment gagner",
+      "body": "Chaque joueur a un héros avec un total de vie (la plupart des héros de Classic Constructed ont 40 ; les jeunes héros de Silver Age environ 20).\n\nLes attaques infligent des dégâts égaux à leur puissance, moins la défense des cartes qui les bloquent. Ramenez l'autre héros à 0 vie et vous gagnez.",
+      "q": "Une attaque de 6 de puissance est bloquée par une carte de 3 de défense. Combien de dégâts le héros subit-il ?",
+      "a": "3 : les 6 de puissance moins les 3 de défense."
+    },
+    "turn": {
+      "title": "Votre tour",
+      "body": "Début : votre tour commence avec 1 point d'action.\n\nAction : jouez attaques et actions (chacune dépense un point d'action, sauf avec go again), attaquez avec vos armes et utilisez des capacités.\n\nFin : vous pouvez placer une carte de votre main face cachée dans votre arsenal. Les cartes pitchées vont sous votre deck. Puis vous piochez jusqu'à l'intellect de votre héros.",
+      "q": "Vous jouez une attaque avec go again. Combien de points d'action vous reste-t-il ?",
+      "a": "Un : go again vous rend le point que l'attaque a dépensé."
+    },
+    "card": {
+      "title": "Lire une carte",
+      "body": "Chaque chiffre d'une carte est toujours au même endroit. Apprenez les quatre coins et vous saurez lire n'importe quelle carte.",
+      "sample": {
+        "name": "Frappe d'exemple",
+        "type": "Action générique – Attaque",
+        "text": "Si elle touche, piochez une carte."
+      },
+      "where": {
+        "topLeft": "En haut à gauche",
+        "topRight": "En haut à droite",
+        "bottomLeft": "En bas à gauche",
+        "bottomRight": "En bas à droite"
+      },
+      "pitch": {
+        "name": "Pitch",
+        "text": "Pitchez la carte pour obtenir des ressources : rouge donne 1, jaune 2, bleue 3. La bande de couleur l'indique."
+      },
+      "cost": {
+        "name": "Coût",
+        "text": "Les ressources à payer pour la jouer."
+      },
+      "power": {
+        "name": "Puissance",
+        "text": "Les dégâts infligés si l'attaque touche."
+      },
+      "defense": {
+        "name": "Défense",
+        "text": "Les dégâts qu'elle arrête quand vous défendez avec elle depuis votre main."
+      },
+      "note": "Une carte inventée pour cette page.",
+      "q": "Vous avez cette carte et une carte bleue en main. Pouvez-vous jouer Frappe d'exemple ?",
+      "a": "Oui : pitchez la carte bleue pour 3 ressources et payez les 2."
+    },
+    "combat": {
+      "title": "Attaquer et défendre",
+      "body": "Une attaque va sur la chaîne de combat. Le joueur qui défend peut bloquer avec des cartes de sa main et avec son équipement ; leurs défenses s'additionnent.\n\nEnsuite, les deux joueurs peuvent jouer des réactions : les réactions d'attaque renforcent l'attaque, les réactions de défense ajoutent de la défense.\n\nL'attaque inflige sa puissance moins la défense totale. Si elle a go again, vous pouvez continuer à attaquer ; sinon, la chaîne de combat se ferme quand vous avez fini.",
+      "q": "Pourquoi ne pas bloquer, même si vous le pouvez ?",
+      "a": "Les cartes utilisées pour bloquer sont perdues. Les garder vous permet de les pitcher ou d'attaquer avec pendant votre tour."
+    },
+    "words": {
+      "title": "Vocabulaire",
+      "body": "Pitch : placer une carte de votre main dans votre zone de pitch pour obtenir des ressources.\n\nGo again : une fois résolue, vous récupérez un point d'action.\n\nArsenal : une carte face cachée gardée pour plus tard.\n\nIntellect : le nombre de cartes jusqu'auquel vous piochez à la fin de votre tour.\n\nDominate : ne peut pas être bloquée par plus d'une carte de la main.\n\nIntimidate : bannissez face cachée une carte au hasard de l'autre main jusqu'à la fin du tour.\n\nBlade Break / Battleworn : un équipement qui se brise ou s'affaiblit après avoir défendu.\n\nCrush : un effet qui se produit quand une attaque inflige 4 dégâts ou plus."
+    }
   }
 }

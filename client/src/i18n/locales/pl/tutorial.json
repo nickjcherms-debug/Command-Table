@@ -1,0 +1,27 @@
+{
+  "stepOf": "Krok {{n}} z {{total}}",
+  "skip": "Pomiń samouczek",
+  "back": "Wstecz",
+  "next": "Dalej",
+  "finish": "Zakończ",
+  "doIt": "Zrób to za mnie",
+  "minimize": "Zwiń wskazówki",
+  "show": "Pokaż wskazówki",
+  "waiting": "Graj dalej. Następny krok zacznie się w odpowiedniej chwili.",
+  "explainButton": "Wyjaśnij coś na stole",
+  "explainOn": "Stuknij cokolwiek na stole, aby zobaczyć wyjaśnienie. Naciśnij ? ponownie, aby grać.",
+  "hintLabel": "Wskazówka:",
+  "showHints": "Wskazówki",
+  "close": "Zamknij",
+  "noExplanation": "Tu nie ma czego wyjaśniać. Spróbuj strefy, licznika albo karty.",
+  "primer": {
+    "back": "Wróć do stołu",
+    "title": "Przewodnik: {{game}}",
+    "pageOf": "Strona {{n}} z {{total}}",
+    "chapters": "Rozdziały",
+    "tryIt": "Sprawdź się",
+    "showAnswer": "Pokaż odpowiedź",
+    "nextChapter": "Dalej: {{title}}",
+    "playGuided": "Zagraj pierwszą partię z przewodnikiem"
+  }
+}

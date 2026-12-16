@@ -1,0 +1,27 @@
+{
+  "stepOf": "Passo {{n}} de {{total}}",
+  "skip": "Pular tutorial",
+  "back": "Voltar",
+  "next": "Próximo",
+  "finish": "Concluir",
+  "doIt": "Faça por mim",
+  "minimize": "Recolher as dicas",
+  "show": "Mostrar dicas",
+  "waiting": "Continue jogando. O próximo passo começa quando chegar a hora dele.",
+  "explainButton": "Explicar algo da mesa",
+  "explainOn": "Toque em qualquer coisa da mesa para ver uma explicação. Aperte ? de novo para jogar.",
+  "hintLabel": "Dica:",
+  "showHints": "Dicas",
+  "close": "Fechar",
+  "noExplanation": "Não há nada para explicar aqui. Tente uma zona, um contador ou uma carta.",
+  "primer": {
+    "back": "Voltar à mesa",
+    "title": "Guia de {{game}}",
+    "pageOf": "Página {{n}} de {{total}}",
+    "chapters": "Capítulos",
+    "tryIt": "Teste",
+    "showAnswer": "Mostrar a resposta",
+    "nextChapter": "Próximo: {{title}}",
+    "playGuided": "Jogar a primeira partida guiada"
+  }
+}

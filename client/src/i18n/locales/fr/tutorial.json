@@ -1,0 +1,27 @@
+{
+  "stepOf": "Étape {{n}} sur {{total}}",
+  "skip": "Passer le tutoriel",
+  "back": "Retour",
+  "next": "Suivant",
+  "finish": "Terminer",
+  "doIt": "Le faire pour moi",
+  "minimize": "Réduire ces conseils",
+  "show": "Afficher les conseils",
+  "waiting": "Continuez à jouer. L'étape suivante commence au bon moment.",
+  "explainButton": "Expliquer un élément de la table",
+  "explainOn": "Touchez n'importe quel élément de la table pour en avoir l'explication. Appuyez de nouveau sur ? pour jouer.",
+  "hintLabel": "Conseil :",
+  "showHints": "Conseils",
+  "close": "Fermer",
+  "noExplanation": "Rien à expliquer ici. Essayez une zone, un compteur ou une carte.",
+  "primer": {
+    "back": "Retour à la table",
+    "title": "Guide de {{game}}",
+    "pageOf": "Page {{n}} sur {{total}}",
+    "chapters": "Chapitres",
+    "tryIt": "À vous",
+    "showAnswer": "Voir la réponse",
+    "nextChapter": "Suite : {{title}}",
+    "playGuided": "Jouer la première partie guidée"
+  }
+}

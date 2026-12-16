@@ -39,10 +39,10 @@ export function useFabMatch() {
     };
   }, []);
 
-  const start = useCallback(async (decks: [DeckSpec, DeckSpec], seats: [SeatSetup, SeatSetup]) => {
+  const start = useCallback(async (decks: [DeckSpec, DeckSpec], seats: [SeatSetup, SeatSetup], seed?: string) => {
     setViews(null);
     try {
-      await engineRef.current?.start(decks, seats);
+      await engineRef.current?.start(decks, seats, seed);
     } catch (reason) {
       setRejection(reason instanceof Error ? reason.message : String(reason));
     }

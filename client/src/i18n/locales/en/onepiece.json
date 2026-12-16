@@ -198,5 +198,135 @@
       "showing": "Showing {{shown}} of {{n}}; narrow the search",
       "add": "Add {{name}} ({{n}} in deck)"
     }
+  },
+  "learn": {
+    "newHere": "New to One Piece?",
+    "playGuided": "Play the guided first game",
+    "readPrimer": "Read the rules primer"
+  },
+  "guided": {
+    "goal": {
+      "title": "How you win",
+      "body": "This is the AI's side. Each Leader starts with Life cards. Every hit on a Leader takes one away. Hit the AI's Leader when it has no Life left, and you win."
+    },
+    "setup": {
+      "title": "Get ready",
+      "body": "Rock, paper, scissors decides who chooses to go first. Then look at your five cards: keep them, or mulligan once for a new five. Use the buttons here."
+    },
+    "leader": {
+      "title": "Your side",
+      "body": "Your Leader sits here, with five spaces for Characters and one for a Stage. Your Life count and DON!! are on the left."
+    },
+    "don": {
+      "title": "DON!! is your money",
+      "body": "Each turn you get two more DON!! (the first player gets one on their very first turn). Playing a card rests DON!! equal to its cost. They come back at the start of your next turn."
+    },
+    "play": {
+      "title": "Play a Character",
+      "body": "Glowing cards in your hand are ones you can afford. Tap one, then choose Play. New Characters can't attack this turn unless they have Rush."
+    },
+    "giveDon": {
+      "title": "Give DON!! for power",
+      "body": "Tap your Leader or a Character and choose Attach DON!!. Each DON!! attached gives +1000 power during your turn."
+    },
+    "endFirst": {
+      "title": "End your turn",
+      "body": "Nobody can attack on their own first turn, so you're done for now. End your turn and watch what the AI does."
+    },
+    "attack": {
+      "title": "Attack!",
+      "body": "Tap your Leader or a ready Character, then pick a target: the AI's Leader or one of its rested Characters. If your power is at least theirs, the attack hits."
+    },
+    "defend": {
+      "title": "Defending",
+      "body": "When the AI attacks, the engine asks you first. In the Counter step you can play Counter cards from your hand to add power to the defender. If its power ends higher, the attack misses. A Life card you lose goes to your hand, and if it has [Trigger] you can use it for free."
+    },
+    "done": {
+      "title": "You know the basics",
+      "body": "Keep playing this game to the end. Hints stay on for your first few games, and the ? button explains anything on the table."
+    }
+  },
+  "hints": {
+    "setup": "Pick rock, paper or scissors, then keep your hand or mulligan once.",
+    "firstTurn": "Nobody can attack on their own first turn. Play cards, then end your turn.",
+    "play": "Glowing cards in your hand are ones you can afford. Tap one to play it.",
+    "don": "Attach spare DON!! to your Leader or a Character for +1000 power this turn.",
+    "attack": "Your Leader and ready Characters can attack. Tap one and pick a target.",
+    "endTurn": "Nothing left to do? End your turn.",
+    "theirTurn": "The AI is taking its turn. Watch the log on the right.",
+    "battle": "A battle is on: attacker's power against the defender's.",
+    "defend": "You're defending. Counter cards add power; pass if you'd rather keep them.",
+    "prompt": "The engine needs a choice from you. Read the question on the right."
+  },
+  "explain": {
+    "leader": "Your Leader. It can attack and be attacked. When it's hit with no Life cards left, its player loses.",
+    "life": "Life cards left. Each hit on the Leader moves one Life card into that player's hand.",
+    "don": "DON!!: active ones pay costs or give +1000 power; rested ones are spent until your next turn.",
+    "characters": "Up to five Characters. They attack, block and use their abilities. A Character hit by a stronger attack is K.O.'d.",
+    "stage": "A Stage card stays in play and gives a lasting effect. One at a time.",
+    "trash": "The trash: used Events, K.O.'d Characters and discarded cards.",
+    "hand": "Your hand. Glowing cards can be played now.",
+    "battle": "The battle in progress: the attacker's power against the defender's, plus any Counter.",
+    "log": "Everything that happened, newest at the bottom.",
+    "deck": "Cards in hand, cards left in the deck, and cards in the trash. Running out of deck cards loses the game.",
+    "prompt": "A question from the engine. Answer it to keep the game going."
+  },
+  "primer": {
+    "win": {
+      "title": "How you win",
+      "body": "Each player has a Leader and a stack of face-down Life cards (most Leaders have four or five).\n\nWhen an attack hits a Leader, that player takes their top Life card into their hand. Hit a Leader that has no Life cards left, and that player loses.\n\nA player who has to draw from an empty deck also loses.",
+      "q": "The AI has 1 Life card. How many hits on its Leader do you need to win?",
+      "a": "Two: the first takes its last Life card, the second wins."
+    },
+    "turn": {
+      "title": "Your turn",
+      "body": "Refresh: everything you have stands up again, and DON!! on your cards returns to you.\n\nDraw: take one card (the first player skips this on the very first turn).\n\nDON!!: add two DON!! (the first player adds one on the very first turn).\n\nMain: play cards, attach DON!!, use abilities and attack, in any order. Then end your turn.",
+      "q": "It's your first turn and you're going first. How many DON!! do you have?",
+      "a": "One. The first player places only one DON!! on their first turn."
+    },
+    "card": {
+      "title": "Reading a card",
+      "body": "Every card puts its numbers in the same places. Learn them once and you can read any card.",
+      "sample": {
+        "name": "Sample Swordsman",
+        "type": "Character · Sample Crew",
+        "text": "[On Play] Draw 1 card."
+      },
+      "where": {
+        "topLeft": "Top left",
+        "topRight": "Top right",
+        "side": "Left edge",
+        "bottom": "Bottom"
+      },
+      "cost": {
+        "name": "Cost",
+        "text": "The DON!! you rest to play it."
+      },
+      "power": {
+        "name": "Power",
+        "text": "Its strength in battle."
+      },
+      "counter": {
+        "name": "Counter",
+        "text": "Power it adds to a defender when you play it from your hand in the Counter step."
+      },
+      "traits": {
+        "name": "Type and traits",
+        "text": "Its crew or group. Many effects say \"your Straw Hat Crew Characters\"."
+      },
+      "note": "A made-up card for this page. Real cards print the Counter value along the left edge.",
+      "q": "You have 3 active DON!!. Can you play this card and still attach one DON!! to your Leader?",
+      "a": "No. Playing it rests all 3 DON!!, so none are left to attach."
+    },
+    "battle": {
+      "title": "Attacking and defending",
+      "body": "To attack, rest your Leader or a Character and pick a target: the other Leader or one of their rested Characters. Characters can't attack the turn they're played unless they have [Rush]. Nobody attacks on their own first turn.\n\nThe defender may switch the target to a Character with [Blocker], then play Counter cards from hand to add power.\n\nIf the attacker's power is at least the defender's, the attack hits: a Leader loses a Life card, and a Character is K.O.'d.",
+      "q": "Your 5000-power Leader attacks their 5000-power Leader. They play no Counter. Does it hit?",
+      "a": "Yes. A tie goes to the attacker."
+    },
+    "words": {
+      "title": "Words to know",
+      "body": "Active / rested: a card standing up can act; a rested card (turned sideways) has acted.\n\nDON!!: the cards you pay costs with, or attach for +1000 power on your turn.\n\n[Rush]: can attack the turn it's played.\n\n[Blocker]: can take an attack aimed at another card.\n\n[Trigger]: a Life card with this can be used for free when you lose it.\n\n[On Play]: happens when the card is played.\n\nK.O.: a Character knocked out goes to the trash."
+    }
   }
 }
