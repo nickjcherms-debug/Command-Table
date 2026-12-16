@@ -1,0 +1,45 @@
+# Temporary: hands the latest deployed engine WASM and generated card data to a
+# local preview as a downloadable artifact, by restoring the deploy workflow's
+# caches (made on main). No build, no deploy. Delete this branch when done.
+name: Preview assets
+
+on:
+  push:
+    branches: [preview-assets]
+
+permissions:
+  contents: read
+
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Restore engine WASM
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            client/src/wasm/*.js
+            client/src/wasm/*.wasm
+            client/src/wasm/*.d.ts
+          key: wasm-none
+          restore-keys: wasm-
+      - name: Restore generated data
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .data-cache
+          key: data-none
+          restore-keys: data-
+      - name: Pack
+        run: |
+          mkdir -p out
+          ls -la client/src/wasm .data-cache || true
+          tar -cf out/wasm.tar client/src/wasm
+          cp .data-cache/generated.tar out/ || echo "no generated data cache"
+          du -sh out/*
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: preview-assets
+          path: out/
+          retention-days: 2
