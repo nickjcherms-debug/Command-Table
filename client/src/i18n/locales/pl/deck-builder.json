@@ -65,7 +65,9 @@
     "savedToastTitle": "Talia zapisana",
     "savedToastDescription": "„{{name}}” została zapisana w twoich taliach.",
     "clonedToastTitle": "Talia sklonowana",
-    "clonedToastDescription": "Kopia została zapisana jako „{{name}}”."
+    "clonedToastDescription": "Kopia została zapisana jako „{{name}}”.",
+    "playtest": "Testuj z SI",
+    "playtestNeedsSave": "Zapisz talię, aby ją przetestować"
   },
   "unsaved": {
     "title": "Niezapisane zmiany",
@@ -515,5 +517,14 @@
       "purple": "Fioletowa"
     },
     "groupByCategory": "Grupuj według kategorii"
+  },
+  "spellbook": {
+    "searchTitle": "Przeszukaj archiwa",
+    "yourSpellbook": "Twoja księga czarów",
+    "yourDeck": "Twoja talia",
+    "showResults": "Wyniki",
+    "viewDeck": "Pokaż talię · {{count}}",
+    "centerView": "Pokaż na środku",
+    "emptyResults": "Przeszukaj archiwa po lewej, aby znaleźć karty do tej talii."
   }
 }

@@ -384,7 +384,9 @@
     "saved": "已保存 ✓",
     "savedToastDescription": "“{{name}}”已保存到你的套牌。",
     "savedToastTitle": "套牌已保存",
-    "untitledDeck": "未命名套牌"
+    "untitledDeck": "未命名套牌",
+    "playtest": "与 AI 试玩",
+    "playtestNeedsSave": "保存套牌后即可试玩"
   },
   "unsaved": {
     "bodyLeaving": "此套牌有未保存的更改。离开前要保存吗？",
@@ -515,5 +517,14 @@
       "purple": "紫"
     },
     "groupByCategory": "按分类分组"
+  },
+  "spellbook": {
+    "searchTitle": "搜索档案",
+    "yourSpellbook": "你的法术书",
+    "yourDeck": "你的套牌",
+    "showResults": "搜索结果",
+    "viewDeck": "查看套牌 · {{count}}",
+    "centerView": "在中间显示",
+    "emptyResults": "在左侧搜索档案，为这副套牌寻找卡牌。"
   }
 }

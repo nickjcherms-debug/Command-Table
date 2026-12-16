@@ -29,6 +29,8 @@ import { BulkEditBar } from "./BulkEditBar";
 import { CardDetailsModal } from "./CardDetailsModal";
 import { CardMetaBadges } from "./CardMetaBadges";
 import { DeckBanner } from "./DeckBanner";
+import { BracketEstimateChip, ManualBracketChip } from "./BracketEstimateChip";
+import { ACTIVE_DECK_KEY } from "../../constants/storage";
 import type { DeckDragPayload, DeckDropTarget } from "./deckDragData";
 import { isMaybeboardPolicy, useSideboardPolicy } from "./useSideboardPolicy";
 import { deckCardSelectionKey, useDeckEntryPrinting, useHasAlternatePrintings, type BoardGroupMode, type DeckCardTarget } from "./deckGrouping";
@@ -154,9 +156,20 @@ export function DeckBuilder({
   const showNotification = useAppNotificationStore((s) => s.showNotification);
   const isMaybeboard = isMaybeboardPolicy(useSideboardPolicy(format));
 
-  // Deck-first: the main canvas shows the deck unless a search is active, in
-  // which case it shows the results grid (cleared via "Back to deck").
+  // Wide screens: filters on the left, results or the full deck in the center,
+  // and the spellbook rail on the right. Phones keep one surface at a time.
   const searchActive = hasSearchCriteria(searchFilters);
+  // Wide screens: the center shows search results or the full deck. A new
+  // search brings the results forward; "View deck" swaps back.
+  const [centerView, setCenterView] = useState<"results" | "deck">(() => (searchActive ? "results" : "deck"));
+  const handleFiltersChange = useCallback((filters: CardSearchFilters) => {
+    onSearchFiltersChange(filters);
+    if (hasSearchCriteria(filters)) setCenterView("results");
+  }, [onSearchFiltersChange]);
+  const handleResetSearch = useCallback(() => {
+    onResetSearch();
+    setCenterView("deck");
+  }, [onResetSearch]);
   const deckCount = deck.main.reduce((sum, e) => sum + e.count, 0)
     + commanders.length
     + (deck.signature_spell?.length ?? 0);
@@ -507,6 +520,56 @@ export function DeckBuilder({
   const mainVisible = activeSurface === "deck" ? "flex" : "hidden md:flex";
   const infoVisible = `${activeSurface === "info" ? "flex" : "hidden"} ${infoOpen ? "md:flex" : "md:hidden"}`;
 
+  const handlePlaytest = useCallback(() => {
+    try {
+      localStorage.setItem(ACTIVE_DECK_KEY, deckName);
+    } catch {
+      // Storage unavailable: setup opens with its own deck choice.
+    }
+    navigate("/setup");
+  }, [deckName, navigate]);
+  const canPlaytest = !dirty && deckCount > 0 && savedDecks.includes(deckName);
+  const showResultsCenter = !isNarrow && centerView === "results";
+
+  const cardSearch = (
+    <CardSearch
+      onResults={handleSearchResults}
+      onSearchTrigger={handleSearchTrigger}
+      filters={searchFilters}
+      onFiltersChange={handleFiltersChange}
+      onReset={handleResetSearch}
+    />
+  );
+
+  const deckListElement = (
+    <DeckList
+      deck={currentDeck}
+      onRemoveCard={handleRemoveCard}
+      onIncrementCard={handleIncrementCard}
+      canIncrementCard={canIncrement}
+      onMoveCard={handleMoveCard}
+      onImport={handleImport}
+      onCardHover={onCardHover && handleListHover}
+      format={format}
+      commanderInferenceFormat={isCommander ? format : undefined}
+      compatibility={compatibility}
+      cardDataCache={cardDataCache}
+      groupMode={groupMode}
+      organizer={organizer}
+      onOpenDetails={(entry, section) => openDetails({ entry, section })}
+      renderBadge={renderBadge}
+      onChooseArt={(entry, section, x, y) => handleListContextMenu(entry.name, x, y, { entry, section })}
+      onSetAsCommander={isCommander ? handleSetCommander : undefined}
+      isCommanderEligible={isCommander ? isCommanderEligible : undefined}
+      onOpenArtPicker={openListArtPicker}
+      commanders={commanders}
+      commanderTargets={commanderTargets}
+      onCommanderMenu={(target, x, y) => handleListContextMenu(target.entry.name, x, y, target)}
+      onOpenCommanderPicker={openCommanderPicker}
+      onRemoveCommander={handleRemoveCommander}
+    />
+  );
+
   const filterPanel = filtersOpen ? (
     <div
       ref={filterPanelRef}
@@ -530,19 +593,13 @@ export function DeckBuilder({
         </button>
       </div>
       <div className="thin-scrollbar min-h-0 flex-1 overflow-y-auto pb-16">
-        <CardSearch
-          onResults={handleSearchResults}
-          onSearchTrigger={handleSearchTrigger}
-          filters={searchFilters}
-          onFiltersChange={onSearchFiltersChange}
-          onReset={onResetSearch}
-        />
+        {cardSearch}
       </div>
     </div>
   ) : null;
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-transparent">
+    <div className="flex h-full min-h-0 flex-col bg-[#120c1c]">
       <DeckBuilderToolbar
         onBack={requestBack}
         deckName={deckName}
@@ -556,6 +613,16 @@ export function DeckBuilder({
         onLoad={requestLoad}
         format={format}
         onFormatChange={handleFormatChange}
+        bracketSlot={isCommander
+          ? (bracket !== null ? <ManualBracketChip bracket={bracket} /> : <BracketEstimateChip tier={estimate?.tier ?? null} />)
+          : undefined}
+        exportSlot={
+          <ExportDeckControl
+            deck={currentDeck}
+            triggerClassName={() => "inline-flex min-h-11 shrink-0 items-center rounded-[10px] border border-ember/40 bg-transparent px-4 font-display text-[11px] font-semibold uppercase tracking-[0.08em] text-ember-text hover:bg-ember/10 disabled:opacity-40"}
+          />
+        }
+        onPlaytest={canPlaytest ? handlePlaytest : undefined}
       />
 
       <DeckBuilderTabBar
@@ -581,8 +648,18 @@ export function DeckBuilder({
             </>,
             document.body,
           )}
-        {/* Desktop inline filter rail (≥820px). */}
-        {filtersOpen && !isNarrow && filterPanel}
+        {/* Wide screens: the search filters are always open on the left. */}
+        {!isNarrow && (
+          <aside
+            aria-label={t("spellbook.searchTitle")}
+            className="flex w-72 shrink-0 flex-col border-r border-ember/18 bg-[#160f22]"
+          >
+            <h2 className="shrink-0 px-5 pt-5 pb-1 font-grimoire text-2xl font-bold text-ember-text">{t("spellbook.searchTitle")}</h2>
+            <div className="thin-scrollbar min-h-0 flex-1 overflow-y-auto pb-16">
+              {cardSearch}
+            </div>
+          </aside>
+        )}
 
         {/* Main canvas: the deck (idle) or search results (searching). Tab panel
             for the phone tab bar; on md+ it's simply a visible column (the
@@ -596,6 +673,44 @@ export function DeckBuilder({
           tabIndex={-1}
           className={`${mainVisible} min-h-0 min-w-0 flex-1 flex-col`}
         >
+          {!isNarrow && (
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-ember/15 px-4 py-3 lg:px-6">
+              <h2 className="font-grimoire text-2xl font-bold text-ember-text">
+                {showResultsCenter ? t("search.results", { count: searchResults.length }) : t("spellbook.yourDeck")}
+              </h2>
+              <div role="group" aria-label={t("spellbook.centerView")} className="flex gap-1.5">
+                {(["results", "deck"] as const).map((view) => (
+                  <button
+                    key={view}
+                    type="button"
+                    aria-pressed={centerView === view}
+                    onClick={() => setCenterView(view)}
+                    className={`min-h-10 rounded-full px-4 font-display text-[11px] font-semibold uppercase tracking-[0.08em] ${
+                      centerView === view ? "bg-ember text-[#1a1029]" : "border border-ember/40 text-ember-text hover:bg-ember/10"
+                    }`}
+                  >
+                    {view === "results" ? t("spellbook.showResults") : t("spellbook.viewDeck", { count: deckCount })}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {showResultsCenter ? (
+            <div className="thin-scrollbar min-h-0 flex-1 overflow-y-auto px-4 pt-3 pb-16 lg:px-6">
+              {searchActive ? (
+                <CardGrid
+                  cards={searchResults}
+                  onAddCard={handleAddCard}
+                  onCardHover={onCardHover}
+                  cardCounts={cardCounts}
+                  legalityFormat={searchFilters.browseFormat}
+                />
+              ) : (
+                <p className="mx-auto mt-16 max-w-sm text-center font-grimoire text-xl italic text-fg-muted">{t("spellbook.emptyResults")}</p>
+              )}
+            </div>
+          ) : (
+          <>
           <DeckBanner
             deckName={deckName}
             formatLabel={formatMetadata(format)?.label ?? format}
@@ -612,6 +727,7 @@ export function DeckBuilder({
           />
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/8 px-3 py-2">
             <div className="flex items-center gap-2">
+              {isNarrow && (
               <button
                 type="button"
                 onClick={() => setFiltersOpen((v) => !v)}
@@ -625,6 +741,7 @@ export function DeckBuilder({
                 <FunnelIcon />
                 {t("filters.search")}
               </button>
+              )}
               <DeckSleeveControl
                 key={sleeveEditorIdentity}
                 value={sleeve?.choice === "profileDefault" ? null : sleeve?.choice ?? null}
@@ -722,10 +839,6 @@ export function DeckBuilder({
                     {t("organizer.addCategory")}
                   </button>
                 </form>
-                <ExportDeckControl
-                  deck={currentDeck}
-                  triggerClassName={() => "rounded-xl border border-white/8 bg-black/18 px-2 py-1 text-xs text-gray-300 hover:bg-white/6 disabled:opacity-40"}
-                />
                 <button
                   type="button"
                   onClick={() => setInfoOpen((open) => !open)}
@@ -822,32 +935,7 @@ export function DeckBuilder({
                   <div className="min-h-0 flex-1 overflow-hidden">
                     {deckView === "list" ? (
                       <div className="thin-scrollbar h-full overflow-y-auto px-3 pt-3 pb-16">
-                        <DeckList
-                          deck={currentDeck}
-                          onRemoveCard={handleRemoveCard}
-                          onIncrementCard={handleIncrementCard}
-                          canIncrementCard={canIncrement}
-                          onMoveCard={handleMoveCard}
-                          onImport={handleImport}
-                          onCardHover={onCardHover && handleListHover}
-                          format={format}
-                          commanderInferenceFormat={isCommander ? format : undefined}
-                          compatibility={compatibility}
-                          cardDataCache={cardDataCache}
-                          groupMode={groupMode}
-                          organizer={organizer}
-                          onOpenDetails={(entry, section) => openDetails({ entry, section })}
-                          renderBadge={renderBadge}
-                          onChooseArt={(entry, section, x, y) => handleListContextMenu(entry.name, x, y, { entry, section })}
-                          onSetAsCommander={isCommander ? handleSetCommander : undefined}
-                          isCommanderEligible={isCommander ? isCommanderEligible : undefined}
-                          onOpenArtPicker={openListArtPicker}
-                          commanders={commanders}
-                          commanderTargets={commanderTargets}
-                          onCommanderMenu={(target, x, y) => handleListContextMenu(target.entry.name, x, y, target)}
-                          onOpenCommanderPicker={openCommanderPicker}
-                          onRemoveCommander={handleRemoveCommander}
-                        />
+                        {deckListElement}
                       </div>
                     ) : (
                       <DeckStack
@@ -883,16 +971,21 @@ export function DeckBuilder({
               </div>
             )}
           </div>
+          </>
+          )}
         </section>
 
-        {/* Info rail: commander + stats (curve, colors, legality, coverage, bracket). */}
+        {/* The spellbook rail: commander, the deck list while results fill the
+            center, then curve, colors, legality, coverage and bracket. */}
         <section
           id={panelId("info")}
           role="tabpanel"
           aria-labelledby={tabId("info")}
-          className={`${infoVisible} min-h-0 w-full flex-col overflow-hidden border-white/8 bg-black/12 backdrop-blur-sm md:w-80 md:shrink-0 md:border-l lg:w-96`}
+          aria-label={isNarrow ? undefined : t("spellbook.yourSpellbook")}
+          className={`${infoVisible} min-h-0 w-full flex-col overflow-hidden border-ember/18 bg-[#160f22] md:w-80 md:shrink-0 md:border-l lg:w-96`}
         >
-          <div className="thin-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 pt-3 pb-16">
+          <div className="thin-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pt-5 pb-16">
+            {!isNarrow && <h2 className="font-grimoire text-2xl font-bold text-ember-text">{t("spellbook.yourSpellbook")}</h2>}
             {isCommander && (
               <CommanderPanel
                 commanders={commanders}
@@ -916,6 +1009,7 @@ export function DeckBuilder({
                 commanderColorIdentity={commanderColorIdentity}
               />
             )}
+            {showResultsCenter && deckListElement}
             <StatsPanel
               compatibility={compatibility}
               cmcValues={cmcValues}

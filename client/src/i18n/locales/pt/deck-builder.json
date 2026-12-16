@@ -65,7 +65,9 @@
     "savedToastTitle": "Deck salvo",
     "savedToastDescription": "\"{{name}}\" foi salvo nos seus decks.",
     "clonedToastTitle": "Deck clonado",
-    "clonedToastDescription": "Uma cópia foi salva como \"{{name}}\"."
+    "clonedToastDescription": "Uma cópia foi salva como \"{{name}}\".",
+    "playtest": "Testar contra a IA",
+    "playtestNeedsSave": "Salve o deck para testá-lo"
   },
   "unsaved": {
     "title": "Alterações não salvas",
@@ -515,5 +517,14 @@
       "purple": "Roxo"
     },
     "groupByCategory": "Agrupar por categoria"
+  },
+  "spellbook": {
+    "searchTitle": "Pesquisar nos arquivos",
+    "yourSpellbook": "Seu grimório",
+    "yourDeck": "Seu deck",
+    "showResults": "Resultados",
+    "viewDeck": "Ver deck · {{count}}",
+    "centerView": "Mostrar no centro",
+    "emptyResults": "Pesquise nos arquivos à esquerda para encontrar cartas para este deck."
   }
 }

@@ -65,7 +65,9 @@
     "savedToastTitle": "Mazo guardado",
     "savedToastDescription": "\"{{name}}\" se guardó en tus mazos.",
     "clonedToastTitle": "Mazo clonado",
-    "clonedToastDescription": "Se guardó una copia como \"{{name}}\"."
+    "clonedToastDescription": "Se guardó una copia como \"{{name}}\".",
+    "playtest": "Probar contra la IA",
+    "playtestNeedsSave": "Guarda el mazo para probarlo"
   },
   "unsaved": {
     "title": "Cambios sin guardar",
@@ -515,5 +517,14 @@
       "purple": "Morado"
     },
     "groupByCategory": "Agrupar por categoría"
+  },
+  "spellbook": {
+    "searchTitle": "Busca en los archivos",
+    "yourSpellbook": "Tu libro de hechizos",
+    "yourDeck": "Tu mazo",
+    "showResults": "Resultados",
+    "viewDeck": "Ver mazo · {{count}}",
+    "centerView": "Mostrar en el centro",
+    "emptyResults": "Busca en los archivos de la izquierda para encontrar cartas para este mazo."
   }
 }

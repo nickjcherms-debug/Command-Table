@@ -17,8 +17,11 @@ import {
 } from "../../../test/helpers/webLocks";
 
 vi.mock("../../../hooks/useIsMobile", () => ({ useIsMobile: vi.fn(() => false) }));
+// One stable card-data handle, as the real hook returns: the search panel is
+// always mounted on wide screens and re-runs when its callbacks change.
+const cardData = vi.hoisted(() => ({ cardDataCache: new Map(), cacheCards: () => undefined }));
 vi.mock("../../../hooks/useDeckCardData", () => ({
-  useDeckCardData: () => ({ cardDataCache: new Map(), cacheCards: vi.fn() }),
+  useDeckCardData: () => cardData,
 }));
 vi.mock("../../../hooks/useDecks", () => ({ loadPreconDeckMap: vi.fn() }));
 vi.mock("../../../services/commanderResolution", () => ({
