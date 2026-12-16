@@ -21,6 +21,7 @@ import { ensurePreload, subscribePreload } from "./startup/preloadAssets";
 import { useCardDataStore } from "./stores/cardDataStore";
 import { useCloudSyncStore } from "./stores/cloudSyncStore";
 import { useEffectiveOffline } from "./stores/connectivityStore";
+import { RotateTabletNotice } from "./components/pwa/RotateTabletNotice";
 import { MenuPage } from "./pages/MenuPage";
 import { MemberGate } from "./components/members/MemberGate";
 
@@ -192,6 +193,7 @@ function AppContent() {
       <EngineLostModal />
       <NonFatalPanicToast />
       <StuckDecisionToast />
+      <RotateTabletNotice />
     </div>
   );
 }

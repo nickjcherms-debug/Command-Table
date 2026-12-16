@@ -528,5 +528,21 @@
     "customColor": "Custom color",
     "yourImage": "Your image",
     "noImage": "None"
+  },
+  "install": {
+    "button": "安装应用",
+    "title": "安装 CommandTable",
+    "why": "安装后，CommandTable 会从主屏幕或应用列表以独立窗口打开，没有浏览器地址栏，并会自动更新。",
+    "steps": {
+      "android": "打开浏览器菜单（右上角的 ⋮）。\n点“安装应用”或“添加到主屏幕”。\n点“安装”。",
+      "ios": "点“分享”按钮（带箭头的方框）。\n向下滚动，点“添加到主屏幕”。\n点“添加”。",
+      "desktop": "在地址栏右端找到安装图标，或打开浏览器菜单。\n选择“安装 CommandTable”（在 Edge 中：应用 → 将此站点作为应用安装）。\n点“安装”确认。"
+    },
+    "close": "知道了"
+  },
+  "rotateTablet": {
+    "title": "请把平板横过来",
+    "body": "CommandTable 是按横向持握的平板来设计的。",
+    "continue": "仍然继续"
   }
 }

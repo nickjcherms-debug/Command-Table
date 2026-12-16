@@ -612,7 +612,8 @@ function HudRoundButton({
         aria-label={label}
         title={label}
         {...aria}
-        className={`flex h-7 w-7 items-center justify-center rounded-full border transition-colors ${
+        // The button fills its 36px ring with a touch area, and 44px on touch tablets.
+        className={`relative flex h-7 w-7 items-center justify-center rounded-full border transition-colors before:absolute before:-inset-[4px] before:content-[''] touch-tablet:before:-inset-[8px] ${
           solid
             ? "border-ember-bright bg-ember text-[#1a1026]"
             : lit

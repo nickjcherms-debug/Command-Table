@@ -146,7 +146,7 @@ export function DigimonDecksPage() {
   return (
     <div className="min-h-screen bg-[#05080a] text-[#d9ffe9]">
       <header className="flex min-h-14 items-center justify-between gap-3 border-b border-[#1f3a2c] px-4">
-        <Link to="/digimon" className="text-sm text-[#8fd1aa] no-underline hover:text-white">← {t("decks.backToPlay")}</Link>
+        <Link to="/digimon" className="touch-target text-sm text-[#8fd1aa] no-underline hover:text-white">← {t("decks.backToPlay")}</Link>
         <h1 className="font-['JetBrains_Mono_Variable'] text-lg text-[#39ff88]">DIGIMON_ / {t("decks.title")}</h1>
         <span className="w-24" />
       </header>

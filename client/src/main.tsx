@@ -20,7 +20,9 @@ import "./index.css";
 import "./i18n"; // initialize i18next before any component renders
 import { App } from "./App";
 import { installHiddenDocumentMotion } from "./animation/hiddenDocumentMotion";
+import { installInstallPromptCapture } from "./pwa/installPrompt";
 import { registerServiceWorker } from "./pwa/registerServiceWorker";
+import { lockTabletLandscape } from "./pwa/tabletOrientation";
 import { deleteRetiredCaches } from "./pwa/retiredCaches";
 import { registerTauriUpdater } from "./pwa/tauriUpdater";
 import { installChunkReloadHandler } from "./pwa/chunkReloadHandler";
@@ -34,6 +36,10 @@ import { installMatchHistoryRecorder } from "./services/members/matchHistory";
 import { initializeConnectivity } from "./stores/connectivityStore";
 
 export async function bootstrap(): Promise<void> {
+  // The browser's install offer can fire before React mounts; keep it for the Install app button.
+  installInstallPromptCapture();
+  // The installed app on a touch tablet plays sideways.
+  lockTabletLandscape();
   // Before anything renders: a tab opened in the background must not start
   // CSS animations it can never finish (see animation/hiddenDocumentMotion).
   installHiddenDocumentMotion();

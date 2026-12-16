@@ -38,13 +38,16 @@ export function MyDecksPage() {
         description={t("myDecksPage.description")}
         layout="stacked"
       >
-        <MyDecks
-          mode="manage"
-          onCreateDeck={() => navigate("/deck-builder?create=1&returnTo=%2Fmy-decks")}
-          onEditDeck={(name) =>
-            navigate(`/deck-builder?deck=${encodeURIComponent(name)}&returnTo=%2Fmy-decks`)
-          }
-        />
+        {/* Touch tablets: every control on this dense page gets a 44px touch area. */}
+        <div className="touch-targets contents">
+          <MyDecks
+            mode="manage"
+            onCreateDeck={() => navigate("/deck-builder?create=1&returnTo=%2Fmy-decks")}
+            onEditDeck={(name) =>
+              navigate(`/deck-builder?deck=${encodeURIComponent(name)}&returnTo=%2Fmy-decks`)
+            }
+          />
+        </div>
       </MenuShell>
     </div>
   );

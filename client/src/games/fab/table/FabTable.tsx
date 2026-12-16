@@ -88,7 +88,7 @@ export function FabTable({ view, names, cards, rejection, onAct, onConcede }: Fa
 
   return (
     <div data-testid="fab-table" className="mx-auto flex max-w-[1500px] flex-col gap-3 px-2 py-3 sm:px-4">
-      <div className="grid gap-3 lg:grid-cols-[220px_minmax(0,1fr)_300px]">
+      <div className="grid gap-3 lg:grid-cols-[240px_minmax(0,1fr)_300px]">
         {/* the margin: both heroes, the turn between them */}
         <aside className="order-1 flex flex-col gap-3 rounded-xl border border-[#8c2a24]/40 bg-[#120d0d]/80 p-3 sm:flex-row lg:order-none lg:flex-col lg:justify-between">
           <HeroPlate tour="hero-them" player={them} name={names[other]} active={view.activeSeat === other} deciding={view.actor === other} hero={slot(them.hero, "sm")} />
@@ -227,9 +227,9 @@ function HeroPlate({ tour, player, name, active, deciding, hero }: { tour: strin
     <div data-testid={`hud-${player.seat}`} data-tour={tour} data-explain="hero" className={`flex flex-1 items-center gap-3 rounded-lg border p-2 ${active ? "border-[#ff8a7f]" : "border-[#8c2a24]/40"}`}>
       {hero}
       <div className="flex min-w-0 flex-col gap-0.5 text-sm">
-        <span className="font-display text-base text-[#eee3dc]">
-          {name}
-          {deciding && <span className="ml-2 text-xs text-[#eee3dc]/70">{t("hud.deciding")}</span>}
+        <span className="flex flex-col font-display text-base leading-tight text-[#eee3dc]">
+          <span className="truncate">{name}</span>
+          {deciding && <span className="font-sans text-xs text-[#eee3dc]/70">{t("hud.deciding")}</span>}
         </span>
         <span data-explain="life" className="text-2xl font-bold tabular-nums text-[#ff8a7f]" aria-label={t("hud.lifeLabel", { n: player.life })}>
           {player.life}

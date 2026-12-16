@@ -39,7 +39,7 @@ export function PrimerPage({
   return (
     <div className="min-h-screen" style={{ background: theme.bg, color: theme.text }}>
       <header className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b px-4" style={{ borderColor: theme.border }}>
-        <Link to={backTo} className="text-sm no-underline hover:underline" style={{ color: theme.accent }}>
+        <Link to={backTo} className="touch-target text-sm no-underline hover:underline" style={{ color: theme.accent }}>
           ← {t("primer.back")}
         </Link>
         <h1 className={`${theme.headingFont} text-xl`}>{t("primer.title", { game })}</h1>

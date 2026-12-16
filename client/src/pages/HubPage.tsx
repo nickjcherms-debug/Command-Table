@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 
 import { HubSocial } from "../components/members/HubSocial";
+import { InstallAppButton } from "../components/pwa/InstallAppButton";
 import { useResumables } from "../hooks/useResumables";
 import { useCloudSyncStore } from "../stores/cloudSyncStore";
 import { useMemberStore } from "../stores/memberStore";
@@ -165,6 +166,7 @@ export function HubPage() {
           {isManager && (
             <Link to="/admin" className="text-sm text-[#b9b6c9] hover:text-white">{t("admin.title")}</Link>
           )}
+          <InstallAppButton />
           <button
             type="button"
             onClick={() => void useCloudSyncStore.getState().signOut()}

@@ -15,7 +15,7 @@ export function SocialBar() {
           onClick={social(url)}
           aria-label={label}
           title={label}
-          className={`flex h-7 w-7 items-center justify-center rounded-[7px] text-fg-meta transition-colors hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35 ${hover}`}
+          className={`touch-target flex h-7 w-7 items-center justify-center rounded-[7px] text-fg-meta transition-colors hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35 ${hover}`}
         >
           <Glyph />
         </a>
