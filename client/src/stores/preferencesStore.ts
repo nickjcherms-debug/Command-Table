@@ -100,10 +100,6 @@ export const CARD_PREVIEW_HOVER_DELAY_MIN = 0;
 export const CARD_PREVIEW_HOVER_DELAY_MAX = 1000;
 export const CARD_PREVIEW_HOVER_DELAY_STEP = 50;
 export type HudLayout = "inline" | "floating";
-/** Which player HUD the table shows: the original plate (`"classic"`), or the
- *  plate plus the grimoire ledger listing every tracker (`"grimoire"`). */
-export type HudStyle = "classic" | "grimoire";
-export const HUD_STYLES: HudStyle[] = ["classic", "grimoire"];
 /** Which table the hub games (Digimon, Lorcana, One Piece) show: the original
  *  table (`"classic"`), or the Arcana layout built from the HUD mock-ups
  *  (`"arcana"`). Magic keeps its own HUD settings and ignores this. */
@@ -344,7 +340,6 @@ function buildDefaultPreferences(): PreferencesState {
     unCardActionsEnabled: false,
     confirmActivations: false,
     experimentalTournamentsEnabled: false,
-    hudStyle: "classic",
     hubTableLayout: "arcana",
     attackAnimations: false,
     masterVolume: 100,
@@ -451,8 +446,6 @@ interface PreferencesState {
   confirmActivations: boolean;
   /** Whether the in-progress tournament UI appears in app navigation. */
   experimentalTournamentsEnabled: boolean;
-  /** Classic HUD or the grimoire ledger HUD. Classic stays the default. */
-  hudStyle: HudStyle;
   /** Table layout for the hub games. The Arcana layout is the default; the
    *  original table stays one switch away. */
   hubTableLayout: HubTableLayout;
@@ -601,7 +594,6 @@ interface PreferencesActions {
   setUnCardActionsEnabled: (enabled: boolean) => void;
   setConfirmActivations: (enabled: boolean) => void;
   setExperimentalTournamentsEnabled: (enabled: boolean) => void;
-  setHudStyle: (style: HudStyle) => void;
   setHubTableLayout: (layout: HubTableLayout) => void;
   setAttackAnimations: (enabled: boolean) => void;
   setMasterVolume: (vol: number) => void;
@@ -774,7 +766,6 @@ export const usePreferencesStore = create<PreferencesState & PreferencesActions>
       setUnCardActionsEnabled: (enabled) => set({ unCardActionsEnabled: enabled }),
       setConfirmActivations: (enabled) => set({ confirmActivations: enabled }),
       setExperimentalTournamentsEnabled: (enabled) => set({ experimentalTournamentsEnabled: enabled }),
-      setHudStyle: (style) => set({ hudStyle: style }),
       setHubTableLayout: (layout) => set({ hubTableLayout: layout }),
       setAttackAnimations: (enabled) => set({ attackAnimations: enabled }),
       setMasterVolume: (vol) => set({ masterVolume: vol }),
@@ -981,7 +972,7 @@ export const usePreferencesStore = create<PreferencesState & PreferencesActions>
     }),
     {
       name: "phase-preferences",
-      version: 45,
+      version: 46,
       // v0 → v1: flat aiDifficulty + aiDeckName become aiSeats[0].
       // v1 → v2: discrete animationSpeed/combatPacing enums become numeric
       //          animationSpeedMultiplier/combatPacingMultiplier.
@@ -1091,6 +1082,8 @@ export const usePreferencesStore = create<PreferencesState & PreferencesActions>
       //          shallow merge gives existing users the new default too.
       // v44 → v45: Add hubTableLayout. Everyone gets "arcana" through the
       //          shallow merge; "classic" brings back the original tables.
+      // v45 → v46: Remove hudStyle with the grimoire ledger; every table shows
+      //          the classic HUD, so the saved choice is dropped.
       migrate: (persisted: unknown, version: number) => {
         if (!persisted || typeof persisted !== "object") return persisted;
         let migrated = persisted as Record<string, unknown>;
@@ -1342,6 +1335,11 @@ export const usePreferencesStore = create<PreferencesState & PreferencesActions>
               pacingMultipliers: { ...(pacing as Record<string, number>), banners: defaultPacingMultipliers().banners },
             };
           }
+        }
+
+        if (version < 46 && "hudStyle" in migrated) {
+          const { hudStyle: _removed, ...rest } = migrated;
+          migrated = rest;
         }
 
         return {
