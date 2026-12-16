@@ -1,0 +1,34 @@
+{
+  "search": {
+    "title": "Wyszukiwanie kart"
+  },
+  "view": {
+    "label": "Widok talii",
+    "stacks": "Stosy",
+    "list": "Lista"
+  },
+  "check": {
+    "title": "Sprawdzenie talii",
+    "ok": "Ta talia spełnia zasady formatu.",
+    "problems": "Problemy: {{n}}",
+    "more": "i jeszcze {{n}}"
+  },
+  "empty": "Talia jest pusta. Dodaj karty z wyszukiwania.",
+  "banner": {
+    "name": "Nazwa talii",
+    "face": "{{name}}, karta przewodnia talii",
+    "cards": "Kart: {{n}}"
+  },
+  "count": {
+    "add": "Dodaj kopię {{name}}",
+    "remove": "Usuń kopię {{name}}"
+  },
+  "details": {
+    "close": "Zamknij",
+    "inDeck": "W talii: {{n}}",
+    "noRules": "Silnik nie ma jeszcze zasad dla tej karty, więc nie można nią zagrać."
+  },
+  "card": {
+    "noRules": "brak zasad"
+  }
+}

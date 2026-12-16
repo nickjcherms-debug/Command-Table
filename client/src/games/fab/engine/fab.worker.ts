@@ -4,6 +4,10 @@
 import type {
   CardInfo,
   CardSlot,
+  CustomDeck,
+  DeckCheck,
+  DeckSpec,
+  FabFormat,
   MatchSnapshot,
   PrebuiltDeck,
   Seat,
@@ -24,14 +28,19 @@ interface EngineSession {
 }
 
 interface EngineModule {
-  FabSession: new (config: { seed: string; decks: [string, string]; seats: [SeatSetup, SeatSetup] }) => EngineSession;
+  FabSession: new (config: { seed: string; decks: [DeckSpec, DeckSpec]; seats: [SeatSetup, SeatSetup] }) => EngineSession;
   seatView(session: EngineSession, seat: Seat): SeatView;
+  checkDeck(deck: CustomDeck, playable: ReadonlySet<string>): DeckCheck;
+  prebuiltAsCustom(deckId: string): CustomDeck;
+  importDeckText(text: string, name: string, format: FabFormat): { deck: CustomDeck | null; unknown: string[] };
+  exportDeckText(deck: CustomDeck): string;
   PREBUILT_DECKS: PrebuiltDeck[];
 }
 
 interface Loaded {
   engine: EngineModule;
   cards: Map<string, CardInfo>;
+  playable: Set<string>;
 }
 
 /** Bot think time between actions, so a person can follow what the bot does. */
@@ -57,7 +66,11 @@ function load(): Promise<Loaded> {
         return res.json() as Promise<{ cards: CardInfo[] }>;
       }),
     ]);
-    return { engine, cards: new Map(db.cards.map((card) => [card.id, card])) };
+    return {
+      engine,
+      cards: new Map(db.cards.map((card) => [card.id, card])),
+      playable: new Set(db.cards.filter((card) => card.playable).map((card) => card.id)),
+    };
   })();
   return loading;
 }
@@ -128,6 +141,16 @@ async function handle(request: WorkerRequest): Promise<unknown> {
   switch (request.type) {
     case "decks":
       return loaded.engine.PREBUILT_DECKS;
+    case "cards":
+      return [...loaded.cards.values()];
+    case "check":
+      return loaded.engine.checkDeck(request.deck, loaded.playable);
+    case "prebuilt":
+      return loaded.engine.prebuiltAsCustom(request.deckId);
+    case "import":
+      return loaded.engine.importDeckText(request.text, request.name, request.format);
+    case "export":
+      return loaded.engine.exportDeckText(request.deck);
     case "start": {
       clearTimeout(botTimer);
       botStalls = 0;

@@ -20,7 +20,9 @@
     "playerOne": "玩家 1",
     "playerTwo": "玩家 2",
     "ai": "AI",
-    "disclaimer": "非官方粉丝预览。Flesh and Blood 及其卡牌和插画归 Legend Story Studios 所有。卡牌图片来自 tcg.online。"
+    "disclaimer": "非官方粉丝预览。Flesh and Blood 及其卡牌和插画归 Legend Story Studios 所有。卡牌图片来自 tcg.online。",
+    "yourDecks": "你的套牌",
+    "buildDecks": "组建和编辑套牌"
   },
   "handoff": {
     "title": "请把设备交给 {{name}}",
@@ -86,5 +88,73 @@
     "all": "你的选择",
     "concede": "认输",
     "confirmConcede": "再点一次以认输"
+  },
+  "decks": {
+    "title": "Flesh and Blood 套牌",
+    "backToTable": "牌桌",
+    "yourDecks": "你的套牌",
+    "none": "还没有保存的套牌。在右侧开始一副吧。",
+    "untitled": "新套牌",
+    "imported": "导入的套牌",
+    "saved": "已保存",
+    "save": "保存套牌",
+    "close": "关闭",
+    "edit": "编辑",
+    "delete": "删除",
+    "confirmDelete": "再点一次以删除",
+    "favorite": "收藏",
+    "unfavorite": "取消收藏",
+    "favoriteNamed": "收藏 {{name}}",
+    "unfavoriteNamed": "取消收藏 {{name}}",
+    "export": "导出文本",
+    "copy": "复制",
+    "done": "完成",
+    "new": "新套牌",
+    "format": "赛制",
+    "hero": "英雄",
+    "create": "创建套牌",
+    "fromPrebuilt": "从比赛套牌开始",
+    "openCopy": "打开副本",
+    "import": "导入牌表",
+    "importButton": "导入",
+    "importPlaceholder": "1x Rhinar, Reckless Rampage\n1x Romping Club\n3x Pack Hunt (red)",
+    "importSkipped": "跳过了引擎不认识的 {{n}} 行：{{lines}}",
+    "cardCount": "{{n}} 张",
+    "legal": "符合赛制规则",
+    "notLegal": "不符合赛制规则",
+    "random": "随机",
+    "unknownCard": "引擎不认识 {{name}}",
+    "noRules": "{{name}} 暂无规则",
+    "formats": {
+      "classic-constructed": "Classic Constructed",
+      "silver-age": "Silver Age"
+    },
+    "pitch": {
+      "red": "红（献祭 1）",
+      "yellow": "黄（献祭 2）",
+      "blue": "蓝（献祭 3）"
+    },
+    "groups": {
+      "weapons": "武器",
+      "equipment": "装备",
+      "attacks": "攻击",
+      "actions": "非攻击行动",
+      "reactions": "反应",
+      "instants": "瞬间",
+      "other": "其他"
+    },
+    "search": {
+      "title": "查找卡牌",
+      "query": "名称或文字",
+      "placeholder": "例如 go again",
+      "type": "卡牌类型",
+      "pitch": "献祭",
+      "any": "全部",
+      "forHero": "只看 {{hero}} 能用的牌",
+      "playableOnly": "只看引擎有规则的牌",
+      "found": "{{n}} 张",
+      "showing": "显示 {{n}} 张中的 {{shown}} 张；请缩小搜索",
+      "add": "添加 {{name}}（套牌中 {{n}} 张）"
+    }
   }
 }

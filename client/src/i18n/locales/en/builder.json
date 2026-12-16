@@ -1,0 +1,34 @@
+{
+  "search": {
+    "title": "Card search"
+  },
+  "view": {
+    "label": "Deck view",
+    "stacks": "Stacks",
+    "list": "List"
+  },
+  "check": {
+    "title": "Deck check",
+    "ok": "This deck meets the format's rules.",
+    "problems": "{{n}} problems",
+    "more": "and {{n}} more"
+  },
+  "empty": "The deck is empty. Add cards from the search.",
+  "banner": {
+    "name": "Deck name",
+    "face": "{{name}}, the deck's face card",
+    "cards": "{{n}} cards"
+  },
+  "count": {
+    "add": "Add a copy of {{name}}",
+    "remove": "Remove a copy of {{name}}"
+  },
+  "details": {
+    "close": "Close",
+    "inDeck": "{{n}} in deck",
+    "noRules": "The engine has no rules for this card yet, so it can't be played."
+  },
+  "card": {
+    "noRules": "no rules yet"
+  }
+}

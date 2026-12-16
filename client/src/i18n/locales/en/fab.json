@@ -20,7 +20,9 @@
     "playerOne": "Player 1",
     "playerTwo": "Player 2",
     "ai": "AI",
-    "disclaimer": "Unofficial fan preview. Flesh and Blood, its cards and art belong to Legend Story Studios. Card images load from tcg.online."
+    "disclaimer": "Unofficial fan preview. Flesh and Blood, its cards and art belong to Legend Story Studios. Card images load from tcg.online.",
+    "yourDecks": "Your decks",
+    "buildDecks": "Build and edit decks"
   },
   "handoff": {
     "title": "Pass the device to {{name}}",
@@ -86,5 +88,73 @@
     "all": "Your choices",
     "concede": "Concede",
     "confirmConcede": "Tap again to concede"
+  },
+  "decks": {
+    "title": "Flesh and Blood decks",
+    "backToTable": "Table",
+    "yourDecks": "Your decks",
+    "none": "No saved decks yet. Start one on the right.",
+    "untitled": "New deck",
+    "imported": "Imported deck",
+    "saved": "Saved",
+    "save": "Save deck",
+    "close": "Close",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirmDelete": "Tap again to delete",
+    "favorite": "Favorite",
+    "unfavorite": "Unfavorite",
+    "favoriteNamed": "Favorite {{name}}",
+    "unfavoriteNamed": "Unfavorite {{name}}",
+    "export": "Export text",
+    "copy": "Copy",
+    "done": "Done",
+    "new": "New deck",
+    "format": "Format",
+    "hero": "Hero",
+    "create": "Create deck",
+    "fromPrebuilt": "Start from a tournament deck",
+    "openCopy": "Open a copy",
+    "import": "Import a deck list",
+    "importButton": "Import",
+    "importPlaceholder": "1x Rhinar, Reckless Rampage\n1x Romping Club\n3x Pack Hunt (red)",
+    "importSkipped": "Skipped {{n}} lines the engine doesn't know: {{lines}}",
+    "cardCount": "{{n}} cards",
+    "legal": "Meets format rules",
+    "notLegal": "breaks format rules",
+    "random": "Random",
+    "unknownCard": "The engine doesn't know {{name}}",
+    "noRules": "No rules yet for {{name}}",
+    "formats": {
+      "classic-constructed": "Classic Constructed",
+      "silver-age": "Silver Age"
+    },
+    "pitch": {
+      "red": "Red (pitch 1)",
+      "yellow": "Yellow (pitch 2)",
+      "blue": "Blue (pitch 3)"
+    },
+    "groups": {
+      "weapons": "Weapons",
+      "equipment": "Equipment",
+      "attacks": "Attacks",
+      "actions": "Non-attack actions",
+      "reactions": "Reactions",
+      "instants": "Instants",
+      "other": "Other"
+    },
+    "search": {
+      "title": "Find cards",
+      "query": "Name or text",
+      "placeholder": "e.g. go again",
+      "type": "Card type",
+      "pitch": "Pitch",
+      "any": "Any",
+      "forHero": "Only cards {{hero}} can use",
+      "playableOnly": "Only cards with rules in the engine",
+      "found": "{{n}} cards",
+      "showing": "Showing {{shown}} of {{n}}; narrow the search",
+      "add": "Add {{name}} ({{n}} in deck)"
+    }
   }
 }

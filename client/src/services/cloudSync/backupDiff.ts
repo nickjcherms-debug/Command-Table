@@ -44,6 +44,8 @@ function portablePayload(b: PhaseBackup) {
     feedDeckOrigins: portable.feedDeckOrigins,
     // Only when present, so profiles without Digimon decks keep their existing digest.
     ...(portable.digimonDecks != null ? { digimonDecks: portable.digimonDecks } : {}),
+    // Likewise for the hub games' decks.
+    ...(portable.hubDecks != null ? { hubDecks: portable.hubDecks } : {}),
   };
 }
 
@@ -107,6 +109,7 @@ export function summarizeBackupDiff(
       localPayload.draftWorkspacePreferences !== remotePayload.draftWorkspacePreferences ||
       localPayload.deckFolders !== remotePayload.deckFolders ||
       localPayload.digimonDecks !== remotePayload.digimonDecks ||
+      localPayload.hubDecks !== remotePayload.hubDecks ||
       localPayload.activeDeck !== remotePayload.activeDeck,
   };
 }

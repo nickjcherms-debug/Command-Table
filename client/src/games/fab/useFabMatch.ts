@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { FabEngine } from "./engine/FabEngine";
-import type { CardInfo, PrebuiltDeck, Seat, SeatSetup, SeatView } from "./engine/types";
+import type { CardInfo, DeckSpec, PrebuiltDeck, Seat, SeatSetup, SeatView } from "./engine/types";
 
 export type EngineStatus = "loading" | "ready" | "error";
 
@@ -39,9 +39,13 @@ export function useFabMatch() {
     };
   }, []);
 
-  const start = useCallback(async (deckIds: [string, string], seats: [SeatSetup, SeatSetup]) => {
+  const start = useCallback(async (decks: [DeckSpec, DeckSpec], seats: [SeatSetup, SeatSetup]) => {
     setViews(null);
-    await engineRef.current?.start(deckIds, seats);
+    try {
+      await engineRef.current?.start(decks, seats);
+    } catch (reason) {
+      setRejection(reason instanceof Error ? reason.message : String(reason));
+    }
   }, []);
 
   const act = useCallback((seat: Seat, index: number, stateId: number) => void engineRef.current?.act(seat, index, stateId), []);
@@ -52,5 +56,5 @@ export function useFabMatch() {
     setViews(null);
   }, []);
 
-  return { status, error, decks, cards, views, rejection, start, act, concede, leave };
+  return { engine: engineRef, status, error, decks, cards, views, rejection, start, act, concede, leave };
 }

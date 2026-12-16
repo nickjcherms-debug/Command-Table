@@ -6,8 +6,9 @@
 // so hands, arsenals and decks stay hidden.
 import { decodeFabCommand } from "../src/moves.ts";
 import { fleshAndBloodDeckCardLibrary } from "../../cards/src/deck-library.ts";
-import { createFabPracticeMatch } from "../src/automation/create-practice-match.ts";
 import { PRACTICE_PLAYER_1, PRACTICE_PLAYER_2 } from "../src/automation/sample-decks.ts";
+import { FabTestEngine } from "../src/testing/test-engine.ts";
+import { seatDeck, type DeckSpec } from "./decks.ts";
 import {
   chooseAutomatedAction,
   concedeCommand,
@@ -31,8 +32,8 @@ export type SeatConfig = { kind: "human" } | { kind: "bot"; level: BotLevel };
 
 export interface SessionConfig {
   seed: string;
-  /** Prebuilt deck ids (PREBUILT_DECKS). */
-  decks: [string, string];
+  /** A prebuilt deck id (PREBUILT_DECKS) or a custom deck, per seat. */
+  decks: [DeckSpec, DeckSpec];
   seats: [SeatConfig, SeatConfig];
   /** Who starts. Defaults to a seeded pick. */
   goingFirst?: Seat;
@@ -54,7 +55,7 @@ function seededSeat(seed: string): Seat {
   return (h >>> 0) % 2 === 0 ? "player_one" : "player_two";
 }
 
-type Runtime = ReturnType<typeof createFabPracticeMatch>["runtime"];
+type Runtime = ReturnType<FabTestEngine["getRuntime"]>;
 
 export class FabSession {
   readonly runtime: Runtime;
@@ -73,16 +74,23 @@ export class FabSession {
       autoOrderTriggers: true,
       autoSelectSingletonTargets: true,
     };
-    const match = createFabPracticeMatch(fleshAndBloodDeckCardLibrary, {
+    // The engine's own practice-match setup, with each seat's deck resolved
+    // and validated by the engine (prebuilt or custom alike).
+    const one = seatDeck(config.decks[0], config.seed);
+    const two = seatDeck(config.decks[1], `${config.seed}:p2`);
+    const engine = FabTestEngine.create({
       seed: config.seed,
-      player1DeckId: config.decks[0],
-      player2DeckId: config.decks[1],
+      player1Id: PRACTICE_PLAYER_1,
+      player2Id: PRACTICE_PLAYER_2,
       firstPlayerId: PLAYER_IDS[config.goingFirst ?? seededSeat(config.seed)],
+      player1: one.player,
+      player2: two.player,
+      cardDefinitions: { ...one.cardDefinitions, ...two.cardDefinitions },
       automation: {
         automationPreferences: { [PRACTICE_PLAYER_1]: automation, [PRACTICE_PLAYER_2]: automation },
       },
     });
-    this.runtime = match.runtime;
+    this.runtime = engine.getRuntime();
     this.#rng = seedFromString(config.seed);
     this.#drain();
   }
@@ -237,7 +245,7 @@ export function playSessionBotMatch({
   actionLimit = 3000,
 }: {
   seed: string;
-  decks: [string, string];
+  decks: [DeckSpec, DeckSpec];
   actionLimit?: number;
 }) {
   const session = new FabSession({

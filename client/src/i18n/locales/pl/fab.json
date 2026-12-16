@@ -20,7 +20,9 @@
     "playerOne": "Gracz 1",
     "playerTwo": "Gracz 2",
     "ai": "SI",
-    "disclaimer": "Nieoficjalny podgląd fanowski. Flesh and Blood, jego karty i grafiki należą do Legend Story Studios. Obrazy kart są wczytywane z tcg.online."
+    "disclaimer": "Nieoficjalny podgląd fanowski. Flesh and Blood, jego karty i grafiki należą do Legend Story Studios. Obrazy kart są wczytywane z tcg.online.",
+    "yourDecks": "Twoje talie",
+    "buildDecks": "Buduj i edytuj talie"
   },
   "handoff": {
     "title": "Przekaż urządzenie graczowi {{name}}",
@@ -86,5 +88,73 @@
     "all": "Twoje opcje",
     "concede": "Poddaj się",
     "confirmConcede": "Dotknij ponownie, aby się poddać"
+  },
+  "decks": {
+    "title": "Talie Flesh and Blood",
+    "backToTable": "Stół",
+    "yourDecks": "Twoje talie",
+    "none": "Brak zapisanych talii. Zacznij nową po prawej.",
+    "untitled": "Nowa talia",
+    "imported": "Zaimportowana talia",
+    "saved": "Zapisano",
+    "save": "Zapisz talię",
+    "close": "Zamknij",
+    "edit": "Edytuj",
+    "delete": "Usuń",
+    "confirmDelete": "Dotknij ponownie, aby usunąć",
+    "favorite": "Ulubiona",
+    "unfavorite": "Usuń z ulubionych",
+    "favoriteNamed": "Dodaj {{name}} do ulubionych",
+    "unfavoriteNamed": "Usuń {{name}} z ulubionych",
+    "export": "Eksportuj tekst",
+    "copy": "Kopiuj",
+    "done": "Gotowe",
+    "new": "Nowa talia",
+    "format": "Format",
+    "hero": "Bohater",
+    "create": "Utwórz talię",
+    "fromPrebuilt": "Zacznij od talii turniejowej",
+    "openCopy": "Otwórz kopię",
+    "import": "Importuj listę",
+    "importButton": "Importuj",
+    "importPlaceholder": "1x Rhinar, Reckless Rampage\n1x Romping Club\n3x Pack Hunt (red)",
+    "importSkipped": "Pominięto {{n}} wierszy nieznanych silnikowi: {{lines}}",
+    "cardCount": "{{n}} kart",
+    "legal": "Spełnia zasady formatu",
+    "notLegal": "łamie zasady formatu",
+    "random": "Losowa",
+    "unknownCard": "Silnik nie zna karty {{name}}",
+    "noRules": "Brak jeszcze zasad dla {{name}}",
+    "formats": {
+      "classic-constructed": "Classic Constructed",
+      "silver-age": "Silver Age"
+    },
+    "pitch": {
+      "red": "Czerwona (pitch 1)",
+      "yellow": "Żółta (pitch 2)",
+      "blue": "Niebieska (pitch 3)"
+    },
+    "groups": {
+      "weapons": "Broń",
+      "equipment": "Ekwipunek",
+      "attacks": "Ataki",
+      "actions": "Akcje bez ataku",
+      "reactions": "Reakcje",
+      "instants": "Natychmiastowe",
+      "other": "Inne"
+    },
+    "search": {
+      "title": "Szukaj kart",
+      "query": "Nazwa lub tekst",
+      "placeholder": "np. go again",
+      "type": "Typ karty",
+      "pitch": "Pitch",
+      "any": "Dowolny",
+      "forHero": "Tylko karty dostępne dla {{hero}}",
+      "playableOnly": "Tylko karty z zasadami w silniku",
+      "found": "{{n}} kart",
+      "showing": "Pokazano {{shown}} z {{n}}; zawęź wyszukiwanie",
+      "add": "Dodaj {{name}} ({{n}} w talii)"
+    }
   }
 }

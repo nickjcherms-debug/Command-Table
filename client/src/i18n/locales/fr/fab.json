@@ -20,7 +20,9 @@
     "playerOne": "Joueur 1",
     "playerTwo": "Joueur 2",
     "ai": "IA",
-    "disclaimer": "Aperçu non officiel réalisé par des fans. Flesh and Blood, ses cartes et ses illustrations appartiennent à Legend Story Studios. Les images des cartes viennent de tcg.online."
+    "disclaimer": "Aperçu non officiel réalisé par des fans. Flesh and Blood, ses cartes et ses illustrations appartiennent à Legend Story Studios. Les images des cartes viennent de tcg.online.",
+    "yourDecks": "Vos decks",
+    "buildDecks": "Créer et modifier des decks"
   },
   "handoff": {
     "title": "Passez l'appareil à {{name}}",
@@ -86,5 +88,73 @@
     "all": "Vos choix",
     "concede": "Abandonner",
     "confirmConcede": "Touchez encore pour abandonner"
+  },
+  "decks": {
+    "title": "Decks Flesh and Blood",
+    "backToTable": "Table",
+    "yourDecks": "Vos decks",
+    "none": "Aucun deck enregistré. Commencez-en un à droite.",
+    "untitled": "Nouveau deck",
+    "imported": "Deck importé",
+    "saved": "Enregistré",
+    "save": "Enregistrer le deck",
+    "close": "Fermer",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "confirmDelete": "Touchez encore pour supprimer",
+    "favorite": "Favori",
+    "unfavorite": "Retirer des favoris",
+    "favoriteNamed": "Mettre {{name}} en favori",
+    "unfavoriteNamed": "Retirer {{name}} des favoris",
+    "export": "Exporter en texte",
+    "copy": "Copier",
+    "done": "Terminé",
+    "new": "Nouveau deck",
+    "format": "Format",
+    "hero": "Héros",
+    "create": "Créer le deck",
+    "fromPrebuilt": "Partir d'un deck de tournoi",
+    "openCopy": "Ouvrir une copie",
+    "import": "Importer une liste",
+    "importButton": "Importer",
+    "importPlaceholder": "1x Rhinar, Reckless Rampage\n1x Romping Club\n3x Pack Hunt (red)",
+    "importSkipped": "{{n}} lignes inconnues du moteur ignorées : {{lines}}",
+    "cardCount": "{{n}} cartes",
+    "legal": "Respecte les règles du format",
+    "notLegal": "enfreint les règles du format",
+    "random": "Aléatoire",
+    "unknownCard": "Le moteur ne connaît pas {{name}}",
+    "noRules": "Pas encore de règles pour {{name}}",
+    "formats": {
+      "classic-constructed": "Classic Constructed",
+      "silver-age": "Silver Age"
+    },
+    "pitch": {
+      "red": "Rouge (pitch 1)",
+      "yellow": "Jaune (pitch 2)",
+      "blue": "Bleu (pitch 3)"
+    },
+    "groups": {
+      "weapons": "Armes",
+      "equipment": "Équipement",
+      "attacks": "Attaques",
+      "actions": "Actions sans attaque",
+      "reactions": "Réactions",
+      "instants": "Instantanés",
+      "other": "Autres"
+    },
+    "search": {
+      "title": "Chercher des cartes",
+      "query": "Nom ou texte",
+      "placeholder": "ex. go again",
+      "type": "Type de carte",
+      "pitch": "Pitch",
+      "any": "Tous",
+      "forHero": "Seulement les cartes utilisables par {{hero}}",
+      "playableOnly": "Seulement les cartes gérées par le moteur",
+      "found": "{{n}} cartes",
+      "showing": "{{shown}} sur {{n}} affichées ; affinez la recherche",
+      "add": "Ajouter {{name}} ({{n}} dans le deck)"
+    }
   }
 }

@@ -185,11 +185,30 @@ export function checkSeatSession(engine, seed, decks) {
   return summary;
 }
 
+/**
+ * Custom decks: every prebuilt deck opened as a custom deck round-trips
+ * through text export and import, and a person plays a session with two of them.
+ */
+export function checkCustomDecks(engine) {
+  for (const prebuilt of engine.PREBUILT_DECKS) {
+    const custom = engine.prebuiltAsCustom(prebuilt.id);
+    const back = engine.importDeckText(engine.exportDeckText(custom), custom.name, custom.format);
+    const count = (deck) => deck.cards.reduce((sum, card) => sum + card.count, 0);
+    if (!back.deck || back.unknown.length || back.deck.heroId !== custom.heroId || count(back.deck) !== count(custom)) {
+      throw new Error(`${prebuilt.id}: the deck did not survive export and import (${back.unknown.join(", ")})`);
+    }
+  }
+  const decks = [engine.prebuiltAsCustom(engine.PREBUILT_DECKS[0].id), engine.prebuiltAsCustom(engine.PREBUILT_DECKS[1].id)];
+  checkSeatSession(engine, "commandtable-smoke-custom", decks);
+  console.log(`[fab] custom decks: ${engine.PREBUILT_DECKS.length} round trips`);
+}
+
 async function smoke(engine) {
   for (const [i, seed] of ["commandtable-smoke-1", "commandtable-smoke-2"].entries()) {
     checkMatch(`node bot match ${i + 1}`, engine.playBotMatch({ seed, decks: [engine.PREBUILT_DECKS[i].id, engine.PREBUILT_DECKS[i + 2].id] }));
   }
   checkSeatSession(engine, "commandtable-smoke-session", [engine.PREBUILT_DECKS[5].id, engine.PREBUILT_DECKS[9].id]);
+  checkCustomDecks(engine);
   const { chromium } = require(process.env.FAB_PLAYWRIGHT ?? "playwright");
   const { createServer } = await import("node:http");
   const page = `<script type="module">

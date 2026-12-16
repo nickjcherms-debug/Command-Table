@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
+import { loadHubDecks, type SavedHubDeck } from "../../services/hubDecks";
 import { useMemberStore } from "../../stores/memberStore";
-import type { BotLevel, PrebuiltDeck, Seat, SeatSetup } from "./engine/types";
+import type { BotLevel, CustomDeck, DeckSpec, PrebuiltDeck, Seat, SeatSetup } from "./engine/types";
 import { FabTable } from "./table/FabTable";
 import { useFabMatch } from "./useFabMatch";
 
@@ -12,6 +13,7 @@ const LEVELS: BotLevel[] = ["easy", "normal", "hard"];
 
 interface Setup {
   mode: Mode;
+  /** "prebuilt:<id>" or "saved:<id>" per seat. */
   deckIds: [string, string];
   level: BotLevel;
 }
@@ -34,11 +36,21 @@ export function FabPage() {
   const [shownSeat, setShownSeat] = useState<Seat>("player_one");
   const [handoffTo, setHandoffTo] = useState<Seat | null>(null);
   const groups = useMemo(() => byHero(engine.decks), [engine.decks]);
+  const [saved] = useState<SavedHubDeck[]>(() => loadHubDecks("fab"));
 
   useEffect(() => {
     if (setup || engine.decks.length === 0) return;
-    setSetup({ mode: "ai", deckIds: [engine.decks[0]!.id, engine.decks[1]?.id ?? engine.decks[0]!.id], level: "normal" });
-  }, [engine.decks, setup]);
+    const first = saved[0] ? `saved:${saved[0].id}` : `prebuilt:${engine.decks[0]!.id}`;
+    setSetup({ mode: "ai", deckIds: [first, `prebuilt:${engine.decks[1]?.id ?? engine.decks[0]!.id}`], level: "normal" });
+  }, [engine.decks, setup, saved]);
+
+  const specFor = (choice: string): DeckSpec => {
+    if (choice.startsWith("saved:")) {
+      const deck = saved.find((each) => each.id === choice.slice(6));
+      if (deck) return deck.deck as CustomDeck;
+    }
+    return choice.replace(/^prebuilt:/, "");
+  };
 
   const names: Record<Seat, string> = useMemo(
     () =>
@@ -57,7 +69,7 @@ export function FabPage() {
     setShownSeat("player_one");
     setHandoffTo(null);
     setPlaying(true);
-    await engine.start(setup.deckIds, seats);
+    await engine.start([specFor(setup.deckIds[0]), specFor(setup.deckIds[1])], seats);
   };
 
   // Same device: when the engine waits on the other person, cover the table
@@ -124,10 +136,19 @@ export function FabPage() {
                   setSetup({ ...setup, deckIds });
                 }}
               >
+                {saved.length > 0 && (
+                  <optgroup label={t("setup.yourDecks")}>
+                    {saved.map((deck) => (
+                      <option key={deck.id} value={`saved:${deck.id}`}>
+                        {deck.favorite ? "★ " : ""}{deck.name}{deck.legal ? "" : ` (${t("decks.notLegal")})`}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
                 {groups.map(([hero, decks]) => (
                   <optgroup key={hero} label={hero}>
                     {decks.map((deck) => (
-                      <option key={deck.id} value={deck.id}>{deck.name}</option>
+                      <option key={deck.id} value={`prebuilt:${deck.id}`}>{deck.name}</option>
                     ))}
                   </optgroup>
                 ))}
@@ -145,6 +166,7 @@ export function FabPage() {
             </label>
           )}
           <button type="submit" className="min-h-12 rounded bg-[#8c2a24] font-semibold text-[#eee3dc] hover:bg-[#a8332b]">{t("setup.start")}</button>
+          <Link to="/fab/decks" className="flex min-h-11 items-center justify-center rounded border border-[#8c2a24] text-sm text-[#eee3dc] no-underline hover:bg-[#8c2a24]/30">{t("setup.buildDecks")}</Link>
           <p className="text-xs text-[#eee3dc]/60">{t("setup.disclaimer")}</p>
         </form>
       )}

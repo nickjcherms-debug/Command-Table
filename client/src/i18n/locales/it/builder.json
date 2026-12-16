@@ -1,0 +1,34 @@
+{
+  "search": {
+    "title": "Ricerca carte"
+  },
+  "view": {
+    "label": "Vista del mazzo",
+    "stacks": "Pile",
+    "list": "Elenco"
+  },
+  "check": {
+    "title": "Controllo del mazzo",
+    "ok": "Questo mazzo rispetta le regole del formato.",
+    "problems": "{{n}} problemi",
+    "more": "e altri {{n}}"
+  },
+  "empty": "Il mazzo è vuoto. Aggiungi carte dalla ricerca.",
+  "banner": {
+    "name": "Nome del mazzo",
+    "face": "{{name}}, la carta simbolo del mazzo",
+    "cards": "{{n}} carte"
+  },
+  "count": {
+    "add": "Aggiungi una copia di {{name}}",
+    "remove": "Togli una copia di {{name}}"
+  },
+  "details": {
+    "close": "Chiudi",
+    "inDeck": "{{n}} nel mazzo",
+    "noRules": "Il motore non ha ancora regole per questa carta, quindi non si può giocare."
+  },
+  "card": {
+    "noRules": "ancora senza regole"
+  }
+}
