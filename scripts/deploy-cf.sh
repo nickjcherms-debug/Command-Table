@@ -197,13 +197,13 @@ echo "Uploading engine WASM to R2 as $ENGINE_KEY..."
 rm -f "$ENGINE_BR"
 export ENGINE_WASM_URL="$R2_PUBLIC/$ENGINE_KEY"
 
-# --- Browser game engines (Digimon, Lorcana) -> R2 ---
+# --- Browser game engines (Digimon, Lorcana, Flesh and Blood) -> R2 ---
 # The deploy's engine steps (games/<game>/build.mjs --client) leave each bundle
-# (Digimon ~17 MB, Lorcana ~8.5 MB) in client/public/<game>/. Host them on R2
+# (Digimon ~17 MB, Lorcana ~8.5 MB, Flesh and Blood ~12 MB) in client/public/<game>/. Host them on R2
 # like the WASM above (the name carries the upstream commit, so it is immutable)
 # and keep only engine.json on the site, pointing at it; each game's worker
 # imports from `url` when present.
-for GAME in digimon lorcana; do
+for GAME in digimon lorcana fab; do
   GAME_MANIFEST="client/public/$GAME/engine.json"
   [ -f "$GAME_MANIFEST" ] || continue
   GAME_FILE="$(jq -r .file "$GAME_MANIFEST")"
@@ -218,6 +218,24 @@ for GAME in digimon lorcana; do
   jq --arg url "$R2_PUBLIC/$GAME_KEY" '. + {url: $url}' "$GAME_MANIFEST" > "$GAME_MANIFEST.tmp"
   mv "$GAME_MANIFEST.tmp" "$GAME_MANIFEST"
 done
+
+# The Flesh and Blood preview also ships its card database (~3 MB of JSON) next
+# to the engine; both carry the upstream commit in their names, so both are
+# immutable on R2, and engine.json gains `cardsUrl` alongside `url`.
+FAB_MANIFEST="client/public/fab/engine.json"
+if [ -f "$FAB_MANIFEST" ]; then
+  FAB_CARDS="$(jq -r .cards "$FAB_MANIFEST")"
+  FAB_CARDS_KEY="fab/$FAB_CARDS"
+  FAB_CARDS_BR="$(mktemp)"
+  brotli -q 9 -c "client/public/fab/$FAB_CARDS" > "$FAB_CARDS_BR"
+  echo "Uploading Flesh and Blood card database to R2 as $FAB_CARDS_KEY..."
+  (cd client && pnpm wrangler r2 object put "$R2_BUCKET/$FAB_CARDS_KEY" --file "$FAB_CARDS_BR" \
+    --content-type application/json --content-encoding br \
+    --cache-control "public, max-age=31536000, immutable" --remote)
+  rm -f "$FAB_CARDS_BR" "client/public/fab/$FAB_CARDS"
+  jq --arg url "$R2_PUBLIC/$FAB_CARDS_KEY" '. + {cardsUrl: $url}' "$FAB_MANIFEST" > "$FAB_MANIFEST.tmp"
+  mv "$FAB_MANIFEST.tmp" "$FAB_MANIFEST"
+fi
 
 # --- Frontend build ---
 echo "Building frontend..."

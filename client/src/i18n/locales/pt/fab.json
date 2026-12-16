@@ -1,0 +1,90 @@
+{
+  "backToHub": "Início",
+  "preview": "Prévia",
+  "leave": "Sair",
+  "loading": "Carregando o motor de Flesh and Blood…",
+  "shuffling": "Embaralhando os decks…",
+  "engineError": "O motor de Flesh and Blood não pôde iniciar: {{error}}",
+  "setup": {
+    "mode": "Jogar",
+    "vsAi": "Contra a IA",
+    "sameDevice": "Dois jogadores, um aparelho",
+    "deckFor": "Deck de {{name}}",
+    "level": "Força da IA",
+    "levels": {
+      "easy": "Fácil",
+      "normal": "Normal",
+      "hard": "Difícil (conforme o herói)"
+    },
+    "start": "Começar partida",
+    "playerOne": "Jogador 1",
+    "playerTwo": "Jogador 2",
+    "ai": "IA",
+    "disclaimer": "Prévia não oficial feita por fãs. Flesh and Blood, seus cards e artes pertencem à Legend Story Studios. As imagens dos cards vêm do tcg.online."
+  },
+  "handoff": {
+    "title": "Passe o aparelho para {{name}}",
+    "ready": "Sou {{name}}, mostrar minha mesa"
+  },
+  "hud": {
+    "deciding": "decidindo…",
+    "lifeLabel": "{{n}} de vida",
+    "points": "{{ap}} de ação · {{res}} de recurso",
+    "counts": "Mão {{hand}} · Deck {{deck}} · Cemitério {{grave}}"
+  },
+  "zone": {
+    "theirSide": "Lado de {{name}}",
+    "yourSide": "Seu lado",
+    "yourHand": "Sua mão",
+    "combat": "Cadeia de combate",
+    "chainLink": "Elo {{n}}",
+    "noCombat": "Sem combate",
+    "stack": "Pilha",
+    "weapons": "Armas",
+    "equipment": "Equipamento",
+    "arena": "Arena",
+    "arsenal": "Arsenal",
+    "pitch": "Zona de pitch",
+    "graveyard": "Cemitério"
+  },
+  "combat": {
+    "power": "{{n}} de poder",
+    "attacking": "{{attacker}} ataca {{defender}}"
+  },
+  "status": {
+    "turn": "Turno {{turn}} · {{name}}",
+    "yourDecision": "Sua vez",
+    "waiting": "Aguardando {{name}}",
+    "won": "Você venceu!",
+    "lost": "Você perdeu",
+    "ended": "Fim de jogo",
+    "rejected": "O motor recusou: {{reason}}"
+  },
+  "endReason": {
+    "life": "Um herói chegou a 0 de vida",
+    "concede": "Um jogador desistiu"
+  },
+  "card": {
+    "faceDown": "Card virado para baixo",
+    "unknown": "um card",
+    "tapped": "virado",
+    "power": "{{n}} de poder",
+    "defense": "{{n}} de defesa",
+    "canAct": "tem ações"
+  },
+  "stat": {
+    "cost": "Custo {{n}}",
+    "pitch": "Pitch {{n}}",
+    "power": "Poder {{n}}",
+    "defense": "Defesa {{n}}",
+    "life": "Vida {{n}}",
+    "intellect": "Intelecto {{n}}"
+  },
+  "action": {
+    "pickCard": "Escolha um card em destaque para ver o que ele pode fazer.",
+    "forCard": "Este card",
+    "all": "Suas opções",
+    "concede": "Desistir",
+    "confirmConcede": "Toque de novo para desistir"
+  }
+}

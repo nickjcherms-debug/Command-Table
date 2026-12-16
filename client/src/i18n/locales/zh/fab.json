@@ -1,0 +1,90 @@
+{
+  "backToHub": "大厅",
+  "preview": "预览",
+  "leave": "离开",
+  "loading": "正在加载 Flesh and Blood 引擎…",
+  "shuffling": "正在洗牌…",
+  "engineError": "Flesh and Blood 引擎无法启动：{{error}}",
+  "setup": {
+    "mode": "游戏",
+    "vsAi": "对战 AI",
+    "sameDevice": "双人同设备",
+    "deckFor": "{{name}} 的套牌",
+    "level": "AI 强度",
+    "levels": {
+      "easy": "简单",
+      "normal": "普通",
+      "hard": "困难（按英雄）"
+    },
+    "start": "开始对局",
+    "playerOne": "玩家 1",
+    "playerTwo": "玩家 2",
+    "ai": "AI",
+    "disclaimer": "非官方粉丝预览。Flesh and Blood 及其卡牌和插画归 Legend Story Studios 所有。卡牌图片来自 tcg.online。"
+  },
+  "handoff": {
+    "title": "请把设备交给 {{name}}",
+    "ready": "我是 {{name}}，显示我的牌桌"
+  },
+  "hud": {
+    "deciding": "思考中…",
+    "lifeLabel": "{{n}} 点生命",
+    "points": "行动 {{ap}} · 资源 {{res}}",
+    "counts": "手牌 {{hand}} · 牌库 {{deck}} · 坟墓场 {{grave}}"
+  },
+  "zone": {
+    "theirSide": "{{name}} 的场地",
+    "yourSide": "你的场地",
+    "yourHand": "你的手牌",
+    "combat": "战斗链",
+    "chainLink": "链接 {{n}}",
+    "noCombat": "无战斗",
+    "stack": "堆叠",
+    "weapons": "武器",
+    "equipment": "装备",
+    "arena": "竞技场",
+    "arsenal": "军械库",
+    "pitch": "献祭区",
+    "graveyard": "坟墓场"
+  },
+  "combat": {
+    "power": "力量 {{n}}",
+    "attacking": "{{attacker}} 攻击 {{defender}}"
+  },
+  "status": {
+    "turn": "第 {{turn}} 回合 · {{name}}",
+    "yourDecision": "轮到你了",
+    "waiting": "等待 {{name}}",
+    "won": "你赢了！",
+    "lost": "你输了",
+    "ended": "游戏结束",
+    "rejected": "引擎拒绝了该操作：{{reason}}"
+  },
+  "endReason": {
+    "life": "有英雄的生命降至 0",
+    "concede": "有玩家认输"
+  },
+  "card": {
+    "faceDown": "背面朝上的牌",
+    "unknown": "一张牌",
+    "tapped": "已横置",
+    "power": "力量 {{n}}",
+    "defense": "防御 {{n}}",
+    "canAct": "可行动"
+  },
+  "stat": {
+    "cost": "费用 {{n}}",
+    "pitch": "献祭 {{n}}",
+    "power": "力量 {{n}}",
+    "defense": "防御 {{n}}",
+    "life": "生命 {{n}}",
+    "intellect": "智力 {{n}}"
+  },
+  "action": {
+    "pickCard": "选择发光的牌，查看它能做什么。",
+    "forCard": "这张牌",
+    "all": "你的选择",
+    "concede": "认输",
+    "confirmConcede": "再点一次以认输"
+  }
+}

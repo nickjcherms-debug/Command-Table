@@ -1,0 +1,90 @@
+{
+  "backToHub": "Hub",
+  "preview": "Preview",
+  "leave": "Leave",
+  "loading": "Loading the Flesh and Blood engine…",
+  "shuffling": "Shuffling decks…",
+  "engineError": "The Flesh and Blood engine could not start: {{error}}",
+  "setup": {
+    "mode": "Play",
+    "vsAi": "Against the AI",
+    "sameDevice": "Two players, one device",
+    "deckFor": "Deck for {{name}}",
+    "level": "AI strength",
+    "levels": {
+      "easy": "Easy",
+      "normal": "Normal",
+      "hard": "Hard (hero-aware)"
+    },
+    "start": "Start match",
+    "playerOne": "Player 1",
+    "playerTwo": "Player 2",
+    "ai": "AI",
+    "disclaimer": "Unofficial fan preview. Flesh and Blood, its cards and art belong to Legend Story Studios. Card images load from tcg.online."
+  },
+  "handoff": {
+    "title": "Pass the device to {{name}}",
+    "ready": "I'm {{name}}, show my table"
+  },
+  "hud": {
+    "deciding": "deciding…",
+    "lifeLabel": "{{n}} life",
+    "points": "{{ap}} action · {{res}} resource",
+    "counts": "Hand {{hand}} · Deck {{deck}} · Graveyard {{grave}}"
+  },
+  "zone": {
+    "theirSide": "{{name}}'s side",
+    "yourSide": "Your side",
+    "yourHand": "Your hand",
+    "combat": "Combat chain",
+    "chainLink": "Chain link {{n}}",
+    "noCombat": "No combat",
+    "stack": "Stack",
+    "weapons": "Weapons",
+    "equipment": "Equipment",
+    "arena": "Arena",
+    "arsenal": "Arsenal",
+    "pitch": "Pitch",
+    "graveyard": "Graveyard"
+  },
+  "combat": {
+    "power": "{{n}} power",
+    "attacking": "{{attacker}} attacks {{defender}}"
+  },
+  "status": {
+    "turn": "Turn {{turn}} · {{name}}",
+    "yourDecision": "Your move",
+    "waiting": "Waiting for {{name}}",
+    "won": "You won!",
+    "lost": "You lost",
+    "ended": "Game over",
+    "rejected": "The engine refused that: {{reason}}"
+  },
+  "endReason": {
+    "life": "A hero reached 0 life",
+    "concede": "A player conceded"
+  },
+  "card": {
+    "faceDown": "Face-down card",
+    "unknown": "a card",
+    "tapped": "tapped",
+    "power": "{{n}} power",
+    "defense": "{{n}} defense",
+    "canAct": "has actions"
+  },
+  "stat": {
+    "cost": "Cost {{n}}",
+    "pitch": "Pitch {{n}}",
+    "power": "Power {{n}}",
+    "defense": "Defense {{n}}",
+    "life": "Life {{n}}",
+    "intellect": "Intellect {{n}}"
+  },
+  "action": {
+    "pickCard": "Pick a glowing card to see what it can do.",
+    "forCard": "This card",
+    "all": "Your choices",
+    "concede": "Concede",
+    "confirmConcede": "Tap again to concede"
+  }
+}

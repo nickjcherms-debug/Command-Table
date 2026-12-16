@@ -8,6 +8,7 @@ The [React client](../client/src/) owns routing and presentation. Each game's ru
 | Digimon | [Client and worker adapter](../client/src/games/digimon/) at `/digimon` | [Pinned Aegis browser build](digimon/README.md), including its deck and card APIs | [Digimon engine workflow](../.github/workflows/digimon-engine.yml) |
 | Lorcana | [Client and worker adapter](../client/src/games/lorcana/) at `/lorcana` | [Pinned Lorcana browser build](lorcana/README.md) from TheCardGoat's engine | [Lorcana engine workflow](../.github/workflows/lorcana-engine.yml) |
 | One Piece | [Preview](../client/src/games/onepiece/OnePiecePage.tsx) at `/onepiece` | [TypeScript rules worker](../client/src/games/onepiece/engine/) and [catalog and deck import](../client/src/games/onepiece/data/) built with the client | [Frontend PR checks](../.github/workflows/pr-checks.yml) |
+| Flesh and Blood | [Client and worker adapter](../client/src/games/fab/) at `/fab` | [Pinned Flesh and Blood browser build](fab/README.md) from TheCardGoat's engine, with its card database | [Flesh and Blood engine workflow](../.github/workflows/fab-engine.yml) |
 
 [`registry.json`](registry.json) lists all seven games, where each publishes its official rules, and where its cards and engine come from. The weekly [Game rules watch](../.github/workflows/game-rules-watch.yml) opens a PR when a rules document changes; engines are never changed automatically.
 

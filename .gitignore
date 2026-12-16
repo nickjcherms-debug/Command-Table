@@ -166,3 +166,6 @@ client/public/digimon/
 
 # Lorcana engine bundle, copied in by games/lorcana/build.mjs --client
 client/public/lorcana/
+
+# Flesh and Blood engine bundle and card database, copied in by games/fab/build.mjs --client
+client/public/fab/

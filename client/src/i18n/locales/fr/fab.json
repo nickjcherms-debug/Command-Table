@@ -1,0 +1,90 @@
+{
+  "backToHub": "Accueil",
+  "preview": "Aperçu",
+  "leave": "Quitter",
+  "loading": "Chargement du moteur Flesh and Blood…",
+  "shuffling": "Mélange des decks…",
+  "engineError": "Le moteur Flesh and Blood n'a pas pu démarrer : {{error}}",
+  "setup": {
+    "mode": "Jouer",
+    "vsAi": "Contre l'IA",
+    "sameDevice": "Deux joueurs, un appareil",
+    "deckFor": "Deck de {{name}}",
+    "level": "Niveau de l'IA",
+    "levels": {
+      "easy": "Facile",
+      "normal": "Normal",
+      "hard": "Difficile (selon le héros)"
+    },
+    "start": "Lancer la partie",
+    "playerOne": "Joueur 1",
+    "playerTwo": "Joueur 2",
+    "ai": "IA",
+    "disclaimer": "Aperçu non officiel réalisé par des fans. Flesh and Blood, ses cartes et ses illustrations appartiennent à Legend Story Studios. Les images des cartes viennent de tcg.online."
+  },
+  "handoff": {
+    "title": "Passez l'appareil à {{name}}",
+    "ready": "Je suis {{name}}, montrer ma table"
+  },
+  "hud": {
+    "deciding": "réfléchit…",
+    "lifeLabel": "{{n}} points de vie",
+    "points": "{{ap}} action · {{res}} ressource",
+    "counts": "Main {{hand}} · Deck {{deck}} · Cimetière {{grave}}"
+  },
+  "zone": {
+    "theirSide": "Côté de {{name}}",
+    "yourSide": "Votre côté",
+    "yourHand": "Votre main",
+    "combat": "Chaîne de combat",
+    "chainLink": "Maillon {{n}}",
+    "noCombat": "Pas de combat",
+    "stack": "Pile",
+    "weapons": "Armes",
+    "equipment": "Équipement",
+    "arena": "Arène",
+    "arsenal": "Arsenal",
+    "pitch": "Zone de pitch",
+    "graveyard": "Cimetière"
+  },
+  "combat": {
+    "power": "{{n}} de puissance",
+    "attacking": "{{attacker}} attaque {{defender}}"
+  },
+  "status": {
+    "turn": "Tour {{turn}} · {{name}}",
+    "yourDecision": "À vous",
+    "waiting": "En attente de {{name}}",
+    "won": "Vous avez gagné !",
+    "lost": "Vous avez perdu",
+    "ended": "Partie terminée",
+    "rejected": "Le moteur a refusé : {{reason}}"
+  },
+  "endReason": {
+    "life": "Un héros est tombé à 0 point de vie",
+    "concede": "Un joueur a abandonné"
+  },
+  "card": {
+    "faceDown": "Carte face cachée",
+    "unknown": "une carte",
+    "tapped": "engagée",
+    "power": "{{n}} de puissance",
+    "defense": "{{n}} de défense",
+    "canAct": "a des actions"
+  },
+  "stat": {
+    "cost": "Coût {{n}}",
+    "pitch": "Pitch {{n}}",
+    "power": "Puissance {{n}}",
+    "defense": "Défense {{n}}",
+    "life": "Vie {{n}}",
+    "intellect": "Intellect {{n}}"
+  },
+  "action": {
+    "pickCard": "Choisissez une carte en surbrillance pour voir ce qu'elle peut faire.",
+    "forCard": "Cette carte",
+    "all": "Vos choix",
+    "concede": "Abandonner",
+    "confirmConcede": "Touchez encore pour abandonner"
+  }
+}

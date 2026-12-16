@@ -58,7 +58,7 @@ const WORLDS: World[] = [
     emblem: (<><path d="M22 3L39 12.5V31.5L22 41L5 31.5V12.5Z" fill="none" stroke="#39ff88" strokeWidth="1.5" /><path d="M14 22H30M22 14V30" stroke="#22d3ee" strokeWidth="1.5" /><circle cx="14" cy="22" r="2.5" fill="#39ff88" /><circle cx="30" cy="22" r="2.5" fill="#39ff88" /><circle cx="22" cy="14" r="2.5" fill="#22d3ee" /><circle cx="22" cy="30" r="2.5" fill="#22d3ee" /></>),
   },
   {
-    key: "fab", name: "Flesh and Blood", status: "planned",
+    key: "fab", name: "Flesh and Blood", status: "preview",
     bg: "#1a1414", border: "#8c2a24", text: "#eee3dc", accent: "#ff8a7f",
     font: "font-display text-[24px]",
     emblem: (<><path d="M22 4L38 10V22C38 31 31 37 22 40C13 37 6 31 6 22V10Z" fill="#2a1f1f" stroke="#9aa3ab" strokeWidth="1.5" /><path d="M13 13L31 31M31 13L13 31" stroke="#d1392f" strokeWidth="2.5" /></>),
