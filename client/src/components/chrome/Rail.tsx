@@ -4,7 +4,6 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { BuildBadge } from "./BuildBadge";
 import { activeNavKey, navItemsFor } from "./navItems";
 import { SettingsNavIcon, WhatsNewNavIcon } from "./navIcons";
-import { SocialBar } from "./SocialBar";
 import { usePreferencesStore } from "../../stores/preferencesStore";
 
 /**
@@ -85,9 +84,6 @@ export function Rail({ onSettings, onWhatsNew, hasUnread }: RailProps) {
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
-        <div className="hidden xl:block">
-          <SocialBar />
-        </div>
         <button
           type="button"
           onClick={onWhatsNew}
