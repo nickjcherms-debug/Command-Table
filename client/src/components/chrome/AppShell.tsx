@@ -12,7 +12,6 @@ import { ChromeControls } from "./ChromeControls";
 import { OfflineModeBadge } from "./OfflineModeBadge";
 import { Rail } from "./Rail";
 import { DraftShellChromeProvider, ShellProvider, ShellSettingsProvider, type DraftShellChromeConfig } from "./ShellContext";
-import { SocialBar } from "./SocialBar";
 import { StatusBanner } from "./StatusBanner";
 import { TabBar } from "./TabBar";
 import { HomeIcon } from "./navIcons";
@@ -171,7 +170,6 @@ export function AppShell() {
                   <Link to="/" aria-label={t("nav.allGames")} title={t("nav.allGames")} className="mr-2 shrink-0 rounded-[8px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember/60">
                     <img src="/logo_only.webp" alt="" aria-hidden="true" className="h-9 w-9" />
                   </Link>
-                  <SocialBar />
                 </>
               ) : null}
             </div>

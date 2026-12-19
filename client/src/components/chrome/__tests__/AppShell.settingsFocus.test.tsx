@@ -30,7 +30,6 @@ vi.mock("../AccountControl", () => ({ AccountControl: () => null }));
 vi.mock("../BuildBadge", () => ({ BuildBadge: () => null }));
 vi.mock("../CardDataLoadingBar", () => ({ CardDataLoadingBar: () => null }));
 vi.mock("../FullscreenButton", () => ({ FullscreenButton: () => null }));
-vi.mock("../SocialBar", () => ({ SocialBar: () => null }));
 vi.mock("../TabBar", () => ({ TabBar: () => null }));
 vi.mock("../VolumeControl", () => ({ VolumeControl: () => null }));
 
