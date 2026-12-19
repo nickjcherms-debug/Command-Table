@@ -52,8 +52,8 @@
       "id": "gundam",
       "name": "Gundam Card Game",
       "rules": { "page": "https://www.gundam-gcg.com/en/rules", "watch": "links", "pattern": "comprehensiverules_en\\.pdf\\?\\d+", "signature": null },
-      "cards": "Official card list",
-      "engine": null
+      "cards": "Official card list as pinned by the engine (games/gundam writes gundam-cards.json)",
+      "engine": "games/gundam"
     }
   ]
 }
