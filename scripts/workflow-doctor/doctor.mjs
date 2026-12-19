@@ -181,7 +181,11 @@ async function checkLiveSite() {
   const res = await fetch(SITE_BUILD, { cache: "no-store" });
   const live = res.ok ? (await res.json()).build : null;
   const [last] = await deployRuns("status=success&branch=main");
-  if (!live || !last || last.head_sha.startsWith(live)) return console.log(`live build ${live} matches`);
+  if (!live || !last) return console.log(`live build ${live}, last deploy ${last?.head_sha}: nothing to compare`);
+  if (last.head_sha.startsWith(live)) {
+    console.log(`live build ${live} matches`);
+    return closeFixed({ ...last, name: "Live site check" }); // no workflow run is named this, so nothing else closes these issues
+  }
   if (await deployBusy()) return console.log("live build differs, but a deploy is already running");
   // Don't loop: if our own redeploy already ran and the site still differs, ask a human.
   const recent = (await deployRuns("event=workflow_dispatch&branch=main"))[0];
