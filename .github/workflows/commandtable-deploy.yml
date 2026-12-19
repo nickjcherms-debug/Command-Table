@@ -267,6 +267,15 @@ jobs:
           pnpm install --frozen-lockfile
           node build.mjs --client
 
+      # The Gundam preview's engine and card database (pinned tcg-engines build,
+      # games/gundam). Copied into client/public/gundam/; deploy-cf.sh moves both
+      # files to R2 and leaves engine.json on the site pointing at them.
+      - name: Gundam engine
+        run: |
+          cd games/gundam
+          pnpm install --frozen-lockfile
+          node build.mjs --client
+
       - name: Publish data to R2 and web client to the Worker
         env:
           SKIP_WASM_BUILD: ${{ steps.wasm-cache.outputs.cache-hit }}

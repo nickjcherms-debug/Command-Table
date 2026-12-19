@@ -1,0 +1,82 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+
+import type { CardInfo, CardView } from "../engine/types";
+
+const SIZES = {
+  sm: "w-[64px]",
+  md: "w-[92px]",
+  lg: "w-[120px]",
+} as const;
+
+/**
+ * One card on the Gundam table: its art when the card database has an image,
+ * otherwise its name. Rested (exhausted) cards turn sideways. Display only;
+ * AP, HP and damage are the engine's current values.
+ */
+export function GundamCard({
+  card,
+  info,
+  pilot,
+  actionable = false,
+  selected = false,
+  onSelect,
+  size = "md",
+}: {
+  card: CardView;
+  info: CardInfo | undefined;
+  /** Name of the paired pilot, if any. */
+  pilot?: string;
+  actionable?: boolean;
+  selected?: boolean;
+  onSelect?: () => void;
+  size?: keyof typeof SIZES;
+}) {
+  const { t } = useTranslation("gundam");
+  // An image that fails to load (offline, blocked host) falls back to the name.
+  const [failedImage, setFailedImage] = useState<string | null>(null);
+  const name = info?.name ?? t("card.unknown");
+  const ring = selected
+    ? "border-[#7cc4ff] ring-2 ring-[#7cc4ff]"
+    : actionable
+      ? "border-[#7cc4ff] shadow-[0_0_10px_rgba(124,196,255,0.6)]"
+      : "border-[#2b5d99]/70";
+
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      aria-pressed={selected}
+      aria-label={[
+        name,
+        card.exhausted ? t("card.rested") : null,
+        card.ap !== undefined ? t("card.ap", { n: card.ap }) : null,
+        card.hp !== undefined ? t("card.hp", { n: card.hp }) : null,
+        card.damage > 0 ? t("card.damage", { n: card.damage }) : null,
+        pilot ? t("card.pilot", { name: pilot }) : null,
+        actionable ? t("card.canAct") : null,
+      ]
+        .filter(Boolean)
+        .join(", ")}
+      className={`${SIZES[size]} relative aspect-[5/7] shrink-0 overflow-hidden rounded-md border bg-[#13243a] text-left transition ${ring} ${card.exhausted ? "rotate-90 opacity-80" : ""} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7cc4ff]`}
+    >
+      {info?.image && failedImage !== info.image ? (
+        <img src={info.image} alt="" loading="lazy" onError={() => setFailedImage(info.image)} className="h-full w-full object-cover" />
+      ) : (
+        <span className="block p-1.5 text-[11px] leading-tight text-[#e6eef8]">{name}</span>
+      )}
+      {pilot && (
+        <span aria-hidden="true" className="absolute inset-x-0 top-0 truncate bg-[#0b1626]/85 px-1 text-[10px] text-[#7cc4ff]">✦ {pilot}</span>
+      )}
+      {(card.ap !== undefined || card.hp !== undefined) && (
+        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 flex justify-between bg-black/70 px-1 text-[11px] font-semibold tabular-nums text-[#e6eef8]">
+          <span>{card.ap !== undefined ? `AP${card.ap}` : ""}</span>
+          <span>
+            {card.hp !== undefined ? `HP${card.hp}` : ""}
+            {card.damage > 0 && <span className="text-[#ff8f8f]"> −{card.damage}</span>}
+          </span>
+        </span>
+      )}
+    </button>
+  );
+}

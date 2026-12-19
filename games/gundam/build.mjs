@@ -4,6 +4,7 @@
 //
 //   node games/gundam/build.mjs            fetch (if needed), install, bundle, write the card database
 //   node games/gundam/build.mjs --smoke    ...and play AI-vs-AI matches in Node and in Chromium
+//   node games/gundam/build.mjs --client   ...and copy the engine and card database into client/public/gundam/
 //
 // Output (gitignored): games/gundam/dist/gundam-engine.js (ES module) and
 // games/gundam/dist/gundam-cards.json (every card: text, stats, image). The
@@ -24,6 +25,7 @@ const benchPkg = join(workspace, "tools", "bot-bench");
 const overlayDir = join(benchPkg, "__commandtable");
 const outFile = join(here, "dist", "gundam-engine.js");
 const cardsFile = join(here, "dist", "gundam-cards.json");
+const clientDir = join(here, "..", "..", "client", "public", "gundam");
 const require = createRequire(import.meta.url);
 
 const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, stdio: "inherit", env: { ...process.env, CI: "1" } });
@@ -140,9 +142,40 @@ function checkMatch(label, result) {
   if (result.termination !== "game-won" || !result.winner) throw new Error(`${label}: the match ended without a winner (${result.termination})`);
 }
 
+/**
+ * A person against the AI through the table's session API: the person always
+ * takes their first listed action. Checks the seat view hides the other hand,
+ * offers actions exactly when the engine waits on the person, and survives
+ * postMessage.
+ */
+export function checkSeatSession(engine, seed, decks) {
+  const session = new engine.GundamSession({ seed, decks, seats: [{ kind: "human" }, { kind: "bot", level: "normal" }] });
+  let steps = 0;
+  while (!session.ended() && steps++ < 3000) {
+    const actor = session.actor();
+    if (!actor) throw new Error("no seat can act and the game has not ended");
+    if (session.isBot(actor)) {
+      const step = session.stepBot();
+      if (step.error) throw new Error(`bot: ${step.error}`);
+      continue;
+    }
+    const view = structuredClone(engine.seatView(session, actor));
+    if (view.actions.length === 0) throw new Error("the person must act but has no actions");
+    if (view.players.player_two.hand.length > 0) throw new Error("the AI's hand is visible");
+    const result = session.actAt(actor, 0, view.stateId);
+    if (!result.success) throw new Error(`person: ${result.error}`);
+  }
+  const final = engine.seatView(session, "player_one");
+  const summary = { winner: final.winner ?? null, termination: final.endReason, steps };
+  console.log("[gundam] person vs AI session:", JSON.stringify(summary));
+  if (!final.ended || !final.winner) throw new Error(`the session game ended without a winner (${final.endReason})`);
+  return summary;
+}
+
 async function smoke(engine) {
   checkMatch("node bot match 1", engine.playBotMatch({ seed: "commandtable-smoke-1" }));
   checkMatch("node bot match 2", engine.playBotMatch({ seed: "commandtable-smoke-2", decks: ["gd01-mixed", "topdecks-01"] }));
+  checkSeatSession(engine, "commandtable-smoke-session", ["ef-starter", "seed-aggro"]);
   const { chromium } = require(process.env.GUNDAM_PLAYWRIGHT ?? "playwright");
   const { createServer } = await import("node:http");
   const page = `<script type="module">
@@ -173,6 +206,18 @@ async function smoke(engine) {
   }
 }
 
+function copyToClient() {
+  rmSync(clientDir, { recursive: true, force: true });
+  mkdirSync(clientDir, { recursive: true });
+  const tag = pin.commit.slice(0, 12);
+  const file = `engine-${tag}.js`;
+  const cards = `cards-${tag}.json`;
+  cpSync(outFile, join(clientDir, file));
+  cpSync(cardsFile, join(clientDir, cards));
+  writeFileSync(join(clientDir, "engine.json"), `${JSON.stringify({ file, cards, commit: pin.commit })}\n`);
+  console.log(`[gundam] copied to client/public/gundam/${file} and ${cards}`);
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = new Set(process.argv.slice(2));
   const fetched = fetchUpstream();
@@ -182,4 +227,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const engine = await import(pathToFileURL(outFile).href);
   writeCardDatabase(engine);
   if (args.has("--smoke")) await smoke(engine);
+  if (args.has("--client")) copyToClient();
 }

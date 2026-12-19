@@ -70,7 +70,7 @@ const WORLDS: World[] = [
     emblem: (<><circle cx="22" cy="22" r="11" fill="#14305e" stroke="#5cc8ff" strokeWidth="1.5" /><ellipse cx="22" cy="22" rx="20" ry="6" fill="none" stroke="#ffb347" strokeWidth="1.5" transform="rotate(-20 22 22)" /><circle cx="37" cy="8" r="1.8" fill="#e4f4ff" /></>),
   },
   {
-    key: "gundam", name: "Gundam Card Game", status: "planned",
+    key: "gundam", name: "Gundam Card Game", status: "preview",
     bg: "#2b2f36", border: "#f5c518", text: "#e9edf2", accent: "#f5c518",
     font: "font-sans font-extrabold uppercase tracking-wide text-[24px] [font-stretch:condensed]",
     emblem: (<><path d="M6 8L22 26L38 8" fill="none" stroke="#f5c518" strokeWidth="3" /><path d="M14 30H30L26 38H18Z" fill="#e9edf2" /><circle cx="22" cy="26" r="3" fill="#ff5a36" /></>),

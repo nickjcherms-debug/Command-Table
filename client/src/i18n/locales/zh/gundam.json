@@ -1,0 +1,127 @@
+{
+  "backToHub": "大厅",
+  "preview": "预览",
+  "leave": "离开",
+  "loading": "正在加载高达引擎…",
+  "shuffling": "正在洗牌…",
+  "engineError": "高达引擎无法启动：{{error}}",
+  "setup": {
+    "mode": "游玩",
+    "vsAi": "对战 AI",
+    "sameDevice": "双人同一设备",
+    "deckFor": "{{name}} 的卡组",
+    "level": "AI 强度",
+    "levels": {
+      "easy": "简单",
+      "normal": "普通",
+      "hard": "困难"
+    },
+    "start": "开始对局",
+    "playerOne": "玩家 1",
+    "playerTwo": "玩家 2",
+    "ai": "AI",
+    "disclaimer": "非官方粉丝预览。高达卡牌游戏及其卡牌与插画归万代所有。卡图从 tcg.online 加载。"
+  },
+  "decks": {
+    "ef-starter": "地球联邦入门",
+    "seed-aggro": "SEED 快攻",
+    "gd01-mixed": "GD01 混合",
+    "topdecks-01": "比赛卡组 1",
+    "topdecks-02": "比赛卡组 2",
+    "topdecks-03": "比赛卡组 3",
+    "topdecks-04": "比赛卡组 4",
+    "topdecks-05": "比赛卡组 5",
+    "topdecks-06": "比赛卡组 6",
+    "topdecks-07": "比赛卡组 7",
+    "topdecks-08": "比赛卡组 8",
+    "topdecks-09": "比赛卡组 9",
+    "topdecks-10": "比赛卡组 10"
+  },
+  "handoff": {
+    "title": "请将设备交给 {{name}}",
+    "ready": "我是 {{name}}，显示我的桌面"
+  },
+  "hud": {
+    "deciding": "思考中…",
+    "shieldsLabel": "护盾 {{n}}",
+    "resources": "资源 {{n}} · 资源卡组 {{deck}}",
+    "counts": "手牌 {{hand}} · 卡组 {{deck}} · 弃牌 {{trash}}"
+  },
+  "zone": {
+    "theirSide": "{{name}} 的场地",
+    "yourSide": "你的场地",
+    "yourHand": "你的手牌",
+    "battle": "战斗",
+    "battleStage": "战斗：{{stage}}",
+    "noBattle": "无战斗",
+    "base": "基地",
+    "units": "机体",
+    "resources": "资源"
+  },
+  "combat": {
+    "direct": "{{card}} 攻击玩家",
+    "versus": "{{card}} 攻击 {{target}}",
+    "blocked": "被 {{card}} 阻挡"
+  },
+  "status": {
+    "turn": "第 {{turn}} 回合 · {{name}}",
+    "yourDecision": "轮到你了",
+    "waiting": "等待 {{name}}",
+    "won": "你赢了！",
+    "lost": "你输了",
+    "ended": "游戏结束",
+    "rejected": "引擎拒绝了：{{reason}}"
+  },
+  "card": {
+    "unknown": "一张卡",
+    "rested": "横置",
+    "ap": "{{n}} AP",
+    "hp": "{{n}} HP",
+    "damage": "伤害 {{n}}",
+    "pilot": "驾驶员：{{name}}",
+    "canAct": "可行动"
+  },
+  "type": {
+    "unit": "机体",
+    "pilot": "驾驶员",
+    "command": "指令",
+    "base": "基地",
+    "resource": "资源"
+  },
+  "stat": {
+    "level": "Lv.{{n}}",
+    "cost": "费用 {{n}}",
+    "ap": "AP {{n}}",
+    "hp": "HP {{n}}"
+  },
+  "move": {
+    "deployUnit": "部署 {{card}}",
+    "deployBase": "部署基地 {{card}}",
+    "playCommand": "使用 {{card}}",
+    "activateAbility": "发动 {{card}}",
+    "withTargets": "{{action}} → {{cards}}",
+    "pair": "将 {{card}} 与 {{target}} 配对",
+    "attackPlayer": "用 {{card}} 攻击 {{name}}",
+    "attackUnit": "用 {{card}} 攻击 {{target}}",
+    "declareBlock": "用 {{card}} 阻挡",
+    "passBlock": "不阻挡",
+    "passBattleAction": "跳过",
+    "passActionStep": "跳过",
+    "passTurn": "结束回合",
+    "choose": "选择 {{cards}}",
+    "confirm": "继续",
+    "yes": "是",
+    "no": "否",
+    "chooseFirstPlayer": "{{name}} 先攻",
+    "redraw": "重抽手牌",
+    "keep": "保留手牌",
+    "discard": "弃掉 {{cards}}"
+  },
+  "action": {
+    "pickCard": "选择发光的卡牌查看可执行的操作。",
+    "forCard": "这张卡",
+    "all": "你的选项",
+    "concede": "认输",
+    "confirmConcede": "再次点击以认输"
+  }
+}
