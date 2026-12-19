@@ -1,0 +1,127 @@
+{
+  "backToHub": "Accueil",
+  "preview": "Aperçu",
+  "leave": "Quitter",
+  "loading": "Chargement du moteur Gundam…",
+  "shuffling": "Mélange des decks…",
+  "engineError": "Le moteur Gundam n'a pas pu démarrer : {{error}}",
+  "setup": {
+    "mode": "Jouer",
+    "vsAi": "Contre l'IA",
+    "sameDevice": "Deux joueurs, un appareil",
+    "deckFor": "Deck de {{name}}",
+    "level": "Niveau de l'IA",
+    "levels": {
+      "easy": "Facile",
+      "normal": "Normal",
+      "hard": "Difficile"
+    },
+    "start": "Lancer la partie",
+    "playerOne": "Joueur 1",
+    "playerTwo": "Joueur 2",
+    "ai": "IA",
+    "disclaimer": "Aperçu non officiel de fans. Le Gundam Card Game, ses cartes et ses illustrations appartiennent à Bandai. Les images viennent de tcg.online."
+  },
+  "decks": {
+    "ef-starter": "Starter Fédération terrestre",
+    "seed-aggro": "SEED agressif",
+    "gd01-mixed": "GD01 mixte",
+    "topdecks-01": "Deck de tournoi 1",
+    "topdecks-02": "Deck de tournoi 2",
+    "topdecks-03": "Deck de tournoi 3",
+    "topdecks-04": "Deck de tournoi 4",
+    "topdecks-05": "Deck de tournoi 5",
+    "topdecks-06": "Deck de tournoi 6",
+    "topdecks-07": "Deck de tournoi 7",
+    "topdecks-08": "Deck de tournoi 8",
+    "topdecks-09": "Deck de tournoi 9",
+    "topdecks-10": "Deck de tournoi 10"
+  },
+  "handoff": {
+    "title": "Passe l'appareil à {{name}}",
+    "ready": "Je suis {{name}}, montre ma table"
+  },
+  "hud": {
+    "deciding": "réfléchit…",
+    "shieldsLabel": "{{n}} boucliers",
+    "resources": "Ressources {{n}} · Deck de ressources {{deck}}",
+    "counts": "Main {{hand}} · Deck {{deck}} · Défausse {{trash}}"
+  },
+  "zone": {
+    "theirSide": "Côté de {{name}}",
+    "yourSide": "Ton côté",
+    "yourHand": "Ta main",
+    "battle": "Combat",
+    "battleStage": "Combat : {{stage}}",
+    "noBattle": "Pas de combat",
+    "base": "Base",
+    "units": "Unités",
+    "resources": "Ressources"
+  },
+  "combat": {
+    "direct": "{{card}} attaque le joueur",
+    "versus": "{{card}} attaque {{target}}",
+    "blocked": "Bloqué par {{card}}"
+  },
+  "status": {
+    "turn": "Tour {{turn}} · {{name}}",
+    "yourDecision": "À toi",
+    "waiting": "En attente de {{name}}",
+    "won": "Tu as gagné !",
+    "lost": "Tu as perdu",
+    "ended": "Partie terminée",
+    "rejected": "Le moteur a refusé : {{reason}}"
+  },
+  "card": {
+    "unknown": "une carte",
+    "rested": "au repos",
+    "ap": "{{n}} AP",
+    "hp": "{{n}} HP",
+    "damage": "{{n}} dégâts",
+    "pilot": "piloté par {{name}}",
+    "canAct": "a des actions"
+  },
+  "type": {
+    "unit": "Unité",
+    "pilot": "Pilote",
+    "command": "Commande",
+    "base": "Base",
+    "resource": "Ressource"
+  },
+  "stat": {
+    "level": "Lv.{{n}}",
+    "cost": "Coût {{n}}",
+    "ap": "AP {{n}}",
+    "hp": "HP {{n}}"
+  },
+  "move": {
+    "deployUnit": "Déployer {{card}}",
+    "deployBase": "Déployer la base {{card}}",
+    "playCommand": "Jouer {{card}}",
+    "activateAbility": "Utiliser {{card}}",
+    "withTargets": "{{action}} → {{cards}}",
+    "pair": "Associer {{card}} à {{target}}",
+    "attackPlayer": "Attaquer {{name}} avec {{card}}",
+    "attackUnit": "Attaquer {{target}} avec {{card}}",
+    "declareBlock": "Bloquer avec {{card}}",
+    "passBlock": "Ne pas bloquer",
+    "passBattleAction": "Passer",
+    "passActionStep": "Passer",
+    "passTurn": "Finir le tour",
+    "choose": "Choisir {{cards}}",
+    "confirm": "Continuer",
+    "yes": "Oui",
+    "no": "Non",
+    "chooseFirstPlayer": "{{name}} commence",
+    "redraw": "Repiocher la main",
+    "keep": "Garder la main",
+    "discard": "Défausser {{cards}}"
+  },
+  "action": {
+    "pickCard": "Choisis une carte lumineuse pour voir ce qu'elle peut faire.",
+    "forCard": "Cette carte",
+    "all": "Tes choix",
+    "concede": "Abandonner",
+    "confirmConcede": "Touche encore pour abandonner"
+  }
+}

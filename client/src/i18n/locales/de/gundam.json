@@ -1,0 +1,127 @@
+{
+  "backToHub": "Hub",
+  "preview": "Vorschau",
+  "leave": "Verlassen",
+  "loading": "Gundam-Engine wird geladen…",
+  "shuffling": "Decks werden gemischt…",
+  "engineError": "Die Gundam-Engine konnte nicht starten: {{error}}",
+  "setup": {
+    "mode": "Spielen",
+    "vsAi": "Gegen die KI",
+    "sameDevice": "Zwei Spieler, ein Gerät",
+    "deckFor": "Deck für {{name}}",
+    "level": "KI-Stärke",
+    "levels": {
+      "easy": "Leicht",
+      "normal": "Normal",
+      "hard": "Schwer"
+    },
+    "start": "Partie starten",
+    "playerOne": "Spieler 1",
+    "playerTwo": "Spieler 2",
+    "ai": "KI",
+    "disclaimer": "Inoffizielle Fan-Vorschau. Das Gundam Card Game, seine Karten und Bilder gehören Bandai. Kartenbilder werden von tcg.online geladen."
+  },
+  "decks": {
+    "ef-starter": "Erdföderation-Starter",
+    "seed-aggro": "SEED Aggro",
+    "gd01-mixed": "GD01 gemischt",
+    "topdecks-01": "Turnierdeck 1",
+    "topdecks-02": "Turnierdeck 2",
+    "topdecks-03": "Turnierdeck 3",
+    "topdecks-04": "Turnierdeck 4",
+    "topdecks-05": "Turnierdeck 5",
+    "topdecks-06": "Turnierdeck 6",
+    "topdecks-07": "Turnierdeck 7",
+    "topdecks-08": "Turnierdeck 8",
+    "topdecks-09": "Turnierdeck 9",
+    "topdecks-10": "Turnierdeck 10"
+  },
+  "handoff": {
+    "title": "Gib das Gerät an {{name}}",
+    "ready": "Ich bin {{name}}, zeig meinen Tisch"
+  },
+  "hud": {
+    "deciding": "entscheidet…",
+    "shieldsLabel": "{{n}} Schilde",
+    "resources": "Ressourcen {{n}} · Ressourcendeck {{deck}}",
+    "counts": "Hand {{hand}} · Deck {{deck}} · Ablage {{trash}}"
+  },
+  "zone": {
+    "theirSide": "Seite von {{name}}",
+    "yourSide": "Deine Seite",
+    "yourHand": "Deine Hand",
+    "battle": "Kampf",
+    "battleStage": "Kampf: {{stage}}",
+    "noBattle": "Kein Kampf",
+    "base": "Basis",
+    "units": "Einheiten",
+    "resources": "Ressourcen"
+  },
+  "combat": {
+    "direct": "{{card}} greift den Spieler an",
+    "versus": "{{card}} greift {{target}} an",
+    "blocked": "Geblockt von {{card}}"
+  },
+  "status": {
+    "turn": "Zug {{turn}} · {{name}}",
+    "yourDecision": "Du bist dran",
+    "waiting": "Warte auf {{name}}",
+    "won": "Du hast gewonnen!",
+    "lost": "Du hast verloren",
+    "ended": "Spiel vorbei",
+    "rejected": "Die Engine hat das abgelehnt: {{reason}}"
+  },
+  "card": {
+    "unknown": "eine Karte",
+    "rested": "ruhend",
+    "ap": "{{n}} AP",
+    "hp": "{{n}} HP",
+    "damage": "{{n}} Schaden",
+    "pilot": "gesteuert von {{name}}",
+    "canAct": "hat Aktionen"
+  },
+  "type": {
+    "unit": "Einheit",
+    "pilot": "Pilot",
+    "command": "Befehl",
+    "base": "Basis",
+    "resource": "Ressource"
+  },
+  "stat": {
+    "level": "Lv.{{n}}",
+    "cost": "Kosten {{n}}",
+    "ap": "AP {{n}}",
+    "hp": "HP {{n}}"
+  },
+  "move": {
+    "deployUnit": "{{card}} einsetzen",
+    "deployBase": "Basis {{card}} einsetzen",
+    "playCommand": "{{card}} spielen",
+    "activateAbility": "{{card}} nutzen",
+    "withTargets": "{{action}} → {{cards}}",
+    "pair": "{{card}} mit {{target}} koppeln",
+    "attackPlayer": "{{name}} mit {{card}} angreifen",
+    "attackUnit": "{{target}} mit {{card}} angreifen",
+    "declareBlock": "Mit {{card}} blocken",
+    "passBlock": "Nicht blocken",
+    "passBattleAction": "Passen",
+    "passActionStep": "Passen",
+    "passTurn": "Zug beenden",
+    "choose": "{{cards}} wählen",
+    "confirm": "Weiter",
+    "yes": "Ja",
+    "no": "Nein",
+    "chooseFirstPlayer": "{{name}} beginnt",
+    "redraw": "Hand neu ziehen",
+    "keep": "Hand behalten",
+    "discard": "{{cards}} abwerfen"
+  },
+  "action": {
+    "pickCard": "Wähle eine leuchtende Karte, um zu sehen, was sie kann.",
+    "forCard": "Diese Karte",
+    "all": "Deine Optionen",
+    "concede": "Aufgeben",
+    "confirmConcede": "Zum Aufgeben erneut tippen"
+  }
+}

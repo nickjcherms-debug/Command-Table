@@ -169,3 +169,6 @@ client/public/lorcana/
 
 # Flesh and Blood engine bundle and card database, copied in by games/fab/build.mjs --client
 client/public/fab/
+
+# Gundam engine bundle and card database, copied in by games/gundam/build.mjs --client
+client/public/gundam/
