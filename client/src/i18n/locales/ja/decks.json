@@ -21,5 +21,6 @@
   "random": "構築済みまたはランダム",
   "saved": "保存したデッキ",
   "swuPlaceholder": "SWUDBのデッキ書き出し（JSON）を貼り付け",
-  "lorcanaPlaceholder": "1行に1枚、例：4 Mickey Mouse - Brave Little Tailor"
+  "lorcanaPlaceholder": "1行に1枚、例：4 Mickey Mouse - Brave Little Tailor",
+  "gundamPlaceholder": "1行に1枚、例：4 ST01-005（リソースも：10 R-001）"
 }

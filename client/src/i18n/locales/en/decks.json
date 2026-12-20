@@ -21,5 +21,6 @@
   "random": "Prebuilt or random",
   "saved": "Your saved decks",
   "swuPlaceholder": "Paste an SWUDB deck export (JSON)",
-  "lorcanaPlaceholder": "One card per line, e.g. 4 Mickey Mouse - Brave Little Tailor"
+  "lorcanaPlaceholder": "One card per line, e.g. 4 Mickey Mouse - Brave Little Tailor",
+  "gundamPlaceholder": "One card per line, e.g. 4 ST01-005 (resources too: 10 R-001)"
 }

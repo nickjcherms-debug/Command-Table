@@ -46,5 +46,6 @@ export function allCards(): Card[] {
   return [...byNumber.values()];
 }
 
+export { checkDeck } from "./decks.ts";
 export { GundamSession, SEATS, playSessionBotMatch } from "./session.ts";
 export { seatView } from "./view.ts";

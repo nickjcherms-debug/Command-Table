@@ -21,5 +21,6 @@
   "random": "Préconstruit ou aléatoire",
   "saved": "Tes decks enregistrés",
   "swuPlaceholder": "Colle un export SWUDB (JSON)",
-  "lorcanaPlaceholder": "Une carte par ligne, ex. 4 Mickey Mouse - Brave Little Tailor"
+  "lorcanaPlaceholder": "Une carte par ligne, ex. 4 Mickey Mouse - Brave Little Tailor",
+  "gundamPlaceholder": "Une carte par ligne, ex. 4 ST01-005 (ressources aussi : 10 R-001)"
 }

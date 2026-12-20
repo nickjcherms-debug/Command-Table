@@ -21,5 +21,6 @@
   "random": "Vorgefertigt oder zufällig",
   "saved": "Deine gespeicherten Decks",
   "swuPlaceholder": "SWUDB-Deckexport (JSON) einfügen",
-  "lorcanaPlaceholder": "Eine Karte pro Zeile, z. B. 4 Mickey Mouse - Brave Little Tailor"
+  "lorcanaPlaceholder": "Eine Karte pro Zeile, z. B. 4 Mickey Mouse - Brave Little Tailor",
+  "gundamPlaceholder": "Eine Karte pro Zeile, z. B. 4 ST01-005 (auch Ressourcen: 10 R-001)"
 }

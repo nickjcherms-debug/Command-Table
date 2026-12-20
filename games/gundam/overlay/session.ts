@@ -11,7 +11,8 @@ import {
   type PlayerId,
 } from "@tcg/gundam-engine";
 
-import { buildBenchRuntime, PLAYER_ONE, PLAYER_TWO, REGISTERED_DECKS, type BenchDeckId } from "../src/runtime.ts";
+import { buildBenchRuntime, PLAYER_ONE, PLAYER_TWO, type BenchDeckId } from "../src/runtime.ts";
+import { resolveDeck } from "./decks.ts";
 import { REGISTERED_STRATEGIES, type BenchStrategyId } from "../src/strategies.ts";
 
 export type Seat = "player_one" | "player_two";
@@ -22,7 +23,8 @@ export type SeatConfig = { kind: "human" } | { kind: "bot"; level: BotLevel };
 
 export interface SessionConfig {
   seed: string;
-  decks: [BenchDeckId, BenchDeckId];
+  /** Each a prebuilt deck id or a pasted decklist (see decks.ts). */
+  decks: [string, string];
   seats: [SeatConfig, SeatConfig];
 }
 
@@ -44,8 +46,8 @@ export class GundamSession {
   constructor(config: SessionConfig) {
     this.config = config;
     const built = buildBenchRuntime({
-      p1Deck: REGISTERED_DECKS[config.decks[0]],
-      p2Deck: REGISTERED_DECKS[config.decks[1]],
+      p1Deck: resolveDeck(config.decks[0]),
+      p2Deck: resolveDeck(config.decks[1]),
       seed: config.seed,
     });
     this.runtime = built.runtime;

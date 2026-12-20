@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import type { DeckCheckResult } from "../shared/decks/types";
 import { GundamEngine } from "./engine/GundamEngine";
 import type { CardInfo, Seat, SeatSetup, SeatView } from "./engine/types";
 
@@ -52,5 +53,10 @@ export function useGundamMatch() {
     setViews(null);
   }, []);
 
-  return { status, error, decks, cards, views, rejection, start, act, concede, leave };
+  const checkDeck = useCallback(async (text: string): Promise<DeckCheckResult> => {
+    if (!engineRef.current) throw new Error("The Gundam engine isn't running");
+    return engineRef.current.checkDeck(text);
+  }, []);
+
+  return { status, error, decks, cards, views, rejection, start, checkDeck, act, concede, leave };
 }

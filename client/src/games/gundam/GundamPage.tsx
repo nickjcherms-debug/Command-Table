@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
+import { loadGameDecks } from "../../services/gameDecks";
 import { useMemberStore } from "../../stores/memberStore";
+import { DeckShelf } from "../shared/decks/DeckShelf";
 import { OnlineRoom, type OnlineGame } from "../shared/online/OnlineRoom";
 
 import type { BotLevel, CardInfo, SeatView, Seat, SeatSetup } from "./engine/types";
@@ -34,6 +36,11 @@ export function GundamPage() {
   const { t: tOnline } = useTranslation("online");
   const memberName = useMemberStore((s) => s.member?.displayName) ?? "";
   const engine = useGundamMatch();
+  const { t: tDecks } = useTranslation("decks");
+  const [savedDecks, setSavedDecks] = useState(() => loadGameDecks("gundam"));
+  const legalSaved = savedDecks.filter((deck) => deck.legal);
+  // A saved deck is offered under a prefixed id and played as its pasted list.
+  const deckValue = (id: string) => (id.startsWith("saved:") ? (legalSaved.find((deck) => `saved:${deck.id}` === id)?.text ?? engine.decks[0] ?? id) : id);
   const [setup, setSetup] = useState<Setup | null>(null);
   const [playing, setPlaying] = useState(false);
   const [shownSeat, setShownSeat] = useState<Seat>("player_one");
@@ -62,7 +69,7 @@ export function GundamPage() {
     ];
     setShownSeat("player_one");
     setHandoffTo(null);
-    await engine.start(setup.deckIds, seats);
+    await engine.start([deckValue(setup.deckIds[0]), deckValue(setup.deckIds[1])], seats);
   };
 
   // Same device: when the engine waits on the other person, cover the table
@@ -84,8 +91,8 @@ export function GundamPage() {
   // Online play: this device hosts (engine here) or joins (engine on the host's device).
   const online: OnlineGame<SeatView, OnlineAction, string, CardInfo> = {
     protocol: "gundam-1",
-    setup: setup?.deckIds[0] ?? "",
-    parseSetup: (value) => (typeof value === "string" && value.length <= 64 ? value : null),
+    setup: setup ? deckValue(setup.deckIds[0]) : "",
+    parseSetup: (value) => (typeof value === "string" && value.length <= 20_000 ? value : null),
     parseAction: parseOnlineAction,
     start: (host, guest) => engine.start([host.setup, guest.setup], [{ kind: "human" }, { kind: "human" }]),
     view: (seat) => engine.views?.[seat],
@@ -151,6 +158,9 @@ export function GundamPage() {
                 {engine.decks.map((deck) => (
                   <option key={deck} value={deck}>{t(`decks.${deck}`, { defaultValue: deck })}</option>
                 ))}
+                {legalSaved.map((deck) => (
+                  <option key={deck.id} value={`saved:${deck.id}`}>{deck.name}</option>
+                ))}
               </select>
             </label>
           ))}
@@ -167,6 +177,16 @@ export function GundamPage() {
           <button type="submit" className="min-h-12 rounded bg-[#1f4e8c] font-semibold text-[#e6eef8] hover:bg-[#2763ad]">{t("setup.start")}</button>
           <p className="text-xs text-[#e6eef8]/60">{t("setup.disclaimer")}</p>
         </form>
+      )}
+
+      {engine.status === "ready" && !playing && (
+        <DeckShelf
+          game="gundam"
+          check={engine.checkDeck}
+          placeholder={tDecks("gundamPlaceholder")}
+          onChange={setSavedDecks}
+          className="mx-auto mb-8 mt-6 max-w-xl border-[#1f4e8c] text-[#e6eef8]"
+        />
       )}
 
       {playing && setup?.mode === "online" && (

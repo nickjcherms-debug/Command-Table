@@ -21,5 +21,6 @@
   "random": "Gotowa lub losowa",
   "saved": "Twoje zapisane talie",
   "swuPlaceholder": "Wklej eksport talii z SWUDB (JSON)",
-  "lorcanaPlaceholder": "Jedna karta w wierszu, np. 4 Mickey Mouse - Brave Little Tailor"
+  "lorcanaPlaceholder": "Jedna karta w wierszu, np. 4 Mickey Mouse - Brave Little Tailor",
+  "gundamPlaceholder": "Jedna karta w wierszu, np. 4 ST01-005 (zasoby też: 10 R-001)"
 }
