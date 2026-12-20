@@ -12,6 +12,7 @@ import type fab from "./locales/en/fab.json";
 import type gundam from "./locales/en/gundam.json";
 import type swu from "./locales/en/swu.json";
 import type online from "./locales/en/online.json";
+import type decks from "./locales/en/decks.json";
 import type draft from "./locales/en/draft.json";
 import type game from "./locales/en/game.json";
 import type members from "./locales/en/members.json";
@@ -42,6 +43,7 @@ declare module "i18next" {
       gundam: typeof gundam;
       swu: typeof swu;
       online: typeof online;
+      decks: typeof decks;
     };
   }
 }
