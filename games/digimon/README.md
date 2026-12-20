@@ -80,7 +80,13 @@ same check on every pull request that touches this folder.
   triggered `<Delay>` from Saneiketsu Invitation. The likely cause was the async-scope
   gap below, now fixed. If it happens again, the table's stall notice has **Copy match
   log**: save it to a file and run `node games/digimon/replay.mjs <file>` to replay the
-  match in Node with the real `AsyncLocalStorage`.
+  match in Node with the real `AsyncLocalStorage`. The replay also fails when the
+  engine went idle without telling the page (a "stale update"). Logs that once
+  stalled live in `fixtures/` and replay in every `--smoke` run.
+- **Silent idle after a digivolve (stall notice, Dec 2026).** A digivolve's draw
+  finishes in the main verb's async tail without an event, so the page's last update
+  still said "busy" and the table showed the stall notice with nothing to do. The
+  session's input watcher now compares against what the page was last sent.
 - **Async scopes.** Browsers have no `AsyncLocalStorage`. The bundle is built with
   async/await lowered to promise chains, and the shim (`shims/node.mjs`) carries the
   current scope through every `then`, `setTimeout` and `queueMicrotask`, so a scope set

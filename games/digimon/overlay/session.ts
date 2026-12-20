@@ -68,6 +68,10 @@ export function createSession(options: SessionOptions): DigimonSession {
   let disposed = false;
 
   let version = 0;
+  // Who may act and what the engine is busy with, as of the last update sent.
+  let publishedInput = "";
+  const inputKey = () =>
+    `${engine.inputSeat ?? "-"}:${busyReasons(engine).join(",")}:${state.turnCount}:${state.phase}:${state.memory}:${state.stateVersion}`;
   const notify = () => {
     version += 1;
     if (flushQueued || disposed) return;
@@ -77,6 +81,7 @@ export function createSession(options: SessionOptions): DigimonSession {
       if (disposed) return;
       const update = pending;
       pending = { events: [], rejections: [] };
+      publishedInput = inputKey();
       for (const listener of listeners) listener(update);
     });
   };
@@ -198,17 +203,15 @@ export function createSession(options: SessionOptions): DigimonSession {
   // The engine opens a seat's input (main phase entry, the end of an effect)
   // between events, without emitting anything. The room's clients learn of it
   // from the next state patch; here a light watcher turns it into an update.
-  let watchedInput = "";
+  // It compares against what the page was last sent, not its own last sample:
+  // a main verb's async tail (a digivolve's draw) can open the input again
+  // between two samples, after the page heard "busy".
   const inputWatcher = setInterval(() => {
     if (disposed || state.gameOver) {
       clearInterval(inputWatcher);
       return;
     }
-    const current = `${engine.inputSeat ?? "-"}:${state.turnCount}:${state.phase}:${state.memory}:${state.stateVersion}`;
-    if (current !== watchedInput) {
-      watchedInput = current;
-      notify();
-    }
+    if (inputKey() !== publishedInput) notify();
   }, 50);
 
   return {

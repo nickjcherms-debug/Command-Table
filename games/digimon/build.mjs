@@ -133,7 +133,17 @@ async function bundle() {
   return result;
 }
 
+/** Replays each stall log in fixtures/ (copied off the page) and fails if one stalls again. */
+function replayFixtures() {
+  const dir = join(here, "fixtures");
+  for (const name of readdirSync(dir).filter((file) => file.endsWith(".json")).sort()) {
+    console.log(`[digimon] replaying fixtures/${name}`);
+    run(process.execPath, [join(here, "replay.mjs"), join(dir, name)], here);
+  }
+}
+
 async function smoke() {
+  replayFixtures();
   // DIGIMON_PLAYWRIGHT lets a machine with its own Playwright install use it.
   const { chromium } = require(process.env.DIGIMON_PLAYWRIGHT ?? "playwright");
   const { createServer } = await import("node:http");
