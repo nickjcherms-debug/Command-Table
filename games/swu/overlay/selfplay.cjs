@@ -112,8 +112,18 @@ function answer(game, player, { prompt, selectable, buttons }, random) {
   const id = player.id;
   if (prompt.distributeAmongTargets) {
     const d = prompt.distributeAmongTargets;
-    const targets = selectable.length ? [random.pick(selectable)] : [];
-    const valueDistribution = d.canChooseNoTargets && random.chance(0.2) ? [] : targets.map((card) => ({ uuid: card.uuid, amount: d.amount }));
+    // Hand out the amount one point at a time to random targets, never past a unit's
+    // remaining HP (the rules for indirect damage) or the prompt's target limit.
+    const given = new Map();
+    const room = (card) => (d.isIndirectDamage && Number.isFinite(card.remainingHp) ? card.remainingHp : Infinity);
+    const total = d.canDistributeLess && random.chance(0.2) ? Math.floor(random.next() * d.amount) : d.amount;
+    for (let n = 0; n < total; n++) {
+      const open = selectable.filter((card) => (given.get(card) ?? 0) < room(card) && (given.has(card) || !d.maxTargets || given.size < d.maxTargets));
+      if (open.length === 0) break;
+      const card = random.pick(open);
+      given.set(card, (given.get(card) ?? 0) + 1);
+    }
+    const valueDistribution = [...given].map(([card, amount]) => ({ uuid: card.uuid, amount }));
     game.statefulPromptResults(id, { type: d.type, valueDistribution }, prompt.promptUuid);
     return `distribute ${d.amount}`;
   }
@@ -128,12 +138,30 @@ function answer(game, player, { prompt, selectable, buttons }, random) {
     game.menuButton(id, option, prompt.promptUuid);
     return `option ${option}`;
   }
-  const displayChoices = (prompt.displayCards ?? []).filter((c) => c.selectionState !== "unselectable");
-  if (displayChoices.length > 0 && (prompt.perCardButtons ?? []).length > 0 && random.chance(0.7)) {
-    const card = random.pick(displayChoices);
-    const button = random.pick(prompt.perCardButtons);
-    game.perCardMenuButton(id, button.arg, card.cardUuid, prompt.promptUuid, button.method);
-    return `per-card ${button.text}`;
+  const displayCards = prompt.displayCards ?? [];
+  if (displayCards.length > 0) {
+    // A card list shown in the prompt (look at the top of a deck, choose from a reveal):
+    // board cards can't be clicked; cards are chosen by menu command or per-card button.
+    const choosable = displayCards.filter((c) => c.selectionState === "selectable" || c.selectionState === "selected");
+    const perCard = prompt.perCardButtons ?? [];
+    // Prompts with per-card buttons take only those (and their own buttons), never a bare card pick.
+    if (perCard.length > 0 && (buttons.length === 0 || random.chance(0.8))) {
+      const card = random.pick(displayCards.filter((c) => c.selectionState !== "viewOnly").length ? displayCards.filter((c) => c.selectionState !== "viewOnly") : displayCards);
+      const button = random.pick(perCard);
+      game.perCardMenuButton(id, button.arg, card.cardUuid, prompt.promptUuid, button.method);
+      return `per-card ${button.text}`;
+    }
+    if (perCard.length === 0 && choosable.length > 0 && (buttons.length === 0 || random.chance(0.6))) {
+      const card = random.pick(choosable);
+      game.menuButton(id, card.cardUuid, prompt.promptUuid);
+      return "display card";
+    }
+    if (buttons.length > 0) {
+      const button = random.pick(buttons);
+      game.menuButton(id, button.arg, button.uuid ?? prompt.promptUuid, button.method);
+      return `button ${button.text}`;
+    }
+    throw new Error(`no way to answer a card display: ${JSON.stringify(prompt).slice(0, 300)}`);
   }
   // Lean to cards so units get played and attack; buttons (Pass, Done) end steps.
   if (selectable.length > 0 && (buttons.length === 0 || random.chance(0.7))) {
@@ -143,13 +171,8 @@ function answer(game, player, { prompt, selectable, buttons }, random) {
   }
   if (buttons.length > 0) {
     const button = random.pick(buttons);
-    game.menuButton(id, button.arg, button.uuid, button.method);
+    game.menuButton(id, button.arg, button.uuid ?? prompt.promptUuid, button.method);
     return `button ${button.text}`;
-  }
-  if (displayChoices.length > 0) {
-    const card = random.pick(displayChoices);
-    game.cardClicked(id, card.cardUuid);
-    return "display card";
   }
   throw new Error(`no way to answer: ${JSON.stringify(prompt).slice(0, 300)}`);
 }
@@ -169,6 +192,7 @@ async function playMatch({ seed, cardsDir, maxSteps = 20000, log = false }) {
   const decks = [randomDeck(all, random, "Bot One"), randomDeck(all, random, "Bot Two")];
   game.selectDeck("p1", new Deck(decks[0], getter));
   game.selectDeck("p2", new Deck(decks[1], getter));
+  game.setRandomSeed(seed); // shuffles and coin flips replay with the seed
   await game.initialiseAsync();
 
   let steps = 0;
@@ -191,6 +215,7 @@ async function playMatch({ seed, cardsDir, maxSteps = 20000, log = false }) {
     leaders: decks.map((d) => d.leader.id),
     winner: game.winnerNames?.[0] ?? null,
     ended: Boolean(game.finishedAt),
+    reason: game.gameEndReason ?? null,
     rounds: game.roundNumber,
     steps,
   };
@@ -203,7 +228,8 @@ if (require.main === module) {
   playMatch({ seed, cardsDir, log: process.env.SELFPLAY_LOG === "1" })
     .then((result) => {
       console.log(JSON.stringify(result));
-      if (!result.ended || !result.winner) process.exit(1);
+      // A random seat could stumble into conceding; only a win by the game (rules or a card) counts.
+      if (!result.ended || !result.winner || ["concede", "playerLeft", "timeout"].includes(result.reason)) process.exit(1);
     })
     .catch((error) => {
       console.error(error);

@@ -10,6 +10,7 @@ The [React client](../client/src/) owns routing and presentation. Each game's ru
 | One Piece | [Preview](../client/src/games/onepiece/OnePiecePage.tsx) at `/onepiece` | [TypeScript rules worker](../client/src/games/onepiece/engine/) and [catalog and deck import](../client/src/games/onepiece/data/) built with the client | [Frontend PR checks](../.github/workflows/pr-checks.yml) |
 | Flesh and Blood | [Client and worker adapter](../client/src/games/fab/) at `/fab` | [Pinned Flesh and Blood browser build](fab/README.md) from TheCardGoat's engine, with its card database | [Flesh and Blood engine workflow](../.github/workflows/fab-engine.yml) |
 | Gundam | [Client and worker adapter](../client/src/games/gundam/) at `/gundam` | [Pinned Gundam browser build](gundam/README.md) from TheCardGoat's engine, with its card database | [Gundam engine workflow](../.github/workflows/gundam-engine.yml) |
+| Star Wars: Unlimited | Not yet | [Pinned forceteki build](swu/README.md) from Karabast's engine, with random AI-vs-AI matches | [SWU engine workflow](../.github/workflows/swu-engine.yml) |
 
 [`registry.json`](registry.json) lists all seven games, where each publishes its official rules, and where its cards and engine come from. The weekly [Game rules watch](../.github/workflows/game-rules-watch.yml) opens a PR when a rules document changes; engines are never changed automatically.
 
