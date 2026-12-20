@@ -1,0 +1,6 @@
+{
+  "$comment": "The Karabast forceteki commit the Star Wars: Unlimited engine is built from. Bump `commit` to take upstream changes (see games/swu/README.md).",
+  "repository": "https://github.com/SWU-Karabast/forceteki",
+  "commit": "65d5989abc255081f6cda50d8ee555a5b8f0a0c5",
+  "license": "MIT"
+}
