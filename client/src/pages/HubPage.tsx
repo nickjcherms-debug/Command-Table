@@ -64,7 +64,7 @@ const WORLDS: World[] = [
     emblem: (<><path d="M22 4L38 10V22C38 31 31 37 22 40C13 37 6 31 6 22V10Z" fill="#2a1f1f" stroke="#9aa3ab" strokeWidth="1.5" /><path d="M13 13L31 31M31 13L13 31" stroke="#d1392f" strokeWidth="2.5" /></>),
   },
   {
-    key: "swu", name: "Star Wars: Unlimited", status: "planned",
+    key: "swu", name: "Star Wars: Unlimited", status: "preview",
     bg: "#070b1d", border: "#5cc8ff", text: "#e4f4ff", accent: "#ffc77a",
     font: "font-sans font-extrabold uppercase tracking-wider text-[20px]",
     emblem: (<><circle cx="22" cy="22" r="11" fill="#14305e" stroke="#5cc8ff" strokeWidth="1.5" /><ellipse cx="22" cy="22" rx="20" ry="6" fill="none" stroke="#ffb347" strokeWidth="1.5" transform="rotate(-20 22 22)" /><circle cx="37" cy="8" r="1.8" fill="#e4f4ff" /></>),

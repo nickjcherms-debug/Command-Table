@@ -37,11 +37,11 @@ async function loadCards(getter) {
 
 const playable = (data) => implementedCards.has(data.id) || !(data.text || data.deployBox || data.epicAction || data.pilotText || (data.keywords ?? []).length);
 
-/** A 50-card Premier deck: one leader and base, three copies at most, cards from their aspects. */
-function randomDeck(all, random, name) {
+/** A 50-card Premier deck: one leader (the given one, or at random) and a base, three copies at most, cards from their aspects. */
+function randomDeck(all, random, name, leaderSetCode) {
   const leaders = all.filter((c) => c.data.types.includes("leader") && implementedCards.has(c.data.id));
   const bases = all.filter((c) => c.data.types.includes("base") && playable(c.data));
-  const leader = random.pick(leaders);
+  const leader = (leaderSetCode && leaders.find((c) => c.setCode === leaderSetCode)) || random.pick(leaders);
   const base = random.pick(bases);
   const aspects = new Set([...leader.data.aspects, ...base.data.aspects]);
   const seen = new Set();
@@ -95,8 +95,11 @@ function openPrompt(player) {
   const prompt = player.currentPrompt();
   const selectable = player.selectableCards ?? [];
   const buttons = (prompt.buttons ?? []).filter((b) => !b.disabled);
+  // Simultaneous choices (both players mulligan, pick resources) leave the player who
+  // already answered a lone Cancel while they wait; that seat isn't being asked anything.
+  const answering = buttons.filter((b) => b.arg !== "cancel");
   const actionable =
-    buttons.length > 0 ||
+    answering.length > 0 ||
     selectable.length > 0 ||
     (prompt.displayCards ?? []).length > 0 ||
     (prompt.dropdownListOptions ?? []).length > 0 ||
@@ -219,7 +222,7 @@ async function playMatch({ seed, getter, maxSteps = 20000, log = false }) {
   };
 }
 
-module.exports = { playMatch, randomDeck, rng };
+module.exports = { playMatch, randomDeck, rng, loadCards, openPrompt, answer };
 
 if (require.main === module) {
   const path = require("path");

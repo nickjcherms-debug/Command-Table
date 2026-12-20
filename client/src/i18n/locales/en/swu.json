@@ -1,0 +1,101 @@
+{
+  "backToHub": "Hub",
+  "preview": "Preview",
+  "leave": "Leave",
+  "loading": "Loading the Star Wars: Unlimited engine…",
+  "shuffling": "Building decks…",
+  "engineError": "The Star Wars: Unlimited engine could not start: {{error}}",
+  "setup": {
+    "mode": "Play",
+    "vsAi": "Against the AI",
+    "sameDevice": "Two players, one device",
+    "leaderFor": "Leader for {{name}}",
+    "randomLeader": "Random leader",
+    "deckNote": "Each player gets a random 50-card deck built around their leader from the cards the engine supports.",
+    "start": "Start match",
+    "playerOne": "Player 1",
+    "playerTwo": "Player 2",
+    "ai": "AI",
+    "disclaimer": "Unofficial fan preview using Karabast's open-source engine. Star Wars: Unlimited, its cards and text belong to Fantasy Flight Games and Lucasfilm."
+  },
+  "handoff": {
+    "title": "Pass the device to {{name}}",
+    "ready": "I'm {{name}}, show my table"
+  },
+  "status": {
+    "yourDecision": "Your move",
+    "waiting": "Waiting for {{name}}",
+    "won": "You won!",
+    "lost": "You lost",
+    "ended": "Game over",
+    "rejected": "The engine refused that: {{reason}}",
+    "phase": "Phase: {{phase}}"
+  },
+  "phase": {
+    "setup": "Setup",
+    "action": "Action",
+    "regroup": "Regroup"
+  },
+  "prompt": {
+    "label": "Prompt",
+    "choose": "Choose",
+    "unchoose": "Unchoose",
+    "confirm": "Confirm",
+    "distribute": "Assigned {{given}} of {{total}}",
+    "less": "One less to {{name}}",
+    "more": "One more to {{name}}"
+  },
+  "card": {
+    "hidden": "face-down card",
+    "exhausted": "exhausted",
+    "power": "{{n}} power",
+    "hp": "{{n}} HP",
+    "damage": "{{n}} damage",
+    "sentinel": "Sentinel",
+    "canPick": "can be chosen",
+    "selected": "chosen",
+    "unimplemented": "not fully supported yet",
+    "upgrades": "Upgrades",
+    "captured": "Captured"
+  },
+  "type": {
+    "unit": "Unit",
+    "event": "Event",
+    "upgrade": "Upgrade",
+    "leader": "Leader",
+    "base": "Base",
+    "token": "Token"
+  },
+  "stat": {
+    "cost": "Cost {{n}}",
+    "power": "Power {{n}}",
+    "hp": "HP {{n}}"
+  },
+  "arena": {
+    "ground": "Ground",
+    "space": "Space"
+  },
+  "inspect": {
+    "hint": "Point at a card to read it. Glowing cards can be chosen now."
+  },
+  "log": {
+    "label": "Game log"
+  },
+  "action": {
+    "concede": "Concede",
+    "confirmConcede": "Tap again to concede"
+  },
+  "zone": {
+    "yourHand": "Your hand",
+    "spaceArena": "Space arena",
+    "groundArena": "Ground arena",
+    "side": "{{name}}'s side"
+  },
+  "hud": {
+    "initiative": "Initiative",
+    "resources": "Resources {{ready}} ready of {{total}}",
+    "counts": "Hand {{hand}} · Deck {{deck}} · Discard {{discard}}",
+    "force": "The Force is with you",
+    "base": "Base damage {{damage}} / {{hp}}"
+  }
+}

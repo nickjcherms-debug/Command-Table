@@ -23,6 +23,7 @@ export const NAMESPACES = [
   "onepiece",
   "fab",
   "gundam",
+  "swu",
 ] as const;
 
 // Resources are eager-bundled and synchronous (see resources.ts), so init runs

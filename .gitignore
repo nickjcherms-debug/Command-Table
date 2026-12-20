@@ -172,3 +172,6 @@ client/public/fab/
 
 # Gundam engine bundle and card database, copied in by games/gundam/build.mjs --client
 client/public/gundam/
+
+# Star Wars: Unlimited engine bundle and card data, copied in by games/swu/build.mjs --client
+client/public/swu/

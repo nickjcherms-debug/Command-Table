@@ -9,6 +9,7 @@ pnpm --dir games/swu install
 node games/swu/build.mjs           # fetch forceteki, install, download card data, compile,
                                    # bundle for the browser, pack the card data
 node games/swu/build.mjs --smoke   # ...and play random AI-vs-AI matches in Node and Chromium
+node games/swu/build.mjs --client  # ...and copy both files into client/public/swu/ for /swu
 SWU_REUSE_UPSTREAM=1 node games/swu/build.mjs --smoke   # reuse the last build, offline
 ```
 
@@ -24,6 +25,12 @@ SWU_REUSE_UPSTREAM=1 node games/swu/build.mjs --smoke   # reuse the last build, 
   server-only modules are stubbed. `dist/swu-cards.json` (about 2 MB) is the card
   folder as one file, read by `MemoryCardDataGetter`. The smoke replays a seeded
   match in Chromium and checks it matches the Node build move for move.
+- **Table.** `overlay/session.cjs` (`SwuSession`) runs the `/swu` table: two
+  seats, each seeing forceteki's own state summary for that player (the other
+  hand and both decks stay hidden). People answer the engine's prompts with the
+  same commands Karabast's client sends; the engine checks each one. Upgrades
+  and captured cards are nested under their card for display. The smoke also
+  plays a person against the AI using only the seat view.
 - **Self-play.** `overlay/selfplay.cjs` builds a random 50-card Premier deck
   for each seat from the implemented cards (one leader and base, cards in their
   aspects, three copies at most) and answers every prompt at random through the
@@ -38,8 +45,10 @@ forceteki's changes for anything that moves `Game`, `Deck`,
 
 ## Limits
 
-- **Stage 1 only.** There is no table yet, and the AI plays at random. forceteki
-  has no AI of its own, so a real bot is part of the table stage.
+- **Random decks and a random AI.** Each seat gets a random 50-card deck for
+  its leader, and the AI picks among its legal choices at random (leaning to
+  playing and attacking). Deck building and a stronger AI are later stages.
+- **No card art.** The table shows card text only.
 - **Rare engine errors.** About 1 in 60 random matches stops on an error inside
   a card's code. The smoke seeds are ones that finish; report others upstream.
 - **Card data drift.** The card API changes as sets release, so a smoke seed can

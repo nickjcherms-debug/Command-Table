@@ -1,0 +1,101 @@
+{
+  "backToHub": "Inicio",
+  "preview": "Vista previa",
+  "leave": "Salir",
+  "loading": "Cargando el motor de Star Wars: Unlimited…",
+  "shuffling": "Construyendo mazos…",
+  "engineError": "El motor de Star Wars: Unlimited no pudo iniciarse: {{error}}",
+  "setup": {
+    "mode": "Jugar",
+    "vsAi": "Contra la IA",
+    "sameDevice": "Dos jugadores, un dispositivo",
+    "leaderFor": "Líder de {{name}}",
+    "randomLeader": "Líder al azar",
+    "deckNote": "Cada jugador recibe un mazo aleatorio de 50 cartas en torno a su líder con las cartas que el motor admite.",
+    "start": "Empezar partida",
+    "playerOne": "Jugador 1",
+    "playerTwo": "Jugador 2",
+    "ai": "IA",
+    "disclaimer": "Vista previa no oficial de fans con el motor de código abierto de Karabast. Star Wars: Unlimited, sus cartas y textos pertenecen a Fantasy Flight Games y Lucasfilm."
+  },
+  "handoff": {
+    "title": "Pasa el dispositivo a {{name}}",
+    "ready": "Soy {{name}}, muestra mi mesa"
+  },
+  "status": {
+    "yourDecision": "Te toca",
+    "waiting": "Esperando a {{name}}",
+    "won": "¡Has ganado!",
+    "lost": "Has perdido",
+    "ended": "Fin de la partida",
+    "rejected": "El motor lo rechazó: {{reason}}",
+    "phase": "Fase: {{phase}}"
+  },
+  "phase": {
+    "setup": "Preparación",
+    "action": "Acción",
+    "regroup": "Reagrupamiento"
+  },
+  "prompt": {
+    "label": "Elección",
+    "choose": "Elegir",
+    "unchoose": "Quitar",
+    "confirm": "Confirmar",
+    "distribute": "Asignado {{given}} de {{total}}",
+    "less": "Uno menos a {{name}}",
+    "more": "Uno más a {{name}}"
+  },
+  "card": {
+    "hidden": "carta boca abajo",
+    "exhausted": "agotada",
+    "power": "{{n}} de poder",
+    "hp": "{{n}} PV",
+    "damage": "{{n}} de daño",
+    "sentinel": "Centinela",
+    "canPick": "se puede elegir",
+    "selected": "elegida",
+    "unimplemented": "aún sin soporte completo",
+    "upgrades": "Mejoras",
+    "captured": "Capturadas"
+  },
+  "type": {
+    "unit": "Unidad",
+    "event": "Evento",
+    "upgrade": "Mejora",
+    "leader": "Líder",
+    "base": "Base",
+    "token": "Ficha"
+  },
+  "stat": {
+    "cost": "Coste {{n}}",
+    "power": "Poder {{n}}",
+    "hp": "PV {{n}}"
+  },
+  "arena": {
+    "ground": "Terrestre",
+    "space": "Espacial"
+  },
+  "inspect": {
+    "hint": "Señala una carta para leerla. Las cartas brillantes se pueden elegir ahora."
+  },
+  "log": {
+    "label": "Registro"
+  },
+  "action": {
+    "concede": "Rendirse",
+    "confirmConcede": "Toca otra vez para rendirte"
+  },
+  "zone": {
+    "yourHand": "Tu mano",
+    "spaceArena": "Arena espacial",
+    "groundArena": "Arena terrestre",
+    "side": "Lado de {{name}}"
+  },
+  "hud": {
+    "initiative": "Iniciativa",
+    "resources": "Recursos {{ready}} listos de {{total}}",
+    "counts": "Mano {{hand}} · Mazo {{deck}} · Descarte {{discard}}",
+    "force": "La Fuerza está contigo",
+    "base": "Daño a la base {{damage}} / {{hp}}"
+  }
+}

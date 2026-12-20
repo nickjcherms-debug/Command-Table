@@ -276,6 +276,22 @@ jobs:
           pnpm install --frozen-lockfile
           node build.mjs --client
 
+      # The Star Wars: Unlimited preview's engine (Karabast's forceteki, pinned
+      # in games/swu) and its card data, downloaded from the official card API
+      # during the build. forceteki needs Node 26, so this step switches to it
+      # and the next one switches back for the rest of the deploy.
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 26
+      - name: Star Wars Unlimited engine
+        run: |
+          cd games/swu
+          pnpm install --frozen-lockfile
+          node build.mjs --client
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+
       - name: Publish data to R2 and web client to the Worker
         env:
           SKIP_WASM_BUILD: ${{ steps.wasm-cache.outputs.cache-hit }}

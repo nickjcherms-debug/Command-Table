@@ -4,6 +4,7 @@
 //   node games/swu/build.mjs           fetch, install, download card data, compile,
 //                                      bundle the engine for the browser, pack the card data
 //   node games/swu/build.mjs --smoke   ...and play random AI-vs-AI matches in Node and Chromium
+//   node games/swu/build.mjs --client  ...and copy both files into client/public/swu/ for /swu
 //   SWU_REUSE_UPSTREAM=1 node games/swu/build.mjs --smoke   reuse the last build offline
 //
 // Needs Node 26 (forceteki's engines field) and network access to the official
@@ -25,6 +26,7 @@ const upstream = join(here, ".upstream");
 const cardsDir = join(upstream, "test", "json");
 const engineFile = join(here, "dist", "swu-engine.js");
 const cardsFile = join(here, "dist", "swu-cards.json");
+const clientDir = join(here, "..", "..", "client", "public", "swu");
 // Seeds whose random matches finish; random play still trips rare upstream errors (see README).
 const SMOKE_SEEDS = ["commandtable-smoke-1", "commandtable-smoke-4", "commandtable-smoke-5"];
 
@@ -187,6 +189,69 @@ function checkResult(label, result) {
   }
 }
 
+/** Every action the table could offer from one seat's view: the same reading the client does. */
+export function viewActions(view) {
+  const me = view.players[view.seat === "player_one" ? "p1" : "p2"];
+  const prompt = me.promptState ?? {};
+  const out = [];
+  const cards = [];
+  for (const player of Object.values(view.players)) {
+    for (const pile of Object.values(player.cardPiles ?? {})) cards.push(...pile);
+    cards.push(...(player.leaders ?? []), player.base);
+  }
+  const displayCards = prompt.displayCards ?? [];
+  if (prompt.distributeAmongTargets) {
+    const target = cards.find((c) => c?.selectable);
+    out.push({ type: "distribute", values: target ? [{ uuid: target.uuid, amount: 1 }] : [] });
+  } else if (prompt.selectNumber) {
+    out.push({ type: "value", value: prompt.selectNumber.min });
+  } else if ((prompt.dropdownListOptions ?? []).length > 0) {
+    out.push(...prompt.dropdownListOptions.map((value) => ({ type: "value", value })));
+  } else if (displayCards.length > 0) {
+    for (const card of displayCards) {
+      if (card.selectionState === "viewOnly") continue;
+      for (const b of prompt.perCardButtons ?? []) out.push({ type: "perCard", arg: b.arg, cardUuid: card.cardUuid, method: b.method });
+      if ((prompt.perCardButtons ?? []).length === 0 && card.selectionState === "selectable") out.push({ type: "value", value: card.cardUuid });
+    }
+  } else {
+    for (const card of cards) if (card?.selectable) out.push({ type: "card", uuid: card.uuid });
+  }
+  for (const b of prompt.buttons ?? []) if (!b.disabled) out.push({ type: "button", arg: b.arg, uuid: b.uuid, method: b.method });
+  return out;
+}
+
+/**
+ * A person against the AI through the table's session API: the person reads
+ * only their seat view and picks a random offered action. Checks the other
+ * hand stays hidden, the view survives structuredClone, and the game ends.
+ */
+export async function checkSeatSession(engine, data, seed) {
+  const getter = engine.MemoryCardDataGetter.fromBundle(data);
+  const session = await engine.SwuSession.create({ seed, getter, leaders: [null, null], names: ["You", "AI"], seats: [{ kind: "human" }, { kind: "bot" }] });
+  let n = 0;
+  let pick = 7;
+  for (; !session.ended() && n < 20000; n++) {
+    const actors = session.actors();
+    if (actors.length === 0) throw new Error("no seat can act and the game has not ended");
+    if (actors.includes("player_one")) {
+      const view = structuredClone(session.seatView("player_one"));
+      if (view.players.p2.cardPiles.hand.some((c) => c.name)) throw new Error("the AI's hand is visible");
+      const actions = viewActions(view);
+      if (actions.length === 0) throw new Error(`the person must act but has no actions: ${JSON.stringify(view.players.p1.promptState).slice(0, 300)}`);
+      pick = (pick * 1103515245 + 12345) % 2147483648;
+      const result = session.act("player_one", actions[pick % actions.length]);
+      if (!result.success) throw new Error(`person: ${result.error}`);
+    } else {
+      session.stepBot();
+    }
+  }
+  const final = session.seatView("player_one");
+  const summary = { winner: final.winner ?? null, reason: final.endReason, steps: n };
+  console.log(`[swu] person vs AI session: ${JSON.stringify(summary)}`);
+  if (!final.ended || !final.winner) throw new Error("the session game ended without a winner");
+  return summary;
+}
+
 async function smoke() {
   const results = SMOKE_SEEDS.map((seed) => {
     const result = nodeMatch(seed);
@@ -197,18 +262,35 @@ async function smoke() {
   checkResult(`chromium match ${SMOKE_SEEDS[0]}`, browser);
   // Same seed, same card data: the bundle must play the very match the Node build did.
   if (JSON.stringify(browser) !== JSON.stringify(results[0])) throw new Error("the browser bundle played a different match than Node");
+  const module = await import(engineFile);
+  await checkSeatSession(module.default ?? module, JSON.parse(readFileSync(cardsFile, "utf8")), "commandtable-smoke-session");
   console.log(`[swu] ${SMOKE_SEEDS.length} Node matches and the browser replay finished with a winner`);
 }
 
-// SWU_REUSE_UPSTREAM=1 keeps an existing .upstream build and its card data (no
-// network): for working on the overlay without re-downloading everything.
-if (process.env.SWU_REUSE_UPSTREAM === "1") {
-  rmSync(join(upstream, "commandtable"), { recursive: true, force: true });
-  cpSync(join(here, "overlay"), join(upstream, "commandtable"), { recursive: true });
-} else {
-  fetchUpstream();
-  build();
+function copyToClient() {
+  rmSync(clientDir, { recursive: true, force: true });
+  mkdirSync(clientDir, { recursive: true });
+  const tag = pin.commit.slice(0, 12);
+  const file = `engine-${tag}.js`;
+  const cards = `cards-${tag}.json`;
+  cpSync(engineFile, join(clientDir, file));
+  cpSync(cardsFile, join(clientDir, cards));
+  writeFileSync(join(clientDir, "engine.json"), `${JSON.stringify({ file, cards, commit: pin.commit })}\n`);
+  console.log(`[swu] copied to client/public/swu/${file} and ${cards}`);
 }
-await bundle();
-packCards();
-if (process.argv.includes("--smoke")) await smoke();
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  // SWU_REUSE_UPSTREAM=1 keeps an existing .upstream build and its card data (no
+  // network): for working on the overlay without re-downloading everything.
+  if (process.env.SWU_REUSE_UPSTREAM === "1") {
+    rmSync(join(upstream, "commandtable"), { recursive: true, force: true });
+    cpSync(join(here, "overlay"), join(upstream, "commandtable"), { recursive: true });
+  } else {
+    fetchUpstream();
+    build();
+  }
+  await bundle();
+  packCards();
+  if (process.argv.includes("--smoke")) await smoke();
+  if (process.argv.includes("--client")) copyToClient();
+}

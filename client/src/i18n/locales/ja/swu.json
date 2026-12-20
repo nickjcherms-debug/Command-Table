@@ -1,0 +1,101 @@
+{
+  "backToHub": "ハブ",
+  "preview": "プレビュー",
+  "leave": "退出",
+  "loading": "スター・ウォーズ：アンリミテッドのエンジンを読み込み中…",
+  "shuffling": "デッキを作成中…",
+  "engineError": "スター・ウォーズ：アンリミテッドのエンジンを起動できませんでした: {{error}}",
+  "setup": {
+    "mode": "プレイ",
+    "vsAi": "AIと対戦",
+    "sameDevice": "1台で2人プレイ",
+    "leaderFor": "{{name}}のリーダー",
+    "randomLeader": "ランダムなリーダー",
+    "deckNote": "各プレイヤーには、エンジンが対応するカードからリーダーに合わせた50枚のランダムなデッキが配られます。",
+    "start": "対戦開始",
+    "playerOne": "プレイヤー1",
+    "playerTwo": "プレイヤー2",
+    "ai": "AI",
+    "disclaimer": "Karabast のオープンソースエンジンを使った非公式のファンプレビューです。スター・ウォーズ：アンリミテッド、そのカードとテキストは Fantasy Flight Games と Lucasfilm に帰属します。"
+  },
+  "handoff": {
+    "title": "{{name}}に端末を渡してください",
+    "ready": "{{name}}です、自分の場を表示"
+  },
+  "status": {
+    "yourDecision": "あなたの番です",
+    "waiting": "{{name}}を待っています",
+    "won": "勝利！",
+    "lost": "敗北",
+    "ended": "ゲーム終了",
+    "rejected": "エンジンが拒否しました: {{reason}}",
+    "phase": "フェイズ: {{phase}}"
+  },
+  "phase": {
+    "setup": "セットアップ",
+    "action": "アクション",
+    "regroup": "リグループ"
+  },
+  "prompt": {
+    "label": "選択",
+    "choose": "選ぶ",
+    "unchoose": "外す",
+    "confirm": "決定",
+    "distribute": "{{total}}のうち{{given}}を割り振り済み",
+    "less": "{{name}}から1減らす",
+    "more": "{{name}}に1増やす"
+  },
+  "card": {
+    "hidden": "裏向きのカード",
+    "exhausted": "消耗",
+    "power": "パワー{{n}}",
+    "hp": "HP{{n}}",
+    "damage": "ダメージ{{n}}",
+    "sentinel": "センチネル",
+    "canPick": "選択可能",
+    "selected": "選択中",
+    "unimplemented": "まだ完全には対応していません",
+    "upgrades": "アップグレード",
+    "captured": "捕獲"
+  },
+  "type": {
+    "unit": "ユニット",
+    "event": "イベント",
+    "upgrade": "アップグレード",
+    "leader": "リーダー",
+    "base": "ベース",
+    "token": "トークン"
+  },
+  "stat": {
+    "cost": "コスト{{n}}",
+    "power": "パワー{{n}}",
+    "hp": "HP{{n}}"
+  },
+  "arena": {
+    "ground": "地上",
+    "space": "宇宙"
+  },
+  "inspect": {
+    "hint": "カードを指すとテキストが読めます。光っているカードは今選べます。"
+  },
+  "log": {
+    "label": "ゲームログ"
+  },
+  "action": {
+    "concede": "投了",
+    "confirmConcede": "もう一度タップで投了"
+  },
+  "zone": {
+    "yourHand": "あなたの手札",
+    "spaceArena": "宇宙アリーナ",
+    "groundArena": "地上アリーナ",
+    "side": "{{name}}の場"
+  },
+  "hud": {
+    "initiative": "イニシアチブ",
+    "resources": "リソース 準備済み{{ready}} / {{total}}",
+    "counts": "手札 {{hand}} · デッキ {{deck}} · 捨て札 {{discard}}",
+    "force": "フォースと共にあれ",
+    "base": "ベースのダメージ {{damage}} / {{hp}}"
+  }
+}

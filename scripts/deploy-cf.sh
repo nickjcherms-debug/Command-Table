@@ -197,13 +197,14 @@ echo "Uploading engine WASM to R2 as $ENGINE_KEY..."
 rm -f "$ENGINE_BR"
 export ENGINE_WASM_URL="$R2_PUBLIC/$ENGINE_KEY"
 
-# --- Browser game engines (Digimon, Lorcana, Flesh and Blood, Gundam) -> R2 ---
+# --- Browser game engines (Digimon, Lorcana, Flesh and Blood, Gundam, SWU) -> R2 ---
 # The deploy's engine steps (games/<game>/build.mjs --client) leave each bundle
-# (Digimon ~17 MB, Lorcana ~8.5 MB, Flesh and Blood ~12 MB, Gundam ~2.5 MB) in client/public/<game>/. Host them on R2
+# (Digimon ~17 MB, Lorcana ~8.5 MB, Flesh and Blood ~12 MB, Gundam ~2.5 MB, SWU ~3 MB)
+# in client/public/<game>/. Host them on R2
 # like the WASM above (the name carries the upstream commit, so it is immutable)
 # and keep only engine.json on the site, pointing at it; each game's worker
 # imports from `url` when present.
-for GAME in digimon lorcana fab gundam; do
+for GAME in digimon lorcana fab gundam swu; do
   GAME_MANIFEST="client/public/$GAME/engine.json"
   [ -f "$GAME_MANIFEST" ] || continue
   GAME_FILE="$(jq -r .file "$GAME_MANIFEST")"
@@ -219,10 +220,10 @@ for GAME in digimon lorcana fab gundam; do
   mv "$GAME_MANIFEST.tmp" "$GAME_MANIFEST"
 done
 
-# The Flesh and Blood (~3 MB) and Gundam (~0.3 MB) previews also ship a card
+# The Flesh and Blood (~3 MB), Gundam (~0.3 MB) and SWU (~2 MB) previews ship a card
 # database next to the engine; both carry the upstream commit in their names,
 # so both are immutable on R2, and engine.json gains `cardsUrl` alongside `url`.
-for GAME in fab gundam; do
+for GAME in fab gundam swu; do
   CARDS_MANIFEST="client/public/$GAME/engine.json"
   [ -f "$CARDS_MANIFEST" ] || continue
   CARDS_FILE="$(jq -r .cards "$CARDS_MANIFEST")"

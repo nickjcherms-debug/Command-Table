@@ -18,6 +18,7 @@ import lorcana from "./i18n/locales/en/lorcana.json";
 import onepiece from "./i18n/locales/en/onepiece.json";
 import fab from "./i18n/locales/en/fab.json";
 import gundam from "./i18n/locales/en/gundam.json";
+import swu from "./i18n/locales/en/swu.json";
 
 if (typeof window !== "undefined" && typeof window.Animation !== "undefined") {
   const cancel = window.Animation.prototype.cancel;
@@ -45,7 +46,7 @@ if (typeof window !== "undefined" && typeof window.Animation !== "undefined") {
 void i18n.use(initReactI18next).init({
   lng: "en",
   fallbackLng: "en",
-  ns: ["common", "menu", "game", "deck-builder", "draft", "settings", "multiplayer", "tournament", "members", "digimon", "lorcana", "onepiece", "fab", "gundam"],
+  ns: ["common", "menu", "game", "deck-builder", "draft", "settings", "multiplayer", "tournament", "members", "digimon", "lorcana", "onepiece", "fab", "gundam", "swu"],
   defaultNS: "common",
   resources: {
     en: {
@@ -63,6 +64,7 @@ void i18n.use(initReactI18next).init({
       onepiece,
       fab,
       gundam,
+      swu,
     },
   },
   interpolation: { escapeValue: false }, // React already escapes

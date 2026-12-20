@@ -28,13 +28,11 @@ describe("HubPage", () => {
     expect(screen.getByRole("link", { name: "Open the table — Magic: The Gathering" }).getAttribute("href")).toBe("/mtg");
   });
 
-  it("shows the planned worlds as tiles without links", () => {
+  it("links the Star Wars: Unlimited tile to its preview", () => {
     renderAs("player");
-    for (const name of ["Star Wars: Unlimited"]) {
-      const tile = screen.getByRole("heading", { name }).closest("article");
-      expect(tile).toBeTruthy();
-      expect(within(tile as HTMLElement).queryByRole("link")).toBeNull();
-    }
+    const tile = screen.getByRole("heading", { name: "Star Wars: Unlimited" }).closest("article");
+    expect(within(tile as HTMLElement).getByText("Preview")).toBeTruthy();
+    expect(within(tile as HTMLElement).getByRole("link", { name: "Play the preview — Star Wars: Unlimited" }).getAttribute("href")).toBe("/swu");
   });
 
   it("shows Magic as one tile among the worlds, first, in the same grid", () => {
