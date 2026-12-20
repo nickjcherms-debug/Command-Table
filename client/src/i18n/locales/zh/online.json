@@ -1,0 +1,27 @@
+{
+  "title": "在线对战",
+  "host": "创建房间",
+  "codeLabel": "房间代码",
+  "codePlaceholder": "房间代码",
+  "join": "加入",
+  "shareCode": "把这个代码发给你的对手：",
+  "waiting": "等待对手加入…",
+  "starting": "正在开始与 {{name}} 的对局…",
+  "joining": "正在加入房间 {{code}}…",
+  "reconnecting": "连接中断，正在重连…",
+  "cancel": "取消",
+  "hostFailed": "无法创建房间：{{message}}",
+  "joinFailed": "无法连接该房间。请检查代码以及房主是否仍在等待。",
+  "badCode": "请输入 5 位房间代码。",
+  "lostHost": "与房主的连接已断开。",
+  "guestDisconnected": "{{name}} 已断开，可用同一代码重新加入。",
+  "leave": "离开",
+  "back": "返回",
+  "opponent": "对手",
+  "mode": "在线，两台设备",
+  "refused": {
+    "protocol": "房主使用的网站版本不同。请双方刷新页面后重试。",
+    "setup": "主机无法用你的选择开始对局。请重新选择后再加入。",
+    "full": "该房间已有对手。"
+  }
+}

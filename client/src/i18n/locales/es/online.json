@@ -1,0 +1,27 @@
+{
+  "title": "Jugar en línea",
+  "host": "Crear sala",
+  "codeLabel": "Código de sala",
+  "codePlaceholder": "Código de sala",
+  "join": "Unirse",
+  "shareCode": "Comparte este código con tu rival:",
+  "waiting": "Esperando a que se una tu rival…",
+  "starting": "Empezando la partida con {{name}}…",
+  "joining": "Uniéndose a la sala {{code}}…",
+  "reconnecting": "Conexión perdida. Reconectando…",
+  "cancel": "Cancelar",
+  "hostFailed": "No se pudo abrir una sala: {{message}}",
+  "joinFailed": "No se pudo llegar a esa sala. Revisa el código y que el anfitrión siga esperando.",
+  "badCode": "Escribe el código de sala de 5 caracteres.",
+  "lostHost": "Se perdió la conexión con el anfitrión.",
+  "guestDisconnected": "{{name}} se desconectó. Puede volver con el mismo código.",
+  "leave": "Salir",
+  "back": "Atrás",
+  "opponent": "Rival",
+  "mode": "En línea, dos dispositivos",
+  "refused": {
+    "protocol": "El anfitrión usa otra versión del sitio. Recarguen la página e inténtenlo de nuevo.",
+    "setup": "El anfitrión no pudo empezar la partida con tu elección. Elige de nuevo y vuelve a unirte.",
+    "full": "Esa sala ya tiene rival."
+  }
+}

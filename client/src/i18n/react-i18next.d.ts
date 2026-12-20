@@ -11,6 +11,7 @@ import type onepiece from "./locales/en/onepiece.json";
 import type fab from "./locales/en/fab.json";
 import type gundam from "./locales/en/gundam.json";
 import type swu from "./locales/en/swu.json";
+import type online from "./locales/en/online.json";
 import type draft from "./locales/en/draft.json";
 import type game from "./locales/en/game.json";
 import type members from "./locales/en/members.json";
@@ -40,6 +41,7 @@ declare module "i18next" {
       fab: typeof fab;
       gundam: typeof gundam;
       swu: typeof swu;
+      online: typeof online;
     };
   }
 }

@@ -3,7 +3,6 @@
 // `node games/fab/build.mjs --client`) and loaded on first use.
 import type {
   CardInfo,
-  CardSlot,
   MatchSnapshot,
   PrebuiltDeck,
   Seat,
@@ -12,6 +11,7 @@ import type {
   WorkerMessage,
   WorkerRequest,
 } from "./types";
+import { visibleCardSlots as visibleCards } from "./visible";
 
 interface EngineSession {
   actor(): Seat | undefined;
@@ -67,17 +67,6 @@ let humanSeats: Seat[] = [];
 let sentCards = new Set<string>();
 let botTimer: ReturnType<typeof setTimeout> | undefined;
 let botStalls = 0;
-
-function visibleCards(view: SeatView): CardSlot[] {
-  const out: CardSlot[] = [];
-  for (const player of Object.values(view.players)) {
-    const { head, chest, arms, legs } = player.equipment;
-    out.push(player.hero, head, chest, arms, legs, ...player.weapons, ...player.hand, ...player.arsenal, ...player.pitch, ...player.graveyard, ...player.banished, ...player.arena);
-  }
-  if (view.combat?.active) out.push(view.combat.active.attack, ...view.combat.active.defenders);
-  for (const item of view.stack) out.push(item.source);
-  return out;
-}
 
 function publish({ engine, cards }: Loaded, rejection?: string) {
   if (!session) return;

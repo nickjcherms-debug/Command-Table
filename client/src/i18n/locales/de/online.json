@@ -1,0 +1,27 @@
+{
+  "title": "Online spielen",
+  "host": "Raum erstellen",
+  "codeLabel": "Raumcode",
+  "codePlaceholder": "Raumcode",
+  "join": "Beitreten",
+  "shareCode": "Teile diesen Code mit deinem Gegner:",
+  "waiting": "Warte auf deinen Gegner…",
+  "starting": "Partie mit {{name}} startet…",
+  "joining": "Trete Raum {{code}} bei…",
+  "reconnecting": "Verbindung verloren. Verbinde neu…",
+  "cancel": "Abbrechen",
+  "hostFailed": "Raum konnte nicht geöffnet werden: {{message}}",
+  "joinFailed": "Raum nicht erreichbar. Prüfe den Code und ob der Host noch wartet.",
+  "badCode": "Gib den 5-stelligen Raumcode ein.",
+  "lostHost": "Verbindung zum Host verloren.",
+  "guestDisconnected": "{{name}} hat die Verbindung verloren und kann mit demselben Code zurückkehren.",
+  "leave": "Verlassen",
+  "back": "Zurück",
+  "opponent": "Gegner",
+  "mode": "Online, zwei Geräte",
+  "refused": {
+    "protocol": "Der Host nutzt eine andere Version der Seite. Ladet beide die Seite neu und versucht es erneut.",
+    "setup": "Der Host konnte die Partie mit deiner Auswahl nicht starten. Wähle neu und tritt erneut bei.",
+    "full": "Dieser Raum hat schon einen Gegner."
+  }
+}

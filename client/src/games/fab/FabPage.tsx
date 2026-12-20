@@ -3,11 +3,23 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { useMemberStore } from "../../stores/memberStore";
-import type { BotLevel, PrebuiltDeck, Seat, SeatSetup } from "./engine/types";
+import { OnlineRoom, type OnlineGame } from "../shared/online/OnlineRoom";
+import { visibleCardIds } from "./engine/visible";
+
+import type { BotLevel, CardInfo, SeatView, PrebuiltDeck, Seat, SeatSetup } from "./engine/types";
 import { FabTable } from "./table/FabTable";
 import { useFabMatch } from "./useFabMatch";
 
-type Mode = "ai" | "local";
+type Mode = "ai" | "local" | "online";
+
+/** An action from either device: an index into the seat's offered actions, for the table state it was offered in. */
+type OnlineAction = { index: number; stateId: number };
+
+/** Trust boundary for actions from another device; the engine refuses stale or out-of-range picks itself. */
+const parseOnlineAction = (value: unknown): OnlineAction | null => {
+  const a = value as Partial<OnlineAction> | null;
+  return a && Number.isInteger(a.index) && Number.isInteger(a.stateId) && a.index! >= 0 ? { index: a.index!, stateId: a.stateId! } : null;
+};
 const LEVELS: BotLevel[] = ["easy", "normal", "hard"];
 
 interface Setup {
@@ -27,6 +39,7 @@ function byHero(decks: PrebuiltDeck[]): [string, PrebuiltDeck[]][] {
 
 export function FabPage() {
   const { t } = useTranslation("fab");
+  const { t: tOnline } = useTranslation("online");
   const memberName = useMemberStore((s) => s.member?.displayName) ?? "";
   const engine = useFabMatch();
   const [setup, setSetup] = useState<Setup | null>(null);
@@ -50,13 +63,14 @@ export function FabPage() {
 
   const startMatch = async () => {
     if (!setup) return;
+    setPlaying(true);
+    if (setup.mode === "online") return; // the room starts the match once an opponent joins
     const seats: [SeatSetup, SeatSetup] = [
       { kind: "human" },
       setup.mode === "local" ? { kind: "human" } : { kind: "bot", level: setup.level },
     ];
     setShownSeat("player_one");
     setHandoffTo(null);
-    setPlaying(true);
     await engine.start(setup.deckIds, seats);
   };
 
@@ -75,6 +89,25 @@ export function FabPage() {
   };
 
   const view = engine.views?.[shownSeat];
+
+  // Online play: this device hosts (engine here) or joins (engine on the host's device).
+  const online: OnlineGame<SeatView, OnlineAction, string, CardInfo> = {
+    protocol: "fab-1",
+    setup: setup?.deckIds[0] ?? "",
+    parseSetup: (value) => (typeof value === "string" && value.length <= 64 ? value : null),
+    parseAction: parseOnlineAction,
+    start: (host, guest) => engine.start([host.setup, guest.setup], [{ kind: "human" }, { kind: "human" }]),
+    view: (seat) => engine.views?.[seat],
+    cards: engine.cards,
+    visibleCardIds: visibleCardIds,
+    rejection: engine.rejection,
+    act: (seat, action) => engine.act(seat, action.index, action.stateId),
+    concede: engine.concede,
+    leave: engine.leave,
+    renderTable: ({ view: seatView, onAct, ...props }) => (
+      <FabTable view={seatView} onAct={(index) => onAct({ index, stateId: seatView.stateId })} {...props} />
+    ),
+  };
 
   return (
     <div className="min-h-screen bg-[#1a1414] text-[#eee3dc]">
@@ -105,14 +138,14 @@ export function FabPage() {
         >
           <fieldset className="flex gap-2">
             <legend className="mb-2 text-sm text-[#ff8a7f]">{t("setup.mode")}</legend>
-            {(["ai", "local"] as const).map((mode) => (
+            {(["ai", "local", "online"] as const).map((mode) => (
               <label key={mode} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded border px-3 focus-within:ring-2 focus-within:ring-[#ff8a7f] ${setup.mode === mode ? "border-[#ff8a7f] bg-[#8c2a24]/30" : "border-[#8c2a24]"}`}>
                 <input type="radio" name="mode" value={mode} checked={setup.mode === mode} onChange={() => setSetup({ ...setup, mode })} className="sr-only" />
-                {t(mode === "ai" ? "setup.vsAi" : "setup.sameDevice")}
+                {mode === "online" ? tOnline("mode") : t(mode === "ai" ? "setup.vsAi" : "setup.sameDevice")}
               </label>
             ))}
           </fieldset>
-          {([0, 1] as const).map((seat) => (
+          {(setup.mode === "online" ? ([0] as const) : ([0, 1] as const)).map((seat) => (
             <label key={seat} className="flex flex-col gap-1 text-sm">
               <span className="text-[#ff8a7f]">{t("setup.deckFor", { name: seat === 0 ? names.player_one : names.player_two })}</span>
               <select
@@ -149,7 +182,11 @@ export function FabPage() {
         </form>
       )}
 
-      {playing && handoffTo && (
+      {playing && setup?.mode === "online" && (
+        <OnlineRoom game={online} name={names.player_one} onExit={() => setPlaying(false)} className="border-[#8c2a24] bg-[#120d0d]" />
+      )}
+
+      {playing && setup?.mode !== "online" && handoffTo && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-[#1a1414] px-4 text-center">
           <p className="font-display text-2xl text-[#ff8a7f]">{t("handoff.title", { name: names[handoffTo] })}</p>
           <button
@@ -166,8 +203,8 @@ export function FabPage() {
         </div>
       )}
 
-      {playing && !view && engine.status === "ready" && <p className="mt-10 text-center" role="status">{t("shuffling")}</p>}
-      {playing && view && !handoffTo && (
+      {playing && setup?.mode !== "online" && !view && engine.status === "ready" && <p className="mt-10 text-center" role="status">{t("shuffling")}</p>}
+      {playing && setup?.mode !== "online" && view && !handoffTo && (
         <FabTable
           view={view}
           names={names}
