@@ -1,6 +1,7 @@
 # Builds Karabast's Star Wars: Unlimited engine (forceteki) from the pinned
 # commit (games/swu/upstream.json), downloads its card data from the official
-# card API, and plays random AI-vs-AI matches in Node.
+# card API, bundles the engine for the browser, and plays random AI-vs-AI
+# matches in Node and headless Chromium.
 name: SWU engine
 
 on:
@@ -24,9 +25,18 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        with:
+          version: 10
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 26
+      - name: Install build tools
+        working-directory: games/swu
+        run: pnpm install --frozen-lockfile
+      - name: Install Chromium
+        working-directory: games/swu
+        run: pnpm exec playwright install --with-deps chromium-headless-shell
       - name: Build and play smoke matches
         run: node games/swu/build.mjs --smoke
       # The downloaded card data, kept briefly for debugging failed matches.

@@ -6,13 +6,11 @@
 // shortcut: random play only; a real bot comes with the table stage.
 "use strict";
 
-const path = require("path");
-const root = path.join(__dirname, "..");
-const { Game } = require(path.join(root, "build/server/game/core/Game.js"));
-const { Deck } = require(path.join(root, "build/server/utils/deck/Deck.js"));
-const { LocalFolderCardDataGetter } = require(path.join(root, "build/server/utils/cardData/LocalFolderCardDataGetter.js"));
-const { cards: implementedCards } = require(path.join(root, "build/server/game/cards/Index.js"));
-const Settings = require(path.join(root, "build/server/Settings.js"));
+// Static paths, so a bundler can follow them too (this file sits at <forceteki>/commandtable/).
+const { Game } = require("../build/server/game/core/Game.js");
+const { Deck } = require("../build/server/utils/deck/Deck.js");
+const { cards: implementedCards } = require("../build/server/game/cards/Index.js");
+const Settings = require("../build/server/Settings.js");
 
 /** Small seeded PRNG (mulberry32) so a seed replays the same decks and choices. */
 function rng(seedText) {
@@ -177,9 +175,9 @@ function answer(game, player, { prompt, selectable, buttons }, random) {
   throw new Error(`no way to answer: ${JSON.stringify(prompt).slice(0, 300)}`);
 }
 
-async function playMatch({ seed, cardsDir, maxSteps = 20000, log = false }) {
+/** Plays one match; `getter` is any forceteki CardDataGetter (a local folder in Node, in memory in a browser). */
+async function playMatch({ seed, getter, maxSteps = 20000, log = false }) {
   const random = rng(seed);
-  const getter = await LocalFolderCardDataGetter.createAsync(cardsDir, true);
   const all = await loadCards(getter);
   const users = [
     Settings.getUserWithDefaultsSet({ id: "p1", username: "Bot One" }),
@@ -224,8 +222,11 @@ async function playMatch({ seed, cardsDir, maxSteps = 20000, log = false }) {
 module.exports = { playMatch, randomDeck, rng };
 
 if (require.main === module) {
-  const [seed = "commandtable-smoke-1", cardsDir = path.join(root, "test/json")] = process.argv.slice(2);
-  playMatch({ seed, cardsDir, log: process.env.SELFPLAY_LOG === "1" })
+  const path = require("path");
+  const { LocalFolderCardDataGetter } = require("../build/server/utils/cardData/LocalFolderCardDataGetter.js");
+  const [seed = "commandtable-smoke-1", cardsDir = path.join(__dirname, "..", "test", "json")] = process.argv.slice(2);
+  LocalFolderCardDataGetter.createAsync(cardsDir, true)
+    .then((getter) => playMatch({ seed, getter, log: process.env.SELFPLAY_LOG === "1" }))
     .then((result) => {
       console.log(JSON.stringify(result));
       // A random seat could stumble into conceding; only a win by the game (rules or a card) counts.
