@@ -3,11 +3,26 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { useMemberStore } from "../../stores/memberStore";
-import type { BotLevel, Seat, SeatSetup } from "./engine/types";
+import { OnlineRoom, type OnlineGame } from "../shared/online/OnlineRoom";
+import type { BotLevel, CardInfo, Seat, SeatSetup, SeatView } from "./engine/types";
 import { LorcanaTable } from "./table/LorcanaTable";
 import { useLorcanaMatch } from "./useLorcanaMatch";
 
-type Mode = "ai" | "local";
+type Mode = "ai" | "local" | "online";
+
+/** An action from either device: an offered action by index (for the table state it was offered in), or a pass. */
+type OnlineAction = { index: number; stateId: number } | { pass: true };
+
+/** Trust boundary for actions from another device; the engine refuses stale or out-of-range picks itself. */
+const parseOnlineAction = (value: unknown): OnlineAction | null => {
+  const a = value as { index?: unknown; stateId?: unknown; pass?: unknown } | null;
+  if (a?.pass === true) return { pass: true };
+  return a && Number.isInteger(a.index) && Number.isInteger(a.stateId) && (a.index as number) >= 0 ? { index: a.index as number, stateId: a.stateId as number } : null;
+};
+
+/** Card ids a seat's view shows (every face-up card); online play sends the other device only these. */
+const visibleCardIds = (view: SeatView) =>
+  Object.values(view.players).flatMap((player) => [...player.hand, ...player.play, ...player.inkwell, ...player.discard].flatMap((card) => (card.definitionId ? [card.definitionId] : [])));
 const LEVELS: BotLevel[] = ["easy", "normal", "hard"];
 
 interface Setup {
@@ -20,6 +35,7 @@ const field = "min-h-11 w-full rounded border border-[#e8c46a]/60 bg-[#0d173a] p
 
 export function LorcanaPage() {
   const { t } = useTranslation("lorcana");
+  const { t: tOnline } = useTranslation("online");
   const memberName = useMemberStore((s) => s.member?.displayName) ?? "";
   const engine = useLorcanaMatch();
   const [setup, setSetup] = useState<Setup | null>(null);
@@ -42,6 +58,8 @@ export function LorcanaPage() {
 
   const startMatch = async () => {
     if (!setup) return;
+    setPlaying(true);
+    if (setup.mode === "online") return; // the room starts the match once an opponent joins
     const list = (seat: 0 | 1) => engine.decks.find((deck) => deck.id === setup.deckIds[seat])!.cards;
     const seats: [SeatSetup, SeatSetup] = [
       { kind: "human" },
@@ -49,7 +67,6 @@ export function LorcanaPage() {
     ];
     setShownSeat("player_one");
     setHandoffTo(null);
-    setPlaying(true);
     await engine.start([list(0), list(1)], seats);
   };
 
@@ -68,6 +85,30 @@ export function LorcanaPage() {
   };
 
   const view = engine.views?.[shownSeat];
+
+  // Online play: this device hosts (engine here) or joins (engine on the host's device).
+  const deckList = (id: string) => {
+    const deck = engine.decks.find((candidate) => candidate.id === id);
+    if (!deck) throw new Error(`Unknown deck ${id}`);
+    return deck.cards;
+  };
+  const online: OnlineGame<SeatView, OnlineAction, string, CardInfo> = {
+    protocol: "lorcana-1",
+    setup: setup?.deckIds[0] ?? "",
+    parseSetup: (value) => (typeof value === "string" && value.length <= 64 ? value : null),
+    parseAction: parseOnlineAction,
+    start: (host, guest) => engine.start([deckList(host.setup), deckList(guest.setup)], [{ kind: "human" }, { kind: "human" }]),
+    view: (seat) => engine.views?.[seat],
+    cards: engine.cards,
+    visibleCardIds,
+    rejection: engine.rejection,
+    act: (seat, action) => ("pass" in action ? engine.pass(seat) : engine.act(seat, action.index, action.stateId)),
+    concede: engine.concede,
+    leave: engine.leave,
+    renderTable: ({ view: seatView, onAct, ...props }) => (
+      <LorcanaTable view={seatView} onAct={(index) => onAct({ index, stateId: seatView.stateId })} onPass={() => onAct({ pass: true })} {...props} />
+    ),
+  };
 
   return (
     <div className="min-h-screen bg-[#13204a] text-[#f4ecd6]">
@@ -98,14 +139,14 @@ export function LorcanaPage() {
         >
           <fieldset className="flex gap-2">
             <legend className="mb-2 text-sm text-[#f3d993]">{t("setup.mode")}</legend>
-            {(["ai", "local"] as const).map((mode) => (
+            {(["ai", "local", "online"] as const).map((mode) => (
               <label key={mode} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded border px-3 focus-within:ring-2 focus-within:ring-[#f3d993] ${setup.mode === mode ? "border-[#e8c46a] bg-[#e8c46a]/15" : "border-[#e8c46a]/40"}`}>
                 <input type="radio" name="mode" value={mode} checked={setup.mode === mode} onChange={() => setSetup({ ...setup, mode })} className="sr-only" />
-                {t(mode === "ai" ? "setup.vsAi" : "setup.sameDevice")}
+                {mode === "online" ? tOnline("mode") : t(mode === "ai" ? "setup.vsAi" : "setup.sameDevice")}
               </label>
             ))}
           </fieldset>
-          {([0, 1] as const).map((seat) => (
+          {(setup.mode === "online" ? ([0] as const) : ([0, 1] as const)).map((seat) => (
             <label key={seat} className="flex flex-col gap-1 text-sm">
               <span className="text-[#f3d993]">{t("setup.deckFor", { name: seat === 0 ? names.player_one : names.player_two })}</span>
               <select
@@ -138,7 +179,11 @@ export function LorcanaPage() {
         </form>
       )}
 
-      {playing && handoffTo && (
+      {playing && setup?.mode === "online" && (
+        <OnlineRoom game={online} name={names.player_one} onExit={() => setPlaying(false)} className="border-[#e8c46a]/60 bg-[#0d1424]" />
+      )}
+
+      {playing && setup?.mode !== "online" && handoffTo && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-[#13204a] px-4 text-center">
           <p className="font-['Cormorant_Garamond'] text-2xl italic text-[#f3d993]">{t("handoff.title", { name: names[handoffTo] })}</p>
           <button
@@ -155,8 +200,8 @@ export function LorcanaPage() {
         </div>
       )}
 
-      {playing && !view && engine.status === "ready" && <p className="mt-10 text-center" role="status">{t("shuffling")}</p>}
-      {playing && view && !handoffTo && (
+      {playing && setup?.mode !== "online" && !view && engine.status === "ready" && <p className="mt-10 text-center" role="status">{t("shuffling")}</p>}
+      {playing && setup?.mode !== "online" && view && !handoffTo && (
         <LorcanaTable
           view={view}
           names={names}
