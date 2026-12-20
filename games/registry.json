@@ -45,8 +45,8 @@
         "known": "Comprehensive Rules v8.0, 2026-07-08",
         "why": "The rules page is built in the browser, so its PDF link can't be read by a script."
       },
-      "cards": "OpenSWU data",
-      "engine": null
+      "cards": "Official card API, as fetched by the pinned forceteki's get-cards (games/swu)",
+      "engine": "games/swu"
     },
     {
       "id": "gundam",
