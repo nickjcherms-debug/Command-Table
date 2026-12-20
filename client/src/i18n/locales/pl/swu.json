@@ -1,0 +1,101 @@
+{
+  "backToHub": "Hub",
+  "preview": "Podgląd",
+  "leave": "Wyjdź",
+  "loading": "Ładowanie silnika Star Wars: Unlimited…",
+  "shuffling": "Budowanie talii…",
+  "engineError": "Silnik Star Wars: Unlimited nie mógł wystartować: {{error}}",
+  "setup": {
+    "mode": "Graj",
+    "vsAi": "Przeciw SI",
+    "sameDevice": "Dwóch graczy, jedno urządzenie",
+    "leaderFor": "Lider dla {{name}}",
+    "randomLeader": "Losowy lider",
+    "deckNote": "Każdy gracz dostaje losową talię 50 kart wokół swojego lidera, z kart obsługiwanych przez silnik.",
+    "start": "Rozpocznij mecz",
+    "playerOne": "Gracz 1",
+    "playerTwo": "Gracz 2",
+    "ai": "SI",
+    "disclaimer": "Nieoficjalny podgląd fanów na otwartym silniku Karabast. Star Wars: Unlimited, jego karty i teksty należą do Fantasy Flight Games i Lucasfilm."
+  },
+  "handoff": {
+    "title": "Przekaż urządzenie: {{name}}",
+    "ready": "Jestem {{name}}, pokaż mój stół"
+  },
+  "status": {
+    "yourDecision": "Twój ruch",
+    "waiting": "Czekamy na: {{name}}",
+    "won": "Wygrałeś!",
+    "lost": "Przegrałeś",
+    "ended": "Koniec gry",
+    "rejected": "Silnik odrzucił: {{reason}}",
+    "phase": "Faza: {{phase}}"
+  },
+  "phase": {
+    "setup": "Przygotowanie",
+    "action": "Akcja",
+    "regroup": "Przegrupowanie"
+  },
+  "prompt": {
+    "label": "Wybór",
+    "choose": "Wybierz",
+    "unchoose": "Odznacz",
+    "confirm": "Zatwierdź",
+    "distribute": "Przydzielono {{given}} z {{total}}",
+    "less": "O jeden mniej dla {{name}}",
+    "more": "O jeden więcej dla {{name}}"
+  },
+  "card": {
+    "hidden": "karta zakryta",
+    "exhausted": "wyczerpana",
+    "power": "siła {{n}}",
+    "hp": "PŻ {{n}}",
+    "damage": "obrażenia {{n}}",
+    "sentinel": "Strażnik",
+    "canPick": "można wybrać",
+    "selected": "wybrana",
+    "unimplemented": "jeszcze nie w pełni obsługiwana",
+    "upgrades": "Ulepszenia",
+    "captured": "Pojmane"
+  },
+  "type": {
+    "unit": "Jednostka",
+    "event": "Wydarzenie",
+    "upgrade": "Ulepszenie",
+    "leader": "Lider",
+    "base": "Baza",
+    "token": "Żeton"
+  },
+  "stat": {
+    "cost": "Koszt {{n}}",
+    "power": "Siła {{n}}",
+    "hp": "PŻ {{n}}"
+  },
+  "arena": {
+    "ground": "Ląd",
+    "space": "Kosmos"
+  },
+  "inspect": {
+    "hint": "Wskaż kartę, aby ją przeczytać. Świecące karty możesz teraz wybrać."
+  },
+  "log": {
+    "label": "Dziennik gry"
+  },
+  "action": {
+    "concede": "Poddaj się",
+    "confirmConcede": "Stuknij ponownie, aby się poddać"
+  },
+  "zone": {
+    "yourHand": "Twoja ręka",
+    "spaceArena": "Arena kosmiczna",
+    "groundArena": "Arena lądowa",
+    "side": "Strona: {{name}}"
+  },
+  "hud": {
+    "initiative": "Inicjatywa",
+    "resources": "Zasoby gotowe {{ready}} z {{total}}",
+    "counts": "Ręka {{hand}} · Talia {{deck}} · Odrzucone {{discard}}",
+    "force": "Moc jest z tobą",
+    "base": "Obrażenia bazy {{damage}} / {{hp}}"
+  }
+}

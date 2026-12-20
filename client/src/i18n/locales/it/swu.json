@@ -1,0 +1,101 @@
+{
+  "backToHub": "Hub",
+  "preview": "Anteprima",
+  "leave": "Esci",
+  "loading": "Caricamento del motore di Star Wars: Unlimited…",
+  "shuffling": "Costruzione dei mazzi…",
+  "engineError": "Il motore di Star Wars: Unlimited non si è avviato: {{error}}",
+  "setup": {
+    "mode": "Gioca",
+    "vsAi": "Contro l'IA",
+    "sameDevice": "Due giocatori, un dispositivo",
+    "leaderFor": "Leader di {{name}}",
+    "randomLeader": "Leader casuale",
+    "deckNote": "Ogni giocatore riceve un mazzo casuale di 50 carte attorno al proprio leader, tra le carte che il motore supporta.",
+    "start": "Inizia partita",
+    "playerOne": "Giocatore 1",
+    "playerTwo": "Giocatore 2",
+    "ai": "IA",
+    "disclaimer": "Anteprima non ufficiale di fan con il motore open source di Karabast. Star Wars: Unlimited, le sue carte e i testi appartengono a Fantasy Flight Games e Lucasfilm."
+  },
+  "handoff": {
+    "title": "Passa il dispositivo a {{name}}",
+    "ready": "Sono {{name}}, mostra il mio tavolo"
+  },
+  "status": {
+    "yourDecision": "Tocca a te",
+    "waiting": "In attesa di {{name}}",
+    "won": "Hai vinto!",
+    "lost": "Hai perso",
+    "ended": "Partita finita",
+    "rejected": "Il motore ha rifiutato: {{reason}}",
+    "phase": "Fase: {{phase}}"
+  },
+  "phase": {
+    "setup": "Preparazione",
+    "action": "Azione",
+    "regroup": "Riorganizzazione"
+  },
+  "prompt": {
+    "label": "Scelta",
+    "choose": "Scegli",
+    "unchoose": "Togli",
+    "confirm": "Conferma",
+    "distribute": "Assegnati {{given}} di {{total}}",
+    "less": "Uno in meno a {{name}}",
+    "more": "Uno in più a {{name}}"
+  },
+  "card": {
+    "hidden": "carta coperta",
+    "exhausted": "esaurita",
+    "power": "{{n}} di potenza",
+    "hp": "{{n}} PF",
+    "damage": "{{n}} danni",
+    "sentinel": "Sentinella",
+    "canPick": "può essere scelta",
+    "selected": "scelta",
+    "unimplemented": "non ancora del tutto supportata",
+    "upgrades": "Potenziamenti",
+    "captured": "Catturate"
+  },
+  "type": {
+    "unit": "Unità",
+    "event": "Evento",
+    "upgrade": "Potenziamento",
+    "leader": "Leader",
+    "base": "Base",
+    "token": "Segnalino"
+  },
+  "stat": {
+    "cost": "Costo {{n}}",
+    "power": "Potenza {{n}}",
+    "hp": "PF {{n}}"
+  },
+  "arena": {
+    "ground": "Terra",
+    "space": "Spazio"
+  },
+  "inspect": {
+    "hint": "Punta una carta per leggerla. Le carte luminose si possono scegliere ora."
+  },
+  "log": {
+    "label": "Registro"
+  },
+  "action": {
+    "concede": "Arrenditi",
+    "confirmConcede": "Tocca di nuovo per arrenderti"
+  },
+  "zone": {
+    "yourHand": "La tua mano",
+    "spaceArena": "Arena spaziale",
+    "groundArena": "Arena terrestre",
+    "side": "Lato di {{name}}"
+  },
+  "hud": {
+    "initiative": "Iniziativa",
+    "resources": "Risorse {{ready}} pronte su {{total}}",
+    "counts": "Mano {{hand}} · Mazzo {{deck}} · Scarti {{discard}}",
+    "force": "La Forza è con te",
+    "base": "Danni alla base {{damage}} / {{hp}}"
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "backToHub": "Hub",
+  "preview": "Vorschau",
+  "leave": "Verlassen",
+  "loading": "Star-Wars-Unlimited-Engine wird geladen…",
+  "shuffling": "Decks werden gebaut…",
+  "engineError": "Die Star-Wars-Unlimited-Engine konnte nicht starten: {{error}}",
+  "setup": {
+    "mode": "Spielen",
+    "vsAi": "Gegen die KI",
+    "sameDevice": "Zwei Spieler, ein Gerät",
+    "leaderFor": "Anführer für {{name}}",
+    "randomLeader": "Zufälliger Anführer",
+    "deckNote": "Jeder Spieler erhält ein zufälliges 50-Karten-Deck rund um seinen Anführer aus den Karten, die die Engine unterstützt.",
+    "start": "Partie starten",
+    "playerOne": "Spieler 1",
+    "playerTwo": "Spieler 2",
+    "ai": "KI",
+    "disclaimer": "Inoffizielle Fan-Vorschau mit Karabasts Open-Source-Engine. Star Wars: Unlimited, seine Karten und Texte gehören Fantasy Flight Games und Lucasfilm."
+  },
+  "handoff": {
+    "title": "Gib das Gerät an {{name}}",
+    "ready": "Ich bin {{name}}, zeig meinen Tisch"
+  },
+  "status": {
+    "yourDecision": "Du bist dran",
+    "waiting": "Warte auf {{name}}",
+    "won": "Du hast gewonnen!",
+    "lost": "Du hast verloren",
+    "ended": "Spiel vorbei",
+    "rejected": "Die Engine hat das abgelehnt: {{reason}}",
+    "phase": "Phase: {{phase}}"
+  },
+  "phase": {
+    "setup": "Vorbereitung",
+    "action": "Aktion",
+    "regroup": "Neuordnung"
+  },
+  "prompt": {
+    "label": "Abfrage",
+    "choose": "Wählen",
+    "unchoose": "Abwählen",
+    "confirm": "Bestätigen",
+    "distribute": "{{given}} von {{total}} verteilt",
+    "less": "Einen weniger an {{name}}",
+    "more": "Einen mehr an {{name}}"
+  },
+  "card": {
+    "hidden": "verdeckte Karte",
+    "exhausted": "erschöpft",
+    "power": "{{n}} Stärke",
+    "hp": "{{n}} LP",
+    "damage": "{{n}} Schaden",
+    "sentinel": "Wächter",
+    "canPick": "kann gewählt werden",
+    "selected": "gewählt",
+    "unimplemented": "noch nicht voll unterstützt",
+    "upgrades": "Aufwertungen",
+    "captured": "Gefangen"
+  },
+  "type": {
+    "unit": "Einheit",
+    "event": "Ereignis",
+    "upgrade": "Aufwertung",
+    "leader": "Anführer",
+    "base": "Basis",
+    "token": "Spielmarke"
+  },
+  "stat": {
+    "cost": "Kosten {{n}}",
+    "power": "Stärke {{n}}",
+    "hp": "LP {{n}}"
+  },
+  "arena": {
+    "ground": "Boden",
+    "space": "Weltraum"
+  },
+  "inspect": {
+    "hint": "Zeige auf eine Karte, um sie zu lesen. Leuchtende Karten kannst du jetzt wählen."
+  },
+  "log": {
+    "label": "Spielverlauf"
+  },
+  "action": {
+    "concede": "Aufgeben",
+    "confirmConcede": "Zum Aufgeben erneut tippen"
+  },
+  "zone": {
+    "yourHand": "Deine Hand",
+    "spaceArena": "Weltraumarena",
+    "groundArena": "Bodenarena",
+    "side": "Seite von {{name}}"
+  },
+  "hud": {
+    "initiative": "Initiative",
+    "resources": "Ressourcen {{ready}} bereit von {{total}}",
+    "counts": "Hand {{hand}} · Deck {{deck}} · Ablage {{discard}}",
+    "force": "Die Macht ist mit dir",
+    "base": "Basisschaden {{damage}} / {{hp}}"
+  }
+}

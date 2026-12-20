@@ -1,0 +1,101 @@
+{
+  "backToHub": "大厅",
+  "preview": "预览",
+  "leave": "离开",
+  "loading": "正在加载星球大战：无限引擎…",
+  "shuffling": "正在组建卡组…",
+  "engineError": "星球大战：无限引擎无法启动：{{error}}",
+  "setup": {
+    "mode": "游玩",
+    "vsAi": "对战 AI",
+    "sameDevice": "双人同一设备",
+    "leaderFor": "{{name}} 的领袖",
+    "randomLeader": "随机领袖",
+    "deckNote": "每位玩家会获得一副围绕其领袖、由引擎支持的卡牌随机组成的 50 张卡组。",
+    "start": "开始对局",
+    "playerOne": "玩家 1",
+    "playerTwo": "玩家 2",
+    "ai": "AI",
+    "disclaimer": "使用 Karabast 开源引擎的非官方粉丝预览。星球大战：无限及其卡牌和文本归 Fantasy Flight Games 与 Lucasfilm 所有。"
+  },
+  "handoff": {
+    "title": "请将设备交给 {{name}}",
+    "ready": "我是 {{name}}，显示我的桌面"
+  },
+  "status": {
+    "yourDecision": "轮到你了",
+    "waiting": "等待 {{name}}",
+    "won": "你赢了！",
+    "lost": "你输了",
+    "ended": "游戏结束",
+    "rejected": "引擎拒绝了：{{reason}}",
+    "phase": "阶段：{{phase}}"
+  },
+  "phase": {
+    "setup": "准备",
+    "action": "行动",
+    "regroup": "重整"
+  },
+  "prompt": {
+    "label": "选择",
+    "choose": "选择",
+    "unchoose": "取消选择",
+    "confirm": "确认",
+    "distribute": "已分配 {{given}} / {{total}}",
+    "less": "给 {{name}} 减一",
+    "more": "给 {{name}} 加一"
+  },
+  "card": {
+    "hidden": "背面朝上的卡",
+    "exhausted": "已横置",
+    "power": "力量 {{n}}",
+    "hp": "生命 {{n}}",
+    "damage": "伤害 {{n}}",
+    "sentinel": "哨兵",
+    "canPick": "可选择",
+    "selected": "已选择",
+    "unimplemented": "尚未完全支持",
+    "upgrades": "升级",
+    "captured": "俘获"
+  },
+  "type": {
+    "unit": "单位",
+    "event": "事件",
+    "upgrade": "升级",
+    "leader": "领袖",
+    "base": "基地",
+    "token": "标记"
+  },
+  "stat": {
+    "cost": "费用 {{n}}",
+    "power": "力量 {{n}}",
+    "hp": "生命 {{n}}"
+  },
+  "arena": {
+    "ground": "地面",
+    "space": "太空"
+  },
+  "inspect": {
+    "hint": "指向卡牌即可阅读。发光的卡牌现在可以选择。"
+  },
+  "log": {
+    "label": "对局记录"
+  },
+  "action": {
+    "concede": "认输",
+    "confirmConcede": "再次点击以认输"
+  },
+  "zone": {
+    "yourHand": "你的手牌",
+    "spaceArena": "太空区",
+    "groundArena": "地面区",
+    "side": "{{name}} 的场地"
+  },
+  "hud": {
+    "initiative": "主动权",
+    "resources": "资源 可用 {{ready}} / {{total}}",
+    "counts": "手牌 {{hand}} · 卡组 {{deck}} · 弃牌 {{discard}}",
+    "force": "原力与你同在",
+    "base": "基地伤害 {{damage}} / {{hp}}"
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "backToHub": "Accueil",
+  "preview": "Aperçu",
+  "leave": "Quitter",
+  "loading": "Chargement du moteur Star Wars: Unlimited…",
+  "shuffling": "Construction des decks…",
+  "engineError": "Le moteur Star Wars: Unlimited n'a pas pu démarrer : {{error}}",
+  "setup": {
+    "mode": "Jouer",
+    "vsAi": "Contre l'IA",
+    "sameDevice": "Deux joueurs, un appareil",
+    "leaderFor": "Leader de {{name}}",
+    "randomLeader": "Leader au hasard",
+    "deckNote": "Chaque joueur reçoit un deck aléatoire de 50 cartes autour de son leader, parmi les cartes que le moteur gère.",
+    "start": "Lancer la partie",
+    "playerOne": "Joueur 1",
+    "playerTwo": "Joueur 2",
+    "ai": "IA",
+    "disclaimer": "Aperçu non officiel de fans avec le moteur open source de Karabast. Star Wars: Unlimited, ses cartes et textes appartiennent à Fantasy Flight Games et Lucasfilm."
+  },
+  "handoff": {
+    "title": "Passe l'appareil à {{name}}",
+    "ready": "Je suis {{name}}, montre ma table"
+  },
+  "status": {
+    "yourDecision": "À toi",
+    "waiting": "En attente de {{name}}",
+    "won": "Tu as gagné !",
+    "lost": "Tu as perdu",
+    "ended": "Partie terminée",
+    "rejected": "Le moteur a refusé : {{reason}}",
+    "phase": "Phase : {{phase}}"
+  },
+  "phase": {
+    "setup": "Mise en place",
+    "action": "Action",
+    "regroup": "Regroupement"
+  },
+  "prompt": {
+    "label": "Choix",
+    "choose": "Choisir",
+    "unchoose": "Retirer",
+    "confirm": "Confirmer",
+    "distribute": "{{given}} sur {{total}} attribués",
+    "less": "Un de moins à {{name}}",
+    "more": "Un de plus à {{name}}"
+  },
+  "card": {
+    "hidden": "carte face cachée",
+    "exhausted": "épuisée",
+    "power": "{{n}} de puissance",
+    "hp": "{{n}} PV",
+    "damage": "{{n}} dégâts",
+    "sentinel": "Sentinelle",
+    "canPick": "peut être choisie",
+    "selected": "choisie",
+    "unimplemented": "pas encore entièrement gérée",
+    "upgrades": "Améliorations",
+    "captured": "Capturées"
+  },
+  "type": {
+    "unit": "Unité",
+    "event": "Événement",
+    "upgrade": "Amélioration",
+    "leader": "Leader",
+    "base": "Base",
+    "token": "Jeton"
+  },
+  "stat": {
+    "cost": "Coût {{n}}",
+    "power": "Puissance {{n}}",
+    "hp": "PV {{n}}"
+  },
+  "arena": {
+    "ground": "Sol",
+    "space": "Espace"
+  },
+  "inspect": {
+    "hint": "Pointe une carte pour la lire. Les cartes lumineuses peuvent être choisies maintenant."
+  },
+  "log": {
+    "label": "Journal"
+  },
+  "action": {
+    "concede": "Abandonner",
+    "confirmConcede": "Touche encore pour abandonner"
+  },
+  "zone": {
+    "yourHand": "Ta main",
+    "spaceArena": "Arène spatiale",
+    "groundArena": "Arène terrestre",
+    "side": "Côté de {{name}}"
+  },
+  "hud": {
+    "initiative": "Initiative",
+    "resources": "Ressources {{ready}} prêtes sur {{total}}",
+    "counts": "Main {{hand}} · Deck {{deck}} · Défausse {{discard}}",
+    "force": "La Force est avec toi",
+    "base": "Dégâts de la base {{damage}} / {{hp}}"
+  }
+}
