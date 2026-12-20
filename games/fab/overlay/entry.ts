@@ -20,6 +20,14 @@ export const PREBUILT_DECKS: FabDeck[] = FAB_DECK_TEXT_FIXTURES.map((deck) => ({
   format: deck.format,
 }));
 
+/** A prebuilt deck written out as a pasteable list, the shape checkDeck reads. */
+export function prebuiltDeckText(id: string): string {
+  const deck = FAB_DECK_TEXT_FIXTURES.find((candidate) => candidate.id === id);
+  if (!deck) throw new Error(`Unknown deck ${id}`);
+  const format = deck.format === "silver-age" ? "Silver Age" : "Classic Constructed";
+  return [`Name: ${deck.name}`, `Hero: ${deck.hero}`, `Format: ${format}`, "", "Arena cards", deck.arena.trim(), "", "Deck cards", deck.mainDeck.trim()].join("\n");
+}
+
 /** Ids of the cards this engine build has executable rules for. */
 export const PLAYABLE_CARD_IDS: string[] = fleshAndBloodDeckCardLibrary.map((card) => card.canonicalId);
 
@@ -57,3 +65,4 @@ export function playBotMatch(options: { seed: string; decks?: [string, string]; 
 
 export { FabSession, SEATS, playSessionBotMatch } from "./session.ts";
 export { seatView } from "./view.ts";
+export { checkDeck } from "./decks.ts";

@@ -22,5 +22,6 @@
   "saved": "I tuoi mazzi salvati",
   "swuPlaceholder": "Incolla un'esportazione SWUDB (JSON)",
   "lorcanaPlaceholder": "Una carta per riga, es. 4 Mickey Mouse - Brave Little Tailor",
-  "gundamPlaceholder": "Una carta per riga, es. 4 ST01-005 (anche le risorse: 10 R-001)"
+  "gundamPlaceholder": "Una carta per riga, es. 4 ST01-005 (anche le risorse: 10 R-001)",
+  "fabPlaceholder": "Un'esportazione FaBrary: Hero: Nome, poi righe come 3x Card Name (red)"
 }

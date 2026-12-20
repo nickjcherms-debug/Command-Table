@@ -27,7 +27,10 @@ Playwright install for `--smoke`.
   seat may see (the engine's CR 3.0 viewer projection). `playBotMatch({ seed, decks })`
   plays the engine's heuristic AI against itself; `PREBUILT_DECKS` lists the 55
   tournament decks the AI is tuned on; `PLAYABLE_CARD_IDS` lists the cards the
-  engine has rules for.
+  engine has rules for. A session deck is a prebuilt id or a pasted FaBrary-style
+  list; `checkDeck(text)` (overlay/decks.ts) runs the engine's construction
+  validator on one, and `prebuiltDeckText(id)` writes a prebuilt deck out in that
+  shape (the smoke pastes one back in and plays it).
 - `dist/fab-cards.json` (about 3 MB): one record per card (5,195) with text,
   types, keywords, pitch, cost, power, defense, health, intellect, format
   legality, the first English printing's image link, and `playable`. 5,168

@@ -30,7 +30,10 @@ SWU_REUSE_UPSTREAM=1 node games/swu/build.mjs --smoke   # reuse the last build, 
   hand and both decks stay hidden). People answer the engine's prompts with the
   same commands Karabast's client sends; the engine checks each one. Upgrades
   and captured cards are nested under their card for display. The smoke also
-  plays a person against the AI using only the seat view.
+  plays a person against the AI using only the seat view. A seat may bring an
+  SWUDB/Karabast JSON deck (`decks`); `checkDeck(getter, text)`
+  (overlay/decks.cjs) checks it with forceteki's `DeckValidator` in open format,
+  and the smoke builds one from the card data and plays it.
 - **Self-play.** `overlay/selfplay.cjs` builds a random 50-card Premier deck
   for each seat from the implemented cards (one leader and base, cards in their
   aspects, three copies at most) and answers every prompt at random through the

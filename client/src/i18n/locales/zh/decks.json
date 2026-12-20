@@ -22,5 +22,6 @@
   "saved": "你保存的卡组",
   "swuPlaceholder": "粘贴 SWUDB 卡组导出（JSON）",
   "lorcanaPlaceholder": "每行一张卡，例如 4 Mickey Mouse - Brave Little Tailor",
-  "gundamPlaceholder": "每行一张卡，例如 4 ST01-005（资源卡也写上：10 R-001）"
+  "gundamPlaceholder": "每行一张卡，例如 4 ST01-005（资源卡也写上：10 R-001）",
+  "fabPlaceholder": "FaBrary 导出：Hero: 名称，然后是 3x Card Name (red) 这样的行"
 }

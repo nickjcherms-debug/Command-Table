@@ -22,5 +22,6 @@
   "saved": "Tus mazos guardados",
   "swuPlaceholder": "Pega una exportación de SWUDB (JSON)",
   "lorcanaPlaceholder": "Una carta por línea, p. ej. 4 Mickey Mouse - Brave Little Tailor",
-  "gundamPlaceholder": "Una carta por línea, p. ej. 4 ST01-005 (también recursos: 10 R-001)"
+  "gundamPlaceholder": "Una carta por línea, p. ej. 4 ST01-005 (también recursos: 10 R-001)",
+  "fabPlaceholder": "Una exportación de FaBrary: Hero: Nombre y líneas como 3x Card Name (red)"
 }
