@@ -430,5 +430,30 @@
     "tournament": "評議会",
     "whatsNew": "年代記",
     "settings": "結界"
+  },
+  "rolledDeck": {
+    "label": "ランダムデッキ",
+    "question": "ランダムデッキ「{{name}}」でプレイしました。マイデッキに保存しますか？",
+    "keep": "保存する",
+    "keepAndEdit": "保存して編集",
+    "discard": "破棄",
+    "kept": "{{name}} をマイデッキに保存しました。"
+  },
+  "rollDeck": {
+    "open": "デッキを生成",
+    "title": "デッキを生成",
+    "subtitle": "選んだブラケットに合わせて、ランダムな統率者とそれを中心にした99枚を組みます。",
+    "bracket": "ブラケット",
+    "roll": "生成",
+    "rolling": "生成中…",
+    "again": "もう一度生成",
+    "play": "このデッキで遊ぶ",
+    "retry": "再試行",
+    "failed": "カードリストを読み込めませんでした。接続を確認して、もう一度お試しください。",
+    "cards_one": "{{count}}枚",
+    "cards_other": "{{count}}枚",
+    "checked": "確認済み：ブラケット{{bracket}}",
+    "notChecked": "ブラケット未確認",
+    "saveFailed": "デッキを保存できませんでした。もう一度お試しください。"
   }
 }

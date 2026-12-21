@@ -218,6 +218,7 @@ import { formatMetadata, isSetupFormat } from "../data/formatRegistry.ts";
 import { withChallengeDeck } from "../data/challengeDeckRegistry.ts";
 import { useMultiplayerDraftStore } from "../stores/multiplayerDraftStore.ts";
 import { SpectatorChrome } from "../components/spectator/SpectatorChrome.tsx";
+import { RolledDeckPrompt } from "../components/setup/RolledDeckPrompt";
 import { useSpectatorMode } from "../hooks/useSpectatorMode.ts";
 import { GameProvider } from "../providers/GameProvider.tsx";
 import { useCanActForWaitingState, usePerspectivePlayerId, usePlayerId } from "../hooks/usePlayerId.ts";
@@ -3685,6 +3686,12 @@ export function GameOverScreen({
           </motion.div>
         )}
       </AnimatePresence>
+
+      {buttonsVisible && mode !== "spectate" && !isDraft && !isDraftPodMatch && (
+        <div className="relative z-10 w-full px-4">
+          <RolledDeckPrompt />
+        </div>
+      )}
 
       <AnimatePresence>
         {buttonsVisible && (

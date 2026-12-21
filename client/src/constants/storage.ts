@@ -193,6 +193,9 @@ export interface DeckMeta {
    *  `GameOver` winner. Lives in deck metadata so it is backed up and synced
    *  with the account alongside the deck. */
   record?: DeckRecord;
+  /** Set on a deck the random generator rolled, until the player chooses to
+   *  keep it; an unkept rolled deck is offered for discard after its match. */
+  rolled?: true;
 }
 
 /** Win/loss tally for one deck. Games abandoned before `GameOver` are not counted. */
@@ -435,6 +438,17 @@ export function moveSavedDeck(txn: SavedDeckTxn, oldName: string, newName: strin
   if (localStorage.getItem(ACTIVE_DECK_KEY) === oldName) {
     localStorage.setItem(ACTIVE_DECK_KEY, newName);
   }
+}
+
+/** Mark a deck as rolled by the generator (`true`) or kept by the player (`false`). */
+export function setDeckRolled(txn: SavedDeckTxn, deckName: string, rolled: boolean): void {
+  const store = loadMetadataStore();
+  const meta = store[deckName] ?? { addedAt: Date.now() };
+  if (rolled) meta.rolled = true;
+  else delete meta.rolled;
+  store[deckName] = meta;
+  saveMetadataStore(txn, store);
+  notifyDecksChanged();
 }
 
 /** Assign a deck to a folder, or pass `null` to move it to Unfiled. */

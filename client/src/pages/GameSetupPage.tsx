@@ -31,6 +31,7 @@ import { MenuPanel, MenuShell } from "../components/menu/MenuShell";
 import { useSectionEyebrow } from "../components/chrome/sectionEyebrow";
 import { MyDecks } from "../components/menu/MyDecks";
 import { QuickDeckList } from "../components/setup/QuickDeckList";
+import { RollDeckDialog } from "../components/setup/RollDeckDialog";
 import { getRepresentativeDeckVisual } from "../components/menu/deckHelpers";
 import { useCardImage } from "../hooks/useCardImage";
 import { IntegerField } from "../components/ui/IntegerField";
@@ -283,6 +284,7 @@ export function GameSetupPage() {
   // SavedDeckTile2 as `onTileClick`/`onEditDeck` "Referentially unequal
   // function closure" — causing all visible deck tiles to re-render on every
   // parent commit.
+  const [rollOpen, setRollOpen] = useState(false);
   const handleSelectDeck = useCallback((name: string) => {
     setActiveDeckName(name);
     localStorage.setItem(ACTIVE_DECK_KEY, name);
@@ -528,6 +530,26 @@ export function GameSetupPage() {
                   onBrowseAll={() => setBrowseAllDecks((open) => !open)}
                   browseOpen={browseAllDecks}
                 />
+              )}
+              {/* The generator builds 100-card Commander decks, legal in Commander only. */}
+              {!suppliesDeck && selectedFormat === "Commander" && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setRollOpen(true)}
+                    className={menuButtonClass({ tone: "amber", size: "sm", ghost: true, className: "self-start" })}
+                  >
+                    {t("menu:rollDeck.open")}
+                  </button>
+                  <RollDeckDialog
+                    open={rollOpen}
+                    onClose={() => setRollOpen(false)}
+                    onPlay={(name) => {
+                      handleSelectDeck(name);
+                      setRollOpen(false);
+                    }}
+                  />
+                </>
               )}
               {randomDeckSelected && (
                 <p className="rounded-lg border border-indigo-300/25 bg-indigo-500/10 px-3 py-2 text-xs text-indigo-100">

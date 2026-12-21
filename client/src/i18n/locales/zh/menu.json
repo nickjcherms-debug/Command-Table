@@ -430,5 +430,30 @@
     "tournament": "议会",
     "whatsNew": "编年史",
     "settings": "结界"
+  },
+  "rolledDeck": {
+    "label": "随机卡组",
+    "question": "你使用了随机卡组「{{name}}」。要保存到你的卡组吗？",
+    "keep": "保存卡组",
+    "keepAndEdit": "保存并编辑",
+    "discard": "丢弃",
+    "kept": "{{name}} 已保存到你的卡组。"
+  },
+  "rollDeck": {
+    "open": "随机组卡",
+    "title": "随机组卡",
+    "subtitle": "按你选择的分级，随机选一位指挥官并围绕它组成 99 张牌。",
+    "bracket": "分级",
+    "roll": "生成",
+    "rolling": "生成中…",
+    "again": "重新生成",
+    "play": "使用此卡组",
+    "retry": "重试",
+    "failed": "无法加载卡牌列表。请检查网络连接后重试。",
+    "cards_one": "{{count}} 张牌",
+    "cards_other": "{{count}} 张牌",
+    "checked": "已检查：分级 {{bracket}}",
+    "notChecked": "未检查分级",
+    "saveFailed": "无法保存你的卡组。请重试。"
   }
 }

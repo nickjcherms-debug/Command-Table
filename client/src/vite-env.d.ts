@@ -59,6 +59,7 @@ declare const __CARD_NAMES_URL__: string;
 declare const __CHANGELOG_URL__: string;
 declare const __CHANGELOG_META_URL__: string;
 declare const __COMBO_TABLE_URL__: string;
+declare const __COMMANDER_POOL_URL__: string;
 declare const __COVERAGE_DATA_URL__: string;
 declare const __COVERAGE_SUMMARY_URL__: string;
 declare const __DECKS_URL__: string;

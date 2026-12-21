@@ -154,7 +154,7 @@ jobs:
         id: datakey
         run: |
           week=$(date -u -d '-1 day -15 hours -17 minutes' +%G-W%V)
-          echo "key=data-${{ hashFiles('crates/**', 'Cargo.lock', 'scripts/gen-*.sh', 'scripts/lib/**', 'scripts/fetch-draft-sets.sh', 'data-files.json', 'data/*.toml', 'data/*.json', '.github/workflows/commandtable-deploy.yml') }}-$week" | tee -a "$GITHUB_OUTPUT"
+          echo "key=data-${{ hashFiles('crates/**', 'Cargo.lock', 'scripts/gen-*.sh', 'scripts/lib/**', 'scripts/fetch-draft-sets.sh', 'scripts/deck-pool/**', 'data-files.json', 'data/*.toml', 'data/*.json', '.github/workflows/commandtable-deploy.yml') }}-$week" | tee -a "$GITHUB_OUTPUT"
 
       - name: Restore generated data
         id: data-cache
@@ -183,6 +183,7 @@ jobs:
         if: steps.data-cache.outputs.cache-hit != 'true'
         run: |
           ./scripts/gen-scryfall-images.sh
+          node scripts/deck-pool/gen-commander-pool.mjs
           ./scripts/gen-scryfall-token-images.sh
           ./scripts/gen-scryfall-printings.sh
           ./scripts/gen-scryfall-locale-images.sh

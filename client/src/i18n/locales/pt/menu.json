@@ -430,5 +430,30 @@
     "tournament": "Conclave",
     "whatsNew": "Crónica",
     "settings": "Proteções"
+  },
+  "rolledDeck": {
+    "label": "Deck sorteado",
+    "question": "Você jogou com um deck sorteado: {{name}}. Guardar nos seus decks?",
+    "keep": "Guardar deck",
+    "keepAndEdit": "Guardar e editar",
+    "discard": "Descartar",
+    "kept": "{{name}} foi salvo nos seus decks."
+  },
+  "rollDeck": {
+    "open": "Sortear um deck",
+    "title": "Sortear um deck",
+    "subtitle": "Um comandante aleatório e 99 cartas montadas em torno dele, para o bracket que você escolher.",
+    "bracket": "Bracket",
+    "roll": "Sortear",
+    "rolling": "Sorteando…",
+    "again": "Sortear outro",
+    "play": "Jogar com este deck",
+    "retry": "Tentar novamente",
+    "failed": "Não foi possível carregar a lista de cartas. Verifique sua conexão e tente novamente.",
+    "cards_one": "{{count}} carta",
+    "cards_other": "{{count}} cartas",
+    "checked": "verificado: bracket {{bracket}}",
+    "notChecked": "bracket não verificado",
+    "saveFailed": "Não foi possível salvar seu deck. Tente novamente."
   }
 }

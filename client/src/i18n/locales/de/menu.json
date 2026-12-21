@@ -430,5 +430,30 @@
     "tournament": "Konklave",
     "whatsNew": "Chronik",
     "settings": "Schutz"
+  },
+  "rolledDeck": {
+    "label": "Gewürfeltes Deck",
+    "question": "Du hast mit einem gewürfelten Deck gespielt: {{name}}. In deinen Decks behalten?",
+    "keep": "Deck behalten",
+    "keepAndEdit": "Behalten und bearbeiten",
+    "discard": "Verwerfen",
+    "kept": "{{name}} ist in deinen Decks gespeichert."
+  },
+  "rollDeck": {
+    "open": "Deck würfeln",
+    "title": "Deck würfeln",
+    "subtitle": "Ein zufälliger Kommandeur und 99 passende Karten für die gewählte Bracket-Stufe.",
+    "bracket": "Bracket",
+    "roll": "Würfeln",
+    "rolling": "Wird gewürfelt…",
+    "again": "Neu würfeln",
+    "play": "Mit diesem Deck spielen",
+    "retry": "Erneut versuchen",
+    "failed": "Die Kartenliste konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+    "cards_one": "{{count}} Karte",
+    "cards_other": "{{count}} Karten",
+    "checked": "geprüft: Bracket {{bracket}}",
+    "notChecked": "Bracket nicht geprüft",
+    "saveFailed": "Dein Deck konnte nicht gespeichert werden. Versuche es erneut."
   }
 }

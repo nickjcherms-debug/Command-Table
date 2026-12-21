@@ -430,5 +430,30 @@
     "tournament": "Konklawe",
     "whatsNew": "Kronika",
     "settings": "Osłony"
+  },
+  "rolledDeck": {
+    "label": "Wylosowana talia",
+    "question": "Grałeś wylosowaną talią: {{name}}. Zachować ją w twoich taliach?",
+    "keep": "Zachowaj talię",
+    "keepAndEdit": "Zachowaj i edytuj",
+    "discard": "Odrzuć",
+    "kept": "{{name}} zapisano w twoich taliach."
+  },
+  "rollDeck": {
+    "open": "Wylosuj talię",
+    "title": "Wylosuj talię",
+    "subtitle": "Losowy dowódca i 99 kart zbudowanych wokół niego, dla wybranego bracketu.",
+    "bracket": "Bracket",
+    "roll": "Losuj",
+    "rolling": "Losowanie…",
+    "again": "Losuj ponownie",
+    "play": "Graj tą talią",
+    "retry": "Spróbuj ponownie",
+    "failed": "Nie udało się wczytać listy kart. Sprawdź połączenie i spróbuj ponownie.",
+    "cards_one": "{{count}} karta",
+    "cards_other": "{{count}} kart",
+    "checked": "sprawdzono: bracket {{bracket}}",
+    "notChecked": "bracket niesprawdzony",
+    "saveFailed": "Nie udało się zapisać talii. Spróbuj ponownie."
   }
 }
