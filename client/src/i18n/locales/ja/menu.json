@@ -270,7 +270,7 @@
     "headingManage": "マイデッキ",
     "headingSelect": "デッキを選択",
     "tabDecks": "マイデッキ",
-    "tabSubscriptions": "購読",
+    "tabSubscriptions": "利用できるデッキ",
     "createNew": "新規作成",
     "refreshing": "更新中…",
     "refreshAll": "すべて更新",
@@ -281,8 +281,7 @@
     "sourceFilter": {
       "all": "すべてのソース",
       "user": "自分のデッキ",
-      "feed": "フィード",
-      "precon": "構築済み"
+      "available": "利用可能"
     },
     "preconSetFilterLabel": "構築済みセット",
     "preconSetFilterAll": "すべてのセット",
@@ -338,7 +337,8 @@
     "sectionUnfiled": "未分類",
     "collapseAll": "すべて折りたたむ",
     "expandAll": "すべて展開",
-    "poolBracketConflict": "選択中の{{selected}}デッキは現在のフィルターで1つも使用できないため、あなたのランダムデッキは全{{total}}デッキから選択されます。"
+    "poolBracketConflict": "選択中の{{selected}}デッキは現在のフィルターで1つも使用できないため、あなたのランダムデッキは全{{total}}デッキから選択されます。",
+    "browsePrecons": "構築済みデッキを見る"
   },
   "subscriptions": {
     "emptyTitle": "フィードを購読していません",

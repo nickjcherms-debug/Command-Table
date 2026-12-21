@@ -263,7 +263,7 @@ describe("MyDecks", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: "Subscriptions" }));
+    await user.click(screen.getByRole("button", { name: "Available decks" }));
     expect(await screen.findByText("Offline Feed")).toBeInTheDocument();
     expect(screen.getByText("Offline Feed Deck")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Refresh All" })).toBeEnabled();
@@ -634,18 +634,9 @@ describe("MyDecks", () => {
       },
     }));
 
-    render(
-      <MyDecks
-        mode="manage"
-        activeDeckName={null}
-        onCreateDeck={vi.fn()}
-        onEditDeck={vi.fn()}
-      />,
-    );
-
-    const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "Format" }));
-    await user.click(screen.getByRole("option", { name: "Standard" }));
+    // Feed decks sit under Available decks when managing, so check them where a
+    // deck is picked for a Standard match.
+    render(<MyDecks mode="select" selectedFormat="Standard" activeDeckName={null} onSelectDeck={vi.fn()} />);
 
     expect(await screen.findByText("Known Standard")).toBeInTheDocument();
     expect(screen.getByText("Unknown User Deck")).toBeInTheDocument();
@@ -929,8 +920,9 @@ describe("MyDecks", () => {
     vi.mocked(evaluateDeckCompatibilityBatch).mockResolvedValue({});
     useAppNotificationStore.setState({ notification: null, expiresAt: 0 });
 
+    // Unsaved precon tiles are listed where a deck is picked (managing reaches them through Browse precons).
     render(
-      <MyDecks mode="manage" selectedFormat="Commander" activeDeckName={null} onCreateDeck={vi.fn()} onEditDeck={vi.fn()} />,
+      <MyDecks mode="select" selectedFormat="Commander" activeDeckName={null} onSelectDeck={vi.fn()} onEditDeck={vi.fn()} />,
     );
     // Positive: the precon tile renders, so the click below reaches handleDeleteDeck. Scoped to
     // this tile — the bundled cEDH demo decks render "Delete deck" controls of their own.
@@ -1023,7 +1015,7 @@ describe("MyDecks", () => {
         onEditDeck={vi.fn()}
       />,
     );
-    await userEvent.click(screen.getByRole("button", { name: "Subscriptions" }));
+    await userEvent.click(screen.getByRole("button", { name: "Available decks" }));
     expect(await screen.findByText("Feed Deck")).toBeInTheDocument();
 
     let releaseHolder!: () => void;
@@ -1090,7 +1082,7 @@ describe("MyDecks", () => {
         onEditDeck={vi.fn()}
       />,
     );
-    await userEvent.click(screen.getByRole("button", { name: "Subscriptions" }));
+    await userEvent.click(screen.getByRole("button", { name: "Available decks" }));
     expect(await screen.findByText("Some Feed")).toBeInTheDocument();
 
     let releaseHolder!: () => void;
@@ -1162,6 +1154,37 @@ describe("MyDecks", () => {
     expect(useCardImage).not.toHaveBeenCalledWith("Saved Fallback", expect.anything());
   });
 
+  it("keeps starter and feed decks out of My decks and lists them under Available decks", async () => {
+    saveDeck("Mine", { main: [{ name: "Island", count: 60 }], sideboard: [] });
+    const feedDeck = { name: "Starter Elves", colors: ["G"], main: [{ name: "Forest", count: 60 }], sideboard: [] };
+    saveDeck("Starter Elves", { main: feedDeck.main, sideboard: [] });
+    saveDeckOrigins({ "Starter Elves": "starter-feed" });
+    await setCachedFeed("starter-feed", { id: "starter-feed", name: "Starter Feed", version: 1, updated: "2026-01-01T00:00:00Z", decks: [feedDeck] });
+    saveFeedSubscriptions([{ sourceId: "starter-feed", url: "https://example.com/starter.json", type: "bundled", subscribedAt: 1, lastRefreshedAt: 1, lastVersion: 1 }]);
+    vi.mocked(evaluateDeckCompatibilityBatch).mockResolvedValue({});
+    const user = userEvent.setup();
+    render(<MyDecks mode="manage" activeDeckName={null} onCreateDeck={vi.fn()} onEditDeck={vi.fn()} />);
+
+    expect(await screen.findByText("Mine")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "My decks" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByText("Starter Elves")).not.toBeInTheDocument();
+    expect(screen.queryByText("Starter Decks")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Available decks" }));
+    expect(await screen.findByText("Starter Elves")).toBeInTheDocument();
+    expect(screen.queryByText("Mine")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Browse precons" })).toBeInTheDocument();
+  });
+
+  it("offers All, My decks and Available as deck sources when picking a deck", async () => {
+    saveDeck("Mine", { main: [{ name: "Island", count: 60 }], sideboard: [] });
+    vi.mocked(evaluateDeckCompatibilityBatch).mockResolvedValue({});
+    const user = userEvent.setup();
+    render(<MyDecks mode="select" activeDeckName={null} onSelectDeck={vi.fn()} />);
+    await user.click(await screen.findByRole("button", { name: "Deck source" }));
+    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["All sources", "My decks", "Available"]);
+  });
+
   it("filters selection decks by source and precon set", async () => {
     saveDeck("User Commander", {
       main: [{ name: "Island", count: 99 }],
@@ -1216,7 +1239,7 @@ describe("MyDecks", () => {
     expect(screen.queryByText("Secrets of Strixhaven (SOS)")).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Deck source" }));
-    await user.click(screen.getByRole("option", { name: "Precons" }));
+    await user.click(screen.getByRole("option", { name: "Available" }));
 
     expect(screen.queryByText("User Commander")).not.toBeInTheDocument();
     expect(screen.getByText("Secrets of Strixhaven (SOS)")).toBeInTheDocument();

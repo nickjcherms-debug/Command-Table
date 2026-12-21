@@ -270,7 +270,7 @@
     "headingManage": "我的套牌",
     "headingSelect": "选择套牌",
     "tabDecks": "我的套牌",
-    "tabSubscriptions": "订阅",
+    "tabSubscriptions": "可用卡组",
     "createNew": "新建",
     "refreshing": "正在刷新…",
     "refreshAll": "全部刷新",
@@ -281,8 +281,7 @@
     "sourceFilter": {
       "all": "所有来源",
       "user": "我的套牌",
-      "feed": "订阅源",
-      "precon": "预组"
+      "available": "可用"
     },
     "preconSetFilterLabel": "预组系列",
     "preconSetFilterAll": "所有系列",
@@ -338,7 +337,8 @@
     "sectionUnfiled": "未归档",
     "collapseAll": "全部折叠",
     "expandAll": "全部展开",
-    "poolBracketConflict": "所选 {{selected}} 套牌在当前过滤器下均不可用，因此你的随机套牌将从全部 {{total}} 套牌中选择。"
+    "poolBracketConflict": "所选 {{selected}} 套牌在当前过滤器下均不可用，因此你的随机套牌将从全部 {{total}} 套牌中选择。",
+    "browsePrecons": "浏览预组"
   },
   "subscriptions": {
     "emptyTitle": "没有订阅源",

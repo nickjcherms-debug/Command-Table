@@ -140,7 +140,8 @@ const COLOR_ORDER = ["W", "U", "B", "R", "G"];
 
 type DeckFilter = "all" | GameFormat;
 type DeckSort = "alpha" | "recent" | "format";
-type SelectDeckSourceFilter = "all" | "user" | "feed" | "precon";
+/** Where a deck comes from: the member's own, or available to everyone (starters, feeds, precons). */
+type SelectDeckSourceFilter = "all" | "user" | "available";
 
 function coverageFromPct(coveragePct: number | null | undefined): DeckCompatibilityResult["coverage"] {
   if (coveragePct == null) return null;
@@ -810,8 +811,7 @@ export function MyDecks({
     () => [
       { value: "all", label: t("myDecks.sourceFilter.all") },
       { value: "user", label: t("myDecks.sourceFilter.user") },
-      { value: "feed", label: t("myDecks.sourceFilter.feed") },
-      { value: "precon", label: t("myDecks.sourceFilter.precon") },
+      { value: "available", label: t("myDecks.sourceFilter.available") },
     ],
     [t],
   );
@@ -1152,9 +1152,8 @@ export function MyDecks({
     return searchFiltered.filter((deckName) => {
       const feedOrigin = getDeckFeedOrigin(deckName);
       const savedPrecon = savedPreconSetCode(deckName) != null;
-      if (selectSourceFilter === "feed") return feedOrigin != null;
       if (selectSourceFilter === "user") return feedOrigin == null && !savedPrecon;
-      return feedOrigin == null && savedPreconMatchesSetFilter(deckName, preconSetFilter);
+      return feedOrigin != null || savedPreconMatchesSetFilter(deckName, preconSetFilter);
     });
   }, [mode, preconSetFilter, searchFiltered, selectSourceFilter]);
 
@@ -1205,7 +1204,7 @@ export function MyDecks({
   }, [preconSetFilter, preconSetMenuItems]);
 
   const visiblePreconCandidates = useMemo(() => {
-    if (mode === "select" && selectSourceFilter !== "all" && selectSourceFilter !== "precon") {
+    if (mode === "select" && selectSourceFilter === "user") {
       return [];
     }
     if (preconSetFilter === PRECON_SET_ALL) return legalPreconCandidates;
@@ -1922,6 +1921,12 @@ export function MyDecks({
             >
               {t("myDecks.manageFeeds")}
             </button>
+            <button
+              onClick={() => setShowPrecon(true)}
+              className={menuButtonClass({ tone: "neutral", size: "sm" })}
+            >
+              {t("myDecks.browsePrecons")}
+            </button>
           </div>
         )}
       </div>
@@ -2026,7 +2031,7 @@ export function MyDecks({
               wrapperClassName="min-w-0 sm:w-36"
               className="min-h-[30px] rounded bg-black/30 px-2 py-1 text-xs text-slate-300 ring-1 ring-white/10 focus-visible:ring-white/20"
             />
-            {(selectSourceFilter === "all" || selectSourceFilter === "precon") &&
+            {selectSourceFilter !== "user" &&
               preconSetMenuItems.length > 1 && (
                 <MenuSelect
                   ariaLabel={t("myDecks.preconSetFilterLabel")}
@@ -2251,8 +2256,9 @@ export function MyDecks({
             </>
           )}
 
-          {/* Starter decks — an immutable system folder. */}
-          {bundledDecks.length > 0 && (
+          {/* Starter decks — an immutable system folder. When managing they
+              are under Available decks (their feeds are subscribed there). */}
+          {mode === "select" && bundledDecks.length > 0 && (
             <DeckSection
               title={t("myDecks.sectionStarterDecks")}
               count={bundledDecks.length}
@@ -2286,8 +2292,8 @@ export function MyDecks({
             </DeckSection>
           )}
 
-          {/* Legal precons — an immutable system folder. */}
-          {preconDeckNames.length > 0 && (
+          {/* Legal precons — an immutable system folder; when managing, browse them from Available decks. */}
+          {mode === "select" && preconDeckNames.length > 0 && (
             <DeckSection
               title={t("myDecks.sectionLegalPrecons")}
               count={preconDeckNames.length}
