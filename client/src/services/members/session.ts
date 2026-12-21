@@ -54,6 +54,11 @@ export function lobbyProtocols(url: string): string[] | undefined {
   return [LOBBY_SUBPROTOCOL, `auth.${accessToken}`];
 }
 
+/** Subprotocols for one of the lobby Worker's own member-only sockets (quick match). */
+export function memberSocketProtocols(subprotocol: string): string[] {
+  return accessToken ? [subprotocol, `auth.${accessToken}`] : [subprotocol];
+}
+
 /** Authorization header for the lobby Worker's member-only HTTP endpoints. */
 export function memberAuthHeaders(): Record<string, string> {
   return accessToken ? { Authorization: `Bearer ${accessToken}` } : {};

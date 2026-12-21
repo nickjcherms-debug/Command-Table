@@ -23,5 +23,8 @@
     "protocol": "The host is on a different version of the site. Both of you reload the page and try again.",
     "setup": "The host couldn't start the match with your choices. Pick again and rejoin.",
     "full": "That room already has an opponent."
-  }
+  },
+  "quickMatch": "Find a random opponent",
+  "seeking": "Looking for an opponent… you'll start as soon as someone else is looking too.",
+  "quickFailed": "Couldn't find or reach an opponent. Try again in a moment."
 }

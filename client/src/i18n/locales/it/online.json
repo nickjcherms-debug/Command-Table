@@ -23,5 +23,8 @@
     "protocol": "L'host usa un'altra versione del sito. Ricaricate entrambi la pagina e riprovate.",
     "setup": "L'host non ha potuto avviare la partita con la tua scelta. Scegli di nuovo e rientra.",
     "full": "Quella stanza ha già un avversario."
-  }
+  },
+  "quickMatch": "Trova un avversario casuale",
+  "seeking": "Ricerca di un avversario… si parte appena qualcun altro cerca.",
+  "quickFailed": "Impossibile trovare o raggiungere un avversario. Riprova tra poco."
 }

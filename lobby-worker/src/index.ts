@@ -8,19 +8,22 @@ import {
 } from "./directory";
 import { handleDeckFeed, handleImportDeck, type ImportDeckEnv } from "./import-deck";
 import { handleJevRelay, type JevRelayEnv } from "./jev-relay";
+import { QUEUE_ID, QuickMatchDO } from "./quick-match";
 import { corsHeaders, handleTurnCredentials, type TurnEnv } from "./turn";
 import { checkMember, memberRefusal, sessionToken, type MemberGateEnv } from "./member-gate";
 import { sanitizeTelemetryBatch, toDataPoint } from "./telemetry";
 
 // The DO class must be exported from the Worker entry so the runtime can
 // instantiate it for the binding declared in wrangler.toml.
-export { LobbyDO };
+export { LobbyDO, QuickMatchDO };
 
 // `TELEMETRY?` now lives on `LobbyDoEnv` — the DO reads it too, for the
 // server-probe mirror — and is inherited here, so the binding list has one
 // home. `handleTelemetry` is unchanged.
 interface Env extends TurnEnv, ImportDeckEnv, JevRelayEnv, LobbyDoEnv, MemberGateEnv {
   LOBBY: DurableObjectNamespace;
+  /** One queue per game table protocol (src/quick-match.ts). Optional so an older deploy still serves. */
+  QUICK_MATCH?: DurableObjectNamespace;
   // Per-IP rate limiters for the two directory write endpoints. Optional like
   // TELEMETRY: a deploy without the binding still serves, and the gate
   // fails OPEN — the allowlist, not the rate limit, is the admission gate.
@@ -124,6 +127,17 @@ export default {
         if (refusal) return refusal;
       }
       return handleTurnCredentials(request, env);
+    }
+
+    // Quick match: a WebSocket that waits for another member looking for the
+    // same game, then hands both the same room code. Members only.
+    if (url.pathname === "/quick-match") {
+      const queue = url.searchParams.get("queue") ?? "";
+      if (!env.QUICK_MATCH) return new Response("quick match unavailable", { status: 503 });
+      if (!QUEUE_ID.test(queue)) return new Response("bad queue", { status: 400 });
+      const refusal = memberRefusal(await checkMember(sessionToken(request), env), {});
+      if (refusal) return refusal;
+      return env.QUICK_MATCH.get(env.QUICK_MATCH.idFromName(queue)).fetch(request);
     }
 
     // Deck import service — fetches Moxfield/Archidekt server-side and returns

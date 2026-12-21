@@ -23,5 +23,8 @@
     "protocol": "El anfitrión usa otra versión del sitio. Recarguen la página e inténtenlo de nuevo.",
     "setup": "El anfitrión no pudo empezar la partida con tu elección. Elige de nuevo y vuelve a unirte.",
     "full": "Esa sala ya tiene rival."
-  }
+  },
+  "quickMatch": "Buscar un rival al azar",
+  "seeking": "Buscando rival… empezarás en cuanto otra persona también esté buscando.",
+  "quickFailed": "No se encontró ni se pudo contactar a un rival. Inténtalo de nuevo en un momento."
 }
