@@ -56,6 +56,8 @@ function renderBuilder(onSearchFiltersChange = vi.fn()) {
 beforeEach(async () => {
   installFifoWebLocks();
   await resetSavedDeckLibraryForTests();
+  // These tests were written against the list view; the builder now opens on Grid.
+  localStorage.setItem("phase-deck-builder-view", "list");
   localStorage.setItem(
     STORAGE_KEY_PREFIX + "Deck A",
     JSON.stringify({ main: [{ name: "Alpha", count: 2 }], sideboard: [], format: "Standard" }),

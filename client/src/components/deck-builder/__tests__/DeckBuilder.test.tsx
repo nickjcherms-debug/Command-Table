@@ -178,6 +178,8 @@ describe("DeckBuilder", () => {
     useAppNotificationStore.setState({ notification: null, expiresAt: 0 });
     installFifoWebLocks();
     await resetSavedDeckLibraryForTests();
+    // These tests were written against the list view; the builder now opens on Grid.
+    localStorage.setItem("phase-deck-builder-view", "list");
   });
 
   afterEach(() => {
@@ -197,6 +199,27 @@ describe("DeckBuilder", () => {
     vi.mocked(useIsMobile).mockReturnValue(false);
     uninstallWebLocks();
     localStorage.clear();
+  });
+
+  it("opens on the grid view and remembers the view the player picks", async () => {
+    localStorage.removeItem("phase-deck-builder-view");
+    localStorage.setItem(STORAGE_KEY_PREFIX + "Views", JSON.stringify({ main: [{ name: "Forest", count: 4 }], sideboard: [] }));
+    const builder = () => (
+      <DeckBuilder
+        format="Standard"
+        onFormatChange={vi.fn()}
+        initialDeckName="Views"
+        searchFilters={{ text: "", colors: [], type: "", sets: [], browseFormat: "all" }}
+        onSearchFiltersChange={vi.fn()}
+        onResetSearch={vi.fn()}
+      />
+    );
+    const { unmount } = render(builder());
+    expect(await screen.findByRole("button", { name: "Grid view" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "List view" }));
+    unmount();
+    render(builder());
+    expect(await screen.findByRole("button", { name: "List view" })).toHaveAttribute("aria-pressed", "true");
   });
 
   it("opens the sleeve popover, restores trigger focus and persists one sleeve change", async () => {

@@ -107,6 +107,8 @@ function seed() {
 beforeEach(async () => {
   installFifoWebLocks();
   await resetSavedDeckLibraryForTests();
+  // These tests were written against the list view; the builder now opens on Grid.
+  localStorage.setItem("phase-deck-builder-view", "list");
 });
 
 afterEach(() => {

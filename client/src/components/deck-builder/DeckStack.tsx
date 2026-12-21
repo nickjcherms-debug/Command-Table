@@ -16,6 +16,7 @@ import { EMPTY_ORGANIZER, type DeckCardMeta, type DeckOrganizer } from "../../se
 import { hasDragPayload, readDragPayload, writeDragPayload, type DeckDragPayload, type DeckDropTarget } from "./deckDragData";
 import { CardMetaBadges } from "./CardMetaBadges";
 import { isMaybeboardPolicy, useSideboardPolicy } from "./useSideboardPolicy";
+import { useCollapsedSections } from "./deckBuilderPrefs";
 
 interface DeckStackProps {
   deck: ParsedDeck;
@@ -509,6 +510,7 @@ function DeckStackSectionLane({
     return extraGroups && extraGroups.length > 0 ? [...base, ...extraGroups] : base;
   }, [entries, sectionOrder, extraGroups]);
   const [dropHover, setDropHover] = useState<string | null>(null);
+  const { isCollapsed, toggle } = useCollapsedSections();
 
   const dropProps = (group: DeckStackGroup) => {
     const target = group.dropTarget;
@@ -569,9 +571,15 @@ function DeckStackSectionLane({
     return (
       <div className="mb-3 flex items-center gap-3">
         <span className={`h-3.5 w-1 shrink-0 rounded-full ${accent.bar}`} aria-hidden="true" />
-        <div className={`truncate text-[0.68rem] font-semibold uppercase tracking-[0.22em] ${accent.text}`}>
-          {group.title}
-        </div>
+        <button
+          type="button"
+          onClick={() => toggle(group.key)}
+          aria-expanded={!isCollapsed(group.key)}
+          className={`flex min-h-6 min-w-0 items-center gap-1.5 truncate text-[0.68rem] font-semibold uppercase tracking-[0.22em] hover:brightness-125 ${accent.text}`}
+        >
+          <span aria-hidden="true" className="text-ember">{isCollapsed(group.key) ? "▸" : "▾"}</span>
+          <span className="truncate">{group.title}</span>
+        </button>
         <div className="h-px flex-1 bg-white/8" />
         <div className="shrink-0 text-[11px] text-slate-500">
           {t("stack.groupCards", {
@@ -622,7 +630,7 @@ function DeckStackSectionLane({
               {...dropProps(group)}
             >
               {groupHeader(group)}
-              {group.entries.length === 0 ? (
+              {isCollapsed(group.key) ? null : group.entries.length === 0 ? (
                 <div
                   className="flex items-center justify-center rounded-xl border border-dashed border-white/12 px-2 text-center text-[11px] text-slate-500"
                   style={{ height: CARD_HEIGHT / 2 }}
@@ -648,7 +656,7 @@ function DeckStackSectionLane({
                 {...dropProps(group)}
               >
                 {groupHeader(group)}
-                {group.entries.length === 0 ? (
+                {isCollapsed(group.key) ? null : group.entries.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-white/12 px-3 py-4 text-center text-[11px] text-slate-500">
                     {t("organizer.dropHere")}
                   </div>

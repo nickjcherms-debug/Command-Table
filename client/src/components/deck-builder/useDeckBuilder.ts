@@ -61,6 +61,7 @@ import {
   signatureSpellSelectionPolicy,
   type DeckCopyLimit,
 } from "../../services/engineRuntime";
+import { readDeckView, writeDeckView } from "./deckBuilderPrefs";
 
 export type SupplementarySection = keyof Pick<ParsedDeck, "attraction_deck" | "contraption_deck" | "sticker_sheets">;
 
@@ -187,7 +188,11 @@ export function useDeckBuilder({
   // results grid) is the default; "info" is the commander + stats rail.
   const [activeSurface, setActiveSurface] = useState<"deck" | "info">("deck");
   // Visual representation of the deck within the main canvas.
-  const [deckView, setDeckView] = useState<DeckView>("list");
+  const [deckView, setDeckViewState] = useState<DeckView>(readDeckView);
+  const setDeckView = useCallback((view: DeckView) => {
+    writeDeckView(view);
+    setDeckViewState(view);
+  }, []);
   // How the main deck is sub-grouped within the canvas (by card type or color).
   const [groupMode, setGroupMode] = useState<BoardGroupMode>("type");
   // Unsaved-changes flag: set on any deck mutation.
@@ -439,7 +444,8 @@ export function useDeckBuilder({
     // display:none ancestor is a no-op. Defer to the next frame so the surface is
     // laid out before we scroll.
     setActiveSurface("deck");
-    setDeckView("list");
+    // A jump to a card, not the player's choice of view: don't save it.
+    setDeckViewState("list");
     requestAnimationFrame(() => {
       const node = document.querySelector<HTMLElement>(
         `[data-card-name="${cardName.toLowerCase()}"]`,

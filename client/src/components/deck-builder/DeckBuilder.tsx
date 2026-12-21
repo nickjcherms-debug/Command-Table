@@ -773,7 +773,7 @@ export function DeckBuilder({
                       aria-label={mode === "category" ? t("organizer.groupByCategory") : mode === "type" ? t("deck.groupByType") : t("deck.groupByColor")}
                       className={`rounded-md px-2 py-1 text-xs transition-colors ${
                         groupMode === mode
-                          ? "bg-white/14 text-white"
+                          ? "bg-ember font-semibold text-abyss"
                           : "text-slate-400 hover:text-slate-200"
                       }`}
                     >
@@ -794,7 +794,7 @@ export function DeckBuilder({
                         title={label}
                         className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
                           deckView === view
-                            ? "bg-white/14 text-white"
+                            ? "bg-ember text-abyss"
                             : "text-slate-400 hover:text-slate-200"
                         }`}
                       >

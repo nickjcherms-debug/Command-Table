@@ -327,8 +327,8 @@ export function CardSearch({
         className={FILTER_MENU_CLASS}
       />
 
-      <div className="flex items-center gap-2">
-        <label className="text-xs text-gray-400">{t("search.cmcMax")}</label>
+      <label className="flex items-center gap-2 text-xs text-gray-400">
+        {t("search.cmcMax")}
         <input
           type="number"
           min={0}
@@ -337,7 +337,7 @@ export function CardSearch({
           onChange={(e) => handleCmcChange(e.target.value)}
           className="w-16 rounded-[12px] border border-white/10 bg-black/18 px-2 py-1 text-sm text-white focus:border-white/20 focus:outline-none"
         />
-      </div>
+      </label>
 
       <MenuSelect
         ariaLabel={t("search.browseFormatFilter")}
