@@ -16,8 +16,15 @@ import { VolumeControl } from "./VolumeControl.tsx";
 import { clearGame } from "../../stores/gameStore.ts";
 import { useDraftStore } from "../../stores/draftStore.ts";
 import { useMultiplayerDraftStore } from "../../stores/multiplayerDraftStore.ts";
+<<<<<<< ours
 import { type GameMenuTab, useUiStore } from "../../stores/uiStore.ts";
 import { useConcedeHandler } from "../../hooks/useConcedeHandler.ts";
+=======
+import { useUiStore } from "../../stores/uiStore.ts";
+import { displayedBuildHash } from "../../services/buildInfo.ts";
+import { useCardDataMeta } from "../../hooks/useCardDataMeta.ts";
+import { useExitAfterConcede, useConcedeHandler } from "../../hooks/useConcedeHandler.ts";
+>>>>>>> theirs
 import type { ResolvedMultiplayerBoardLayout } from "../../stores/preferencesStore.ts";
 
 /**
@@ -40,6 +47,8 @@ interface GameMenuProps {
   onToggleGameLog: () => void;
   /** The currently displayed layout, already resolved from the raw preference. */
   multiplayerBoardLayout?: ResolvedMultiplayerBoardLayout;
+  /** The board shows every opponent's seat side by side, with a header under this button. */
+  splitBoardActive?: boolean;
   onToggleMultiplayerBoardLayout?: () => void;
   showMultiplayerSplitLayoutNudge?: boolean;
   onTryMultiplayerSplitLayout?: () => void;
@@ -90,6 +99,7 @@ export function GameMenu({
   logPanelOpen,
   onToggleGameLog,
   multiplayerBoardLayout,
+  splitBoardActive = false,
   onToggleMultiplayerBoardLayout,
   showMultiplayerSplitLayoutNudge = false,
   onTryMultiplayerSplitLayout,
@@ -136,6 +146,7 @@ export function GameMenu({
     ? t("gameMenu.switchToLegacyView")
     : t("gameMenu.switchToSplitView");
 
+  const exitAfterConcede = useExitAfterConcede(gameId);
   const handleConcede = useConcedeHandler({
     gameId,
     isOnlineMode,
@@ -256,6 +267,7 @@ export function GameMenu({
         top: "calc(env(safe-area-inset-top) + var(--game-top-overlay-offset, 0px) + 0.75rem)",
       }}
     >
+<<<<<<< ours
       <HudRoundButton
         buttonRef={resolvedMenuTriggerRef}
         onClick={() => setOpen(!open)}
@@ -280,6 +292,26 @@ export function GameMenu({
           solid={reportPicking}
           aria-pressed={reportPicking}
           data-card-report-flag
+=======
+      <div className="game-scaled-chrome flex h-9 w-9 items-center justify-center rounded-full border border-cyan-200/45 bg-slate-950/84 shadow-[0_8px_22px_rgba(0,0,0,0.32),0_0_14px_rgba(34,211,238,0.22)] backdrop-blur-md">
+        <button
+          ref={resolvedMenuTriggerRef}
+          onClick={() => {
+            setOpen(!open);
+          }}
+          // The phone tap area is the 44px square in the screen's corner, less the corner itself: a tap
+          // there is how a player dismisses things. No further down, where the first opponent's tab is.
+          // A split board's first seat header fills that corner, so there the button keeps its own size.
+          className={`${splitBoardActive ? "" : "phone-hit touch-phone:before:!-left-[13px] touch-phone:before:!-top-[17px] touch-phone:before:!-right-[5px] touch-phone:before:!-bottom-px touch-phone:before:[clip-path:polygon(12px_0,100%_0,100%_100%,0_100%,0_16px,12px_16px)] touch-phone:relative"} flex h-7 w-7 items-center justify-center rounded-full border transition-colors ${
+            open
+              ? "border-cyan-200/80 bg-cyan-300/18 text-cyan-50"
+              : "border-white/15 bg-white/7 text-gray-100 hover:border-cyan-200/70 hover:bg-cyan-300/14"
+          }`}
+          aria-label={t("gameMenu.menu")}
+          title={t("gameMenu.menu")}
+          aria-haspopup="true"
+          aria-expanded={open}
+>>>>>>> theirs
         >
           <FlagIcon className="h-4 w-4" />
         </HudRoundButton>
@@ -287,6 +319,7 @@ export function GameMenu({
       <EngineModeBadge />
 
       {open && (
+<<<<<<< ours
         <>
           {/* Scrim: a click beside the drawer closes it. It sits inside the
               anchor, so the outside-click listener cannot see it. */}
@@ -341,6 +374,39 @@ export function GameMenu({
               {tabs.map((tab) => {
                 const selected = tab === activeTab;
                 return (
+=======
+        <div
+          aria-label={t("gameMenu.menu")}
+          // A moved-aside dialog's restore tab yields while this is open (`PEEK_RESTORE_TAB`).
+          data-peek-yields=""
+          className="game-menu-scroll thin-scrollbar absolute left-0 top-full mt-1 w-72 max-w-[calc(100vw-1rem)] touch-pan-y overflow-y-auto overscroll-contain rounded-lg border border-gray-700 bg-gray-900/95 py-1 shadow-xl backdrop-blur-sm"
+        >
+          <div className="mb-1 flex items-center gap-1 border-b border-gray-700/80 px-2 pb-1">
+            <VolumeControl variant="game" />
+            <FullscreenButton variant="game" />
+            {isOnlineMode && <ConnectionDot />}
+          </div>
+          <MenuSectionLabel label={t("gameMenu.sections.view")} />
+          {multiplayerBoardLayout && onToggleMultiplayerBoardLayout && (
+            <MenuButton
+              label={boardLayoutToggleTitle}
+              active={multiplayerBoardLayout === "split"}
+              status={boardLayoutToggleLabel}
+              onClick={() => {
+                onToggleMultiplayerBoardLayout();
+                setOpen(false);
+              }}
+            />
+          )}
+          {showMultiplayerSplitLayoutNudge &&
+            onTryMultiplayerSplitLayout &&
+            onDismissMultiplayerSplitLayoutNudge && (
+              <div className="mx-2 mb-1 rounded-md border border-cyan-300/20 bg-cyan-300/8 px-3 py-2">
+                <p className="text-xs leading-4 text-slate-200">
+                  {t("gameMenu.multiplayerSplitLayoutNudge.message")}
+                </p>
+                <div className="mt-2 flex justify-end gap-2">
+>>>>>>> theirs
                   <button
                     key={tab}
                     id={`${tabIdBase}-tab-${tab}`}
@@ -423,6 +489,7 @@ export function GameMenu({
                   />
                 </>
               )}
+<<<<<<< ours
 
               {activeTab === "tools" && (
                 <>
@@ -573,6 +640,94 @@ export function GameMenu({
                   )}
                 </div>
               </section>
+=======
+              onClick={() => {
+                setOpen(false);
+                onRequestTakeback();
+              }}
+            />
+          )}
+          <div className="my-1 border-t border-gray-700" />
+          {!gameOver && (
+            <MenuButton
+              label={t("gameMenu.concede")}
+              variant="danger"
+              onClick={() => {
+                // Online concedes route through the confirmation dialog
+                // (`onConcede` opens it). All other modes go straight through
+                // the unified concede hook, which dispatches `Concede` to the
+                // engine before clearing local state — see useConcedeHandler.
+                if (isOnlineMode && onConcede) {
+                  openSurfaceFromMenu(onConcede);
+                  return;
+                }
+                setOpen(false);
+                handleConcede();
+              }}
+            />
+          )}
+          {/* A finished draft game leaves through the results screen, whose
+              exit waits for the real result to be recorded. */}
+          {!(gameOver && (isDraft || isDraftPodMatch)) && (
+            <MenuButton
+              label={isDraft || isDraftPodMatch ? t("gameMenu.backToDraft") : t("gameMenu.mainMenu")}
+              onClick={() => {
+                setOpen(false);
+                if (isDraft) {
+                  useDraftStore.getState().recordMatchResult(gameId, "loss").then(() => {
+                    clearGame(gameId);
+                    navigate("/draft/quick?resume=1");
+                  });
+                } else if (isDraftPodMatch) {
+                  // One of THREE exits from a `draft-match` game — this menu
+                  // entry, `GamePage`'s game-over button, and Concede — and all
+                  // three ask the same question, so all three ask
+                  // `endCommanderSession`. It owns the answer and the reasoning:
+                  // a pairwise pod match is mid-tournament and must survive being
+                  // left, a Commander launch is the pod's last act and must not.
+                  // Do not re-inline the condition here; a second copy of that
+                  // rationale is how the two drift apart.
+                  //
+                  // This entry is reachable for the whole live game, so it is the
+                  // likeliest of the three routes. Once the game is over it is
+                  // hidden, and the game-over button is the way out.
+                  //
+                  // `finally`, not `then` — a teardown that rejects must not
+                  // strand the player in a game they have left.
+                  void useMultiplayerDraftStore
+                    .getState()
+                    .endCommanderSession()
+                    .finally(() => navigate("/draft-pod"));
+                } else {
+                  exitAfterConcede(() => navigate("/"));
+                }
+              }}
+            />
+          )}
+          <div className="my-1 border-t border-gray-700" />
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 px-3 py-1.5 text-[10px] text-slate-500">
+            <a
+              href={buildHash ? `${__GIT_REPO_URL__}/commit/${buildHash}` : __GIT_REPO_URL__}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-white"
+            >
+              v{__APP_VERSION__}{buildHash && ` ${buildHash}`}
+            </a>
+            {cardDataMeta && (
+              <>
+                <span className="text-slate-700">·</span>
+                <a
+                  href={`${__GIT_REPO_URL__}/commit/${cardDataMeta.commit}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="transition-colors hover:text-white"
+                  title={t("gameMenu.cardDataTitle", { date: cardDataMeta.generated_at })}
+                >
+                  {t("gameMenu.cards", { commit: cardDataMeta.commit_short })}
+                </a>
+              </>
+>>>>>>> theirs
             )}
           </nav>
         </>

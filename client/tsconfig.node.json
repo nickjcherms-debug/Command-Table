@@ -17,5 +17,9 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
+<<<<<<< ours
   "include": ["vite.config.ts", "vite.settlement.config.ts", "vitest.config.ts", "eslint.config.js", "storybook/main.ts", "playwright.config.ts", "e2e", "playwright.visual.config.ts", "visual/*.spec.ts"]
+=======
+  "include": ["vite.config.ts", "vite.settlement.config.ts", "vitest.config.ts", "eslint.config.js", "storybook/main.ts", "playwright.config.ts", "playwright.native.config.ts", "e2e"]
+>>>>>>> theirs
 }

@@ -149,8 +149,14 @@ describe("PlayerHud", () => {
     bar: { starting: 20, filled: 17, layer: 0, layer_filled: 0, surplus: 0 },
   };
 
+<<<<<<< ours
   describe("life bar hide threshold (design note 2026-12-06)", () => {
     // A desktop this short keeps the stacked plate, so no narrow width is needed.
+=======
+  describe("life bar hide threshold (design note 2026-12-06)", () => {
+    // Height alone is the fixture: below the compact-height limit a desktop-wide
+    // window draws the stacked plate, the only HUD whose life bar this threshold hides.
+>>>>>>> theirs
     const originalHeight = window.innerHeight;
     afterEach(() => {
       Object.defineProperty(window, "innerHeight", { configurable: true, value: originalHeight });
@@ -302,6 +308,12 @@ describe("PlayerHud", () => {
     expect(current).toHaveAttribute("data-phase-current", "true");
     expect(current).toHaveTextContent("Main 1");
     expect(current).toHaveClass("h-7");
+
+    // The bar mounts its tiles twice (all, or the current one alone). Only the
+    // arrangement on screen owns the tick.
+    expect(document.querySelectorAll("[data-phase-current]")).toHaveLength(2);
+    expect(document.querySelectorAll(".phase-tick")).toHaveLength(1);
+    expect(current.querySelector(".phase-tick")).not.toBeNull();
 
     // The turn-owner line is the bar's own block, and no step name lives on it.
     // Whose turn it is lives in the turn status line, not on the bar.

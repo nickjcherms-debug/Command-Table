@@ -1,7 +1,12 @@
 {
   "$schema": "https://raw.githubusercontent.com/tauri-apps/tauri/dev/crates/tauri-cli/config.schema.json",
+<<<<<<< ours
   "productName": "CommandTable",
   "version": "0.142.0",
+=======
+  "productName": "CommandTable",
+  "version": "0.149.0",
+>>>>>>> theirs
   "identifier": "rs.phase.app",
   "build": {
     "frontendDist": "../bootstrap/dist",
