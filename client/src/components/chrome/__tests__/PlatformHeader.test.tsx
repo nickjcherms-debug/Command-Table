@@ -56,4 +56,22 @@ describe("PlatformHeader", () => {
     renderAs("player", {}, long);
     expect(screen.getByText(long).className).toContain("truncate");
   });
+
+  it("names the account menu with the visible name", () => {
+    renderAs("player");
+    expect(screen.getByText("Nick").closest("summary")?.getAttribute("aria-label")).toBe("Nick, Account menu");
+  });
+
+  it("closes the account menu on Escape and on a click outside it", () => {
+    renderAs("player");
+    const menu = screen.getByText("Nick").closest("details")!;
+    menu.open = true;
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(menu.open).toBe(false);
+    menu.open = true;
+    fireEvent.mouseDown(menu.querySelector("button")!);
+    expect(menu.open).toBe(true);
+    fireEvent.mouseDown(document.body);
+    expect(menu.open).toBe(false);
+  });
 });

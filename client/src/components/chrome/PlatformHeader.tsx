@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -23,6 +24,23 @@ export function PlatformHeader({ current }: { current?: PlatformSection }) {
   const { t } = useTranslation("platform");
   const member = useMemberStore((s) => s.member);
   const isManager = member?.role === "owner" || member?.role === "admin";
+  const menuRef = useRef<HTMLDetailsElement>(null);
+
+  // A native <details> only toggles from its summary: close it on Escape or a
+  // click anywhere outside it, as a menu should.
+  useEffect(() => {
+    const close = (event: Event) => {
+      const menu = menuRef.current;
+      if (!menu?.open) return;
+      if (event instanceof KeyboardEvent ? event.key === "Escape" : !menu.contains(event.target as Node)) menu.open = false;
+    };
+    document.addEventListener("keydown", close);
+    document.addEventListener("mousedown", close);
+    return () => {
+      document.removeEventListener("keydown", close);
+      document.removeEventListener("mousedown", close);
+    };
+  }, []);
 
   return (
     <header className="stone-panel relative z-20 flex min-h-16 items-center gap-3 rounded-none border-x-0 border-t-0 border-b-2 border-b-ember/60 px-3 text-parchment sm:gap-6 sm:px-6">
@@ -46,10 +64,10 @@ export function PlatformHeader({ current }: { current?: PlatformSection }) {
         ))}
       </nav>
       {member && (
-        <details className="relative flex-none">
+        <details ref={menuRef} className="relative flex-none">
           <summary
-            aria-label={t("profile.menu")}
-            className="flex min-h-11 max-w-[6.5rem] cursor-pointer sm:max-w-[11rem] list-none items-center gap-2 rounded-md border border-rampart-edge px-3 text-sm hover:border-ember/60"
+            aria-label={`${member.displayName}, ${t("profile.menu")}`}
+            className="flex min-h-11 max-w-[6.5rem] cursor-pointer sm:max-w-[11rem] list-none items-center [&::-webkit-details-marker]:hidden gap-2 rounded-md border border-rampart-edge px-3 text-sm hover:border-ember/60"
           >
             <span className="truncate">{member.displayName}</span>
             <span aria-hidden="true" className="text-ember">▾</span>

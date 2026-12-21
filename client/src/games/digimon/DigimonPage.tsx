@@ -139,7 +139,7 @@ export function DigimonPage() {
 
   return (
     <GameShell>
-    <div className="flex-1 bg-[#05080a] text-[#d9ffe9]">
+    <div className="flex flex-1 flex-col bg-[#05080a] text-[#d9ffe9]">
       <header className="flex min-h-14 items-center justify-between gap-3 border-b border-[#1f3a2c] px-4">
         <h1 className="font-['JetBrains_Mono_Variable'] text-lg text-[#39ff88]">
           DIGIMON_

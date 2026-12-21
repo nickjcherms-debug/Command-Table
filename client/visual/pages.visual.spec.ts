@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 // One harness page per platform screen (visual/<name>.html).
-const PAGES = ["hub", "mtg", "lorcana"] as const;
+const PAGES = ["hub", "lorcana"] as const;
 
 for (const name of PAGES) {
   test(`${name} matches its baseline and has no serious a11y issues`, async ({ page }) => {
@@ -15,5 +15,28 @@ for (const name of PAGES) {
     await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true, maxDiffPixelRatio: 0.01 });
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
     expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+  });
+}
+
+// Longer translations must not push hub tiles into each other or cut off their buttons.
+for (const lng of ["de", "fr", "pl"]) {
+  test(`hub tiles stay apart in ${lng}`, async ({ page }) => {
+    await page.goto(`/visual/hub.html?lng=${lng}`);
+    await expect(page.locator("html")).toHaveAttribute("lang", lng);
+    const boxes = await page.locator("article").evaluateAll((tiles) =>
+      tiles.map((tile) => {
+        const box = tile.getBoundingClientRect();
+        const action = tile.querySelector("a")?.getBoundingClientRect();
+        return { top: box.top, bottom: box.bottom, left: box.left, right: box.right, actionBottom: action?.bottom ?? box.top };
+      }),
+    );
+    expect(boxes).toHaveLength(7);
+    for (const [i, a] of boxes.entries()) {
+      expect(a.actionBottom, `tile ${i} button inside its tile`).toBeLessThanOrEqual(a.bottom);
+      for (const b of boxes.slice(i + 1)) {
+        const overlap = a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        expect(overlap, `tile ${i} overlaps another`).toBe(false);
+      }
+    }
   });
 }

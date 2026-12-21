@@ -8,6 +8,7 @@ import { HubSocial } from "../components/members/HubSocial";
 import { useResumables } from "../hooks/useResumables";
 import { useMemberStore } from "../stores/memberStore";
 import { newestDecks } from "./hubDecks";
+import { PORTAL_SIZE, RING_HEIGHT, RING_TILE, ringOffsets } from "./hubRing";
 
 /**
  * The hub: the site's front door for every game. Seven worlds ring a violet
@@ -34,9 +35,6 @@ const WORLDS: World[] = [
   { key: "gundam", name: "Gundam Card Game", status: "preview", accent: "#f5c518" },
 ];
 
-/** The ring is an oval on wide screens: tile centres sit this far from the portal's centre, in px. */
-const RING_RX = 430;
-const RING_RY = 320;
 
 const STATUS_CHIP: Record<World["status"], string> = {
   openNow: "bg-ember text-abyss border-ember",
@@ -45,11 +43,15 @@ const STATUS_CHIP: Record<World["status"], string> = {
   planned: "border-rune/50 text-rune",
 };
 
-function ringPosition(index: number): CSSProperties {
-  const angle = (index / WORLDS.length) * 2 * Math.PI;
+const RING = ringOffsets(WORLDS.length);
+
+/** On wide screens each tile is a fixed-size card at its place on the ring. */
+function ringStyle(index: number): CSSProperties {
   return {
-    "--x": `${Math.round(RING_RX * Math.sin(angle))}px`,
-    "--y": `${Math.round(-RING_RY * Math.cos(angle))}px`,
+    "--x": `${RING[index]!.x}px`,
+    "--y": `${RING[index]!.y}px`,
+    "--w": `${RING_TILE.width}px`,
+    "--h": `${RING_TILE.height}px`,
   } as CSSProperties;
 }
 
@@ -104,8 +106,8 @@ export function HubPage() {
               <h2 id="worlds-h" className="font-display text-2xl font-bold">{t("hub.chooseWorld")}</h2>
               <span className="text-sm text-rune">{t("hub.worldsStatus")}</span>
             </div>
-            <div className="relative grid grid-cols-1 gap-5 min-[640px]:grid-cols-3 xl:block xl:h-[920px]">
-              <div aria-hidden="true" className="hidden xl:absolute xl:left-1/2 xl:top-1/2 xl:flex xl:h-[300px] xl:w-[300px] xl:-translate-x-1/2 xl:-translate-y-1/2 xl:items-center xl:justify-center xl:rounded-full xl:border-2 xl:border-ember/50 xl:bg-[radial-gradient(circle,#6d3fc0_0%,#2a1b3d_55%,#0e0a16_100%)] xl:shadow-[0_0_80px_rgb(167_139_250/0.45)]">
+            <div className="relative grid grid-cols-1 gap-5 min-[640px]:grid-cols-3 xl:block xl:h-[var(--ring-h)]" style={{ "--ring-h": `${RING_HEIGHT}px` } as CSSProperties}>
+              <div aria-hidden="true" style={{ "--portal": `${PORTAL_SIZE}px` } as CSSProperties} className="hidden xl:absolute xl:left-1/2 xl:top-1/2 xl:flex xl:h-[var(--portal)] xl:w-[var(--portal)] xl:-translate-x-1/2 xl:-translate-y-1/2 xl:items-center xl:justify-center xl:rounded-full xl:border-2 xl:border-ember/50 xl:bg-[radial-gradient(circle,#6d3fc0_0%,#2a1b3d_55%,#0e0a16_100%)] xl:shadow-[0_0_80px_rgb(167_139_250/0.45)]">
                 <CommandTableMark size={160} />
               </div>
               {WORLDS.map((world, index) => {
@@ -114,8 +116,8 @@ export function HubPage() {
                 return (
                   <article
                     key={world.key}
-                    style={{ ...ringPosition(index), borderTopColor: world.accent }}
-                    className={`stone-panel flex flex-col gap-2 border-t-[3px] p-4 xl:absolute xl:left-1/2 xl:top-1/2 xl:w-[220px] xl:[transform:translate(calc(-50%_+_var(--x)),calc(-50%_+_var(--y)))] motion-safe:transition-shadow hover:shadow-[0_0_28px_rgb(233_196_106/0.35)] ${live ? "" : "opacity-60"}`}
+                    style={{ ...ringStyle(index), borderTopColor: world.accent }}
+                    className={`stone-panel flex flex-col gap-2 border-t-[3px] p-4 xl:absolute xl:left-1/2 xl:top-1/2 xl:w-[var(--w)] xl:h-[var(--h)] xl:overflow-hidden xl:[transform:translate(calc(-50%_+_var(--x)),calc(-50%_+_var(--y)))] motion-safe:transition-shadow hover:shadow-[0_0_28px_rgb(233_196_106/0.35)] ${live ? "" : "opacity-60"}`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <GameEmblem game={world.key} size={84} className="-mt-1" />
@@ -123,8 +125,8 @@ export function HubPage() {
                         {t(`hub.${world.status}`)}
                       </span>
                     </div>
-                    <h3 style={{ color: world.accent }} className="font-display text-[19px] font-bold leading-tight">{world.name}</h3>
-                    <p className="flex-1 text-sm text-parchment/85">{t(world.key === "mtg" ? "hub.mtgBlurb" : `hub.${world.key}`)}</p>
+                    <h3 style={{ color: world.accent }} className="font-display text-[19px] font-bold leading-tight xl:line-clamp-2">{world.name}</h3>
+                    <p className="flex-1 text-sm text-parchment/85 xl:line-clamp-3">{t(world.key === "mtg" ? "hub.mtgBlurb" : `hub.${world.key}`)}</p>
                     {live && (
                       <Link
                         to={`/${world.key}`}
