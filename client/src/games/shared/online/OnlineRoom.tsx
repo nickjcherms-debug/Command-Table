@@ -2,6 +2,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next";
 
 import { hostRoom, joinRoom, parseRoomCode, type HostResult } from "../../../network/connection";
+import { findOpponent } from "./quickMatch";
 import type { TransportConnection } from "../../../network/transport";
 import {
   decodeMessage,
@@ -48,12 +49,15 @@ export interface OnlineGame<View, Action, Setup, Card> {
 
 type Phase =
   | { kind: "choose" }
+  | { kind: "seeking" }
   | { kind: "hosting"; roomCode: string; guestName: string | null; guestConnected: boolean; started: boolean }
   | { kind: "joining"; roomCode: string; reconnecting: boolean }
   | { kind: "guest"; roomCode: string; hostName: string; connected: boolean };
 
 const RECONNECT_TRIES = 5;
 const RECONNECT_DELAY_MS = 3000;
+/** A matched guest waits this long for the host to open the room before dialing. */
+const QUICK_JOIN_DELAY_MS = 1500;
 
 async function send(conn: TransportConnection | null, message: GuestMessage | HostMessage): Promise<void> {
   if (!conn?.open) return;
@@ -108,11 +112,11 @@ export function OnlineRoom<View, Action, Setup, Card>({
     [name],
   );
 
-  const host = async () => {
+  const host = async (preferredRoomCode?: string) => {
     setError(null);
     leavingRef.current = false;
     try {
-      const room = await hostRoom();
+      const room = await hostRoom(undefined, preferredRoomCode ? { preferredRoomCode } : {});
       hostRef.current = room;
       setPhase({ kind: "hosting", roomCode: room.roomCode, guestName: null, guestConnected: false, started: false });
       room.onGuestConnected((conn) => {
@@ -231,9 +235,36 @@ export function OnlineRoom<View, Action, Setup, Card>({
     }
   };
 
+  // ── Quick match ───────────────────────────────────────────────────────────
+  const seekRef = useRef<AbortController | null>(null);
+  const quickMatch = async () => {
+    setError(null);
+    leavingRef.current = false;
+    const seek = new AbortController();
+    seekRef.current = seek;
+    setPhase({ kind: "seeking" });
+    try {
+      const match = await findOpponent(gameRef.current.protocol, seek.signal);
+      if (match.role === "host") return void (await host(match.code));
+      // The host is opening the room under the same code; give it a moment, then dial.
+      for (let attempt = 0; attempt < RECONNECT_TRIES && !leavingRef.current; attempt++) {
+        await new Promise((resolve) => setTimeout(resolve, attempt === 0 ? QUICK_JOIN_DELAY_MS : RECONNECT_DELAY_MS));
+        if (await connectAsGuest(match.code, false)) return;
+      }
+      if (!leavingRef.current) throw new Error("join");
+    } catch {
+      if (seek.signal.aborted || leavingRef.current) return;
+      setError(t("quickFailed"));
+      setPhase({ kind: "choose" });
+    } finally {
+      if (seekRef.current === seek) seekRef.current = null;
+    }
+  };
+
   // ── Leaving ───────────────────────────────────────────────────────────────
   const leave = useCallback(() => {
     leavingRef.current = true;
+    seekRef.current?.abort();
     guestConnRef.current?.close();
     hostRef.current?.destroy();
     hostConnRef.current?.close();
@@ -251,6 +282,7 @@ export function OnlineRoom<View, Action, Setup, Card>({
   useEffect(
     () => () => {
       leavingRef.current = true;
+      seekRef.current?.abort();
       hostRef.current?.destroy();
       destroyGuestPeerRef.current?.();
     },
@@ -314,6 +346,9 @@ export function OnlineRoom<View, Action, Setup, Card>({
       <h3 id="online-room-h" className="font-bold">{t("title")}</h3>
       {phase.kind === "choose" && (
         <>
+          <button type="button" onClick={() => void quickMatch()} className="min-h-12 rounded border-2 border-current bg-current/10 font-bold">
+            {t("quickMatch")}
+          </button>
           <button type="button" onClick={() => void host()} className="min-h-12 rounded border-2 border-current font-bold">
             {t("host")}
           </button>
@@ -335,6 +370,12 @@ export function OnlineRoom<View, Action, Setup, Card>({
           <p className="font-mono text-4xl tracking-[0.3em]">{phase.roomCode}</p>
           <p className="text-sm">{phase.guestName ? t("starting", { name: phase.guestName }) : t("waiting")}</p>
         </div>
+      )}
+      {phase.kind === "seeking" && (
+        <p role="status" className="flex items-center gap-2 text-sm">
+          <span aria-hidden="true" className="inline-block h-3 w-3 rounded-full bg-current motion-safe:animate-ping" />
+          {t("seeking")}
+        </p>
       )}
       {phase.kind === "joining" && <p role="status" className="text-sm">{phase.reconnecting ? t("reconnecting") : t("joining", { code: phase.roomCode })}</p>}
       {phase.kind === "guest" && !remote?.view && <p role="status" className="text-sm">{t("starting", { name })}</p>}

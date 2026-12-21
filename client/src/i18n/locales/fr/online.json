@@ -23,5 +23,8 @@
     "protocol": "L'hôte utilise une autre version du site. Rechargez tous les deux la page et réessayez.",
     "setup": "L'hôte n'a pas pu lancer la partie avec ton choix. Choisis à nouveau et rejoins.",
     "full": "Cette salle a déjà un adversaire."
-  }
+  },
+  "quickMatch": "Trouver un adversaire au hasard",
+  "seeking": "Recherche d'un adversaire… la partie démarre dès que quelqu'un d'autre cherche aussi.",
+  "quickFailed": "Impossible de trouver ou de joindre un adversaire. Réessaie dans un instant."
 }
