@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { TransportConnection } from "../../../../network/transport";
@@ -41,6 +41,7 @@ function fakeConn(): TransportConnection & { other?: ReturnType<typeof fakeConn>
 
 const guestHandlers: ((conn: TransportConnection) => void)[] = [];
 let lastGuestEnd: ReturnType<typeof fakeConn> | null = null;
+vi.mock("../quickMatch", () => ({ findOpponent: vi.fn() }));
 vi.mock("../../../../network/connection", () => ({
   parseRoomCode: (code: string) => (code.trim().length === 5 ? code.trim().toUpperCase() : null),
   hostRoom: vi.fn(async () => ({
@@ -114,7 +115,7 @@ describe("OnlineRoom", () => {
     const guest = render(<div data-testid="guest"><OnlineRoom game={guestGame} name="Gus" onExit={vi.fn()} /></div>);
     const scope = guest.getByTestId("guest");
     fireEvent.change(scope.querySelector("input")!, { target: { value: "abcde" } });
-    await act(async () => fireEvent.click(scope.querySelectorAll("button")[1]!));
+    await act(async () => fireEvent.click(within(scope).getByRole("button", { name: "Join" })));
 
     await waitFor(() => expect(hostGame.start).toHaveBeenCalledWith({ name: "Hana", setup: "LEADER-H" }, { name: "Gus", setup: "LEADER-G" }));
     host.rerender(<OnlineRoom game={{ ...hostGame }} name="Hana" onExit={vi.fn()} />);
@@ -141,7 +142,7 @@ describe("OnlineRoom", () => {
       const guest = render(<div data-testid="guest"><OnlineRoom game={fakeGame("G")} name="Gus" onExit={vi.fn()} /></div>);
       const scope = guest.getByTestId("guest");
       fireEvent.change(scope.querySelector("input")!, { target: { value: "ABCDE" } });
-      await act(async () => fireEvent.click(scope.querySelectorAll("button")[1]!));
+      await act(async () => fireEvent.click(within(scope).getByRole("button", { name: "Join" })));
       await waitFor(() => expect(hostGame.start).toHaveBeenCalledTimes(1));
       await act(async () => {
         lastGuestEnd!.close();
@@ -172,5 +173,26 @@ describe("online protocol", () => {
 
   it("sends only the cards a view shows", () => {
     expect(visibleCards(["A", "missing"], { A: 1, B: 2 })).toEqual({ A: 1 });
+  });
+});
+
+describe("OnlineRoom quick match", () => {
+  it("hosts under the matched code, or joins it as the guest", async () => {
+    const { findOpponent } = await import("../quickMatch");
+    const connection = await import("../../../../network/connection");
+    vi.mocked(findOpponent).mockResolvedValueOnce({ role: "host", code: "QM2HX" });
+    render(<OnlineRoom game={fakeGame("LEADER-H")} name="Hana" onExit={vi.fn()} />);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Find a random opponent" })));
+    await waitFor(() => expect(connection.hostRoom).toHaveBeenCalledWith(undefined, { preferredRoomCode: "QM2HX" }));
+    cleanup();
+
+    vi.useFakeTimers();
+    vi.mocked(findOpponent).mockResolvedValueOnce({ role: "guest", code: "QM2HX" });
+    render(<OnlineRoom game={fakeGame("LEADER-G")} name="Gus" onExit={vi.fn()} />);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Find a random opponent" })));
+    expect(screen.getByRole("status").textContent).toContain("Looking for an opponent");
+    await act(async () => vi.advanceTimersByTimeAsync(1600));
+    expect(connection.joinRoom).toHaveBeenCalledWith("QM2HX");
+    vi.useRealTimers();
   });
 });

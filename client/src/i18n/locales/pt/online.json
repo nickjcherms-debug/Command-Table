@@ -23,5 +23,8 @@
     "protocol": "O anfitrião está em outra versão do site. Recarreguem a página e tentem de novo.",
     "setup": "O anfitrião não conseguiu iniciar a partida com sua escolha. Escolha de novo e entre outra vez.",
     "full": "Essa sala já tem um oponente."
-  }
+  },
+  "quickMatch": "Encontrar um oponente aleatório",
+  "seeking": "Procurando um oponente… a partida começa assim que outra pessoa também procurar.",
+  "quickFailed": "Não foi possível encontrar ou contatar um oponente. Tente de novo em instantes."
 }

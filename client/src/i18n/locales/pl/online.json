@@ -23,5 +23,8 @@
     "protocol": "Gospodarz ma inną wersję strony. Odświeżcie obaj stronę i spróbujcie ponownie.",
     "setup": "Gospodarz nie mógł rozpocząć meczu z twoim wyborem. Wybierz ponownie i dołącz.",
     "full": "W tym pokoju jest już przeciwnik."
-  }
+  },
+  "quickMatch": "Znajdź losowego przeciwnika",
+  "seeking": "Szukam przeciwnika… gra zacznie się, gdy ktoś inny też będzie szukał.",
+  "quickFailed": "Nie udało się znaleźć przeciwnika ani się z nim połączyć. Spróbuj za chwilę."
 }

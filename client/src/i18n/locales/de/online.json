@@ -23,5 +23,8 @@
     "protocol": "Der Host nutzt eine andere Version der Seite. Ladet beide die Seite neu und versucht es erneut.",
     "setup": "Der Host konnte die Partie mit deiner Auswahl nicht starten. Wähle neu und tritt erneut bei.",
     "full": "Dieser Raum hat schon einen Gegner."
-  }
+  },
+  "quickMatch": "Zufälligen Gegner finden",
+  "seeking": "Suche nach einem Gegner … es geht los, sobald noch jemand sucht.",
+  "quickFailed": "Kein Gegner gefunden oder erreichbar. Versuch es gleich noch einmal."
 }
