@@ -453,6 +453,7 @@
     "cards_one": "{{count}} carta",
     "cards_other": "{{count}} cartas",
     "checked": "verificado: bracket {{bracket}}",
-    "notChecked": "bracket não verificado"
+    "notChecked": "bracket não verificado",
+    "saveFailed": "Não foi possível salvar seu deck. Tente novamente."
   }
 }

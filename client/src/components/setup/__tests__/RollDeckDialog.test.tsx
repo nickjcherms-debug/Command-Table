@@ -48,4 +48,27 @@ describe("RollDeckDialog", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
     expect(await screen.findByText("Black Commander")).toBeTruthy();
   });
+
+  it("is ready to roll again when reopened after playing a deck", async () => {
+    const props = { onClose: vi.fn(), onPlay: vi.fn(), roll: async () => rolled(3) };
+    const { rerender } = render(<RollDeckDialog open {...props} />);
+    fireEvent.click(screen.getByRole("button", { name: "Roll" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Play this deck" }));
+    await vi.waitFor(() => expect(props.onPlay).toHaveBeenCalled());
+    rerender(<RollDeckDialog open={false} {...props} />);
+    rerender(<RollDeckDialog open {...props} />);
+    expect(await screen.findByRole("button", { name: "Roll" })).toBeEnabled();
+    expect(screen.getByRole("radio", { name: /4/ })).toBeEnabled();
+  });
+
+  it("shows the error and a retry when saving the deck fails", async () => {
+    const storage = await import("../../../services/deckGenerator/rolledDecks");
+    const save = vi.spyOn(storage, "saveRolledDeck").mockRejectedValueOnce(new Error("busy"));
+    render(<RollDeckDialog open onClose={vi.fn()} onPlay={vi.fn()} roll={async () => rolled(3)} />);
+    fireEvent.click(screen.getByRole("button", { name: "Roll" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Play this deck" }));
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeEnabled();
+    save.mockRestore();
+  });
 });

@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { buildPool, poolRow } from "./gen-commander-pool.mjs";
@@ -70,4 +72,16 @@ test("builds a versioned pool from the cards it keeps", () => {
   const pool = buildPool([card({ name: "A" }), card({ name: "B", layout: "token" })]);
   assert.equal(pool.v, 1);
   assert.deepEqual(pool.cards.map((row) => row[NAME]), ["A"]);
+});
+
+
+test("the generated pool is gitignored, so deploys pack it with the other generated data", () => {
+  const out = execFileSync("git", ["check-ignore", "client/public/commander-pool.json"], { encoding: "utf8" });
+  assert.equal(out.trim(), "client/public/commander-pool.json");
+});
+
+test("the deploy data cache is keyed on the pool generator", () => {
+  const workflow = readFileSync(".github/workflows/commandtable-deploy.yml", "utf8");
+  const key = workflow.split("\n").find((line) => line.includes("key=data-"));
+  assert.ok(key?.includes("'scripts/deck-pool/**'"), key);
 });

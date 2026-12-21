@@ -453,6 +453,7 @@
     "cards_one": "{{count}} carta",
     "cards_other": "{{count}} cartas",
     "checked": "comprobado: bracket {{bracket}}",
-    "notChecked": "bracket sin comprobar"
+    "notChecked": "bracket sin comprobar",
+    "saveFailed": "No se pudo guardar tu mazo. Inténtalo de nuevo."
   }
 }

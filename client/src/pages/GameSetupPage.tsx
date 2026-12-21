@@ -47,7 +47,7 @@ import {
 } from "../constants/storage";
 import { withSavedDeckLibraryOrSkip } from "../services/savedDeckTransaction";
 import { noteDeckLaunch } from "../services/deckRecords";
-import { BRACKET_LABEL, isCommanderFamilyFormat } from "../types/bracket";
+import { BRACKET_LABEL } from "../types/bracket";
 import { effectiveAiDifficulty, isDeckCedhLegal } from "../services/cedhLock";
 import { canAttemptNativeEngine } from "../services/nativeEngine";
 import { FORMAT_DEFAULTS } from "../stores/multiplayerStore";
@@ -531,7 +531,8 @@ export function GameSetupPage() {
                   browseOpen={browseAllDecks}
                 />
               )}
-              {!suppliesDeck && isCommanderFamilyFormat(selectedFormat) && (
+              {/* The generator builds 100-card Commander decks, legal in Commander only. */}
+              {!suppliesDeck && selectedFormat === "Commander" && (
                 <>
                   <button
                     type="button"

@@ -453,6 +453,7 @@
     "cards_one": "{{count}} 张牌",
     "cards_other": "{{count}} 张牌",
     "checked": "已检查：分级 {{bracket}}",
-    "notChecked": "未检查分级"
+    "notChecked": "未检查分级",
+    "saveFailed": "无法保存你的卡组。请重试。"
   }
 }

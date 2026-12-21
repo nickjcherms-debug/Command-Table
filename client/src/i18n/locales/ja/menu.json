@@ -453,6 +453,7 @@
     "cards_one": "{{count}}枚",
     "cards_other": "{{count}}枚",
     "checked": "確認済み：ブラケット{{bracket}}",
-    "notChecked": "ブラケット未確認"
+    "notChecked": "ブラケット未確認",
+    "saveFailed": "デッキを保存できませんでした。もう一度お試しください。"
   }
 }

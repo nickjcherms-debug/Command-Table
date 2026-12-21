@@ -453,6 +453,7 @@
     "cards_one": "{{count}} karta",
     "cards_other": "{{count}} kart",
     "checked": "sprawdzono: bracket {{bracket}}",
-    "notChecked": "bracket niesprawdzony"
+    "notChecked": "bracket niesprawdzony",
+    "saveFailed": "Nie udało się zapisać talii. Spróbuj ponownie."
   }
 }

@@ -453,6 +453,7 @@
     "cards_one": "{{count}} carta",
     "cards_other": "{{count}} carte",
     "checked": "verificato: bracket {{bracket}}",
-    "notChecked": "bracket non verificato"
+    "notChecked": "bracket non verificato",
+    "saveFailed": "Impossibile salvare il mazzo. Riprova."
   }
 }

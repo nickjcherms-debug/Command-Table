@@ -81,8 +81,8 @@ describe("GameSetupPage — Roll a deck", () => {
     expect(getDeckMeta("Rolled · Black Commander")?.rolled).toBe(true);
   });
 
-  it("is not offered outside Commander formats", async () => {
-    renderSetup("/game-setup?format=Standard");
+  it.each(["Standard", "Brawl"])("is not offered for %s, which takes a different deck", async (format) => {
+    renderSetup(`/game-setup?format=${format}`);
     expect(await screen.findByLabelText("Starting Life")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Roll a deck" })).toBeNull();
   });
