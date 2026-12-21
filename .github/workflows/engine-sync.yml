@@ -1,0 +1,72 @@
+# Weekly: for each game engine built from a pinned upstream commit
+# (games/<game>/upstream.json), open a PR that bumps the pin when upstream has
+# new commits. Each game's engine check builds the new commit and plays its
+# AI-vs-AI smoke; merge when it passes. Mirrors aegis-sync.yml (Digimon).
+name: Engine sync
+
+on:
+  schedule:
+    - cron: "53 13 * * 1" # Mondays ~5:53 am Pacific, after the Aegis sync
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write # start the engine check on each bump branch
+
+concurrency:
+  group: engine-sync
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 1 # one push at a time
+      matrix:
+        include:
+          - { game: lorcana, name: Lorcana }
+          - { game: fab, name: Flesh and Blood }
+          - { game: gundam, name: Gundam }
+          - { game: swu, name: "Star Wars: Unlimited" }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GAME: ${{ matrix.game }}
+      GAME_NAME: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - name: Bump the pin when upstream moved
+        run: |
+          set -euo pipefail
+          pin="games/$GAME/upstream.json"
+          repo="$(jq -r .repository "$pin")"
+          current="$(jq -r .commit "$pin")"
+          latest="$(git ls-remote "$repo" HEAD | cut -f1)"
+          if [ -z "$latest" ]; then echo "::error::Could not read $repo"; exit 1; fi
+          if [ "$latest" = "$current" ]; then echo "$GAME_NAME is already at ${current:0:10}."; exit 0; fi
+          branch="engine-sync/$GAME-${latest:0:10}"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            echo "$branch already exists; nothing to do."
+            exit 0
+          fi
+          jq --arg commit "$latest" '.commit = $commit' "$pin" > "$pin.tmp" && mv "$pin.tmp" "$pin"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git commit -qam "Bump the $GAME_NAME engine to ${latest:0:10}"
+          git push -q origin "$branch"
+          compare="${repo%.git}/compare/${current}...${latest}"
+          printf '%s\n\n%s\n\n%s\n' \
+            "Moves the $GAME_NAME engine from \`${current:0:10}\` to \`${latest:0:10}\`." \
+            "Upstream changes: ${compare}" \
+            "Opened by the weekly engine sync. The **$GAME_NAME engine** check builds the new commit and plays its AI-vs-AI smoke. Merge when it passes; if the overlay no longer fits, fix it on this branch." \
+            > /tmp/pr-body.md
+          gh pr create --base main --head "$branch" --title "Bump the $GAME_NAME engine to ${latest:0:10}" --body-file /tmp/pr-body.md
+          # PRs opened with GITHUB_TOKEN do not trigger pull_request workflows.
+          gh workflow run "$GAME-engine.yml" --ref "$branch"
+          gh workflow run pr-checks.yml --ref "$branch"

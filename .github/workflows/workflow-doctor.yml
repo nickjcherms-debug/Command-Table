@@ -21,6 +21,7 @@ on:
       - Simulations
       - Upstream sync
       - Aegis sync
+      - Engine sync
       - Game rules watch
     types: [completed]
   schedule:
