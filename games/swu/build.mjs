@@ -50,11 +50,26 @@ function build() {
   const major = Number(process.versions.node.split(".")[0]);
   if (major !== 26) throw new Error(`forceteki needs Node 26; this is Node ${process.versions.node}`);
   run("npm", ["ci", "--ignore-scripts", "--no-audit", "--no-fund"], upstream);
+  skipUnnumberedCards();
   // Card data comes from the official API; forceteki checks its hash against the build.
   run("npm", ["run", "get-cards"], upstream);
   run("npm", ["run", "build"], upstream);
   rmSync(join(upstream, "commandtable"), { recursive: true, force: true });
   cpSync(join(here, "overlay"), join(upstream, "commandtable"), { recursive: true });
+}
+
+/**
+ * The official API can list a card before it has a card number (a preview card).
+ * forceteki's get-cards stops on such a record, which stops every deploy; skip the
+ * printing with a warning instead. The engine has no class for an unreleased card.
+ */
+export function skipUnnumberedCards(file = join(upstream, "scripts", "cardData", "fetchCardData.ts")) {
+  const source = readFileSync(file, "utf8");
+  const loop = "    for (const printing of sortedPrintings) {\n";
+  const skip = "        if (printing.card.cardUID == null || printing.card.cardUID === '') { console.warn(`[get-cards] skipping ${printing.card.title} (${printing.card.id}): no cardUID yet`); continue; }\n";
+  if (source.includes(loop + skip)) return;
+  if (!source.includes(loop)) throw new Error("forceteki's fetchCardData.ts changed shape; update skipUnnumberedCards");
+  writeFileSync(file, source.replace(loop, loop + skip));
 }
 
 /**
