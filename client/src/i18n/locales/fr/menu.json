@@ -430,5 +430,29 @@
     "tournament": "Conclave",
     "whatsNew": "Chronique",
     "settings": "Protections"
+  },
+  "rolledDeck": {
+    "label": "Deck tiré au sort",
+    "question": "Vous avez joué un deck tiré au sort : {{name}}. Le garder dans vos decks ?",
+    "keep": "Garder le deck",
+    "keepAndEdit": "Garder et modifier",
+    "discard": "Supprimer",
+    "kept": "{{name}} est enregistré dans vos decks."
+  },
+  "rollDeck": {
+    "open": "Tirer un deck",
+    "title": "Tirer un deck",
+    "subtitle": "Un commandant au hasard et 99 cartes construites autour de lui, pour le bracket choisi.",
+    "bracket": "Bracket",
+    "roll": "Tirer",
+    "rolling": "Tirage…",
+    "again": "Retirer",
+    "play": "Jouer ce deck",
+    "retry": "Réessayer",
+    "failed": "Impossible de charger la liste des cartes. Vérifiez votre connexion et réessayez.",
+    "cards_one": "{{count}} carte",
+    "cards_other": "{{count}} cartes",
+    "checked": "vérifié : bracket {{bracket}}",
+    "notChecked": "bracket non vérifié"
   }
 }

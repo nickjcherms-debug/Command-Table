@@ -438,5 +438,21 @@
     "keepAndEdit": "Keep and edit",
     "discard": "Discard",
     "kept": "{{name}} is saved to your decks."
+  },
+  "rollDeck": {
+    "open": "Roll a deck",
+    "title": "Roll a deck",
+    "subtitle": "A random commander and 99 cards built around it, for the bracket you choose.",
+    "bracket": "Bracket",
+    "roll": "Roll",
+    "rolling": "Rolling…",
+    "again": "Roll again",
+    "play": "Play this deck",
+    "retry": "Try again",
+    "failed": "The card list couldn't be loaded. Check your connection and try again.",
+    "cards_one": "{{count}} card",
+    "cards_other": "{{count}} cards",
+    "checked": "checked: bracket {{bracket}}",
+    "notChecked": "bracket not checked"
   }
 }

@@ -430,5 +430,29 @@
     "tournament": "Cónclave",
     "whatsNew": "Crónica",
     "settings": "Guardas"
+  },
+  "rolledDeck": {
+    "label": "Mazo aleatorio",
+    "question": "Jugaste con un mazo aleatorio: {{name}}. ¿Guardarlo en tus mazos?",
+    "keep": "Guardar mazo",
+    "keepAndEdit": "Guardar y editar",
+    "discard": "Descartar",
+    "kept": "{{name}} se guardó en tus mazos."
+  },
+  "rollDeck": {
+    "open": "Generar un mazo",
+    "title": "Generar un mazo",
+    "subtitle": "Un comandante al azar y 99 cartas construidas a su alrededor, para el bracket que elijas.",
+    "bracket": "Bracket",
+    "roll": "Generar",
+    "rolling": "Generando…",
+    "again": "Generar otro",
+    "play": "Jugar este mazo",
+    "retry": "Reintentar",
+    "failed": "No se pudo cargar la lista de cartas. Revisa tu conexión e inténtalo de nuevo.",
+    "cards_one": "{{count}} carta",
+    "cards_other": "{{count}} cartas",
+    "checked": "comprobado: bracket {{bracket}}",
+    "notChecked": "bracket sin comprobar"
   }
 }

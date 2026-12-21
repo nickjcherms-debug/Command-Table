@@ -430,5 +430,29 @@
     "tournament": "Conclave",
     "whatsNew": "Cronaca",
     "settings": "Protezioni"
+  },
+  "rolledDeck": {
+    "label": "Mazzo casuale",
+    "question": "Hai giocato con un mazzo casuale: {{name}}. Vuoi tenerlo tra i tuoi mazzi?",
+    "keep": "Tieni il mazzo",
+    "keepAndEdit": "Tieni e modifica",
+    "discard": "Scarta",
+    "kept": "{{name}} è stato salvato tra i tuoi mazzi."
+  },
+  "rollDeck": {
+    "open": "Genera un mazzo",
+    "title": "Genera un mazzo",
+    "subtitle": "Un comandante casuale e 99 carte costruite attorno a lui, per il bracket che scegli.",
+    "bracket": "Bracket",
+    "roll": "Genera",
+    "rolling": "Generazione…",
+    "again": "Genera di nuovo",
+    "play": "Gioca questo mazzo",
+    "retry": "Riprova",
+    "failed": "Impossibile caricare l'elenco delle carte. Controlla la connessione e riprova.",
+    "cards_one": "{{count}} carta",
+    "cards_other": "{{count}} carte",
+    "checked": "verificato: bracket {{bracket}}",
+    "notChecked": "bracket non verificato"
   }
 }
