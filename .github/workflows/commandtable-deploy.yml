@@ -183,6 +183,7 @@ jobs:
         if: steps.data-cache.outputs.cache-hit != 'true'
         run: |
           ./scripts/gen-scryfall-images.sh
+          node scripts/deck-pool/gen-commander-pool.mjs
           ./scripts/gen-scryfall-token-images.sh
           ./scripts/gen-scryfall-printings.sh
           ./scripts/gen-scryfall-locale-images.sh
