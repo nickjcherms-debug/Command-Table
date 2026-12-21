@@ -19,7 +19,7 @@ for (const name of PAGES) {
 }
 
 // Longer translations must not push hub tiles into each other or cut off their buttons.
-for (const lng of ["de", "fr", "pl"]) {
+for (const lng of ["en", "de", "fr", "pl"]) {
   test(`hub tiles stay apart in ${lng}`, async ({ page }) => {
     await page.goto(`/visual/hub.html?lng=${lng}`);
     await expect(page.locator("html")).toHaveAttribute("lang", lng);
@@ -27,12 +27,17 @@ for (const lng of ["de", "fr", "pl"]) {
       tiles.map((tile) => {
         const box = tile.getBoundingClientRect();
         const action = tile.querySelector("a")?.getBoundingClientRect();
-        return { top: box.top, bottom: box.bottom, left: box.left, right: box.right, actionBottom: action?.bottom ?? box.top };
+        const blurb = tile.querySelector("p");
+        // Lines the blurb should show (all of it, at most its 3-line clamp) minus what fits in its box.
+        const line = blurb ? parseFloat(getComputedStyle(blurb).lineHeight) : 0;
+        const hiddenText = blurb ? Math.min(blurb.scrollHeight, 3 * line) - blurb.clientHeight : 0;
+        return { top: box.top, bottom: box.bottom, left: box.left, right: box.right, actionBottom: action?.bottom ?? box.top, hiddenText };
       }),
     );
     expect(boxes).toHaveLength(7);
     for (const [i, a] of boxes.entries()) {
       expect(a.actionBottom, `tile ${i} button inside its tile`).toBeLessThanOrEqual(a.bottom);
+      expect(a.hiddenText, `tile ${i} blurb squeezed under its button`).toBeLessThanOrEqual(1);
       for (const b of boxes.slice(i + 1)) {
         const overlap = a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
         expect(overlap, `tile ${i} overlaps another`).toBe(false);
