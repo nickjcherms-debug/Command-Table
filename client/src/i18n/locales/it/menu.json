@@ -270,7 +270,7 @@
     "headingManage": "I miei mazzi",
     "headingSelect": "Seleziona mazzo",
     "tabDecks": "I miei mazzi",
-    "tabSubscriptions": "Iscrizioni",
+    "tabSubscriptions": "Mazzi disponibili",
     "createNew": "Crea nuovo",
     "refreshing": "Aggiornamento…",
     "refreshAll": "Aggiorna tutti",
@@ -281,8 +281,7 @@
     "sourceFilter": {
       "all": "Tutte le fonti",
       "user": "I miei mazzi",
-      "feed": "Feed",
-      "precon": "Precon"
+      "available": "Disponibili"
     },
     "preconSetFilterLabel": "Set precon",
     "preconSetFilterAll": "Tutti i set",
@@ -338,7 +337,8 @@
     "sectionUnfiled": "Senza cartella",
     "collapseAll": "Comprimi tutto",
     "expandAll": "Espandi tutto",
-    "poolBracketConflict": "Nessuno degli {{selected}} mazzi selezionati è legale con i filtri attuali, quindi il tuo mazzo casuale sarà pescato da tutti gli {{total}} mazzi."
+    "poolBracketConflict": "Nessuno degli {{selected}} mazzi selezionati è legale con i filtri attuali, quindi il tuo mazzo casuale sarà pescato da tutti gli {{total}} mazzi.",
+    "browsePrecons": "Sfoglia i mazzi precostruiti"
   },
   "subscriptions": {
     "emptyTitle": "Nessuna iscrizione ai feed",

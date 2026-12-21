@@ -270,7 +270,7 @@
     "headingManage": "Meine Decks",
     "headingSelect": "Deck auswählen",
     "tabDecks": "Meine Decks",
-    "tabSubscriptions": "Abonnements",
+    "tabSubscriptions": "Verfügbare Decks",
     "createNew": "Neu erstellen",
     "refreshing": "Wird aktualisiert…",
     "refreshAll": "Alle aktualisieren",
@@ -281,8 +281,7 @@
     "sourceFilter": {
       "all": "Alle Quellen",
       "user": "Meine Decks",
-      "feed": "Feeds",
-      "precon": "Precons"
+      "available": "Verfügbar"
     },
     "preconSetFilterLabel": "Precon-Set",
     "preconSetFilterAll": "Alle Sets",
@@ -338,7 +337,8 @@
     "sectionUnfiled": "Nicht zugeordnet",
     "collapseAll": "Alle einklappen",
     "expandAll": "Alle ausklappen",
-    "poolBracketConflict": "Keines der {{selected}} gewählten Decks ist unter den aktuellen Filtern legal, daher wird dein zufälliges Deck aus allen {{total}} Decks gezogen."
+    "poolBracketConflict": "Keines der {{selected}} gewählten Decks ist unter den aktuellen Filtern legal, daher wird dein zufälliges Deck aus allen {{total}} Decks gezogen.",
+    "browsePrecons": "Vorgefertigte Decks ansehen"
   },
   "subscriptions": {
     "emptyTitle": "Keine Feed-Abonnements",

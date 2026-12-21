@@ -270,7 +270,7 @@
     "headingManage": "Mis mazos",
     "headingSelect": "Seleccionar mazo",
     "tabDecks": "Mis mazos",
-    "tabSubscriptions": "Suscripciones",
+    "tabSubscriptions": "Mazos disponibles",
     "createNew": "Crear nuevo",
     "refreshing": "Actualizando…",
     "refreshAll": "Actualizar todo",
@@ -281,8 +281,7 @@
     "sourceFilter": {
       "all": "Todas las fuentes",
       "user": "Mis mazos",
-      "feed": "Feeds",
-      "precon": "Precons"
+      "available": "Disponibles"
     },
     "preconSetFilterLabel": "Colección precon",
     "preconSetFilterAll": "Todas las colecciones",
@@ -338,7 +337,8 @@
     "sectionUnfiled": "Sin clasificar",
     "collapseAll": "Contraer todo",
     "expandAll": "Expandir todo",
-    "poolBracketConflict": "Ninguno de los {{selected}} mazos elegidos es legal con los filtros actuales, así que tu mazo aleatorio se elegirá entre los {{total}} mazos."
+    "poolBracketConflict": "Ninguno de los {{selected}} mazos elegidos es legal con los filtros actuales, así que tu mazo aleatorio se elegirá entre los {{total}} mazos.",
+    "browsePrecons": "Ver mazos preconstruidos"
   },
   "subscriptions": {
     "emptyTitle": "Sin suscripciones a feeds",

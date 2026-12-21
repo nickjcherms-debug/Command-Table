@@ -270,7 +270,7 @@
     "headingManage": "Moje talie",
     "headingSelect": "Wybierz talię",
     "tabDecks": "Moje talie",
-    "tabSubscriptions": "Subskrypcje",
+    "tabSubscriptions": "Dostępne talie",
     "createNew": "Utwórz nową",
     "refreshing": "Odświeżanie…",
     "refreshAll": "Odśwież wszystkie",
@@ -281,8 +281,7 @@
     "sourceFilter": {
       "all": "Wszystkie źródła",
       "user": "Moje talie",
-      "feed": "Kanały",
-      "precon": "Precony"
+      "available": "Dostępne"
     },
     "preconSetFilterLabel": "Zestaw precon",
     "preconSetFilterAll": "Wszystkie zestawy",
@@ -338,7 +337,8 @@
     "sectionUnfiled": "Bez folderu",
     "collapseAll": "Zwiń wszystko",
     "expandAll": "Rozwiń wszystko",
-    "poolBracketConflict": "Żadna z {{selected}} wybranych talii nie jest legalna przy obecnych filtrach, więc twoja losowa talia zostanie wybrana ze wszystkich {{total}} talii."
+    "poolBracketConflict": "Żadna z {{selected}} wybranych talii nie jest legalna przy obecnych filtrach, więc twoja losowa talia zostanie wybrana ze wszystkich {{total}} talii.",
+    "browsePrecons": "Przeglądaj gotowe talie"
   },
   "subscriptions": {
     "emptyTitle": "Brak subskrypcji kanałów",

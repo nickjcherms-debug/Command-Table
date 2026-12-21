@@ -270,7 +270,7 @@
     "headingManage": "Mes decks",
     "headingSelect": "Sélectionner un deck",
     "tabDecks": "Mes decks",
-    "tabSubscriptions": "Abonnements",
+    "tabSubscriptions": "Decks disponibles",
     "createNew": "Créer un nouveau",
     "refreshing": "Actualisation…",
     "refreshAll": "Tout actualiser",
@@ -281,8 +281,7 @@
     "sourceFilter": {
       "all": "Toutes les sources",
       "user": "Mes decks",
-      "feed": "Flux",
-      "precon": "Precons"
+      "available": "Disponibles"
     },
     "preconSetFilterLabel": "Extension precon",
     "preconSetFilterAll": "Toutes les extensions",
@@ -338,7 +337,8 @@
     "sectionUnfiled": "Non classé",
     "collapseAll": "Tout réduire",
     "expandAll": "Tout développer",
-    "poolBracketConflict": "Aucun des {{selected}} decks sélectionnés n'est légal avec les filtres actuels, ton deck aléatoire sera donc tiré parmi les {{total}} decks."
+    "poolBracketConflict": "Aucun des {{selected}} decks sélectionnés n'est légal avec les filtres actuels, ton deck aléatoire sera donc tiré parmi les {{total}} decks.",
+    "browsePrecons": "Parcourir les decks préconstruits"
   },
   "subscriptions": {
     "emptyTitle": "Aucun abonnement à un flux",
