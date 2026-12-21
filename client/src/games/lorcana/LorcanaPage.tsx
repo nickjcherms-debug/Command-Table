@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
+import { loadGameDecks } from "../../services/gameDecks";
 import { useMemberStore } from "../../stores/memberStore";
+import { DeckShelf } from "../shared/decks/DeckShelf";
 import { OnlineRoom, type OnlineGame } from "../shared/online/OnlineRoom";
 import type { BotLevel, CardInfo, Seat, SeatSetup, SeatView } from "./engine/types";
 import { LorcanaTable } from "./table/LorcanaTable";
@@ -38,6 +40,13 @@ export function LorcanaPage() {
   const { t: tOnline } = useTranslation("online");
   const memberName = useMemberStore((s) => s.member?.displayName) ?? "";
   const engine = useLorcanaMatch();
+  const { t: tDecks } = useTranslation("decks");
+  const [savedDecks, setSavedDecks] = useState(() => loadGameDecks("lorcana"));
+  // Legal saved decks sit beside the prebuilt ones, under a prefixed id.
+  const decks = useMemo(
+    () => [...engine.decks, ...savedDecks.filter((deck) => deck.legal).map((deck) => ({ id: `saved:${deck.id}`, name: deck.name, cards: deck.text }))],
+    [engine.decks, savedDecks],
+  );
   const [setup, setSetup] = useState<Setup | null>(null);
   const [playing, setPlaying] = useState(false);
   const [shownSeat, setShownSeat] = useState<Seat>("player_one");
@@ -60,7 +69,7 @@ export function LorcanaPage() {
     if (!setup) return;
     setPlaying(true);
     if (setup.mode === "online") return; // the room starts the match once an opponent joins
-    const list = (seat: 0 | 1) => engine.decks.find((deck) => deck.id === setup.deckIds[seat])!.cards;
+    const list = (seat: 0 | 1) => decks.find((deck) => deck.id === setup.deckIds[seat])!.cards;
     const seats: [SeatSetup, SeatSetup] = [
       { kind: "human" },
       setup.mode === "local" ? { kind: "human" } : { kind: "bot", level: setup.level },
@@ -87,15 +96,18 @@ export function LorcanaPage() {
   const view = engine.views?.[shownSeat];
 
   // Online play: this device hosts (engine here) or joins (engine on the host's device).
-  const deckList = (id: string) => {
-    const deck = engine.decks.find((candidate) => candidate.id === id);
-    if (!deck) throw new Error(`Unknown deck ${id}`);
+  // An online setup is a prebuilt deck id, or a whole pasted list (it has line breaks).
+  const deckList = (setupValue: string) => {
+    if (setupValue.includes("\n")) return setupValue;
+    const deck = engine.decks.find((candidate) => candidate.id === setupValue);
+    if (!deck) throw new Error(`Unknown deck ${setupValue}`);
     return deck.cards;
   };
+  const ownDeck = setup && decks.find((deck) => deck.id === setup.deckIds[0]);
   const online: OnlineGame<SeatView, OnlineAction, string, CardInfo> = {
     protocol: "lorcana-1",
-    setup: setup?.deckIds[0] ?? "",
-    parseSetup: (value) => (typeof value === "string" && value.length <= 64 ? value : null),
+    setup: ownDeck ? (ownDeck.id.startsWith("saved:") ? ownDeck.cards : ownDeck.id) : "",
+    parseSetup: (value) => (typeof value === "string" && value.length <= 20_000 ? value : null),
     parseAction: parseOnlineAction,
     start: (host, guest) => engine.start([deckList(host.setup), deckList(guest.setup)], [{ kind: "human" }, { kind: "human" }]),
     view: (seat) => engine.views?.[seat],
@@ -158,7 +170,7 @@ export function LorcanaPage() {
                   setSetup({ ...setup, deckIds });
                 }}
               >
-                {engine.decks.map((deck) => (
+                {decks.map((deck) => (
                   <option key={deck.id} value={deck.id}>{deck.name}</option>
                 ))}
               </select>
@@ -177,6 +189,16 @@ export function LorcanaPage() {
           <button type="submit" className="min-h-12 rounded bg-[#e8c46a] font-semibold text-[#13204a] hover:bg-[#f3d993]">{t("setup.start")}</button>
           <p className="text-xs text-[#f4ecd6]/60">{t("setup.disclaimer")}</p>
         </form>
+      )}
+
+      {engine.status === "ready" && !playing && (
+        <DeckShelf
+          game="lorcana"
+          check={engine.checkDeck}
+          placeholder={tDecks("lorcanaPlaceholder")}
+          onChange={setSavedDecks}
+          className="mx-auto mb-8 mt-6 max-w-xl border-[#e8c46a]/40 text-[#f4ecd6]"
+        />
       )}
 
       {playing && setup?.mode === "online" && (

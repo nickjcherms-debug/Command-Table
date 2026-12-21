@@ -1,3 +1,4 @@
+import type { DeckCheckResult } from "../../shared/decks/types";
 import type { LeaderOption, MatchSnapshot, Seat, SeatSetup, SwuAction, WorkerMessage, WorkerRequest } from "./types";
 
 type RequestBody = WorkerRequest extends infer R ? (R extends { id: number } ? Omit<R, "id"> : never) : never;
@@ -42,8 +43,12 @@ export class SwuEngine {
     return this.request({ type: "leaders" });
   }
 
-  start(leaders: [string | null, string | null], names: [string, string], seats: [SeatSetup, SeatSetup]): Promise<boolean> {
-    return this.request({ type: "start", leaders, names, seats });
+  checkDeck(text: string): Promise<DeckCheckResult> {
+    return this.request({ type: "checkDeck", text });
+  }
+
+  start(leaders: [string | null, string | null], decks: [string | null, string | null], names: [string, string], seats: [SeatSetup, SeatSetup]): Promise<boolean> {
+    return this.request({ type: "start", leaders, decks, names, seats });
   }
 
   act(seat: Seat, action: SwuAction): Promise<boolean> {

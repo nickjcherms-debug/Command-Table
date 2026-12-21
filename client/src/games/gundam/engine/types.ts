@@ -112,6 +112,7 @@ export interface MatchSnapshot {
 
 export type WorkerRequest =
   | { id: number; type: "decks" }
+  | { id: number; type: "checkDeck"; text: string }
   | { id: number; type: "start"; decks: [string, string]; seats: [SeatSetup, SeatSetup] }
   | { id: number; type: "act"; seat: Seat; index: number; stateId: number }
   | { id: number; type: "concede"; seat: Seat }

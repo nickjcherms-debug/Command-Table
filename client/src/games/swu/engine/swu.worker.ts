@@ -12,6 +12,7 @@ import type {
   WorkerMessage,
   WorkerRequest,
 } from "./types";
+import type { DeckCheckResult } from "../../shared/decks/types";
 import { SEATS } from "./types";
 import { visibleCardIds } from "./visible";
 
@@ -37,11 +38,13 @@ interface EngineModule {
       seed: string;
       getter: unknown;
       leaders: [string | null, string | null];
+      decks: [string | null, string | null];
       names: [string, string];
       seats: [SeatSetup, SeatSetup];
     }): Promise<EngineSession>;
   };
   listLeaders(getter: unknown): Promise<LeaderOption[]>;
+  checkDeck(getter: unknown, text: string): Promise<DeckCheckResult>;
 }
 
 interface Loaded {
@@ -141,6 +144,8 @@ async function handle(request: WorkerRequest): Promise<unknown> {
   switch (request.type) {
     case "leaders":
       return loaded.engine.listLeaders(loaded.getter);
+    case "checkDeck":
+      return loaded.engine.checkDeck(loaded.getter, request.text);
     case "start": {
       clearTimeout(botTimer);
       botSteps = 0;
@@ -150,6 +155,7 @@ async function handle(request: WorkerRequest): Promise<unknown> {
         seed: crypto.randomUUID(),
         getter: loaded.getter,
         leaders: request.leaders,
+        decks: request.decks,
         names: request.names,
         seats: request.seats,
       });

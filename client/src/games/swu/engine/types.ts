@@ -150,7 +150,16 @@ export interface MatchSnapshot {
 
 export type WorkerRequest =
   | { id: number; type: "leaders" }
-  | { id: number; type: "start"; leaders: [string | null, string | null]; names: [string, string]; seats: [SeatSetup, SeatSetup] }
+  | { id: number; type: "checkDeck"; text: string }
+  | {
+      id: number;
+      type: "start";
+      leaders: [string | null, string | null];
+      /** SWUDB JSON decklists; a seat without one plays a random deck for its leader. */
+      decks: [string | null, string | null];
+      names: [string, string];
+      seats: [SeatSetup, SeatSetup];
+    }
   | { id: number; type: "act"; seat: Seat; action: SwuAction }
   | { id: number; type: "concede"; seat: Seat }
   | { id: number; type: "end" };

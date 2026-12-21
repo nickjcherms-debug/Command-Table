@@ -5,8 +5,9 @@
 // strategies. Each seat sees only the engine's viewer projection for that seat,
 // so hands, arsenals and decks stay hidden.
 import { decodeFabCommand } from "../src/moves.ts";
-import { fleshAndBloodDeckCardLibrary } from "../../cards/src/deck-library.ts";
-import { createFabPracticeMatch } from "../src/automation/create-practice-match.ts";
+import type { createFabPracticeMatch } from "../src/automation/create-practice-match.ts";
+import { FabTestEngine } from "../src/testing/test-engine.ts";
+import { resolveSeatDeck } from "./decks.ts";
 import { PRACTICE_PLAYER_1, PRACTICE_PLAYER_2 } from "../src/automation/sample-decks.ts";
 import {
   chooseAutomatedAction,
@@ -31,7 +32,7 @@ export type SeatConfig = { kind: "human" } | { kind: "bot"; level: BotLevel };
 
 export interface SessionConfig {
   seed: string;
-  /** Prebuilt deck ids (PREBUILT_DECKS). */
+  /** Each a prebuilt deck id (PREBUILT_DECKS) or a pasted decklist (see decks.ts). */
   decks: [string, string];
   seats: [SeatConfig, SeatConfig];
   /** Who starts. Defaults to a seeded pick. */
@@ -73,16 +74,23 @@ export class FabSession {
       autoOrderTriggers: true,
       autoSelectSingletonTargets: true,
     };
-    const match = createFabPracticeMatch(fleshAndBloodDeckCardLibrary, {
+    // As the engine's createFabPracticeMatch seats two decks, but a seat's deck
+    // may also be a pasted list.
+    const player1 = resolveSeatDeck(config.decks[0], config.seed);
+    const player2 = resolveSeatDeck(config.decks[1], `${config.seed}:p2`);
+    const engine = FabTestEngine.create({
       seed: config.seed,
-      player1DeckId: config.decks[0],
-      player2DeckId: config.decks[1],
+      player1Id: PRACTICE_PLAYER_1,
+      player2Id: PRACTICE_PLAYER_2,
       firstPlayerId: PLAYER_IDS[config.goingFirst ?? seededSeat(config.seed)],
+      player1: player1.player,
+      player2: player2.player,
+      cardDefinitions: { ...player1.cardDefinitions, ...player2.cardDefinitions },
       automation: {
         automationPreferences: { [PRACTICE_PLAYER_1]: automation, [PRACTICE_PLAYER_2]: automation },
       },
     });
-    this.runtime = match.runtime;
+    this.runtime = engine.getRuntime();
     this.#rng = seedFromString(config.seed);
     this.#drain();
   }

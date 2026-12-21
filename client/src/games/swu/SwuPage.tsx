@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
+import { loadGameDecks } from "../../services/gameDecks";
 import { useMemberStore } from "../../stores/memberStore";
+import { DeckShelf } from "../shared/decks/DeckShelf";
 import { OnlineRoom, type OnlineGame } from "../shared/online/OnlineRoom";
 import { parseSwuAction } from "./engine/actions";
 import type { CardInfo, LogMessage, Seat, SeatSetup, SeatView, SwuAction } from "./engine/types";
@@ -19,18 +21,31 @@ interface Setup {
   mode: Mode;
   /** Leader set codes; empty for a random leader. */
   leaders: [string, string];
+  /** Saved deck ids; empty to play a random deck around the leader. */
+  decks: [string, string];
 }
 
+/** An online setup is a leader code, or a whole SWUDB decklist. */
+const MAX_SETUP = 20_000;
+
 const RANDOM = "";
+
+const isDeckText = (setup: string) => setup.trimStart().startsWith("{");
+const leaderOf = (setup: string) => (setup && !isDeckText(setup) ? setup : null);
+const deckOf = (setup: string) => (isDeckText(setup) ? setup : null);
 
 const field = "min-h-11 w-full rounded border border-[#3a4660] bg-[#0d1220] px-2 text-[#e8ecf4]";
 
 export function SwuPage() {
   const { t } = useTranslation("swu");
   const { t: tOnline } = useTranslation("online");
+  const { t: tDecks } = useTranslation("decks");
   const memberName = useMemberStore((s) => s.member?.displayName) ?? "";
   const engine = useSwuMatch();
-  const [setup, setSetup] = useState<Setup>({ mode: "ai", leaders: [RANDOM, RANDOM] });
+  const [setup, setSetup] = useState<Setup>({ mode: "ai", leaders: [RANDOM, RANDOM], decks: [RANDOM, RANDOM] });
+  const [savedDecks, setSavedDecks] = useState(() => loadGameDecks("swu"));
+  const legalDecks = savedDecks.filter((deck) => deck.legal);
+  const deckText = (id: string) => legalDecks.find((deck) => deck.id === id)?.text ?? null;
   const [playing, setPlaying] = useState(false);
   const [shownSeat, setShownSeat] = useState<Seat>("player_one");
   const [handoffTo, setHandoffTo] = useState<Seat | null>(null);
@@ -50,7 +65,7 @@ export function SwuPage() {
     const seats: [SeatSetup, SeatSetup] = [{ kind: "human" }, setup.mode === "local" ? { kind: "human" } : { kind: "bot" }];
     setShownSeat("player_one");
     setHandoffTo(null);
-    await engine.start([setup.leaders[0] || null, setup.leaders[1] || null], [names.player_one, names.player_two], seats);
+    await engine.start([setup.leaders[0] || null, setup.leaders[1] || null], [deckText(setup.decks[0]), deckText(setup.decks[1])], [names.player_one, names.player_two], seats);
   };
 
   // Same device: when the engine waits only on the other person, cover the
@@ -79,13 +94,14 @@ export function SwuPage() {
   }, [engine.views, engine.logs]);
   const online: OnlineGame<OnlineView, SwuAction, string, CardInfo> = {
     protocol: "swu-1",
-    setup: setup.leaders[0],
-    parseSetup: (value) => (typeof value === "string" && value.length <= 16 ? value : null),
+    setup: deckText(setup.decks[0]) ?? setup.leaders[0],
+    parseSetup: (value) => (typeof value === "string" && value.length <= MAX_SETUP ? value : null),
     parseAction: parseSwuAction,
     // The engine names winners by player name, so the two must differ.
     start: (host, guest) =>
       engine.start(
-        [host.setup || null, guest.setup || null],
+        [leaderOf(host.setup), leaderOf(guest.setup)],
+        [deckOf(host.setup), deckOf(guest.setup)],
         [host.name, guest.name === host.name ? `${guest.name} (2)` : guest.name],
         [{ kind: "human" }, { kind: "human" }],
       ),
@@ -136,7 +152,28 @@ export function SwuPage() {
             ))}
           </fieldset>
           {(setup.mode === "online" ? ([0] as const) : ([0, 1] as const)).map((seat) => (
-            <label key={seat} className="flex flex-col gap-1 text-sm">
+            <div key={seat} className="flex flex-col gap-2">
+            {legalDecks.length > 0 && (
+              <label className="flex flex-col gap-1 text-sm">
+                <span className="text-[#ffd166]">{tDecks("pick")}</span>
+                <select
+                  className={field}
+                  value={setup.decks[seat]}
+                  onChange={(event) => {
+                    const decks: [string, string] = [...setup.decks];
+                    decks[seat] = event.target.value;
+                    setSetup({ ...setup, decks });
+                  }}
+                >
+                  <option value={RANDOM}>{tDecks("random")}</option>
+                  {legalDecks.map((deck) => (
+                    <option key={deck.id} value={deck.id}>{deck.name}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {!setup.decks[seat] && (
+            <label className="flex flex-col gap-1 text-sm">
               <span className="text-[#ffd166]">{t("setup.leaderFor", { name: seat === 0 ? names.player_one : names.player_two })}</span>
               <select
                 className={field}
@@ -155,11 +192,17 @@ export function SwuPage() {
                 ))}
               </select>
             </label>
+            )}
+            </div>
           ))}
           <p className="text-xs text-[#e8ecf4]/70">{t("setup.deckNote")}</p>
           <button type="submit" className="min-h-12 rounded bg-[#a8741a] font-semibold text-[#e8ecf4] hover:bg-[#c58a22]">{t("setup.start")}</button>
           <p className="text-xs text-[#e8ecf4]/60">{t("setup.disclaimer")}</p>
         </form>
+      )}
+
+      {engine.status === "ready" && !playing && (
+        <DeckShelf game="swu" check={engine.checkDeck} placeholder={tDecks("swuPlaceholder")} onChange={setSavedDecks} className="mx-auto mb-8 mt-6 max-w-xl border-[#3a4660] text-[#e8ecf4]" />
       )}
 
       {playing && setup.mode === "online" && (

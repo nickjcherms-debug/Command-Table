@@ -10,6 +10,7 @@ const { Deck } = require("../build/server/utils/deck/Deck.js");
 const { cards: implementedCards } = require("../build/server/game/cards/Index.js");
 const Settings = require("../build/server/Settings.js");
 const { randomDeck, rng, loadCards, openPrompt, answer } = require("./selfplay.cjs");
+const { parseDeckText } = require("./decks.cjs");
 
 const SEATS = ["player_one", "player_two"];
 const PLAYER_IDS = { player_one: "p1", player_two: "p2" };
@@ -70,14 +71,19 @@ function nestAttachedCards(players) {
 
 class SwuSession {
   /**
-   * @param {{ seed: string, getter: object, leaders: [string|null, string|null], names: [string, string], seats: [{kind: "human"}|{kind: "bot"}, {kind: "human"}|{kind: "bot"}] }} config
+   * @param {{ seed: string, getter: object, leaders: [string|null, string|null], decks?: [string|null, string|null], names: [string, string], seats: [{kind: "human"}|{kind: "bot"}, {kind: "human"}|{kind: "bot"}] }} config
    * Names must differ: forceteki reports winners by name.
    */
   static async create(config) {
     const session = new SwuSession(config);
     const all = await loadCards(config.getter);
     const random = session.random;
-    const decks = SEATS.map((seat, i) => randomDeck(all, random, config.names[i], config.leaders[i] ?? undefined));
+    // A seat plays its imported deck (already checked) or a random deck for its leader.
+    const decks = SEATS.map((seat, i) => {
+      const imported = config.decks?.[i] ? parseDeckText(config.decks[i]).deck : undefined;
+      if (config.decks?.[i] && !imported) throw new Error(`The deck for ${config.names[i]} is not a decklist`);
+      return imported ?? randomDeck(all, random, config.names[i], config.leaders[i] ?? undefined);
+    });
     SEATS.forEach((seat, i) => session.game.selectDeck(PLAYER_IDS[seat], new Deck(decks[i], config.getter)));
     session.game.setRandomSeed(config.seed);
     await session.game.initialiseAsync();

@@ -1,6 +1,7 @@
 // Runs the Lorcana engine (the pinned tcg-engines build) off the main thread.
 // The bundle is served from /lorcana/ (copied there by
 // `node games/lorcana/build.mjs --client`) and loaded on first use.
+import type { DeckCheckResult } from "../../shared/decks/types";
 import type { CardInfo, MatchSnapshot, PrebuiltDeck, Seat, SeatSetup, SeatView, WorkerMessage, WorkerRequest } from "./types";
 
 interface EngineSession {
@@ -19,6 +20,21 @@ interface EngineModule {
   seatView(session: EngineSession, seat: Seat): SeatView;
   cardInfo(definitionId: string): CardInfo | undefined;
   PREBUILT_DECKS: PrebuiltDeck[];
+  resolveDeck(text: string): { entries: { qty: number }[]; check: { cards: number; unresolved: string[]; malformed: string[] } };
+}
+
+/** A Lorcana deck has at least 60 cards. */
+const MIN_DECK = 60;
+
+/** The engine's reading of a pasted list, as a verdict: every line known, and at least 60 cards. */
+function checkDeck(engine: EngineModule, text: string): DeckCheckResult {
+  const { check } = engine.resolveDeck(text);
+  const errors = [
+    ...check.unresolved.map((name) => `unknown card: ${name}`),
+    ...check.malformed.map((line) => `unreadable line: ${line}`),
+    ...(check.cards < MIN_DECK ? [`${check.cards} cards; a deck needs at least ${MIN_DECK}`] : []),
+  ];
+  return { ok: errors.length === 0, cards: check.cards, errors };
 }
 
 /** Bot think time between actions, so a person can follow what the bot does. */
@@ -99,6 +115,8 @@ async function handle(request: WorkerRequest): Promise<unknown> {
   switch (request.type) {
     case "decks":
       return engine.PREBUILT_DECKS;
+    case "checkDeck":
+      return checkDeck(engine, request.text);
     case "start": {
       clearTimeout(botTimer);
       botStalls = 0;
