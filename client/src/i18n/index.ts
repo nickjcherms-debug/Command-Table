@@ -26,6 +26,7 @@ export const NAMESPACES = [
   "swu",
   "online",
   "decks",
+  "platform",
 ] as const;
 
 // Resources are eager-bundled and synchronous (see resources.ts), so init runs

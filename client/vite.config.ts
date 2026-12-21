@@ -363,8 +363,10 @@ export default defineConfig(({ mode }) => {
   return {
   resolve: {
     alias: {
-      "@wasm/engine": path.resolve(__dirname, "src/wasm/engine_wasm"),
-      "@wasm/draft": path.resolve(__dirname, "src/wasm/draft_wasm"),
+      // The visual test harness (playwright.visual.config.ts) renders pages
+      // without the Rust-built engines, so it serves stubs in their place.
+      "@wasm/engine": process.env.VITE_VISUAL === "1" ? path.resolve(__dirname, "visual/stubs/wasm.ts") : path.resolve(__dirname, "src/wasm/engine_wasm"),
+      "@wasm/draft": process.env.VITE_VISUAL === "1" ? path.resolve(__dirname, "visual/stubs/wasm.ts") : path.resolve(__dirname, "src/wasm/draft_wasm"),
     },
   },
   plugins: [protocolGenerationPlugin(),

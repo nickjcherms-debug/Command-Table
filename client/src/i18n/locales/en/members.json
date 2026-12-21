@@ -100,6 +100,9 @@
     "report_fixed": "Fixed",
     "report_needs_owner": "Owner reviewing",
     "reportIssue": "Issue #{{number}}",
-    "inDigimonMatch": "In a Digimon match"
+    "inDigimonMatch": "In a Digimon match",
+    "continueTitle": "Continue playing",
+    "yourDecks": "Your decks",
+    "allDecks": "All decks"
   }
 }

@@ -1,0 +1,13 @@
+{
+  "nav": {
+    "label": "Piattaforma",
+    "games": "Giochi",
+    "decks": "Mazzi",
+    "online": "Gioca online"
+  },
+  "profile": {
+    "menu": "Menu account",
+    "admin": "Membri",
+    "signOut": "Esci"
+  }
+}

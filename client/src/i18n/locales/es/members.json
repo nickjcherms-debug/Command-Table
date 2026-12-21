@@ -100,6 +100,9 @@
     "report_fixed": "Arreglado",
     "report_needs_owner": "Lo revisa el dueño",
     "reportIssue": "Issue #{{number}}",
-    "inDigimonMatch": "En una partida de Digimon"
+    "inDigimonMatch": "En una partida de Digimon",
+    "continueTitle": "Seguir jugando",
+    "yourDecks": "Tus mazos",
+    "allDecks": "Todos los mazos"
   }
 }

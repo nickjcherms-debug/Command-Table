@@ -1,0 +1,13 @@
+{
+  "nav": {
+    "label": "Plattform",
+    "games": "Spiele",
+    "decks": "Decks",
+    "online": "Online spielen"
+  },
+  "profile": {
+    "menu": "Kontomenü",
+    "admin": "Mitglieder",
+    "signOut": "Abmelden"
+  }
+}

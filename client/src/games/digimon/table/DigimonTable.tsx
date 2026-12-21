@@ -136,7 +136,7 @@ export function DigimonTable(props: DigimonTableProps) {
       data-phase={view.phase}
       data-decision={decision ? `${decision.kind}:${decision.seat}` : view.pendingDecision ? `state:${view.pendingDecision.kind}:${view.pendingDecision.seat}` : ""}
       data-combat={view.combatWindow ? `${view.combatWindow.kind}:${view.combatWindow.seat}` : ""}
-      className="min-h-[calc(100vh-56px)] bg-[#05080a] bg-[linear-gradient(rgba(57,255,136,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(57,255,136,0.035)_1px,transparent_1px)] bg-[size:28px_28px] text-[#d9ffe9]"
+      className="flex-1 bg-[#05080a] bg-[linear-gradient(rgba(57,255,136,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(57,255,136,0.035)_1px,transparent_1px)] bg-[size:28px_28px] text-[#d9ffe9]"
     >
       <div className={`mx-auto grid max-w-[1500px] gap-3 px-2 py-3 sm:px-4 ${arcana ? "lg:grid-cols-[1fr_60px_300px]" : "lg:grid-cols-[1fr_320px]"}`}>
         <div className="flex min-w-0 flex-col gap-3">

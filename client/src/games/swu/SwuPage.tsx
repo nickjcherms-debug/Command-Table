@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
 
 import { loadGameDecks } from "../../services/gameDecks";
 import { useMemberStore } from "../../stores/memberStore";
@@ -11,6 +10,7 @@ import type { CardInfo, LogMessage, Seat, SeatSetup, SeatView, SwuAction } from 
 import { visibleCardIds } from "./engine/visible";
 import { SwuTable } from "./table/SwuTable";
 import { useSwuMatch } from "./useSwuMatch";
+import { GameShell } from "../../components/chrome/GameShell";
 
 type Mode = "ai" | "local" | "online";
 
@@ -116,9 +116,9 @@ export function SwuPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0b1020] text-[#e8ecf4]">
+    <GameShell>
+    <div className="flex-1 bg-[#0b1020] text-[#e8ecf4]">
       <header className="flex min-h-14 items-center justify-between gap-3 border-b border-[#a8741a]/50 px-4">
-        <Link to="/" className="text-sm text-[#ffd166] no-underline hover:text-white">← {t("backToHub")}</Link>
         <h1 className="font-display text-2xl text-[#e8ecf4]">
           Star Wars: Unlimited <span className="align-middle text-xs text-[#e8ecf4]/70">{t("preview")}</span>
         </h1>
@@ -239,5 +239,6 @@ export function SwuPage() {
         />
       )}
     </div>
+    </GameShell>
   );
 }

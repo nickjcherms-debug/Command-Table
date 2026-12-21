@@ -100,6 +100,9 @@
     "report_fixed": "修正済み",
     "report_needs_owner": "管理者が確認中",
     "reportIssue": "Issue #{{number}}",
-    "inDigimonMatch": "デジモンで対戦中"
+    "inDigimonMatch": "デジモンで対戦中",
+    "continueTitle": "続きから遊ぶ",
+    "yourDecks": "あなたのデッキ",
+    "allDecks": "すべてのデッキ"
   }
 }

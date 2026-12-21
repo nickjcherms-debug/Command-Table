@@ -52,6 +52,15 @@
   --color-arcane: #a78bfa;
   --color-arcane-text: #ddd6fe;
   --color-arcane-soft: #c4b5fd;
+
+  /* ---- Platform frame (hub, header, deck tools): stone in deep violet with
+     gold. Gold itself is --color-ember; magical light is --color-arcane. ---- */
+  --color-abyss: #0e0a16;
+  --color-rampart: #1d1828;
+  --color-rampart-edge: #352c48;
+  --color-arcane-deep: #2a1b3d;
+  --color-parchment: #f3e8cf;
+  --color-rune: #b4a9c9;
   --color-jade: #34d399;
   --color-jade-text: #a7f3d0;
   --color-jade-soft: #6ee7b7;
@@ -190,6 +199,17 @@
 }
 
 /* Raised top-lit glass card surface (the gradient companion to bg-surface-*). */
+/* Carved-stone panel for the platform frame: stone ground, faint grain,
+   an inner shadow and a gold hairline. */
+@utility stone-panel {
+  background-color: var(--color-rampart);
+  background-image: radial-gradient(120% 90% at 30% 0%, rgb(167 139 250 / 0.08), transparent 60%),
+    repeating-linear-gradient(115deg, rgb(255 255 255 / 0.018) 0 2px, transparent 2px 7px);
+  border: 1px solid rgb(233 196 106 / 0.35);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), inset 0 -18px 40px rgb(0 0 0 / 0.35), 0 10px 24px rgb(0 0 0 / 0.45);
+}
+
 @utility surface-card {
   background: var(--surface-card);
 }

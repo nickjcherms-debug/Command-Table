@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
 
 import { loadGameDecks } from "../../services/gameDecks";
 import { useMemberStore } from "../../stores/memberStore";
@@ -10,6 +9,7 @@ import { OnlineRoom, type OnlineGame } from "../shared/online/OnlineRoom";
 import type { BotLevel, CardInfo, SeatView, Seat, SeatSetup } from "./engine/types";
 import { GundamTable } from "./table/GundamTable";
 import { useGundamMatch } from "./useGundamMatch";
+import { GameShell } from "../../components/chrome/GameShell";
 
 type Mode = "ai" | "local" | "online";
 
@@ -108,9 +108,9 @@ export function GundamPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0e1a2b] text-[#e6eef8]">
+    <GameShell>
+    <div className="flex-1 bg-[#0e1a2b] text-[#e6eef8]">
       <header className="flex min-h-14 items-center justify-between gap-3 border-b border-[#1f4e8c]/50 px-4">
-        <Link to="/" className="text-sm text-[#7cc4ff] no-underline hover:text-white">← {t("backToHub")}</Link>
         <h1 className="font-display text-2xl text-[#e6eef8]">
           Gundam <span className="align-middle text-xs text-[#e6eef8]/70">{t("preview")}</span>
         </h1>
@@ -222,5 +222,6 @@ export function GundamPage() {
         />
       )}
     </div>
+    </GameShell>
   );
 }

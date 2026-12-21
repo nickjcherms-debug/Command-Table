@@ -7,6 +7,7 @@ import { DigimonEngine } from "./engine/DigimonEngine";
 import type { CardInfo, CardSearch, CardSearchResult, DeckCheck, Decklist, PrebuiltDeck } from "./engine/types";
 import { CardFace } from "./table/CardFace";
 import { colorHex } from "./table/colors";
+import { GameShell } from "../../components/chrome/GameShell";
 
 const COLORS = ["Red", "Blue", "Yellow", "Green", "Black", "Purple", "White"] as const;
 const KINDS = ["Digimon", "Tamer", "Option", "DigiEgg"] as const;
@@ -144,7 +145,8 @@ export function DigimonDecksPage() {
     `min-h-9 rounded border px-2.5 text-xs ${active ? "border-[#39ff88] bg-[#0f2a1c] text-[#d9ffe9]" : "border-[#1f3a2c] text-[#8fd1aa] hover:border-[#2f6b4c]"}`;
 
   return (
-    <div className="min-h-screen bg-[#05080a] text-[#d9ffe9]">
+    <GameShell current="decks">
+    <div className="flex-1 bg-[#05080a] text-[#d9ffe9]">
       <header className="flex min-h-14 items-center justify-between gap-3 border-b border-[#1f3a2c] px-4">
         <Link to="/digimon" className="text-sm text-[#8fd1aa] no-underline hover:text-white">← {t("decks.backToPlay")}</Link>
         <h1 className="font-['JetBrains_Mono_Variable'] text-lg text-[#39ff88]">DIGIMON_ / {t("decks.title")}</h1>
@@ -336,5 +338,6 @@ export function DigimonDecksPage() {
         </section>
       </main>
     </div>
+    </GameShell>
   );
 }

@@ -142,6 +142,34 @@ jobs:
         if: success() || failure()
         run: cd client && pnpm test -- --run
 
+  visual:
+    name: Visual (screenshots, accessibility)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # The same Playwright image makes the baselines (visual-baselines.yml), so
+    # fonts and rendering match pixel for pixel.
+    container: mcr.microsoft.com/playwright:v1.64.1-noble
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        with:
+          version: 9
+      - name: Install dependencies
+        run: cd client && pnpm install --frozen-lockfile
+      - name: Screenshots and axe checks
+        run: cd client && pnpm test:visual
+      - name: Keep the diffs of a failed run
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: visual-diffs
+          # A missing reference is written into __screenshots__, a mismatch into
+          # test-results: keep both so either can be reviewed and committed.
+          path: |
+            client/visual/test-results
+            client/visual/__screenshots__
+          retention-days: 7
+
   lobby-worker:
     name: Lobby worker (tests)
     runs-on: ubuntu-latest

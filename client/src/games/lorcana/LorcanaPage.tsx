@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
 
 import { loadGameDecks } from "../../services/gameDecks";
 import { useMemberStore } from "../../stores/memberStore";
@@ -9,6 +8,7 @@ import { OnlineRoom, type OnlineGame } from "../shared/online/OnlineRoom";
 import type { BotLevel, CardInfo, Seat, SeatSetup, SeatView } from "./engine/types";
 import { LorcanaTable } from "./table/LorcanaTable";
 import { useLorcanaMatch } from "./useLorcanaMatch";
+import { GameShell } from "../../components/chrome/GameShell";
 
 type Mode = "ai" | "local" | "online";
 
@@ -123,9 +123,9 @@ export function LorcanaPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#13204a] text-[#f4ecd6]">
+    <GameShell>
+    <div className="flex-1 bg-[#13204a] text-[#f4ecd6]">
       <header className="flex min-h-14 items-center justify-between gap-3 border-b border-[#e8c46a]/30 px-4">
-        <Link to="/" className="text-sm text-[#f3d993] no-underline hover:text-white">← {t("backToHub")}</Link>
         <h1 className="font-['Cormorant_Garamond'] text-2xl font-semibold italic text-[#f3d993]">
           Disney Lorcana <span className="align-middle text-xs not-italic text-[#f4ecd6]/70">{t("preview")}</span>
         </h1>
@@ -235,5 +235,6 @@ export function LorcanaPage() {
         />
       )}
     </div>
+    </GameShell>
   );
 }
