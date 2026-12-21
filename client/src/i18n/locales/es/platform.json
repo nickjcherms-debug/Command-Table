@@ -1,0 +1,13 @@
+{
+  "nav": {
+    "label": "Plataforma",
+    "games": "Juegos",
+    "decks": "Mazos",
+    "online": "Jugar en línea"
+  },
+  "profile": {
+    "menu": "Menú de la cuenta",
+    "admin": "Miembros",
+    "signOut": "Cerrar sesión"
+  }
+}

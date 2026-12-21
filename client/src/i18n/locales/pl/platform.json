@@ -1,0 +1,13 @@
+{
+  "nav": {
+    "label": "Platforma",
+    "games": "Gry",
+    "decks": "Talie",
+    "online": "Graj online"
+  },
+  "profile": {
+    "menu": "Menu konta",
+    "admin": "Członkowie",
+    "signOut": "Wyloguj się"
+  }
+}

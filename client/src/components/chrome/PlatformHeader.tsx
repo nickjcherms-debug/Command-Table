@@ -1,0 +1,75 @@
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
+
+import { useCloudSyncStore } from "../../stores/cloudSyncStore";
+import { useMemberStore } from "../../stores/memberStore";
+import { CommandTableLogo } from "../brand/Emblems";
+import { DecksNavIcon, HomeIcon, OnlineNavIcon } from "./navIcons";
+
+export type PlatformSection = "games" | "decks" | "online";
+
+const SECTIONS = [
+  { key: "games", path: "/", labelKey: "nav.games", Icon: HomeIcon },
+  { key: "decks", path: "/my-decks", labelKey: "nav.decks", Icon: DecksNavIcon },
+  { key: "online", path: "/multiplayer", labelKey: "nav.online", Icon: OnlineNavIcon },
+] as const;
+
+/**
+ * The platform's top bar, the same on the hub, Magic and every other game:
+ * the CommandTable mark, the three platform destinations and the account menu.
+ * Each game keeps its own bar below it.
+ */
+export function PlatformHeader({ current }: { current?: PlatformSection }) {
+  const { t } = useTranslation("platform");
+  const member = useMemberStore((s) => s.member);
+  const isManager = member?.role === "owner" || member?.role === "admin";
+
+  return (
+    <header className="stone-panel relative z-20 flex min-h-16 items-center gap-3 rounded-none border-x-0 border-t-0 border-b-2 border-b-ember/60 px-3 text-parchment sm:gap-6 sm:px-6">
+      <Link to="/" aria-label="CommandTable" className="flex-none no-underline">
+        <span className="hidden sm:inline"><CommandTableLogo size={40} /></span>
+        <span className="sm:hidden"><CommandTableLogo size={32} /></span>
+      </Link>
+      <nav aria-label={t("nav.label")} className="flex min-w-0 flex-1 items-center gap-1 sm:gap-2">
+        {SECTIONS.map(({ key, path, labelKey, Icon }) => (
+          <Link
+            key={key}
+            to={path}
+            aria-current={current === key ? "page" : undefined}
+            className={`flex min-h-11 items-center gap-2 rounded-md px-2.5 text-sm font-semibold no-underline sm:px-3 ${
+              current === key ? "bg-ember/15 text-ember" : "text-parchment hover:bg-white/5 hover:text-ember-text"
+            }`}
+          >
+            <Icon className="h-5 w-5 flex-none" />
+            <span className="max-[479px]:sr-only">{t(labelKey)}</span>
+          </Link>
+        ))}
+      </nav>
+      {member && (
+        <details className="relative flex-none">
+          <summary
+            aria-label={t("profile.menu")}
+            className="flex min-h-11 max-w-[11rem] cursor-pointer list-none items-center gap-2 rounded-md border border-rampart-edge px-3 text-sm hover:border-ember/60"
+          >
+            <span className="truncate">{member.displayName}</span>
+            <span aria-hidden="true" className="text-ember">▾</span>
+          </summary>
+          <div className="stone-panel absolute right-0 mt-2 flex w-48 flex-col gap-1 p-2">
+            {isManager && (
+              <Link to="/admin" className="flex min-h-11 items-center rounded px-3 text-sm text-parchment no-underline hover:bg-white/5">
+                {t("profile.admin")}
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={() => void useCloudSyncStore.getState().signOut()}
+              className="flex min-h-11 items-center rounded px-3 text-left text-sm text-parchment hover:bg-white/5"
+            >
+              {t("profile.signOut")}
+            </button>
+          </div>
+        </details>
+      )}
+    </header>
+  );
+}

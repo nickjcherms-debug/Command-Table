@@ -1,0 +1,13 @@
+{
+  "nav": {
+    "label": "Platform",
+    "games": "Games",
+    "decks": "Decks",
+    "online": "Play online"
+  },
+  "profile": {
+    "menu": "Account menu",
+    "admin": "Members",
+    "signOut": "Sign out"
+  }
+}

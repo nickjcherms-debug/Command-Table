@@ -1,0 +1,13 @@
+{
+  "nav": {
+    "label": "平台",
+    "games": "游戏",
+    "decks": "卡组",
+    "online": "在线对战"
+  },
+  "profile": {
+    "menu": "账户菜单",
+    "admin": "成员",
+    "signOut": "退出登录"
+  }
+}
