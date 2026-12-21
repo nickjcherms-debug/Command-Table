@@ -1,15 +1,12 @@
 import { estimateDeckBracket } from "../bracketEstimate";
-import { expandParsedDeck, type ParsedDeck } from "../deckParser";
+import { expandParsedDeck } from "../deckParser";
 import { UNDECLARED_COMBO } from "../../types/bracketEstimate";
-import { buildDeck, seededRng, type RolledDeck, type TargetBracket } from "./build";
+import { buildDeck, rolledToParsedDeck, seededRng, type RolledDeck, type TargetBracket } from "./build";
 import { fitToBracket, TARGET_TIER, type DeckEstimator } from "./fit";
 import { loadCommanderPool } from "./pool";
 
 export type { RolledDeck, TargetBracket } from "./build";
-
-export function rolledToParsedDeck(deck: RolledDeck): ParsedDeck {
-  return { main: deck.cards, sideboard: [], commander: [deck.commander] };
-}
+export { rolledToParsedDeck } from "./build";
 
 /** The engine's own bracket reading, with the target as the declared tier. */
 const engineEstimate: DeckEstimator = (deck, target) =>

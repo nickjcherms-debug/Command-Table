@@ -1,3 +1,4 @@
+import type { ParsedDeck } from "../deckParser";
 import { FLAG, ROLE, TYPE, type PoolCard } from "./pool";
 
 export type TargetBracket = 1 | 2 | 3 | 4;
@@ -101,4 +102,8 @@ export function buildDeck(pool: PoolCard[], target: TargetBracket, rng: () => nu
     if (share > 0) cards.push({ name, count: share });
   });
   return { commander: commander.name, cards };
+}
+
+export function rolledToParsedDeck(deck: RolledDeck): ParsedDeck {
+  return { main: deck.cards, sideboard: [], commander: [deck.commander] };
 }

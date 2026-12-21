@@ -430,5 +430,13 @@
     "tournament": "Conclave",
     "whatsNew": "Chronicle",
     "settings": "Wards"
+  },
+  "rolledDeck": {
+    "label": "Rolled deck",
+    "question": "You played a rolled deck, {{name}}. Keep it in your decks?",
+    "keep": "Keep deck",
+    "keepAndEdit": "Keep and edit",
+    "discard": "Discard",
+    "kept": "{{name}} is saved to your decks."
   }
 }

@@ -289,3 +289,37 @@ describe("GameOverScreen — reviewing the board after the game", () => {
     expect(endCommanderSession).not.toHaveBeenCalled();
   });
 });
+
+describe("GameOverScreen — a rolled deck", () => {
+  beforeEach(async () => {
+    MotionGlobalConfig.skipAnimations = true;
+    localStorage.clear();
+    const { saveRolledDeck } = await import("../../services/deckGenerator/rolledDecks");
+    localStorage.setItem("phase-active-deck", await saveRolledDeck({ commander: "Black Commander", cards: [{ name: "Swamp", count: 99 }] }));
+  });
+
+  afterEach(() => {
+    MotionGlobalConfig.skipAnimations = false;
+    cleanup();
+    useGameStore.getState().reset();
+    localStorage.clear();
+  });
+
+  it("asks whether to keep it", async () => {
+    renderGameOver();
+    expect(await screen.findByRole("region", { name: "Rolled deck" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Keep deck" })).toBeInTheDocument();
+  });
+
+  it("does not ask a spectator", async () => {
+    const gameState = gameStateFactory.withPlayers(0, 1).gameOver(0).build();
+    setGameStoreForTest({ gameState });
+    render(
+      <MemoryRouter>
+        <GameOverScreen winner={0} mode="spectate" seatMode="ai" isOnlineMode />
+      </MemoryRouter>,
+    );
+    await screen.findByRole("button", { name: "View Board" });
+    expect(screen.queryByRole("region", { name: "Rolled deck" })).toBeNull();
+  });
+});

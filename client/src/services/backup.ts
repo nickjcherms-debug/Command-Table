@@ -158,7 +158,8 @@ function isDeckMeta(value: unknown): value is DeckMeta {
     (value.autosaveSlot === undefined || isDraftAutosaveSlot(value.autosaveSlot)) &&
     (value.sourceUrl === undefined || typeof value.sourceUrl === "string") &&
     (value.sourceSyncedAt === undefined || typeof value.sourceSyncedAt === "number") &&
-    (value.record === undefined || isDeckRecord(value.record))
+    (value.record === undefined || isDeckRecord(value.record)) &&
+    (value.rolled === undefined || value.rolled === true)
   );
 }
 

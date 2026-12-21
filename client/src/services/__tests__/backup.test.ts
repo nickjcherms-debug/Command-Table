@@ -273,6 +273,16 @@ describe("mergeDeckCollections", () => {
     expect(merged.decks).toEqual({ Shared: "same" });
   });
 
+  it("carries a rolled deck's mark through the merge and refuses a malformed one", () => {
+    const local = backup({});
+    const cloud = backup({ Rolled: "deck" });
+    local.deckMetadata = JSON.stringify({});
+    cloud.deckMetadata = JSON.stringify({ Rolled: { addedAt: 1, rolled: true } });
+    expect(JSON.parse(mergeDeckCollections(local, cloud).deckMetadata ?? "{}").Rolled).toEqual({ addedAt: 1, rolled: true });
+    cloud.deckMetadata = JSON.stringify({ Rolled: { addedAt: 1, rolled: "yes" } });
+    expect(mergeDeckCollections(local, cloud).deckMetadata).toBe("{}");
+  });
+
   it("merges only the latest sleeve record for identical decks, keeping local ties", () => {
     const local = backup({ X: "same" });
     const cloud = backup({ X: "same" });
