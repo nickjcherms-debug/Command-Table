@@ -64,6 +64,16 @@ class_name = "LobbyDO"
 tag = "v1"
 new_sqlite_classes = ["LobbyDO"]
 
+# Quick match: one small DO per game protocol that pairs two seekers
+# (src/quick-match.ts). Holds nothing in storage.
+[[durable_objects.bindings]]
+name = "QUICK_MATCH"
+class_name = "QuickMatchDO"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["QuickMatchDO"]
+
 # Analytics Engine dataset for client telemetry (`POST /telemetry`). Write-only,
 # high-cardinality event store queried out-of-band via the SQL-over-HTTP API.
 # AE is available on the Workers Free plan and is currently UNBILLED; Cloudflare
@@ -235,6 +245,14 @@ class_name = "LobbyDO"
 [[env.preview.migrations]]
 tag = "v1"
 new_sqlite_classes = ["LobbyDO"]
+
+[[env.preview.durable_objects.bindings]]
+name = "QUICK_MATCH"
+class_name = "QuickMatchDO"
+
+[[env.preview.migrations]]
+tag = "v2"
+new_sqlite_classes = ["QuickMatchDO"]
 
 [env.preview.observability]
 enabled = true
