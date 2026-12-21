@@ -23,6 +23,6 @@
       "@wasm/draft": ["./src/wasm/draft_wasm"]
     }
   },
-  "include": ["src", "storybook/preview.ts", "storybook/mocks"],
+  "include": ["src", "storybook/preview.ts", "storybook/mocks", "visual/*.tsx", "visual/stubs"],
   "exclude": ["src/game/__tests__/wasmLegalActions.integration.test.ts"]
 }

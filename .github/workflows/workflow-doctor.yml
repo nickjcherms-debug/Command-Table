@@ -23,6 +23,7 @@ on:
       - Aegis sync
       - Engine sync
       - Game rules watch
+      - Visual baselines
     types: [completed]
   schedule:
     - cron: "40 */6 * * *"
