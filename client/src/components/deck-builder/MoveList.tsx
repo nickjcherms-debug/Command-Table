@@ -7,6 +7,7 @@ import { printingLabel, repeatedEntryNames, type GroupAccent } from "./deckGroup
 
 import { CardEntryRow } from "./CardEntryRow";
 import type { CardHoverHandler } from "./hoverPreview";
+import { useCollapsedSections } from "./deckBuilderPrefs";
 
 function totalCards(entries: DeckEntry[]): number {
   return entries.reduce((sum, e) => sum + e.count, 0);
@@ -46,6 +47,8 @@ export interface MoveListProps {
   /** Forwarded to each row's move button as the destination label. See
    *  `CardEntryRowProps.moveTargetLabel`. */
   moveTargetLabel?: string;
+  /** When set, the header collapses the section; the choice is saved under this key. */
+  collapseKey?: string;
   /** Optional per-section header accent (leading bar + title tint). Omitted by
    *  the flat sideboard/BO3-modal lists, which keep the plain gray header. */
   accent?: GroupAccent;
@@ -75,25 +78,43 @@ export function MoveList({
   onOpenArtPicker,
   moveTargetLabel,
   accent,
+  collapseKey,
   onOpenDetails,
   renderBadge,
 }: MoveListProps) {
   const { t } = useTranslation("deck-builder");
+  const { isCollapsed, toggle } = useCollapsedSections();
   if (entries.length === 0 && !alwaysShow) return null;
   const count = totalCards(entries);
   const repeatedNames = repeatedEntryNames(entries);
+  const collapsed = collapseKey !== undefined && isCollapsed(collapseKey);
+  const header = (
+    <>
+      <span className={`flex items-center gap-1.5 ${accent ? accent.text : ""}`}>
+        {collapseKey && <span aria-hidden="true" className="w-3 text-ember">{collapsed ? "▸" : "▾"}</span>}
+        {accent && (
+          <span className={`h-3 w-1 shrink-0 rounded-full ${accent.bar}`} aria-hidden="true" />
+        )}
+        {title}
+      </span>
+      <span>({count})</span>
+    </>
+  );
 
   return (
     <div className="mb-2">
-      <div className="mb-1 flex items-center justify-between text-xs font-semibold uppercase text-gray-500">
-        <span className={`flex items-center gap-1.5 ${accent ? accent.text : ""}`}>
-          {accent && (
-            <span className={`h-3 w-1 shrink-0 rounded-full ${accent.bar}`} aria-hidden="true" />
-          )}
-          {title}
-        </span>
-        <span>({count})</span>
-      </div>
+      {collapseKey ? (
+        <button
+          type="button"
+          onClick={() => toggle(collapseKey)}
+          aria-expanded={!collapsed}
+          className="mb-1 flex min-h-8 w-full items-center justify-between rounded text-xs font-semibold uppercase text-gray-500 hover:text-ember-text"
+        >
+          {header}
+        </button>
+      ) : (
+        <div className="mb-1 flex items-center justify-between text-xs font-semibold uppercase text-gray-500">{header}</div>
+      )}
       {warning && (
         <div
           className="mb-1 rounded border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-[11px] text-amber-200"
@@ -102,7 +123,7 @@ export function MoveList({
           {warning}
         </div>
       )}
-      {entries.length === 0 ? (
+      {collapsed ? null : entries.length === 0 ? (
         <div className="rounded border border-dashed border-white/10 px-2 py-1.5 text-xs italic text-gray-500">
           {emptyHint ?? t("moveList.empty")}
         </div>
@@ -133,3 +154,4 @@ export function MoveList({
     </div>
   );
 }
+

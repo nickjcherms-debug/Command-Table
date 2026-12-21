@@ -173,4 +173,20 @@ describe("MoveList unsupported coverage lookup", () => {
     ).not.toBeInTheDocument();
     expect(within(plains).queryByText(CLAUSE)).not.toBeInTheDocument();
   });
+  it("collapses its cards behind the section header and remembers it", () => {
+    localStorage.clear();
+    const list = () => (
+      <MoveList section="main" title="Creatures" collapseKey="creature" entries={entries} onMove={vi.fn()} onRemove={vi.fn()} />
+    );
+    const { unmount } = render(list());
+    const header = screen.getByRole("button", { name: /Creatures/ });
+    expect(header).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(header);
+    expect(header).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText("Lightning Bolt")).toBeNull();
+    unmount();
+    render(list());
+    expect(screen.getByRole("button", { name: /Creatures/ })).toHaveAttribute("aria-expanded", "false");
+    localStorage.clear();
+  });
 });

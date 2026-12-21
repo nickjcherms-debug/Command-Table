@@ -469,6 +469,18 @@ describe("DeckStack organizer", () => {
     expect(screen.getByRole("img", { name: "Owned" })).toBeInTheDocument();
   });
 
+  it.each(["stack", "grid"] as const)("collapses a section from its header in the %s layout, keeping it a drop target", (layout) => {
+    localStorage.clear();
+    renderBoard({ layout, onDropCard: vi.fn() });
+    const header = screen.getByRole("button", { name: /Creatures/i, expanded: true });
+    fireEvent.click(header);
+    expect(header).toHaveAttribute("aria-expanded", "false");
+    const creatures = document.querySelector('[data-deck-section="group-group.Creatures"]');
+    expect(creatures?.textContent).not.toContain("Llanowar Elves");
+    expect(document.querySelector('[data-deck-section="group-category:ramp"]')?.textContent).toContain("Sol Ring");
+    localStorage.clear();
+  });
+
   it("reports a card dropped on a category column", () => {
     const onDropCard = vi.fn();
     renderBoard({ onDropCard });

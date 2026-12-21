@@ -379,7 +379,7 @@ export function DeckList({
           onClick={() => setViewMode("main")}
           className={
             viewMode === "main"
-              ? "rounded-lg bg-white/14 px-2 py-1 text-xs font-semibold text-white"
+              ? "rounded-lg bg-ember px-2 py-1 text-xs font-semibold text-abyss"
               : "rounded-lg px-2 py-1 text-xs text-slate-300 hover:bg-white/6"
           }
         >
@@ -389,7 +389,7 @@ export function DeckList({
           onClick={() => setViewMode("sideboard")}
           className={
             viewMode === "sideboard"
-              ? "rounded-lg bg-white/14 px-2 py-1 text-xs font-semibold text-white"
+              ? "rounded-lg bg-ember px-2 py-1 text-xs font-semibold text-abyss"
               : "rounded-lg px-2 py-1 text-xs text-slate-300 hover:bg-white/6"
           }
         >
@@ -415,6 +415,7 @@ export function DeckList({
                 key={key}
                 title={label}
                 accent={accent}
+                collapseKey={key}
                 entries={mainGroups.get(key) ?? []}
                 onOpenDetails={onOpenDetails}
                 renderBadge={renderBadge}
