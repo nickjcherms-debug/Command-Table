@@ -3,7 +3,6 @@
 // there by `node games/swu/build.mjs --client`) and loaded on first use.
 import type {
   CardInfo,
-  CardView,
   LeaderOption,
   MatchSnapshot,
   Seat,
@@ -13,7 +12,9 @@ import type {
   WorkerMessage,
   WorkerRequest,
 } from "./types";
+import type { DeckCheckResult } from "../../shared/decks/types";
 import { SEATS } from "./types";
+import { visibleCardIds } from "./visible";
 
 interface EngineSession {
   actors(): Seat[];
@@ -37,11 +38,13 @@ interface EngineModule {
       seed: string;
       getter: unknown;
       leaders: [string | null, string | null];
+      decks: [string | null, string | null];
       names: [string, string];
       seats: [SeatSetup, SeatSetup];
     }): Promise<EngineSession>;
   };
   listLeaders(getter: unknown): Promise<LeaderOption[]>;
+  checkDeck(getter: unknown, text: string): Promise<DeckCheckResult>;
 }
 
 interface Loaded {
@@ -92,24 +95,6 @@ let sentCards = new Set<string>();
 let botTimer: ReturnType<typeof setTimeout> | undefined;
 let botSteps = 0;
 
-/** Card ids a seat can see: every face-up card in its view. */
-function visibleCardIds(view: SeatView): string[] {
-  const out: string[] = [];
-  const add = (card: CardView | undefined) => {
-    if (!card) return;
-    if (card.id) out.push(card.id);
-    card.upgrades?.forEach(add);
-    card.capturedUnits?.forEach(add);
-  };
-  for (const player of Object.values(view.players)) {
-    for (const shown of player.promptState?.displayCards ?? []) if (shown.id) out.push(shown.id);
-    add(player.base);
-    player.leaders.forEach(add);
-    for (const pile of Object.values(player.cardPiles)) pile?.forEach(add);
-  }
-  return out;
-}
-
 function publish({ cards }: Loaded, rejection?: string) {
   if (!session) return;
   const views: MatchSnapshot["views"] = {};
@@ -159,6 +144,8 @@ async function handle(request: WorkerRequest): Promise<unknown> {
   switch (request.type) {
     case "leaders":
       return loaded.engine.listLeaders(loaded.getter);
+    case "checkDeck":
+      return loaded.engine.checkDeck(loaded.getter, request.text);
     case "start": {
       clearTimeout(botTimer);
       botSteps = 0;
@@ -168,6 +155,7 @@ async function handle(request: WorkerRequest): Promise<unknown> {
         seed: crypto.randomUUID(),
         getter: loaded.getter,
         leaders: request.leaders,
+        decks: request.decks,
         names: request.names,
         seats: request.seats,
       });

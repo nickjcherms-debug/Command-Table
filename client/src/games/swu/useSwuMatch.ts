@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import type { DeckCheckResult } from "../shared/decks/types";
 import { SwuEngine } from "./engine/SwuEngine";
 import type { CardInfo, LeaderOption, LogMessage, Seat, SeatSetup, SeatView, SwuAction } from "./engine/types";
 
@@ -51,10 +52,18 @@ export function useSwuMatch() {
     };
   }, []);
 
-  const start = useCallback(async (leaderCodes: [string | null, string | null], names: [string, string], seats: [SeatSetup, SeatSetup]) => {
-    setViews(null);
-    setLogs({});
-    await engineRef.current?.start(leaderCodes, names, seats);
+  const start = useCallback(
+    async (leaderCodes: [string | null, string | null], decks: [string | null, string | null], names: [string, string], seats: [SeatSetup, SeatSetup]) => {
+      setViews(null);
+      setLogs({});
+      await engineRef.current?.start(leaderCodes, decks, names, seats);
+    },
+    [],
+  );
+
+  const checkDeck = useCallback(async (text: string): Promise<DeckCheckResult> => {
+    if (!engineRef.current) throw new Error("The Star Wars: Unlimited engine isn't running");
+    return engineRef.current.checkDeck(text);
   }, []);
 
   const act = useCallback((seat: Seat, action: SwuAction) => void engineRef.current?.act(seat, action), []);
@@ -65,5 +74,5 @@ export function useSwuMatch() {
     setViews(null);
   }, []);
 
-  return { status, error, leaders, cards, views, logs, rejection, start, act, concede, leave };
+  return { status, error, leaders, cards, views, logs, rejection, start, checkDeck, act, concede, leave };
 }

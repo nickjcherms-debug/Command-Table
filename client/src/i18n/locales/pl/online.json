@@ -1,0 +1,27 @@
+{
+  "title": "Graj online",
+  "host": "Utwórz pokój",
+  "codeLabel": "Kod pokoju",
+  "codePlaceholder": "Kod pokoju",
+  "join": "Dołącz",
+  "shareCode": "Przekaż ten kod przeciwnikowi:",
+  "waiting": "Czekanie na przeciwnika…",
+  "starting": "Rozpoczynanie meczu z {{name}}…",
+  "joining": "Dołączanie do pokoju {{code}}…",
+  "reconnecting": "Utracono połączenie. Łączenie ponownie…",
+  "cancel": "Anuluj",
+  "hostFailed": "Nie udało się otworzyć pokoju: {{message}}",
+  "joinFailed": "Nie udało się połączyć z pokojem. Sprawdź kod i czy gospodarz nadal czeka.",
+  "badCode": "Wpisz 5-znakowy kod pokoju.",
+  "lostHost": "Utracono połączenie z gospodarzem.",
+  "guestDisconnected": "{{name}} rozłączył się. Może wrócić z tym samym kodem.",
+  "leave": "Wyjdź",
+  "back": "Wstecz",
+  "opponent": "Przeciwnik",
+  "mode": "Online, dwa urządzenia",
+  "refused": {
+    "protocol": "Gospodarz ma inną wersję strony. Odświeżcie obaj stronę i spróbujcie ponownie.",
+    "setup": "Gospodarz nie mógł rozpocząć meczu z twoim wyborem. Wybierz ponownie i dołącz.",
+    "full": "W tym pokoju jest już przeciwnik."
+  }
+}

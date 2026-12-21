@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import type { DeckCheckResult } from "../shared/decks/types";
 import { FabEngine } from "./engine/FabEngine";
 import type { CardInfo, PrebuiltDeck, Seat, SeatSetup, SeatView } from "./engine/types";
 
@@ -52,5 +53,10 @@ export function useFabMatch() {
     setViews(null);
   }, []);
 
-  return { status, error, decks, cards, views, rejection, start, act, concede, leave };
+  const checkDeck = useCallback(async (text: string): Promise<DeckCheckResult> => {
+    if (!engineRef.current) throw new Error("The Flesh and Blood engine isn't running");
+    return engineRef.current.checkDeck(text);
+  }, []);
+
+  return { status, error, decks, cards, views, rejection, start, checkDeck, act, concede, leave };
 }

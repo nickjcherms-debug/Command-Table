@@ -1,3 +1,4 @@
+import type { DeckCheckResult } from "../../shared/decks/types";
 import type { MatchSnapshot, PrebuiltDeck, Seat, SeatSetup, WorkerMessage, WorkerRequest } from "./types";
 
 type RequestBody = WorkerRequest extends infer R ? (R extends { id: number } ? Omit<R, "id"> : never) : never;
@@ -40,6 +41,10 @@ export class FabEngine {
 
   decks(): Promise<PrebuiltDeck[]> {
     return this.request({ type: "decks" });
+  }
+
+  checkDeck(text: string): Promise<DeckCheckResult> {
+    return this.request({ type: "checkDeck", text });
   }
 
   start(decks: [string, string], seats: [SeatSetup, SeatSetup]): Promise<boolean> {

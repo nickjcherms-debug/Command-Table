@@ -252,6 +252,38 @@ export async function checkSeatSession(engine, data, seed) {
   return summary;
 }
 
+/**
+ * An imported SWUDB deck: built from the card data (a leader, a base and 50
+ * ordinary cards), it must pass the deck check, a short one must not, and a
+ * session started with it must put that leader in play.
+ */
+export async function checkImportedDeck(engine, data) {
+  const getter = engine.MemoryCardDataGetter.fromBundle(data);
+  const setCode = (card) => `${card.setId.set}_${String(card.setId.number).padStart(3, "0")}`;
+  const cards = Object.values(data.cards).filter((card) => card.setId && data.setCodeMap[setCode(card)] && !card.types.includes("token"));
+  const code = (type) => setCode(cards.find((card) => card.types.includes(type)));
+  const leaderCard = cards.find((card) => card.types.includes("leader"));
+  const leader = setCode(leaderCard);
+  const main = cards.filter((card) => card.types.includes("unit")).slice(0, 17).map((card) => ({ id: setCode(card), count: 3 }));
+  const deck = (list) => JSON.stringify({ metadata: { name: "Smoke deck" }, leader: { id: leader, count: 1 }, base: { id: code("base"), count: 1 }, deck: list });
+  const good = await engine.checkDeck(getter, deck(main));
+  if (!good.ok || good.cards !== 51) throw new Error(`the imported deck failed its check: ${JSON.stringify(good)}`);
+  const short = await engine.checkDeck(getter, deck(main.slice(0, 3)));
+  if (short.ok) throw new Error("a 9-card deck passed the deck check");
+  if ((await engine.checkDeck(getter, "not json")).ok) throw new Error("text that isn't a decklist passed the deck check");
+  const session = await engine.SwuSession.create({
+    seed: "commandtable-smoke-deck",
+    getter,
+    leaders: [null, null],
+    decks: [deck(main), null],
+    names: ["You", "AI"],
+    seats: [{ kind: "human" }, { kind: "bot" }],
+  });
+  const view = session.seatView("player_one");
+  if (!JSON.stringify(view.players.p1).includes(leaderCard.title)) throw new Error(`the imported leader ${leaderCard.title} is not in play`);
+  console.log(`[swu] imported deck: ${good.cards} cards, leader ${leaderCard.title} in play`);
+}
+
 async function smoke() {
   const results = SMOKE_SEEDS.map((seed) => {
     const result = nodeMatch(seed);
@@ -263,7 +295,10 @@ async function smoke() {
   // Same seed, same card data: the bundle must play the very match the Node build did.
   if (JSON.stringify(browser) !== JSON.stringify(results[0])) throw new Error("the browser bundle played a different match than Node");
   const module = await import(engineFile);
-  await checkSeatSession(module.default ?? module, JSON.parse(readFileSync(cardsFile, "utf8")), "commandtable-smoke-session");
+  const engine = module.default ?? module;
+  const data = JSON.parse(readFileSync(cardsFile, "utf8"));
+  await checkSeatSession(engine, data, "commandtable-smoke-session");
+  await checkImportedDeck(engine, data);
   console.log(`[swu] ${SMOKE_SEEDS.length} Node matches and the browser replay finished with a winner`);
 }
 

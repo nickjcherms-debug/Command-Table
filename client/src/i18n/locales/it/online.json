@@ -1,0 +1,27 @@
+{
+  "title": "Gioca online",
+  "host": "Crea una stanza",
+  "codeLabel": "Codice stanza",
+  "codePlaceholder": "Codice stanza",
+  "join": "Entra",
+  "shareCode": "Condividi questo codice con l'avversario:",
+  "waiting": "In attesa dell'avversario…",
+  "starting": "Inizio della partita con {{name}}…",
+  "joining": "Accesso alla stanza {{code}}…",
+  "reconnecting": "Connessione persa. Riconnessione…",
+  "cancel": "Annulla",
+  "hostFailed": "Impossibile aprire una stanza: {{message}}",
+  "joinFailed": "Impossibile raggiungere la stanza. Controlla il codice e che l'host stia ancora aspettando.",
+  "badCode": "Inserisci il codice stanza di 5 caratteri.",
+  "lostHost": "Connessione con l'host persa.",
+  "guestDisconnected": "{{name}} si è disconnesso. Può rientrare con lo stesso codice.",
+  "leave": "Esci",
+  "back": "Indietro",
+  "opponent": "Avversario",
+  "mode": "Online, due dispositivi",
+  "refused": {
+    "protocol": "L'host usa un'altra versione del sito. Ricaricate entrambi la pagina e riprovate.",
+    "setup": "L'host non ha potuto avviare la partita con la tua scelta. Scegli di nuovo e rientra.",
+    "full": "Quella stanza ha già un avversario."
+  }
+}

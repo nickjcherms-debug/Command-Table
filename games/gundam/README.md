@@ -29,7 +29,9 @@ Playwright install for `--smoke`.
   the `/gundam` table: two seats, people pick from the engine's enumerated legal
   actions, bots use upstream's planner (easy: greedy-legal, normal:
   combat-aware, hard: iter-production), and each seat sees only the engine's
-  board projection for that seat.
+  board projection for that seat. A session deck is a prebuilt id or a pasted
+  list ("4 ST01-005", resources included); `checkDeck(text)` (overlay/decks.ts)
+  runs the engine's `validateDeckList` on it.
 - `dist/gundam-cards.json` (about 0.3 MB): one record per card number (1,060)
   with text, type, level, cost, AP, HP, color, traits, set, legality and image
   link. `scripted` is true for 1,023: cards with engine effects or no rules

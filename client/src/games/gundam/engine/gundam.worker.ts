@@ -1,6 +1,7 @@
 // Runs the Gundam engine (the pinned tcg-engines build) off the main thread.
 // The bundle and card database are served from /gundam/ (copied there by
 // `node games/gundam/build.mjs --client`) and loaded on first use.
+import type { DeckCheckResult } from "../../shared/decks/types";
 import type {
   CardInfo,
   MatchSnapshot,
@@ -25,6 +26,7 @@ interface EngineModule {
   GundamSession: new (config: { seed: string; decks: [string, string]; seats: [SeatSetup, SeatSetup] }) => EngineSession;
   seatView(session: EngineSession, seat: Seat): SeatView;
   PREBUILT_DECKS: string[];
+  checkDeck(text: string): DeckCheckResult;
 }
 
 interface Loaded {
@@ -122,6 +124,8 @@ async function handle(request: WorkerRequest): Promise<unknown> {
   switch (request.type) {
     case "decks":
       return loaded.engine.PREBUILT_DECKS;
+    case "checkDeck":
+      return loaded.engine.checkDeck(request.text);
     case "start": {
       clearTimeout(botTimer);
       botStalls = 0;

@@ -5,6 +5,7 @@
 const { CardDataGetter } = require("../build/server/utils/cardData/CardDataGetter.js");
 const { playMatch } = require("./selfplay.cjs");
 const { SwuSession, SEATS, listLeaders } = require("./session.cjs");
+const { checkDeck } = require("./decks.cjs");
 
 /**
  * Card data from one JSON file: `cards` maps each internal name to its record,
@@ -27,4 +28,4 @@ class MemoryCardDataGetter extends CardDataGetter {
   }
 }
 
-module.exports = { MemoryCardDataGetter, playMatch, SwuSession, SEATS, listLeaders };
+module.exports = { MemoryCardDataGetter, playMatch, SwuSession, SEATS, listLeaders, checkDeck };

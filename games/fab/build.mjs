@@ -185,11 +185,25 @@ export function checkSeatSession(engine, seed, decks) {
   return summary;
 }
 
+/** A prebuilt deck pasted back in must pass the deck check and play; broken lists must not pass. */
+export function checkImportedDeck(engine) {
+  const text = engine.prebuiltDeckText(engine.PREBUILT_DECKS[5].id);
+  const good = engine.checkDeck(text);
+  if (!good.ok) throw new Error(`a prebuilt deck pasted back failed its check: ${JSON.stringify(good)}`);
+  const lines = text.split("\n");
+  const short = engine.checkDeck(lines.slice(0, lines.indexOf("Deck cards") + 4).join("\n"));
+  if (short.ok || short.errors.some((error) => error.startsWith("no hero"))) throw new Error(`a short deck passed the deck check: ${JSON.stringify(short)}`);
+  if (engine.checkDeck(`${text}\n3x Not A Real Card (red)`).ok) throw new Error("an unknown card passed the deck check");
+  console.log(`[fab] imported deck: ${good.cards} cards checked`);
+  return checkSeatSession(engine, "commandtable-smoke-imported", [text, engine.PREBUILT_DECKS[9].id]);
+}
+
 async function smoke(engine) {
   for (const [i, seed] of ["commandtable-smoke-1", "commandtable-smoke-2"].entries()) {
     checkMatch(`node bot match ${i + 1}`, engine.playBotMatch({ seed, decks: [engine.PREBUILT_DECKS[i].id, engine.PREBUILT_DECKS[i + 2].id] }));
   }
   checkSeatSession(engine, "commandtable-smoke-session", [engine.PREBUILT_DECKS[5].id, engine.PREBUILT_DECKS[9].id]);
+  checkImportedDeck(engine);
   const { chromium } = require(process.env.FAB_PLAYWRIGHT ?? "playwright");
   const { createServer } = await import("node:http");
   const page = `<script type="module">

@@ -1,0 +1,27 @@
+{
+  "title": "Play online",
+  "host": "Host a room",
+  "codeLabel": "Room code",
+  "codePlaceholder": "Room code",
+  "join": "Join",
+  "shareCode": "Share this code with your opponent:",
+  "waiting": "Waiting for your opponent to join…",
+  "starting": "Starting the match with {{name}}…",
+  "joining": "Joining room {{code}}…",
+  "reconnecting": "Connection lost. Reconnecting…",
+  "cancel": "Cancel",
+  "hostFailed": "Couldn't open a room: {{message}}",
+  "joinFailed": "Couldn't reach that room. Check the code and that the host is still waiting.",
+  "badCode": "Enter the 5-character room code.",
+  "lostHost": "Lost the connection to the host.",
+  "guestDisconnected": "{{name}} disconnected. They can rejoin with the same room code.",
+  "leave": "Leave",
+  "back": "Back",
+  "opponent": "Opponent",
+  "mode": "Online, two devices",
+  "refused": {
+    "protocol": "The host is on a different version of the site. Both of you reload the page and try again.",
+    "setup": "The host couldn't start the match with your choices. Pick again and rejoin.",
+    "full": "That room already has an opponent."
+  }
+}

@@ -1,9 +1,9 @@
 // Runs the Flesh and Blood engine (the pinned tcg-engines build) off the main
 // thread. The bundle and card database are served from /fab/ (copied there by
 // `node games/fab/build.mjs --client`) and loaded on first use.
+import type { DeckCheckResult } from "../../shared/decks/types";
 import type {
   CardInfo,
-  CardSlot,
   MatchSnapshot,
   PrebuiltDeck,
   Seat,
@@ -12,6 +12,7 @@ import type {
   WorkerMessage,
   WorkerRequest,
 } from "./types";
+import { visibleCardSlots as visibleCards } from "./visible";
 
 interface EngineSession {
   actor(): Seat | undefined;
@@ -27,6 +28,7 @@ interface EngineModule {
   FabSession: new (config: { seed: string; decks: [string, string]; seats: [SeatSetup, SeatSetup] }) => EngineSession;
   seatView(session: EngineSession, seat: Seat): SeatView;
   PREBUILT_DECKS: PrebuiltDeck[];
+  checkDeck(text: string): DeckCheckResult;
 }
 
 interface Loaded {
@@ -67,17 +69,6 @@ let humanSeats: Seat[] = [];
 let sentCards = new Set<string>();
 let botTimer: ReturnType<typeof setTimeout> | undefined;
 let botStalls = 0;
-
-function visibleCards(view: SeatView): CardSlot[] {
-  const out: CardSlot[] = [];
-  for (const player of Object.values(view.players)) {
-    const { head, chest, arms, legs } = player.equipment;
-    out.push(player.hero, head, chest, arms, legs, ...player.weapons, ...player.hand, ...player.arsenal, ...player.pitch, ...player.graveyard, ...player.banished, ...player.arena);
-  }
-  if (view.combat?.active) out.push(view.combat.active.attack, ...view.combat.active.defenders);
-  for (const item of view.stack) out.push(item.source);
-  return out;
-}
 
 function publish({ engine, cards }: Loaded, rejection?: string) {
   if (!session) return;
@@ -128,6 +119,8 @@ async function handle(request: WorkerRequest): Promise<unknown> {
   switch (request.type) {
     case "decks":
       return loaded.engine.PREBUILT_DECKS;
+    case "checkDeck":
+      return loaded.engine.checkDeck(request.text);
     case "start": {
       clearTimeout(botTimer);
       botStalls = 0;

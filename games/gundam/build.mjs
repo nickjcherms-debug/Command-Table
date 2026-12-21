@@ -172,10 +172,37 @@ export function checkSeatSession(engine, seed, decks) {
   return summary;
 }
 
+/** The ST01 starter as someone would paste it, to check imported decks end to end. */
+const PASTED_DECK = `4x ST01-005 GM
+4 ST01-008
+4 ST01-003
+4 ST01-004
+4 ST01-007
+4 ST01-009
+4 ST01-002
+4 ST01-010
+4 ST01-011
+4 ST01-012
+4 ST01-013
+4 ST01-014
+2 ST01-015 White Base
+10 R-001`;
+
+export function checkImportedDeck(engine) {
+  const good = engine.checkDeck(PASTED_DECK);
+  if (!good.ok || good.cards !== 50) throw new Error(`the pasted starter failed its check: ${JSON.stringify(good)}`);
+  const short = engine.checkDeck(PASTED_DECK.split("\n").slice(2).join("\n"));
+  if (short.ok) throw new Error("a 42-card deck passed the deck check");
+  if (engine.checkDeck("hello\n4 ST01-005").ok) throw new Error("an unreadable line passed the deck check");
+  console.log(`[gundam] imported deck: ${good.cards} cards checked`);
+  return checkSeatSession(engine, "commandtable-smoke-imported", [PASTED_DECK, "seed-aggro"]);
+}
+
 async function smoke(engine) {
   checkMatch("node bot match 1", engine.playBotMatch({ seed: "commandtable-smoke-1" }));
   checkMatch("node bot match 2", engine.playBotMatch({ seed: "commandtable-smoke-2", decks: ["gd01-mixed", "topdecks-01"] }));
   checkSeatSession(engine, "commandtable-smoke-session", ["ef-starter", "seed-aggro"]);
+  checkImportedDeck(engine);
   const { chromium } = require(process.env.GUNDAM_PLAYWRIGHT ?? "playwright");
   const { createServer } = await import("node:http");
   const page = `<script type="module">

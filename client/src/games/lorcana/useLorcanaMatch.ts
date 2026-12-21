@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import type { DeckCheckResult } from "../shared/decks/types";
 import { LorcanaEngine } from "./engine/LorcanaEngine";
 import type { CardInfo, PrebuiltDeck, Seat, SeatSetup, SeatView } from "./engine/types";
 
@@ -53,5 +54,10 @@ export function useLorcanaMatch() {
     setViews(null);
   }, []);
 
-  return { status, error, decks, cards, views, rejection, start, act, pass, concede, leave };
+  const checkDeck = useCallback(async (text: string): Promise<DeckCheckResult> => {
+    if (!engineRef.current) throw new Error("The Lorcana engine isn't running");
+    return engineRef.current.checkDeck(text);
+  }, []);
+
+  return { status, error, decks, cards, views, rejection, start, checkDeck, act, pass, concede, leave };
 }
