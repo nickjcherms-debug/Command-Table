@@ -100,6 +100,9 @@
     "report_fixed": "Behoben",
     "report_needs_owner": "Prüfung durch den Betreiber",
     "reportIssue": "Issue #{{number}}",
-    "inDigimonMatch": "In einer Digimon-Partie"
+    "inDigimonMatch": "In einer Digimon-Partie",
+    "continueTitle": "Weiterspielen",
+    "yourDecks": "Deine Decks",
+    "allDecks": "Alle Decks"
   }
 }

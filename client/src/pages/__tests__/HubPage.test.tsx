@@ -6,9 +6,10 @@ import { HubPage } from "../HubPage";
 import { useMemberStore, type MemberRole } from "../../stores/memberStore";
 
 vi.mock("../../components/members/HubSocial", () => ({ HubSocial: () => null }));
-vi.mock("../../hooks/useResumables", () => ({
-  useResumables: () => ({ match: null, matchSummary: null, resumeMatch: vi.fn() }),
-}));
+const resumables = vi.hoisted(() => ({ current: { match: null as unknown, matchSummary: null as unknown, resumeMatch: () => {} } }));
+vi.mock("../../hooks/useResumables", () => ({ useResumables: () => resumables.current }));
+const savedDecks = vi.hoisted(() => ({ current: [] as { name: string; at: number }[] }));
+vi.mock("../hubDecks", () => ({ newestDecks: () => savedDecks.current }));
 
 function renderAs(role: MemberRole) {
   useMemberStore.setState({
@@ -19,7 +20,11 @@ function renderAs(role: MemberRole) {
 }
 
 describe("HubPage", () => {
-  beforeEach(() => useMemberStore.setState({ member: null }));
+  beforeEach(() => {
+    useMemberStore.setState({ member: null });
+    resumables.current = { match: null, matchSummary: null, resumeMatch: () => {} };
+    savedDecks.current = [];
+  });
   afterEach(cleanup);
 
   it("greets the member and opens Magic at /mtg", () => {
@@ -87,5 +92,39 @@ describe("HubPage", () => {
     renderAs("owner");
     expect(screen.getByText("Owner tools")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Manage members" }).getAttribute("href")).toBe("/admin");
+  });
+
+  it("offers to continue a match in progress, and nothing when there is none", () => {
+    renderAs("player");
+    expect(screen.queryByRole("region", { name: "Continue playing" })).toBeNull();
+    cleanup();
+    resumables.current = { match: { gameId: "g1" }, matchSummary: { turn: 7, isYourTurn: true, yourLife: 31, opponentCount: 1 }, resumeMatch: () => {} };
+    renderAs("player");
+    const banner = screen.getByRole("region", { name: "Continue playing" });
+    expect(within(banner).getByText(/turn 7/)).toBeTruthy();
+    expect(within(banner).getByRole("button", { name: "Return to the table" })).toBeTruthy();
+  });
+
+  it("lists the newest decks only when there are some", () => {
+    renderAs("player");
+    expect(screen.queryByRole("heading", { name: "Your decks" })).toBeNull();
+    cleanup();
+    savedDecks.current = [{ name: "K'rrik", at: 2 }];
+    renderAs("player");
+    expect(screen.getByRole("heading", { name: "Your decks" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "K'rrik" }).getAttribute("href")).toBe("/deck-builder?deck=K'rrik");
+    expect(screen.getByRole("link", { name: "All decks" }).getAttribute("href")).toBe("/my-decks");
+  });
+
+  it("puts the seven worlds in ring order", () => {
+    renderAs("player");
+    const names = screen.getAllByRole("article").map((tile) => within(tile).getByRole("heading").textContent);
+    expect(names).toEqual(["Magic: The Gathering", "Disney Lorcana", "One Piece", "DIGIMON_", "Flesh and Blood", "Star Wars: Unlimited", "Gundam Card Game"]);
+  });
+
+  it("sits under the platform header, on Games", () => {
+    renderAs("player");
+    const nav = screen.getByRole("navigation", { name: "Platform" });
+    expect(within(nav).getByRole("link", { name: "Games" }).getAttribute("aria-current")).toBe("page");
   });
 });

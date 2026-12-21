@@ -3,7 +3,7 @@ import { Link } from "react-router";
 
 import { useCloudSyncStore } from "../../stores/cloudSyncStore";
 import { useMemberStore } from "../../stores/memberStore";
-import { CommandTableLogo } from "../brand/Emblems";
+import { CommandTableLogo, CommandTableMark } from "../brand/Emblems";
 import { DecksNavIcon, HomeIcon, OnlineNavIcon } from "./navIcons";
 
 export type PlatformSection = "games" | "decks" | "online";
@@ -28,7 +28,7 @@ export function PlatformHeader({ current }: { current?: PlatformSection }) {
     <header className="stone-panel relative z-20 flex min-h-16 items-center gap-3 rounded-none border-x-0 border-t-0 border-b-2 border-b-ember/60 px-3 text-parchment sm:gap-6 sm:px-6">
       <Link to="/" aria-label="CommandTable" className="flex-none no-underline">
         <span className="hidden sm:inline"><CommandTableLogo size={40} /></span>
-        <span className="sm:hidden"><CommandTableLogo size={32} /></span>
+        <span className="sm:hidden"><CommandTableMark size={36} /></span>
       </Link>
       <nav aria-label={t("nav.label")} className="flex min-w-0 flex-1 items-center gap-1 sm:gap-2">
         {SECTIONS.map(({ key, path, labelKey, Icon }) => (
@@ -49,7 +49,7 @@ export function PlatformHeader({ current }: { current?: PlatformSection }) {
         <details className="relative flex-none">
           <summary
             aria-label={t("profile.menu")}
-            className="flex min-h-11 max-w-[11rem] cursor-pointer list-none items-center gap-2 rounded-md border border-rampart-edge px-3 text-sm hover:border-ember/60"
+            className="flex min-h-11 max-w-[6.5rem] cursor-pointer sm:max-w-[11rem] list-none items-center gap-2 rounded-md border border-rampart-edge px-3 text-sm hover:border-ember/60"
           >
             <span className="truncate">{member.displayName}</span>
             <span aria-hidden="true" className="text-ember">▾</span>

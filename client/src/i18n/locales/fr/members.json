@@ -100,6 +100,9 @@
     "report_fixed": "Corrigé",
     "report_needs_owner": "Examen par le propriétaire",
     "reportIssue": "Ticket n°{{number}}",
-    "inDigimonMatch": "En partie de Digimon"
+    "inDigimonMatch": "En partie de Digimon",
+    "continueTitle": "Reprendre la partie",
+    "yourDecks": "Tes decks",
+    "allDecks": "Tous les decks"
   }
 }
