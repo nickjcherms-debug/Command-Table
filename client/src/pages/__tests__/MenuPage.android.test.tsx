@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
@@ -11,6 +12,7 @@ vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => k
 vi.mock("react-router", () => ({ useNavigate: () => vi.fn() }));
 vi.mock("../../audio/useAudioContext", () => ({ useAudioContext: vi.fn() }));
 vi.mock("../../components/chrome/PreviewBadge", () => ({ PreviewBadge: () => null }));
+vi.mock("../../components/chrome/GameShell", () => ({ GameShell: ({ children }: { children: ReactNode }) => children }));
 vi.mock("../../components/menu/LoadGameStateModal", () => ({ LoadGameStateModal: () => null }));
 vi.mock("../../components/menu/home/HomeDashboard", () => ({ HomeDashboard: () => null }));
 vi.mock("../../services/aiDeckCatalog", () => ({ buildLegalAiDeckCatalog: vi.fn() }));

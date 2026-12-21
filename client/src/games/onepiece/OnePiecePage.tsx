@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 
@@ -12,6 +11,7 @@ import type { CardDefinition, Color, DeckList, GameAction, GameSnapshot, Seat } 
 import { useHubTableLayout } from "../shared/useHubTableLayout";
 import { actionText } from "./table/actionText";
 import { OnePieceArcanaTable } from "./table/OnePieceArcanaTable";
+import { GameShell } from "../../components/chrome/GameShell";
 
 const SAVE_KEY = "commandtable.onepiece.deck.v1";
 function loadDeck(): DeckList {
@@ -101,9 +101,9 @@ export function OnePiecePage() {
   const cardById = (id: string) => searchCatalog({}).find((card) => card.id === id);
 
   return (
-    <div className="min-h-screen bg-[#090d14] text-slate-100">
+    <GameShell>
+    <div className="flex-1 bg-[#090d14] text-slate-100">
       <header className="flex min-h-16 items-center gap-5 border-b border-slate-800 bg-slate-950/80 px-5">
-        <Link to="/" className="text-sm text-slate-400 no-underline hover:text-white">← {t("back")}</Link>
         <h1 className="font-black tracking-wider text-amber-200">{t("title")}</h1>
         <span className="rounded-full border border-amber-700/60 px-2.5 py-1 text-[10px] uppercase tracking-widest text-amber-200">{t("preview")}</span>
         {engineError && <span role="alert" className="max-w-sm truncate text-xs text-red-300">{t("engineError", { message: engineError })}</span>}
@@ -222,6 +222,7 @@ export function OnePiecePage() {
         </main>
       )}
     </div>
+    </GameShell>
   );
 }
 

@@ -13,6 +13,7 @@ import { buildLegalAiDeckCatalog } from "../services/aiDeckCatalog";
 import { saveActiveGame, saveGame, useGameStore } from "../stores/gameStore";
 import { useCardDataStore } from "../stores/cardDataStore";
 import { usePreferencesStore } from "../stores/preferencesStore";
+import { GameShell } from "../components/chrome/GameShell";
 
 /**
  * Home route. The persistent app shell owns the scene + chrome; this page runs
@@ -65,7 +66,8 @@ export function MenuPage() {
   );
 
   return (
-    <div className="menu-scene relative flex min-h-screen flex-col overflow-hidden">
+    <GameShell>
+    <div className="menu-scene relative flex flex-1 flex-col overflow-hidden">
       <PreviewBadge />
       <HomeDashboard />
 
@@ -110,5 +112,6 @@ export function MenuPage() {
         onLoaded={handleLoadState}
       />
     </div>
+    </GameShell>
   );
 }

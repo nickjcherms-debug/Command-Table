@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
 
 import { loadGameDecks } from "../../services/gameDecks";
 import { useMemberStore } from "../../stores/memberStore";
@@ -11,6 +10,7 @@ import { visibleCardIds } from "./engine/visible";
 import type { BotLevel, CardInfo, SeatView, PrebuiltDeck, Seat, SeatSetup } from "./engine/types";
 import { FabTable } from "./table/FabTable";
 import { useFabMatch } from "./useFabMatch";
+import { GameShell } from "../../components/chrome/GameShell";
 
 type Mode = "ai" | "local" | "online";
 
@@ -118,9 +118,9 @@ export function FabPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#1a1414] text-[#eee3dc]">
+    <GameShell>
+    <div className="flex-1 bg-[#1a1414] text-[#eee3dc]">
       <header className="flex min-h-14 items-center justify-between gap-3 border-b border-[#8c2a24]/50 px-4">
-        <Link to="/" className="text-sm text-[#ff8a7f] no-underline hover:text-white">← {t("backToHub")}</Link>
         <h1 className="font-display text-2xl text-[#eee3dc]">
           Flesh and Blood <span className="align-middle text-xs text-[#eee3dc]/70">{t("preview")}</span>
         </h1>
@@ -240,5 +240,6 @@ export function FabPage() {
         />
       )}
     </div>
+    </GameShell>
   );
 }
