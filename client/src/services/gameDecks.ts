@@ -42,6 +42,9 @@ export function parseGameDecks(raw: string | null | undefined): SavedGameDeck[] 
 }
 
 const all = () => parseGameDecks(localStorage.getItem(GAME_DECKS_KEY));
+// A deck is its game plus its id: one game's portal can never reach another game's deck.
+const sameDeck = (a: Pick<SavedGameDeck, "game" | "id">, b: Pick<SavedGameDeck, "game" | "id">) => a.game === b.game && a.id === b.id;
+const deckKey = (deck: SavedGameDeck) => `${deck.game}\u0000${deck.id}`;
 
 /** One game's saved decks, most recently changed first. */
 export function loadGameDecks(game: string): SavedGameDeck[] {
@@ -50,14 +53,14 @@ export function loadGameDecks(game: string): SavedGameDeck[] {
     .sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
-/** Adds or replaces a deck by id and stamps it as just changed; returns that game's decks. */
+/** Adds or replaces a deck (by game and id) and stamps it as just changed; returns that game's decks. */
 export function saveGameDeck(deck: Omit<SavedGameDeck, "updatedAt">, now = Date.now()): SavedGameDeck[] {
-  localStorage.setItem(GAME_DECKS_KEY, JSON.stringify([...all().filter((saved) => saved.id !== deck.id), { ...deck, updatedAt: now }]));
+  localStorage.setItem(GAME_DECKS_KEY, JSON.stringify([...all().filter((saved) => !sameDeck(saved, deck)), { ...deck, updatedAt: now }]));
   return loadGameDecks(deck.game);
 }
 
 export function deleteGameDeck(game: string, id: string): SavedGameDeck[] {
-  localStorage.setItem(GAME_DECKS_KEY, JSON.stringify(all().filter((saved) => saved.id !== id)));
+  localStorage.setItem(GAME_DECKS_KEY, JSON.stringify(all().filter((saved) => !sameDeck(saved, { game, id }))));
   return loadGameDecks(game);
 }
 
@@ -66,10 +69,10 @@ export function deleteGameDeck(game: string, id: string): SavedGameDeck[] {
  * same deck, the one changed most recently. Null when neither has any.
  */
 export function mergeGameDecks(localRaw: string | null | undefined, cloudRaw: string | null | undefined): string | null {
-  const byId = new Map<string, SavedGameDeck>();
+  const byKey = new Map<string, SavedGameDeck>();
   for (const deck of [...parseGameDecks(cloudRaw), ...parseGameDecks(localRaw)]) {
-    const existing = byId.get(deck.id);
-    if (!existing || deck.updatedAt >= existing.updatedAt) byId.set(deck.id, deck);
+    const existing = byKey.get(deckKey(deck));
+    if (!existing || deck.updatedAt >= existing.updatedAt) byKey.set(deckKey(deck), deck);
   }
-  return byId.size ? JSON.stringify([...byId.values()]) : (localRaw ?? cloudRaw ?? null);
+  return byKey.size ? JSON.stringify([...byKey.values()]) : (localRaw ?? cloudRaw ?? null);
 }

@@ -10,7 +10,6 @@ import { HubSocial } from "../components/members/HubSocial";
 import { SETUP_FORMATS } from "../data/formatRegistry";
 import { useResumables } from "../hooks/useResumables";
 import { useMemberStore } from "../stores/memberStore";
-import { newestDecks } from "./hubDecks";
 import { PORTAL_SIZE, RING_HEIGHT, RING_TILE, ringOffsets } from "./hubRing";
 
 /**
@@ -64,7 +63,6 @@ export function HubPage() {
   const member = useMemberStore((s) => s.member);
   const { match, matchSummary, resumeMatch } = useResumables();
   const isManager = member?.role === "owner" || member?.role === "admin";
-  const decks = newestDecks(3);
 
   return (
     <GameShell current="games">
@@ -160,24 +158,6 @@ export function HubPage() {
 
           <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
             <HubSocial />
-            {decks.length > 0 && (
-              <section aria-labelledby="hub-decks" className="stone-panel frame-corners flex flex-col gap-2 p-5">
-                <h2 id="hub-decks" className="text-xs font-bold uppercase tracking-[0.15em] text-ember">{t("hub.yourDecks")}</h2>
-                <ul className="flex flex-col gap-1">
-                  {decks.map((deck) => (
-                    <li key={deck.name}>
-                      <Link
-                        to={`/deck-builder?deck=${encodeURIComponent(deck.name)}`}
-                        className="flex min-h-11 items-center rounded px-2 text-parchment no-underline hover:bg-white/5"
-                      >
-                        {deck.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-                <Link to="/my-decks" className="self-start text-sm text-ember underline-offset-4 hover:underline">{t("hub.allDecks")}</Link>
-              </section>
-            )}
             {isManager && (
               <section aria-labelledby="owner-h" className="rounded-xl border-2 border-dashed border-ember/40 p-5">
                 <h2 id="owner-h" className="mb-1 text-xs uppercase tracking-[0.15em] text-rune">{t("hub.ownerTools")}</h2>

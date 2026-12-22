@@ -15,6 +15,8 @@ export function DeckShelf({
   check,
   placeholder,
   onChange,
+  currentText,
+  onUse,
   className = "",
 }: {
   game: string;
@@ -22,6 +24,10 @@ export function DeckShelf({
   /** What a decklist looks like for this game. */
   placeholder: string;
   onChange: (decks: SavedGameDeck[]) => void;
+  /** For games with their own builder: the decklist open in it, offered as "Save the deck in the builder". */
+  currentText?: () => string;
+  /** For games with their own builder: loads a saved deck back into it. */
+  onUse?: (deck: SavedGameDeck) => void;
   className?: string;
 }) {
   const { t } = useTranslation("decks");
@@ -38,18 +44,18 @@ export function DeckShelf({
     onChange(next);
   };
 
-  const importDeck = async () => {
-    if (!text.trim()) return;
+  const importDeck = async (list: string, fromPaste: boolean) => {
+    if (!list.trim()) return;
     setBusy(true);
     setFailed(null);
     try {
-      const verdict = await check(text);
+      const verdict = await check(list);
       setResult(verdict);
       const deckName = name.trim() || verdict.name || t("untitled");
-      update(saveGameDeck({ id: crypto.randomUUID(), game, name: deckName.slice(0, 80), text, legal: verdict.ok }));
+      update(saveGameDeck({ id: crypto.randomUUID(), game, name: deckName.slice(0, 80), text: list, legal: verdict.ok }));
       if (verdict.ok) {
         setName("");
-        setText("");
+        if (fromPaste) setText("");
       }
     } catch (reason) {
       setFailed(reason instanceof Error ? reason.message : String(reason));
@@ -76,6 +82,16 @@ export function DeckShelf({
               <span className={`rounded px-1.5 text-xs ${deck.legal ? "bg-emerald-800 text-emerald-50" : "bg-red-900 text-red-50"}`}>
                 {t(deck.legal ? "legal" : "notLegal")}
               </span>
+              {onUse && (
+                <button
+                  type="button"
+                  aria-label={t("useNamed", { name: deck.name })}
+                  onClick={() => onUse(deck)}
+                  className="min-h-9 rounded border border-current/40 px-2 text-xs"
+                >
+                  {t("use")}
+                </button>
+              )}
               <button type="button" onClick={() => void copy(deck)} className="min-h-9 rounded border border-current/40 px-2 text-xs">
                 {t(copied === deck.id ? "copied" : "copy")}
               </button>
@@ -96,11 +112,21 @@ export function DeckShelf({
         className="flex flex-col gap-2"
         onSubmit={(event) => {
           event.preventDefault();
-          void importDeck();
+          void importDeck(text, true);
         }}
       >
         <h3 className="text-sm font-semibold">{t("import")}</h3>
         <input aria-label={t("name")} placeholder={t("name")} value={name} onChange={(event) => setName(event.target.value)} className="min-h-10 rounded border border-current/40 bg-black/30 px-2 text-sm" />
+        {currentText && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void importDeck(currentText(), false)}
+            className="min-h-11 self-start rounded border-2 border-current px-4 font-semibold disabled:opacity-40"
+          >
+            {t("saveCurrent")}
+          </button>
+        )}
         <textarea
           aria-label={t("list")}
           placeholder={placeholder}

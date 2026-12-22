@@ -11,8 +11,6 @@ vi.mock("../../components/members/HubSocial", () => ({ HubSocial: () => null }))
 vi.mock("../../components/card/CardImage", () => ({ CardImage: ({ cardName }: { cardName: string }) => <span data-card={cardName} /> }));
 const resumables = vi.hoisted(() => ({ current: { match: null as unknown, matchSummary: null as unknown, resumeMatch: () => {} } }));
 vi.mock("../../hooks/useResumables", () => ({ useResumables: () => resumables.current }));
-const savedDecks = vi.hoisted(() => ({ current: [] as { name: string; at: number }[] }));
-vi.mock("../hubDecks", () => ({ newestDecks: () => savedDecks.current }));
 
 function renderAs(role: MemberRole) {
   useMemberStore.setState({
@@ -26,7 +24,6 @@ describe("HubPage", () => {
   beforeEach(() => {
     useMemberStore.setState({ member: null });
     resumables.current = { match: null, matchSummary: null, resumeMatch: () => {} };
-    savedDecks.current = [];
   });
   afterEach(cleanup);
 
@@ -113,15 +110,10 @@ describe("HubPage", () => {
     expect(within(banner).getByRole("button", { name: "Return to the table" })).toBeTruthy();
   });
 
-  it("lists the newest decks only when there are some", () => {
+  it("lists no decks on the hub: each game's decks live inside that game", () => {
     renderAs("player");
     expect(screen.queryByRole("heading", { name: "Your decks" })).toBeNull();
-    cleanup();
-    savedDecks.current = [{ name: "K'rrik", at: 2 }];
-    renderAs("player");
-    expect(screen.getByRole("heading", { name: "Your decks" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "K'rrik" }).getAttribute("href")).toBe("/deck-builder?deck=K'rrik");
-    expect(screen.getByRole("link", { name: "All decks" }).getAttribute("href")).toBe("/my-decks");
+    expect(screen.queryByRole("link", { name: "All decks" })).toBeNull();
   });
 
   it("puts the seven worlds in ring order", () => {

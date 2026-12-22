@@ -14,21 +14,20 @@ function renderAs(role: MemberRole, props: Parameters<typeof PlatformHeader>[0] 
 afterEach(cleanup);
 
 describe("PlatformHeader", () => {
-  it("links the three platform destinations", () => {
+  it("links the platform destinations, with no platform-wide decks link", () => {
     renderAs("player");
     const nav = screen.getByRole("navigation", { name: "Platform" });
     const links = within(nav).getAllByRole("link");
     expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
       ["Games", "/"],
-      ["Decks", "/my-decks"],
       ["Play online", "/multiplayer"],
     ]);
   });
 
   it("marks only the current section", () => {
-    renderAs("player", { current: "decks" });
+    renderAs("player", { current: "online" });
     const nav = screen.getByRole("navigation", { name: "Platform" });
-    expect(within(nav).getByRole("link", { name: "Decks" }).getAttribute("aria-current")).toBe("page");
+    expect(within(nav).getByRole("link", { name: "Play online" }).getAttribute("aria-current")).toBe("page");
     expect(within(nav).getByRole("link", { name: "Games" }).getAttribute("aria-current")).toBeNull();
   });
 
