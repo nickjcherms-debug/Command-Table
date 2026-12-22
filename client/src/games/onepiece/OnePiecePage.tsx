@@ -33,9 +33,6 @@ function cardTone(card: CardDefinition) {
   const color = card.colors[0];
   return color === "Red" ? "from-red-950 to-orange-950 border-red-500/40" : "from-blue-950 to-cyan-950 border-cyan-500/40";
 }
-// shortcut: One Piece's catalog is still the demo set; this becomes the cards in the match with the real card list.
-const REPORT_CARDS = reportableCards(Object.fromEntries(CARD_CATALOG.map((card) => [card.id, card])), (card) => ({ name: card.name, text: card.text }));
-
 export function OnePiecePage() {
   const { t } = useTranslation("onepiece");
   const { t: tDecks } = useTranslation("decks");
@@ -55,6 +52,14 @@ export function OnePiecePage() {
   const catalog = useOnePieceCatalog();
   const cards = useMemo(() => searchCatalog({ query, type: type as "All" | CardDefinition["type"], color }, catalog), [query, type, color, catalog]);
   const leader = deck.leaderId ? CARD_MAP.get(deck.leaderId) : undefined;
+  // The report picker lists the leader and the cards in the deck.
+  const reportCards = reportableCards(
+    Object.fromEntries([deck.leaderId, ...Object.keys(deck.cards)].flatMap((id) => {
+      const card = id ? CARD_MAP.get(id) : undefined;
+      return card ? [[card.id, card]] : [];
+    })),
+    (card) => ({ name: card.name, text: card.text }),
+  );
 
   useEffect(() => { localStorage.setItem(SAVE_KEY, JSON.stringify(deck)); }, [deck]);
   useEffect(() => {
@@ -134,7 +139,7 @@ export function OnePiecePage() {
         <span className="rounded-full border border-amber-700/60 px-2.5 py-1 text-[10px] uppercase tracking-widest text-amber-200">{t("preview")}</span>
         {engineError && <span role="alert" className="max-w-sm truncate text-xs text-red-300">{t("engineError", { message: engineError })}</span>}
         <nav className="ml-auto flex items-center gap-2">
-          <GameReportButton game="onepiece" cards={REPORT_CARDS} className="text-slate-300" />
+          <GameReportButton game="onepiece" cards={reportCards} className="text-slate-300" />
           <button type="button" onClick={() => setPage("builder")} className={`rounded-lg px-3 py-2 text-sm ${page === "builder" ? "bg-slate-800 text-white" : "text-slate-400"}`}>{t("builder")}</button>
           <button type="button" onClick={() => setPage("table")} className={`rounded-lg px-3 py-2 text-sm ${page === "table" ? "bg-slate-800 text-white" : "text-slate-400"}`}>{t("table")}</button>
         </nav>
