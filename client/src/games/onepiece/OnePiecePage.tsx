@@ -11,6 +11,7 @@ import type { CardDefinition, Color, DeckList, GameAction, GameSnapshot, Seat } 
 import { useHubTableLayout } from "../shared/useHubTableLayout";
 import { actionText } from "./table/actionText";
 import { OnePieceArcanaTable } from "./table/OnePieceArcanaTable";
+import { GameEmblem } from "../../components/brand/Emblems";
 import { GameShell } from "../../components/chrome/GameShell";
 
 const SAVE_KEY = "commandtable.onepiece.deck.v1";
@@ -104,7 +105,8 @@ export function OnePiecePage() {
     <GameShell>
     <div className="flex-1 bg-[#090d14] text-slate-100">
       <header className="flex min-h-16 items-center gap-5 border-b border-slate-800 bg-slate-950/80 px-5">
-        <h1 className="font-black tracking-wider text-amber-200">{t("title")}</h1>
+        <h1 className="inline-flex items-center gap-3 font-black tracking-wider text-amber-200">
+          <GameEmblem game="onepiece" size={36} />{t("title")}</h1>
         <span className="rounded-full border border-amber-700/60 px-2.5 py-1 text-[10px] uppercase tracking-widest text-amber-200">{t("preview")}</span>
         {engineError && <span role="alert" className="max-w-sm truncate text-xs text-red-300">{t("engineError", { message: engineError })}</span>}
         <nav className="ml-auto flex gap-2">
