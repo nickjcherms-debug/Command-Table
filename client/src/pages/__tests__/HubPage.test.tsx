@@ -37,7 +37,7 @@ describe("HubPage", () => {
   });
 
   it("counts open and preview games from the game list itself", () => {
-    renderAs("member");
+    renderAs("player");
     expect(screen.getByText("2 open · 5 in preview")).toBeInTheDocument();
   });
 
