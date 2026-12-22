@@ -143,9 +143,11 @@ export function DigimonTable(props: DigimonTableProps) {
       data-combat={view.combatWindow ? `${view.combatWindow.kind}:${view.combatWindow.seat}` : ""}
       className="flex-1 bg-[#05080a] bg-[linear-gradient(rgba(57,255,136,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(57,255,136,0.035)_1px,transparent_1px)] bg-[size:28px_28px] text-[#d9ffe9]"
     >
-      <div className={`grid gap-2 pb-16 pl-2 pr-9 pt-2 sm:pl-3 ${arcana ? "lg:grid-cols-[1fr_60px]" : ""}`}>
+      <div className="grid gap-2 pb-16 pl-2 pr-9 pt-2 sm:pl-3">
         {/* The two sides split the screen evenly. */}
         <div className="flex min-h-[calc(100dvh-4.5rem)] min-w-0 flex-col gap-3">
+          <div className="flex flex-1 gap-2">
+            <div className="flex min-w-0 flex-1 flex-col gap-3">
           <PlayerArea
             player={them}
             name={names[opponent]}
@@ -179,6 +181,14 @@ export function DigimonTable(props: DigimonTableProps) {
             variant={arcana ? "arcana" : "classic"}
             showStats={statsOpen}
           />
+            </div>
+            {/* Same padding top and bottom, so the spine's 0 lines up with the line between the two boards. */}
+            {arcana && (
+              <div className="py-12 max-lg:hidden">
+                <MemorySpine memory={memory} label={t("table.memory")} />
+              </div>
+            )}
+          </div>
 
           <AnimatePresence>
             {selectionActions.length > 0 && (
@@ -254,12 +264,6 @@ export function DigimonTable(props: DigimonTableProps) {
           )}
 
         </div>
-
-        {arcana && (
-          <div className="max-lg:hidden lg:sticky lg:top-14 lg:mt-12 lg:self-start">
-            <MemorySpine memory={memory} label={t("table.memory")} />
-          </div>
-        )}
 
       </div>
 

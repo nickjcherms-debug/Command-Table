@@ -253,7 +253,7 @@ export function MemorySpine({ memory, label: title }: { memory: number; label: s
       {cells.map((value) => (
         <span
           key={value}
-          className={`relative flex min-h-6 w-10 flex-1 items-center justify-center rounded-[3px] font-['JetBrains_Mono_Variable'] text-[11px] ${
+          className={`relative flex min-h-5 w-10 flex-1 items-center justify-center rounded-[3px] font-['JetBrains_Mono_Variable'] text-[11px] ${
             value > 0 ? "bg-[#0c2418] text-[#4fbf80]" : value < 0 ? "bg-[#26100f] text-[#c06c64]" : "bg-[#171c1e] text-[#9aa]"
           }`}
         >
