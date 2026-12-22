@@ -58,18 +58,23 @@ jobs:
           STATUS: ${{ steps.sync.outputs.status }}
         run: |
           branch="upstream-sync/${HEAD_SHA:0:10}"
-          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
-            echo "$branch already exists; nothing to do."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$branch"
-          git add -A
           title="Sync upstream phase-rs to ${HEAD_SHA:0:10}"
           [ "$STATUS" = 2 ] && title="$title (conflicts to resolve)"
-          git commit -q -m "$title" -m "$(cat /tmp/upstream-sync.md)"
-          git push -q origin "$branch"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            # A failed PR create leaves the branch behind; only stop when a PR already exists for it.
+            if [ -n "$(gh pr list --head "$branch" --state all --json number --jq '.[].number')" ]; then
+              echo "$branch already has a PR; nothing to do."
+              exit 0
+            fi
+            echo "$branch exists without a PR; opening one."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git checkout -b "$branch"
+            git add -A
+            git commit -q -m "$title" -m "$(cat /tmp/upstream-sync.md)"
+            git push -q origin "$branch"
+          fi
           {
             cat /tmp/upstream-sync.md
             echo
