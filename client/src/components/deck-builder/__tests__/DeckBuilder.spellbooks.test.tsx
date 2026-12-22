@@ -71,13 +71,20 @@ afterEach(() => {
 });
 
 describe("Spellbooks deck builder layout", () => {
-  it("keeps the filters open, brings results to the center on a search, and swaps back with View deck", async () => {
+  it("drops the filters down from the top bar, brings results to the center on a search, and swaps back with View deck", async () => {
     const onSearchFiltersChange = vi.fn();
     renderBuilder(onSearchFiltersChange);
     await waitFor(() => expect(screen.getByRole("textbox", { name: "Deck name" })).toHaveValue("Deck A"));
 
-    // Filters are always shown on wide screens.
-    expect(within(screen.getByRole("complementary", { name: "Search the archives" })).getByRole("button", { name: "run-search" })).toBeTruthy();
+    // Wide screens: the filters start folded away in a drop-down across the top.
+    const searchBar = screen.getByRole("search", { name: "Search the archives" });
+    const toggle = within(searchBar).getByRole("button", { name: /Search the archives/ });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(within(searchBar).queryByRole("button", { name: "run-search" })).toBeNull();
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(localStorage.getItem("phase-deck-builder-search-open")).toBe("1");
+    expect(within(searchBar).getByRole("button", { name: "run-search" })).toBeTruthy();
     // The deck starts in the center, so the rail carries no second copy of the list.
     const viewDeck = screen.getByRole("button", { name: "View deck · 2" });
     expect(viewDeck.getAttribute("aria-pressed")).toBe("true");
@@ -98,21 +105,25 @@ describe("Spellbooks deck builder layout", () => {
     expect(within(screen.getByRole("tabpanel", { name: /info/i })).queryByRole("list", { name: "deck-list" })).toBeNull();
   });
 
-  it("shows the spellbook rail in results view even after Hide panel, since it holds the deck list", async () => {
+  it("folds the bottom spellbook strip away, but keeps it open in results view, since it holds the deck list", async () => {
     renderBuilder();
     await waitFor(() => expect(screen.getByRole("textbox", { name: "Deck name" })).toHaveValue("Deck A"));
     const rail = screen.getByRole("tabpanel", { name: /info/i });
-    fireEvent.click(screen.getByRole("button", { name: "Hide panel" }));
-    expect(rail.className).toContain("md:hidden");
+    const strip = rail.querySelector("#deck-spellbook-strip")!;
+    const toggle = within(rail).getByRole("button", { name: /Your spellbook/ });
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(strip.className).toContain("md:hidden");
+    expect(localStorage.getItem("phase-deck-builder-spellbook-open")).toBe("0");
 
     fireEvent.click(screen.getByRole("button", { name: "Search results" }));
-    expect(rail.className).toContain("md:flex");
-    expect(rail.className).not.toContain("md:hidden");
+    expect(strip.className).not.toContain("md:hidden");
     expect(within(rail).getByRole("list", { name: "deck-list" })).toBeTruthy();
 
-    // Back in deck view the panel stays hidden as chosen.
+    // Back in deck view the strip stays folded as chosen.
     fireEvent.click(screen.getByRole("button", { name: "View deck · 2" }));
-    expect(rail.className).toContain("md:hidden");
+    expect(rail.querySelector("#deck-spellbook-strip")!.className).toContain("md:hidden");
   });
 
   it("offers Playtest vs AI only for a saved, unchanged deck and opens setup with it", async () => {

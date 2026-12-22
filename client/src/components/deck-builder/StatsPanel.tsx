@@ -48,6 +48,8 @@ function formatLegalityBadges(formatLegality: Record<string, string>) {
 }
 
 interface StatsPanelProps {
+  /** "column" for a side rail; "row" sets the sections side by side in the bottom strip. */
+  layout?: "column" | "row";
   compatibility: DeckCompatibilityResult | null;
   cmcValues: number[];
   colorDistribution: readonly DeckColorDistributionEntry[];
@@ -64,6 +66,7 @@ interface StatsPanelProps {
 }
 
 export function StatsPanel({
+  layout = "column",
   compatibility,
   cmcValues,
   colorDistribution,
@@ -86,7 +89,10 @@ export function StatsPanel({
   );
 
   return (
-    <div data-stats-panel-analysis className="flex flex-col gap-3">
+    <div
+      data-stats-panel-analysis
+      className={layout === "row" ? "flex items-start gap-4 [&>*]:w-80 [&>*]:shrink-0" : "flex flex-col gap-3"}
+    >
       {isCommander && (
         <div className="space-y-2">
           {/* The bracket picker lives beside the audit so the player's declaration

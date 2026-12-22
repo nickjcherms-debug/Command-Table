@@ -7,6 +7,7 @@ import { resolveOracleIdSync } from "../../services/scryfall";
 import { DeckCardContextMenu } from "./DeckCardContextMenu";
 import { PrintingPickerModal } from "./PrintingPickerModal";
 import { CardSearch } from "./CardSearch";
+import { readSearchOpen, readSpellbookOpen, writeSearchOpen, writeSpellbookOpen } from "./deckBuilderPrefs";
 import type { CardSearchFilters } from "./CardSearch";
 import { hasSearchCriteria } from "./searchFilters";
 import { CardGrid } from "./CardGrid";
@@ -384,7 +385,20 @@ export function DeckBuilder({
   }, [pendingAction, resolveSaveConflict, continuePendingAfterSave]);
 
   // ── Archidekt-style organizer: details window, multi-select, drag-and-drop ──
-  const [infoOpen, setInfoOpen] = useState(true);
+  const [infoOpen, setInfoOpen] = useState(readSpellbookOpen);
+  const toggleInfo = useCallback(() => {
+    setInfoOpen((open) => {
+      writeSpellbookOpen(!open);
+      return !open;
+    });
+  }, []);
+  const [searchOpen, setSearchOpen] = useState(readSearchOpen);
+  const toggleSearch = useCallback(() => {
+    setSearchOpen((open) => {
+      writeSearchOpen(!open);
+      return !open;
+    });
+  }, []);
   const [newCategory, setNewCategory] = useState("");
   const [selecting, setSelecting] = useState(false);
   const [selectedKeys, setSelectedKeys] = useState<ReadonlySet<string>>(() => new Set());
@@ -528,9 +542,10 @@ export function DeckBuilder({
   }, [deckName, navigate]);
   const canPlaytest = !dirty && deckCount > 0 && savedDecks.includes(deckName);
   const showResultsCenter = !isNarrow && centerView === "results";
-  // The rail holds the deck list while results fill the center, so "Hide panel"
-  // (offered in deck view) only applies there.
-  const infoVisible = `${activeSurface === "info" ? "flex" : "hidden"} ${infoOpen || showResultsCenter ? "md:flex" : "md:hidden"}`;
+  // The spellbook strip holds the deck list while results fill the center, so
+  // it can only be folded away in deck view.
+  const infoVisible = `${activeSurface === "info" ? "flex" : "hidden"} md:flex`;
+  const spellbookOpen = infoOpen || showResultsCenter;
 
   const cardSearch = (
     <CardSearch
@@ -633,7 +648,7 @@ export function DeckBuilder({
         deckCount={deckCount}
       />
 
-      <div className="flex min-h-0 flex-1">
+      <div className="flex min-h-0 flex-1 flex-col">
         {/* Mobile filter sheet: portaled to `document.body` so it paints above
             AppShell ChromeControls (z-40) and TabBar (z-50), which live outside
             the shell content column's `relative z-10` stacking context. */}
@@ -650,17 +665,37 @@ export function DeckBuilder({
             </>,
             document.body,
           )}
-        {/* Wide screens: the search filters are always open on the left. */}
+        {/* Wide screens: the search filters drop down from a bar across the
+            top, so the cards below get the full width. */}
         {!isNarrow && (
-          <aside
-            aria-label={t("spellbook.searchTitle")}
-            className="flex w-72 shrink-0 flex-col border-r border-ember/18 bg-[#160f22]"
-          >
-            <h2 className="shrink-0 px-5 pt-5 pb-1 font-grimoire text-2xl font-bold text-ember-text">{t("spellbook.searchTitle")}</h2>
-            <div className="thin-scrollbar min-h-0 flex-1 overflow-y-auto pb-16">
-              {cardSearch}
+          <div role="search" aria-label={t("spellbook.searchTitle")} className="shrink-0 border-b border-ember/18 bg-[#160f22]">
+            <h2 className="m-0">
+              <button
+                type="button"
+                aria-expanded={searchOpen}
+                aria-controls="deck-search-filters"
+                onClick={toggleSearch}
+                className="flex min-h-11 w-full items-center gap-3 px-5 py-2 text-left hover:bg-ember/5"
+              >
+                <span className="font-grimoire text-xl font-bold text-ember-text">{t("spellbook.searchTitle")}</span>
+                {searchActive && !searchOpen && (
+                  <span className="text-sm text-fg-muted">{t("search.results", { count: searchResults.length })}</span>
+                )}
+                <span aria-hidden className={`ml-auto text-ember-text transition-transform ${searchOpen ? "rotate-180" : ""}`}>▾</span>
+              </button>
+            </h2>
+            {/* Hidden rather than unmounted, so a running search and typed set codes survive closing it. */}
+            <div id="deck-search-filters" hidden={!searchOpen} className="thin-scrollbar max-h-[40vh] overflow-y-auto border-t border-ember/12">
+              <CardSearch
+                layout="bar"
+                onResults={handleSearchResults}
+                onSearchTrigger={handleSearchTrigger}
+                filters={searchFilters}
+                onFiltersChange={handleFiltersChange}
+                onReset={handleResetSearch}
+              />
             </div>
-          </aside>
+          </div>
         )}
 
         {/* Center: search results or the full deck canvas. Tab panel for the
@@ -673,7 +708,7 @@ export function DeckBuilder({
           role="tabpanel"
           aria-labelledby={tabId("deck")}
           tabIndex={-1}
-          className={`${mainVisible} min-h-0 min-w-0 flex-1 flex-col`}
+          className={`${mainVisible} min-h-0 min-w-0 flex-1 flex-col overflow-hidden`}
         >
           {!isNarrow && (
             <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-ember/15 px-4 py-3 lg:px-6">
@@ -841,14 +876,6 @@ export function DeckBuilder({
                     {t("organizer.addCategory")}
                   </button>
                 </form>
-                <button
-                  type="button"
-                  onClick={() => setInfoOpen((open) => !open)}
-                  aria-pressed={infoOpen}
-                  className="hidden rounded-xl border border-white/8 bg-black/18 px-2 py-1 text-xs text-gray-300 hover:bg-white/6 md:inline-flex"
-                >
-                  {infoOpen ? t("organizer.hidePanel") : t("organizer.showPanel")}
-                </button>
               </div>
             )}
           </div>
@@ -983,11 +1010,31 @@ export function DeckBuilder({
           id={panelId("info")}
           role="tabpanel"
           aria-labelledby={tabId("info")}
-          className={`${infoVisible} min-h-0 w-full flex-col overflow-hidden border-ember/18 bg-[#160f22] md:w-80 md:shrink-0 md:border-l lg:w-96`}
+          className={`${infoVisible} min-h-0 w-full flex-1 flex-col overflow-hidden border-ember/18 bg-[#160f22] md:max-h-[34vh] md:flex-none md:border-t`}
         >
-          <div className="thin-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pt-5 pb-16">
-            {!isNarrow && <h2 className="font-grimoire text-2xl font-bold text-ember-text">{t("spellbook.yourSpellbook")}</h2>}
+          {!isNarrow && (
+            <h2 className="m-0 shrink-0">
+              {showResultsCenter ? (
+                <span className="flex min-h-11 items-center px-5 py-2 font-grimoire text-xl font-bold text-ember-text">{t("spellbook.yourSpellbook")}</span>
+              ) : (
+                <button
+                  type="button"
+                  aria-expanded={infoOpen}
+                  aria-controls="deck-spellbook-strip"
+                  onClick={toggleInfo}
+                  className="flex min-h-11 w-full items-center gap-3 px-5 py-2 text-left hover:bg-ember/5"
+                >
+                  <span className="font-grimoire text-xl font-bold text-ember-text">{t("spellbook.yourSpellbook")}</span>
+                  <span aria-hidden className={`ml-auto text-ember-text transition-transform ${infoOpen ? "" : "rotate-180"}`}>▾</span>
+                </button>
+              )}
+            </h2>
+          )}
+          {/* Phones stack the spellbook in its own tab; wider screens lay it out
+              in columns along the bottom, scrolling sideways when it runs long. */}
+          <div id="deck-spellbook-strip" className={`thin-scrollbar ${spellbookOpen ? "" : "md:hidden"} flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pt-5 pb-16 md:flex-row md:items-start md:gap-4 md:overflow-auto md:pt-1 md:pb-4 md:[&>*]:shrink-0`}>
             {isCommander && (
+              <div className="md:w-80">
               <CommanderPanel
                 commanders={commanders}
                 deck={deck.main}
@@ -1009,9 +1056,11 @@ export function DeckBuilder({
                 formatValidationReasons={compatibility?.selected_format_reasons}
                 commanderColorIdentity={commanderColorIdentity}
               />
+              </div>
             )}
-            {showResultsCenter && deckListElement}
+            {showResultsCenter && <div className="md:w-80">{deckListElement}</div>}
             <StatsPanel
+              layout={isNarrow ? "column" : "row"}
               compatibility={compatibility}
               cmcValues={cmcValues}
               colorDistribution={colorDistribution}

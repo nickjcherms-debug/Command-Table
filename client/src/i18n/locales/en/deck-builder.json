@@ -465,7 +465,6 @@
     "groupBy": "Group by",
     "groupCategory": "Category",
     "hasNotes": "Has notes",
-    "hidePanel": "Hide panel",
     "inSection": "In: {{section}}",
     "label": "Label",
     "labelPlaceholder": "Label text (optional)",
@@ -505,7 +504,6 @@
     "setCode": "Set code",
     "setCodePlaceholder": "SET",
     "setPrimary": "Set as primary",
-    "showPanel": "Show panel",
     "untitled": "Untitled deck",
     "view": "View",
     "labelColor": {
