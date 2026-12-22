@@ -47,8 +47,11 @@ mechanics, patches the engine and merges the fix when every guardrail passes.
 1. Start from a fresh `main`.
 2. Start the triage and wait for its run to complete (commands above).
 3. List the open `card-report` issues, oldest first (skip pull requests),
-   at most **5 cards** per night, and skip issues labelled `fixing` or
-   `needs-owner`.
+   process up to five eligible cards per night after filtering. Skip `needs-owner`.
+   For `fixing` older than 24 hours check the existing branch and PR first.
+   Resume stalled work or retry if abandoned. Never duplicate an active repair.
+   Check closed card reports with `needs-owner` for outstanding work and list
+   these in the summary. Closure alone does not verify a repair.
 4. For each card:
    1. Add the `fixing` label.
    2. Fetch the Oracle text. Read the issue's reports and log tail as evidence.
@@ -60,16 +63,20 @@ mechanics, patches the engine and merges the fix when every guardrail passes.
    5. **Engine is wrong:** on branch `card-fix/<issue>-<card-slug>`, write the
       fix and an integration test that fails without it. Open a PR titled
       `Fix <card> (card report #<issue>)` whose body says `Fixes #<issue>` and
-      explains the change clause by clause with CR numbers.
+      explains the change clause by clause with CR numbers. Put the Fixes line
+      alone, then a separate line `Card-Test: integration_2` using the actual
+      shard (integration or integration_2 through integration_5). Add exactly
+      one test named `card_report_<issue>_regression` for the reported behavior.
+      Ensure the test compiles on base and fails for the specific rule violation.
 5. Once every PR is open, for each one:
    1. Have a separate review agent that did not write the fix review it with
       the `review-engine-impl` skill. Address its findings (at most 2 rounds).
    2. Wait for every check on the PR's head commit. On a failure, read the
       logs and fix (at most 2 rounds).
    3. **Merge only if** the review has no open findings, every check passed
-      (including *Card fix scope*), and the diff stays in the allowed crates.
+      (including *Card fix scope* and *Card regression proof*), and the diff stays in the allowed crates.
       Squash-merge it and delete the branch. The issue closes itself and the
-      reporter sees "Fixed".
+      reporter sees "Fixed" after status sync verifies the merge and checks.
 6. **Hand to the owner** whenever a guardrail fails, the fix needs files outside
    the allowed crates, or you are not sure the card is wrong: leave the PR open
    as a draft (if any), add `needs-owner`, remove `fixing`, and comment what you
@@ -86,5 +93,6 @@ mechanics, patches the engine and merges the fix when every guardrail passes.
    3. **Never merge these.** Comment the PR link on the issue and leave it for
       the owner. A runner crash, a Cloudflare outage or a missing secret is
       not a code fix: comment what the owner needs to do instead.
-8. Finish with a short summary of the night: fixed, played correctly, handed
+8. Process the other game queue using scripts/card-reports/WEEKLY.md even when there are no Magic reports.
+9. Finish with a short summary of the night: fixed, played correctly, handed
    to the owner, and what was left for tomorrow.
