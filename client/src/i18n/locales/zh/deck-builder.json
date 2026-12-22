@@ -526,5 +526,27 @@
     "viewDeck": "查看套牌 · {{count}}",
     "centerView": "在中间显示",
     "emptyResults": "在左侧搜索档案，为这副套牌寻找卡牌。"
+  },
+  "lab": {
+    "eyebrow": "卡组实验室",
+    "notFound": "找不到名为“{{name}}”的卡组。",
+    "backToDecks": "返回你的卡组",
+    "openBuilder": "在卡组构筑中编辑",
+    "open": "卡组实验室",
+    "overview": "卡组概览",
+    "cards": "卡牌",
+    "lands": "地",
+    "averageValue": "平均法术力值",
+    "spells": "咒语",
+    "sampleHand": "示例起手",
+    "drawAgain": "再抽一手",
+    "handLands_one": "这手牌有 {{count}} 张地。",
+    "handLands_other": "这手牌有 {{count}} 张地。",
+    "landOdds": "起手中的地",
+    "landsCount_one": "{{count}} 张地",
+    "landsCount_other": "{{count}} 张地",
+    "curve": "法术力曲线与卡牌类型",
+    "roles": "卡组的作用",
+    "bracket": "分级检查"
   }
 }

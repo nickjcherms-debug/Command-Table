@@ -526,5 +526,27 @@
     "viewDeck": "Vedi mazzo · {{count}}",
     "centerView": "Mostra al centro",
     "emptyResults": "Cerca negli archivi a sinistra per trovare carte per questo mazzo."
+  },
+  "lab": {
+    "eyebrow": "Laboratorio mazzi",
+    "notFound": "Non abbiamo trovato un mazzo chiamato «{{name}}».",
+    "backToDecks": "Torna ai tuoi mazzi",
+    "openBuilder": "Modifica nel costruttore",
+    "open": "Laboratorio",
+    "overview": "Panoramica del mazzo",
+    "cards": "Carte",
+    "lands": "Terre",
+    "averageValue": "Valore di mana medio",
+    "spells": "Magie",
+    "sampleHand": "Mano di esempio",
+    "drawAgain": "Pesca un'altra mano",
+    "handLands_one": "{{count}} terra in questa mano.",
+    "handLands_other": "{{count}} terre in questa mano.",
+    "landOdds": "Terre nella mano iniziale",
+    "landsCount_one": "{{count}} terra",
+    "landsCount_other": "{{count}} terre",
+    "curve": "Curva di mana e tipi di carta",
+    "roles": "Cosa fa il mazzo",
+    "bracket": "Controllo del bracket"
   }
 }

@@ -9,6 +9,8 @@ import { OnlineRoom, type OnlineGame } from "../shared/online/OnlineRoom";
 import type { BotLevel, CardInfo, SeatView, Seat, SeatSetup } from "./engine/types";
 import { GundamTable } from "./table/GundamTable";
 import { useGundamMatch } from "./useGundamMatch";
+import { GameEmblem } from "../../components/brand/Emblems";
+import { GameLoading } from "../../components/chrome/GameLoading";
 import { GameShell } from "../../components/chrome/GameShell";
 
 type Mode = "ai" | "local" | "online";
@@ -111,7 +113,8 @@ export function GundamPage() {
     <GameShell>
     <div className="flex-1 bg-[#0e1a2b] text-[#e6eef8]">
       <header className="flex min-h-14 items-center justify-between gap-3 border-b border-[#1f4e8c]/50 px-4">
-        <h1 className="font-display text-2xl text-[#e6eef8]">
+        <h1 className="inline-flex items-center gap-3 font-display text-2xl text-[#e6eef8]">
+          <GameEmblem game="gundam" size={36} />
           Gundam <span className="align-middle text-xs text-[#e6eef8]/70">{t("preview")}</span>
         </h1>
         {playing ? (
@@ -124,7 +127,7 @@ export function GundamPage() {
       {engine.status === "error" && (
         <p role="alert" className="mx-auto mt-8 max-w-xl rounded bg-red-900/60 p-4">{t("engineError", { error: engine.error })}</p>
       )}
-      {engine.status === "loading" && <p className="mt-10 text-center" role="status">{t("loading")}</p>}
+      {engine.status === "loading" && <GameLoading game="gundam" label={t("loading")} />}
 
       {engine.status === "ready" && setup && !playing && (
         <form

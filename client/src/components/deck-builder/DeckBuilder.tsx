@@ -624,6 +624,7 @@ export function DeckBuilder({
           />
         }
         onPlaytest={canPlaytest ? handlePlaytest : undefined}
+        onOpenLab={canPlaytest ? () => navigate(`/deck-lab?deck=${encodeURIComponent(deckName)}`) : undefined}
       />
 
       <DeckBuilderTabBar

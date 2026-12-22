@@ -11,6 +11,8 @@ interface DeckBuilderToolbarProps {
   onBack: () => void;
   deckName: string;
   onDeckNameChange: (name: string) => void;
+  /** Opens the saved deck in the Deck Lab; omitted while the deck is unsaved. */
+  onOpenLab?: () => void;
   justSaved: boolean;
   onClearJustSaved: () => void;
   onSave: () => void;
@@ -53,6 +55,7 @@ export function DeckBuilderToolbar({
   bracketSlot,
   exportSlot,
   onPlaytest,
+  onOpenLab,
 }: DeckBuilderToolbarProps) {
   const { t } = useTranslation(["deck-builder", "common", "menu"]);
   const formatLabel =
@@ -160,6 +163,11 @@ export function DeckBuilderToolbar({
             className={`${GHOST} gap-2`}
             wrapperClassName="min-w-0 shrink-0"
           />
+        )}
+        {onOpenLab && (
+          <button type="button" onClick={onOpenLab} className={`${GHOST} shrink-0`}>
+            {t("lab.open")}
+          </button>
         )}
         <button
           type="button"
