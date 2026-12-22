@@ -10,19 +10,23 @@ import {
 import { withSavedDeckLibrary } from "../savedDeckTransaction";
 import { rolledToParsedDeck, type RolledDeck } from "./build";
 
-/** Saves a rolled deck to the player's decks, marked as rolled, and returns its name. */
-export function saveRolledDeck(deck: RolledDeck): Promise<string> {
+function saveDeck(deck: RolledDeck, base: string, rolled: boolean): Promise<string> {
   return withSavedDeckLibrary((txn) => {
     const taken = new Set(listSavedDeckNames());
-    const base = `Rolled · ${deck.commander}`;
     let name = base;
     for (let n = 2; taken.has(name); n++) name = `${base} ${n}`;
     writeSavedDeckData(txn, name, JSON.stringify(rolledToParsedDeck(deck)));
     stampDeckMeta(txn, name);
-    setDeckRolled(txn, name, true);
+    if (rolled) setDeckRolled(txn, name, true);
     return name;
   });
 }
+
+/** Saves a rolled deck to the player's decks, marked as rolled, and returns its name. */
+export const saveRolledDeck = (deck: RolledDeck) => saveDeck(deck, `Rolled · ${deck.commander}`, true);
+
+/** Saves a deck from the deck builder's generator as an ordinary deck named after its commander. */
+export const saveGeneratedDeck = (deck: RolledDeck) => saveDeck(deck, deck.commander, false);
 
 /** Whether `name` is a rolled deck the player has not yet kept or discarded. */
 export function rolledDeckAwaitingChoice(name: string): boolean {

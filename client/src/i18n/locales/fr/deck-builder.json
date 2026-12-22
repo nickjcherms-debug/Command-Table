@@ -576,5 +576,34 @@
     "averageTurns": "Tours en moyenne",
     "noResult": "Sans résultat",
     "winRateNote": "La part équitable à quatre joueurs est de 25 %. La fourchette est une estimation à 95 % et se resserre avec plus de parties."
+  },
+  "generator": {
+    "button": "Générer un deck",
+    "title": "Générer un deck Commander",
+    "subtitle": "Un thème, un type de deck et un bracket donnent un deck de 100 cartes. Données des cartes : Scryfall ; popularité : EDHREC.",
+    "theme": "Thème",
+    "themePlaceholder": "p. ex. Chaos, gain de vie et jetons, dragons",
+    "deckType": "Type de deck",
+    "bracket": "Bracket",
+    "commander": "Commandant (facultatif)",
+    "commanderPlaceholder": "Laissez vide pour qu'il soit choisi",
+    "generateCommander": "Générer un commandant",
+    "generate": "Générer le deck",
+    "again": "Générer à nouveau",
+    "working": "Génération…",
+    "open": "Ouvrir dans l'éditeur",
+    "openShort": "Ouvrir",
+    "openNamed": "Ouvrir {{name}}",
+    "recent": "Decks récents",
+    "cards": "{{count}} cartes",
+    "notChecked": "Bracket non vérifié (données des cartes non chargées)",
+    "checked": "Vérifié : bracket {{bracket}}",
+    "failed": "Impossible de générer le deck. Vérifiez la connexion et réessayez.",
+    "retry": "Réessayer",
+    "style": {
+      "budget": "Petit budget",
+      "casual": "Décontracté",
+      "optimized": "Optimisé"
+    }
   }
 }

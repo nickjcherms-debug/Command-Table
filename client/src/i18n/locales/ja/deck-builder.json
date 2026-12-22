@@ -576,5 +576,34 @@
     "averageTurns": "平均ターン数",
     "noResult": "結果なし",
     "winRateNote": "4人卓での公平な取り分は25%です。範囲は95%の推定で、ゲーム数を増やすと狭まります。"
+  },
+  "generator": {
+    "button": "デッキを生成",
+    "title": "統率者デッキを生成",
+    "subtitle": "テーマ、デッキタイプ、ブラケットから100枚のデッキを作ります。カードデータ：Scryfall、人気度：EDHREC。",
+    "theme": "テーマ",
+    "themePlaceholder": "例：カオス、ライフ獲得とトークン、ドラゴン",
+    "deckType": "デッキタイプ",
+    "bracket": "ブラケット",
+    "commander": "統率者（任意）",
+    "commanderPlaceholder": "空欄なら自動で選びます",
+    "generateCommander": "統率者を生成",
+    "generate": "デッキを生成",
+    "again": "もう一度生成",
+    "working": "生成中…",
+    "open": "デッキビルダーで開く",
+    "openShort": "開く",
+    "openNamed": "{{name}}を開く",
+    "recent": "最近のデッキ",
+    "cards": "{{count}}枚",
+    "notChecked": "ブラケット未確認（カードデータ未読み込み）",
+    "checked": "確認済み：ブラケット{{bracket}}",
+    "failed": "デッキを生成できませんでした。接続を確認して再試行してください。",
+    "retry": "再試行",
+    "style": {
+      "budget": "低予算",
+      "casual": "カジュアル",
+      "optimized": "最適化"
+    }
   }
 }

@@ -576,5 +576,34 @@
     "averageTurns": "Durchschnittliche Züge",
     "noResult": "Kein Ergebnis",
     "winRateNote": "Ein fairer Anteil in einer Vierer-Runde sind 25 %. Der Bereich ist eine 95-%-Schätzung und wird mit mehr Spielen enger."
+  },
+  "generator": {
+    "button": "Deck generieren",
+    "title": "Ein Commander-Deck generieren",
+    "subtitle": "Thema, Decktyp und Bracket ergeben ein 100-Karten-Deck. Kartendaten: Scryfall; Beliebtheit: EDHREC.",
+    "theme": "Thema",
+    "themePlaceholder": "z. B. Chaos, Lebenspunkte und Spielsteine, Drachen",
+    "deckType": "Decktyp",
+    "bracket": "Bracket",
+    "commander": "Kommandeur (optional)",
+    "commanderPlaceholder": "Leer lassen, dann wird einer gewählt",
+    "generateCommander": "Kommandeur generieren",
+    "generate": "Deck generieren",
+    "again": "Erneut generieren",
+    "working": "Wird erstellt…",
+    "open": "Im Deckbau öffnen",
+    "openShort": "Öffnen",
+    "openNamed": "{{name}} öffnen",
+    "recent": "Letzte Decks",
+    "cards": "{{count}} Karten",
+    "notChecked": "Bracket nicht geprüft (Kartendaten nicht geladen)",
+    "checked": "Geprüft: Bracket {{bracket}}",
+    "failed": "Deck konnte nicht generiert werden. Prüfe die Verbindung und versuche es erneut.",
+    "retry": "Erneut versuchen",
+    "style": {
+      "budget": "Budget",
+      "casual": "Gelegenheit",
+      "optimized": "Optimiert"
+    }
   }
 }

@@ -1,5 +1,6 @@
 import type { ParsedDeck } from "../deckParser";
 import { FLAG, ROLE, TYPE, type PoolCard } from "./pool";
+import { hasTheme, matchesTheme, NO_THEME, withinBudget, type DeckStyle, type Theme } from "./themes";
 
 export type TargetBracket = 1 | 2 | 3 | 4;
 
@@ -41,23 +42,64 @@ export function seededRng(seed: number): () => number {
   };
 }
 
-/** Random, but leaning on popular cards: squaring the draw favours the front of a rank-sorted list. */
-export function pickRanked<T extends { rank: number }>(sorted: T[], rng: () => number): T | undefined {
+// How hard each deck type leans on popular cards: a higher power favours the front of
+// the rank order, a wider window lets less played cards in. No style keeps the
+// original roll (power 2, 400 cards), so earlier seeds roll the same decks.
+const LEAN: Record<DeckStyle | "default", [power: number, window: number]> = {
+  default: [2, 400],
+  budget: [2, 400],
+  casual: [1.4, 700],
+  optimized: [3, 200],
+};
+
+/** Random, but leaning on popular cards: raising the draw to a power favours the front of a rank-sorted list. */
+export function pickRanked<T extends { rank: number }>(sorted: T[], rng: () => number, style?: DeckStyle): T | undefined {
   if (sorted.length === 0) return undefined;
-  return sorted[Math.floor(rng() ** 2 * Math.min(sorted.length, 400))];
+  const [power, window] = LEAN[style ?? "default"];
+  return sorted[Math.floor(rng() ** power * Math.min(sorted.length, window))];
 }
 
-export function buildDeck(pool: PoolCard[], target: TargetBracket, rng: () => number): RolledDeck {
+export interface BuildOptions {
+  theme?: Theme;
+  style?: DeckStyle;
+  /** Build around this commander instead of picking one. */
+  commander?: string;
+}
+
+const THEMED_SHARE = 0.7;
+
+/** A commander for the bracket and budget, one that fits the theme when any does. */
+export function pickCommander(
+  pool: PoolCard[],
+  { theme = NO_THEME, style, target }: { theme?: Theme; style?: DeckStyle; target: TargetBracket },
+  rng: () => number,
+): PoolCard | undefined {
+  const commanders = [...pool]
+    .sort((a, b) => a.rank - b.rank)
+    .filter(
+      (card) =>
+        card.flags & FLAG.commander &&
+        (LIMITS[target].gameChangers[1] > 0 || !(card.flags & FLAG.gameChanger)) &&
+        withinBudget(card, style, true),
+    );
+  const fitting = hasTheme(theme) ? commanders.filter((card) => matchesTheme(card, theme)) : [];
+  return pickRanked(fitting.length ? fitting : commanders, rng, style);
+}
+
+export function buildDeck(pool: PoolCard[], target: TargetBracket, rng: () => number, options: BuildOptions = {}): RolledDeck {
+  const { theme = NO_THEME, style } = options;
   const limits = LIMITS[target];
   const ranked = [...pool].sort((a, b) => a.rank - b.rank);
-  const commander = pickRanked(
-    ranked.filter((card) => card.flags & FLAG.commander && (limits.gameChangers[1] > 0 || !(card.flags & FLAG.gameChanger))),
-    rng,
-  );
-  if (!commander) throw new Error("The card pool has no possible commander");
+  const commander = options.commander
+    ? pool.find((card) => card.name === options.commander && card.flags & FLAG.commander)
+    : pickCommander(pool, { theme, style, target }, rng);
+  if (!commander) throw new Error(options.commander ? `${options.commander} can't be a commander` : "The card pool has no possible commander");
+  const themed = hasTheme(theme);
 
   const inIdentity = (card: PoolCard) => [...card.identity].every((color) => commander.identity.includes(color));
-  const candidates = ranked.filter((card) => card !== commander && !(card.flags & FLAG.basic) && inIdentity(card));
+  const candidates = ranked.filter(
+    (card) => card !== commander && !(card.flags & FLAG.basic) && inIdentity(card) && withinBudget(card, style),
+  );
   const chosen = new Set<PoolCard>();
   const count = { gameChangers: 0, tutors: 0, extraTurns: 0, landDenial: 0 };
   const allowed = (card: PoolCard) =>
@@ -75,12 +117,16 @@ export function buildDeck(pool: PoolCard[], target: TargetBracket, rng: () => nu
     if (card.roles & ROLE.landDenial) count.landDenial++;
     return true;
   };
-  const pickFrom = (match: (card: PoolCard) => boolean) => take(pickRanked(candidates.filter((card) => match(card) && allowed(card)), rng));
+  const pickFrom = (match: (card: PoolCard) => boolean) =>
+    take(pickRanked(candidates.filter((card) => match(card) && allowed(card)), rng, style));
+  // Themed decks try an on-theme card first for every slot, then fall back to any card.
+  const pickThemed = (match: (card: PoolCard) => boolean) =>
+    (themed && pickFrom((card) => match(card) && matchesTheme(card, theme))) || pickFrom(match);
   const isLand = (card: PoolCard) => (card.types & TYPE.land) !== 0;
 
   for (let i = 0; i < limits.gameChangers[0]; i++) pickFrom((card) => (card.flags & FLAG.gameChanger) !== 0 && !isLand(card));
   for (const [role, quota] of ROLE_QUOTAS) {
-    for (let i = 0; i < quota; i++) pickFrom((card) => (card.roles & role) !== 0 && !isLand(card));
+    for (let i = 0; i < quota; i++) pickThemed((card) => (card.roles & role) !== 0 && !isLand(card));
   }
   for (let i = 0; i < NONBASIC_LANDS; i++) pickFrom(isLand);
   const nonbasicLands = [...chosen].filter(isLand).length;
@@ -89,6 +135,7 @@ export function buildDeck(pool: PoolCard[], target: TargetBracket, rng: () => nu
   while ([...chosen].length - nonbasicLands < spells) {
     const wantCreature = rng() < 0.6;
     const filled =
+      (themed && rng() < THEMED_SHARE && pickFrom((card) => !isLand(card) && matchesTheme(card, theme))) ||
       (wantCreature && pickFrom((card) => (card.types & TYPE.creature) !== 0 && !isLand(card))) ||
       pickFrom((card) => !isLand(card));
     if (!filled) break; // the pool ran out of spells in these colours: basics make up the rest

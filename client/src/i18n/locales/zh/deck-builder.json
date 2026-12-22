@@ -576,5 +576,34 @@
     "averageTurns": "平均回合数",
     "noResult": "无结果",
     "winRateNote": "四人局中的公平份额是25%。范围是95%置信估计，局数越多越窄。"
+  },
+  "generator": {
+    "button": "生成套牌",
+    "title": "生成指挥官套牌",
+    "subtitle": "根据主题、套牌类型和分级生成100张的套牌。卡牌数据：Scryfall；热度：EDHREC。",
+    "theme": "主题",
+    "themePlaceholder": "例如：混沌、回复生命与衍生物、龙",
+    "deckType": "套牌类型",
+    "bracket": "分级",
+    "commander": "指挥官（可选）",
+    "commanderPlaceholder": "留空则自动挑选",
+    "generateCommander": "生成指挥官",
+    "generate": "生成套牌",
+    "again": "再次生成",
+    "working": "生成中…",
+    "open": "在构筑器中打开",
+    "openShort": "打开",
+    "openNamed": "打开{{name}}",
+    "recent": "最近的套牌",
+    "cards": "{{count}}张牌",
+    "notChecked": "未检查分级（卡牌数据未加载）",
+    "checked": "已检查：分级{{bracket}}",
+    "failed": "无法生成套牌。请检查网络后重试。",
+    "retry": "重试",
+    "style": {
+      "budget": "低预算",
+      "casual": "休闲",
+      "optimized": "优化"
+    }
   }
 }

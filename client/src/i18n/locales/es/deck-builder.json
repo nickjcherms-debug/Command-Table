@@ -576,5 +576,34 @@
     "averageTurns": "Turnos de media",
     "noResult": "Sin resultado",
     "winRateNote": "La parte justa en una mesa de cuatro es el 25 %. El rango es una estimación al 95 % y se estrecha al jugar más partidas."
+  },
+  "generator": {
+    "button": "Generar mazo",
+    "title": "Generar un mazo de Commander",
+    "subtitle": "Un tema, un tipo de mazo y un bracket crean un mazo de 100 cartas. Datos de cartas: Scryfall; popularidad: EDHREC.",
+    "theme": "Tema",
+    "themePlaceholder": "p. ej. Caos, ganar vida y fichas, dragones",
+    "deckType": "Tipo de mazo",
+    "bracket": "Bracket",
+    "commander": "Comandante (opcional)",
+    "commanderPlaceholder": "Déjalo en blanco para que se elija uno",
+    "generateCommander": "Generar comandante",
+    "generate": "Generar mazo",
+    "again": "Generar de nuevo",
+    "working": "Generando…",
+    "open": "Abrir en el editor",
+    "openShort": "Abrir",
+    "openNamed": "Abrir {{name}}",
+    "recent": "Mazos recientes",
+    "cards": "{{count}} cartas",
+    "notChecked": "Bracket sin comprobar (datos de cartas no cargados)",
+    "checked": "Comprobado: bracket {{bracket}}",
+    "failed": "No se pudo generar el mazo. Revisa la conexión e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "style": {
+      "budget": "Económico",
+      "casual": "Casual",
+      "optimized": "Optimizado"
+    }
   }
 }
