@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import { useCloudSyncStore } from "../../stores/cloudSyncStore";
 import { useMemberStore } from "../../stores/memberStore";
 import { CommandTableLogo, CommandTableMark } from "../brand/Emblems";
+import { AccountControl } from "./AccountControl";
 import { HomeIcon, OnlineNavIcon } from "./navIcons";
 
 // No platform-wide decks link: each game's decks are reached only inside that game.
@@ -63,6 +64,8 @@ export function PlatformHeader({ current }: { current?: PlatformSection }) {
           </Link>
         ))}
       </nav>
+      {/* Cloud sign-in and sync, the same control the Magic portal shows. */}
+      <AccountControl />
       {member && (
         <details ref={menuRef} className="relative flex-none">
           <summary

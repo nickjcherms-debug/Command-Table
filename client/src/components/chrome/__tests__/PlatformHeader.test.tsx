@@ -2,6 +2,8 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("../../../services/cloudSync/supabaseClient", () => ({ isSupabaseConfigured: () => true }));
+
 import { useCloudSyncStore } from "../../../stores/cloudSyncStore";
 import { useMemberStore, type MemberRole } from "../../../stores/memberStore";
 import { PlatformHeader } from "../PlatformHeader";
@@ -72,5 +74,11 @@ describe("PlatformHeader", () => {
     expect(menu.open).toBe(true);
     fireEvent.mouseDown(document.body);
     expect(menu.open).toBe(false);
+  });
+
+  it("offers cloud sign-in and sync from the top bar, as the Magic portal does", () => {
+    useCloudSyncStore.setState({ identity: null, sessionResolved: true });
+    renderAs("player");
+    expect(screen.getByRole("button", { name: "Cloud Sync" })).toBeInTheDocument();
   });
 });

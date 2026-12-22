@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 
 import { CommandTableMark, GameEmblem, type EmblemGame } from "../components/brand/Emblems";
+import { SyncPrompt } from "../components/hub/SyncPrompt";
 import { GameShell } from "../components/chrome/GameShell";
 import { HubFeatures } from "../components/hub/HubFeatures";
 import { TableGlimpse } from "../components/hub/HubPreviews";
@@ -71,6 +72,8 @@ export function HubPage() {
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[1100px] bg-[radial-gradient(ellipse_at_65%_30%,rgb(109_63_192/0.28),transparent_60%)]" />
 
         <div className="relative mx-auto flex max-w-[1360px] flex-col gap-12 px-4 pb-20 pt-8 sm:px-8">
+          <SyncPrompt />
+
           {match && (
             <section aria-labelledby="hub-continue" className="stone-panel frame-corners flex flex-wrap items-center gap-4 px-5 py-4">
               <GameEmblem game="mtg" size={52} />
