@@ -6,6 +6,7 @@ const PAGES = {
   hub: { role: "navigation", name: "Platform" },
   lorcana: { role: "navigation", name: "Platform" },
   "deck-builder": { role: "textbox", name: "Deck name" },
+  "deck-lab": { role: "heading", name: "Sample hand" },
 } as const;
 
 for (const [name, ready] of Object.entries(PAGES)) {

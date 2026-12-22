@@ -526,5 +526,27 @@
     "viewDeck": "デッキを見る · {{count}}",
     "centerView": "中央に表示",
     "emptyResults": "左のアーカイブを検索して、このデッキのカードを探しましょう。"
+  },
+  "lab": {
+    "eyebrow": "デッキラボ",
+    "notFound": "「{{name}}」という名前のデッキが見つかりません。",
+    "backToDecks": "デッキ一覧に戻る",
+    "openBuilder": "デッキ構築で編集",
+    "open": "デッキラボ",
+    "overview": "デッキの概要",
+    "cards": "カード",
+    "lands": "土地",
+    "averageValue": "平均マナ総量",
+    "spells": "呪文",
+    "sampleHand": "サンプルハンド",
+    "drawAgain": "別の手札を引く",
+    "handLands_one": "この手札の土地は{{count}}枚。",
+    "handLands_other": "この手札の土地は{{count}}枚。",
+    "landOdds": "初手の土地の枚数",
+    "landsCount_one": "土地{{count}}枚",
+    "landsCount_other": "土地{{count}}枚",
+    "curve": "マナカーブとカードタイプ",
+    "roles": "デッキの役割",
+    "bracket": "ブラケット判定"
   }
 }

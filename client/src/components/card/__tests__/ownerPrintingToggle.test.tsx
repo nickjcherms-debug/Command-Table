@@ -1236,9 +1236,11 @@ describe("owner printing remaining carrier surfaces (group 2)", () => {
             if (file === "pages/GamePage.tsx" && tag === "ChoiceModal" && enclosing(node) === "AbilityChoiceModal" && !attr("previewObjectId"))
               failures.push(`missing ability subject at ${location}`);
             if (matches(node.tagName, "CardImage")) {
-              // Booster packs and the hub's preview pictures show card art, not game objects: no owner printing exists.
+              // Booster packs, the hub's preview pictures and Deck Lab sample hands show card art,
+              // not game objects: no owner printing exists.
               const excluded = file === "components/modal/BoosterPackModal.tsx"
                 || file === "components/hub/HubPreviews.tsx"
+                || file === "pages/DeckLabPage.tsx"
                 || file === "pages/GamePage.tsx" && enclosing(node) === "CompanionRevealPrompt";
               if (excluded) exclusions[file] = (exclusions[file] ?? 0) + 1;
               else {
@@ -1276,7 +1278,12 @@ describe("owner printing remaining carrier surfaces (group 2)", () => {
     expect(helpers).toEqual(expectedHelpers);
     expect(Object.values(helpers).reduce((sum, count) => sum + count, 0)).toBe(39);
     expect(Object.keys(helpers)).toHaveLength(12);
-    expect(exclusions).toEqual({ "components/hub/HubPreviews.tsx": 1, "components/modal/BoosterPackModal.tsx": 1, "pages/GamePage.tsx": 1 });
+    expect(exclusions).toEqual({
+      "components/hub/HubPreviews.tsx": 1,
+      "components/modal/BoosterPackModal.tsx": 1,
+      "pages/DeckLabPage.tsx": 1,
+      "pages/GamePage.tsx": 1,
+    });
     expect(intermediates).toEqual({ HandCard: 1, ZoneFanCard: 2, DrawerCard: 1, CardTextboxPreview: 4 });
   }, V15_CENSUS_TIMEOUT_MS);
 });

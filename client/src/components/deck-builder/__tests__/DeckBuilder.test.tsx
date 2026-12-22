@@ -201,6 +201,34 @@ describe("DeckBuilder", () => {
     localStorage.clear();
   });
 
+  it("opens a saved deck in the Deck Lab, and offers nothing for an unsaved one", async () => {
+    localStorage.setItem(STORAGE_KEY_PREFIX + "Lab Deck", JSON.stringify({ main: [{ name: "Forest", count: 4 }], sideboard: [] }));
+    render(
+      <DeckBuilder
+        format="Standard"
+        onFormatChange={vi.fn()}
+        initialDeckName="Lab Deck"
+        searchFilters={{ text: "", colors: [], type: "", sets: [], browseFormat: "all" }}
+        onSearchFiltersChange={vi.fn()}
+        onResetSearch={vi.fn()}
+      />,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Deck Lab" }));
+    expect(navigateMock).toHaveBeenCalledWith("/deck-lab?deck=Lab%20Deck");
+    cleanup();
+    render(
+      <DeckBuilder
+        format="Standard"
+        onFormatChange={vi.fn()}
+        searchFilters={{ text: "", colors: [], type: "", sets: [], browseFormat: "all" }}
+        onSearchFiltersChange={vi.fn()}
+        onResetSearch={vi.fn()}
+      />,
+    );
+    expect(await screen.findByRole("button", { name: "Grid view" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Deck Lab" })).toBeNull();
+  });
+
   it("opens on the grid view and remembers the view the player picks", async () => {
     localStorage.removeItem("phase-deck-builder-view");
     localStorage.setItem(STORAGE_KEY_PREFIX + "Views", JSON.stringify({ main: [{ name: "Forest", count: 4 }], sideboard: [] }));
