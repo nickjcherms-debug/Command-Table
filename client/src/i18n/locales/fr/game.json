@@ -1489,6 +1489,8 @@
       "rulesColumn": "3 · Règles",
       "deckSupplied": "Ce format te distribue un deck, rien à choisir.",
       "noDecks": "Aucun deck enregistré. Importe-en un dans Grimoires.",
+      "checkingLegality": "Vérification des decks légaux en {{format}}…",
+      "noLegalDecks": "Aucun de vos decks n'est légal en {{format}} pour l'instant. Parcourez tous les decks ou choisissez un autre format.",
       "browseAll_one": "Voir le {{count}} deck",
       "browseAll_other": "Voir les {{count}} decks",
       "hideAll": "Masquer la bibliothèque complète",

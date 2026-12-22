@@ -1530,6 +1530,8 @@
       "rulesColumn": "3 · Rules",
       "deckSupplied": "This format deals you a deck, so there's nothing to choose.",
       "noDecks": "No saved decks yet. Import one in Spellbooks.",
+      "checkingLegality": "Checking which decks are legal in {{format}}…",
+      "noLegalDecks": "None of your decks are legal in {{format}} yet. Browse all decks, or pick another format.",
       "browseAll_one": "Browse all {{count}} deck",
       "browseAll_other": "Browse all {{count}} decks",
       "hideAll": "Hide the full library",

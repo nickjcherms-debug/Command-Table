@@ -1530,6 +1530,8 @@
       "rulesColumn": "3・ルール",
       "deckSupplied": "このフォーマットではデッキが配られるため、選ぶ必要はありません。",
       "noDecks": "保存済みのデッキはまだありません。呪文書でインポートしてください。",
+      "checkingLegality": "{{format}}で使えるデッキを確認しています…",
+      "noLegalDecks": "{{format}}で使えるデッキはまだありません。すべてのデッキを見るか、別のフォーマットを選んでください。",
       "browseAll_one": "{{count}}個のデッキをすべて見る",
       "browseAll_other": "{{count}}個のデッキをすべて見る",
       "hideAll": "ライブラリ全体を隠す",

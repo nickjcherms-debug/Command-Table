@@ -219,6 +219,10 @@
       "default": "La partita è in attesa della tua scelta. Segui il prompt attivo per continuare."
     },
     "entries": {
+      "playCard": {
+        "title": "Giocare una carta",
+        "body": "Fai doppio clic su una carta della tua mano o trascinala sul tavolo. Sul telefono, apri la mano e tocca la carta. Le carte che puoi giocare ora hanno il bordo luminoso."
+      },
       "automaticPhaseSkips": {
         "title": "Salti di fase automatici",
         "body": "I salti di fase sono automatici. Usa gli stop o il Controllo totale quando vuoi finestre di priorità in stile cartaceo."
@@ -281,7 +285,7 @@
       }
     },
     "flowNudge": {
-      "message": "I salti di fase sono automatici. Usa gli stop o il Controllo totale quando vuoi finestre di priorità in stile cartaceo.",
+      "message": "Fai doppio clic su una carta o trascinala verso l'alto per giocarla. Sul telefono, apri la mano e tocca la carta. Le fasi si saltano da sole; usa gli stop o il Controllo totale quando vuoi finestre di priorità in stile cartaceo.",
       "dismiss": "Ignora",
       "learnFlow": "Scopri il flusso"
     },

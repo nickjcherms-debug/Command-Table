@@ -1489,6 +1489,8 @@
       "rulesColumn": "3 · Reglas",
       "deckSupplied": "Este formato te reparte un mazo, no hay nada que elegir.",
       "noDecks": "Aún no hay mazos guardados. Importa uno en Grimorios.",
+      "checkingLegality": "Comprobando qué mazos son legales en {{format}}…",
+      "noLegalDecks": "Ninguno de tus mazos es legal en {{format}} todavía. Explora todos los mazos o elige otro formato.",
       "browseAll_one": "Ver los {{count}} mazo",
       "browseAll_other": "Ver los {{count}} mazos",
       "hideAll": "Ocultar la biblioteca completa",

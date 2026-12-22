@@ -1489,6 +1489,8 @@
       "rulesColumn": "3 · Zasady",
       "deckSupplied": "Ten format przydziela talię, nie musisz nic wybierać.",
       "noDecks": "Brak zapisanych talii. Zaimportuj jedną w Księgach.",
+      "checkingLegality": "Sprawdzanie, które talie są dozwolone w formacie {{format}}…",
+      "noLegalDecks": "Żadna z twoich talii nie jest jeszcze dozwolona w formacie {{format}}. Przejrzyj wszystkie talie lub wybierz inny format.",
       "browseAll_one": "Przeglądaj {{count}} talię",
       "browseAll_other": "Przeglądaj wszystkie talie ({{count}})",
       "hideAll": "Ukryj całą bibliotekę",

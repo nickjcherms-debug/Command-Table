@@ -124,6 +124,8 @@
   "serverOfflinePrompt": {
     "title": "Emparejamiento inaccesible",
     "message": "No pudimos conectar con el servidor de la partida, así que la sala de espera pública no está disponible ahora mismo. Aún puedes jugar compartiendo un código directo con un amigo.",
+    "signInTitle": "Inicia sesión para jugar en línea",
+    "signInMessage": "Las mesas en línea son para miembros con sesión iniciada. Inicia sesión y volverás aquí. Puedes seguir jugando contra la IA sin cuenta.",
     "keepTrying": "Seguir intentando",
     "useDirectCode": "Usar código directo"
   },

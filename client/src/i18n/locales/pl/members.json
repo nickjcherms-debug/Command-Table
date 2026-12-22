@@ -99,14 +99,15 @@
     "inDigimonMatch": "W meczu Digimon",
     "continueTitle": "Graj dalej",
     "landing": {
-      "eyebrow": "Siedem gier karcianych · jeden stół",
+      "eyebrow": "Gry karciane · jeden stół",
       "title": "Twój stół,",
       "accent": "każdego wieczoru.",
-      "lede": "Graj w Magic przeciw maksymalnie trzem przeciwnikom SI albo online ze znajomymi, buduj i testuj talie i wypróbuj sześć innych gier karcianych, wszystko w przeglądarce.",
+      "lede": "Graj w Magic przeciw maksymalnie trzem przeciwnikom SI albo online ze znajomymi, buduj i testuj talie i wypróbuj inne gry karciane, wszystko w przeglądarce.",
       "playOnline": "Graj online",
       "statsLabel": "W skrócie",
       "stats": {
-        "games": "7 gier karcianych",
+        "games_one": "{{count}} gra karciana",
+        "games_other": "Gry karciane: {{count}}",
         "formats_one": "{{count}} format",
         "formats_other": "Formaty: {{count}}",
         "rivals": "1–3 przeciwników SI",
@@ -169,16 +170,16 @@
         "bracket": "Bracket 3"
       },
       "worlds": {
-        "eyebrow": "04 / Siedem gier",
+        "eyebrow": "04 / Więcej gier",
         "title": "Jeden stół,",
-        "accent": "siedem gier.",
-        "body": "Magic, Lorcana, One Piece, Digimon, Flesh and Blood, Star Wars: Unlimited i Gundam, każda z własnym stołem i zasadami.",
+        "accent": "wiele gier.",
+        "body": "Magic, Digimon i Disney Lorcana, każda z własnym stołem i zasadami. Kolejne gry są w przygotowaniu.",
         "bullets": [
           "Magic i Digimon już otwarte",
-          "Pięć kolejnych w podglądzie",
+          "Lorcana w podglądzie",
           "Jedno konto do wszystkich gier"
         ],
-        "picture": "Emblematy siedmiu gier"
+        "picture": "Emblematy gier"
       },
       "online": {
         "eyebrow": "05 / Graj online",

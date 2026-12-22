@@ -219,6 +219,10 @@
       "default": "La partida está esperando tu elección. Sigue el aviso activo para continuar."
     },
     "entries": {
+      "playCard": {
+        "title": "Jugar una carta",
+        "body": "Haz doble clic en una carta de tu mano o arrástrala hacia la mesa. En el móvil, abre tu mano y toca la carta. Las cartas que puedes jugar ahora tienen el borde iluminado."
+      },
       "automaticPhaseSkips": {
         "title": "Saltos de fase automáticos",
         "body": "Los saltos de fase son automáticos. Usa paradas o el Control total cuando quieras usar la prioridad al estilo del juego de cartas físico."
@@ -281,7 +285,7 @@
       }
     },
     "flowNudge": {
-      "message": "Los saltos de fase son automáticos. Usa paradas o el Control total cuando quieras ventanas de prioridad al estilo del papel.",
+      "message": "Haz doble clic en una carta o arrástrala hacia arriba para jugarla. En el móvil, abre tu mano y toca la carta. Las fases se saltan solas; usa paradas o el Control total cuando quieras ventanas de prioridad al estilo del papel.",
       "dismiss": "Descartar",
       "learnFlow": "Conocer el flujo"
     },

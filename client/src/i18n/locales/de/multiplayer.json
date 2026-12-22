@@ -124,6 +124,8 @@
   "serverOfflinePrompt": {
     "title": "Matchmaking nicht erreichbar",
     "message": "Wir konnten den Spielserver nicht erreichen, daher ist die öffentliche Lobby derzeit nicht verfügbar. Du kannst trotzdem spielen, indem du einen direkten Code mit einem Freund teilst.",
+    "signInTitle": "Melde dich an, um online zu spielen",
+    "signInMessage": "Online-Tische sind für angemeldete Mitglieder. Melde dich an, dann kommst du hierher zurück. Gegen die KI kannst du auch ohne Konto spielen.",
     "keepTrying": "Weiter versuchen",
     "useDirectCode": "Direkten Code verwenden"
   },

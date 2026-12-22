@@ -124,6 +124,8 @@
   "serverOfflinePrompt": {
     "title": "Dobieranie graczy nieosiągalne",
     "message": "Nie udało się połączyć z serwerem gry, więc publiczna poczekalnia jest teraz niedostępna. Nadal możesz grać, udostępniając bezpośredni kod znajomemu.",
+    "signInTitle": "Zaloguj się, aby grać online",
+    "signInMessage": "Stoły online są dla zalogowanych członków. Zaloguj się, a wrócisz tutaj. Z SI możesz grać bez konta.",
     "keepTrying": "Próbuj dalej",
     "useDirectCode": "Użyj bezpośredniego kodu"
   },

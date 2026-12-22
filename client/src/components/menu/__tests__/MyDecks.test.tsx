@@ -1870,6 +1870,24 @@ describe("MyDecks", () => {
     expect(advanceFailedSource).toHaveBeenCalledWith("visual-pack://installed/deck-art");
   });
 
+  it("asks the engine about an active deck tagged with another format, so the caller can block it", async () => {
+    saveDeck("Affinity", { main: [{ name: "Island", count: 60 }], sideboard: [], format: "Modern" } as ParsedDeck);
+    vi.mocked(evaluateDeckCompatibilityBatch).mockImplementation(async (decks) => Object.fromEntries(
+      Object.entries(compatibleBatch(decks)).map(([name, result]) => [name, {
+        ...result,
+        selected_format_compatible: false,
+        selected_format_reasons: ["Commander deck must have exactly 100 cards (found 60)"],
+      }]),
+    ));
+    const onActiveDeckCompatChange = vi.fn();
+
+    render(<MyDecks mode="select" selectedFormat="Commander" activeDeckName="Affinity" onActiveDeckCompatChange={onActiveDeckCompatChange} />);
+
+    await waitFor(() => expect(onActiveDeckCompatChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ selected_format_compatible: false }),
+    ));
+  });
+
   describe("a newer choice supersedes one still saving or checking compatibility", () => {
     beforeEach(async () => {
       installFifoWebLocks();

@@ -124,6 +124,8 @@
   "serverOfflinePrompt": {
     "title": "Matchmaking irraggiungibile",
     "message": "Non siamo riusciti a raggiungere il server di gioco, quindi la lobby pubblica non è disponibile al momento. Puoi comunque giocare condividendo un codice diretto con un amico.",
+    "signInTitle": "Accedi per giocare online",
+    "signInMessage": "I tavoli online sono per i membri che hanno effettuato l'accesso. Accedi e tornerai qui. Puoi comunque giocare contro l'IA senza account.",
     "keepTrying": "Continua a provare",
     "useDirectCode": "Usa codice diretto"
   },

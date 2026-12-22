@@ -219,6 +219,10 @@
       "default": "Gra czeka na twój wybór. Postępuj zgodnie z aktywnym komunikatem, aby kontynuować."
     },
     "entries": {
+      "playCard": {
+        "title": "Zagranie karty",
+        "body": "Kliknij dwukrotnie kartę w ręce lub przeciągnij ją w górę na stół. Na telefonie otwórz rękę i dotknij karty. Karty, które możesz teraz zagrać, mają świecącą krawędź."
+      },
       "automaticPhaseSkips": {
         "title": "Automatyczne pomijanie faz",
         "body": "Pomijanie faz jest automatyczne. Użyj zatrzymań lub Pełnej kontroli, gdy chcesz uzyskać okna priorytetu w stylu papierowym."
@@ -281,7 +285,7 @@
       }
     },
     "flowNudge": {
-      "message": "Pomijanie faz jest automatyczne. Użyj zatrzymań lub Pełnej kontroli, gdy chcesz uzyskać okna priorytetu w stylu papierowym.",
+      "message": "Kliknij kartę dwukrotnie lub przeciągnij ją w górę, aby ją zagrać. Na telefonie otwórz rękę i dotknij karty. Fazy są pomijane automatycznie; użyj zatrzymań lub Pełnej kontroli, gdy chcesz uzyskać okna priorytetu w stylu papierowym.",
       "dismiss": "Odrzuć",
       "learnFlow": "Poznaj przebieg"
     },

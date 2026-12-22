@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { PORTAL_SIZE, RING_HEIGHT, RING_TILE, ringOffsets } from "../hubRing";
+import { WORLDS, PUBLIC_WORLDS } from "../../components/hub/hubWorlds";
+import { PORTAL_SIZE, RING_CENTER, RING_TILE, ringHeight, ringOffsets } from "../hubRing";
 
-const tiles = ringOffsets(7);
+describe.each([WORLDS.length, PUBLIC_WORLDS.length])("hub ring of %i games", (count) => {
+  const tiles = ringOffsets(count);
 
-describe("hub ring", () => {
   it("never overlaps two tiles", () => {
     for (let a = 0; a < tiles.length; a++) {
       for (let b = a + 1; b < tiles.length; b++) {
@@ -19,7 +20,8 @@ describe("hub ring", () => {
       const nearestX = Math.max(Math.abs(x) - RING_TILE.width / 2, 0);
       const nearestY = Math.max(Math.abs(y) - RING_TILE.height / 2, 0);
       expect(Math.hypot(nearestX, nearestY)).toBeGreaterThan(PORTAL_SIZE / 2);
-      expect(Math.abs(y) + RING_TILE.height / 2).toBeLessThanOrEqual(RING_HEIGHT / 2);
+      expect(RING_CENTER + y - RING_TILE.height / 2).toBeGreaterThanOrEqual(0);
+      expect(RING_CENTER + y + RING_TILE.height / 2).toBeLessThanOrEqual(ringHeight(tiles));
     }
   });
 

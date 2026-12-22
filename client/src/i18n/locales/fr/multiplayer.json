@@ -124,6 +124,8 @@
   "serverOfflinePrompt": {
     "title": "Matchmaking injoignable",
     "message": "Nous n'avons pas pu joindre le serveur de jeu, donc le salon public est indisponible pour le moment. Vous pouvez toujours jouer en partageant un code direct avec un ami.",
+    "signInTitle": "Connectez-vous pour jouer en ligne",
+    "signInMessage": "Les tables en ligne sont réservées aux membres connectés. Connectez-vous et vous reviendrez ici. Vous pouvez toujours jouer contre l'IA sans compte.",
     "keepTrying": "Continuer d'essayer",
     "useDirectCode": "Utiliser un code direct"
   },

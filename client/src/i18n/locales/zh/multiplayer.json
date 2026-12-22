@@ -312,6 +312,8 @@
   "serverOfflinePrompt": {
     "keepTrying": "继续尝试",
     "message": "我们无法连接游戏服务器，因此公共房间目前不可用。你仍可以与好友分享直连代码来进行游戏。",
+    "signInTitle": "登录后即可在线游戏",
+    "signInMessage": "在线牌桌仅供已登录的成员使用。登录后会回到这里。无需账号也可以与 AI 对战。",
     "title": "无法连接匹配服务",
     "useDirectCode": "使用直连代码"
   },

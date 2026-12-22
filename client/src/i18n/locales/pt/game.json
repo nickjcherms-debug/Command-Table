@@ -1489,6 +1489,8 @@
       "rulesColumn": "3 · Regras",
       "deckSupplied": "Este formato entrega um deck para você, não há o que escolher.",
       "noDecks": "Nenhum deck salvo ainda. Importe um em Grimórios.",
+      "checkingLegality": "Verificando quais decks são válidos em {{format}}…",
+      "noLegalDecks": "Nenhum dos seus decks é válido em {{format}} ainda. Veja todos os decks ou escolha outro formato.",
       "browseAll_one": "Ver todos os {{count}} deck",
       "browseAll_other": "Ver todos os {{count}} decks",
       "hideAll": "Ocultar a biblioteca completa",

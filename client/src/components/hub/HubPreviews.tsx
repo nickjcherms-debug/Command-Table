@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { CardImage } from "../card/CardImage";
-import { GameEmblem, type EmblemGame } from "../brand/Emblems";
+import { GameEmblem } from "../brand/Emblems";
+import { PUBLIC_WORLDS } from "./hubWorlds";
 
 /**
  * Small pictures of CommandTable's screens for the hub. They are built from
@@ -113,14 +114,13 @@ export function DecksGlimpse() {
   );
 }
 
-const GAMES: EmblemGame[] = ["mtg", "lorcana", "onepiece", "digimon", "fab", "swu", "gundam"];
 
 export function WorldsGlimpse() {
   const { t } = useTranslation("members");
   return (
     <Frame label={t("hub.landing.worlds.picture")}>
-      <div className="grid grid-cols-4 place-items-center gap-3 py-2 sm:grid-cols-7">
-        {GAMES.map((game) => <GameEmblem key={game} game={game} size={64} />)}
+      <div className="flex flex-wrap items-center justify-evenly gap-3 py-2">
+        {PUBLIC_WORLDS.map(({ key }) => <GameEmblem key={key} game={key} size={64} />)}
       </div>
     </Frame>
   );

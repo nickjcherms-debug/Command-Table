@@ -18,14 +18,14 @@ export function SyncPrompt() {
 
   return (
     <section aria-labelledby="hub-sync" className="stone-panel frame-corners flex flex-wrap items-center gap-4 px-5 py-4">
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 basis-48">
         <h2 id="hub-sync" className="text-xs font-bold uppercase tracking-[0.18em] text-ember">{t("sync.title")}</h2>
         <p className="mt-1 text-sm text-rune">{t("sync.description")}</p>
       </div>
       <button
         type="button"
         onClick={() => void signIn("google")}
-        className="flex min-h-11 items-center gap-2 rounded-lg bg-ember px-5 font-bold text-abyss hover:bg-ember-bright"
+        className="flex min-h-11 items-center justify-center gap-2 max-sm:w-full rounded-lg bg-ember px-5 font-bold text-abyss hover:bg-ember-bright"
       >
         <GoogleIcon className="h-4 w-4" />
         {t("sync.signInWith", { provider: "Google" })}

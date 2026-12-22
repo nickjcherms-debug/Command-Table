@@ -99,14 +99,15 @@
     "inDigimonMatch": "デジモンで対戦中",
     "continueTitle": "続きから遊ぶ",
     "landing": {
-      "eyebrow": "7つのカードゲーム・ひとつのテーブル",
+      "eyebrow": "カードゲーム・ひとつのテーブル",
       "title": "あなたのテーブルで、",
       "accent": "いつでも。",
-      "lede": "最大3人のAI相手や、オンラインの友だちとMagicを遊び、デッキを組んで試し、ほかに6つのカードゲームも、すべてブラウザで楽しめます。",
+      "lede": "最大3人のAI相手や、オンラインの友だちとMagicを遊び、デッキを組んで試し、ほかのカードゲームも、すべてブラウザで楽しめます。",
       "playOnline": "オンラインで遊ぶ",
       "statsLabel": "ひと目で",
       "stats": {
-        "games": "7つのカードゲーム",
+        "games_one": "{{count}}つのカードゲーム",
+        "games_other": "{{count}}つのカードゲーム",
         "formats_one": "{{count}}フォーマット",
         "formats_other": "{{count}}フォーマット",
         "rivals": "AI相手1〜3人",
@@ -169,16 +170,16 @@
         "bracket": "ブラケット3"
       },
       "worlds": {
-        "eyebrow": "04 / 7つのゲーム",
+        "eyebrow": "04 / ほかのゲーム",
         "title": "ひとつのテーブルに、",
-        "accent": "7つのゲーム。",
-        "body": "Magic、ロルカナ、ONE PIECE、デジモン、Flesh and Blood、Star Wars: Unlimited、ガンダム。それぞれ専用のテーブルとルールがあります。",
+        "accent": "いくつものゲーム。",
+        "body": "Magic、デジモン、ディズニー・ロルカナ。それぞれ専用のテーブルとルールがあります。ほかのゲームも開発中です。",
         "bullets": [
           "Magicとデジモンは公開中",
-          "ほか5つはプレビュー",
+          "ロルカナはプレビュー",
           "すべてのゲームでひとつのアカウント"
         ],
-        "picture": "7つのゲームのエンブレム"
+        "picture": "各ゲームのエンブレム"
       },
       "online": {
         "eyebrow": "05 / オンライン",

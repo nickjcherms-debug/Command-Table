@@ -1021,7 +1021,8 @@ export function MyDecks({
     if (!requiresCompatibilityFilter || !selectedFormatForCompatibility) return [];
     if (!activeDeckName || !searchedDeckNames.includes(activeDeckName)) return [];
     const candidate = deckCandidatesByName.get(activeDeckName);
-    return candidate && candidate.knownFormat == null ? [activeDeckName] : [];
+    // A deck tagged with another format still needs the engine's verdict: it is what blocks Start.
+    return candidate && candidate.knownFormat !== selectedFormatForCompatibility ? [activeDeckName] : [];
   }, [
     activeDeckName,
     deckCandidatesByName,
