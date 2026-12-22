@@ -46,6 +46,10 @@ create table if not exists public.card_reports (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+-- The card's own text, sent by games whose card data lives in their engine
+-- (all but Magic, whose text the nightly job reads from Scryfall). Untrusted.
+alter table public.card_reports add column if not exists card_text text not null default ''
+  check (char_length(card_text) <= 4000);
 create index if not exists card_reports_status on public.card_reports (status);
 create index if not exists card_reports_reporter on public.card_reports (reporter, created_at desc);
 
@@ -59,10 +63,11 @@ grant select on public.card_reports to authenticated;
 -- A member files a report. 20 a day each keeps the free tiers (and the
 -- nightly fixer) from being flooded. A second report of the same card that
 -- has not been checked yet updates the first instead of piling up.
+drop function if exists public.report_card(text, text, text, text, text, text, integer, text, integer, integer, text, text);
 create or replace function public.report_card(
   p_game text, p_card_name text, p_oracle_id text, p_face_name text, p_source text,
   p_zone text, p_turn integer, p_game_mode text, p_supported integer, p_total integer,
-  p_note text, p_log text
+  p_note text, p_log text, p_card_text text default ''
 ) returns bigint language plpgsql security definer set search_path = '' as $$
 declare
   v_id bigint;
@@ -73,7 +78,8 @@ begin
     and game = p_game and coalesce(nullif(oracle_id, ''), card_name) = coalesce(nullif(p_oracle_id, ''), p_card_name);
   if v_id is not null then
     update public.card_reports
-    set note = coalesce(nullif(p_note, ''), note), log = coalesce(nullif(p_log, ''), log), updated_at = now()
+    set note = coalesce(nullif(p_note, ''), note), log = coalesce(nullif(p_log, ''), log),
+        card_text = coalesce(nullif(left(p_card_text, 4000), ''), card_text), updated_at = now()
     where id = v_id;
     return v_id;
   end if;
@@ -82,11 +88,11 @@ begin
     raise exception 'report limit reached';
   end if;
   insert into public.card_reports
-    (game, card_name, oracle_id, face_name, source, zone, turn, game_mode, supported, total, note, log)
+    (game, card_name, oracle_id, face_name, source, zone, turn, game_mode, supported, total, note, log, card_text)
   values
     (p_game, p_card_name, coalesce(p_oracle_id, ''), coalesce(p_face_name, ''), p_source,
      coalesce(p_zone, ''), p_turn, coalesce(p_game_mode, ''), p_supported, p_total,
-     coalesce(p_note, ''), coalesce(p_log, ''))
+     coalesce(p_note, ''), coalesce(p_log, ''), coalesce(left(p_card_text, 4000), ''))
   returning id into v_id;
   return v_id;
 end $$;
@@ -101,10 +107,12 @@ end $$;
 
 -- Hands the nightly job every report not checked yet. Reports left in
 -- 'checking' by a run that died are handed out again. No reporter ids.
+drop function if exists public.report_worker_claim(text);
 create or replace function public.report_worker_claim(p_key text)
 returns table (
   id bigint, game text, card_name text, oracle_id text, face_name text, source text,
-  zone text, turn integer, game_mode text, supported integer, total integer, note text, log text
+  zone text, turn integer, game_mode text, supported integer, total integer, note text, log text,
+  card_text text
 ) language plpgsql security definer set search_path = '' as $$
 begin
   perform private.check_worker_key(p_key);
@@ -112,7 +120,7 @@ begin
   update public.card_reports r set status = 'checking', updated_at = now()
   where r.status in ('received', 'checking')
   returning r.id, r.game, r.card_name, r.oracle_id, r.face_name, r.source,
-            r.zone, r.turn, r.game_mode, r.supported, r.total, r.note, r.log;
+            r.zone, r.turn, r.game_mode, r.supported, r.total, r.note, r.log, r.card_text;
 end $$;
 
 -- Reports whose GitHub issue may have moved on (status sync).
@@ -141,8 +149,8 @@ begin
 end $$;
 
 revoke execute on function private.check_worker_key(text) from public, anon, authenticated;
-revoke execute on function public.report_card(text, text, text, text, text, text, integer, text, integer, integer, text, text) from public, anon;
-grant execute on function public.report_card(text, text, text, text, text, text, integer, text, integer, integer, text, text) to authenticated;
+revoke execute on function public.report_card(text, text, text, text, text, text, integer, text, integer, integer, text, text, text) from public, anon;
+grant execute on function public.report_card(text, text, text, text, text, text, integer, text, integer, integer, text, text, text) to authenticated;
 -- The nightly job calls these with the publishable (anon) key; the worker key is the gate.
 revoke execute on function public.report_worker_claim(text) from public;
 revoke execute on function public.report_worker_open(text) from public;

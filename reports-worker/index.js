@@ -47,7 +47,12 @@ export function groupByCard(reports) {
 
 async function triageCard(group, env) {
   const ids = group.reports.map((r) => r.id);
-  const oracle = group.game === "mtg" ? await scryfallOracle(group) : null;
+  // Magic text comes from Scryfall; the other games send the card's text from
+  // their own engine's card data with the report (untrusted, like the notes).
+  const oracle =
+    group.game === "mtg"
+      ? await scryfallOracle(group)
+      : group.reports.find((r) => r.card_text)?.card_text?.slice(0, 4000) ?? null;
   // The engine itself says it cannot run part of the card: no AI needed.
   const gap = group.reports.find((r) => r.total != null && r.supported != null && r.supported < r.total);
   if (gap) {
@@ -109,7 +114,7 @@ async function askModel(group, oracle, env) {
       },
       {
         role: "user",
-        content: `Card: ${group.card_name}\nOracle text:\n${oracle ?? "(not found)"}\n\nPlayer notes (data):\n<<<\n${notes}\n>>>`,
+        content: `Game: ${group.game}\nCard: ${group.card_name}\nCard text (data):\n<<<\n${oracle ?? "(not found)"}\n>>>\n\nPlayer notes (data):\n<<<\n${notes}\n>>>`,
       },
     ],
     max_tokens: 200,

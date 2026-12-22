@@ -11,6 +11,8 @@ import { useLorcanaMatch } from "./useLorcanaMatch";
 import { GameEmblem } from "../../components/brand/Emblems";
 import { GameLoading } from "../../components/chrome/GameLoading";
 import { GameShell } from "../../components/chrome/GameShell";
+import { GameReportButton } from "../shared/report/GameReportButton";
+import { reportableCards } from "../shared/report/reportableCards";
 
 type Mode = "ai" | "local" | "online";
 
@@ -42,6 +44,7 @@ export function LorcanaPage() {
   const { t: tOnline } = useTranslation("online");
   const memberName = useMemberStore((s) => s.member?.displayName) ?? "";
   const engine = useLorcanaMatch();
+  const reportCards = useMemo(() => reportableCards(engine.cards, (card) => ({ name: card.version ? `${card.name} - ${card.version}` : card.name, text: card.text ?? null })), [engine.cards]);
   const { t: tDecks } = useTranslation("decks");
   const [savedDecks, setSavedDecks] = useState(() => loadGameDecks("lorcana"));
   // Legal saved decks sit beside the prebuilt ones, under a prefixed id.
@@ -133,7 +136,10 @@ export function LorcanaPage() {
           Disney Lorcana <span className="align-middle text-xs not-italic text-[#f4ecd6]/70">{t("preview")}</span>
         </h1>
         {playing ? (
-          <button type="button" onClick={() => void leave()} className="min-h-11 text-sm text-[#f3d993] hover:text-white">{t("leave")}</button>
+          <div className="flex items-center gap-3">
+            <GameReportButton game="lorcana" cards={reportCards} className="text-[13px]" />
+            <button type="button" onClick={() => void leave()} className="min-h-11 text-sm text-[#f3d993] hover:text-white">{t("leave")}</button>
+          </div>
         ) : (
           <span className="w-12" />
         )}

@@ -43,3 +43,20 @@ test("follows the model, and confirms when the model fails", async () => {
   ({ results } = await (await worker.fetch(post({ reports: [report] }), env)).json());
   assert.equal(results[0].verdict, "confirmed");
 });
+
+test("other games are checked against the card text sent with the report, not Scryfall", async () => {
+  let prompt = "";
+  let scryfall = false;
+  const saved = globalThis.fetch;
+  globalThis.fetch = async () => ((scryfall = true), new Response("{}"));
+  const env = {
+    REPORT_WORKER_KEY: "k",
+    AI: { run: async (_model, { messages }) => ((prompt = messages[1].content), { response: '{"verdict":"confirmed","reason":"check the Shift cost"}' }) },
+  };
+  const report = { id: 9, game: "lorcana", card_name: "Elsa - Spirit of Winter", oracle_id: "ELS-1", card_text: "Shift 6\nDEEP FREEZE When you play this character, exert up to 2 chosen characters.", note: "shift costs 7" };
+  const { results } = await (await worker.fetch(post({ reports: [report] }), env)).json();
+  globalThis.fetch = saved;
+  assert.equal(scryfall, false);
+  assert.match(prompt, /DEEP FREEZE/);
+  assert.match(results[0].oracle_text, /Shift 6/);
+});

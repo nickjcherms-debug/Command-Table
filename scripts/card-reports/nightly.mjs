@@ -67,6 +67,24 @@ async function sync() {
 
 const fence = (text) => "```text\n" + String(text).replaceAll("```", "ʼʼʼ") + "\n```";
 
+const GAME_NAMES = {
+  lorcana: "Lorcana", onepiece: "One Piece", digimon: "Digimon", fab: "Flesh and Blood", swu: "Star Wars: Unlimited", gundam: "Gundam",
+};
+
+/**
+ * Where a confirmed card goes. Magic keeps the `card-report` label the nightly
+ * fixer works through (FIXER.md, Magic engine only); the other games get their
+ * own labels for the weekly fixer (WEEKLY.md).
+ */
+export function issueFor(game, cardName) {
+  if (game === "mtg") return { title: `Card report: ${cardName}`, labels: [LABEL], source: "Scryfall" };
+  return {
+    title: `Card report (${GAME_NAMES[game] ?? game}): ${cardName}`,
+    labels: ["game-card-report", `game:${game}`],
+    source: "the game's card data, as sent with the report",
+  };
+}
+
 function reportLines(reports) {
   return reports
     .map((r) => {
@@ -102,7 +120,7 @@ async function triage() {
   // Claimed reports stay 'checking' and are handed out again next run.
   if (!res.ok) throw new Error(`triage worker: ${res.status} ${await res.text()}`);
   const { results } = await res.json();
-  for (const label of [LABEL, "fixing", "needs-owner"]) await gh("POST", "/labels", { name: label });
+  for (const label of [LABEL, "fixing", "needs-owner", "game-card-report"]) await gh("POST", "/labels", { name: label });
   const existing = await openIssuesByTitle();
   const byId = new Map(claimed.map((r) => [r.id, r]));
 
@@ -112,24 +130,28 @@ async function triage() {
       continue;
     }
     const reports = result.ids.map((id) => byId.get(id));
-    const title = `Card report: ${result.card_name}`;
+    const game = reports[0]?.game ?? "mtg";
+    const { title, labels, source } = issueFor(game, result.card_name);
     let number = existing.get(title);
     if (number) {
       await gh("POST", `/issues/${number}/comments`, { body: `More reports.\n\n${reportLines(reports)}` });
     } else {
       const oracleId = reports.find((r) => r.oracle_id)?.oracle_id;
       const body = [
-        `Players reported **${result.card_name}** as playing incorrectly. The midnight fixer follows scripts/card-reports/FIXER.md.`,
+        game === "mtg"
+          ? `Players reported **${result.card_name}** as playing incorrectly. The midnight fixer follows scripts/card-reports/FIXER.md.`
+          : `Players reported **${result.card_name}** (${GAME_NAMES[game] ?? game}) as playing incorrectly. The weekly fixer follows scripts/card-reports/WEEKLY.md.`,
         "",
         `**Automatic check (Workers AI):** ${result.reason}`,
-        oracleId ? `**Scryfall oracle id:** \`${oracleId}\`` : "",
+        oracleId ? `**${game === "mtg" ? "Scryfall oracle id" : "Card id"}:** \`${oracleId}\`` : "",
         "",
-        "**Oracle text (Scryfall, re-verify before fixing):**",
-        fence(result.oracle_text ?? "(not found on Scryfall)"),
+        `**Card text (${source}; re-verify before fixing):**`,
+        fence(result.oracle_text ?? "(not found)"),
         "",
         reportLines(reports),
       ].join("\n");
-      number = (await gh("POST", "/issues", { title, body, labels: [LABEL] })).number;
+      if (game !== "mtg") await gh("POST", "/labels", { name: `game:${game}` });
+      number = (await gh("POST", "/issues", { title, body, labels })).number;
       existing.set(title, number);
     }
     await update(result.ids, "confirmed", result.reason, number);

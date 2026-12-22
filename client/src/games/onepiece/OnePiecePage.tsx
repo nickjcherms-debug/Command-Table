@@ -13,6 +13,8 @@ import { actionText } from "./table/actionText";
 import { OnePieceArcanaTable } from "./table/OnePieceArcanaTable";
 import { GameEmblem } from "../../components/brand/Emblems";
 import { GameShell } from "../../components/chrome/GameShell";
+import { GameReportButton } from "../shared/report/GameReportButton";
+import { reportableCards } from "../shared/report/reportableCards";
 import { DeckShelf } from "../shared/decks/DeckShelf";
 import type { DeckCheckResult } from "../shared/decks/types";
 
@@ -30,6 +32,9 @@ function cardTone(card: CardDefinition) {
   const color = card.colors[0];
   return color === "Red" ? "from-red-950 to-orange-950 border-red-500/40" : "from-blue-950 to-cyan-950 border-cyan-500/40";
 }
+// shortcut: One Piece's catalog is still the demo set; this becomes the cards in the match with the real card list.
+const REPORT_CARDS = reportableCards(Object.fromEntries(CARD_CATALOG.map((card) => [card.id, card])), (card) => ({ name: card.name, text: card.text }));
+
 export function OnePiecePage() {
   const { t } = useTranslation("onepiece");
   const { t: tDecks } = useTranslation("decks");
@@ -126,7 +131,8 @@ export function OnePiecePage() {
           <GameEmblem game="onepiece" size={36} />{t("title")}</h1>
         <span className="rounded-full border border-amber-700/60 px-2.5 py-1 text-[10px] uppercase tracking-widest text-amber-200">{t("preview")}</span>
         {engineError && <span role="alert" className="max-w-sm truncate text-xs text-red-300">{t("engineError", { message: engineError })}</span>}
-        <nav className="ml-auto flex gap-2">
+        <nav className="ml-auto flex items-center gap-2">
+          <GameReportButton game="onepiece" cards={REPORT_CARDS} className="text-slate-300" />
           <button type="button" onClick={() => setPage("builder")} className={`rounded-lg px-3 py-2 text-sm ${page === "builder" ? "bg-slate-800 text-white" : "text-slate-400"}`}>{t("builder")}</button>
           <button type="button" onClick={() => setPage("table")} className={`rounded-lg px-3 py-2 text-sm ${page === "table" ? "bg-slate-800 text-white" : "text-slate-400"}`}>{t("table")}</button>
         </nav>
