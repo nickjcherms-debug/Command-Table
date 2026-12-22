@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 // Self-hosted variable webfonts (served from node_modules by Vite — no Google
 // CDN). Newsreader = serif display; JetBrains Mono = codes / tabular numbers.
 import "@fontsource-variable/newsreader";
+import "@fontsource-variable/newsreader/wght-italic.css";
 import "@fontsource-variable/cinzel";
 import "@fontsource-variable/jetbrains-mono";
 // Cormorant Garamond = the grimoire's themed section names and headings

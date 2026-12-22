@@ -50,4 +50,17 @@ describe("platform tokens", () => {
   it("defines the stone-panel utility", () => {
     expect(css).toMatch(/@utility stone-panel\s*\{/);
   });
+  it("declares a mixed-case book serif for platform headings, Newsreader first", () => {
+    expect(token("font-book")?.split(",")[0]?.trim()).toBe('"Newsreader Variable"');
+    expect(token("font-book")).toContain('"Palatino Linotype"');
+  });
+
+  it.each(["ty-hero", "ty-section", "accent-word", "eyebrow", "frame-corners", "arcane-backdrop"])("defines the %s utility", (name) => {
+    expect(css).toMatch(new RegExp(`@utility ${name} \\{`));
+  });
+
+  it("loads Newsreader's italic, which the gold accent word uses", () => {
+    const main = readFileSync(join(process.cwd(), "src/main.tsx"), "utf8");
+    expect(main).toContain('import "@fontsource-variable/newsreader/wght-italic.css";');
+  });
 });

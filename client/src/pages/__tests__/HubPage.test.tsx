@@ -2,10 +2,13 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { SETUP_FORMATS } from "../../data/formatRegistry";
 import { HubPage } from "../HubPage";
 import { useMemberStore, type MemberRole } from "../../stores/memberStore";
 
 vi.mock("../../components/members/HubSocial", () => ({ HubSocial: () => null }));
+// Card art loads from Scryfall at runtime; the hub previews only need a frame here.
+vi.mock("../../components/card/CardImage", () => ({ CardImage: ({ cardName }: { cardName: string }) => <span data-card={cardName} /> }));
 const resumables = vi.hoisted(() => ({ current: { match: null as unknown, matchSummary: null as unknown, resumeMatch: () => {} } }));
 vi.mock("../../hooks/useResumables", () => ({ useResumables: () => resumables.current }));
 const savedDecks = vi.hoisted(() => ({ current: [] as { name: string; at: number }[] }));
@@ -126,5 +129,39 @@ describe("HubPage", () => {
     renderAs("player");
     const nav = screen.getByRole("navigation", { name: "Platform" });
     expect(within(nav).getByRole("link", { name: "Games" }).getAttribute("aria-current")).toBe("page");
+  });
+  it("leads with a book-serif headline and one gold italic accent", () => {
+    renderAs("player");
+    const h1 = screen.getByRole("heading", { level: 1, name: "Your table, any night." });
+    expect(h1.className).toContain("ty-hero");
+    expect(h1.querySelector("em.accent-word")?.textContent).toBe("any night.");
+  });
+
+  it("counts formats from the format list, not a fixed number", () => {
+    renderAs("player");
+    expect(screen.getByText(`${SETUP_FORMATS.length} formats`)).toBeTruthy();
+  });
+
+  it("walks through five numbered features", () => {
+    renderAs("player");
+    const labels = ["01 / The table", "02 / The rules", "03 / Decks", "04 / Seven games", "05 / Play online"];
+    for (const label of labels) expect(screen.getByText(label)).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: "Four seats. Your turn." })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Find a game online" }).getAttribute("href")).toBe("/multiplayer");
+  });
+
+  it("shows previews as pictures with nothing to click inside", () => {
+    renderAs("player");
+    const preview = screen.getByRole("figure", { name: "Preview of a Magic match" });
+    expect(within(preview).queryAllByRole("button")).toHaveLength(0);
+    expect(within(preview).queryAllByRole("link")).toHaveLength(0);
+    expect(preview.querySelectorAll("[data-card]").length).toBeGreaterThanOrEqual(5);
+  });
+
+  it("answers common questions in an FAQ", () => {
+    renderAs("player");
+    const faq = screen.getByRole("region", { name: "Questions" });
+    const question = within(faq).getByText("Is CommandTable official?");
+    expect(question.closest("details")).toBeTruthy();
   });
 });
