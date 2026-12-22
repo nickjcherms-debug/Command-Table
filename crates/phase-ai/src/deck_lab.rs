@@ -9,13 +9,17 @@
 
 use std::collections::{HashMap, HashSet};
 
+use engine::analysis::deck_signals::mana_ramp::is_mana_dork_parts;
+use engine::analysis::deck_signals::resolve_bracket_sections;
 use engine::database::CardDatabase;
-use engine::game::deck_loading::{load_and_hydrate_decks, DeckPayload};
+use engine::game::deck_loading::{load_and_hydrate_decks, DeckPayload, PlayerDeckList};
 use engine::game::mana_payment::{mana_type_to_demand_index, outer_cost_color_demand, ColorDemand};
+use engine::types::card_type::CoreType;
 use engine::types::format::FormatConfig;
 use engine::types::game_state::{GameState, WaitingFor};
 use engine::types::player::PlayerId;
 use rand::rngs::StdRng;
+use rand::seq::SliceRandom;
 use rand::SeedableRng;
 use serde::Serialize;
 
@@ -55,6 +59,229 @@ pub fn deck_color_sources<'a>(
         }
     }
     result
+}
+
+/// How many turns the goldfish model plays.
+pub const GOLDFISH_TURNS: usize = 8;
+const GOLDFISH_GAMES: u32 = 5_000;
+const GOLDFISH_SEED: u64 = 1;
+const OPENING_HAND: usize = 7;
+/// Policy, not a rule: keep whatever the fourth hand is.
+const MAX_MULLIGANS: u32 = 3;
+
+/// A card as the goldfish model sees it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GoldfishCard {
+    /// Any land: one land drop, one mana from the next untap.
+    Land,
+    /// CR 605.1a: a creature or artifact with a tap mana ability.
+    Ramp {
+        mana_value: u32,
+    },
+    Spell {
+        mana_value: u32,
+    },
+}
+
+/// Goldfish odds over many solitaire games, each a fraction of games played.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct GoldfishRates {
+    pub games: u32,
+    /// Games that took at least one mulligan.
+    pub mulligan_rate: f32,
+    /// Index `t` is the share of games whose commander was cast by turn `t + 1`.
+    pub commander_by_turn: Vec<f32>,
+    /// `None` when the commander is cast in fewer than half the games.
+    pub median_commander_turn: Option<u32>,
+    pub four_lands_by_turn_four: f32,
+    pub two_or_fewer_lands_on_turn_three: f32,
+}
+
+/// A deck's goldfish reading: what was counted, and the odds.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Goldfish {
+    pub library: u32,
+    pub lands: u32,
+    pub ramp: u32,
+    pub commander_mana_value: u32,
+    pub unknown: Vec<String>,
+    pub rates: GoldfishRates,
+}
+
+/// Plays the deck alone for [`GOLDFISH_TURNS`] turns, many times, with a fixed
+/// seed so the same deck always reads the same. `None` without a commander.
+///
+/// shortcut: every land and mana producer makes one mana of any colour; colour
+/// needs and multi-mana rocks are ignored. Upgrade once colour sources feed in.
+pub fn goldfish(db: &CardDatabase, deck: &PlayerDeckList) -> Option<Goldfish> {
+    if deck.commander.is_empty() {
+        return None;
+    }
+    let resolved = resolve_bracket_sections(deck, db);
+    let mut library = Vec::new();
+    let mut commander_mana_value = 0;
+    for card in &resolved.cards {
+        let commander_copies = deck
+            .commander
+            .iter()
+            .filter(|name| name.eq_ignore_ascii_case(&card.face.name))
+            .count() as u32;
+        if commander_copies > 0 {
+            commander_mana_value = commander_mana_value.max(card.mana_value);
+        }
+        let core_types = &card.face.card_type.core_types;
+        let kind = if core_types.contains(&CoreType::Land) {
+            GoldfishCard::Land
+        } else if is_mana_dork_parts(core_types, &card.face.abilities) {
+            GoldfishCard::Ramp {
+                mana_value: card.mana_value,
+            }
+        } else {
+            GoldfishCard::Spell {
+                mana_value: card.mana_value,
+            }
+        };
+        let copies = card.count.saturating_sub(commander_copies) as usize;
+        library.extend(std::iter::repeat_n(kind, copies));
+    }
+    let count =
+        |wanted: fn(&GoldfishCard) -> bool| library.iter().filter(|c| wanted(c)).count() as u32;
+    Some(Goldfish {
+        library: library.len() as u32,
+        lands: count(|c| matches!(c, GoldfishCard::Land)),
+        ramp: count(|c| matches!(c, GoldfishCard::Ramp { .. })),
+        commander_mana_value,
+        unknown: resolved.unresolved,
+        rates: goldfish_rates_for_library(
+            &library,
+            commander_mana_value,
+            GOLDFISH_GAMES,
+            GOLDFISH_SEED,
+        ),
+    })
+}
+
+/// CR 103.5 + CR 103.5c: London mulligan; in a multiplayer game the first one
+/// puts no card on the bottom.
+fn cards_to_bottom(mulligans: u32) -> usize {
+    mulligans.saturating_sub(1) as usize
+}
+
+struct GoldfishGame {
+    mulligans: u32,
+    commander_turn: Option<u32>,
+    lands_after_turn: [u32; GOLDFISH_TURNS],
+}
+
+fn goldfish_rates_for_library(
+    library: &[GoldfishCard],
+    commander_mana_value: u32,
+    games: u32,
+    seed: u64,
+) -> GoldfishRates {
+    let mut rng = StdRng::seed_from_u64(seed);
+    let played: Vec<GoldfishGame> = (0..games)
+        .map(|_| play_goldfish_game(library, commander_mana_value, &mut rng))
+        .collect();
+    let share = |hits: usize| hits as f32 / games.max(1) as f32;
+    let commander_by_turn = (1..=GOLDFISH_TURNS as u32)
+        .map(|turn| {
+            share(
+                played
+                    .iter()
+                    .filter(|g| g.commander_turn.is_some_and(|t| t <= turn))
+                    .count(),
+            )
+        })
+        .collect();
+    let mut turns: Vec<u32> = played
+        .iter()
+        .map(|g| g.commander_turn.unwrap_or(u32::MAX))
+        .collect();
+    turns.sort_unstable();
+    let median = turns
+        .get(turns.len() / 2)
+        .copied()
+        .filter(|&t| t != u32::MAX);
+    GoldfishRates {
+        games,
+        mulligan_rate: share(played.iter().filter(|g| g.mulligans > 0).count()),
+        commander_by_turn,
+        median_commander_turn: median,
+        four_lands_by_turn_four: share(
+            played.iter().filter(|g| g.lands_after_turn[3] >= 4).count(),
+        ),
+        two_or_fewer_lands_on_turn_three: share(
+            played.iter().filter(|g| g.lands_after_turn[2] <= 2).count(),
+        ),
+    }
+}
+
+fn play_goldfish_game(
+    library: &[GoldfishCard],
+    commander_mana_value: u32,
+    rng: &mut StdRng,
+) -> GoldfishGame {
+    let mut deck = library.to_vec();
+    let mut mulligans = 0;
+    let mut hand = loop {
+        deck.shuffle(rng);
+        let hand: Vec<GoldfishCard> = deck.iter().take(OPENING_HAND).copied().collect();
+        let lands = hand
+            .iter()
+            .filter(|c| matches!(c, GoldfishCard::Land))
+            .count();
+        if (2..=5).contains(&lands) || mulligans == MAX_MULLIGANS {
+            break hand;
+        }
+        mulligans += 1;
+    };
+    // Bottom the costliest non-lands first.
+    hand.sort_by_key(|card| match card {
+        GoldfishCard::Land => (1, 0),
+        GoldfishCard::Ramp { mana_value } | GoldfishCard::Spell { mana_value } => {
+            (0, u32::MAX - mana_value)
+        }
+    });
+    let bottomed: Vec<GoldfishCard> = hand
+        .drain(..cards_to_bottom(mulligans).min(hand.len()))
+        .collect();
+    let mut draws = deck.into_iter().skip(OPENING_HAND).chain(bottomed);
+
+    let (mut lands, mut rocks, mut commander_turn) = (0, 0, None);
+    let mut lands_after_turn = [0; GOLDFISH_TURNS];
+    for turn in 1..=GOLDFISH_TURNS as u32 {
+        // CR 103.8c: in a multiplayer game nobody skips their first draw.
+        hand.extend(draws.next());
+        if let Some(at) = hand.iter().position(|c| matches!(c, GoldfishCard::Land)) {
+            hand.swap_remove(at);
+            lands += 1;
+        }
+        let mut available = lands + rocks;
+        if commander_turn.is_none() && available >= commander_mana_value {
+            commander_turn = Some(turn);
+            available -= commander_mana_value;
+        }
+        // Cheapest ramp first; it makes mana from the next turn (CR 302.6 for dorks).
+        hand.sort_by_key(|card| match card {
+            GoldfishCard::Ramp { mana_value } => *mana_value,
+            _ => u32::MAX,
+        });
+        while let Some(GoldfishCard::Ramp { mana_value }) = hand.first().copied() {
+            if mana_value > available {
+                break;
+            }
+            hand.remove(0);
+            available -= mana_value;
+            rocks += 1;
+        }
+        lands_after_turn[turn as usize - 1] = lands;
+    }
+    GoldfishGame {
+        mulligans,
+        commander_turn,
+        lands_after_turn,
+    }
 }
 
 /// The outcome of one AI pod game.
@@ -159,5 +386,76 @@ mod tests {
                 ..Default::default()
             }
         );
+    }
+
+    fn goldfish_rates(library: &[GoldfishCard], commander_mana_value: u32) -> GoldfishRates {
+        goldfish_rates_for_library(library, commander_mana_value, 2_000, 7)
+    }
+
+    #[test]
+    fn first_mulligan_is_free_and_later_ones_bottom_one_card_each() {
+        assert_eq!(cards_to_bottom(0), 0);
+        assert_eq!(cards_to_bottom(1), 0);
+        assert_eq!(cards_to_bottom(2), 1);
+        assert_eq!(cards_to_bottom(3), 2);
+    }
+
+    #[test]
+    fn an_all_land_deck_always_mulligans_and_casts_a_three_drop_commander_on_turn_three() {
+        let rates = goldfish_rates(&[GoldfishCard::Land; 99], 3);
+        assert_eq!(rates.mulligan_rate, 1.0);
+        assert_eq!(rates.commander_by_turn[1], 0.0);
+        assert_eq!(rates.commander_by_turn[2], 1.0);
+        assert_eq!(rates.median_commander_turn, Some(3));
+        assert_eq!(rates.four_lands_by_turn_four, 1.0);
+        assert_eq!(rates.two_or_fewer_lands_on_turn_three, 0.0);
+    }
+
+    #[test]
+    fn mana_rocks_bring_a_six_drop_commander_out_sooner_than_spells_of_the_same_cost() {
+        let mut ramp = vec![GoldfishCard::Land; 40];
+        let mut spells = ramp.clone();
+        ramp.extend([GoldfishCard::Ramp { mana_value: 1 }; 59]);
+        spells.extend([GoldfishCard::Spell { mana_value: 1 }; 59]);
+        let with_ramp = goldfish_rates(&ramp, 6);
+        let without = goldfish_rates(&spells, 6);
+        assert!(with_ramp.commander_by_turn[5] > without.commander_by_turn[5] + 0.2);
+        assert!(with_ramp
+            .commander_by_turn
+            .windows(2)
+            .all(|pair| pair[0] <= pair[1]));
+    }
+
+    #[test]
+    fn goldfish_reads_lands_ramp_and_commander_cost_from_the_card_database() {
+        let mut main_deck = vec!["Forest".to_string(); 38];
+        main_deck.extend(
+            [
+                "Llanowar Elves",
+                "Sol Ring",
+                "Grizzly Bears",
+                "Not A Real Card",
+            ]
+            .map(String::from),
+        );
+        let deck = PlayerDeckList {
+            commander: vec!["Grizzly Bears".into()],
+            main_deck,
+            ..Default::default()
+        };
+        let result = goldfish(shared_integration_card_db(), &deck).expect("deck has a commander");
+        assert_eq!((result.library, result.lands, result.ramp), (41, 38, 2));
+        assert_eq!(result.commander_mana_value, 2);
+        assert_eq!(result.unknown, vec!["Not A Real Card".to_string()]);
+        assert_eq!(result.rates.commander_by_turn.len(), GOLDFISH_TURNS);
+    }
+
+    #[test]
+    fn goldfish_needs_a_commander() {
+        let deck = PlayerDeckList {
+            main_deck: vec!["Forest".into(); 60],
+            ..Default::default()
+        };
+        assert!(goldfish(shared_integration_card_db(), &deck).is_none());
     }
 }

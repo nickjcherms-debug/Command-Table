@@ -2391,6 +2391,19 @@ pub fn deck_color_sources_for_deck(deck_js: JsValue) -> Result<JsValue, JsError>
     Ok(to_js(&deck_color_sources_inner(&deck)))
 }
 
+/// Deck Lab goldfish odds (mulligans, land drops, commander turn) for a
+/// commander deck; `null` without a commander or before the card DB loads.
+#[wasm_bindgen]
+pub fn goldfish_for_deck(deck_js: JsValue) -> Result<JsValue, JsError> {
+    let deck: PlayerDeckList = serde_wasm_bindgen::from_value(deck_js)
+        .map_err(|e| JsError::new(&format!("invalid deck: {e}")))?;
+    let result = CARD_DB.with(|cell| {
+        let db = cell.borrow();
+        phase_ai::deck_lab::goldfish(db.as_ref()?, &deck)
+    });
+    Ok(to_js(&result))
+}
+
 fn deck_color_sources_inner(deck: &PlayerDeckList) -> Option<phase_ai::deck_lab::ColorSources> {
     CARD_DB.with(|cell| {
         let db = cell.borrow();

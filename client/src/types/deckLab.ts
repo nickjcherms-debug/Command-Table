@@ -11,6 +11,27 @@ export interface ColorSources {
   unknown: string[];
 }
 
+export interface GoldfishRates {
+  games: number;
+  /** Shares of games, 0 to 1. */
+  mulligan_rate: number;
+  /** Index t: commander cast by turn t + 1. */
+  commander_by_turn: number[];
+  median_commander_turn: number | null;
+  four_lands_by_turn_four: number;
+  two_or_fewer_lands_on_turn_three: number;
+}
+
+/** The engine's solitaire model of a commander deck: no opponents. */
+export interface Goldfish {
+  library: number;
+  lands: number;
+  ramp: number;
+  commander_mana_value: number;
+  unknown: string[];
+  rates: GoldfishRates;
+}
+
 export interface PodGame {
   /** The winning seat (0 is the deck under test), or null for a draw or a capped game. */
   winner: number | null;
@@ -23,6 +44,23 @@ const isWubrg = (value: unknown): value is Wubrg =>
 export function isColorSources(value: unknown): value is ColorSources {
   const v = value as ColorSources | null;
   return !!v && isWubrg(v.sources) && isWubrg(v.pips) && Array.isArray(v.unknown) && v.unknown.every((name) => typeof name === "string");
+}
+
+const isShare = (n: unknown): n is number => typeof n === "number" && n >= 0 && n <= 1;
+
+export function isGoldfish(value: unknown): value is Goldfish {
+  const v = value as Goldfish | null;
+  const r = v?.rates;
+  return (
+    !!v &&
+    !!r &&
+    [v.library, v.lands, v.ramp, v.commander_mana_value, r.games].every(Number.isInteger) &&
+    Array.isArray(v.unknown) &&
+    [r.mulligan_rate, r.four_lands_by_turn_four, r.two_or_fewer_lands_on_turn_three].every(isShare) &&
+    Array.isArray(r.commander_by_turn) &&
+    r.commander_by_turn.every(isShare) &&
+    (r.median_commander_turn === null || Number.isInteger(r.median_commander_turn))
+  );
 }
 
 export function isPodGame(value: unknown): value is PodGame {

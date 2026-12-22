@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 
 import type { GameFormat } from "../adapter/types";
 import { CardImage } from "../components/card/CardImage";
+import { ColorSourcesPanel, GoldfishPanel, WinRatePanel } from "../components/deck-lab/DeckLabPanels";
 import { BracketAuditPanel } from "../components/deck-builder/BracketAuditPanel";
 import { classifyByType, TYPE_GROUP_ORDER, type TypeGroup } from "../components/deck-builder/deckGrouping";
 import { DeckSignalsPanel } from "../components/deck-builder/DeckSignalsPanel";
@@ -11,6 +12,7 @@ import { ManaCurve } from "../components/deck-builder/ManaCurve";
 import { loadSavedDeck, loadSavedDeckBracket, loadSavedDeckComboDeclaration, loadSavedDeckFormat } from "../constants/storage";
 import { useBracketEstimate } from "../hooks/useBracketEstimate";
 import { useDeckCardData } from "../hooks/useDeckCardData";
+import { useDeckLabReadings, usePodBatch } from "../hooks/useDeckLab";
 import { useDeckSignals } from "../hooks/useDeckSignals";
 import { commanderNames } from "../services/deckParser";
 import { drawHand, landCountOdds } from "../services/deckLab/sampleHand";
@@ -45,6 +47,9 @@ function DeckLab({ name, deck, onOpenBuilder }: { name: string; deck: NonNullabl
   const commanders = useMemo(() => commanderNames(deck.commander), [deck.commander]);
   const format = (loadSavedDeckFormat(name) ?? (commanders.length > 0 ? "Commander" : undefined)) as GameFormat | undefined;
   const manualBracket = loadSavedDeckBracket(name);
+  const comboDeclaration = useMemo(() => loadSavedDeckComboDeclaration(name), [name]);
+  const { colorSources, goldfish } = useDeckLabReadings(deck, commanders);
+  const pods = usePodBatch(deck, manualBracket, comboDeclaration);
 
   const { cardDataCache } = useDeckCardData([...commanders, ...deck.main.map((entry) => entry.name)]);
   const { signals, outcome: signalsOutcome } = useDeckSignals({ deck, commanders, format });
@@ -53,7 +58,7 @@ function DeckLab({ name, deck, onOpenBuilder }: { name: string; deck: NonNullabl
     commanders,
     format,
     declaredTier: manualBracket === null ? null : BRACKET_TIER_BY_NUMERIC[manualBracket],
-    comboDeclaration: loadSavedDeckComboDeclaration(name),
+    comboDeclaration,
   });
 
   const total = commanders.length + deck.main.reduce((sum, entry) => sum + entry.count, 0);
@@ -167,6 +172,25 @@ function DeckLab({ name, deck, onOpenBuilder }: { name: string; deck: NonNullabl
             <DeckSignalsPanel signals={signals} emptyReason={emptyReason} />
           </section>
         </div>
+
+        <div className="grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
+          <section aria-labelledby="lab-goldfish" className={panel}>
+            <h2 id="lab-goldfish" className={heading}>{t("lab.goldfish")}</h2>
+            <GoldfishPanel goldfish={goldfish} />
+          </section>
+
+          <section aria-labelledby="lab-colors" className={panel}>
+            <h2 id="lab-colors" className={heading}>{t("lab.colorSources")}</h2>
+            <ColorSourcesPanel sources={colorSources} />
+          </section>
+        </div>
+
+        {commanders.length > 0 && (
+          <section aria-labelledby="lab-winrate" className={panel}>
+            <h2 id="lab-winrate" className={heading}>{t("lab.winRate")}</h2>
+            <WinRatePanel games={pods.games} state={pods.state} onRun={pods.run} onStop={pods.stop} />
+          </section>
+        )}
 
         <section aria-labelledby="lab-bracket" className={panel}>
           <h2 id="lab-bracket" className={heading}>{t("lab.bracket")}</h2>
