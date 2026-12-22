@@ -13,6 +13,8 @@ import { useFabMatch } from "./useFabMatch";
 import { GameEmblem } from "../../components/brand/Emblems";
 import { GameLoading } from "../../components/chrome/GameLoading";
 import { GameShell } from "../../components/chrome/GameShell";
+import { GameReportButton } from "../shared/report/GameReportButton";
+import { reportableCards } from "../shared/report/reportableCards";
 
 type Mode = "ai" | "local" | "online";
 
@@ -46,6 +48,7 @@ export function FabPage() {
   const { t: tOnline } = useTranslation("online");
   const memberName = useMemberStore((s) => s.member?.displayName) ?? "";
   const engine = useFabMatch();
+  const reportCards = useMemo(() => reportableCards(engine.cards, (card) => ({ name: card.name, text: card.text })), [engine.cards]);
   const { t: tDecks } = useTranslation("decks");
   const [savedDecks, setSavedDecks] = useState(() => loadGameDecks("fab"));
   const legalSaved = savedDecks.filter((deck) => deck.legal);
@@ -128,7 +131,10 @@ export function FabPage() {
           Flesh and Blood <span className="align-middle text-xs text-[#eee3dc]/70">{t("preview")}</span>
         </h1>
         {playing ? (
-          <button type="button" onClick={() => void leave()} className="min-h-11 text-sm text-[#ff8a7f] hover:text-white">{t("leave")}</button>
+          <div className="flex items-center gap-3">
+            <GameReportButton game="fab" cards={reportCards} className="text-[13px]" />
+            <button type="button" onClick={() => void leave()} className="min-h-11 text-sm text-[#ff8a7f] hover:text-white">{t("leave")}</button>
+          </div>
         ) : (
           <span className="w-12" />
         )}

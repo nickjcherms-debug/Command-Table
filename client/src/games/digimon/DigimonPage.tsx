@@ -13,6 +13,8 @@ import { useDigimonMatch } from "./useDigimonMatch";
 import { GameEmblem } from "../../components/brand/Emblems";
 import { GameLoading } from "../../components/chrome/GameLoading";
 import { GameShell } from "../../components/chrome/GameShell";
+import { GameReportButton } from "../shared/report/GameReportButton";
+import { reportableCards } from "../shared/report/reportableCards";
 
 type Mode = "ai" | "local" | "online";
 
@@ -72,6 +74,14 @@ export function DigimonPage() {
   const { t } = useTranslation("digimon");
   const memberName = useMemberStore((s) => s.member?.displayName) ?? "";
   const engine = useDigimonMatch();
+  const reportCards = useMemo(
+    () =>
+      reportableCards(engine.cards, (card) => ({
+        name: card.name,
+        text: [card.effectText, card.inheritedEffectText, card.securityEffectText].filter(Boolean).join("\n") || null,
+      })),
+    [engine.cards],
+  );
   // The member's legal saved decks (deck builder), offered alongside the prebuilt ones.
   const decks = useMemo<PrebuiltDeck[]>(
     () => [
@@ -147,7 +157,7 @@ export function DigimonPage() {
           <GameEmblem game="digimon" size={36} />
           DIGIMON_
         </h1>
-        <span className="w-24" />
+        {playing ? <GameReportButton game="digimon" cards={reportCards} className="text-[13px] text-[#39ff88]" /> : <span className="w-24" />}
       </header>
 
       {engine.status === "loading" && <GameLoading game="digimon" label={t("loadingEngine")} />}

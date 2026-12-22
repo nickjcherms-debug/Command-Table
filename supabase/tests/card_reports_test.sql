@@ -68,3 +68,16 @@ do $$ begin
   assert (select count(*) from public.card_reports) = 20, 'owner sees every report';
 end $$;
 reset role;
+
+-- Other games send the card's own text with the report; the nightly job gets it back.
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+select public.report_card('lorcana', 'Elsa - Spirit of Winter', 'ELS-1', '', 'game', '', 3, 'vs AI', null, null,
+  'shift cost 7', '', 'Shift 6 DEEP FREEZE When you play this character, exert up to 2 chosen characters.');
+reset role;
+create temp table claimed_text as
+  select * from public.report_worker_claim((select key from private.report_worker));
+do $$ begin
+  assert (select card_text from claimed_text where game = 'lorcana') like 'Shift 6%', 'the claim carries the card text';
+  assert (select card_text from public.card_reports where card_name = 'Mana Drain') = '', 'Magic reports leave it empty';
+end $$;

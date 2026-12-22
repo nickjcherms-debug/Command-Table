@@ -13,6 +13,8 @@ import { useSwuMatch } from "./useSwuMatch";
 import { GameEmblem } from "../../components/brand/Emblems";
 import { GameLoading } from "../../components/chrome/GameLoading";
 import { GameShell } from "../../components/chrome/GameShell";
+import { GameReportButton } from "../shared/report/GameReportButton";
+import { reportableCards } from "../shared/report/reportableCards";
 
 type Mode = "ai" | "local" | "online";
 
@@ -44,6 +46,7 @@ export function SwuPage() {
   const { t: tDecks } = useTranslation("decks");
   const memberName = useMemberStore((s) => s.member?.displayName) ?? "";
   const engine = useSwuMatch();
+  const reportCards = useMemo(() => reportableCards(engine.cards, (card) => ({ name: card.subtitle ? `${card.title}, ${card.subtitle}` : card.title, text: [card.text, card.deployBox, card.epicAction].filter(Boolean).join("\n") || null })), [engine.cards]);
   const [setup, setSetup] = useState<Setup>({ mode: "ai", leaders: [RANDOM, RANDOM], decks: [RANDOM, RANDOM] });
   const [savedDecks, setSavedDecks] = useState(() => loadGameDecks("swu"));
   const legalDecks = savedDecks.filter((deck) => deck.legal);
@@ -126,7 +129,10 @@ export function SwuPage() {
           Star Wars: Unlimited <span className="align-middle text-xs text-[#e8ecf4]/70">{t("preview")}</span>
         </h1>
         {playing ? (
-          <button type="button" onClick={() => void leave()} className="min-h-11 text-sm text-[#ffd166] hover:text-white">{t("leave")}</button>
+          <div className="flex items-center gap-3">
+            <GameReportButton game="swu" cards={reportCards} className="text-[13px]" />
+            <button type="button" onClick={() => void leave()} className="min-h-11 text-sm text-[#ffd166] hover:text-white">{t("leave")}</button>
+          </div>
         ) : (
           <span className="w-12" />
         )}
