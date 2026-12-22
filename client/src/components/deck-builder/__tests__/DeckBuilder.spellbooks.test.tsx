@@ -130,6 +130,31 @@ describe("Spellbooks deck builder layout", () => {
     expect(rail.querySelector("#deck-spellbook-strip")!.className).toContain("md:hidden");
   });
 
+  it("folds the deck banner away while scrolling the cards, and only when there is room to scroll", async () => {
+    const { container } = renderBuilder();
+    await waitFor(() => expect(screen.getByRole("textbox", { name: "Deck name" })).toHaveValue("Deck A"));
+    const scroller = container.querySelector("[data-deck-scroll]")!.querySelector<HTMLElement>(".h-full.overflow-y-auto")!;
+    const scrollTo = (top: number, scrollHeight: number) => {
+      Object.defineProperty(scroller, "scrollHeight", { configurable: true, value: scrollHeight });
+      Object.defineProperty(scroller, "clientHeight", { configurable: true, value: 400 });
+      scroller.scrollTop = top;
+      fireEvent.scroll(scroller);
+    };
+    expect(container.querySelector("[data-deck-banner]")).not.toBeNull();
+
+    scrollTo(120, 420); // a short deck: folding the banner would leave nothing to scroll
+    expect(container.querySelector("[data-deck-banner]")).not.toBeNull();
+
+    scrollTo(120, 2000);
+    expect(container.querySelector("[data-deck-banner]")).toBeNull();
+    // Folding must not remount the scroller, or the player would be thrown back to the top.
+    expect(scroller.isConnected).toBe(true);
+    scrollTo(30, 2000); // still scrolled: stays folded
+    expect(container.querySelector("[data-deck-banner]")).toBeNull();
+    scrollTo(0, 2000);
+    expect(container.querySelector("[data-deck-banner]")).not.toBeNull();
+  });
+
   it("offers Playtest vs AI only for a saved, unchanged deck and opens setup with it", async () => {
     renderBuilder();
     const nameInput = await screen.findByRole("textbox", { name: "Deck name" });

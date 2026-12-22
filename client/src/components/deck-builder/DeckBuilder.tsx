@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type UIEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
@@ -393,6 +393,15 @@ export function DeckBuilder({
     });
   }, []);
   const [searchOpen, setSearchOpen] = useState(readSearchOpen);
+  // While the cards are scrolled, the deck banner and supplementary row fold away
+  // so the cards get the height; back at the top they return.
+  const [deckScrolled, setDeckScrolled] = useState(false);
+  const handleDeckScroll = useCallback((event: UIEvent<HTMLElement>) => {
+    const scroller = event.target as HTMLElement;
+    // Fold only with room to spare, or folding would end the scroll and bring the banner straight back.
+    const room = scroller.scrollHeight - scroller.clientHeight;
+    setDeckScrolled((folded) => (folded ? scroller.scrollTop > 8 : scroller.scrollTop > 48 && room > 240));
+  }, []);
   const toggleSearch = useCallback(() => {
     setSearchOpen((open) => {
       writeSearchOpen(!open);
@@ -748,7 +757,7 @@ export function DeckBuilder({
             </div>
           ) : (
           <>
-          <DeckBanner
+          {!deckScrolled && <DeckBanner
             deckName={deckName}
             formatLabel={formatMetadata(format)?.label ?? format}
             commander={commanderEntry}
@@ -761,7 +770,7 @@ export function DeckBuilder({
             colorDistribution={colorDistribution}
             defaultPrinting={organizer.defaultPrinting}
             onSetDefaultPrinting={handleSetDefault}
-          />
+          />}
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/8 px-3 py-2">
             <div className="flex items-center gap-2">
               {isNarrow && (
@@ -897,7 +906,7 @@ export function DeckBuilder({
             />
           )}
 
-          <div className="min-h-0 flex-1 overflow-hidden">
+          <div data-deck-scroll className="min-h-0 flex-1 overflow-hidden" onScrollCapture={handleDeckScroll}>
             {searchActive && isNarrow ? (
               <div className="thin-scrollbar h-full overflow-y-auto pb-16">
                 <CardGrid
@@ -956,11 +965,11 @@ export function DeckBuilder({
                       ))}
                     </div>
                   )}
-                  <SupplementaryDeckEditor
+                  {!deckScrolled && <SupplementaryDeckEditor
                     deck={deck}
                     onAdd={handleAddSupplementary}
                     onRemove={handleRemoveSupplementary}
-                  />
+                  />}
                   <div className="min-h-0 flex-1 overflow-hidden">
                     {deckView === "list" ? (
                       <div className="thin-scrollbar h-full overflow-y-auto px-3 pt-3 pb-16">
