@@ -23,5 +23,9 @@
   "swuPlaceholder": "Incolla un'esportazione SWUDB (JSON)",
   "lorcanaPlaceholder": "Una carta per riga, es. 4 Mickey Mouse - Brave Little Tailor",
   "gundamPlaceholder": "Una carta per riga, es. 4 ST01-005 (anche le risorse: 10 R-001)",
-  "fabPlaceholder": "Un'esportazione FaBrary: Hero: Nome, poi righe come 3x Card Name (red)"
+  "fabPlaceholder": "Un'esportazione FaBrary: Hero: Nome, poi righe come 3x Card Name (red)",
+  "use": "Usa",
+  "useNamed": "Usa {{name}}",
+  "saveCurrent": "Salva il mazzo dell'editor",
+  "onepiecePlaceholder": "Lista One Piece, ad es.\nLeader: OP01-001\n4x OP01-016"
 }

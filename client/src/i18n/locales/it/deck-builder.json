@@ -465,7 +465,6 @@
     "groupBy": "Raggruppa per",
     "groupCategory": "Categoria",
     "hasNotes": "Ha note",
-    "hidePanel": "Nascondi pannello",
     "inSection": "In: {{section}}",
     "label": "Etichetta",
     "labelPlaceholder": "Testo etichetta (facoltativo)",
@@ -505,7 +504,6 @@
     "setCode": "Codice set",
     "setCodePlaceholder": "SET",
     "setPrimary": "Imposta come principale",
-    "showPanel": "Mostra pannello",
     "untitled": "Mazzo senza nome",
     "view": "Vista",
     "labelColor": {

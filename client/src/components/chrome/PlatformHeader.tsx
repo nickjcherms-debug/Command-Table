@@ -5,19 +5,19 @@ import { Link } from "react-router";
 import { useCloudSyncStore } from "../../stores/cloudSyncStore";
 import { useMemberStore } from "../../stores/memberStore";
 import { CommandTableLogo, CommandTableMark } from "../brand/Emblems";
-import { DecksNavIcon, HomeIcon, OnlineNavIcon } from "./navIcons";
+import { HomeIcon, OnlineNavIcon } from "./navIcons";
 
-export type PlatformSection = "games" | "decks" | "online";
+// No platform-wide decks link: each game's decks are reached only inside that game.
+export type PlatformSection = "games" | "online";
 
 const SECTIONS = [
   { key: "games", path: "/", labelKey: "nav.games", Icon: HomeIcon },
-  { key: "decks", path: "/my-decks", labelKey: "nav.decks", Icon: DecksNavIcon },
   { key: "online", path: "/multiplayer", labelKey: "nav.online", Icon: OnlineNavIcon },
 ] as const;
 
 /**
  * The platform's top bar, the same on the hub, Magic and every other game:
- * the CommandTable mark, the three platform destinations and the account menu.
+ * the CommandTable mark, the platform destinations (games and online play) and the account menu.
  * Each game keeps its own bar below it.
  */
 export function PlatformHeader({ current }: { current?: PlatformSection }) {

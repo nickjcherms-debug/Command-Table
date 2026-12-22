@@ -16,6 +16,14 @@ describe("gameDecks", () => {
     expect(loadGameDecks("lorcana")).toHaveLength(1);
   });
 
+  it("never lets one game's portal overwrite or delete another game's deck", () => {
+    saveGameDeck({ id: "same", game: "lorcana", name: "Lorcana deck", text: "60 x", legal: true }, 1);
+    saveGameDeck({ id: "same", game: "swu", name: "SWU deck", text: "{}", legal: true }, 2);
+    expect(loadGameDecks("lorcana").map((d) => d.name)).toEqual(["Lorcana deck"]);
+    expect(deleteGameDeck("swu", "same")).toEqual([]);
+    expect(loadGameDecks("lorcana").map((d) => d.name)).toEqual(["Lorcana deck"]);
+  });
+
   it("drops malformed entries instead of failing", () => {
     expect(parseGameDecks("not json")).toEqual([]);
     expect(parseGameDecks(JSON.stringify([deck("a", 1), { id: 3 }]))).toHaveLength(1);
@@ -26,5 +34,10 @@ describe("gameDecks", () => {
       mergeGameDecks(JSON.stringify([deck("a", 5), deck("b", 1)]), JSON.stringify([deck("a", 2), deck("c", 1)])),
     );
     expect(merged.map((d) => `${d.id}:${d.updatedAt}`).sort()).toEqual(["a:5", "b:1", "c:1"]);
+  });
+
+  it("keeps two games' decks that share an id when merging devices", () => {
+    const merged = parseGameDecks(mergeGameDecks(JSON.stringify([deck("a", 5, "swu")]), JSON.stringify([deck("a", 9, "lorcana")])));
+    expect(merged.map((d) => d.game).sort()).toEqual(["lorcana", "swu"]);
   });
 });

@@ -4,35 +4,59 @@
     {
       "id": "mtg",
       "name": "Magic: The Gathering",
-      "rules": { "page": "https://magic.wizards.com/en/rules", "watch": "links", "pattern": "MagicCompRules[ %0-9A-Za-z]*\\.txt", "signature": null },
+      "rules": {
+        "page": "https://magic.wizards.com/en/rules",
+        "watch": "links",
+        "pattern": "MagicCompRules[ %0-9A-Za-z]*\\.txt",
+        "signature": "MagicCompRules 20261106.txt"
+      },
       "cards": "MTGJSON + Scryfall (scripts/, deploy workflow)",
       "engine": "crates/engine"
     },
     {
       "id": "lorcana",
       "name": "Disney Lorcana",
-      "rules": { "page": "https://www.disneylorcana.com/en-US/resources", "watch": "links", "pattern": "CRUpdate_EN_[A-Za-z0-9-]+\\.pdf", "signature": null },
+      "rules": {
+        "page": "https://www.disneylorcana.com/en-US/resources",
+        "watch": "links",
+        "pattern": "CRUpdate_EN_[A-Za-z0-9-]+\\.pdf",
+        "signature": "CRUpdate_EN_Oct-2026.pdf"
+      },
       "cards": "Lorcast API",
       "engine": "games/lorcana"
     },
     {
       "id": "onepiece",
       "name": "One Piece Card Game",
-      "rules": { "page": "https://en.onepiece-cardgame.com/rules/", "watch": "links", "pattern": "rule_comprehensive\\.pdf\\?\\d+", "signature": null },
+      "rules": {
+        "page": "https://en.onepiece-cardgame.com/rules/",
+        "watch": "links",
+        "pattern": "rule_comprehensive\\.pdf\\?\\d+",
+        "signature": "rule_comprehensive.pdf?20260828"
+      },
       "cards": "Official card list",
       "engine": "client/src/games/onepiece/engine"
     },
     {
       "id": "digimon",
       "name": "Digimon Card Game",
-      "rules": { "page": "https://world.digimoncard.com/rule/", "watch": "links", "pattern": "general_rule\\.pdf\\?\\d+", "signature": null },
+      "rules": {
+        "page": "https://world.digimoncard.com/rule/",
+        "watch": "links",
+        "pattern": "general_rule\\.pdf\\?\\d+",
+        "signature": "general_rule.pdf?20261120"
+      },
       "cards": "Aegis (games/digimon)",
       "engine": "games/digimon"
     },
     {
       "id": "fab",
       "name": "Flesh and Blood",
-      "rules": { "page": "https://rules.fabtcg.com/txt/latest/en-fab-cr.txt", "watch": "hash", "signature": null },
+      "rules": {
+        "page": "https://rules.fabtcg.com/txt/latest/en-fab-cr.txt",
+        "watch": "hash",
+        "signature": "6000ebf27552ce22"
+      },
       "cards": "the-fab-cube data as pinned by the engine (games/fab writes fab-cards.json)",
       "engine": "games/fab"
     },
@@ -51,7 +75,12 @@
     {
       "id": "gundam",
       "name": "Gundam Card Game",
-      "rules": { "page": "https://www.gundam-gcg.com/en/rules", "watch": "links", "pattern": "comprehensiverules_en\\.pdf\\?\\d+", "signature": null },
+      "rules": {
+        "page": "https://www.gundam-gcg.com/en/rules",
+        "watch": "links",
+        "pattern": "comprehensiverules_en\\.pdf\\?\\d+",
+        "signature": "comprehensiverules_en.pdf?261016"
+      },
       "cards": "Official card list as pinned by the engine (games/gundam writes gundam-cards.json)",
       "engine": "games/gundam"
     }

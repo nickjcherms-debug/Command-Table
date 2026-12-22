@@ -71,9 +71,9 @@ describe("AppShell settings focus restoration", () => {
 
   it("opens Data from the deck search row and returns focus to Sleeve", async () => {
     const { chromeSettings } = renderShell(<DeckBuilderPage />);
-    // Wide screens keep the search filters open in their own rail, so the deck
-    // row starts with Sleeves (the Search toggle exists only on phones).
-    expect(screen.getByRole("complementary", { name: "Search the archives" })).toBeInTheDocument();
+    // Wide screens put the search filters in a drop-down bar across the top, so
+    // the deck row starts with Sleeves (the Search toggle exists only on phones).
+    expect(screen.getByRole("search", { name: "Search the archives" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Search" })).not.toBeInTheDocument();
     const sleeve = screen.getByRole("button", { name: "Sleeves" });
     const deckPanel = screen.getByRole("tabpanel", { name: /deck/i });

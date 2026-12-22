@@ -145,7 +145,7 @@ export function DigimonDecksPage() {
     `min-h-9 rounded border px-2.5 text-xs ${active ? "border-[#39ff88] bg-[#0f2a1c] text-[#d9ffe9]" : "border-[#1f3a2c] text-[#8fd1aa] hover:border-[#2f6b4c]"}`;
 
   return (
-    <GameShell current="decks">
+    <GameShell current="games">
     <div className="flex-1 bg-[#05080a] text-[#d9ffe9]">
       <header className="flex min-h-14 items-center justify-between gap-3 border-b border-[#1f3a2c] px-4">
         <Link to="/digimon" className="text-sm text-[#8fd1aa] no-underline hover:text-white">← {t("decks.backToPlay")}</Link>

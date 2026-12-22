@@ -465,7 +465,6 @@
     "groupBy": "Agrupar por",
     "groupCategory": "Categoria",
     "hasNotes": "Tem notas",
-    "hidePanel": "Ocultar painel",
     "inSection": "Em: {{section}}",
     "label": "Etiqueta",
     "labelPlaceholder": "Texto da etiqueta (opcional)",
@@ -505,7 +504,6 @@
     "setCode": "Código da coleção",
     "setCodePlaceholder": "SET",
     "setPrimary": "Definir como principal",
-    "showPanel": "Mostrar painel",
     "untitled": "Deck sem nome",
     "view": "Visualização",
     "labelColor": {

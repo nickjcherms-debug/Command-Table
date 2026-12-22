@@ -465,7 +465,6 @@
     "groupBy": "Grupuj według",
     "groupCategory": "Kategoria",
     "hasNotes": "Ma notatki",
-    "hidePanel": "Ukryj panel",
     "inSection": "W: {{section}}",
     "label": "Etykieta",
     "labelPlaceholder": "Tekst etykiety (opcjonalnie)",
@@ -505,7 +504,6 @@
     "setCode": "Kod dodatku",
     "setCodePlaceholder": "SET",
     "setPrimary": "Ustaw jako główną",
-    "showPanel": "Pokaż panel",
     "untitled": "Talia bez nazwy",
     "view": "Widok",
     "labelColor": {

@@ -465,7 +465,6 @@
     "groupBy": "分组方式",
     "groupCategory": "分类",
     "hasNotes": "有备注",
-    "hidePanel": "隐藏面板",
     "inSection": "位于：{{section}}",
     "label": "标签",
     "labelPlaceholder": "标签文字（可选）",
@@ -505,7 +504,6 @@
     "setCode": "系列代码",
     "setCodePlaceholder": "SET",
     "setPrimary": "设为主分类",
-    "showPanel": "显示面板",
     "untitled": "未命名套牌",
     "view": "视图",
     "labelColor": {

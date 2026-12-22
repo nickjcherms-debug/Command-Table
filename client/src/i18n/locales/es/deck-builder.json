@@ -465,7 +465,6 @@
     "groupBy": "Agrupar por",
     "groupCategory": "Categoría",
     "hasNotes": "Tiene notas",
-    "hidePanel": "Ocultar panel",
     "inSection": "En: {{section}}",
     "label": "Etiqueta",
     "labelPlaceholder": "Texto de la etiqueta (opcional)",
@@ -505,7 +504,6 @@
     "setCode": "Código de edición",
     "setCodePlaceholder": "SET",
     "setPrimary": "Fijar como principal",
-    "showPanel": "Mostrar panel",
     "untitled": "Mazo sin nombre",
     "view": "Vista",
     "labelColor": {

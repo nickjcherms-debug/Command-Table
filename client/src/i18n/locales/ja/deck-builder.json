@@ -465,7 +465,6 @@
     "groupBy": "グループ",
     "groupCategory": "カテゴリー",
     "hasNotes": "メモあり",
-    "hidePanel": "パネルを隠す",
     "inSection": "場所：{{section}}",
     "label": "ラベル",
     "labelPlaceholder": "ラベルのテキスト（任意）",
@@ -505,7 +504,6 @@
     "setCode": "セットコード",
     "setCodePlaceholder": "SET",
     "setPrimary": "メインに設定",
-    "showPanel": "パネルを表示",
     "untitled": "無題のデッキ",
     "view": "表示",
     "labelColor": {
