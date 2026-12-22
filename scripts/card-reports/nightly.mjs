@@ -3,7 +3,7 @@
 //
 //   1. sync:   moves each report's status along with its GitHub issue
 //              (label `fixing` → fixing, `needs-owner` → needs_owner,
-//              closed as completed → fixed, closed as not planned → not_a_bug).
+//              verified merge → fixed, closed as not planned → not_a_bug).
 //   2. triage: claims new reports from Supabase, has the commandtable-reports
 //              Worker (Workers AI + Scryfall) check them, and files one issue
 //              per confirmed card (label `card-report`) for the midnight fixer
@@ -11,6 +11,8 @@
 //
 // `--sync-only` skips step 2. Needs REPORT_WORKER_KEY, GITHUB_TOKEN and
 // GITHUB_REPOSITORY. Player notes go into issues as quoted data only.
+
+import { verifiedRepair } from "./proof.mjs";
 
 const SUPABASE_URL = "https://qqbnemcntgaycgfyesxg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_e0mmox7t_Fuelc5ZGI72wA_pdhaWJPW"; // public by design
@@ -44,13 +46,16 @@ async function gh(method, path, body) {
   return res.status === 204 ? null : res.json();
 }
 
-const update = (ids, status, verdict = null, issue = null) =>
-  rpc("report_worker_update", { p_ids: ids, p_status: status, p_verdict: verdict, p_issue: issue, p_pr: null });
+const update = (ids, status, verdict = null, issue = null, pr = null) =>
+  rpc("report_worker_update", { p_ids: ids, p_status: status, p_verdict: verdict, p_issue: issue, p_pr: pr });
 
-export function statusFromIssue(issue) {
-  if (issue.state === "closed") return issue.state_reason === "not_planned" ? "not_a_bug" : "fixed";
+export function statusFromIssue(issue, proof = null) {
   const labels = issue.labels.map((l) => (typeof l === "string" ? l : l.name));
   if (labels.includes("needs-owner")) return "needs_owner";
+  if (issue.state === "closed") {
+    if (issue.state_reason === "not_planned") return "not_a_bug";
+    return proof && issue.state_reason === "completed" ? "fixed" : "needs_owner";
+  }
   if (labels.includes("fixing")) return "fixing";
   return "confirmed";
 }
@@ -59,9 +64,12 @@ async function sync() {
   const open = await rpc("report_worker_open", {});
   const byIssue = Map.groupBy(open, (r) => r.issue_number);
   for (const [number, rows] of byIssue) {
-    const status = statusFromIssue(await gh("GET", `/issues/${number}`));
+    const issue = await gh("GET", `/issues/${number}`);
+    const proof = issue.state === "closed" && issue.state_reason === "completed"
+      ? await verifiedRepair(issue, path => gh("GET", path), repo) : null;
+    const status = statusFromIssue(issue, proof);
     const changed = rows.filter((r) => r.status !== status).map((r) => r.id);
-    if (changed.length) await update(changed, status);
+    if (changed.length) await update(changed, status, null, null, status === "fixed" ? proof : null);
   }
 }
 
@@ -164,6 +172,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.error("REPORT_WORKER_KEY, GITHUB_TOKEN and GITHUB_REPOSITORY are required");
     process.exit(1);
   }
-  await sync();
+  try { await sync(); } catch (error) { console.error(error); process.exitCode = 1; }
   if (!process.argv.includes("--sync-only")) await triage();
 }
