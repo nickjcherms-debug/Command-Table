@@ -268,6 +268,13 @@ jobs:
           pnpm install --frozen-lockfile
           node build.mjs --client
 
+      # The One Piece card list from TCGCSV (TCGplayer's catalog mirror, category 68).
+      # deploy-cf.sh moves it to R2. Optional: if TCGCSV is down or changed shape,
+      # the deploy goes on and One Piece keeps its demo cards.
+      - name: One Piece card list
+        continue-on-error: true
+        run: node scripts/game-data/gen-onepiece-cards.mjs
+
       # The Gundam preview's engine and card database (pinned tcg-engines build,
       # games/gundam). Copied into client/public/gundam/; deploy-cf.sh moves both
       # files to R2 and leaves engine.json on the site pointing at them.

@@ -22,8 +22,12 @@ export function validateDeck(deck: DeckList, catalog: ReadonlyMap<string, CardDe
   return issues;
 }
 
+// Printed text that is only keywords the engine plays, each with optional reminder text.
+const KEYWORDS_ONLY = /^(?:\s*\[(?:Rush|Blocker)\]\s*(?:\([^)]*\))?)*\s*$/;
+
+/** Characters the engine plays in full: no text, or only Rush/Blocker. */
 export function isPlaytestSupported(card: CardDefinition): boolean {
-  return card.type === "Character" && card.text === null;
+  return card.type === "Character" && (card.text === null || KEYWORDS_ONLY.test(card.text));
 }
 
 function shuffle<T>(source: T[], seed: number): { cards: T[]; seed: number } {
@@ -117,7 +121,7 @@ export function legalActions(state: GameState, catalog: ReadonlyMap<string, Card
   if (player.characters.length < 5) {
     for (const cardId of player.hand) {
       const card = catalog.get(cardId);
-      if (card?.type === "Character" && !card.text && (card.cost ?? 99) <= player.don.ready) actions.push({ type: "play", seat, cardId });
+      if (card && isPlaytestSupported(card) && (card.cost ?? 99) <= player.don.ready) actions.push({ type: "play", seat, cardId });
     }
   }
   if (player.don.ready > 0) {

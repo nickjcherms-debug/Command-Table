@@ -2,10 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 
-import { CARD_CATALOG, DEFAULT_DECK, OPPONENT_DECK } from "./data/catalog";
+import { DEFAULT_DECK, OPPONENT_DECK } from "./data/catalog";
+import { useOnePieceCatalog } from "./data/useOnePieceCatalog";
 import { exportDeckText, importDeckText } from "./data/deckCodec";
 import type { DeckImportError } from "./data/deckCodec";
-import { assessDeck, searchCatalog } from "./data/catalogProvider";
+import { assessDeck, CARD_MAP, searchCatalog } from "./data/catalogProvider";
 import { OnePieceEngine } from "./engine/OnePieceEngine";
 import type { CardDefinition, Color, DeckList, GameAction, GameSnapshot, Seat } from "./engine/types";
 import { useHubTableLayout } from "../shared/useHubTableLayout";
@@ -46,8 +47,9 @@ export function OnePiecePage() {
   const engine = useRef<OnePieceEngine | null>(null);
   const { arcana, toggle: toggleLayout } = useHubTableLayout();
   const assessment = useMemo(() => assessDeck(deck), [deck]);
-  const cards = useMemo(() => searchCatalog({ query, type: type as "All" | CardDefinition["type"], color }), [query, type, color]);
-  const leader = searchCatalog({}).find((card) => card.id === deck.leaderId);
+  const catalog = useOnePieceCatalog();
+  const cards = useMemo(() => searchCatalog({ query, type: type as "All" | CardDefinition["type"], color }, catalog), [query, type, color, catalog]);
+  const leader = deck.leaderId ? CARD_MAP.get(deck.leaderId) : undefined;
 
   useEffect(() => { localStorage.setItem(SAVE_KEY, JSON.stringify(deck)); }, [deck]);
   useEffect(() => {
@@ -70,18 +72,18 @@ export function OnePiecePage() {
     setCopies(card.id, (deck.cards[card.id] ?? 0) + 1);
   };
   const importText = () => {
-    const result = importDeckText(deckText, CARD_CATALOG);
+    const result = importDeckText(deckText, catalog);
     setDeck(result.deck);
     setDeckImportErrors(result.errors);
   };
   const copyText = async () => {
-    const text = exportDeckText(deck, CARD_CATALOG);
+    const text = exportDeckText(deck, catalog);
     setDeckText(text);
     try { await navigator.clipboard.writeText(text); } catch { setDeckImportErrors([{ code: "clipboardUnavailable" }]); }
   };
   // A saved or pasted list, read and checked the way the builder reads its own deck.
   const checkDeckText = async (text: string): Promise<DeckCheckResult> => {
-    const result = importDeckText(text, CARD_CATALOG);
+    const result = importDeckText(text, catalog);
     const checked = assessDeck(result.deck);
     return {
       ok: result.errors.length === 0 && checked.valid,
@@ -116,7 +118,7 @@ export function OnePiecePage() {
 
   const current = snapshot?.players[snapshot.activeSeat];
   const actions = snapshot?.legalActions ?? [];
-  const cardById = (id: string) => searchCatalog({}).find((card) => card.id === id);
+  const cardById = (id: string) => CARD_MAP.get(id);
 
   return (
     <GameShell>
@@ -177,7 +179,7 @@ export function OnePiecePage() {
               {!leader && <div className="mt-3 rounded-xl border border-dashed border-slate-700 p-4 text-sm text-slate-400">{t("emptyDeck")}</div>}
               <div className="mt-3 max-h-72 overflow-y-auto">
                 {Object.entries(deck.cards).map(([id, quantity]) => {
-                  const card = searchCatalog({}).find((entry) => entry.id === id);
+                  const card = CARD_MAP.get(id);
                   if (!card) return null;
                   return <div key={id} className="flex items-center gap-2 border-b border-slate-800 py-2 text-sm"><span className="min-w-0 flex-1 truncate">{card.name}</span><span className="text-xs text-slate-500">{id}</span><button type="button" aria-label={t("remove")} onClick={() => setCopies(id, quantity - 1)} className="h-8 w-8 rounded-md bg-slate-800">−</button><span className="w-4 text-center">{quantity}</span><button type="button" aria-label={t("add")} onClick={() => setCopies(id, quantity + 1)} className="h-8 w-8 rounded-md bg-slate-800">+</button></div>;
                 })}
@@ -189,7 +191,7 @@ export function OnePiecePage() {
               <div className="mt-4 border-t border-slate-800 pt-3">
                 <label htmlFor="onepiece-deck-text" className="mb-1 block text-xs font-semibold text-slate-300">{t("deckTextLabel")}</label>
                 <textarea id="onepiece-deck-text" value={deckText} onChange={(event) => setDeckText(event.target.value)} placeholder={t("deckTextPlaceholder")} rows={5} className="w-full resize-y rounded-lg border border-slate-700 bg-slate-950 p-2 font-mono text-xs outline-none focus:border-amber-500" />
-                <div className="mt-2 flex gap-2"><button type="button" onClick={importText} className="rounded-lg border border-slate-700 px-3 py-2 text-xs">{t("importDeck")}</button><button type="button" onClick={() => { setDeckText(exportDeckText(deck, CARD_CATALOG)); setDeckImportErrors([]); }} className="rounded-lg border border-slate-700 px-3 py-2 text-xs">{t("exportDeck")}</button><button type="button" onClick={copyText} className="rounded-lg border border-slate-700 px-3 py-2 text-xs">{t("copyDeck")}</button></div>
+                <div className="mt-2 flex gap-2"><button type="button" onClick={importText} className="rounded-lg border border-slate-700 px-3 py-2 text-xs">{t("importDeck")}</button><button type="button" onClick={() => { setDeckText(exportDeckText(deck, catalog)); setDeckImportErrors([]); }} className="rounded-lg border border-slate-700 px-3 py-2 text-xs">{t("exportDeck")}</button><button type="button" onClick={copyText} className="rounded-lg border border-slate-700 px-3 py-2 text-xs">{t("copyDeck")}</button></div>
                 {deckImportErrors.map((error, index) => <p key={`${error.code}-${index}`} className="mt-1 text-xs text-amber-200">{t(`deckImportErrors.${error.code}`, { line: error.line })}</p>)}
               </div>
               <p className="mt-3 text-xs text-slate-500">{t("donDeck")}</p>
@@ -201,9 +203,9 @@ export function OnePiecePage() {
                 check={checkDeckText}
                 placeholder={tDecks("onepiecePlaceholder")}
                 onChange={() => {}}
-                currentText={() => exportDeckText(deck, CARD_CATALOG)}
+                currentText={() => exportDeckText(deck, catalog)}
                 onUse={(saved) => {
-                  const result = importDeckText(saved.text, CARD_CATALOG);
+                  const result = importDeckText(saved.text, catalog);
                   setDeck(result.deck);
                   setDeckImportErrors(result.errors);
                 }}
@@ -262,6 +264,6 @@ function ActionButton({ label, onClick }: { label: string; onClick: () => void }
   return <button type="button" onClick={onClick} className="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2.5 text-left text-sm hover:border-amber-400 hover:bg-slate-800">{label}</button>;
 }
 function BoardCard({ card, power, t }: { card: { instanceId: string; cardId: string; rested: boolean; attachedDon: number }; power: number; t: TFunction<"onepiece"> }) {
-  const data = searchCatalog({}).find((entry) => entry.id === card.cardId);
+  const data = CARD_MAP.get(card.cardId);
   return <div className={`w-28 rounded-lg border bg-gradient-to-br p-2 ${data ? cardTone(data) : "border-slate-700 from-slate-800 to-slate-950"} ${card.rested ? "rotate-3 opacity-70" : ""}`}><div className="min-h-10 text-xs font-bold">{data?.name}</div><div className="text-[10px]">{t("power", { power })}</div><div className="text-[10px] text-slate-400">{card.rested ? t("rested") : t("active")} · DON!! {card.attachedDon}</div>{data?.keywords.map((keyword) => <div key={keyword} className="text-[9px] font-semibold text-amber-200">{keyword}</div>)}</div>;
 }

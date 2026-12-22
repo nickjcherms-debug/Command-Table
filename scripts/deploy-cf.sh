@@ -223,7 +223,9 @@ done
 # The Flesh and Blood (~3 MB), Gundam (~0.3 MB) and SWU (~2 MB) previews ship a card
 # database next to the engine; both carry the upstream commit in their names,
 # so both are immutable on R2, and engine.json gains `cardsUrl` alongside `url`.
-for GAME in fab gundam swu; do
+# One Piece ships only its card list (a content hash in the name; the engine is in
+# the client), from the TCGCSV step in the deploy.
+for GAME in fab gundam swu onepiece; do
   CARDS_MANIFEST="client/public/$GAME/engine.json"
   [ -f "$CARDS_MANIFEST" ] || continue
   CARDS_FILE="$(jq -r .cards "$CARDS_MANIFEST")"

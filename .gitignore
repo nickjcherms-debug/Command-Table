@@ -177,3 +177,5 @@ client/public/gundam/
 
 # Star Wars: Unlimited engine bundle and card data, copied in by games/swu/build.mjs --client
 client/public/swu/
+# One Piece card list, generated at deploy from TCGCSV (scripts/game-data/gen-onepiece-cards.mjs).
+client/public/onepiece/
