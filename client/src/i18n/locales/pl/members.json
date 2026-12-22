@@ -41,11 +41,7 @@
   },
   "hub": {
     "welcome": "Tylko dla członków · witaj ponownie, {{name}}",
-    "headline1": "Jeden stół.",
-    "headline2": "Siedem światów.",
-    "lede": "Wybierz grę, zawołaj znajomych i siadaj. Każdy świat ma swoje zasady; konto, znajomi i historia idą z tobą wszędzie.",
     "playMagic": "Graj w Magic",
-    "privateRoom": "Otwórz prywatny pokój",
     "chooseWorld": "Wybierz świat",
     "worldsStatus": "2 dostępne · 2 podglądy · 3 w budowie",
     "openNow": "Otwarte",
@@ -103,6 +99,130 @@
     "inDigimonMatch": "W meczu Digimon",
     "continueTitle": "Graj dalej",
     "yourDecks": "Twoje talie",
-    "allDecks": "Wszystkie talie"
+    "allDecks": "Wszystkie talie",
+    "landing": {
+      "eyebrow": "Siedem gier karcianych · jeden stół",
+      "title": "Twój stół,",
+      "accent": "każdego wieczoru.",
+      "lede": "Graj w Magic przeciw maksymalnie trzem przeciwnikom SI albo online ze znajomymi, buduj i testuj talie i wypróbuj sześć innych gier karcianych, wszystko w przeglądarce.",
+      "playOnline": "Graj online",
+      "statsLabel": "W skrócie",
+      "stats": {
+        "games": "7 gier karcianych",
+        "formats_one": "{{count}} format",
+        "formats_other": "Formaty: {{count}}",
+        "rivals": "1–3 przeciwników SI",
+        "levels": "5 poziomów SI"
+      },
+      "glimpse": {
+        "label": "Podgląd partii Magic",
+        "you": "Ty",
+        "yourTurn": "Twoja tura · Główna 1",
+        "canCast": "Możesz rzucić {{card}}.",
+        "cast": "Rzuć"
+      },
+      "table": {
+        "eyebrow": "01 / Stół",
+        "title": "Cztery miejsca.",
+        "accent": "Twoja tura.",
+        "body": "Śledź każde zaklęcie i każdy atak przy stole, zatrzymaj priorytet, gdy go potrzebujesz, i odpowiadaj ze stosu, zanim się rozpatrzy.",
+        "bullets": [
+          "Commander, Archenemy, Planechase i Two-Headed Giant",
+          "Przeciwnicy SI na pięciu poziomach trudności",
+          "Powtórki zakończonych partii"
+        ],
+        "link": "Przygotuj partię",
+        "picture": "Podgląd stosu z czekającą odpowiedzią",
+        "stack": "Stos",
+        "prompt": "Lightning Bolt celuje w ciebie",
+        "promptBody": "Możesz odpowiedzieć, zanim się rozpatrzy.",
+        "respond": "Odpowiedz",
+        "pass": "Pasuj"
+      },
+      "rules": {
+        "eyebrow": "02 / Zasady",
+        "title": "Każda zasada,",
+        "accent": "zgodnie z przepisami.",
+        "body": "Silnik zasad napisany według Comprehensive Rules decyduje, co jest dozwolone, więc grasz zamiast sprawdzać.",
+        "bullets": [
+          "Obrażenia od dowódcy i podatek liczone za ciebie",
+          "Jasne komunikaty przy każdym wyborze",
+          "Zgłoś źle działającą kartę prosto ze stołu"
+        ],
+        "picture": "Podgląd obrażeń od dowódcy i podatku",
+        "tax": "Podatek +2",
+        "damage": "Obrażenia od dowódcy"
+      },
+      "decks": {
+        "eyebrow": "03 / Talie",
+        "title": "Zbuduj.",
+        "accent": "Przetestuj.",
+        "body": "Buduj w stosach, w siatce kart albo na liście, zobacz ocenę bracketu przez silnik lub wylosuj talię Commander dla dowolnego bracketu.",
+        "bullets": [
+          "Zaimportuj listę albo zacznij od precona",
+          "Ocena bracketu z uzasadnieniem",
+          "Losuj talie dla bracketów 1–4"
+        ],
+        "link": "Otwórz swoje talie",
+        "picture": "Podgląd siatki edytora talii",
+        "grid": "Siatka",
+        "stacks": "Stosy",
+        "list": "Lista",
+        "bracket": "Bracket 3"
+      },
+      "worlds": {
+        "eyebrow": "04 / Siedem gier",
+        "title": "Jeden stół,",
+        "accent": "siedem gier.",
+        "body": "Magic, Lorcana, One Piece, Digimon, Flesh and Blood, Star Wars: Unlimited i Gundam, każda z własnym stołem i zasadami.",
+        "bullets": [
+          "Magic i Digimon już otwarte",
+          "Pięć kolejnych w podglądzie",
+          "Jedno konto do wszystkich gier"
+        ],
+        "picture": "Emblematy siedmiu gier"
+      },
+      "online": {
+        "eyebrow": "05 / Graj online",
+        "title": "Przyprowadź",
+        "accent": "swoją ekipę.",
+        "body": "Otwórz prywatny pokój dla znajomych, znajdź losowego przeciwnika albo zrób draft w grupie i zorganizuj turniej.",
+        "bullets": [
+          "Prywatne pokoje z kodem",
+          "Szybki mecz z losowym przeciwnikiem",
+          "Grupy draftowe i turnieje"
+        ],
+        "link": "Znajdź grę online",
+        "picture": "Podgląd prywatnego pokoju",
+        "room": "Kod pokoju",
+        "ready": "Gotowy",
+        "open": "Wolne miejsce",
+        "quick": "Znajdź losowego przeciwnika"
+      },
+      "faq": {
+        "eyebrow": "FAQ",
+        "title": "Pytania",
+        "official": {
+          "q": "Czy CommandTable jest oficjalny?",
+          "a": "Nie. To projekt fanowski, niepowiązany z żadnym wydawcą gier karcianych ani przez niego niepopierany. Nazwy, teksty i ilustracje kart należą do ich wydawców."
+        },
+        "cards": {
+          "q": "Skąd pochodzą dane kart?",
+          "a": "Dla Magic z MTGJSON i Scryfall, dla pozostałych gier z ich publicznych danych. Są wczytywane podczas gry, a nie wbudowane w stronę."
+        },
+        "install": {
+          "q": "Czy muszę coś instalować?",
+          "a": "Nie. CommandTable działa w przeglądarce na komputerze, tablecie i telefonie."
+        },
+        "join": {
+          "q": "Jak dołączają moi znajomi?",
+          "a": "Członkowie mogą zaprosić znajomego z huba. Loguje się on kontem Google, dla którego utworzono zaproszenie."
+        },
+        "bugs": {
+          "q": "Karta zadziałała źle. Co zrobić?",
+          "a": "Kliknij kartę prawym przyciskiem w trakcie partii i zgłoś ją. Każde zgłoszenie trafia na listę pokrycia, żeby poprawić zasadę."
+        }
+      }
+    }
   }
 }

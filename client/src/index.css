@@ -43,6 +43,8 @@
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   /* Grimoire themed names and headings (font-grimoire). */
   --font-grimoire: "Cormorant Garamond", "Newsreader Variable", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  /* Platform headings: a mixed-case book serif with a real italic for accent words. */
+  --font-book: "Newsreader Variable", "Palatino Linotype", "Book Antiqua", Palatino, "URW Palladio L", Georgia, serif;
 
   /* ---- Accent tones → bg-ember, text-ember-text, border-ember/18, … ---- */
   --color-ember: #e9c46a;
@@ -212,6 +214,80 @@
 
 @utility surface-card {
   background: var(--surface-card);
+}
+
+/* ---- Book-serif platform type, gold accents and framed panels (style
+   reference: a Palatino-class landing page; all art here is original). ---- */
+@utility ty-hero {
+  font-family: var(--font-book);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  font-size: clamp(2.6rem, 6vw, 4.8rem);
+  line-height: 1.02;
+  color: var(--color-parchment);
+  text-wrap: balance;
+}
+@utility ty-section {
+  font-family: var(--font-book);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  font-size: clamp(2rem, 4.2vw, 3.6rem);
+  line-height: 1.05;
+  color: var(--color-parchment);
+  text-wrap: balance;
+}
+/* One gold italic word per headline: <h1>Your table, <em class="accent-word">any night.</em></h1> */
+@utility accent-word {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--color-ember-bright);
+}
+/* Small gold uppercase label with a short rule and diamond before it. */
+@utility eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-ember-bright);
+  &::before {
+    content: "";
+    width: 1.75rem;
+    height: 0.5rem;
+    flex: none;
+    background:
+      linear-gradient(45deg, transparent 38%, currentColor 38% 62%, transparent 62%) right center / 0.5rem 0.5rem no-repeat,
+      linear-gradient(currentColor, currentColor) left center / calc(100% - 0.35rem) 1px no-repeat;
+  }
+}
+/* Gold L-shaped brackets on all four corners, drawn over the panel's own background. */
+@utility frame-corners {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    pointer-events: none;
+    --c: color-mix(in srgb, var(--color-ember) 55%, transparent);
+    background:
+      linear-gradient(var(--c), var(--c)) top left / 12px 1px no-repeat,
+      linear-gradient(var(--c), var(--c)) top left / 1px 12px no-repeat,
+      linear-gradient(var(--c), var(--c)) top right / 12px 1px no-repeat,
+      linear-gradient(var(--c), var(--c)) top right / 1px 12px no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom left / 12px 1px no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom left / 1px 12px no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom right / 12px 1px no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom right / 1px 12px no-repeat;
+  }
+}
+/* Faint original arcane circle behind a page, centred near the top. */
+@utility arcane-backdrop {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 800' fill='none' stroke='#e9c46a' stroke-opacity='0.16' stroke-width='1'%3E%3Ccircle cx='400' cy='400' r='380'/%3E%3Ccircle cx='400' cy='400' r='330'/%3E%3Ccircle cx='400' cy='400' r='322'/%3E%3Ccircle cx='400' cy='400' r='220'/%3E%3Ccircle cx='400' cy='400' r='120'/%3E%3Cpolygon points='400.0,78.0 678.9,561.0 121.1,561.0'/%3E%3Cpolygon points='400.0,722.0 121.1,239.0 678.9,239.0'/%3E%3Cline x1='730.0' y1='400.0' x2='745.0' y2='400.0'/%3E%3Cline x1='728.7' y1='428.8' x2='735.7' y2='429.4'/%3E%3Cline x1='725.0' y1='457.3' x2='731.9' y2='458.5'/%3E%3Cline x1='718.8' y1='485.4' x2='725.5' y2='487.2'/%3E%3Cline x1='710.1' y1='512.9' x2='716.7' y2='515.3'/%3E%3Cline x1='699.1' y1='539.5' x2='705.4' y2='542.4'/%3E%3Cline x1='685.8' y1='565.0' x2='698.8' y2='572.5'/%3E%3Cline x1='670.3' y1='589.3' x2='676.1' y2='593.3'/%3E%3Cline x1='652.8' y1='612.1' x2='658.2' y2='616.6'/%3E%3Cline x1='633.3' y1='633.3' x2='638.3' y2='638.3'/%3E%3Cline x1='612.1' y1='652.8' x2='616.6' y2='658.2'/%3E%3Cline x1='589.3' y1='670.3' x2='593.3' y2='676.1'/%3E%3Cline x1='565.0' y1='685.8' x2='572.5' y2='698.8'/%3E%3Cline x1='539.5' y1='699.1' x2='542.4' y2='705.4'/%3E%3Cline x1='512.9' y1='710.1' x2='515.3' y2='716.7'/%3E%3Cline x1='485.4' y1='718.8' x2='487.2' y2='725.5'/%3E%3Cline x1='457.3' y1='725.0' x2='458.5' y2='731.9'/%3E%3Cline x1='428.8' y1='728.7' x2='429.4' y2='735.7'/%3E%3Cline x1='400.0' y1='730.0' x2='400.0' y2='745.0'/%3E%3Cline x1='371.2' y1='728.7' x2='370.6' y2='735.7'/%3E%3Cline x1='342.7' y1='725.0' x2='341.5' y2='731.9'/%3E%3Cline x1='314.6' y1='718.8' x2='312.8' y2='725.5'/%3E%3Cline x1='287.1' y1='710.1' x2='284.7' y2='716.7'/%3E%3Cline x1='260.5' y1='699.1' x2='257.6' y2='705.4'/%3E%3Cline x1='235.0' y1='685.8' x2='227.5' y2='698.8'/%3E%3Cline x1='210.7' y1='670.3' x2='206.7' y2='676.1'/%3E%3Cline x1='187.9' y1='652.8' x2='183.4' y2='658.2'/%3E%3Cline x1='166.7' y1='633.3' x2='161.7' y2='638.3'/%3E%3Cline x1='147.2' y1='612.1' x2='141.8' y2='616.6'/%3E%3Cline x1='129.7' y1='589.3' x2='123.9' y2='593.3'/%3E%3Cline x1='114.2' y1='565.0' x2='101.2' y2='572.5'/%3E%3Cline x1='100.9' y1='539.5' x2='94.6' y2='542.4'/%3E%3Cline x1='89.9' y1='512.9' x2='83.3' y2='515.3'/%3E%3Cline x1='81.2' y1='485.4' x2='74.5' y2='487.2'/%3E%3Cline x1='75.0' y1='457.3' x2='68.1' y2='458.5'/%3E%3Cline x1='71.3' y1='428.8' x2='64.3' y2='429.4'/%3E%3Cline x1='70.0' y1='400.0' x2='55.0' y2='400.0'/%3E%3Cline x1='71.3' y1='371.2' x2='64.3' y2='370.6'/%3E%3Cline x1='75.0' y1='342.7' x2='68.1' y2='341.5'/%3E%3Cline x1='81.2' y1='314.6' x2='74.5' y2='312.8'/%3E%3Cline x1='89.9' y1='287.1' x2='83.3' y2='284.7'/%3E%3Cline x1='100.9' y1='260.5' x2='94.6' y2='257.6'/%3E%3Cline x1='114.2' y1='235.0' x2='101.2' y2='227.5'/%3E%3Cline x1='129.7' y1='210.7' x2='123.9' y2='206.7'/%3E%3Cline x1='147.2' y1='187.9' x2='141.8' y2='183.4'/%3E%3Cline x1='166.7' y1='166.7' x2='161.7' y2='161.7'/%3E%3Cline x1='187.9' y1='147.2' x2='183.4' y2='141.8'/%3E%3Cline x1='210.7' y1='129.7' x2='206.7' y2='123.9'/%3E%3Cline x1='235.0' y1='114.2' x2='227.5' y2='101.2'/%3E%3Cline x1='260.5' y1='100.9' x2='257.6' y2='94.6'/%3E%3Cline x1='287.1' y1='89.9' x2='284.7' y2='83.3'/%3E%3Cline x1='314.6' y1='81.2' x2='312.8' y2='74.5'/%3E%3Cline x1='342.7' y1='75.0' x2='341.5' y2='68.1'/%3E%3Cline x1='371.2' y1='71.3' x2='370.6' y2='64.3'/%3E%3Cline x1='400.0' y1='70.0' x2='400.0' y2='55.0'/%3E%3Cline x1='428.8' y1='71.3' x2='429.4' y2='64.3'/%3E%3Cline x1='457.3' y1='75.0' x2='458.5' y2='68.1'/%3E%3Cline x1='485.4' y1='81.2' x2='487.2' y2='74.5'/%3E%3Cline x1='512.9' y1='89.9' x2='515.3' y2='83.3'/%3E%3Cline x1='539.5' y1='100.9' x2='542.4' y2='94.6'/%3E%3Cline x1='565.0' y1='114.2' x2='572.5' y2='101.2'/%3E%3Cline x1='589.3' y1='129.7' x2='593.3' y2='123.9'/%3E%3Cline x1='612.1' y1='147.2' x2='616.6' y2='141.8'/%3E%3Cline x1='633.3' y1='166.7' x2='638.3' y2='161.7'/%3E%3Cline x1='652.8' y1='187.9' x2='658.2' y2='183.4'/%3E%3Cline x1='670.3' y1='210.7' x2='676.1' y2='206.7'/%3E%3Cline x1='685.8' y1='235.0' x2='698.8' y2='227.5'/%3E%3Cline x1='699.1' y1='260.5' x2='705.4' y2='257.6'/%3E%3Cline x1='710.1' y1='287.1' x2='716.7' y2='284.7'/%3E%3Cline x1='718.8' y1='314.6' x2='725.5' y2='312.8'/%3E%3Cline x1='725.0' y1='342.7' x2='731.9' y2='341.5'/%3E%3Cline x1='728.7' y1='371.2' x2='735.7' y2='370.6'/%3E%3Ccircle cx='400.0' cy='78.0' r='16'/%3E%3Ccircle cx='678.9' cy='239.0' r='16'/%3E%3Ccircle cx='678.9' cy='561.0' r='16'/%3E%3Ccircle cx='400.0' cy='722.0' r='16'/%3E%3Ccircle cx='121.1' cy='561.0' r='16'/%3E%3Ccircle cx='121.1' cy='239.0' r='16'/%3E%3Ccircle cx='400' cy='400' r='40' stroke='#a78bfa' stroke-opacity='0.14'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 70% -6rem;
+  background-size: min(64rem, 120vw);
 }
 
 /* Serif display roles: bundle font-family + tracking + balance with the role

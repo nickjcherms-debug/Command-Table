@@ -14,6 +14,8 @@ for (const [name, ready] of Object.entries(PAGES)) {
     // Game engines are never served here: hold their downloads so each page
     // stays in its loading state instead of an error that depends on timing.
     await page.route(/\/(lorcana|onepiece|digimon|fab|gundam|swu)\/engine\.json/, () => new Promise(() => {}));
+    // Card art and data come from outside hosts at runtime; refuse them so screenshots don't depend on the network.
+    await page.route((url) => !["127.0.0.1", "localhost"].includes(url.hostname), (route) => route.abort());
     await page.goto(`/visual/${name}.html`);
     await expect(page.getByRole(ready.role, { name: ready.name }).first()).toBeVisible();
     await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true, maxDiffPixelRatio: 0.01 });

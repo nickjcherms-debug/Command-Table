@@ -41,11 +41,7 @@
   },
   "hub": {
     "welcome": "Réservé aux membres · bon retour, {{name}}",
-    "headline1": "Une table.",
-    "headline2": "Sept mondes.",
-    "lede": "Choisissez un jeu, appelez vos amis et installez-vous. Chaque monde a ses règles ; votre compte, vos amis et votre historique vous suivent partout.",
     "playMagic": "Jouer à Magic",
-    "privateRoom": "Ouvrir une salle privée",
     "chooseWorld": "Choisissez un monde",
     "worldsStatus": "2 ouverts · 2 aperçus · 3 en préparation",
     "openNow": "Ouvert",
@@ -103,6 +99,130 @@
     "inDigimonMatch": "En partie de Digimon",
     "continueTitle": "Reprendre la partie",
     "yourDecks": "Tes decks",
-    "allDecks": "Tous les decks"
+    "allDecks": "Tous les decks",
+    "landing": {
+      "eyebrow": "Sept jeux de cartes · une table",
+      "title": "Votre table,",
+      "accent": "chaque soir.",
+      "lede": "Jouez à Magic contre jusqu'à trois adversaires IA ou en ligne avec vos amis, construisez et testez vos decks, et essayez six autres jeux de cartes, le tout dans votre navigateur.",
+      "playOnline": "Jouer en ligne",
+      "statsLabel": "En bref",
+      "stats": {
+        "games": "7 jeux de cartes",
+        "formats_one": "{{count}} format",
+        "formats_other": "{{count}} formats",
+        "rivals": "1 à 3 adversaires IA",
+        "levels": "5 niveaux d'IA"
+      },
+      "glimpse": {
+        "label": "Aperçu d'une partie de Magic",
+        "you": "Vous",
+        "yourTurn": "Votre tour · Principale 1",
+        "canCast": "Vous pouvez lancer {{card}}.",
+        "cast": "Lancer"
+      },
+      "table": {
+        "eyebrow": "01 / La table",
+        "title": "Quatre places.",
+        "accent": "Votre tour.",
+        "body": "Suivez chaque sort et chaque attaque autour de la table, gardez la priorité quand il le faut et répondez depuis la pile avant sa résolution.",
+        "bullets": [
+          "Commander, Archenemy, Planechase et Two-Headed Giant",
+          "Adversaires IA sur cinq niveaux de difficulté",
+          "Rediffusions des parties terminées"
+        ],
+        "link": "Préparer une partie",
+        "picture": "Aperçu de la pile avec une réponse en attente",
+        "stack": "Pile",
+        "prompt": "Lightning Bolt vous cible",
+        "promptBody": "Vous pouvez répondre avant sa résolution.",
+        "respond": "Répondre",
+        "pass": "Passer"
+      },
+      "rules": {
+        "eyebrow": "02 / Les règles",
+        "title": "Chaque règle,",
+        "accent": "à la lettre.",
+        "body": "Un moteur de règles écrit d'après les Comprehensive Rules décide de ce qui est légal : vous jouez au lieu de chercher.",
+        "bullets": [
+          "Blessures de commandant et taxe suivies pour vous",
+          "Des invites claires à chaque choix",
+          "Signalez une carte qui joue mal, depuis la table"
+        ],
+        "picture": "Aperçu des blessures de commandant et de la taxe",
+        "tax": "Taxe +2",
+        "damage": "Blessures de commandant"
+      },
+      "decks": {
+        "eyebrow": "03 / Decks",
+        "title": "Construisez.",
+        "accent": "Testez.",
+        "body": "Construisez en piles, en grille ou en liste, consultez la vérification de bracket du moteur, ou tirez un deck Commander au hasard pour n'importe quel bracket.",
+        "bullets": [
+          "Importez une liste ou partez d'un precon",
+          "Vérification de bracket avec ses raisons",
+          "Tirez un deck pour les brackets 1 à 4"
+        ],
+        "link": "Ouvrir vos decks",
+        "picture": "Aperçu de la grille du constructeur",
+        "grid": "Grille",
+        "stacks": "Piles",
+        "list": "Liste",
+        "bracket": "Bracket 3"
+      },
+      "worlds": {
+        "eyebrow": "04 / Sept jeux",
+        "title": "Une table,",
+        "accent": "sept jeux.",
+        "body": "Magic, Lorcana, One Piece, Digimon, Flesh and Blood, Star Wars: Unlimited et Gundam, chacun avec sa table et ses règles.",
+        "bullets": [
+          "Magic et Digimon ouverts",
+          "Cinq autres en aperçu",
+          "Un seul compte pour tous les jeux"
+        ],
+        "picture": "Les emblèmes des sept jeux"
+      },
+      "online": {
+        "eyebrow": "05 / Jouer en ligne",
+        "title": "Amenez",
+        "accent": "votre groupe.",
+        "body": "Ouvrez un salon privé pour vos amis, trouvez un adversaire au hasard, ou draftez en groupe et organisez un tournoi.",
+        "bullets": [
+          "Salons privés avec un code",
+          "Partie rapide contre un adversaire au hasard",
+          "Groupes de draft et tournois"
+        ],
+        "link": "Trouver une partie en ligne",
+        "picture": "Aperçu d'un salon privé",
+        "room": "Code du salon",
+        "ready": "Prêt",
+        "open": "Place libre",
+        "quick": "Trouver un adversaire au hasard"
+      },
+      "faq": {
+        "eyebrow": "FAQ",
+        "title": "Questions",
+        "official": {
+          "q": "CommandTable est-il officiel ?",
+          "a": "Non. C'est un projet de fans, ni affilié ni soutenu par un éditeur de jeux de cartes. Les noms, textes et illustrations des cartes appartiennent à leurs éditeurs."
+        },
+        "cards": {
+          "q": "D'où viennent les données des cartes ?",
+          "a": "De MTGJSON et Scryfall pour Magic, et des données publiques de chaque jeu. Elles sont chargées pendant la partie, pas intégrées au site."
+        },
+        "install": {
+          "q": "Faut-il installer quelque chose ?",
+          "a": "Non. CommandTable fonctionne dans le navigateur, sur ordinateur, tablette ou téléphone."
+        },
+        "join": {
+          "q": "Comment mes amis nous rejoignent-ils ?",
+          "a": "Les membres peuvent inviter un ami depuis le hub. Il se connecte avec le compte Google pour lequel l'invitation a été créée."
+        },
+        "bugs": {
+          "q": "Une carte a mal fonctionné. Que faire ?",
+          "a": "Faites un clic droit sur la carte pendant la partie et signalez-la. Chaque signalement rejoint la liste de couverture pour que la règle soit corrigée."
+        }
+      }
+    }
   }
 }

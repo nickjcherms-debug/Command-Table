@@ -41,11 +41,7 @@
   },
   "hub": {
     "welcome": "Solo miembros · bienvenido de nuevo, {{name}}",
-    "headline1": "Una mesa.",
-    "headline2": "Siete mundos.",
-    "lede": "Elige un juego, llama a tus amigos y siéntate. Cada mundo tiene sus propias reglas; tu cuenta, amigos e historial van contigo a todas partes.",
     "playMagic": "Jugar a Magic",
-    "privateRoom": "Abrir una sala privada",
     "chooseWorld": "Elige un mundo",
     "worldsStatus": "2 disponibles · 2 vistas previas · 3 en desarrollo",
     "openNow": "Abierto",
@@ -103,6 +99,130 @@
     "inDigimonMatch": "En una partida de Digimon",
     "continueTitle": "Seguir jugando",
     "yourDecks": "Tus mazos",
-    "allDecks": "Todos los mazos"
+    "allDecks": "Todos los mazos",
+    "landing": {
+      "eyebrow": "Siete juegos de cartas · una mesa",
+      "title": "Tu mesa,",
+      "accent": "cualquier noche.",
+      "lede": "Juega a Magic contra hasta tres rivales de IA o con amigos en línea, crea y prueba tus mazos y descubre seis juegos de cartas más, todo en tu navegador.",
+      "playOnline": "Jugar en línea",
+      "statsLabel": "De un vistazo",
+      "stats": {
+        "games": "7 juegos de cartas",
+        "formats_one": "{{count}} formato",
+        "formats_other": "{{count}} formatos",
+        "rivals": "1–3 rivales de IA",
+        "levels": "5 niveles de IA"
+      },
+      "glimpse": {
+        "label": "Vista previa de una partida de Magic",
+        "you": "Tú",
+        "yourTurn": "Tu turno · Principal 1",
+        "canCast": "Puedes lanzar {{card}}.",
+        "cast": "Lanzar"
+      },
+      "table": {
+        "eyebrow": "01 / La mesa",
+        "title": "Cuatro asientos.",
+        "accent": "Tu turno.",
+        "body": "Sigue cada hechizo y cada ataque en la mesa, conserva la prioridad cuando la necesites y responde desde la pila antes de que se resuelva.",
+        "bullets": [
+          "Commander, Archenemy, Planechase y Two-Headed Giant",
+          "Rivales de IA en cinco niveles de dificultad",
+          "Repeticiones de partidas terminadas"
+        ],
+        "link": "Preparar una partida",
+        "picture": "Vista previa de la pila con una respuesta pendiente",
+        "stack": "Pila",
+        "prompt": "Lightning Bolt te tiene como objetivo",
+        "promptBody": "Puedes responder antes de que se resuelva.",
+        "respond": "Responder",
+        "pass": "Pasar"
+      },
+      "rules": {
+        "eyebrow": "02 / Las reglas",
+        "title": "Cada regla,",
+        "accent": "al pie de la letra.",
+        "body": "Un motor de reglas escrito según las Comprehensive Rules decide qué es legal, para que juegues en vez de consultar.",
+        "bullets": [
+          "Daño de comandante e impuesto contados por ti",
+          "Indicaciones claras en cada decisión",
+          "Informa de una carta que funcione mal desde la mesa"
+        ],
+        "picture": "Vista previa del daño de comandante y el impuesto",
+        "tax": "Impuesto +2",
+        "damage": "Daño de comandante"
+      },
+      "decks": {
+        "eyebrow": "03 / Mazos",
+        "title": "Constrúyelo.",
+        "accent": "Pruébalo.",
+        "body": "Construye en pilas, en cuadrícula o en lista, consulta la comprobación de bracket del motor o genera un mazo de Commander al azar para cualquier bracket.",
+        "bullets": [
+          "Importa una lista o empieza con un precon",
+          "Comprobación de bracket con sus motivos",
+          "Genera mazos para los brackets 1 a 4"
+        ],
+        "link": "Abrir tus mazos",
+        "picture": "Vista previa de la cuadrícula del constructor",
+        "grid": "Cuadrícula",
+        "stacks": "Pilas",
+        "list": "Lista",
+        "bracket": "Bracket 3"
+      },
+      "worlds": {
+        "eyebrow": "04 / Siete juegos",
+        "title": "Una mesa,",
+        "accent": "siete juegos.",
+        "body": "Magic, Lorcana, One Piece, Digimon, Flesh and Blood, Star Wars: Unlimited y Gundam, cada uno con su mesa y sus reglas.",
+        "bullets": [
+          "Magic y Digimon ya abiertos",
+          "Cinco más en vista previa",
+          "Una cuenta para todos los juegos"
+        ],
+        "picture": "Los emblemas de los siete juegos"
+      },
+      "online": {
+        "eyebrow": "05 / Jugar en línea",
+        "title": "Trae",
+        "accent": "a tu grupo.",
+        "body": "Abre una sala privada para tus amigos, encuentra un rival al azar o haz un draft en grupo y organiza un torneo.",
+        "bullets": [
+          "Salas privadas con código",
+          "Partida rápida contra un rival al azar",
+          "Grupos de draft y torneos"
+        ],
+        "link": "Buscar partida en línea",
+        "picture": "Vista previa de una sala privada",
+        "room": "Código de sala",
+        "ready": "Listo",
+        "open": "Asiento libre",
+        "quick": "Buscar un rival al azar"
+      },
+      "faq": {
+        "eyebrow": "FAQ",
+        "title": "Preguntas",
+        "official": {
+          "q": "¿Es oficial CommandTable?",
+          "a": "No. Es un proyecto de fans, sin relación ni respaldo de ninguna editorial de juegos de cartas. Los nombres, textos e ilustraciones de las cartas pertenecen a sus editoriales."
+        },
+        "cards": {
+          "q": "¿De dónde salen los datos de las cartas?",
+          "a": "De MTGJSON y Scryfall para Magic, y de los datos públicos de cada juego. Se cargan mientras juegas; no están incluidos en el sitio."
+        },
+        "install": {
+          "q": "¿Tengo que instalar algo?",
+          "a": "No. CommandTable funciona en el navegador de tu ordenador, tableta o teléfono."
+        },
+        "join": {
+          "q": "¿Cómo se unen mis amigos?",
+          "a": "Los miembros pueden invitar a un amigo desde el hub. Inicia sesión con la cuenta de Google para la que se creó la invitación."
+        },
+        "bugs": {
+          "q": "Una carta funcionó mal. ¿Qué hago?",
+          "a": "Haz clic derecho en la carta durante la partida e infórmalo. Cada informe va a la lista de cobertura para que se corrija la regla."
+        }
+      }
+    }
   }
 }

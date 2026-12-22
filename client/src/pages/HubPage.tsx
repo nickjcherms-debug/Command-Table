@@ -4,7 +4,10 @@ import { Link, useNavigate } from "react-router";
 
 import { CommandTableMark, GameEmblem, type EmblemGame } from "../components/brand/Emblems";
 import { GameShell } from "../components/chrome/GameShell";
+import { HubFeatures } from "../components/hub/HubFeatures";
+import { TableGlimpse } from "../components/hub/HubPreviews";
 import { HubSocial } from "../components/members/HubSocial";
+import { SETUP_FORMATS } from "../data/formatRegistry";
 import { useResumables } from "../hooks/useResumables";
 import { useMemberStore } from "../stores/memberStore";
 import { newestDecks } from "./hubDecks";
@@ -66,11 +69,12 @@ export function HubPage() {
   return (
     <GameShell current="games">
       <div className="relative flex-1 overflow-hidden text-parchment">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[1100px] bg-[radial-gradient(ellipse_at_50%_45%,rgb(109_63_192/0.35),transparent_60%)]" />
+        <div aria-hidden="true" className="arcane-backdrop pointer-events-none absolute inset-x-0 top-0 h-[1100px]" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[1100px] bg-[radial-gradient(ellipse_at_65%_30%,rgb(109_63_192/0.28),transparent_60%)]" />
 
-        <div className="relative mx-auto flex max-w-[1360px] flex-col gap-8 px-4 pb-14 pt-8 sm:px-8">
+        <div className="relative mx-auto flex max-w-[1360px] flex-col gap-12 px-4 pb-20 pt-8 sm:px-8">
           {match && (
-            <section aria-labelledby="hub-continue" className="stone-panel flex flex-wrap items-center gap-4 px-5 py-4">
+            <section aria-labelledby="hub-continue" className="stone-panel frame-corners flex flex-wrap items-center gap-4 px-5 py-4">
               <GameEmblem game="mtg" size={52} />
               <div className="min-w-0 flex-1">
                 <h2 id="hub-continue" className="text-xs font-bold uppercase tracking-[0.18em] text-ember">{t("hub.continueTitle")}</h2>
@@ -85,25 +89,34 @@ export function HubPage() {
             </section>
           )}
 
-          <section aria-labelledby="hub-hero" className="flex flex-col items-center gap-3 text-center">
-            <p className="text-xs uppercase tracking-[0.25em] text-rune">{t("hub.welcome", { name: member?.displayName ?? "" })}</p>
-            <h1 id="hub-hero" className="font-display text-4xl font-bold leading-tight min-[900px]:text-[56px]">
-              {t("hub.headline1")} <span className="text-ember">{t("hub.headline2")}</span>
-            </h1>
-            <p className="max-w-[560px] text-[16px] text-parchment/85">{t("hub.lede")}</p>
-            <div className="mt-2 flex flex-wrap justify-center gap-3">
-              <button type="button" onClick={() => navigate("/setup")} className="min-h-12 rounded-lg bg-ember px-6 text-[15px] font-bold text-abyss hover:bg-ember-bright">
-                {t("hub.playMagic")}
-              </button>
-              <button type="button" onClick={() => navigate("/multiplayer")} className="min-h-12 rounded-lg border-2 border-ember/70 px-6 text-[15px] font-semibold text-parchment hover:bg-ember/10">
-                {t("hub.privateRoom")}
-              </button>
+          <section aria-labelledby="hub-hero" className="grid items-center gap-10 pt-4 lg:grid-cols-[1fr_1.1fr]">
+            <div className="flex flex-col items-start gap-5">
+              <p className="text-sm text-rune">{t("hub.welcome", { name: member?.displayName ?? "" })}</p>
+              <p className="eyebrow">{t("hub.landing.eyebrow")}</p>
+              <h1 id="hub-hero" className="ty-hero">
+                {t("hub.landing.title")} <em className="accent-word">{t("hub.landing.accent")}</em>
+              </h1>
+              <p className="max-w-[34rem] text-[18px] leading-relaxed text-rune">{t("hub.landing.lede")}</p>
+              <div className="flex flex-wrap gap-3">
+                <button type="button" onClick={() => navigate("/setup")} className="min-h-12 rounded-lg bg-ember px-6 text-[15px] font-bold text-abyss shadow-[0_8px_24px_rgb(233_196_106/0.25)] hover:bg-ember-bright">
+                  {t("hub.playMagic")}
+                </button>
+                <button type="button" onClick={() => navigate("/multiplayer")} className="min-h-12 rounded-lg border border-ember/60 bg-rampart/60 px-6 text-[15px] font-semibold text-parchment hover:bg-ember/10">
+                  {t("hub.landing.playOnline")}
+                </button>
+              </div>
+              <ul aria-label={t("hub.landing.statsLabel")} className="mt-2 grid w-full max-w-[34rem] grid-cols-2 gap-3 sm:grid-cols-4">
+                {[t("hub.landing.stats.games"), t("hub.landing.stats.formats", { count: SETUP_FORMATS.length }), t("hub.landing.stats.rivals"), t("hub.landing.stats.levels")].map((stat) => (
+                  <li key={stat} className="frame-corners rounded-lg border border-rampart-edge bg-rampart/50 px-3 py-2 text-center text-[13px] text-parchment">{stat}</li>
+                ))}
+              </ul>
             </div>
+            <TableGlimpse />
           </section>
 
           <section aria-labelledby="worlds-h" className="flex flex-col gap-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2 xl:sr-only">
-              <h2 id="worlds-h" className="font-display text-2xl font-bold">{t("hub.chooseWorld")}</h2>
+              <h2 id="worlds-h" className="ty-section !text-3xl">{t("hub.chooseWorld")}</h2>
               <span className="text-sm text-rune">{t("hub.worldsStatus")}</span>
             </div>
             <div className="relative grid grid-cols-1 gap-5 min-[640px]:grid-cols-3 xl:block xl:h-[var(--ring-h)]" style={{ "--ring-h": `${RING_HEIGHT}px` } as CSSProperties}>
@@ -117,7 +130,7 @@ export function HubPage() {
                   <article
                     key={world.key}
                     style={{ ...ringStyle(index), borderTopColor: world.accent }}
-                    className={`stone-panel flex flex-col gap-2 border-t-[3px] p-4 xl:absolute xl:left-1/2 xl:top-1/2 xl:w-[var(--w)] xl:h-[var(--h)] xl:overflow-hidden xl:[transform:translate(calc(-50%_+_var(--x)),calc(-50%_+_var(--y)))] motion-safe:transition-shadow hover:shadow-[0_0_28px_rgb(233_196_106/0.35)] ${live ? "" : "opacity-60"}`}
+                    className={`stone-panel frame-corners flex flex-col gap-2 border-t-[3px] p-4 xl:absolute xl:left-1/2 xl:top-1/2 xl:w-[var(--w)] xl:h-[var(--h)] xl:overflow-hidden xl:[transform:translate(calc(-50%_+_var(--x)),calc(-50%_+_var(--y)))] motion-safe:transition-shadow hover:shadow-[0_0_28px_rgb(233_196_106/0.35)] ${live ? "" : "opacity-60"}`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <GameEmblem game={world.key} size={84} className="-mt-1" />
@@ -145,7 +158,7 @@ export function HubPage() {
           <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
             <HubSocial />
             {decks.length > 0 && (
-              <section aria-labelledby="hub-decks" className="stone-panel flex flex-col gap-2 p-5">
+              <section aria-labelledby="hub-decks" className="stone-panel frame-corners flex flex-col gap-2 p-5">
                 <h2 id="hub-decks" className="text-xs font-bold uppercase tracking-[0.15em] text-ember">{t("hub.yourDecks")}</h2>
                 <ul className="flex flex-col gap-1">
                   {decks.map((deck) => (
@@ -172,6 +185,8 @@ export function HubPage() {
               </section>
             )}
           </div>
+
+          <HubFeatures />
         </div>
       </div>
     </GameShell>
