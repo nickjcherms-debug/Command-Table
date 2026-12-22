@@ -465,7 +465,6 @@
     "groupBy": "Grouper par",
     "groupCategory": "Catégorie",
     "hasNotes": "A des notes",
-    "hidePanel": "Masquer le panneau",
     "inSection": "Dans : {{section}}",
     "label": "Étiquette",
     "labelPlaceholder": "Texte de l’étiquette (facultatif)",
@@ -505,7 +504,6 @@
     "setCode": "Code d’extension",
     "setCodePlaceholder": "SET",
     "setPrimary": "Définir comme principale",
-    "showPanel": "Afficher le panneau",
     "untitled": "Deck sans nom",
     "view": "Vue",
     "labelColor": {

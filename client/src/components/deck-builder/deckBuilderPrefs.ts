@@ -51,3 +51,32 @@ export function useCollapsedSections(): { isCollapsed: (key: string) => boolean;
   }, []);
   return { isCollapsed: useCallback((key: string) => collapsed.has(key), [collapsed]), toggle };
 }
+
+// Wide-screen drawers: the search drop-down (closed until opened, so cards get
+// the room) and the spellbook strip along the bottom (open on tall screens until closed).
+const SEARCH_OPEN_KEY = "phase-deck-builder-search-open";
+const SPELLBOOK_OPEN_KEY = "phase-deck-builder-spellbook-open";
+
+function readOpen(key: string, fallback: boolean): boolean {
+  try {
+    const stored = localStorage.getItem(key);
+    return stored === null ? fallback : stored === "1";
+  } catch {
+    return fallback;
+  }
+}
+
+function writeOpen(key: string, open: boolean): void {
+  try {
+    localStorage.setItem(key, open ? "1" : "0");
+  } catch {
+    // Storage unavailable: the choice lasts until the page closes.
+  }
+}
+
+export const readSearchOpen = () => readOpen(SEARCH_OPEN_KEY, false);
+export const writeSearchOpen = (open: boolean) => writeOpen(SEARCH_OPEN_KEY, open);
+// Short screens start with the strip folded: open, it would leave no room for cards.
+const SHORT_SCREEN = 900;
+export const readSpellbookOpen = () => readOpen(SPELLBOOK_OPEN_KEY, window.innerHeight >= SHORT_SCREEN);
+export const writeSpellbookOpen = (open: boolean) => writeOpen(SPELLBOOK_OPEN_KEY, open);

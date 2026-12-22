@@ -53,9 +53,12 @@ interface CardSearchProps {
   filters: CardSearchFilters;
   onFiltersChange: (filters: CardSearchFilters) => void;
   onReset: () => void;
+  /** "column" for a side panel or sheet; "bar" wraps the filters across a wide drop-down. */
+  layout?: "column" | "bar";
 }
 
 export function CardSearch({
+  layout = "column",
   onResults,
   onSearchTrigger,
   filters,
@@ -278,9 +281,9 @@ export function CardSearch({
   }, [filters, onFiltersChange]);
 
   return (
-    <div className="flex flex-col gap-3 p-3">
-      <div className="flex items-start justify-between gap-2">
-        <div>
+    <div className={layout === "bar" ? "flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-3" : "flex flex-col gap-3 p-3"}>
+      <div className={layout === "bar" ? "order-last flex items-center gap-2" : "flex items-start justify-between gap-2"}>
+        <div className={layout === "bar" ? "sr-only" : undefined}>
           <div className="text-[0.68rem] uppercase tracking-[0.22em] text-slate-500">{t("search.title")}</div>
           <div className="mt-1 text-sm text-slate-300">{t("search.subtitle")}</div>
         </div>
@@ -298,7 +301,7 @@ export function CardSearch({
         value={filters.text}
         onChange={(e) => handleTextChange(e.target.value)}
         placeholder={t("search.textPlaceholder")}
-        className="w-full rounded-[16px] border border-white/10 bg-black/18 px-3 py-2 text-sm text-white placeholder-gray-500 focus:border-white/20 focus:outline-none"
+        className={`${layout === "bar" ? "w-72" : "w-full"} rounded-[16px] border border-white/10 bg-black/18 px-3 py-2 text-sm text-white placeholder-gray-500 focus:border-white/20 focus:outline-none`}
       />
 
       <div className="flex gap-1">
@@ -323,7 +326,7 @@ export function CardSearch({
         items={typeOptions}
         onSelect={handleTypeChange}
         menuLayout="dropdown"
-        wrapperClassName="w-full"
+        wrapperClassName={layout === "bar" ? "w-44" : "w-full"}
         className={FILTER_MENU_CLASS}
       />
 
@@ -346,11 +349,11 @@ export function CardSearch({
         items={browserFormats}
         onSelect={(value) => handleBrowseFormatChange(value as BrowserLegalityFilter)}
         menuLayout="dropdown"
-        wrapperClassName="w-full"
+        wrapperClassName={layout === "bar" ? "w-48" : "w-full"}
         className={FILTER_MENU_CLASS}
       />
 
-      <div className="space-y-2">
+      <div className={layout === "bar" ? "flex w-[22rem] flex-wrap items-center gap-2" : "space-y-2"}>
         <label className="text-xs text-gray-400">{t("search.sets")}</label>
         <div className="flex gap-2">
           <input

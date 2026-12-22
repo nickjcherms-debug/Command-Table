@@ -465,7 +465,6 @@
     "groupBy": "Gruppieren nach",
     "groupCategory": "Kategorie",
     "hasNotes": "Hat Notizen",
-    "hidePanel": "Leiste ausblenden",
     "inSection": "In: {{section}}",
     "label": "Markierung",
     "labelPlaceholder": "Markierungstext (optional)",
@@ -505,7 +504,6 @@
     "setCode": "Setcode",
     "setCodePlaceholder": "SET",
     "setPrimary": "Als Hauptkategorie",
-    "showPanel": "Leiste einblenden",
     "untitled": "Unbenanntes Deck",
     "view": "Ansicht",
     "labelColor": {
