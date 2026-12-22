@@ -3276,5 +3276,32 @@
     "label": "Akcje karty",
     "look": "Zobacz kartę",
     "report": "Zgłoś problem z tą kartą"
+  },
+  "start": {
+    "eyebrow": "{{name}} · wybierz drogę",
+    "title": "Jak chcesz grać?",
+    "enter": "Wejdź",
+    "back": "Wszystkie sposoby gry",
+    "ai": {
+      "title": "Gra z SI",
+      "kicker": "Solo",
+      "body": "Wybierz swoją talię i talię SI, a potem poziom trudności."
+    },
+    "online": {
+      "title": "Gra online",
+      "kicker": "Ze znajomym",
+      "body": "Załóż pokój albo dołącz do znajomego za pomocą kodu."
+    },
+    "local": {
+      "title": "Gra na zmianę",
+      "kicker": "Jedno urządzenie",
+      "body": "Dwoje graczy dzieli ten ekran i gra na zmianę."
+    },
+    "decks": {
+      "title": "Talie",
+      "kicker": "Twoje talie",
+      "body": "Zaimportuj listę, sprawdź jej legalność i zapisz ją."
+    },
+    "soon": "Wkrótce"
   }
 }

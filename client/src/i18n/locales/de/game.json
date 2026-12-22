@@ -3276,5 +3276,32 @@
     "label": "Kartenaktionen",
     "look": "Karte ansehen",
     "report": "Problem mit dieser Karte melden"
+  },
+  "start": {
+    "eyebrow": "{{name}} · wähle deinen Weg",
+    "title": "Wie möchtest du spielen?",
+    "enter": "Los",
+    "back": "Alle Spielarten",
+    "ai": {
+      "title": "Gegen die KI",
+      "kicker": "Solo",
+      "body": "Wähle dein Deck und das der KI und lege fest, wie stark sie spielt."
+    },
+    "online": {
+      "title": "Online spielen",
+      "kicker": "Mit Freunden",
+      "body": "Eröffne einen Raum oder tritt mit einem Code bei."
+    },
+    "local": {
+      "title": "Weitergeben",
+      "kicker": "Ein Gerät",
+      "body": "Zwei Spieler teilen sich diesen Bildschirm und wechseln sich ab."
+    },
+    "decks": {
+      "title": "Decks",
+      "kicker": "Deine Decks",
+      "body": "Liste importieren, auf Legalität prüfen und speichern."
+    },
+    "soon": "Bald verfügbar"
   }
 }

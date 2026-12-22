@@ -3276,5 +3276,32 @@
     "label": "Azioni della carta",
     "look": "Guarda la carta",
     "report": "Segnala un problema con questa carta"
+  },
+  "start": {
+    "eyebrow": "{{name}} · scegli la tua strada",
+    "title": "Come vuoi giocare?",
+    "enter": "Entra",
+    "back": "Tutti i modi di giocare",
+    "ai": {
+      "title": "Contro l'IA",
+      "kicker": "Da solo",
+      "body": "Scegli il tuo mazzo e quello dell'IA, poi la difficoltà."
+    },
+    "online": {
+      "title": "Gioca online",
+      "kicker": "Con un amico",
+      "body": "Crea una stanza o entra in quella di un amico con un codice."
+    },
+    "local": {
+      "title": "Passa e gioca",
+      "kicker": "Un dispositivo",
+      "body": "Due giocatori condividono questo schermo a turno."
+    },
+    "decks": {
+      "title": "Mazzi",
+      "kicker": "I tuoi mazzi",
+      "body": "Importa una lista, verifica che sia legale e salvala."
+    },
+    "soon": "In arrivo"
   }
 }

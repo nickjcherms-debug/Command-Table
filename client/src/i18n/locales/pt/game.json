@@ -3276,5 +3276,32 @@
     "label": "Ações da carta",
     "look": "Ver carta",
     "report": "Reportar um problema com esta carta"
+  },
+  "start": {
+    "eyebrow": "{{name}} · escolha seu caminho",
+    "title": "Como você quer jogar?",
+    "enter": "Entrar",
+    "back": "Todas as formas de jogar",
+    "ai": {
+      "title": "Contra a IA",
+      "kicker": "Solo",
+      "body": "Escolha seu deck e o da IA, depois a dificuldade."
+    },
+    "online": {
+      "title": "Jogar online",
+      "kicker": "Com um amigo",
+      "body": "Crie uma sala ou entre na de um amigo com um código."
+    },
+    "local": {
+      "title": "Passar e jogar",
+      "kicker": "Um dispositivo",
+      "body": "Dois jogadores dividem esta tela, cada um na sua vez."
+    },
+    "decks": {
+      "title": "Decks",
+      "kicker": "Seus decks",
+      "body": "Importe uma lista, confira se é legal e guarde-a."
+    },
+    "soon": "Em breve"
   }
 }

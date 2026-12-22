@@ -15,6 +15,7 @@ import { OnePieceArcanaTable } from "./table/OnePieceArcanaTable";
 import { GameEmblem } from "../../components/brand/Emblems";
 import { GameShell } from "../../components/chrome/GameShell";
 import { GameReportButton } from "../shared/report/GameReportButton";
+import { GameStartPage } from "../shared/start/GameStartPage";
 import { reportableCards } from "../shared/report/reportableCards";
 import { DeckShelf } from "../shared/decks/DeckShelf";
 import type { DeckCheckResult } from "../shared/decks/types";
@@ -36,7 +37,7 @@ function cardTone(card: CardDefinition) {
 export function OnePiecePage() {
   const { t } = useTranslation("onepiece");
   const { t: tDecks } = useTranslation("decks");
-  const [page, setPage] = useState<"builder" | "table">("builder");
+  const [page, setPage] = useState<"start" | "builder" | "table">("start");
   const [deck, setDeck] = useState<DeckList>(loadDeck);
   const [deckText, setDeckText] = useState("");
   const [deckImportErrors, setDeckImportErrors] = useState<DeckImportError[]>([]);
@@ -145,7 +146,9 @@ export function OnePiecePage() {
         </nav>
       </header>
 
-      {page === "builder" ? (
+      {page === "start" ? (
+        <GameStartPage game="onepiece" name={t("title")} accent="#fcd34d" panel="#0f172a" available={["ai", "decks"]} onChoose={(choice) => setPage(choice === "ai" ? "table" : "builder")} />
+      ) : page === "builder" ? (
         <main className="mx-auto max-w-[1440px] p-4 sm:p-6">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div><h2 className="text-2xl font-bold">{t("heading")}</h2><p className="mt-1 text-sm text-slate-400">{t("source")}</p></div>

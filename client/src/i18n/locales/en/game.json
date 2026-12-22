@@ -3276,5 +3276,32 @@
     "label": "Card actions",
     "look": "Look at card",
     "report": "Report a problem with this card"
+  },
+  "start": {
+    "eyebrow": "{{name}} · choose your path",
+    "title": "How do you want to play?",
+    "enter": "Enter",
+    "back": "All ways to play",
+    "ai": {
+      "title": "Play vs AI",
+      "kicker": "Solo",
+      "body": "Pick your deck and the AI's, then set how hard it plays."
+    },
+    "online": {
+      "title": "Play online",
+      "kicker": "With a friend",
+      "body": "Host a room or join a friend's with a code."
+    },
+    "local": {
+      "title": "Pass and play",
+      "kicker": "One device",
+      "body": "Two players share this screen and take turns."
+    },
+    "decks": {
+      "title": "Decks",
+      "kicker": "Your decks",
+      "body": "Import a list, check it's legal and keep it for later."
+    },
+    "soon": "Coming soon"
   }
 }
