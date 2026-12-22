@@ -77,7 +77,9 @@
     "copyMatchLog": "Kopiuj dziennik meczu",
     "matchLogCopied": "Skopiowano dziennik: wklej go w zgłoszeniu #47",
     "layoutArcana": "Stół Arcana",
-    "layoutClassic": "Stół klasyczny"
+    "layoutClassic": "Stół klasyczny",
+    "controls": "Sterowanie stołem",
+    "playerInfo": "Info o graczach"
   },
   "actions": {
     "play": "Zagraj ({{cost}} pamięci)",

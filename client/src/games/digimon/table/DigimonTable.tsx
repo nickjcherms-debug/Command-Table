@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { usePresenceStore } from "../../../hooks/useMemberPresence";
@@ -9,6 +9,8 @@ import { canActInBreeding, canActInMain, handCardActions, memoryFor, permanentAc
 import { CardFace } from "./CardFace";
 import { eventLine, type LogLine } from "./eventText";
 import { SeatPrompt } from "./Prompts";
+import { useImmersiveMatch } from "../../shared/hud/hudStore";
+import { EdgeDrawer, HudDock, TuckedHand } from "../../shared/hud/MatchHud";
 import { useHubTableLayout } from "../../shared/useHubTableLayout";
 import { MemoryGauge, MemorySpine, PlayerArea, type Selection, TrashViewer } from "./Zones";
 
@@ -32,6 +34,8 @@ interface DigimonTableProps {
   historyMatchId?: string;
   /** JSON of the match's seed, seats and intents, for replaying a stall. */
   matchLog: () => Promise<string>;
+  /** Extra controls for the table menu (e.g. reporting a card). */
+  menu?: ReactNode;
 }
 
 const primary = "min-h-11 rounded bg-[#39ff88] px-4 text-sm font-bold text-[#05080a] hover:bg-[#7dffb4]";
@@ -70,8 +74,9 @@ export function DigimonTable(props: DigimonTableProps) {
   const [selection, setSelection] = useState<Selection>(null);
   const [inspect, setInspect] = useState<string | null>(null);
   const [trashSeat, setTrashSeat] = useState<Seat | null>(null);
-  const [logOpen, setLogOpen] = useState(false);
+  const [statsOpen, setStatsOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  useImmersiveMatch();
   const stalled = useEngineStall(view);
   const [logCopied, setLogCopied] = useState(false);
   const stackWidth = useStackWidth();
@@ -138,8 +143,9 @@ export function DigimonTable(props: DigimonTableProps) {
       data-combat={view.combatWindow ? `${view.combatWindow.kind}:${view.combatWindow.seat}` : ""}
       className="flex-1 bg-[#05080a] bg-[linear-gradient(rgba(57,255,136,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(57,255,136,0.035)_1px,transparent_1px)] bg-[size:28px_28px] text-[#d9ffe9]"
     >
-      <div className={`mx-auto grid max-w-[1500px] gap-3 px-2 py-3 sm:px-4 ${arcana ? "lg:grid-cols-[1fr_60px_300px]" : "lg:grid-cols-[1fr_320px]"}`}>
-        <div className="flex min-w-0 flex-col gap-3">
+      <div className={`grid gap-2 pb-16 pl-2 pr-9 pt-2 sm:pl-3 ${arcana ? "lg:grid-cols-[1fr_60px]" : ""}`}>
+        {/* The two sides split the screen evenly. */}
+        <div className="flex min-h-[calc(100dvh-4.5rem)] min-w-0 flex-col gap-3">
           <PlayerArea
             player={them}
             name={names[opponent]}
@@ -154,52 +160,9 @@ export function DigimonTable(props: DigimonTableProps) {
             flipped
             stackWidth={stackWidth}
             variant={arcana ? "arcana" : "classic"}
+            showStats={statsOpen}
           />
 
-          <div className="flex flex-col items-stretch gap-2 rounded-lg border border-[#1f3a2c] bg-[#071009]/90 px-3 py-2 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="font-['JetBrains_Mono_Variable'] text-xs text-[#8fd1aa]">{t("table.turn", { turn: view.turnCount })}</span>
-              {arcana && (SPINE_PHASES as readonly string[]).includes(view.phase) ? (
-                <span className="flex gap-1" aria-label={t(`table.phases.${view.phase}`)}>
-                  {SPINE_PHASES.map((phase) => (
-                    <span
-                      key={phase}
-                      aria-hidden="true"
-                      className={`rounded border px-2 py-0.5 font-['JetBrains_Mono_Variable'] text-[10px] uppercase tracking-wider ${
-                        phase === view.phase ? "border-[#39ff88] text-[#39ff88]" : "border-[#1f3a2c] text-[#4f7a63]"
-                      }`}
-                    >
-                      {t(`table.phases.${phase}`)}
-                    </span>
-                  ))}
-                </span>
-              ) : (
-                <span className="rounded border border-[#1f6b45] px-2 py-0.5 font-['JetBrains_Mono_Variable'] text-xs uppercase tracking-wider text-[#39ff88]">
-                  {t(`table.phases.${view.phase}`)}
-                </span>
-              )}
-              <AnimatePresence mode="wait">
-                <motion.span key={status} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} className="font-semibold">
-                  {status}
-                </motion.span>
-              </AnimatePresence>
-              {waitingOnOther && <span className="text-xs text-[#8fd1aa]">{t("table.waiting", { name: names[view.inputSeat as Seat] })}</span>}
-            </div>
-            <div className={`overflow-x-auto ${arcana ? "lg:hidden" : ""}`}>
-              <MemoryGauge memory={memory} label={t("table.memory")} />
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {canActInBreeding(view, seat) && !me.breeding && me.eggDeckCount > 0 && (
-                <button type="button" className={primary} onClick={() => act({ type: "hatchEgg" })}>{t("table.hatch")}</button>
-              )}
-              {canActInBreeding(view, seat) && (
-                <button type="button" className={secondary} onClick={() => act({ type: "endPhase" })}>{t("table.skipBreeding")}</button>
-              )}
-              {canActInMain(view, seat) && (
-                <button type="button" className={primary} onClick={() => act({ type: "endPhase" })}>{t("table.endTurn")}</button>
-              )}
-            </div>
-          </div>
 
           <PlayerArea
             player={me}
@@ -214,6 +177,7 @@ export function DigimonTable(props: DigimonTableProps) {
             onOpenTrash={() => setTrashSeat(seat)}
             stackWidth={stackWidth}
             variant={arcana ? "arcana" : "classic"}
+            showStats={statsOpen}
           />
 
           <AnimatePresence>
@@ -243,7 +207,7 @@ export function DigimonTable(props: DigimonTableProps) {
             )}
           </AnimatePresence>
 
-          <section aria-label={t("table.hand")} className="-mx-2 overflow-x-auto px-2 pb-2 pt-3">
+          <TuckedHand label={t("table.hand")} open={selection?.kind === "hand"}>
             <div className="flex min-w-min justify-center">
               <AnimatePresence initial={false}>
                 {(me.hand ?? []).map((card, index) => {
@@ -274,7 +238,7 @@ export function DigimonTable(props: DigimonTableProps) {
                 })}
               </AnimatePresence>
             </div>
-          </section>
+          </TuckedHand>
 
           {stalled && (
             <div role="alert" className="rounded border border-[#f2c230] bg-[#1d1806] px-3 py-2 text-sm text-[#ffe9a6]">
@@ -289,47 +253,103 @@ export function DigimonTable(props: DigimonTableProps) {
             </div>
           )}
 
-          <div className="flex flex-wrap gap-2">
+        </div>
+
+        {arcana && (
+          <div className="max-lg:hidden lg:sticky lg:top-14 lg:mt-12 lg:self-start">
+            <MemorySpine memory={memory} label={t("table.memory")} />
+          </div>
+        )}
+
+      </div>
+
+      <HudDock
+        label={t("table.controls")}
+        attention={canActInBreeding(view, seat) || canActInMain(view, seat)}
+        summary={
+          <span className="font-['JetBrains_Mono_Variable']">
+            {t("table.turn", { turn: view.turnCount })} · {t(`table.phases.${view.phase}`)} · {t("table.memory")} {memory}
+          </span>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="font-['JetBrains_Mono_Variable'] text-xs text-[#8fd1aa]">{t("table.turn", { turn: view.turnCount })}</span>
+              {arcana && (SPINE_PHASES as readonly string[]).includes(view.phase) ? (
+                <span className="flex gap-1" aria-label={t(`table.phases.${view.phase}`)}>
+                  {SPINE_PHASES.map((phase) => (
+                    <span
+                      key={phase}
+                      aria-hidden="true"
+                      className={`rounded border px-2 py-0.5 font-['JetBrains_Mono_Variable'] text-[10px] uppercase tracking-wider ${
+                        phase === view.phase ? "border-[#39ff88] text-[#39ff88]" : "border-[#1f3a2c] text-[#4f7a63]"
+                      }`}
+                    >
+                      {t(`table.phases.${phase}`)}
+                    </span>
+                  ))}
+                </span>
+              ) : (
+                <span className="rounded border border-[#1f6b45] px-2 py-0.5 font-['JetBrains_Mono_Variable'] text-xs uppercase tracking-wider text-[#39ff88]">
+                  {t(`table.phases.${view.phase}`)}
+                </span>
+              )}
+              <AnimatePresence mode="wait">
+                <motion.span key={status} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} className="font-semibold">
+                  {status}
+                </motion.span>
+              </AnimatePresence>
+              {waitingOnOther && <span className="text-xs text-[#8fd1aa]">{t("table.waiting", { name: names[view.inputSeat as Seat] })}</span>}
+            </div>
+          <div className={`overflow-x-auto ${arcana ? "lg:hidden" : ""}`}>
+            <MemoryGauge memory={memory} label={t("table.memory")} />
+          </div>
+            <div className="flex flex-wrap gap-2">
+              {canActInBreeding(view, seat) && !me.breeding && me.eggDeckCount > 0 && (
+                <button type="button" className={primary} onClick={() => act({ type: "hatchEgg" })}>{t("table.hatch")}</button>
+              )}
+              {canActInBreeding(view, seat) && (
+                <button type="button" className={secondary} onClick={() => act({ type: "endPhase" })}>{t("table.skipBreeding")}</button>
+              )}
+              {canActInMain(view, seat) && (
+                <button type="button" className={primary} onClick={() => act({ type: "endPhase" })}>{t("table.endTurn")}</button>
+              )}
+            </div>
+          <div className="flex flex-wrap gap-2 border-t border-white/10 pt-3">
+            <button type="button" className="min-h-10 rounded border border-[#1f6b45] px-3 text-sm" aria-pressed={statsOpen} onClick={() => setStatsOpen((open) => !open)}>
+              {t("table.playerInfo")}
+            </button>
+            <button type="button" className="min-h-10 rounded border border-[#1f6b45] px-3 text-sm" aria-pressed={arcana} onClick={toggleLayout}>
+              {arcana ? t("table.layoutClassic") : t("table.layoutArcana")}
+            </button>
+            {props.menu}
             {!view.gameOver && (
               <button type="button" className="min-h-10 rounded border border-[#e5483d] px-3 text-sm text-[#ffb3ad]" onClick={() => submit({ type: "surrender" })}>
                 {t("table.surrender")}
               </button>
             )}
             <button type="button" className="min-h-10 rounded border border-[#1f6b45] px-3 text-sm" onClick={props.onLeave}>{t("table.leave")}</button>
-            <button type="button" className="min-h-10 rounded border border-[#1f6b45] px-3 text-sm lg:hidden" onClick={() => setLogOpen((open) => !open)}>
-              {t("table.log")}
-            </button>
-            <button type="button" className="min-h-10 rounded border border-[#1f6b45] px-3 text-sm" aria-pressed={arcana} onClick={toggleLayout}>
-              {arcana ? t("table.layoutClassic") : t("table.layoutArcana")}
-            </button>
           </div>
         </div>
+      </HudDock>
 
-        {arcana && (
-          <div className="max-lg:hidden lg:sticky lg:top-3 lg:h-[calc(100vh-80px)]">
-            <MemorySpine memory={memory} label={t("table.memory")} />
-          </div>
-        )}
-
-        <aside className={`flex flex-col gap-3 ${logOpen ? "" : "max-lg:hidden"} lg:sticky lg:top-3 lg:max-h-[calc(100vh-80px)]`}>
-          <CardDetail info={inspectInfo} />
-          <GameLog lines={logLines} label={t("table.log")} seat={seat} />
-        </aside>
-      </div>
+      <EdgeDrawer label={t("table.log")} closeLabel={t("table.close")}>
+        <GameLog lines={logLines} label={t("table.log")} seat={seat} />
+      </EdgeDrawer>
 
       {inspectInfo && !sheetOpen && (
         <button
           type="button"
           onClick={() => setSheetOpen(true)}
-          className="fixed right-3 top-16 z-30 max-w-[60vw] truncate rounded-full border border-[#39ff88] bg-[#06110c]/95 px-3 py-1.5 text-xs text-[#d9ffe9] lg:hidden"
+          className="fixed left-2 top-2 z-30 max-w-[50vw] truncate rounded-full border border-[#39ff88] bg-[#06110c]/95 px-3 py-1.5 text-xs text-[#d9ffe9]"
         >
           ⓘ {inspectInfo.name}
         </button>
       )}
 
       {inspectInfo && sheetOpen && (
-        <div className="fixed inset-x-0 bottom-0 z-30 lg:hidden">
-          <div className="border-t border-[#39ff88] bg-[#06110c]/97 p-3 pb-[calc(env(safe-area-inset-bottom)+12px)]">
+        <div className="fixed inset-x-0 bottom-0 z-30 lg:inset-x-auto lg:bottom-3 lg:left-3 lg:w-[28rem]">
+          <div className="border-t border-[#39ff88] bg-[#06110c]/97 p-3 pb-[calc(env(safe-area-inset-bottom)+12px)] lg:rounded-lg lg:border">
             <div className="mb-1 flex justify-end">
               <button type="button" className="min-h-9 px-2 text-xs underline" onClick={() => setSheetOpen(false)}>{t("table.close")}</button>
             </div>

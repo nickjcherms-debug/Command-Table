@@ -77,7 +77,9 @@
     "copyMatchLog": "Spielprotokoll kopieren",
     "matchLogCopied": "Protokoll kopiert: bitte in Issue #47 einfügen",
     "layoutArcana": "Arcana-Tisch",
-    "layoutClassic": "Klassischer Tisch"
+    "layoutClassic": "Klassischer Tisch",
+    "controls": "Tischsteuerung",
+    "playerInfo": "Spielerinfo"
   },
   "actions": {
     "play": "Spielen ({{cost}} Speicher)",

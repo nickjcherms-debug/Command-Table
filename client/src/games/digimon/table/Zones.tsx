@@ -73,6 +73,8 @@ interface PlayerAreaProps {
   stackWidth: number;
   /** "arcana": the Memory Spine layout — piles fold into the name strip as counts. */
   variant?: "classic" | "arcana";
+  /** The name, security and counts strip; the table folds it away until asked. */
+  showStats?: boolean;
 }
 
 /**
@@ -81,7 +83,7 @@ interface PlayerAreaProps {
  * opponent's side is flipped so both battle areas meet at the memory gauge.
  */
 export function PlayerArea(props: PlayerAreaProps) {
-  const { player, name, isTurn, view, seat, cards, selection, onSelect, onInspect, flipped = false, stackWidth, variant = "classic" } = props;
+  const { player, name, isTurn, view, seat, cards, selection, onSelect, onInspect, flipped = false, stackWidth, variant = "classic", showStats = true } = props;
   const { t } = useTranslation("digimon");
   const mine = player.seat === seat;
   const nameOf = (cardId?: string) => (cardId ? (cards[cardId]?.name ?? cardId) : "?");
@@ -119,8 +121,8 @@ export function PlayerArea(props: PlayerAreaProps) {
   if (variant === "arcana") {
     const count = "font-['JetBrains_Mono_Variable'] text-xs uppercase tracking-wider text-[#8fd1aa]";
     return (
-      <section aria-label={name} data-variant="arcana" className={`flex flex-col gap-2 ${flipped ? "flex-col-reverse" : ""}`}>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <section aria-label={name} data-variant="arcana" className={`flex flex-1 flex-col gap-2 ${flipped ? "flex-col-reverse" : ""}`}>
+        {showStats && <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <span className={`flex items-center gap-2 font-semibold ${isTurn ? "text-[#39ff88]" : mine ? "text-[#b8ffd6]" : "text-[#ffc7c1]"}`}>
             <span className={`h-2 w-2 rounded-full ${isTurn ? "bg-[#39ff88] shadow-[0_0_8px_#39ff88]" : "bg-[#1f3a2c]"}`} aria-hidden="true" />
             {name}
@@ -137,8 +139,8 @@ export function PlayerArea(props: PlayerAreaProps) {
           >
             {t("table.trash")} {player.trash.length}
           </button>
-        </div>
-        <div className="flex gap-2 sm:gap-3">
+        </div>}
+        <div className="flex flex-1 gap-2 sm:gap-3">
           <div
             aria-label={t("table.breeding")}
             className={`flex min-h-[132px] w-[84px] shrink-0 flex-col items-center gap-1 rounded-lg border p-1 sm:w-[100px] ${
@@ -161,9 +163,9 @@ export function PlayerArea(props: PlayerAreaProps) {
   }
 
   return (
-    <section aria-label={name} className={`flex flex-col gap-2 ${flipped ? "flex-col-reverse" : ""}`}>
-      {hud}
-      <div className={`flex gap-2 sm:gap-3 ${flipped ? "flex-row-reverse" : ""}`}>
+    <section aria-label={name} className={`flex flex-1 flex-col gap-2 ${flipped ? "flex-col-reverse" : ""}`}>
+      {showStats && hud}
+      <div className={`flex flex-1 gap-2 sm:gap-3 ${flipped ? "flex-row-reverse" : ""}`}>
         <div className="flex shrink-0 flex-col items-center gap-2">
           <div className="flex flex-col items-center gap-1" aria-label={t("table.breeding")}>
             <span className={label}>{t("table.breedingShort")}</span>

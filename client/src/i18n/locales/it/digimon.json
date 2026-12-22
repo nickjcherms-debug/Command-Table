@@ -77,7 +77,9 @@
     "copyMatchLog": "Copia il registro della partita",
     "matchLogCopied": "Registro copiato: incollalo nella issue #47",
     "layoutArcana": "Tavolo Arcana",
-    "layoutClassic": "Tavolo classico"
+    "layoutClassic": "Tavolo classico",
+    "controls": "Controlli del tavolo",
+    "playerInfo": "Info giocatori"
   },
   "actions": {
     "play": "Gioca ({{cost}} di memoria)",
