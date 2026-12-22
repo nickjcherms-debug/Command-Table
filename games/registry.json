@@ -34,7 +34,7 @@
         "pattern": "rule_comprehensive\\.pdf\\?\\d+",
         "signature": "rule_comprehensive.pdf?20260828"
       },
-      "cards": "Official card list",
+      "cards": "TCGCSV, a public daily mirror of TCGplayer's catalog (scripts/game-data/gen-onepiece-cards.mjs)",
       "engine": "client/src/games/onepiece/engine"
     },
     {
