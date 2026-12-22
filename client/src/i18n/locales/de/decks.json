@@ -23,5 +23,9 @@
   "swuPlaceholder": "SWUDB-Deckexport (JSON) einfügen",
   "lorcanaPlaceholder": "Eine Karte pro Zeile, z. B. 4 Mickey Mouse - Brave Little Tailor",
   "gundamPlaceholder": "Eine Karte pro Zeile, z. B. 4 ST01-005 (auch Ressourcen: 10 R-001)",
-  "fabPlaceholder": "Ein FaBrary-Export: Hero: Name, dann Zeilen wie 3x Card Name (red)"
+  "fabPlaceholder": "Ein FaBrary-Export: Hero: Name, dann Zeilen wie 3x Card Name (red)",
+  "use": "Verwenden",
+  "useNamed": "{{name}} verwenden",
+  "saveCurrent": "Deck aus dem Editor speichern",
+  "onepiecePlaceholder": "One-Piece-Deckliste, z. B.\nLeader: OP01-001\n4x OP01-016"
 }

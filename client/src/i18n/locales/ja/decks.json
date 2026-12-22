@@ -23,5 +23,9 @@
   "swuPlaceholder": "SWUDBのデッキ書き出し（JSON）を貼り付け",
   "lorcanaPlaceholder": "1行に1枚、例：4 Mickey Mouse - Brave Little Tailor",
   "gundamPlaceholder": "1行に1枚、例：4 ST01-005（リソースも：10 R-001）",
-  "fabPlaceholder": "FaBraryの書き出し：Hero: 名前、続いて 3x Card Name (red) のような行"
+  "fabPlaceholder": "FaBraryの書き出し：Hero: 名前、続いて 3x Card Name (red) のような行",
+  "use": "使う",
+  "useNamed": "{{name}}を使う",
+  "saveCurrent": "ビルダーのデッキを保存",
+  "onepiecePlaceholder": "ワンピースのデッキリスト（例）\nLeader: OP01-001\n4x OP01-016"
 }

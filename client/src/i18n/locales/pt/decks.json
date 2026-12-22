@@ -23,5 +23,9 @@
   "swuPlaceholder": "Cole uma exportação do SWUDB (JSON)",
   "lorcanaPlaceholder": "Uma carta por linha, ex.: 4 Mickey Mouse - Brave Little Tailor",
   "gundamPlaceholder": "Uma carta por linha, ex.: 4 ST01-005 (recursos também: 10 R-001)",
-  "fabPlaceholder": "Uma exportação do FaBrary: Hero: Nome e linhas como 3x Card Name (red)"
+  "fabPlaceholder": "Uma exportação do FaBrary: Hero: Nome e linhas como 3x Card Name (red)",
+  "use": "Usar",
+  "useNamed": "Usar {{name}}",
+  "saveCurrent": "Salvar o deck do editor",
+  "onepiecePlaceholder": "Lista de One Piece, ex.\nLeader: OP01-001\n4x OP01-016"
 }

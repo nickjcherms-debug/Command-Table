@@ -23,5 +23,9 @@
   "swuPlaceholder": "Paste an SWUDB deck export (JSON)",
   "lorcanaPlaceholder": "One card per line, e.g. 4 Mickey Mouse - Brave Little Tailor",
   "gundamPlaceholder": "One card per line, e.g. 4 ST01-005 (resources too: 10 R-001)",
-  "fabPlaceholder": "A FaBrary export: Hero: Name, then lines like 3x Card Name (red)"
+  "fabPlaceholder": "A FaBrary export: Hero: Name, then lines like 3x Card Name (red)",
+  "use": "Use",
+  "useNamed": "Use {{name}}",
+  "saveCurrent": "Save the deck in the builder",
+  "onepiecePlaceholder": "One Piece decklist, e.g.\nLeader: OP01-001\n4x OP01-016"
 }

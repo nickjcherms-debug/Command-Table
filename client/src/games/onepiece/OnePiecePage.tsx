@@ -13,6 +13,8 @@ import { actionText } from "./table/actionText";
 import { OnePieceArcanaTable } from "./table/OnePieceArcanaTable";
 import { GameEmblem } from "../../components/brand/Emblems";
 import { GameShell } from "../../components/chrome/GameShell";
+import { DeckShelf } from "../shared/decks/DeckShelf";
+import type { DeckCheckResult } from "../shared/decks/types";
 
 const SAVE_KEY = "commandtable.onepiece.deck.v1";
 function loadDeck(): DeckList {
@@ -30,6 +32,7 @@ function cardTone(card: CardDefinition) {
 }
 export function OnePiecePage() {
   const { t } = useTranslation("onepiece");
+  const { t: tDecks } = useTranslation("decks");
   const [page, setPage] = useState<"builder" | "table">("builder");
   const [deck, setDeck] = useState<DeckList>(loadDeck);
   const [deckText, setDeckText] = useState("");
@@ -75,6 +78,20 @@ export function OnePiecePage() {
     const text = exportDeckText(deck, CARD_CATALOG);
     setDeckText(text);
     try { await navigator.clipboard.writeText(text); } catch { setDeckImportErrors([{ code: "clipboardUnavailable" }]); }
+  };
+  // A saved or pasted list, read and checked the way the builder reads its own deck.
+  const checkDeckText = async (text: string): Promise<DeckCheckResult> => {
+    const result = importDeckText(text, CARD_CATALOG);
+    const checked = assessDeck(result.deck);
+    return {
+      ok: result.errors.length === 0 && checked.valid,
+      cards: checked.mainCount,
+      errors: [
+        ...result.errors.map((error) => t(`deckImportErrors.${error.code}`, { line: error.line })),
+        ...checked.issues.map((issue) => t(`validation.${issue.code}`, { cardId: issue.cardId, count: issue.count })),
+      ],
+      unimplemented: checked.unsupportedCardIds,
+    };
   };
   const startMatch = async () => {
     const client = engine.current;
@@ -179,6 +196,19 @@ export function OnePiecePage() {
               <div className="mt-4 flex flex-wrap gap-2"><button type="button" onClick={() => setDeck({ leaderId: null, cards: {} })} className="rounded-lg border border-slate-700 px-3 py-2 text-sm">{t("clear")}</button><span className="self-center text-xs text-slate-500">{t("save")}</span></div>
               <button type="button" disabled={!assessment.playtestable} onClick={startMatch} className="mt-3 w-full rounded-lg bg-amber-300 px-4 py-3 font-bold text-slate-950 disabled:cursor-not-allowed disabled:opacity-40">{t("playtest")}</button>
               {!assessment.valid && <p className="mt-2 text-xs text-slate-500">{t("needDeck")}</p>}
+              <DeckShelf
+                game="onepiece"
+                check={checkDeckText}
+                placeholder={tDecks("onepiecePlaceholder")}
+                onChange={() => {}}
+                currentText={() => exportDeckText(deck, CARD_CATALOG)}
+                onUse={(saved) => {
+                  const result = importDeckText(saved.text, CARD_CATALOG);
+                  setDeck(result.deck);
+                  setDeckImportErrors(result.errors);
+                }}
+                className="mt-4 border-slate-800 text-slate-100"
+              />
             </aside>
           </div>
         </main>
