@@ -526,5 +526,27 @@
     "viewDeck": "Deck ansehen · {{count}}",
     "centerView": "In der Mitte zeigen",
     "emptyResults": "Durchsuche links die Archive, um Karten für dieses Deck zu finden."
+  },
+  "lab": {
+    "eyebrow": "Deck-Labor",
+    "notFound": "Wir haben kein Deck namens „{{name}}“ gefunden.",
+    "backToDecks": "Zurück zu deinen Decks",
+    "openBuilder": "Im Deckbau bearbeiten",
+    "open": "Deck-Labor",
+    "overview": "Deck-Übersicht",
+    "cards": "Karten",
+    "lands": "Länder",
+    "averageValue": "Ø Manawert",
+    "spells": "Zauber",
+    "sampleHand": "Beispielhand",
+    "drawAgain": "Neue Hand ziehen",
+    "handLands_one": "{{count}} Land in dieser Hand.",
+    "handLands_other": "{{count}} Länder in dieser Hand.",
+    "landOdds": "Länder in deiner Starthand",
+    "landsCount_one": "{{count}} Land",
+    "landsCount_other": "{{count}} Länder",
+    "curve": "Manakurve und Kartentypen",
+    "roles": "Was das Deck tut",
+    "bracket": "Bracket-Prüfung"
   }
 }

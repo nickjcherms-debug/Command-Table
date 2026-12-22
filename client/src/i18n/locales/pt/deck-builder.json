@@ -526,5 +526,27 @@
     "viewDeck": "Ver deck · {{count}}",
     "centerView": "Mostrar no centro",
     "emptyResults": "Pesquise nos arquivos à esquerda para encontrar cartas para este deck."
+  },
+  "lab": {
+    "eyebrow": "Laboratório de decks",
+    "notFound": "Não encontramos um deck chamado “{{name}}”.",
+    "backToDecks": "Voltar aos seus decks",
+    "openBuilder": "Editar no construtor",
+    "open": "Laboratório",
+    "overview": "Resumo do deck",
+    "cards": "Cartas",
+    "lands": "Terrenos",
+    "averageValue": "Valor de mana médio",
+    "spells": "Mágicas",
+    "sampleHand": "Mão de exemplo",
+    "drawAgain": "Comprar outra mão",
+    "handLands_one": "{{count}} terreno nesta mão.",
+    "handLands_other": "{{count}} terrenos nesta mão.",
+    "landOdds": "Terrenos na sua mão inicial",
+    "landsCount_one": "{{count}} terreno",
+    "landsCount_other": "{{count}} terrenos",
+    "curve": "Curva de mana e tipos de carta",
+    "roles": "O que o deck faz",
+    "bracket": "Verificação de bracket"
   }
 }

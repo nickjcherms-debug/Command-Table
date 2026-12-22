@@ -526,5 +526,27 @@
     "viewDeck": "Pokaż talię · {{count}}",
     "centerView": "Pokaż na środku",
     "emptyResults": "Przeszukaj archiwa po lewej, aby znaleźć karty do tej talii."
+  },
+  "lab": {
+    "eyebrow": "Laboratorium talii",
+    "notFound": "Nie znaleźliśmy talii o nazwie „{{name}}”.",
+    "backToDecks": "Wróć do swoich talii",
+    "openBuilder": "Edytuj w edytorze talii",
+    "open": "Laboratorium",
+    "overview": "Przegląd talii",
+    "cards": "Karty",
+    "lands": "Lądy",
+    "averageValue": "Śr. wartość many",
+    "spells": "Czary",
+    "sampleHand": "Przykładowa ręka",
+    "drawAgain": "Dobierz inną rękę",
+    "handLands_one": "Lądy w tej ręce: {{count}}.",
+    "handLands_other": "Lądy w tej ręce: {{count}}.",
+    "landOdds": "Lądy w ręce startowej",
+    "landsCount_one": "Lądy: {{count}}",
+    "landsCount_other": "Lądy: {{count}}",
+    "curve": "Krzywa many i typy kart",
+    "roles": "Co robi talia",
+    "bracket": "Ocena bracketu"
   }
 }

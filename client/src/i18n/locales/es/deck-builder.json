@@ -526,5 +526,27 @@
     "viewDeck": "Ver mazo · {{count}}",
     "centerView": "Mostrar en el centro",
     "emptyResults": "Busca en los archivos de la izquierda para encontrar cartas para este mazo."
+  },
+  "lab": {
+    "eyebrow": "Laboratorio de mazos",
+    "notFound": "No encontramos un mazo llamado «{{name}}».",
+    "backToDecks": "Volver a tus mazos",
+    "openBuilder": "Editar en el constructor",
+    "open": "Laboratorio",
+    "overview": "Resumen del mazo",
+    "cards": "Cartas",
+    "lands": "Tierras",
+    "averageValue": "Valor de maná medio",
+    "spells": "Hechizos",
+    "sampleHand": "Mano de ejemplo",
+    "drawAgain": "Robar otra mano",
+    "handLands_one": "{{count}} tierra en esta mano.",
+    "handLands_other": "{{count}} tierras en esta mano.",
+    "landOdds": "Tierras en tu mano inicial",
+    "landsCount_one": "{{count}} tierra",
+    "landsCount_other": "{{count}} tierras",
+    "curve": "Curva de maná y tipos de carta",
+    "roles": "Qué hace el mazo",
+    "bracket": "Comprobación de bracket"
   }
 }
