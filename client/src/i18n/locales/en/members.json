@@ -43,7 +43,7 @@
     "welcome": "Members only · welcome back, {{name}}",
     "playMagic": "Play Magic",
     "chooseWorld": "Choose a world",
-    "worldsStatus": "2 open · 2 previews · 3 being built",
+    "worldsStatus": "{{open}} open · {{preview}} in preview",
     "openNow": "Open now",
     "nextUp": "Next up",
     "planned": "Planned",

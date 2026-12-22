@@ -43,7 +43,7 @@
     "welcome": "メンバー限定 · おかえりなさい、{{name}}",
     "playMagic": "Magicをプレイ",
     "chooseWorld": "世界を選ぶ",
-    "worldsStatus": "2 公開 · 2 プレビュー · 3 開発中",
+    "worldsStatus": "{{open}} 公開 · {{preview}} プレビュー",
     "openNow": "公開中",
     "nextUp": "次に公開",
     "planned": "予定",
