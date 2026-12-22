@@ -105,6 +105,7 @@ import {
   type StateCodecDecodeResult,
   type StateCodecSession,
 } from "./state-codec-runtime";
+import { isColorSources, isPodGame, type AiPodGameRequest, type ColorSources, type PodGame } from "../types/deckLab";
 
 const INITIALIZATION_CANCELED_MESSAGE = "Adapter initialization was canceled. Please try again.";
 
@@ -1498,6 +1499,26 @@ export class WasmAdapter
     return this.fallback!.deckSignalsForDeck(deck);
   }
 
+  /** Deck Lab colour sources; null when the card database is unavailable. */
+  async deckColorSources(deck: BracketDeckRequest): Promise<ColorSources | null> {
+    await this.initialize();
+    await this.requireCardDb();
+    const r = this.engine ? await this.engine.deckColorSources(deck) : await this.fallback!.deckColorSources(deck);
+    if (r === null || r === undefined) return null;
+    if (isColorSources(r)) return r;
+    throw new Error("deck_color_sources_for_deck returned invalid colour sources");
+  }
+
+  /** One Deck Lab AI-vs-AI pod game; null when the card database is unavailable. */
+  async playAiPodGame(request: AiPodGameRequest): Promise<PodGame | null> {
+    await this.initialize();
+    await this.requireCardDb();
+    const r = this.engine ? await this.engine.playAiPodGame(request) : await this.fallback!.playAiPodGame(request);
+    if (r === null || r === undefined) return null;
+    if (isPodGame(r)) return r;
+    throw new Error("play_ai_pod_game returned an invalid result");
+  }
+
   /**
    * Eagerly load the card database into the shared worker so later compat
    * checks and game init are instant. Public entry point for the menu/page
@@ -2057,6 +2078,8 @@ interface MainThreadFallback {
   ): Promise<SubmitResult>;
   estimateBracketForDeck(request: BracketEstimateRequest): Promise<BracketEstimate | null>;
   deckSignalsForDeck(deck: BracketDeckRequest): Promise<DeckSignals | null>;
+  deckColorSources(deck: BracketDeckRequest): Promise<unknown>;
+  playAiPodGame(request: AiPodGameRequest): Promise<unknown>;
   evaluateDeckCompatibility(request: unknown): Promise<unknown>;
   evaluateDeckFormatGate(request: unknown): Promise<unknown>;
   checkDeckPrintingsBounds(printings: unknown): Promise<void>;
@@ -2518,6 +2541,13 @@ async function createMainThreadFallback(): Promise<MainThreadFallback> {
         if (isDeckSignals(r)) return r;
         throw new Error("deck_signals_for_deck returned invalid deck signals");
       }),
+
+    deckColorSources: (deck: BracketDeckRequest) => enqueue(() => wasm.deck_color_sources_for_deck(deck)),
+
+    playAiPodGame: async (request: AiPodGameRequest) => {
+      await mainThread.ensureComboTable();
+      return enqueue(() => wasm.play_ai_pod_game(request));
+    },
 
     // Card DB is loaded into this same `@wasm/engine` module singleton by
     // `ensureCardDatabase` (main-thread-engine), so the query reads it directly.

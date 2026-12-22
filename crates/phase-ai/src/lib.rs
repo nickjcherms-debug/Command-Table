@@ -18,6 +18,7 @@ pub mod damage_reflection;
 pub mod decision_kind;
 pub mod decision_receipt;
 pub mod deck_knowledge;
+pub mod deck_lab;
 pub mod deck_profile;
 pub mod determinize;
 pub mod draft_eval;
