@@ -111,7 +111,11 @@ describe("Spellbooks deck builder layout", () => {
     const rail = screen.getByRole("tabpanel", { name: /info/i });
     const strip = rail.querySelector("#deck-spellbook-strip")!;
     const toggle = within(rail).getByRole("button", { name: /Your spellbook/ });
+    // The test window is 768px tall, a short screen, so the strip starts folded.
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(localStorage.getItem("phase-deck-builder-spellbook-open")).toBe("1");
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(strip.className).toContain("md:hidden");
