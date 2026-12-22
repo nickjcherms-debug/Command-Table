@@ -36,6 +36,11 @@ describe("HubPage", () => {
     expect(screen.getByRole("link", { name: "Open the table — Magic: The Gathering" }).getAttribute("href")).toBe("/mtg");
   });
 
+  it("counts open and preview games from the game list itself", () => {
+    renderAs("player");
+    expect(screen.getByText("2 open · 5 in preview")).toBeInTheDocument();
+  });
+
   it("links the Star Wars: Unlimited tile to its preview", () => {
     renderAs("player");
     const tile = screen.getByRole("heading", { name: "Star Wars: Unlimited" }).closest("article");

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { CommandTableLogo, GameEmblem, type EmblemGame } from "../Emblems";
+import { CommandTableLogo, CommandTableMark, GameEmblem, type EmblemGame } from "../Emblems";
 
 const GAMES: EmblemGame[] = ["mtg", "lorcana", "onepiece", "digimon", "fab", "swu", "gundam"];
 
@@ -22,6 +22,16 @@ describe("GameEmblem", () => {
     expect(container.querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(1);
   });
 
+  it("shows each game's own artwork inside the gold ring, clipped to the circle", () => {
+    for (const game of GAMES) {
+      const { container, unmount } = render(<GameEmblem game={game} />);
+      const art = container.querySelector("image");
+      expect(art?.getAttribute("href"), game).toMatch(new RegExp(`${game}\\.webp`));
+      expect(art?.closest("[clip-path]")).toBeTruthy();
+      unmount();
+    }
+  });
+
   it("gives each emblem its own filter and gradient ids", () => {
     const { container } = render(<><GameEmblem game="mtg" /><GameEmblem game="mtg" /></>);
     const ids = [...container.querySelectorAll("[id]")].map((el) => el.id);
@@ -29,9 +39,17 @@ describe("GameEmblem", () => {
   });
 });
 
+describe("CommandTableMark", () => {
+  it("is the portal inside the gold ring", () => {
+    const { container } = render(<CommandTableMark />);
+    expect(container.querySelector("image")?.getAttribute("href")).toMatch(/portal\.webp/);
+  });
+});
+
 describe("CommandTableLogo", () => {
-  it("spells the wordmark", () => {
+  it("sets the wordmark on one line beside the mark", () => {
     const { container } = render(<CommandTableLogo />);
-    expect(container.textContent).toBe("COMMANDTABLE");
+    expect(container.textContent).toBe("CommandTable");
+    expect(container.querySelector(".font-book")?.textContent).toBe("CommandTable");
   });
 });

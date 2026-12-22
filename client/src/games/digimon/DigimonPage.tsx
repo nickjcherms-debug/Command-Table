@@ -10,6 +10,8 @@ import { colorHex } from "./table/colors";
 import { DigimonTable } from "./table/DigimonTable";
 import { DigimonOnline } from "./online/DigimonOnline";
 import { useDigimonMatch } from "./useDigimonMatch";
+import { GameEmblem } from "../../components/brand/Emblems";
+import { GameLoading } from "../../components/chrome/GameLoading";
 import { GameShell } from "../../components/chrome/GameShell";
 
 type Mode = "ai" | "local" | "online";
@@ -141,13 +143,14 @@ export function DigimonPage() {
     <GameShell>
     <div className="flex flex-1 flex-col bg-[#05080a] text-[#d9ffe9]">
       <header className="flex min-h-14 items-center justify-between gap-3 border-b border-[#1f3a2c] px-4">
-        <h1 className="font-['JetBrains_Mono_Variable'] text-lg text-[#39ff88]">
+        <h1 className="inline-flex items-center gap-3 font-['JetBrains_Mono_Variable'] text-lg text-[#39ff88]">
+          <GameEmblem game="digimon" size={36} />
           DIGIMON_
         </h1>
         <span className="w-24" />
       </header>
 
-      {engine.status === "loading" && <p className="p-6 text-[#8fd1aa]">{t("loadingEngine")}</p>}
+      {engine.status === "loading" && <GameLoading game="digimon" label={t("loadingEngine")} />}
       {engine.status === "error" && <p role="alert" className="p-6 text-[#ffb3ad]">{t("engineError", { message: engine.error })}</p>}
 
       {engine.status === "ready" && online && setup && (

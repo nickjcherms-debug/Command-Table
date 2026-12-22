@@ -10,6 +10,8 @@ import type { CardInfo, LogMessage, Seat, SeatSetup, SeatView, SwuAction } from 
 import { visibleCardIds } from "./engine/visible";
 import { SwuTable } from "./table/SwuTable";
 import { useSwuMatch } from "./useSwuMatch";
+import { GameEmblem } from "../../components/brand/Emblems";
+import { GameLoading } from "../../components/chrome/GameLoading";
 import { GameShell } from "../../components/chrome/GameShell";
 
 type Mode = "ai" | "local" | "online";
@@ -119,7 +121,8 @@ export function SwuPage() {
     <GameShell>
     <div className="flex-1 bg-[#0b1020] text-[#e8ecf4]">
       <header className="flex min-h-14 items-center justify-between gap-3 border-b border-[#a8741a]/50 px-4">
-        <h1 className="font-display text-2xl text-[#e8ecf4]">
+        <h1 className="inline-flex items-center gap-3 font-display text-2xl text-[#e8ecf4]">
+          <GameEmblem game="swu" size={36} />
           Star Wars: Unlimited <span className="align-middle text-xs text-[#e8ecf4]/70">{t("preview")}</span>
         </h1>
         {playing ? (
@@ -132,7 +135,7 @@ export function SwuPage() {
       {engine.status === "error" && (
         <p role="alert" className="mx-auto mt-8 max-w-xl rounded bg-red-900/60 p-4">{t("engineError", { error: engine.error })}</p>
       )}
-      {engine.status === "loading" && <p className="mt-10 text-center" role="status">{t("loading")}</p>}
+      {engine.status === "loading" && <GameLoading game="swu" label={t("loading")} />}
 
       {engine.status === "ready" && !playing && (
         <form

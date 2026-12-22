@@ -2381,6 +2381,88 @@ fn select_ai_pod_inner(
     })
 }
 
+/// Deck Lab colour sources against colour demand. Pure and stateless; reads
+/// `CARD_DB` without touching `GAME_STATE`. Returns `null` (via serde) when the
+/// card database is not loaded.
+#[wasm_bindgen]
+pub fn deck_color_sources_for_deck(deck_js: JsValue) -> Result<JsValue, JsError> {
+    let deck: PlayerDeckList = serde_wasm_bindgen::from_value(deck_js)
+        .map_err(|e| JsError::new(&format!("invalid deck: {e}")))?;
+    Ok(to_js(&deck_color_sources_inner(&deck)))
+}
+
+/// Deck Lab goldfish odds (mulligans, land drops, commander turn) for a
+/// commander deck; `null` without a commander or before the card DB loads.
+#[wasm_bindgen]
+pub fn goldfish_for_deck(deck_js: JsValue) -> Result<JsValue, JsError> {
+    let deck: PlayerDeckList = serde_wasm_bindgen::from_value(deck_js)
+        .map_err(|e| JsError::new(&format!("invalid deck: {e}")))?;
+    let result = CARD_DB.with(|cell| {
+        let db = cell.borrow();
+        phase_ai::deck_lab::goldfish(db.as_ref()?, &deck)
+    });
+    Ok(to_js(&result))
+}
+
+fn deck_color_sources_inner(deck: &PlayerDeckList) -> Option<phase_ai::deck_lab::ColorSources> {
+    CARD_DB.with(|cell| {
+        let db = cell.borrow();
+        let db = db.as_ref()?;
+        // Expanded deck lists repeat a name once per copy.
+        Some(phase_ai::deck_lab::deck_color_sources(
+            db,
+            deck.commander
+                .iter()
+                .chain(&deck.main_deck)
+                .map(|name| (name.as_str(), 1)),
+        ))
+    })
+}
+
+/// One Deck Lab AI pod game request: every seat is an AI.
+#[derive(Deserialize)]
+struct AiPodGameRequest {
+    deck_list: DeckList,
+    players: u8,
+    seed: u32,
+    difficulty: AiDifficulty,
+    action_cap: usize,
+}
+
+/// Deck Lab: plays one Commander game with every seat driven by the AI and
+/// returns `{ winner, turns }`. Builds its own `GameState`; never touches
+/// `GAME_STATE`, so a running match is unaffected. Returns `null` when the card
+/// database is not loaded.
+#[wasm_bindgen]
+pub fn play_ai_pod_game(request_js: JsValue) -> Result<JsValue, JsError> {
+    let request: AiPodGameRequest = serde_wasm_bindgen::from_value(request_js)
+        .map_err(|e| JsError::new(&format!("invalid AI pod game request: {e}")))?;
+    let seats = 2 + request.deck_list.ai_decks.len();
+    if usize::from(request.players) != seats {
+        return Err(JsError::new(&format!(
+            "AI pod game has {seats} decks for {} players",
+            request.players
+        )));
+    }
+    Ok(to_js(&play_ai_pod_game_inner(&request)))
+}
+
+fn play_ai_pod_game_inner(request: &AiPodGameRequest) -> Option<phase_ai::deck_lab::PodGame> {
+    CARD_DB.with(|cell| {
+        let db = cell.borrow();
+        let db = db.as_ref()?;
+        let payload = with_combo_table(|combos| resolve_deck_list(db, combos, &request.deck_list));
+        Some(phase_ai::deck_lab::play_ai_pod_game(
+            Some(&**db),
+            &payload,
+            request.players,
+            u64::from(request.seed),
+            request.difficulty,
+            request.action_cap,
+        ))
+    })
+}
+
 /// Structural deck signals. Pure and stateless; reads `CARD_DB` without
 /// touching `GAME_STATE`. Returns `null` (via serde) when the deck has no
 /// commander or the card database is not loaded.

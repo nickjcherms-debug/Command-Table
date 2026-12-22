@@ -10,6 +10,8 @@ import { visibleCardIds } from "./engine/visible";
 import type { BotLevel, CardInfo, SeatView, PrebuiltDeck, Seat, SeatSetup } from "./engine/types";
 import { FabTable } from "./table/FabTable";
 import { useFabMatch } from "./useFabMatch";
+import { GameEmblem } from "../../components/brand/Emblems";
+import { GameLoading } from "../../components/chrome/GameLoading";
 import { GameShell } from "../../components/chrome/GameShell";
 
 type Mode = "ai" | "local" | "online";
@@ -121,7 +123,8 @@ export function FabPage() {
     <GameShell>
     <div className="flex-1 bg-[#1a1414] text-[#eee3dc]">
       <header className="flex min-h-14 items-center justify-between gap-3 border-b border-[#8c2a24]/50 px-4">
-        <h1 className="font-display text-2xl text-[#eee3dc]">
+        <h1 className="inline-flex items-center gap-3 font-display text-2xl text-[#eee3dc]">
+          <GameEmblem game="fab" size={36} />
           Flesh and Blood <span className="align-middle text-xs text-[#eee3dc]/70">{t("preview")}</span>
         </h1>
         {playing ? (
@@ -134,7 +137,7 @@ export function FabPage() {
       {engine.status === "error" && (
         <p role="alert" className="mx-auto mt-8 max-w-xl rounded bg-red-900/60 p-4">{t("engineError", { error: engine.error })}</p>
       )}
-      {engine.status === "loading" && <p className="mt-10 text-center" role="status">{t("loading")}</p>}
+      {engine.status === "loading" && <GameLoading game="fab" label={t("loading")} />}
 
       {engine.status === "ready" && setup && !playing && (
         <form

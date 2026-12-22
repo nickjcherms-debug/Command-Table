@@ -229,6 +229,27 @@ export function deckSupplyForFormat(format: any): any;
 export function deck_signals_for_deck(deck_js: any): any;
 
 /**
+ * Deck Lab colour sources against colour demand. Pure and stateless; reads
+ * `CARD_DB` without touching `GAME_STATE`. Returns `null` (via serde) when the
+ * card database is not loaded.
+ */
+export function deck_color_sources_for_deck(deck_js: any): any;
+
+/**
+ * Deck Lab goldfish odds for a commander deck; `null` without a commander or
+ * before the card database loads.
+ */
+export function goldfish_for_deck(deck_js: any): any;
+
+/**
+ * Deck Lab: plays one Commander game with every seat driven by the AI and
+ * returns `{ winner, turns }`. Builds its own `GameState`; never touches
+ * `GAME_STATE`, so a running match is unaffected. Returns `null` when the card
+ * database is not loaded.
+ */
+export function play_ai_pod_game(request_js: any): any;
+
+/**
  * Decode a guest seat's pattern and color using the shared deck codec.
  * Unsupported or malformed cosmetic payloads decode to null.
  */
@@ -1010,6 +1031,9 @@ export interface InitOutput {
     readonly deckCopyLimit: (a: number, b: number) => any;
     readonly deckSupplyForFormat: (a: any) => any;
     readonly deck_signals_for_deck: (a: any) => [number, number, number];
+    readonly deck_color_sources_for_deck: (a: any) => [number, number, number];
+    readonly goldfish_for_deck: (a: any) => [number, number, number];
+    readonly play_ai_pod_game: (a: any) => [number, number, number];
     readonly decodeDeckSleeve: (a: any) => [number, number, number];
     readonly drive_contest_js: (a: number, b: number, c: number, d: number, e: number, f: any) => any;
     readonly eligible_local_checkpoints: (a: any) => [number, number, number];

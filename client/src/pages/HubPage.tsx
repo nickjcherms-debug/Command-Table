@@ -117,7 +117,10 @@ export function HubPage() {
           <section aria-labelledby="worlds-h" className="flex flex-col gap-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2 xl:sr-only">
               <h2 id="worlds-h" className="ty-section !text-3xl">{t("hub.chooseWorld")}</h2>
-              <span className="text-sm text-rune">{t("hub.worldsStatus")}</span>
+              <span className="text-sm text-rune">{t("hub.worldsStatus", {
+                open: WORLDS.filter((world) => world.status === "openNow").length,
+                preview: WORLDS.filter((world) => world.status === "preview").length,
+              })}</span>
             </div>
             <div className="relative grid grid-cols-1 gap-5 min-[640px]:grid-cols-3 xl:block xl:h-[var(--ring-h)]" style={{ "--ring-h": `${RING_HEIGHT}px` } as CSSProperties}>
               <div aria-hidden="true" style={{ "--portal": `${PORTAL_SIZE}px` } as CSSProperties} className="hidden xl:absolute xl:left-1/2 xl:top-1/2 xl:flex xl:h-[var(--portal)] xl:w-[var(--portal)] xl:-translate-x-1/2 xl:-translate-y-1/2 xl:items-center xl:justify-center xl:rounded-full xl:border-2 xl:border-ember/50 xl:bg-[radial-gradient(circle,#6d3fc0_0%,#2a1b3d_55%,#0e0a16_100%)] xl:shadow-[0_0_80px_rgb(167_139_250/0.45)]">
