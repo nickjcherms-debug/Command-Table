@@ -38,3 +38,24 @@ describe("game tables under the platform header", () => {
     expect(source).not.toMatch(/min-h-\[calc\(100vh-56px\)\]/);
   });
 });
+
+describe("each game's emblem on its page", () => {
+  const GAMES = [
+    ["src/games/lorcana/LorcanaPage.tsx", "lorcana", true],
+    ["src/games/onepiece/OnePiecePage.tsx", "onepiece", false],
+    ["src/games/digimon/DigimonPage.tsx", "digimon", true],
+    ["src/games/fab/FabPage.tsx", "fab", true],
+    ["src/games/gundam/GundamPage.tsx", "gundam", true],
+    ["src/games/swu/SwuPage.tsx", "swu", true],
+  ] as const;
+
+  it.each(GAMES)("%s shows the %s emblem in its heading", (path, game) => {
+    const source = readFileSync(join(process.cwd(), path), "utf8");
+    expect(source).toMatch(new RegExp(`<h1[^>]*>\\s*<GameEmblem game="${game}"`));
+  });
+
+  it.each(GAMES.filter(([, , loads]) => loads))("%s loads behind the %s emblem", (path, game) => {
+    const source = readFileSync(join(process.cwd(), path), "utf8");
+    expect(source).toMatch(new RegExp(`engine\\.status === "loading" && <GameLoading game="${game}"`));
+  });
+});

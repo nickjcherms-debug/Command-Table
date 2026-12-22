@@ -8,6 +8,8 @@ import { OnlineRoom, type OnlineGame } from "../shared/online/OnlineRoom";
 import type { BotLevel, CardInfo, Seat, SeatSetup, SeatView } from "./engine/types";
 import { LorcanaTable } from "./table/LorcanaTable";
 import { useLorcanaMatch } from "./useLorcanaMatch";
+import { GameEmblem } from "../../components/brand/Emblems";
+import { GameLoading } from "../../components/chrome/GameLoading";
 import { GameShell } from "../../components/chrome/GameShell";
 
 type Mode = "ai" | "local" | "online";
@@ -126,7 +128,8 @@ export function LorcanaPage() {
     <GameShell>
     <div className="flex-1 bg-[#13204a] text-[#f4ecd6]">
       <header className="flex min-h-14 items-center justify-between gap-3 border-b border-[#e8c46a]/30 px-4">
-        <h1 className="font-['Cormorant_Garamond'] text-2xl font-semibold italic text-[#f3d993]">
+        <h1 className="inline-flex items-center gap-3 font-['Cormorant_Garamond'] text-2xl font-semibold italic text-[#f3d993]">
+          <GameEmblem game="lorcana" size={36} />
           Disney Lorcana <span className="align-middle text-xs not-italic text-[#f4ecd6]/70">{t("preview")}</span>
         </h1>
         {playing ? (
@@ -139,7 +142,7 @@ export function LorcanaPage() {
       {engine.status === "error" && (
         <p role="alert" className="mx-auto mt-8 max-w-xl rounded bg-red-900/60 p-4">{t("engineError", { error: engine.error })}</p>
       )}
-      {engine.status === "loading" && <p className="mt-10 text-center" role="status">{t("loading")}</p>}
+      {engine.status === "loading" && <GameLoading game="lorcana" label={t("loading")} />}
 
       {engine.status === "ready" && setup && !playing && (
         <form
