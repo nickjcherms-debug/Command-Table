@@ -58,6 +58,7 @@ import {
 } from "./state-codec-runtime";
 import { debugLog } from "../game/debugLog";
 import { notifyEngineSlow } from "../game/engineRecovery";
+import type { AiPodGameRequest } from "../types/deckLab";
 
 type EngineResponse =
   | { type: "result"; id: number; data: unknown }
@@ -804,6 +805,18 @@ export class EngineWorkerClient {
 
   async deckSignalsForDeck(deck: BracketDeckRequest): Promise<DeckSignals | null> {
     return this.request<DeckSignals | null>({ type: "deckSignalsForDeck", deck });
+  }
+
+  async deckColorSources(deck: BracketDeckRequest): Promise<unknown> {
+    return this.request<unknown>({ type: "deckColorSources", deck });
+  }
+
+  async goldfish(deck: BracketDeckRequest): Promise<unknown> {
+    return this.request<unknown>({ type: "goldfish", deck });
+  }
+
+  async playAiPodGame(request: AiPodGameRequest): Promise<unknown> {
+    return this.request<unknown>({ type: "playAiPodGame", request });
   }
 
   // ── Replay system ──────────────────────────────────────────────────────

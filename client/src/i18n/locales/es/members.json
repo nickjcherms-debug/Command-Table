@@ -43,7 +43,7 @@
     "welcome": "Solo miembros · bienvenido de nuevo, {{name}}",
     "playMagic": "Jugar a Magic",
     "chooseWorld": "Elige un mundo",
-    "worldsStatus": "2 disponibles · 2 vistas previas · 3 en desarrollo",
+    "worldsStatus": "{{open}} disponibles · {{preview}} vistas previas",
     "openNow": "Abierto",
     "nextUp": "El siguiente",
     "planned": "Previsto",

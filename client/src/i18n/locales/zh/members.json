@@ -43,7 +43,7 @@
     "welcome": "仅限成员 · 欢迎回来，{{name}}",
     "playMagic": "玩万智牌",
     "chooseWorld": "选择一个世界",
-    "worldsStatus": "2 款已开放 · 2 款预览 · 3 款开发中",
+    "worldsStatus": "{{open}} 款已开放 · {{preview}} 款预览",
     "openNow": "已开放",
     "nextUp": "即将推出",
     "planned": "计划中",

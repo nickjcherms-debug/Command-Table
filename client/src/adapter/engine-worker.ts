@@ -62,6 +62,9 @@ import init, {
   set_multiplayer_mode,
   estimate_bracket_for_deck,
   deck_signals_for_deck,
+  deck_color_sources_for_deck,
+  goldfish_for_deck,
+  play_ai_pod_game,
   has_replay_recording,
   export_replay_log,
   load_replay_for_playback,
@@ -107,6 +110,7 @@ import type { BracketDeckRequest, BracketEstimateRequest } from "../types/bracke
 import { classifyInitFailure, type InitFailure } from "./init-envelope";
 import { ENGINE_QUERIES, runEngineQuery, type EngineQueryName } from "./engine-queries";
 import { StateCodecRuntime } from "./state-codec-runtime";
+import type { AiPodGameRequest } from "../types/deckLab";
 
 // ── Message Protocol ─────────────────────────────────────────────────────
 
@@ -235,6 +239,9 @@ type EngineRequest =
   | { type: "projectSeatView"; id: number; stateJson: string }
   | { type: "estimateBracketForDeck"; id: number; request: BracketEstimateRequest }
   | { type: "deckSignalsForDeck"; id: number; deck: BracketDeckRequest }
+  | { type: "deckColorSources"; id: number; deck: BracketDeckRequest }
+  | { type: "goldfish"; id: number; deck: BracketDeckRequest }
+  | { type: "playAiPodGame"; id: number; request: AiPodGameRequest }
   | { type: "hasReplayRecording"; id: number }
   | { type: "exportReplayLog"; id: number }
   | { type: "loadReplayForPlayback"; id: number; replayJson: string }
@@ -1032,6 +1039,21 @@ self.onmessage = async (e: MessageEvent<EngineRequest>) => {
       case "deckSignalsForDeck": {
         const signals = deck_signals_for_deck(msg.deck);
         result(msg.id, signals ?? null);
+        break;
+      }
+
+      case "deckColorSources": {
+        result(msg.id, deck_color_sources_for_deck(msg.deck) ?? null);
+        break;
+      }
+
+      case "goldfish": {
+        result(msg.id, goldfish_for_deck(msg.deck) ?? null);
+        break;
+      }
+
+      case "playAiPodGame": {
+        result(msg.id, play_ai_pod_game(msg.request) ?? null);
         break;
       }
 
