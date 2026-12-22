@@ -574,5 +574,34 @@
     "averageTurns": "Média de turnos",
     "noResult": "Sem resultado",
     "winRateNote": "A parcela justa numa mesa de quatro é 25%. A faixa é uma estimativa de 95% e se estreita com mais partidas."
+  },
+  "generator": {
+    "button": "Gerar deck",
+    "title": "Gerar um deck de Commander",
+    "subtitle": "Um tema, um tipo de deck e um bracket montam um deck de 100 cartas. Dados das cartas: Scryfall; popularidade: EDHREC.",
+    "theme": "Tema",
+    "themePlaceholder": "ex. Caos, ganho de vida e fichas, dragões",
+    "deckType": "Tipo de deck",
+    "bracket": "Bracket",
+    "commander": "Comandante (opcional)",
+    "commanderPlaceholder": "Deixe em branco para escolher um",
+    "generateCommander": "Gerar comandante",
+    "generate": "Gerar deck",
+    "again": "Gerar novamente",
+    "working": "Gerando…",
+    "open": "Abrir no editor",
+    "openShort": "Abrir",
+    "openNamed": "Abrir {{name}}",
+    "recent": "Decks recentes",
+    "cards": "{{count}} cartas",
+    "notChecked": "Bracket não verificado (dados das cartas não carregados)",
+    "checked": "Verificado: bracket {{bracket}}",
+    "failed": "Não foi possível gerar o deck. Verifique a conexão e tente de novo.",
+    "retry": "Tentar de novo",
+    "style": {
+      "budget": "Econômico",
+      "casual": "Casual",
+      "optimized": "Otimizado"
+    }
   }
 }

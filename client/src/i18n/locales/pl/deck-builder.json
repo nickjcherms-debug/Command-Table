@@ -574,5 +574,34 @@
     "averageTurns": "Średnia liczba tur",
     "noResult": "Bez wyniku",
     "winRateNote": "Sprawiedliwy udział przy czterech graczach to 25%. Zakres to szacunek na poziomie 95% i zawęża się z każdą partią."
+  },
+  "generator": {
+    "button": "Generuj talię",
+    "title": "Wygeneruj talię Commander",
+    "subtitle": "Motyw, typ talii i bracket tworzą talię 100 kart. Dane kart: Scryfall; popularność: EDHREC.",
+    "theme": "Motyw",
+    "themePlaceholder": "np. Chaos, zyskiwanie życia i żetony, smoki",
+    "deckType": "Typ talii",
+    "bracket": "Bracket",
+    "commander": "Dowódca (opcjonalnie)",
+    "commanderPlaceholder": "Zostaw puste, a zostanie wybrany",
+    "generateCommander": "Generuj dowódcę",
+    "generate": "Generuj talię",
+    "again": "Generuj ponownie",
+    "working": "Generowanie…",
+    "open": "Otwórz w edytorze",
+    "openShort": "Otwórz",
+    "openNamed": "Otwórz {{name}}",
+    "recent": "Ostatnie talie",
+    "cards": "Kart: {{count}}",
+    "notChecked": "Bracket niesprawdzony (dane kart niewczytane)",
+    "checked": "Sprawdzono: bracket {{bracket}}",
+    "failed": "Nie udało się wygenerować talii. Sprawdź połączenie i spróbuj ponownie.",
+    "retry": "Spróbuj ponownie",
+    "style": {
+      "budget": "Budżetowa",
+      "casual": "Swobodna",
+      "optimized": "Zoptymalizowana"
+    }
   }
 }

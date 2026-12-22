@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { buildDeck, seededRng, type RolledDeck, type TargetBracket } from "../build";
-import type { PoolCard } from "../pool";
+import { FLAG, type PoolCard } from "../pool";
 import { fixturePool } from "./fixturePool";
 
 const pool = fixturePool();
@@ -35,7 +35,7 @@ describe("buildDeck", () => {
   });
 
   it("uses Wastes as basics for a colourless commander", () => {
-    const colourless = pool.filter((card) => card.name !== "Black Commander" && card.name !== "Golgari Commander");
+    const colourless = pool.filter((card) => !(card.flags & FLAG.commander) || card.name === "Colourless Commander");
     const deck = roll(3, 3, colourless);
     expect(deck.commander).toBe("Colourless Commander");
     expect(deck.cards.find((card) => card.name === "Wastes")?.count).toBeGreaterThan(20);

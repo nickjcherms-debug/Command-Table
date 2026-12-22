@@ -19,7 +19,7 @@ const card = (over) => ({
   ...over,
 });
 
-const [NAME, CMC, IDENTITY, TYPES, ROLES, RANK, FLAGS] = [0, 1, 2, 3, 4, 5, 6];
+const [NAME, CMC, IDENTITY, TYPES, ROLES, RANK, FLAGS, THEMES, SUBTYPES, PRICE] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 test("keeps a legal legendary creature as a possible commander", () => {
   const row = poolRow(card({ name: "K'rrik, Son of Yawgmoth", type_line: "Legendary Creature — Phyrexian Horror Minion", cmc: 7, color_identity: ["B"], edhrec_rank: 900 }));
@@ -61,6 +61,39 @@ test("marks roles from Oracle text", () => {
   assert.equal(role({ oracle_text: "Search your library for a basic land card." }) & 16, 0, "a land search is ramp, not a tutor");
 });
 
+test("tags EDHREC-style themes from Oracle text and type line", () => {
+  const themes = (over) => poolRow(card(over))[THEMES];
+  assert.equal(themes({ oracle_text: "Create two 1/1 white Soldier creature tokens." }) & 1, 1);
+  assert.equal(themes({ oracle_text: "Put a +1/+1 counter on target creature." }) & 2, 2);
+  assert.equal(themes({ oracle_text: "Whenever you gain life, draw a card." }) & 4, 4);
+  assert.equal(themes({ oracle_text: "Whenever another creature you control dies, each opponent loses 1 life." }) & 8, 8);
+  assert.equal(themes({ oracle_text: "Return target creature card from your graveyard to the battlefield." }) & 16, 16);
+  assert.equal(themes({ type_line: "Artifact Creature — Thopter" }) & 32, 32);
+  assert.equal(themes({ type_line: "Enchantment" }) & 64, 64);
+  assert.equal(themes({ oracle_text: "Whenever you cast an instant or sorcery spell, scry 1." }) & 128, 128);
+  assert.equal(themes({ oracle_text: "Landfall — Whenever a land you control enters, gain 2 life." }) & 256, 256);
+  assert.equal(themes({ type_line: "Artifact — Equipment", oracle_text: "Equipped creature gets +2/+2. Equip {2}" }) & 512, 512);
+  assert.equal(themes({ type_line: "Creature — Bird", oracle_text: "Flying" }) & 1024, 1024);
+  assert.equal(themes({ oracle_text: "Flip a coin. If you win the flip, draw a card." }) & 2048, 2048);
+  assert.equal(themes({ oracle_text: "Exile target creature you control, then return it to the battlefield under its owner's control." }) & 4096, 4096);
+  assert.equal(themes({ oracle_text: "Create a Treasure token." }) & 8192, 8192);
+  assert.equal(themes({ oracle_text: "Each player discards their hand, then draws seven cards." }) & 16384, 16384);
+  assert.equal(themes({ oracle_text: "Target player mills three cards." }) & 32768, 32768);
+  assert.equal(themes({ oracle_text: "Draw a card." }), 0);
+});
+
+test("keeps creature types for tribal decks", () => {
+  assert.equal(poolRow(card({ type_line: "Legendary Creature — Elf Druid" }))[SUBTYPES], "elf druid");
+  assert.equal(poolRow(card({ type_line: "Kindred Instant — Goblin" }))[SUBTYPES], "goblin");
+  assert.equal(poolRow(card({ type_line: "Artifact — Equipment" }))[SUBTYPES], "");
+});
+
+test("keeps a price in US cents, or -1 when Scryfall has none", () => {
+  assert.equal(poolRow(card({ prices: { usd: "1.25" } }))[PRICE], 125);
+  assert.equal(poolRow(card({ prices: { usd: null, usd_foil: "3.00" } }))[PRICE], 300);
+  assert.equal(poolRow(card({}))[PRICE], -1);
+});
+
 test("marks basic lands and gives unranked cards the last rank", () => {
   const row = poolRow(card({ name: "Forest", type_line: "Basic Land — Forest", color_identity: ["G"], edhrec_rank: undefined }));
   assert.equal(row[FLAGS] & 4, 4);
@@ -70,7 +103,8 @@ test("marks basic lands and gives unranked cards the last rank", () => {
 
 test("builds a versioned pool from the cards it keeps", () => {
   const pool = buildPool([card({ name: "A" }), card({ name: "B", layout: "token" })]);
-  assert.equal(pool.v, 1);
+  assert.equal(pool.v, 2);
+  assert.equal(pool.cards[0].length, 10);
   assert.deepEqual(pool.cards.map((row) => row[NAME]), ["A"]);
 });
 

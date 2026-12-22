@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { ACTIVE_DECK_KEY, getDeckMeta, listSavedDeckNames, STORAGE_KEY_PREFIX } from "../../../constants/storage";
-import { discardRolledDeck, keepRolledDeck, rolledDeckAwaitingChoice, saveRolledDeck } from "../rolledDecks";
+import { discardRolledDeck, keepRolledDeck, rolledDeckAwaitingChoice, saveGeneratedDeck, saveRolledDeck } from "../rolledDecks";
 
 const deck = { commander: "Black Commander", cards: [{ name: "Swamp", count: 99 }] };
 
@@ -18,6 +18,13 @@ describe("rolled decks", () => {
     });
     expect(getDeckMeta("Rolled · Black Commander")?.rolled).toBe(true);
     expect(rolledDeckAwaitingChoice("Rolled · Black Commander")).toBe(true);
+  });
+
+  it("saves a generated deck as an ordinary deck named after its commander", async () => {
+    expect(await saveGeneratedDeck(deck)).toBe("Black Commander");
+    expect(await saveGeneratedDeck(deck)).toBe("Black Commander 2");
+    expect(getDeckMeta("Black Commander")?.rolled).toBeUndefined();
+    expect(rolledDeckAwaitingChoice("Black Commander")).toBe(false);
   });
 
   it("keeping clears the mark and leaves the deck saved", async () => {

@@ -574,5 +574,34 @@
     "averageTurns": "Average turns",
     "noResult": "No result",
     "winRateNote": "A fair share in a four-player pod is 25%. The range is a 95% estimate and narrows as you play more games."
+  },
+  "generator": {
+    "button": "Generate deck",
+    "title": "Generate a Commander deck",
+    "subtitle": "A theme, a deck type and a bracket build a 100-card deck. Card data: Scryfall; popularity: EDHREC.",
+    "theme": "Theme",
+    "themePlaceholder": "e.g. Chaos, lifegain tokens, dragons",
+    "deckType": "Deck type",
+    "bracket": "Bracket",
+    "commander": "Commander (optional)",
+    "commanderPlaceholder": "Leave blank to have one picked",
+    "generateCommander": "Generate commander",
+    "generate": "Generate deck",
+    "again": "Generate again",
+    "working": "Working…",
+    "open": "Open in deck builder",
+    "openShort": "Open",
+    "openNamed": "Open {{name}}",
+    "recent": "Recent decks",
+    "cards": "{{count}} cards",
+    "notChecked": "Bracket not checked (card data not loaded)",
+    "checked": "Checked: bracket {{bracket}}",
+    "failed": "Couldn't generate a deck. Check your connection and try again.",
+    "retry": "Try again",
+    "style": {
+      "budget": "Budget",
+      "casual": "Casual",
+      "optimized": "Optimized"
+    }
   }
 }

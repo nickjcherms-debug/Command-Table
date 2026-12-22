@@ -1,9 +1,10 @@
-import { type ReactNode, useMemo } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { GameFormat } from "../../adapter/types";
 import { DECK_CONSTRUCTION_FORMATS } from "../../data/formatRegistry";
 import { MenuSelect, type MenuSelectGroup } from "../ui/MenuSelect";
+import { GenerateDeckDialog } from "./GenerateDeckDialog";
 import { useDeckFolders } from "../../hooks/useDeckFolders";
 import { ARCANA_SIGIL } from "../chrome/sectionEyebrow";
 
@@ -58,6 +59,7 @@ export function DeckBuilderToolbar({
   onOpenLab,
 }: DeckBuilderToolbarProps) {
   const { t } = useTranslation(["deck-builder", "common", "menu"]);
+  const [generating, setGenerating] = useState(false);
   const formatLabel =
     DECK_CONSTRUCTION_FORMATS.find((entry) => entry.format === format)?.label ?? format;
   const formatMenuItems = useMemo(
@@ -164,6 +166,10 @@ export function DeckBuilderToolbar({
             wrapperClassName="min-w-0 shrink-0"
           />
         )}
+        <button type="button" onClick={() => setGenerating(true)} className={`${GHOST} shrink-0`}>
+          {t("generator.button")}
+        </button>
+        <GenerateDeckDialog open={generating} onClose={() => setGenerating(false)} onOpenDeck={onLoad} />
         {onOpenLab && (
           <button type="button" onClick={onOpenLab} className={`${GHOST} shrink-0`}>
             {t("lab.open")}

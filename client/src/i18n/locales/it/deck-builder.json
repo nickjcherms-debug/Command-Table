@@ -574,5 +574,34 @@
     "averageTurns": "Turni medi",
     "noResult": "Nessun risultato",
     "winRateNote": "La quota equa in un tavolo da quattro è il 25%. L'intervallo è una stima al 95% e si restringe con più partite."
+  },
+  "generator": {
+    "button": "Genera mazzo",
+    "title": "Genera un mazzo Commander",
+    "subtitle": "Un tema, un tipo di mazzo e un bracket creano un mazzo da 100 carte. Dati delle carte: Scryfall; popolarità: EDHREC.",
+    "theme": "Tema",
+    "themePlaceholder": "es. Caos, guadagno vita e pedine, draghi",
+    "deckType": "Tipo di mazzo",
+    "bracket": "Bracket",
+    "commander": "Comandante (facoltativo)",
+    "commanderPlaceholder": "Lascia vuoto per farne scegliere uno",
+    "generateCommander": "Genera comandante",
+    "generate": "Genera mazzo",
+    "again": "Genera di nuovo",
+    "working": "Generazione…",
+    "open": "Apri nell'editor",
+    "openShort": "Apri",
+    "openNamed": "Apri {{name}}",
+    "recent": "Mazzi recenti",
+    "cards": "{{count}} carte",
+    "notChecked": "Bracket non verificato (dati delle carte non caricati)",
+    "checked": "Verificato: bracket {{bracket}}",
+    "failed": "Impossibile generare il mazzo. Controlla la connessione e riprova.",
+    "retry": "Riprova",
+    "style": {
+      "budget": "Economico",
+      "casual": "Casual",
+      "optimized": "Ottimizzato"
+    }
   }
 }
