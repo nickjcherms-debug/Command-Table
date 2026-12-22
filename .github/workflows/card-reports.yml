@@ -6,20 +6,22 @@
 # did not happen. Issue events only sync report statuses.
 #
 # Needs the REPORT_WORKER_KEY repository secret (Supabase:
-# `select key from private.report_worker;`). Until it is set, runs are no-ops.
+# `select key from private.report_worker;`). Missing configuration fails visibly.
 name: Card reports
 
 on:
   workflow_dispatch:
   schedule:
-    # Both 07:20 and 08:20 UTC; the job keeps the one that is 00:xx in Los Angeles.
-    - cron: "20 7,8 * * *"
+    # Poll twice daily, including delayed starts.
+    - cron: "20 8,20 * * *"
   issues:
     types: [closed, reopened, labeled, unlabeled]
 
 permissions:
   contents: read
   issues: write
+  pull-requests: read
+  checks: read
 
 concurrency:
   group: card-reports
@@ -27,7 +29,7 @@ concurrency:
 
 jobs:
   nightly:
-    if: github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'card-report')
+    if: github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'card-report') || contains(github.event.issue.labels.*.name, 'game-card-report')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -39,9 +41,7 @@ jobs:
         run: |
           run=true
           if [ -z "$REPORT_WORKER_KEY" ]; then
-            echo "::notice::REPORT_WORKER_KEY is not set yet; skipping."; run=false
-          elif [ "${{ github.event_name }}" = schedule ] && [ "$(TZ=America/Los_Angeles date +%H)" != 00 ]; then
-            run=false
+            echo "::error::REPORT_WORKER_KEY is missing"; exit 1
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
 
