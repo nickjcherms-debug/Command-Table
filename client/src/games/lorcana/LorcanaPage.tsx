@@ -12,6 +12,7 @@ import { GameEmblem } from "../../components/brand/Emblems";
 import { GameLoading } from "../../components/chrome/GameLoading";
 import { GameShell } from "../../components/chrome/GameShell";
 import { GameReportButton } from "../shared/report/GameReportButton";
+import { GameStartPage, StartBack, type StartChoice } from "../shared/start/GameStartPage";
 import { reportableCards } from "../shared/report/reportableCards";
 
 type Mode = "ai" | "local" | "online";
@@ -53,14 +54,16 @@ export function LorcanaPage() {
     [engine.decks, savedDecks],
   );
   const [setup, setSetup] = useState<Setup | null>(null);
+  // null: the start page; otherwise the way to play the player picked there.
+  const [stage, setStage] = useState<StartChoice | null>(null);
   const [playing, setPlaying] = useState(false);
   const [shownSeat, setShownSeat] = useState<Seat>("player_one");
   const [handoffTo, setHandoffTo] = useState<Seat | null>(null);
 
   useEffect(() => {
     if (setup || engine.decks.length === 0) return;
-    setSetup({ mode: "ai", deckIds: [engine.decks[0]!.id, engine.decks[1]?.id ?? engine.decks[0]!.id], level: "normal" });
-  }, [engine.decks, setup]);
+    setSetup({ mode: stage && stage !== "decks" ? stage : "ai", deckIds: [engine.decks[0]!.id, engine.decks[1]?.id ?? engine.decks[0]!.id], level: "normal" });
+  }, [engine.decks, setup, stage]);
 
   const names: Record<Seat, string> = useMemo(
     () =>
@@ -148,9 +151,23 @@ export function LorcanaPage() {
       {engine.status === "error" && (
         <p role="alert" className="mx-auto mt-8 max-w-xl rounded bg-red-900/60 p-4">{t("engineError", { error: engine.error })}</p>
       )}
-      {engine.status === "loading" && <GameLoading game="lorcana" label={t("loading")} />}
+      {engine.status === "loading" && stage !== null && <GameLoading game="lorcana" label={t("loading")} />}
 
-      {engine.status === "ready" && setup && !playing && (
+      {!playing && stage === null && (
+        <GameStartPage
+          game="lorcana"
+          name="Disney Lorcana"
+          accent="#e8c46a"
+          panel="#0d173a"
+          onChoose={(choice) => {
+            setStage(choice);
+            if (choice !== "decks") setSetup((current) => (current ? { ...current, mode: choice } : current));
+          }}
+        />
+      )}
+      {!playing && stage !== null && <StartBack accent="#e8c46a" onBack={() => setStage(null)} />}
+
+      {engine.status === "ready" && setup && !playing && stage !== null && stage !== "decks" && (
         <form
           className="mx-auto mt-6 flex max-w-xl flex-col gap-4 px-4"
           onSubmit={(event) => {
@@ -200,7 +217,7 @@ export function LorcanaPage() {
         </form>
       )}
 
-      {engine.status === "ready" && !playing && (
+      {engine.status === "ready" && !playing && stage !== null && (
         <DeckShelf
           game="lorcana"
           check={engine.checkDeck}

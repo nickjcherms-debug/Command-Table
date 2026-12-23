@@ -14,6 +14,7 @@ import { GameEmblem } from "../../components/brand/Emblems";
 import { GameLoading } from "../../components/chrome/GameLoading";
 import { GameShell } from "../../components/chrome/GameShell";
 import { GameReportButton } from "../shared/report/GameReportButton";
+import { GameStartPage, StartBack, type StartChoice } from "../shared/start/GameStartPage";
 import { reportableCards } from "../shared/report/reportableCards";
 
 type Mode = "ai" | "local" | "online";
@@ -48,6 +49,8 @@ export function SwuPage() {
   const engine = useSwuMatch();
   const reportCards = useMemo(() => reportableCards(engine.cards, (card) => ({ name: card.subtitle ? `${card.title}, ${card.subtitle}` : card.title, text: [card.text, card.deployBox, card.epicAction].filter(Boolean).join("\n") || null })), [engine.cards]);
   const [setup, setSetup] = useState<Setup>({ mode: "ai", leaders: [RANDOM, RANDOM], decks: [RANDOM, RANDOM] });
+  // null: the start page; otherwise the way to play the player picked there.
+  const [stage, setStage] = useState<StartChoice | null>(null);
   const [savedDecks, setSavedDecks] = useState(() => loadGameDecks("swu"));
   const legalDecks = savedDecks.filter((deck) => deck.legal);
   const deckText = (id: string) => legalDecks.find((deck) => deck.id === id)?.text ?? null;
@@ -141,9 +144,23 @@ export function SwuPage() {
       {engine.status === "error" && (
         <p role="alert" className="mx-auto mt-8 max-w-xl rounded bg-red-900/60 p-4">{t("engineError", { error: engine.error })}</p>
       )}
-      {engine.status === "loading" && <GameLoading game="swu" label={t("loading")} />}
+      {engine.status === "loading" && stage !== null && <GameLoading game="swu" label={t("loading")} />}
 
-      {engine.status === "ready" && !playing && (
+      {!playing && stage === null && (
+        <GameStartPage
+          game="swu"
+          name="Star Wars: Unlimited"
+          accent="#ffd166"
+          panel="#0d1220"
+          onChoose={(choice) => {
+            setStage(choice);
+            if (choice !== "decks") setSetup((current) => ({ ...current, mode: choice }));
+          }}
+        />
+      )}
+      {!playing && stage !== null && <StartBack accent="#ffd166" onBack={() => setStage(null)} />}
+
+      {engine.status === "ready" && !playing && stage !== null && stage !== "decks" && (
         <form
           className="mx-auto mt-6 flex max-w-xl flex-col gap-4 px-4"
           onSubmit={(event) => {
@@ -210,7 +227,7 @@ export function SwuPage() {
         </form>
       )}
 
-      {engine.status === "ready" && !playing && (
+      {engine.status === "ready" && !playing && stage !== null && (
         <DeckShelf game="swu" check={engine.checkDeck} placeholder={tDecks("swuPlaceholder")} onChange={setSavedDecks} className="mx-auto mb-8 mt-6 max-w-xl border-[#3a4660] text-[#e8ecf4]" />
       )}
 

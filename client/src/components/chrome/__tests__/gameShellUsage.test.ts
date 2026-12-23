@@ -56,6 +56,7 @@ describe("each game's emblem on its page", () => {
 
   it.each(GAMES.filter(([, , loads]) => loads))("%s loads behind the %s emblem", (path, game) => {
     const source = readFileSync(join(process.cwd(), path), "utf8");
-    expect(source).toMatch(new RegExp(`engine\\.status === "loading" && <GameLoading game="${game}"`));
+    // The loading screen may also wait for a start-page choice (`&& stage !== null`).
+    expect(source).toMatch(new RegExp(`engine\\.status === "loading" &&[^\\n]*<GameLoading game="${game}"`));
   });
 });

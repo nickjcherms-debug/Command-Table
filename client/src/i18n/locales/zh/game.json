@@ -3276,5 +3276,32 @@
     "status": {
       "openingHands": "起手牌"
     }
+  },
+  "start": {
+    "eyebrow": "{{name}} · 选择玩法",
+    "title": "你想怎么玩？",
+    "enter": "进入",
+    "back": "全部玩法",
+    "ai": {
+      "title": "对战AI",
+      "kicker": "单人",
+      "body": "选择你和AI的卡组，再设定AI强度。"
+    },
+    "online": {
+      "title": "在线对战",
+      "kicker": "和朋友",
+      "body": "创建房间，或用房间码加入朋友的房间。"
+    },
+    "local": {
+      "title": "轮流对战",
+      "kicker": "一台设备",
+      "body": "两位玩家共用这块屏幕，轮流操作。"
+    },
+    "decks": {
+      "title": "卡组",
+      "kicker": "我的卡组",
+      "body": "导入卡表，检查是否合法并保存。"
+    },
+    "soon": "即将推出"
   }
 }

@@ -13,6 +13,7 @@ import { GameEmblem } from "../../components/brand/Emblems";
 import { GameLoading } from "../../components/chrome/GameLoading";
 import { GameShell } from "../../components/chrome/GameShell";
 import { GameReportButton } from "../shared/report/GameReportButton";
+import { GameStartPage, StartBack, type StartChoice } from "../shared/start/GameStartPage";
 import { reportableCards } from "../shared/report/reportableCards";
 
 type Mode = "ai" | "local" | "online";
@@ -47,14 +48,16 @@ export function GundamPage() {
   // A saved deck is offered under a prefixed id and played as its pasted list.
   const deckValue = (id: string) => (id.startsWith("saved:") ? (legalSaved.find((deck) => `saved:${deck.id}` === id)?.text ?? engine.decks[0] ?? id) : id);
   const [setup, setSetup] = useState<Setup | null>(null);
+  // null: the start page; otherwise the way to play the player picked there.
+  const [stage, setStage] = useState<StartChoice | null>(null);
   const [playing, setPlaying] = useState(false);
   const [shownSeat, setShownSeat] = useState<Seat>("player_one");
   const [handoffTo, setHandoffTo] = useState<Seat | null>(null);
 
   useEffect(() => {
     if (setup || engine.decks.length === 0) return;
-    setSetup({ mode: "ai", deckIds: [engine.decks[0]!, engine.decks[1] ?? engine.decks[0]!], level: "normal" });
-  }, [engine.decks, setup]);
+    setSetup({ mode: stage && stage !== "decks" ? stage : "ai", deckIds: [engine.decks[0]!, engine.decks[1] ?? engine.decks[0]!], level: "normal" });
+  }, [engine.decks, setup, stage]);
 
   const names: Record<Seat, string> = useMemo(
     () =>
@@ -133,9 +136,23 @@ export function GundamPage() {
       {engine.status === "error" && (
         <p role="alert" className="mx-auto mt-8 max-w-xl rounded bg-red-900/60 p-4">{t("engineError", { error: engine.error })}</p>
       )}
-      {engine.status === "loading" && <GameLoading game="gundam" label={t("loading")} />}
+      {engine.status === "loading" && stage !== null && <GameLoading game="gundam" label={t("loading")} />}
 
-      {engine.status === "ready" && setup && !playing && (
+      {!playing && stage === null && (
+        <GameStartPage
+          game="gundam"
+          name="Gundam Card Game"
+          accent="#7cc4ff"
+          panel="#0b1626"
+          onChoose={(choice) => {
+            setStage(choice);
+            if (choice !== "decks") setSetup((current) => (current ? { ...current, mode: choice } : current));
+          }}
+        />
+      )}
+      {!playing && stage !== null && <StartBack accent="#7cc4ff" onBack={() => setStage(null)} />}
+
+      {engine.status === "ready" && setup && !playing && stage !== null && stage !== "decks" && (
         <form
           className="mx-auto mt-6 flex max-w-xl flex-col gap-4 px-4"
           onSubmit={(event) => {
@@ -188,7 +205,7 @@ export function GundamPage() {
         </form>
       )}
 
-      {engine.status === "ready" && !playing && (
+      {engine.status === "ready" && !playing && stage !== null && (
         <DeckShelf
           game="gundam"
           check={engine.checkDeck}

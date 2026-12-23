@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import { loadSavedDecks } from "../../services/digimonDecks";
 import { useMemberStore } from "../../stores/memberStore";
@@ -15,6 +15,7 @@ import { GameLoading } from "../../components/chrome/GameLoading";
 import { GameShell } from "../../components/chrome/GameShell";
 import { useIsImmersive } from "../shared/hud/hudStore";
 import { GameReportButton } from "../shared/report/GameReportButton";
+import { GameStartPage, StartBack, type StartChoice } from "../shared/start/GameStartPage";
 import { reportableCards } from "../shared/report/reportableCards";
 
 type Mode = "ai" | "local" | "online";
@@ -94,6 +95,9 @@ export function DigimonPage() {
     [engine.decks],
   );
   const [setup, setSetup] = useState<Setup | null>(null);
+  // null: the start page; otherwise the way to play the player picked there.
+  const [stage, setStage] = useState<Exclude<StartChoice, "decks"> | null>(null);
+  const navigate = useNavigate();
   const [playing, setPlaying] = useState(false);
   const [shownSeat, setShownSeat] = useState<Seat>(0);
   const [handoffTo, setHandoffTo] = useState<Seat | null>(null);
@@ -104,8 +108,8 @@ export function DigimonPage() {
     if (setup || engine.decks.length === 0) return;
     const starters = engine.decks.filter((deck) => deck.category === "official-recipe");
     const pool = starters.length >= 2 ? starters : engine.decks;
-    setSetup({ mode: "ai", deckIds: [pool[0]!.deckId, pool[1]?.deckId ?? pool[0]!.deckId], difficulty: "standard" });
-  }, [engine.decks, setup]);
+    setSetup({ mode: stage ?? "ai", deckIds: [pool[0]!.deckId, pool[1]?.deckId ?? pool[0]!.deckId], difficulty: "standard" });
+  }, [engine.decks, setup, stage]);
 
   const names: [string, string] = useMemo(() => {
     if (setup?.mode === "local") return [t("setup.playerOne"), t("setup.playerTwo")];
@@ -162,7 +166,7 @@ export function DigimonPage() {
         {playing ? <GameReportButton game="digimon" cards={reportCards} className="text-[13px] text-[#39ff88]" /> : <span className="w-24" />}
       </header>}
 
-      {engine.status === "loading" && <GameLoading game="digimon" label={t("loadingEngine")} />}
+      {engine.status === "loading" && stage !== null && <GameLoading game="digimon" label={t("loadingEngine")} />}
       {engine.status === "error" && <p role="alert" className="p-6 text-[#ffb3ad]">{t("engineError", { message: engine.error })}</p>}
 
       {engine.status === "ready" && online && setup && (
@@ -177,7 +181,22 @@ export function DigimonPage() {
         />
       )}
 
-      {engine.status === "ready" && !playing && !online && setup && (
+      {!playing && !online && stage === null && (
+        <GameStartPage
+          game="digimon"
+          name="Digimon"
+          accent="#39ff88"
+          panel="#06110c"
+          onChoose={(choice) => {
+            if (choice === "decks") return navigate("/digimon/decks");
+            setStage(choice);
+            setSetup((current) => (current ? { ...current, mode: choice } : current));
+          }}
+        />
+      )}
+      {!playing && !online && stage !== null && <StartBack accent="#39ff88" onBack={() => setStage(null)} />}
+
+      {engine.status === "ready" && !playing && !online && setup && stage !== null && (
         <main className="mx-auto flex max-w-2xl flex-col gap-5 p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-xl font-bold">{t("setup.heading")}</h2>

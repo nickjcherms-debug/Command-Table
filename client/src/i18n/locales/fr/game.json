@@ -3276,5 +3276,32 @@
     "label": "Actions de la carte",
     "look": "Voir la carte",
     "report": "Signaler un problème avec cette carte"
+  },
+  "start": {
+    "eyebrow": "{{name}} · choisissez votre voie",
+    "title": "Comment voulez-vous jouer ?",
+    "enter": "Entrer",
+    "back": "Toutes les façons de jouer",
+    "ai": {
+      "title": "Contre l'IA",
+      "kicker": "Solo",
+      "body": "Choisissez votre deck et celui de l'IA, puis sa difficulté."
+    },
+    "online": {
+      "title": "Jouer en ligne",
+      "kicker": "Avec un ami",
+      "body": "Créez une salle ou rejoignez celle d'un ami avec un code."
+    },
+    "local": {
+      "title": "Passer l'appareil",
+      "kicker": "Un appareil",
+      "body": "Deux joueurs partagent cet écran, chacun son tour."
+    },
+    "decks": {
+      "title": "Decks",
+      "kicker": "Vos decks",
+      "body": "Importez une liste, vérifiez qu'elle est légale et gardez-la."
+    },
+    "soon": "Bientôt"
   }
 }
