@@ -77,7 +77,9 @@
     "copyMatchLog": "対戦ログをコピー",
     "matchLogCopied": "ログをコピーしました：Issue #47 に貼り付けてください",
     "layoutArcana": "アルカナテーブル",
-    "layoutClassic": "クラシックテーブル"
+    "layoutClassic": "クラシックテーブル",
+    "controls": "テーブル操作",
+    "playerInfo": "プレイヤー情報"
   },
   "actions": {
     "play": "登場（メモリー{{cost}}）",

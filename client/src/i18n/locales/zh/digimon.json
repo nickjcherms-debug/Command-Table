@@ -77,7 +77,9 @@
     "copyMatchLog": "复制对局日志",
     "matchLogCopied": "已复制日志：请粘贴到 Issue #47",
     "layoutArcana": "Arcana 牌桌",
-    "layoutClassic": "经典牌桌"
+    "layoutClassic": "经典牌桌",
+    "controls": "牌桌控制",
+    "playerInfo": "玩家信息"
   },
   "actions": {
     "play": "登场（{{cost}} 内存）",

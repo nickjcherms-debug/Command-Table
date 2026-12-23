@@ -77,7 +77,9 @@
     "copyMatchLog": "Copiar registro de la partida",
     "matchLogCopied": "Registro copiado: pégalo en el issue #47",
     "layoutArcana": "Mesa Arcana",
-    "layoutClassic": "Mesa clásica"
+    "layoutClassic": "Mesa clásica",
+    "controls": "Controles de mesa",
+    "playerInfo": "Info de jugadores"
   },
   "actions": {
     "play": "Jugar ({{cost}} de memoria)",

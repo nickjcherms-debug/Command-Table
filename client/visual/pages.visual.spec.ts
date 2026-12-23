@@ -7,6 +7,7 @@ const PAGES = {
   lorcana: { role: "navigation", name: "Platform" },
   "deck-builder": { role: "textbox", name: "Deck name" },
   "deck-lab": { role: "heading", name: "Sample hand" },
+  "digimon-table": { role: "button", name: "Table controls" },
 } as const;
 
 for (const [name, ready] of Object.entries(PAGES)) {
