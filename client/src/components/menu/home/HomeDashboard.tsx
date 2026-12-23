@@ -5,6 +5,8 @@ import { useNavigate } from "react-router";
 
 import { isAiDifficulty } from "../../../constants/ai";
 import { ACTIVE_DECK_KEY, isRandomDeckSelection } from "../../../constants/storage";
+import { START_ICONS } from "../../../games/shared/start/startIcons";
+import { CollectorCrest } from "../../brand/Emblems";
 import { MenuShell } from "../MenuShell";
 import { ManaSymbol } from "../../mana/ManaSymbol";
 import { useCardImage } from "../../../hooks/useCardImage";
@@ -53,27 +55,30 @@ const TOURNAMENT_ARCANA: ArcanaDef = {
 function ArcanaCard({ arcana, disabled }: { arcana: ArcanaDef; disabled: boolean }) {
   const { t } = useTranslation("menu");
   const navigate = useNavigate();
+  const art = START_ICONS.mtg;
+  // Magic passes cards during Draft. Keep its dedicated tournament art.
+  const icons: Partial<Record<string, string>> = { play: art.ai, online: art.online, draft: art.local, decks: art.decks };
   return (
     <button
       type="button"
       onClick={() => navigate(arcana.to)}
       disabled={disabled}
-      className="group flex w-full rounded-[18px] border border-ember/55 bg-[#1b1229] p-1.5 text-left transition-all duration-150 hover:-translate-y-1 hover:border-ember hover:shadow-[0_18px_40px_rgba(0,0,0,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember/70 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 sm:min-h-[440px] sm:w-auto sm:min-w-[200px] sm:flex-1 sm:basis-[200px] sm:p-2"
+      className="group flex w-full rounded-[18px] border border-ember/55 bg-[#1b1229] p-1.5 text-left transition-all duration-150 motion-safe:hover:-translate-y-1 hover:border-ember hover:shadow-[0_18px_40px_rgba(0,0,0,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember/70 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 sm:min-h-[440px] sm:w-auto sm:min-w-[200px] sm:flex-1 sm:basis-[200px] sm:p-2"
     >
       {/* Phone: a compact row (seal beside the words). ≥640px: the full
           tarot card, numeral on top and the seal centered. */}
       <span className="flex flex-1 items-center gap-4 rounded-[12px] border border-ember/25 px-3 py-3 sm:flex-col sm:gap-2.5 sm:px-4 sm:pb-5 sm:pt-4 sm:text-center">
         <span className="hidden font-grimoire text-[26px] font-semibold italic text-ember sm:block">{arcana.numeral}</span>
         <img
-          src={`/icons/sections/${arcana.icon}.png`}
+          src={icons[arcana.icon] ?? `/icons/sections/${arcana.icon}.png`}
           alt=""
           aria-hidden="true"
           draggable={false}
-          className="h-16 w-16 shrink-0 transition-transform duration-200 group-hover:scale-105 sm:my-1 sm:h-32 sm:w-32"
+          className="h-16 w-16 shrink-0 drop-shadow-lg motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:scale-105 sm:my-3 sm:h-28 sm:w-28"
         />
         <span className="flex min-w-0 flex-1 flex-col gap-1 sm:items-center sm:gap-2.5">
-          <span className="font-grimoire text-[22px] font-bold leading-[1.05] text-ember-text sm:text-[27px]">{t(arcana.themedKey)}</span>
-          <span className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-arcane-soft">{t(arcana.plainKey)}</span>
+          <span className="font-grimoire text-[22px] font-bold leading-[1.05] text-ember-text sm:text-[27px]">{t(arcana.plainKey)}</span>
+          <span className="text-xs font-semibold uppercase tracking-[0.12em] text-arcane-soft">{t(arcana.themedKey)}</span>
           <span className="hidden text-sm leading-relaxed text-fg-muted min-[420px]:block">{t(arcana.descKey)}</span>
         </span>
         <span className="mt-auto hidden pt-2 text-[11.5px] font-bold uppercase tracking-[0.16em] text-ember sm:block">
@@ -365,8 +370,9 @@ export function HomeDashboard() {
   // The top bar owns the logo + wordmark, so the page opens on the Arcana
   // heading: an eyebrow, the title, and a one-line lede beside it.
   const masthead = (
-    <div className="flex w-full flex-wrap items-end justify-between gap-x-8 gap-y-3">
-      <div className="flex flex-col gap-2">
+    <div className="flex w-full flex-wrap items-center gap-4">
+      <CollectorCrest game="mtg" size={80} className="w-14 shrink-0 drop-shadow-lg sm:w-20" />
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
         <span className="text-xs font-semibold uppercase tracking-[0.22em] text-ember">
           {t("home.arcana.eyebrow")}
         </span>

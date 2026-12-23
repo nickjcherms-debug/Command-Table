@@ -134,15 +134,15 @@ export function OnePiecePage() {
   return (
     <GameShell>
     <div className="flex-1 bg-[#090d14] text-slate-100">
-      <header className="flex min-h-16 items-center gap-5 border-b border-slate-800 bg-slate-950/80 px-5">
+      <header className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-800 bg-slate-950/80 px-3 py-2 sm:px-5">
         <h1 className="inline-flex items-center gap-3 font-black tracking-wider text-amber-200">
           <GameEmblem game="onepiece" size={36} />{t("title")}</h1>
         <span className="rounded-full border border-amber-700/60 px-2.5 py-1 text-[10px] uppercase tracking-widest text-amber-200">{t("preview")}</span>
         {engineError && <span role="alert" className="max-w-sm truncate text-xs text-red-300">{t("engineError", { message: engineError })}</span>}
-        <nav className="ml-auto flex items-center gap-2">
+        <nav className="flex w-full min-w-0 flex-wrap items-center justify-center gap-1 sm:ml-auto sm:w-auto sm:gap-2">
           <GameReportButton game="onepiece" cards={reportCards} className="text-slate-300" />
-          <button type="button" onClick={() => setPage("builder")} className={`rounded-lg px-3 py-2 text-sm ${page === "builder" ? "bg-slate-800 text-white" : "text-slate-400"}`}>{t("builder")}</button>
-          <button type="button" onClick={() => setPage("table")} className={`rounded-lg px-3 py-2 text-sm ${page === "table" ? "bg-slate-800 text-white" : "text-slate-400"}`}>{t("table")}</button>
+          <button type="button" onClick={() => setPage("builder")} className={`min-h-11 rounded-lg px-2 py-2 text-sm sm:px-3 ${page === "builder" ? "bg-slate-800 text-white" : "text-slate-400"}`}>{t("builder")}</button>
+          <button type="button" onClick={() => setPage("table")} className={`min-h-11 rounded-lg px-2 py-2 text-sm sm:px-3 ${page === "table" ? "bg-slate-800 text-white" : "text-slate-400"}`}>{t("table")}</button>
         </nav>
       </header>
 

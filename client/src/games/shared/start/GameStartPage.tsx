@@ -1,12 +1,11 @@
 import { useTranslation } from "react-i18next";
 
-import { type EmblemGame, GameEmblem } from "../../../components/brand/Emblems";
+import { type EmblemGame, CollectorCrest } from "../../../components/brand/Emblems";
 import { START_ICONS } from "./startIcons";
 
 export type StartChoice = "ai" | "online" | "local" | "decks";
 
 const CHOICES: StartChoice[] = ["ai", "online", "local", "decks"];
-const NUMERALS = ["I", "II", "III", "IV"];
 
 /**
  * A game's front door, laid out like Magic's: four tiles that each open one
@@ -34,15 +33,18 @@ export function GameStartPage({
   const { t } = useTranslation("game");
   const icons = START_ICONS[game];
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6">
-      <div className="flex flex-col gap-2">
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4 sm:gap-7 sm:px-6 sm:py-8">
+      <div className="flex items-center gap-4">
+        <CollectorCrest game={game} size={84} className="w-14 shrink-0 drop-shadow-lg sm:w-20" />
+        <div className="min-w-0">
         <p className="font-['JetBrains_Mono_Variable'] text-xs uppercase tracking-[0.25em]" style={{ color: accent }}>
           {t("start.eyebrow", { name })}
         </p>
-        <h2 className="text-3xl font-semibold sm:text-4xl">{t("start.title")}</h2>
+        <h2 className="text-2xl font-semibold sm:text-4xl">{t("start.title")}</h2>
+        </div>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {CHOICES.map((choice, index) => {
+      <div className="grid gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {CHOICES.map((choice) => {
           const open = available.includes(choice);
           return (
           <button
@@ -50,24 +52,15 @@ export function GameStartPage({
             type="button"
             disabled={!open}
             onClick={() => onChoose(choice)}
-            style={{ borderColor: `${accent}66`, backgroundColor: panel, ["--accent" as string]: accent }}
-            className="group flex min-h-72 flex-col items-center gap-3 rounded-xl border p-5 text-center transition-shadow hover:border-[var(--accent)] hover:shadow-[0_0_24px_var(--accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:border-[inherit]"
+            style={{ borderColor: `${accent}66`, backgroundColor: panel, backgroundImage: open ? `radial-gradient(ellipse at top, ${accent}1c, transparent 72%)` : undefined, ["--accent" as string]: accent }}
+            className="group grid min-w-0 grid-cols-[3.5rem_1fr] items-center gap-x-4 gap-y-1 rounded-2xl border p-4 text-left shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white enabled:hover:shadow-[0_8px_30px_-14px_var(--accent)] motion-safe:transition-transform motion-safe:enabled:hover:-translate-y-1 disabled:cursor-not-allowed disabled:border-dashed sm:flex sm:min-h-72 sm:flex-col sm:gap-3 sm:p-5 sm:text-center"
           >
-            <span className="font-serif text-xl italic opacity-70" aria-hidden="true" style={{ color: accent }}>
-              {NUMERALS[index]}
-            </span>
-            {icons?.[choice] ? (
-              <img src={icons[choice]} alt="" width={112} height={112} className="h-28 w-28 object-contain" />
-            ) : (
-              <GameEmblem game={game} size={96} className="opacity-90" />
-            )}
+            <img src={icons[choice]} alt="" width={96} height={96} draggable={false}
+              className="row-span-3 w-14 object-contain drop-shadow-lg group-disabled:grayscale sm:w-24" />
             <span className="text-xl font-semibold">{t(`start.${choice}.title`)}</span>
-            <span className="font-['JetBrains_Mono_Variable'] text-[11px] uppercase tracking-[0.2em]" style={{ color: accent }}>
-              {t(`start.${choice}.kicker`)}
-            </span>
             <span className="text-sm opacity-80">{t(`start.${choice}.body`)}</span>
-            <span className="mt-auto pt-2 text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: accent }}>
-              {open ? t("start.enter") : t("start.soon")}
+            <span className="mt-auto pt-1 text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: accent }}>
+              {open ? <span aria-hidden="true">→</span> : t("start.soon")}
             </span>
           </button>
           );
