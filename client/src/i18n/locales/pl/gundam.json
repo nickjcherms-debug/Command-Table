@@ -44,19 +44,19 @@
   "hud": {
     "deciding": "decyduje…",
     "shieldsLabel": "Tarcze: {{n}}",
-    "resources": "Zasoby {{n}} · Talia zasobów {{deck}}",
-    "counts": "Ręka {{hand}} · Talia {{deck}} · Odrzucone {{trash}}"
+    "resources": "Zasoby {{n}} · Talia zasobów {{deck}}"
   },
   "zone": {
     "theirSide": "Strona: {{name}}",
     "yourSide": "Twoja strona",
     "yourHand": "Twoja ręka",
     "battle": "Walka",
-    "battleStage": "Walka: {{stage}}",
-    "noBattle": "Brak walki",
     "base": "Baza",
     "units": "Jednostki",
-    "resources": "Zasoby"
+    "resources": "Zasoby",
+    "deck": "Talia",
+    "trash": "Odrzucone",
+    "hand": "Ręka"
   },
   "combat": {
     "direct": "{{card}} atakuje gracza",
@@ -123,5 +123,6 @@
     "all": "Twoje opcje",
     "concede": "Poddaj się",
     "confirmConcede": "Stuknij ponownie, aby się poddać"
-  }
+  },
+  "close": "Zamknij"
 }

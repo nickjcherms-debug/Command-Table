@@ -1,131 +1,128 @@
-export type CardType = "Leader" | "Character" | "Event" | "Stage";
-export type Color = "Red" | "Blue" | "Green" | "Purple" | "Black" | "Yellow";
-export type Phase = "Mulligan" | "Refresh" | "Draw" | "DON" | "Main" | "End" | "Blocker" | "Counter" | "Finished";
-export type Seat = 0 | 1;
-export type Keyword = "Rush" | "Blocker";
+// Shapes the One Piece engine bundle (games/onepiece/overlay) hands the client.
+// They mirror overlay/view.ts, overlay/decks.ts and build.mjs's card records;
+// the client renders them as-is.
 
-/** Fixture or future approved catalog record. Card content is data, never engine logic. */
-export interface CardDefinition {
+export type Seat = "player_one" | "player_two";
+export const SEATS: readonly Seat[] = ["player_one", "player_two"];
+
+export type BotLevel = "easy" | "normal" | "hard";
+export type SeatSetup = { kind: "human" } | { kind: "bot"; level: BotLevel };
+
+export interface PrebuiltDeck {
   id: string;
-  cardNumber: string;
   name: string;
-  type: CardType;
-  colors: Color[];
-  cost: number | null;
+  leaderId: string;
+}
+
+export interface CardInfo {
+  id: string;
+  name: string;
+  type: "leader" | "character" | "event" | "stage";
+  colors: string[];
+  cost?: number;
+  power?: number;
+  counter?: number;
+  life?: number;
+  traits?: string[];
+  text: string;
+  image: string | null;
+  /** False when the card has text the engine has no effects for. */
+  playable: boolean;
+}
+
+export interface CardView {
+  /** Instance id; null while this seat may not see the card. */
+  id: string | null;
+  /** Card number; look it up in the card database. */
+  cardId: string | null;
+  rested: boolean;
+  attachedDon: number;
   power: number | null;
-  counter: number | null;
-  life: number | null;
-  keywords: Keyword[];
-  set: string;
-  text: string | null;
-  imageUrl: string | null;
-  dataSource: "fixture" | "approved-provider";
+  cost: number | null;
 }
 
-export interface DeckList {
-  leaderId: string | null;
-  cards: Record<string, number>;
-}
-export interface DeckIssue {
-  code: "leader_missing" | "leader_type" | "count" | "color" | "copies" | "unknown_card";
-  cardId?: string;
-  count?: number;
-}
-export type CardInstance = { instanceId: string; cardId: string; rested: boolean; attachedDon: number; enteredTurn: number };
-export interface PlayerState {
-  name: string;
-  leader: CardInstance;
-  deck: string[];
-  hand: string[];
-  life: string[];
-  characters: CardInstance[];
-  trash: string[];
-  don: { total: number; ready: number; rested: number };
-  mulliganed: boolean;
-}
-export type AttackTarget = { kind: "leader" } | { kind: "character"; instanceId: string };
-export type GameAction =
-  | { type: "keep"; seat: Seat }
-  | { type: "mulligan"; seat: Seat }
-  | { type: "advance"; seat: Seat }
-  | { type: "play"; seat: Seat; cardId: string }
-  | { type: "attachDon"; seat: Seat; target: "leader" | string }
-  | { type: "attack"; seat: Seat; attacker: "leader" | string; target: AttackTarget }
-  | { type: "block"; seat: Seat; characterId: string }
-  | { type: "passBlock"; seat: Seat }
-  | { type: "counter"; seat: Seat; cardId: string }
-  | { type: "passCounter"; seat: Seat };
-export interface BattleState {
-  attackerSeat: Seat;
-  attacker: "leader" | string;
-  target: AttackTarget;
-  counterPower: number;
-}
-/** The battle in progress as the table shows it. Every power is the engine's own figure. */
-export interface BattleView {
-  attackerSeat: Seat;
-  attacker: CardInstance;
-  target: AttackTarget;
-  /** The leader or character being attacked (after any block). */
-  defender: CardInstance;
-  attackPower: number;
-  /** The defender's power before counters. */
-  defenderPower: number;
-  counterPower: number;
-  defensePower: number;
-  /** attackPower − defensePower: above 0 the defense is that much short, 0 is a tie, below 0 it holds. */
-  attackLead: number;
-  /** Ties go to the attacker: true while attackPower >= defensePower. */
-  attackerWins: boolean;
-}
-export interface GameLogEvent {
-  key: string;
-  data?: Record<string, string | number>;
-}
-export interface GameState {
-  status: "setup" | "playing" | "finished";
-  phase: Phase;
-  turn: number;
-  nextInstance: number;
-  rng: number;
-  firstSeat: Seat;
-  activeSeat: Seat;
-  players: [PlayerState, PlayerState];
-  mulliganQueue: Seat[];
-  battle: BattleState | null;
-  winner: Seat | null;
-  log: GameLogEvent[];
-}
 export interface PlayerView {
+  seat: Seat;
   name: string;
-  leader: { card: CardInstance; power: number };
-  deckCount: number;
-  hand: string[] | null;
+  leader: CardView;
+  /** Always the five Character slots, empty ones null. */
+  characters: (CardView | null)[];
+  stage: CardView | null;
+  hand: CardView[];
   handCount: number;
-  lifeCount: number;
-  characters: { card: CardInstance; power: number }[];
-  trashCount: number;
-  don: PlayerState["don"];
-}
-export interface GameSnapshot {
-  viewer: Seat;
-  status: GameState["status"];
-  phase: Phase;
-  turn: number;
-  activeSeat: Seat;
-  winner: Seat | null;
-  players: [PlayerView, PlayerView];
-  legalActions: GameAction[];
-  log: GameLogEvent[];
-  /** The battle being fought (blocker and counter steps), visible to both seats. */
-  battle: BattleView | null;
+  life: CardView[];
+  deckCount: number;
+  trash: CardView[];
+  don: { active: number; rested: number; deck: number };
 }
 
-export type OnePieceWorkerRequest =
-  | { id: number; type: "start"; decks: [DeckList, DeckList]; firstSeat: Seat }
-  | { id: number; type: "snapshot"; viewer: Seat }
-  | { id: number; type: "submit"; action: GameAction }
-  | { id: number; type: "close" };
-export type OnePieceWorkerResponse =
-  | { id: number; type: "result"; snapshot: GameSnapshot | null }
-  | { id: number; type: "error"; message: string };
+export interface ActionView {
+  index: number;
+  kind: string;
+  label: string;
+  sourceId?: string;
+  /** Attack target, or the seat picked to go first. */
+  targetId?: string;
+  /** The hand thrown for rock-paper-scissors. */
+  option?: string;
+}
+
+/** The choice the engine waits on from this seat, in its own wording. */
+export interface PromptView {
+  kind: string;
+  title: string;
+  text: string;
+  sourceCardId: string | null;
+  options: { id: string; label: string; cardId?: string }[];
+  min: number;
+  max: number;
+}
+
+export interface SeatView {
+  seat: Seat;
+  stateId: number;
+  status: string;
+  phase: string;
+  turn: number;
+  turnSeat: Seat;
+  actor?: Seat;
+  ended: boolean;
+  winner?: Seat;
+  endReason: string | null;
+  players: Record<Seat, PlayerView>;
+  battle: { step: string; attackerId: string; targetId: string; blockerId: string | null; attackPower: number; defensePower: number; counter: number } | null;
+  prompt: PromptView | null;
+  actions: ActionView[];
+  log: { id: string; turn: number; text: string }[];
+  /** Card numbers whose effect the engine could not play in this match. */
+  skipped: string[];
+}
+
+/** The answer to a PromptView: one option, or the picked (or ordered) ids. */
+export interface PromptAnswer {
+  optionId?: string;
+  selectedIds?: string[];
+}
+
+export interface MatchSnapshot {
+  /** One view per person at the table (both on the same device). */
+  views: Partial<Record<Seat, SeatView>>;
+  /** Card info for card numbers the client has not been sent yet. */
+  cards: Record<string, CardInfo>;
+  /** The engine refused the last action, or the AI stopped. */
+  rejection?: string;
+}
+
+export type WorkerRequest =
+  | { id: number; type: "decks" }
+  | { id: number; type: "checkDeck"; text: string }
+  | { id: number; type: "start"; decks: [string, string]; seats: [SeatSetup, SeatSetup] }
+  | { id: number; type: "act"; seat: Seat; index: number; stateId: number }
+  | { id: number; type: "answer"; seat: Seat; answer: PromptAnswer; stateId: number }
+  | { id: number; type: "concede"; seat: Seat }
+  | { id: number; type: "end" };
+
+export type WorkerMessage =
+  | { type: "snapshot"; snapshot: MatchSnapshot }
+  | { type: "result"; id: number; value: unknown }
+  | { type: "error"; id: number; message: string };

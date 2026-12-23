@@ -35,7 +35,7 @@
         "signature": "rule_comprehensive.pdf?20260828"
       },
       "cards": "TCGCSV, a public daily mirror of TCGplayer's catalog (scripts/game-data/gen-onepiece-cards.mjs)",
-      "engine": "client/src/games/onepiece/engine"
+      "engine": "games/onepiece"
     },
     {
       "id": "digimon",

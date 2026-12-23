@@ -95,9 +95,12 @@
   },
   "dock": {
     "inkwell": "Calamaio",
-    "inkReady": "{{available}} su {{total}} pronte",
     "inkPick": "Scegli una carta evidenziata nella tua mano per inchiostrarla",
     "inkNone": "Al momento nessuna carta può essere inchiostrata",
-    "loreOf": "su {{goal}} di leggenda"
+    "ready": "Pronte",
+    "exerted": "Impegnate",
+    "deck": "Mazzo",
+    "discard": "Scarti",
+    "close": "Chiudi"
   }
 }

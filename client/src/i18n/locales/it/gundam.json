@@ -44,19 +44,19 @@
   "hud": {
     "deciding": "sta decidendo…",
     "shieldsLabel": "{{n}} scudi",
-    "resources": "Risorse {{n}} · Mazzo risorse {{deck}}",
-    "counts": "Mano {{hand}} · Mazzo {{deck}} · Scarti {{trash}}"
+    "resources": "Risorse {{n}} · Mazzo risorse {{deck}}"
   },
   "zone": {
     "theirSide": "Lato di {{name}}",
     "yourSide": "Il tuo lato",
     "yourHand": "La tua mano",
     "battle": "Battaglia",
-    "battleStage": "Battaglia: {{stage}}",
-    "noBattle": "Nessuna battaglia",
     "base": "Base",
     "units": "Unità",
-    "resources": "Risorse"
+    "resources": "Risorse",
+    "deck": "Mazzo",
+    "trash": "Scarti",
+    "hand": "Mano"
   },
   "combat": {
     "direct": "{{card}} attacca il giocatore",
@@ -123,5 +123,6 @@
     "all": "Le tue scelte",
     "concede": "Arrenditi",
     "confirmConcede": "Tocca di nuovo per arrenderti"
-  }
+  },
+  "close": "Chiudi"
 }

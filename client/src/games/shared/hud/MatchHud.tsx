@@ -18,7 +18,7 @@ export function HudDock({ label, summary, attention = false, children }: { label
   const id = useId();
   useEscape(open, () => setOpen(false));
   return (
-    <div className="fixed right-2 top-2 z-40 flex max-w-[calc(100vw-1rem)] flex-col items-end gap-1">
+    <div data-hud className="fixed right-2 top-2 z-40 flex max-w-[calc(100vw-1rem)] flex-col items-end gap-1">
       <button
         type="button"
         aria-expanded={open}
@@ -60,6 +60,7 @@ export function EdgeDrawer({ label, closeLabel, children }: { label: string; clo
       <AnimatePresence>
         {open && (
           <motion.aside
+            data-hud
             aria-label={label}
             initial={{ x: "100%" }}
             animate={{ x: 0 }}

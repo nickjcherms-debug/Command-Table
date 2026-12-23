@@ -91,13 +91,15 @@
     "groundArena": "地上アリーナ",
     "discard": "捨て札",
     "discardOf": "{{name}}の捨て札",
-    "side": "{{name}}の場"
+    "side": "{{name}}の場",
+    "deck": "デッキ"
   },
   "hud": {
     "initiative": "イニシアチブ",
     "resources": "リソース 準備済み{{ready}} / {{total}}",
-    "counts": "手札 {{hand}} · デッキ {{deck}} · 捨て札 {{discard}}",
     "force": "フォースと共にあれ",
-    "base": "ベースのダメージ {{damage}} / {{hp}}"
-  }
+    "base": "ベースのダメージ {{damage}} / {{hp}}",
+    "hand": "手札 {{n}}"
+  },
+  "close": "閉じる"
 }

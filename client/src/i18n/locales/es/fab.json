@@ -30,7 +30,7 @@
     "deciding": "decidiendo…",
     "lifeLabel": "{{n}} de vida",
     "points": "{{ap}} de acción · {{res}} de recurso",
-    "counts": "Mano {{hand}} · Mazo {{deck}} · Cementerio {{grave}}"
+    "hand": "Mano {{n}}"
   },
   "zone": {
     "theirSide": "Lado de {{name}}",
@@ -46,7 +46,8 @@
     "arsenal": "Arsenal",
     "pitch": "Zona de pitch",
     "graveyard": "Cementerio",
-    "banished": "Desterradas"
+    "banished": "Desterradas",
+    "deck": "Mazo"
   },
   "combat": {
     "power": "{{n}} de poder",
@@ -87,5 +88,6 @@
     "all": "Tus opciones",
     "concede": "Rendirse",
     "confirmConcede": "Toca otra vez para rendirte"
-  }
+  },
+  "close": "Cerrar"
 }

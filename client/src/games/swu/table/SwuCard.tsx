@@ -14,7 +14,7 @@ const ASPECT_COLOR: Record<string, string> = {
 
 const SIZES = {
   sm: "w-[70px] min-h-[56px]",
-  md: "w-[104px] min-h-[96px]",
+  md: "w-[78px] min-h-[96px] lg:w-[104px]",
 } as const;
 
 /**
@@ -79,7 +79,7 @@ export function SwuCard({
         onFocus={() => inspect?.(card)}
         aria-label={label}
         aria-pressed={card.selected ?? undefined}
-        className={`${SIZES[size]} flex flex-col overflow-hidden rounded-md border bg-[#141b2b] text-left transition ${ring} ${card.exhausted ? "-rotate-12" : ""} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd166]`}
+        className={`${SIZES[size]} flex flex-col overflow-hidden rounded-md border bg-[#141b2b] text-left transition ${ring} ${card.exhausted ? "rotate-6" : ""} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd166]`}
       >
         <span aria-hidden="true" className="flex h-1.5 w-full">
           {aspects.map((aspect, i) => (

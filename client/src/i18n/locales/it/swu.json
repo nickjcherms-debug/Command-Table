@@ -91,13 +91,15 @@
     "groundArena": "Arena terrestre",
     "discard": "Scarti",
     "discardOf": "Scarti di {{name}}",
-    "side": "Lato di {{name}}"
+    "side": "Lato di {{name}}",
+    "deck": "Mazzo"
   },
   "hud": {
     "initiative": "Iniziativa",
     "resources": "Risorse {{ready}} pronte su {{total}}",
-    "counts": "Mano {{hand}} · Mazzo {{deck}} · Scarti {{discard}}",
     "force": "La Forza è con te",
-    "base": "Danni alla base {{damage}} / {{hp}}"
-  }
+    "base": "Danni alla base {{damage}} / {{hp}}",
+    "hand": "Mano {{n}}"
+  },
+  "close": "Chiudi"
 }

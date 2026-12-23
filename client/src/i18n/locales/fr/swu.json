@@ -91,13 +91,15 @@
     "groundArena": "Arène terrestre",
     "discard": "Défausse",
     "discardOf": "Défausse de {{name}}",
-    "side": "Côté de {{name}}"
+    "side": "Côté de {{name}}",
+    "deck": "Deck"
   },
   "hud": {
     "initiative": "Initiative",
     "resources": "Ressources {{ready}} prêtes sur {{total}}",
-    "counts": "Main {{hand}} · Deck {{deck}} · Défausse {{discard}}",
     "force": "La Force est avec toi",
-    "base": "Dégâts de la base {{damage}} / {{hp}}"
-  }
+    "base": "Dégâts de la base {{damage}} / {{hp}}",
+    "hand": "Main {{n}}"
+  },
+  "close": "Fermer"
 }

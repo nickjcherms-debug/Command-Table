@@ -95,9 +95,12 @@
   },
   "dock": {
     "inkwell": "Tintero",
-    "inkReady": "{{available}} de {{total}} listas",
     "inkPick": "Elige una carta resaltada de tu mano para entintarla",
     "inkNone": "Ahora no puedes entintar ninguna carta",
-    "loreOf": "de {{goal}} de saber"
+    "ready": "Preparadas",
+    "exerted": "Agotadas",
+    "deck": "Mazo",
+    "discard": "Descarte",
+    "close": "Cerrar"
   }
 }

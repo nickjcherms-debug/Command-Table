@@ -44,19 +44,19 @@
   "hud": {
     "deciding": "réfléchit…",
     "shieldsLabel": "{{n}} boucliers",
-    "resources": "Ressources {{n}} · Deck de ressources {{deck}}",
-    "counts": "Main {{hand}} · Deck {{deck}} · Défausse {{trash}}"
+    "resources": "Ressources {{n}} · Deck de ressources {{deck}}"
   },
   "zone": {
     "theirSide": "Côté de {{name}}",
     "yourSide": "Ton côté",
     "yourHand": "Ta main",
     "battle": "Combat",
-    "battleStage": "Combat : {{stage}}",
-    "noBattle": "Pas de combat",
     "base": "Base",
     "units": "Unités",
-    "resources": "Ressources"
+    "resources": "Ressources",
+    "deck": "Deck",
+    "trash": "Défausse",
+    "hand": "Main"
   },
   "combat": {
     "direct": "{{card}} attaque le joueur",
@@ -123,5 +123,6 @@
     "all": "Tes choix",
     "concede": "Abandonner",
     "confirmConcede": "Touche encore pour abandonner"
-  }
+  },
+  "close": "Fermer"
 }

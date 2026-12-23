@@ -44,19 +44,19 @@
   "hud": {
     "deciding": "考え中…",
     "shieldsLabel": "シールド{{n}}枚",
-    "resources": "リソース {{n}} · リソースデッキ {{deck}}",
-    "counts": "手札 {{hand}} · デッキ {{deck}} · トラッシュ {{trash}}"
+    "resources": "リソース {{n}} · リソースデッキ {{deck}}"
   },
   "zone": {
     "theirSide": "{{name}}の場",
     "yourSide": "あなたの場",
     "yourHand": "あなたの手札",
     "battle": "バトル",
-    "battleStage": "バトル: {{stage}}",
-    "noBattle": "バトルなし",
     "base": "ベース",
     "units": "ユニット",
-    "resources": "リソース"
+    "resources": "リソース",
+    "deck": "デッキ",
+    "trash": "トラッシュ",
+    "hand": "手札"
   },
   "combat": {
     "direct": "{{card}}がプレイヤーを攻撃",
@@ -123,5 +123,6 @@
     "all": "選択肢",
     "concede": "投了",
     "confirmConcede": "もう一度タップで投了"
-  }
+  },
+  "close": "閉じる"
 }

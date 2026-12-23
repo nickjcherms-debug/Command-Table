@@ -30,7 +30,7 @@
     "deciding": "sta decidendo…",
     "lifeLabel": "{{n}} di vita",
     "points": "{{ap}} azione · {{res}} risorsa",
-    "counts": "Mano {{hand}} · Mazzo {{deck}} · Cimitero {{grave}}"
+    "hand": "Mano {{n}}"
   },
   "zone": {
     "theirSide": "Lato di {{name}}",
@@ -46,7 +46,8 @@
     "arsenal": "Arsenale",
     "pitch": "Zona pitch",
     "graveyard": "Cimitero",
-    "banished": "Bandite"
+    "banished": "Bandite",
+    "deck": "Mazzo"
   },
   "combat": {
     "power": "{{n}} di potenza",
@@ -87,5 +88,6 @@
     "all": "Le tue scelte",
     "concede": "Arrenditi",
     "confirmConcede": "Tocca di nuovo per arrenderti"
-  }
+  },
+  "close": "Chiudi"
 }

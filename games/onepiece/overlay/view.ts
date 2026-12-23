@@ -38,6 +38,8 @@ export interface ActionView {
   sourceId?: string;
   /** Attack target, or the seat picked to go first. */
   targetId?: string;
+  /** The hand thrown for rock-paper-scissors. */
+  option?: string;
 }
 
 /** The choice the engine waits on from this seat, in its own wording. */
@@ -127,7 +129,14 @@ export function seatView(session: OnePieceSession, seat: Seat): SeatView {
           max: prompt.maxSelections,
         }
       : null,
-    actions: actor === seat ? session.actions(seat).map(({ command, label, sourceId, targetId }, index) => ({ index, kind: command.type, label, sourceId, targetId })) : [],
+    actions: actor === seat ? session.actions(seat).map(({ command, label, sourceId, targetId }, index) => ({
+            index,
+            kind: command.type,
+            label,
+            sourceId,
+            targetId: command.type === "chooseFirstPlayer" ? seatOf(command.firstPlayer) : targetId,
+            ...(command.type === "chooseJoKenPo" ? { option: command.choice } : {}),
+          })) : [],
     log: view.logs.slice(-80).map((entry) => ({ id: entry.id, turn: entry.turn, text: entry.message })),
     skipped: [...new Set(state.capabilityHistory.map((issue) => issue.sourceCardId).filter((id): id is string => id !== null))],
   };

@@ -95,9 +95,12 @@
   },
   "dock": {
     "inkwell": "インクウェル",
-    "inkReady": "{{total}}中{{available}}使用可",
     "inkPick": "手札の強調表示されたカードを選んでインクにします",
     "inkNone": "今はインクにできるカードがありません",
-    "loreOf": "/ {{goal}} ロア"
+    "ready": "レディ",
+    "exerted": "エグザート",
+    "deck": "デッキ",
+    "discard": "捨て札",
+    "close": "閉じる"
   }
 }

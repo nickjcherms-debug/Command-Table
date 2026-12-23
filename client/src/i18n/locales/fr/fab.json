@@ -30,7 +30,7 @@
     "deciding": "réfléchit…",
     "lifeLabel": "{{n}} points de vie",
     "points": "{{ap}} action · {{res}} ressource",
-    "counts": "Main {{hand}} · Deck {{deck}} · Cimetière {{grave}}"
+    "hand": "Main {{n}}"
   },
   "zone": {
     "theirSide": "Côté de {{name}}",
@@ -46,7 +46,8 @@
     "arsenal": "Arsenal",
     "pitch": "Zone de pitch",
     "graveyard": "Cimetière",
-    "banished": "Bannies"
+    "banished": "Bannies",
+    "deck": "Deck"
   },
   "combat": {
     "power": "{{n}} de puissance",
@@ -87,5 +88,6 @@
     "all": "Vos choix",
     "concede": "Abandonner",
     "confirmConcede": "Touchez encore pour abandonner"
-  }
+  },
+  "close": "Fermer"
 }

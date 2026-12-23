@@ -1,6 +1,8 @@
-import { type ReactNode, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { MatchScene } from "../../shared/table/MatchScene";
+import { ActionDock, ConcedeButton, panel, Pile, primaryButton, quietButton, TableDialog } from "../../shared/table/tableKit";
 import type { ActionView, CardInfo, CardSlot, CardView, PlayerView, Seat, SeatView } from "../engine/types";
 import { FabCard } from "./FabCard";
 
@@ -17,17 +19,18 @@ export interface FabTableProps {
 const FLOW_MOVES = new Set(["pass", "end-turn"]);
 
 const firstLine = (label: string) => label.split("\n")[0]!;
+const labelOf = (action: ActionView) => firstLine(action.label);
 
 /**
- * The Flesh and Blood table: both heroes in the margin, each side's equipment,
- * weapons, arena, arsenal and pitch, the combat chain between them, your hand
- * along the bottom, and the picked card's page with its actions on the right.
- * Display only: every number and every action comes from the engine's view.
+ * The Flesh and Blood table, set in a forge: the opponent's zones along the
+ * top, the combat chain in the middle, your zones and hero below, your hand
+ * along the bottom. Display only: every number and every action comes from the
+ * engine's view.
  */
 export function FabTable({ view, names, cards, rejection, onAct, onConcede }: FabTableProps) {
   const { t } = useTranslation("fab");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [confirmingConcede, setConfirmingConcede] = useState(false);
+  const [pile, setPile] = useState<{ title: string; list: CardSlot[] } | null>(null);
   const me = view.seat;
   const other: Seat = me === "player_one" ? "player_two" : "player_one";
   const you = view.players[me];
@@ -55,7 +58,8 @@ export function FabTable({ view, names, cards, rejection, onAct, onConcede }: Fa
   const cardActions = actions.filter((action) => !isFlow(action));
   const actionableIds = new Set(cardActions.flatMap((action) => (action.cardIds.length === 1 ? action.cardIds : [])));
   const forSelected = selectedId ? cardActions.filter((action) => action.cardIds.length === 1 && action.cardIds[0] === selectedId) : [];
-  const others = cardActions.filter((action) => !forSelected.includes(action));
+  // Moves that picking one card can't reach: listed on their own.
+  const others = cardActions.filter((action) => action.cardIds.length !== 1 || !byId.has(action.cardIds[0]!));
   const selectedCard = selectedId ? byId.get(selectedId) : undefined;
   const selectedInfo = selectedCard ? cards[selectedCard.cardId] : undefined;
 
@@ -64,7 +68,7 @@ export function FabTable({ view, names, cards, rejection, onAct, onConcede }: Fa
     setSelectedId(null);
     onAct(action.index);
   };
-  const slot = (card: CardSlot, size: "sm" | "md" | "lg" = "md", key?: string) => (
+  const slot = (card: CardSlot, size: "sm" | "md" | "lg" | "fill" = "md", key?: string) => (
     <FabCard
       key={key ?? card?.id}
       card={card}
@@ -86,188 +90,158 @@ export function FabTable({ view, names, cards, rejection, onAct, onConcede }: Fa
 
   const link = view.combat?.active ?? null;
 
-  return (
-    <div data-testid="fab-table" className="mx-auto flex max-w-[1500px] flex-col gap-3 px-2 py-3 sm:px-4">
-      <div className="grid gap-3 lg:grid-cols-[220px_minmax(0,1fr)_300px]">
-        {/* the margin: both heroes, the turn between them */}
-        <aside className="order-1 flex flex-col gap-3 rounded-xl border border-[#8c2a24]/40 bg-[#120d0d]/80 p-3 sm:flex-row lg:order-none lg:flex-col lg:justify-between">
-          <HeroPlate player={them} name={names[other]} active={view.activeSeat === other} deciding={view.actor === other} hero={slot(them.hero, "sm")} />
-          <div className="flex flex-col items-center gap-1 text-center">
-            <span className="text-xs text-[#eee3dc]/70">{t("status.turn", { turn: view.turn, name: view.activeSeat ? names[view.activeSeat] : "—" })}</span>
-            <strong role="status" className="font-display text-xl text-[#ff8a7f]">{status}</strong>
-            {view.ended && view.endReason && (
-              <span className="text-xs text-[#eee3dc]/70">
-                {view.endReason === "life" || view.endReason === "concede" ? t(`endReason.${view.endReason}`) : view.endReason}
-              </span>
-            )}
-          </div>
-          <HeroPlate player={you} name={names[me]} active={view.activeSeat === me} deciding={view.actor === me} hero={slot(you.hero, "sm")} />
-        </aside>
-
-        <main className="order-3 flex min-w-0 flex-col gap-2 lg:order-none">
-          <Side label={t("zone.theirSide", { name: names[other] })} player={them} slot={slot} />
-
-          <section aria-label={t("zone.combat")} className="flex min-h-[150px] flex-wrap items-center gap-3 rounded-xl border border-[#8c2a24]/50 bg-[#2a1f1f]/60 px-3 py-2">
-            <span className="text-xs uppercase tracking-wide text-[#ff8a7f]">
-              {view.combat?.open ? t("zone.chainLink", { n: Math.max(1, view.combat.linkNumber) }) : t("zone.noCombat")}
+  const hero = (player: PlayerView) => {
+    const { head, chest, arms, legs } = player.equipment;
+    return (
+      <div data-testid={`hud-${player.seat}`} className={`${panel} flex items-center gap-3 p-2 ${view.activeSeat === player.seat ? "border-(--m-accent)" : ""}`}>
+        {slot(player.hero, "md")}
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <div className="flex items-center gap-2">
+            <span role="img" aria-label={t("hud.lifeLabel", { n: player.life })} className="grid h-11 min-w-11 place-items-center rounded-full bg-(--m-accent) px-2 text-xl font-bold tabular-nums text-(--m-on-accent)">{player.life}</span>
+            <span className="min-w-0 text-xs leading-tight">
+              <strong className="block truncate text-sm">{names[player.seat]}</strong>
+              {view.actor === player.seat && <span className="block text-(--m-accent)">{t("hud.deciding")}</span>}
+              <span className="block">{t("hud.points", { ap: player.actionPoints, res: player.resourcePoints })}</span>
+              <span className="block">{t("hud.hand", { n: player.handCount })}</span>
             </span>
-            {link && (
-              <span className="flex items-center gap-2">
-                {slot(link.attack, "md", "attack")}
-                <span className="text-sm">
-                  {link.power !== undefined && <strong className="block text-lg text-[#ff8a7f]">{t("combat.power", { n: link.power })}</strong>}
-                  {link.attacker && link.defender && t("combat.attacking", { attacker: names[link.attacker], defender: names[link.defender] })}
-                </span>
-                {link.defenders.length > 0 && <span aria-hidden="true" className="px-1 text-[#eee3dc]/60">⛨</span>}
-                {link.defenders.map((card, i) => slot(card, "md", `defender-${card?.id ?? i}`))}
-              </span>
-            )}
-            {view.stack.length > 0 && (
-              <ol aria-label={t("zone.stack")} className="flex flex-col gap-1 text-sm">
-                {view.stack.map((item, i) => (
-                  <li key={`${item.source?.id ?? "layer"}-${i}`} className="rounded border border-[#8c2a24]/60 px-2 py-1">
-                    {firstLine(item.label)}
-                    {item.controller && <span className="text-[#eee3dc]/60"> · {names[item.controller]}</span>}
-                  </li>
-                ))}
-              </ol>
-            )}
-          </section>
-
-          <Side label={t("zone.yourSide")} player={you} slot={slot} mine />
-
-          <section aria-label={t("zone.yourHand")} className="flex min-h-[150px] items-center gap-2 overflow-x-auto rounded-xl border border-[#8c2a24]/40 bg-[#120d0d]/80 px-2 py-2">
-            {you.hand.length === 0 && <span className="text-xs text-[#eee3dc]/40">{t("zone.yourHand")}</span>}
-            {you.hand.map((card, i) => slot(card, "lg", card?.id ?? `hand-${i}`))}
-          </section>
-        </main>
-
-        {/* the page: the picked card, then what you can do (above the board on phones) */}
-        <aside className="order-2 flex flex-col gap-3 rounded-xl border border-[#8c2a24]/40 bg-[#120d0d]/80 p-3 lg:order-none">
-          {rejection && <p role="alert" className="rounded bg-red-900/60 px-3 py-2 text-sm">{t("status.rejected", { reason: rejection })}</p>}
-
-          {flow.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {flow.map((action) => (
-                <button
-                  key={action.index}
-                  type="button"
-                  onClick={() => run(action)}
-                  title={action.label}
-                  className="min-h-11 flex-1 rounded bg-[#8c2a24] px-3 font-semibold text-[#eee3dc] hover:bg-[#a8332b]"
-                >
-                  {firstLine(action.label)}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {selectedCard ? (
-            <div className="text-sm">
-              <h2 className="font-display text-lg text-[#ff8a7f]">{selectedInfo?.name ?? t("card.unknown")}</h2>
-              {selectedInfo && <p className="text-[#eee3dc]/80">{selectedInfo.typeText}</p>}
-              <p className="text-[#eee3dc]/80">
-                {(["cost", "pitch", "power", "defense", "life", "intellect"] as const)
-                  .filter((key) => selectedCard.stats[key] !== undefined)
-                  .map((key) => t(`stat.${key}`, { n: selectedCard.stats[key] }))
-                  .join(" · ")}
-              </p>
-              {selectedInfo?.text && <p className="mt-1 whitespace-pre-line">{selectedInfo.text}</p>}
-            </div>
-          ) : (
-            view.actor === me && cardActions.length > 0 && <p className="text-sm text-[#eee3dc]/70">{t("action.pickCard")}</p>
-          )}
-
-          {forSelected.length > 0 && <ActionList actions={forSelected} onRun={run} label={t("action.forCard")} />}
-          {others.length > 0 && <ActionList actions={others} onRun={run} label={t("action.all")} scroll />}
-
-          <div className="flex justify-end lg:mt-auto">
-            {!view.ended && (
-              <button
-                type="button"
-                onClick={() => (confirmingConcede ? onConcede() : setConfirmingConcede(true))}
-                onBlur={() => setConfirmingConcede(false)}
-                className={`min-h-11 rounded px-3 text-sm ${confirmingConcede ? "bg-red-800 text-white" : "text-[#eee3dc]/70 hover:text-white"}`}
-              >
-                {t(confirmingConcede ? "action.confirmConcede" : "action.concede")}
-              </button>
-            )}
           </div>
-        </aside>
+          <div role="group" aria-label={t("zone.equipment")} className="grid max-w-52 grid-cols-4 gap-1">
+            {[head, chest, arms, legs].map((gear, i) => (gear ? slot(gear, "fill") : <span key={i} aria-hidden="true" className="aspect-[5/7] rounded border border-dashed border-(--m-line)" />))}
+          </div>
+        </div>
       </div>
-    </div>
-  );
-}
-
-function ActionList({ actions, onRun, label, scroll = false }: { actions: ActionView[]; onRun: (action: ActionView) => void; label: string; scroll?: boolean }) {
-  return (
-    <section aria-label={label}>
-      <h3 className="mb-1 text-xs uppercase tracking-wide text-[#ff8a7f]">{label}</h3>
-      <ul className={`flex flex-col gap-1.5 ${scroll ? "max-h-[45vh] overflow-y-auto pr-1" : ""}`}>
-        {actions.map((action) => (
-          <li key={action.index}>
-            <button
-              type="button"
-              onClick={() => onRun(action)}
-              title={action.label}
-              className="min-h-11 w-full rounded border border-[#8c2a24]/70 px-3 py-1.5 text-left text-sm hover:bg-[#8c2a24]/30"
-            >
-              <span className="line-clamp-2">{firstLine(action.label)}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function HeroPlate({ player, name, active, deciding, hero }: { player: PlayerView; name: string; active: boolean; deciding: boolean; hero: ReactNode }) {
-  const { t } = useTranslation("fab");
-  return (
-    <div data-testid={`hud-${player.seat}`} className={`flex flex-1 items-center gap-3 rounded-lg border p-2 ${active ? "border-[#ff8a7f]" : "border-[#8c2a24]/40"}`}>
-      {hero}
-      <div className="flex min-w-0 flex-col gap-0.5 text-sm">
-        <span className="font-display text-base text-[#eee3dc]">
-          {name}
-          {deciding && <span className="ml-2 text-xs text-[#eee3dc]/70">{t("hud.deciding")}</span>}
-        </span>
-        <span className="text-2xl font-bold tabular-nums text-[#ff8a7f]" aria-label={t("hud.lifeLabel", { n: player.life })}>
-          {player.life}
-          <span aria-hidden="true" className="ml-1 text-sm font-normal text-[#eee3dc]/70">♥</span>
-        </span>
-        <span className="text-xs text-[#eee3dc]/80">{t("hud.points", { ap: player.actionPoints, res: player.resourcePoints })}</span>
-        <span className="text-xs text-[#eee3dc]/70">
-          {t("hud.counts", { hand: player.handCount, deck: player.deckCount, grave: player.graveyard.length })}
-        </span>
+    );
+  };
+  const group = (title: string, list: CardSlot[], key: string) => (
+    <div role="group" aria-label={title} className="flex shrink-0 flex-col items-center gap-0.5">
+      <div className="flex gap-1">
+        {list.length === 0 ? <span className="aspect-[5/7] w-(--m-pile) rounded-md border border-dashed border-(--m-line)" /> : list.map((card, i) => slot(card, "sm", card?.id ?? `${key}${i}`))}
       </div>
+      <span aria-hidden="true" className="text-[11px] font-bold">{title}</span>
     </div>
   );
-}
+  const zones = (player: PlayerView) => {
+    const topOf = (list: CardSlot[]) => {
+      const top = list[list.length - 1];
+      return top ? <FabCard card={{ ...top, tapped: false, stats: {}, counters: [] }} info={cards[top.cardId]} size="fill" /> : undefined;
+    };
+    const open = (title: string, list: CardSlot[]) => () => setPile({ title: `${names[player.seat]}: ${title}`, list: [...list].reverse() });
+    return (
+      <div className="flex min-w-0 items-start gap-3 overflow-x-auto p-1 lg:flex-1 lg:justify-center-safe">
+        {group(t("zone.weapons"), player.weapons, "w")}
+        {group(t("zone.arsenal"), player.arsenal, "ar")}
+        {group(t("zone.pitch"), player.pitch, "p")}
+        {player.arena.length > 0 && group(t("zone.arena"), player.arena, "a")}
+        <Pile label={t("zone.graveyard")} count={player.graveyard.length} onOpen={open(t("zone.graveyard"), player.graveyard)}>{topOf(player.graveyard)}</Pile>
+        {/* every banished card, not only the top one: some can be played from here */}
+        {group(t("zone.banished"), player.banished, "b")}
+        <Pile label={t("zone.deck")} count={player.deckCount} />
+      </div>
+    );
+  };
 
-function Side({ label, player, slot, mine = false }: { label: string; player: PlayerView; slot: (card: CardSlot, size?: "sm" | "md" | "lg", key?: string) => ReactNode; mine?: boolean }) {
-  const { t } = useTranslation("fab");
-  const { head, chest, arms, legs } = player.equipment;
-  const gear = [head, chest, arms, legs].filter((card): card is CardView => card !== null);
-  const group = (title: string, content: ReactNode, empty: boolean) => (
-    <div className="flex flex-col gap-1">
-      <span className="text-[10px] uppercase tracking-wide text-[#eee3dc]/50">{title}</span>
-      <div className="flex min-h-[90px] items-center gap-1.5">{empty ? <span className="text-xs text-[#eee3dc]/30">—</span> : content}</div>
-    </div>
-  );
-  return (
-    <section aria-label={label} className={`flex flex-wrap items-start gap-4 overflow-x-auto rounded-xl border border-[#8c2a24]/30 bg-[#1a1414]/80 px-3 py-2 ${mine ? "" : "opacity-95"}`}>
-      {group(t("zone.weapons"), player.weapons.map((card, i) => slot(card, "sm", card?.id ?? `w${i}`)), player.weapons.length === 0)}
-      {group(t("zone.equipment"), gear.map((card) => slot(card, "sm")), gear.length === 0)}
-      {group(t("zone.arena"), player.arena.map((card, i) => slot(card, "sm", card?.id ?? `a${i}`)), player.arena.length === 0)}
-      {group(t("zone.arsenal"), player.arsenal.map((card, i) => slot(card, "sm", card?.id ?? `ar${i}`)), player.arsenal.length === 0)}
-      {group(t("zone.pitch"), player.pitch.map((card, i) => slot(card, "sm", card?.id ?? `p${i}`)), player.pitch.length === 0)}
-      {group(
-        t("zone.graveyard"),
-        player.graveyard.length > 0 ? slot(player.graveyard[player.graveyard.length - 1]!, "sm", "grave-top") : null,
-        player.graveyard.length === 0,
+  const sheet = selectedCard || others.length > 0 ? (
+    <>
+      {selectedCard && (
+        <div className="text-sm">
+          <h2 className="pr-10 font-display text-lg text-(--m-accent)">{selectedInfo?.name ?? t("card.unknown")}</h2>
+          {selectedInfo && <p className="text-(--m-dim)">{selectedInfo.typeText}</p>}
+          <p className="text-(--m-dim)">
+            {(["cost", "pitch", "power", "defense", "life", "intellect"] as const)
+              .filter((key) => selectedCard.stats[key] !== undefined)
+              .map((key) => t(`stat.${key}`, { n: selectedCard.stats[key] }))
+              .join(" · ")}
+          </p>
+          {selectedInfo?.text && <p className="mt-1 whitespace-pre-line">{selectedInfo.text}</p>}
+        </div>
       )}
-      {/* every card, not only the top one: some can be played from here */}
-      {group(t("zone.banished"), player.banished.map((card, i) => slot(card, "sm", card?.id ?? `b${i}`)), player.banished.length === 0)}
+      {forSelected.length > 0 && <ActionList actions={forSelected} onRun={run} label={labelOf} title={t("action.forCard")} />}
+      {others.length > 0 && <ActionList actions={others} onRun={run} label={labelOf} title={t("action.all")} />}
+    </>
+  ) : null;
+
+  return (
+    <MatchScene scene="fab" testId="fab-table" className="gap-2 lg:justify-between">
+      <section aria-label={t("zone.theirSide", { name: names[other] })} className="flex flex-col gap-2 lg:flex-row-reverse lg:items-start">
+        <div className="lg:w-68 lg:shrink-0">{hero(them)}</div>
+        {zones(them)}
+      </section>
+
+      <div className="flex flex-wrap items-center justify-center gap-3 text-sm">
+        <span>{t("status.turn", { turn: view.turn, name: view.activeSeat ? names[view.activeSeat] : "—" })}</span>
+        <strong role="status" className="rounded-full bg-(--m-chip) px-3 py-1 text-(--m-accent)">{status}</strong>
+        {view.ended && view.endReason && (
+          <span className="text-xs">{view.endReason === "life" || view.endReason === "concede" ? t(`endReason.${view.endReason}`) : view.endReason}</span>
+        )}
+      </div>
+      {rejection && <p role="alert" className="mx-auto rounded bg-red-900 px-3 py-2 text-sm text-white">{t("status.rejected", { reason: rejection })}</p>}
+
+      <section aria-label={t("zone.combat")} className="flex min-h-[calc(var(--m-card)*1.6)] flex-wrap items-center justify-center gap-3">
+        <strong className="font-display text-base">{view.combat?.open ? t("zone.chainLink", { n: Math.max(1, view.combat.linkNumber) }) : t("zone.noCombat")}</strong>
+        {view.combat && view.combat.closedLinks > 0 && (
+          <span aria-hidden="true" className="flex">
+            {Array.from({ length: view.combat.closedLinks }, (_, i) => <span key={i} className="-ml-2 h-6 w-11 rounded-full border-4 border-[#b9b0a0] first:ml-0" />)}
+          </span>
+        )}
+        {link && (
+          <span className="flex flex-wrap items-center justify-center gap-3">
+            {slot(link.attack, "lg", "attack")}
+            <span className="max-w-48 text-sm">
+              {link.power !== undefined && <strong className="block text-2xl text-(--m-accent)">{t("combat.power", { n: link.power })}</strong>}
+              {link.attacker && link.defender && t("combat.attacking", { attacker: names[link.attacker], defender: names[link.defender] })}
+            </span>
+            {link.defenders.map((card, i) => slot(card, "md", `defender-${card?.id ?? i}`))}
+          </span>
+        )}
+        {view.stack.length > 0 && (
+          <ol aria-label={t("zone.stack")} className="flex max-w-64 flex-col gap-1 text-sm">
+            {view.stack.map((item, i) => (
+              <li key={`${item.source?.id ?? "layer"}-${i}`} className={`${panel} px-2 py-1`}>
+                {firstLine(item.label)}
+                {item.controller && <span className="text-(--m-dim)"> · {names[item.controller]}</span>}
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+
+      <section aria-label={t("zone.yourSide")} className="flex flex-col-reverse gap-2 lg:flex-row lg:items-end">
+        <div className="lg:w-68 lg:shrink-0">{hero(you)}</div>
+        {zones(you)}
+      </section>
+
+      <div className="flex flex-col gap-2 lg:mr-[18rem] lg:flex-row lg:items-end">
+        {!view.ended && <div className="order-last lg:order-first"><ConcedeButton label={t("action.concede")} confirmLabel={t("action.confirmConcede")} onConcede={onConcede} /></div>}
+        <section aria-label={t("zone.yourHand")} className="flex min-w-0 flex-1 overflow-x-auto px-1 pb-1 pt-2">
+          <span className="mx-auto flex gap-1.5">{you.hand.map((card, i) => slot(card, "lg", card?.id ?? `hand-${i}`))}</span>
+        </section>
+      </div>
+
+      <ActionDock sheet={sheet} closeLabel={t("close")} onClose={selectedCard ? () => setSelectedId(null) : undefined}>
+        {!sheet && view.actor === me && cardActions.length > 0 && <p className="basis-full rounded-lg bg-(--m-chip) px-3 py-2 text-xs">{t("action.pickCard")}</p>}
+        {flow.map((action, i) => (
+          <button key={action.index} type="button" onClick={() => run(action)} title={action.label} className={`${i === 0 ? primaryButton : quietButton} flex-1`}>{firstLine(action.label)}</button>
+        ))}
+      </ActionDock>
+
+      {pile && (
+        <TableDialog title={pile.title} closeLabel={t("close")} onClose={() => setPile(null)}>
+          <div className="flex flex-wrap gap-2">{pile.list.map((card, i) => <FabCard key={card?.id ?? i} card={card} info={card ? cards[card.cardId] : undefined} actionable={card ? actionableIds.has(card.id) : false} onSelect={card ? () => { setSelectedId(card.id); setPile(null); } : undefined} />)}</div>
+        </TableDialog>
+      )}
+    </MatchScene>
+  );
+}
+
+function ActionList({ actions, onRun, label, title }: { actions: ActionView[]; onRun: (action: ActionView) => void; label: (action: ActionView) => string; title: string }) {
+  return (
+    <section aria-label={title} className="flex flex-col gap-1.5">
+      <h3 className="text-xs font-bold text-(--m-dim)">{title}</h3>
+      {actions.map((action) => (
+        <button key={action.index} type="button" onClick={() => onRun(action)} title={label(action)} className={`${quietButton} py-1.5 text-left`}>
+          <span className="line-clamp-2">{label(action)}</span>
+        </button>
+      ))}
     </section>
   );
 }

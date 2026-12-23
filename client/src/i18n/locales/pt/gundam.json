@@ -44,19 +44,19 @@
   "hud": {
     "deciding": "decidindo…",
     "shieldsLabel": "{{n}} escudos",
-    "resources": "Recursos {{n}} · Deck de recursos {{deck}}",
-    "counts": "Mão {{hand}} · Deck {{deck}} · Descarte {{trash}}"
+    "resources": "Recursos {{n}} · Deck de recursos {{deck}}"
   },
   "zone": {
     "theirSide": "Lado de {{name}}",
     "yourSide": "Seu lado",
     "yourHand": "Sua mão",
     "battle": "Batalha",
-    "battleStage": "Batalha: {{stage}}",
-    "noBattle": "Sem batalha",
     "base": "Base",
     "units": "Unidades",
-    "resources": "Recursos"
+    "resources": "Recursos",
+    "deck": "Deck",
+    "trash": "Descarte",
+    "hand": "Mão"
   },
   "combat": {
     "direct": "{{card}} ataca o jogador",
@@ -123,5 +123,6 @@
     "all": "Suas opções",
     "concede": "Desistir",
     "confirmConcede": "Toque de novo para desistir"
-  }
+  },
+  "close": "Fechar"
 }

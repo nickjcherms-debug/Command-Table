@@ -95,9 +95,12 @@
   },
   "dock": {
     "inkwell": "墨水池",
-    "inkReady": "{{available}}/{{total}} 可用",
     "inkPick": "选择手牌中高亮的卡牌放入墨水池",
     "inkNone": "现在没有可放入墨水池的卡牌",
-    "loreOf": "/ {{goal}} 传奇值"
+    "ready": "就绪",
+    "exerted": "横置",
+    "deck": "牌库",
+    "discard": "弃牌堆",
+    "close": "关闭"
   }
 }

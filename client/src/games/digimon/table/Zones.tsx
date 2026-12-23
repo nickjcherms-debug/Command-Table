@@ -8,7 +8,7 @@ import { PermanentStack } from "./PermanentStack";
 
 export type Selection = { kind: "hand"; card: CardView } | { kind: "permanent"; permanent: PermanentView } | null;
 
-const label = "font-['JetBrains_Mono_Variable'] text-[10px] uppercase tracking-[0.18em] text-[#5fbf8a]";
+const label = "font-['JetBrains_Mono_Variable'] text-[10px] uppercase tracking-[0.18em] text-[var(--d-5fbf8a,#5fbf8a)]";
 
 /** A face-down pile (deck, Digi-Eggs, security) with its count. */
 export function Pile({ title, count, accent = "#39ff88", compact = false }: { title: string; count: number; accent?: string; compact?: boolean }) {
@@ -19,7 +19,7 @@ export function Pile({ title, count, accent = "#39ff88", compact = false }: { ti
       <span className={label}>{title}</span>
       <div className="relative" style={{ width: width + 6, height: Math.round((width * 88) / 63) + 6 }}>
         {count === 0 ? (
-          <div style={{ width, height: Math.round((width * 88) / 63) }} className="rounded-[6px] border border-dashed border-[#1f3a2c]" />
+          <div style={{ width, height: Math.round((width * 88) / 63) }} className="rounded-[6px] border border-dashed border-[var(--d-1f3a2c,#1f3a2c)]" />
         ) : (
           Array.from({ length: layers }, (_, i) => (
             <div key={i} className="absolute" style={{ left: i * 2, top: i * 2 }}>
@@ -46,12 +46,12 @@ export function SecurityPips({ count, max = 5 }: { count: number; max?: number }
   const { t } = useTranslation("digimon");
   const total = Math.max(count, max);
   return (
-    <div className="flex items-center gap-1" aria-label={`${t("table.security")}: ${count}`}>
+    <div role="img" className="flex items-center gap-1" aria-label={`${t("table.security")}: ${count}`}>
       {Array.from({ length: total }, (_, i) => (
         <motion.span
           key={i}
           animate={{ opacity: i < count ? 1 : 0.18, scale: i < count ? 1 : 0.8 }}
-          className="h-2.5 w-4 rounded-sm bg-[#22d3ee] shadow-[0_0_6px_rgba(34,211,238,0.7)]"
+          className="h-2.5 w-4 rounded-sm bg-[var(--d-22d3ee,#22d3ee)] shadow-[0_0_6px_rgba(34,211,238,0.7)]"
         />
       ))}
     </div>
@@ -107,24 +107,24 @@ export function PlayerArea(props: PlayerAreaProps) {
 
   const hud = (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <span className={`flex items-center gap-2 font-semibold ${isTurn ? "text-[#39ff88]" : "text-[#b8e8cc]"}`}>
-        <span className={`h-2 w-2 rounded-full ${isTurn ? "bg-[#39ff88] shadow-[0_0_8px_#39ff88]" : "bg-[#1f3a2c]"}`} aria-hidden="true" />
+      <span className={`flex items-center gap-2 font-semibold ${isTurn ? "text-[var(--d-39ff88,#39ff88)]" : "text-[var(--d-b8e8cc,#b8e8cc)]"}`}>
+        <span className={`h-2 w-2 rounded-full ${isTurn ? "bg-[var(--d-39ff88,#39ff88)] shadow-[0_0_8px_#39ff88]" : "bg-[var(--d-1f3a2c,#1f3a2c)]"}`} aria-hidden="true" />
         {name}
       </span>
       <SecurityPips count={player.securityCount} />
-      <span className="text-xs text-[#8fd1aa]">
+      <span className="text-xs text-[var(--d-8fd1aa,#8fd1aa)]">
         {t("table.hand")} {player.handCount}
       </span>
     </div>
   );
 
   if (variant === "arcana") {
-    const count = "font-['JetBrains_Mono_Variable'] text-xs uppercase tracking-wider text-[#8fd1aa]";
+    const count = "font-['JetBrains_Mono_Variable'] text-xs uppercase tracking-wider text-[var(--d-8fd1aa,#8fd1aa)]";
     return (
       <section aria-label={name} data-variant="arcana" className={`flex flex-1 flex-col gap-2 ${flipped ? "flex-col-reverse" : ""}`}>
         {showStats && <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <span className={`flex items-center gap-2 font-semibold ${isTurn ? "text-[#39ff88]" : mine ? "text-[#b8ffd6]" : "text-[#ffc7c1]"}`}>
-            <span className={`h-2 w-2 rounded-full ${isTurn ? "bg-[#39ff88] shadow-[0_0_8px_#39ff88]" : "bg-[#1f3a2c]"}`} aria-hidden="true" />
+          <span className={`flex items-center gap-2 font-semibold ${isTurn ? "text-[var(--d-39ff88,#39ff88)]" : mine ? "text-[var(--d-b8ffd6,#b8ffd6)]" : "text-[var(--d-ffc7c1,#ffc7c1)]"}`}>
+            <span className={`h-2 w-2 rounded-full ${isTurn ? "bg-[var(--d-39ff88,#39ff88)] shadow-[0_0_8px_#39ff88]" : "bg-[var(--d-1f3a2c,#1f3a2c)]"}`} aria-hidden="true" />
             {name}
           </span>
           <SecurityPips count={player.securityCount} />
@@ -134,7 +134,7 @@ export function PlayerArea(props: PlayerAreaProps) {
           <button
             type="button"
             onClick={props.onOpenTrash}
-            className={`${count} min-h-9 rounded border border-[#1f3a2c] px-2 hover:border-[#39ff88]`}
+            className={`${count} min-h-9 rounded border border-[var(--d-1f3a2c,#1f3a2c)] px-2 hover:border-[var(--d-39ff88,#39ff88)]`}
             aria-label={`${t("table.trash")}: ${player.trash.length}`}
           >
             {t("table.trash")} {player.trash.length}
@@ -144,7 +144,7 @@ export function PlayerArea(props: PlayerAreaProps) {
           <div
             aria-label={t("table.breeding")}
             className={`flex min-h-[132px] w-[84px] shrink-0 flex-col items-center gap-1 rounded-lg border p-1 sm:w-[100px] ${
-              player.breeding ? (mine ? "border-[#1f6b45] bg-[#08140e]" : "border-[#5a2a26] bg-[#140807]") : `border-dashed ${mine ? "border-[#1f3a2c]" : "border-[#3a1d1a]"}`
+              player.breeding ? (mine ? "border-[var(--d-1f6b45,#1f6b45)] bg-[var(--d-08140e,#08140e)]" : "border-[var(--d-5a2a26,#5a2a26)] bg-[var(--d-140807,#140807)]") : `border-dashed ${mine ? "border-[var(--d-1f3a2c,#1f3a2c)]" : "border-[var(--d-3a1d1a,#3a1d1a)]"}`
             }`}
           >
             <span className={label}>{t("table.breedingShort")}</span>
@@ -152,10 +152,10 @@ export function PlayerArea(props: PlayerAreaProps) {
           </div>
           <div
             aria-label={t("table.battleArea")}
-            className="flex min-h-[150px] flex-1 flex-wrap content-start items-start gap-2 rounded-lg border border-[#173226] bg-[radial-gradient(ellipse_at_center,rgba(57,255,136,0.06),transparent_70%)] p-2"
+            className="flex min-h-[150px] flex-1 flex-wrap content-start items-start gap-2 rounded-lg border border-[var(--d-173226,#173226)] bg-[radial-gradient(ellipse_at_center,rgba(57,255,136,0.06),transparent_70%)] p-2"
           >
             <AnimatePresence>{player.battleArea.map(renderStack)}</AnimatePresence>
-            {player.battleArea.length === 0 && <span className="m-auto text-xs text-[#3f6b55]">{t("table.battleArea")}</span>}
+            {player.battleArea.length === 0 && <span className="m-auto text-xs text-[var(--d-3f6b55,#3f6b55)]">{t("table.battleArea")}</span>}
           </div>
         </div>
       </section>
@@ -169,7 +169,7 @@ export function PlayerArea(props: PlayerAreaProps) {
         <div className="flex shrink-0 flex-col items-center gap-2">
           <div className="flex flex-col items-center gap-1" aria-label={t("table.breeding")}>
             <span className={label}>{t("table.breedingShort")}</span>
-            <div className="flex min-h-[90px] min-w-[64px] items-start justify-center rounded border border-dashed border-[#1f3a2c] p-1">
+            <div className="flex min-h-[90px] min-w-[64px] items-start justify-center rounded border border-dashed border-[var(--d-1f3a2c,#1f3a2c)] p-1">
               <AnimatePresence>{player.breeding ? renderStack(player.breeding) : null}</AnimatePresence>
             </div>
           </div>
@@ -178,10 +178,10 @@ export function PlayerArea(props: PlayerAreaProps) {
 
         <div
           aria-label={t("table.battleArea")}
-          className="flex min-h-[150px] flex-1 flex-wrap content-start items-start gap-2 rounded-lg border border-[#173226] bg-[radial-gradient(ellipse_at_center,rgba(57,255,136,0.06),transparent_70%)] p-2"
+          className="flex min-h-[150px] flex-1 flex-wrap content-start items-start gap-2 rounded-lg border border-[var(--d-173226,#173226)] bg-[radial-gradient(ellipse_at_center,rgba(57,255,136,0.06),transparent_70%)] p-2"
         >
           <AnimatePresence>{player.battleArea.map(renderStack)}</AnimatePresence>
-          {player.battleArea.length === 0 && <span className="m-auto text-xs text-[#3f6b55]">{t("table.battleArea")}</span>}
+          {player.battleArea.length === 0 && <span className="m-auto text-xs text-[var(--d-3f6b55,#3f6b55)]">{t("table.battleArea")}</span>}
         </div>
 
         <div className="flex shrink-0 flex-col items-center gap-2">
@@ -192,9 +192,9 @@ export function PlayerArea(props: PlayerAreaProps) {
             {topTrash ? (
               <CardFace info={cards[topTrash.cardId ?? ""]} width={44} />
             ) : (
-              <div className="h-[61px] w-[44px] rounded-[6px] border border-dashed border-[#1f3a2c]" />
+              <div className="h-[61px] w-[44px] rounded-[6px] border border-dashed border-[var(--d-1f3a2c,#1f3a2c)]" />
             )}
-            <span className="font-['JetBrains_Mono_Variable'] text-[11px] text-[#8fd1aa]">{player.trash.length}</span>
+            <span className="font-['JetBrains_Mono_Variable'] text-[11px] text-[var(--d-8fd1aa,#8fd1aa)]">{player.trash.length}</span>
           </button>
         </div>
       </div>
@@ -206,27 +206,27 @@ export function MemoryGauge({ memory, label: title }: { memory: number; label: s
   const { t } = useTranslation("digimon");
   const cells = Array.from({ length: 21 }, (_, i) => 10 - i);
   return (
-    <div className="flex flex-col items-center gap-1" aria-label={`${title}: ${memory}`}>
+    <div role="img" className="flex flex-col items-center gap-1" aria-label={`${title}: ${memory}`}>
       <div className="flex w-full justify-between px-0.5 font-['JetBrains_Mono_Variable'] text-[9px] uppercase tracking-widest">
-        <span className="text-[#39ff88]">{t("table.memoryYours")}</span>
-        <span className="text-[#ff8a7f]">{t("table.memoryTheirs")}</span>
+        <span className="text-[var(--d-39ff88,#39ff88)]">{t("table.memoryYours")}</span>
+        <span className="text-[var(--d-ff8a7f,#ff8a7f)]">{t("table.memoryTheirs")}</span>
       </div>
       <div className="relative flex gap-px sm:gap-[2px]">
         {cells.map((value) => (
           <span
             key={value}
             className={`relative flex h-7 w-[14px] items-center justify-center rounded-[2px] font-['JetBrains_Mono_Variable'] text-[9px] sm:w-6 sm:rounded-[3px] sm:text-[10px] ${
-              value > 0 ? "bg-[#0c2418] text-[#4fbf80]" : value < 0 ? "bg-[#26100f] text-[#c06c64]" : "bg-[#171c1e] text-[#9aa]"
+              value > 0 ? "bg-[var(--d-0c2418,#0c2418)] text-[var(--d-4fbf80,#4fbf80)]" : value < 0 ? "bg-[var(--d-26100f,#26100f)] text-[var(--d-c06c64,#c06c64)]" : "bg-[var(--d-171c1e,#171c1e)] text-[#9aa]"
             }`}
           >
             {value === memory && (
               <motion.span
                 layoutId="memory-marker"
                 transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                className={`absolute inset-0 rounded-[3px] ${memory >= 0 ? "bg-[#39ff88] shadow-[0_0_12px_#39ff88]" : "bg-[#ff6b5f] shadow-[0_0_12px_#ff6b5f]"}`}
+                className={`absolute inset-0 rounded-[3px] ${memory >= 0 ? "bg-[var(--d-39ff88,#39ff88)] shadow-[0_0_12px_#39ff88]" : "bg-[var(--d-ff6b5f,#ff6b5f)] shadow-[0_0_12px_#ff6b5f]"}`}
               />
             )}
-            <span className={`relative ${value === memory ? "font-bold text-[#05080a]" : ""}`}>{Math.abs(value)}</span>
+            <span className={`relative ${value === memory ? "font-bold text-[var(--d-on,#05080a)]" : ""}`}>{Math.abs(value)}</span>
           </span>
         ))}
       </div>
@@ -276,13 +276,13 @@ export function TrashViewer({ title, cards: trash, info, onClose, onInspect }: {
   const { t } = useTranslation("digimon");
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-3 sm:items-center" onClick={onClose}>
-      <div role="dialog" aria-label={title} onClick={(event) => event.stopPropagation()} className="max-h-[80vh] w-full max-w-3xl overflow-y-auto rounded-lg border border-[#39ff88] bg-[#06110c] p-4">
+      <div role="dialog" aria-label={title} onClick={(event) => event.stopPropagation()} className="max-h-[80vh] w-full max-w-3xl overflow-y-auto rounded-lg border border-[var(--d-39ff88,#39ff88)] bg-[var(--d-06110c,#06110c)] p-4">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-bold text-[#39ff88]">{title}</h2>
+          <h2 className="font-bold text-[var(--d-39ff88,#39ff88)]">{title}</h2>
           <button type="button" className="min-h-9 px-2 text-sm underline" onClick={onClose}>{t("table.close")}</button>
         </div>
         {trash.length === 0 ? (
-          <p className="text-sm text-[#8fd1aa]">{t("table.empty")}</p>
+          <p className="text-sm text-[var(--d-8fd1aa,#8fd1aa)]">{t("table.empty")}</p>
         ) : (
           <div className="flex flex-wrap gap-2">
             {[...trash].reverse().map((card) => (

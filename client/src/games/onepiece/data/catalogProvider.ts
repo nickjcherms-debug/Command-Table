@@ -1,9 +1,8 @@
-import { CARD_CATALOG } from "./catalog";
-import type { CardDefinition, CardType, Color, DeckList } from "../engine/types";
-import { isPlaytestSupported, validateDeck } from "../engine/rules";
+import type { CardDefinition, CardType, Color, DeckList } from "./types";
+import { validateDeck } from "./validateDeck";
 
-// The demo cards, then the real card list once loadOnePieceCards() has run (page and worker each load it).
-let catalog: CardDefinition[] = CARD_CATALOG;
+// Empty until loadOnePieceCards() has run.
+let catalog: CardDefinition[] = [];
 export let CARD_MAP = new Map(catalog.map((card) => [card.id, card]));
 export const getCatalog = (): readonly CardDefinition[] => catalog;
 let loaded = false;
@@ -25,8 +24,8 @@ function isCard(value: unknown): value is CardDefinition {
 
 /**
  * Loads the real card list (scripts/game-data/gen-onepiece-cards.mjs, served
- * from R2 via /onepiece/engine.json) after the demo cards. Resolves false and
- * keeps the demo cards when it can't load: local dev without a build, offline.
+ * from R2 via /onepiece/engine.json). Resolves false when it can't load: local
+ * dev without a build, offline.
  */
 export async function loadOnePieceCards({ force = false } = {}): Promise<boolean> {
   if (loaded && !force) return true;
@@ -36,7 +35,7 @@ export async function loadOnePieceCards({ force = false } = {}): Promise<boolean
     if (!res.ok) return false;
     const cards: unknown = await res.json();
     if (!Array.isArray(cards) || cards.length === 0 || !cards.every(isCard)) return false;
-    catalog = [...CARD_CATALOG, ...cards];
+    catalog = cards;
     CARD_MAP = new Map(catalog.map((card) => [card.id, card]));
     loaded = true;
     return true;
@@ -44,10 +43,9 @@ export async function loadOnePieceCards({ force = false } = {}): Promise<boolean
     return false;
   }
 }
-export interface DeckAssessment { mainCount: number; issues: ReturnType<typeof validateDeck>; valid: boolean; playtestable: boolean; unsupportedCardIds: string[]; }
+export interface DeckAssessment { mainCount: number; issues: ReturnType<typeof validateDeck>; valid: boolean; }
 export interface CardSearch { query?: string; type?: CardType | "All"; color?: Color | "All" | "Multicolor"; leaderColors?: Color[]; }
 
-/** Provider boundary: replace fixture catalog with an approved normalized data source. */
 export function searchCatalog({ query = "", type = "All", color = "All", leaderColors }: CardSearch = {}, cards: readonly CardDefinition[] = catalog): CardDefinition[] {
   const needle = query.trim().toLocaleLowerCase();
   return cards.filter((card) =>
@@ -59,15 +57,9 @@ export function searchCatalog({ query = "", type = "All", color = "All", leaderC
 }
 export function assessDeck(deck: DeckList): DeckAssessment {
   const issues = validateDeck(deck, CARD_MAP);
-  const unsupportedCardIds = Object.keys(deck.cards).filter((id) => {
-    const card = CARD_MAP.get(id);
-    return card !== undefined && !isPlaytestSupported(card);
-  });
   return {
     mainCount: Object.values(deck.cards).reduce((sum, count) => sum + (Number.isInteger(count) && count > 0 ? count : 0), 0),
     issues,
     valid: issues.length === 0,
-    playtestable: issues.length === 0 && unsupportedCardIds.length === 0,
-    unsupportedCardIds,
   };
 }

@@ -19,7 +19,7 @@ export function CardFace({
   size?: "sm" | "md";
 }) {
   const { t } = useTranslation("lorcana");
-  const width = size === "sm" ? "w-14" : "w-[88px] sm:w-24";
+  const width = size === "sm" ? "w-14" : "w-[var(--m-card,5.75rem)]";
   if (!card.definitionId) {
     return (
       <div
@@ -42,7 +42,7 @@ export function CardFace({
       aria-pressed={selected}
       aria-label={status ? `${name} (${status})` : name}
       title={name}
-      className={`relative ${width} aspect-[5/7] shrink-0 rounded-md transition-transform ${card.exerted ? (size === "sm" ? "rotate-90 mx-3" : "rotate-90 mx-5 sm:mx-6") : ""} ${
+      className={`relative ${width} aspect-[5/7] shrink-0 rounded-md transition-transform ${card.exerted ? (size === "sm" ? "rotate-90 mx-3" : "mx-[calc(var(--m-card,5.75rem)*.2)] rotate-90") : ""} ${
         selected ? "ring-2 ring-[#f3d993]" : actionable ? "ring-1 ring-[#e8c46a]/70 hover:-translate-y-1" : ""
       }`}
     >

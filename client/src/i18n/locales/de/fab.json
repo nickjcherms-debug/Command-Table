@@ -30,7 +30,7 @@
     "deciding": "überlegt…",
     "lifeLabel": "{{n}} Leben",
     "points": "{{ap}} Aktion · {{res}} Ressource",
-    "counts": "Hand {{hand}} · Deck {{deck}} · Friedhof {{grave}}"
+    "hand": "Hand {{n}}"
   },
   "zone": {
     "theirSide": "Seite von {{name}}",
@@ -46,7 +46,8 @@
     "arsenal": "Arsenal",
     "pitch": "Pitch-Zone",
     "graveyard": "Friedhof",
-    "banished": "Verbannt"
+    "banished": "Verbannt",
+    "deck": "Deck"
   },
   "combat": {
     "power": "{{n}} Stärke",
@@ -87,5 +88,6 @@
     "all": "Deine Optionen",
     "concede": "Aufgeben",
     "confirmConcede": "Zum Aufgeben erneut tippen"
-  }
+  },
+  "close": "Schließen"
 }

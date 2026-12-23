@@ -95,9 +95,12 @@
   },
   "dock": {
     "inkwell": "Tintenfass",
-    "inkReady": "{{available}} von {{total}} bereit",
     "inkPick": "Wähle eine hervorgehobene Karte auf deiner Hand, um sie einzutinten",
     "inkNone": "Gerade kann keine Karte eingetintet werden",
-    "loreOf": "von {{goal}} Legende"
+    "ready": "Bereit",
+    "exerted": "Erschöpft",
+    "deck": "Deck",
+    "discard": "Ablage",
+    "close": "Schließen"
   }
 }

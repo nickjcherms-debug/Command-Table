@@ -30,7 +30,7 @@
     "deciding": "思考中…",
     "lifeLabel": "{{n}} 点生命",
     "points": "行动 {{ap}} · 资源 {{res}}",
-    "counts": "手牌 {{hand}} · 牌库 {{deck}} · 坟墓场 {{grave}}"
+    "hand": "手牌 {{n}}"
   },
   "zone": {
     "theirSide": "{{name}} 的场地",
@@ -46,7 +46,8 @@
     "arsenal": "军械库",
     "pitch": "献祭区",
     "graveyard": "坟墓场",
-    "banished": "放逐区"
+    "banished": "放逐区",
+    "deck": "牌库"
   },
   "combat": {
     "power": "力量 {{n}}",
@@ -87,5 +88,6 @@
     "all": "你的选择",
     "concede": "认输",
     "confirmConcede": "再点一次以认输"
-  }
+  },
+  "close": "关闭"
 }
