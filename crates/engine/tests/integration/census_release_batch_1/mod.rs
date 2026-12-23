@@ -802,3 +802,91 @@ fn combat_keyword_bonuses_last_until_cleanup() {
         assert_eq!(stats(&r, ally), (1, 1), "{name}: other attacker reset");
     }
 }
+
+// CR 120.8, 614.1a: a legal target can receive no damage. Conversely,
+// nonlethal damage must still replace a later death during the same turn.
+#[test]
+fn exile_requires_damage_received_this_way() {
+    for (name, amount, instant) in [
+        ("Pillar of Flame", 2, false),
+        ("Annihilating Fire", 3, true),
+        ("Yamabushi's Flame", 3, true),
+    ] {
+        for shielded in [false, true] {
+            let mut s = GameScenario::new();
+            s.at_phase(Phase::PreCombatMain);
+            let victim = s.add_creature(P1, "Victim", 2, 4).id();
+            let text = format!(
+                "{name} deals {amount} damage to any target. If a creature dealt damage this way would die this turn, exile it instead."
+            );
+            let burn = s.add_spell_to_hand_from_oracle(P0, name, instant, &text).id();
+            let shield = s
+                .add_spell_to_hand_from_oracle(
+                    P0,
+                    "Shielded Passage",
+                    true,
+                    "Prevent all damage that would be dealt to target creature this turn.",
+                )
+                .id();
+            let kill = s
+                .add_spell_to_hand_from_oracle(P0, "Murder", true, "Destroy target creature.")
+                .id();
+            let mut r = s.build();
+            if shielded {
+                r.cast(shield).target_object(victim).resolve();
+                r.advance_until_stack_empty();
+            }
+            r.cast(burn).target_object(victim).resolve();
+            r.advance_until_stack_empty();
+            let marked = r.state().objects[&victim].damage_marked;
+            assert_eq!(marked, if shielded { 0 } else { amount }, "{name}");
+            r.cast(kill).target_object(victim).resolve();
+            r.advance_until_stack_empty();
+            let expected = if shielded {
+                Zone::Graveyard
+            } else {
+                Zone::Exile
+            };
+            assert_eq!(r.state().objects[&victim].zone, expected, "{name}");
+        }
+    }
+}
+
+// CR 702.23: count blockers beyond the first and expire at cleanup.
+#[test]
+fn rampage_scales_with_extra_blockers_until_cleanup() {
+    for (name, n) in [("Hunding Gjornersen", 1), ("Eldest Dragon Highlander", 2)] {
+        for extra in [false, true] {
+            let mut s = GameScenario::new();
+            s.at_phase(Phase::PreCombatMain);
+            let text = format!("Rampage {n}");
+            let attacker = s
+                .add_creature(P0, name, 2, 2)
+                .from_oracle_text_with_keywords(&["Rampage"], &text)
+                .id();
+            let first = s.add_creature(P1, "First", 0, 8).id();
+            let second = s.add_creature(P1, "Second", 0, 8).id();
+            let mut r = s.build();
+            attack_and_reach_blockers(&mut r, &[attacker]);
+            let mut blocks = vec![(first, attacker)];
+            if extra {
+                blocks.push((second, attacker));
+            }
+            r.declare_blockers(&blocks).expect("legal blocks");
+            r.advance_until_stack_empty();
+            let stats = |r: &GameRunner| {
+                let obj = &r.state().objects[&attacker];
+                (obj.power.unwrap(), obj.toughness.unwrap())
+            };
+            let size = 2 + if extra { n } else { 0 };
+            assert_eq!(stats(&r), (size, size), "{name}: after blocks");
+            r.combat_damage();
+            r.advance_to_end_step();
+            assert_eq!(r.state().phase, Phase::End);
+            assert_eq!(stats(&r), (size, size), "{name}: end step");
+            r.advance_to_upkeep();
+            assert_eq!(r.state().phase, Phase::Upkeep);
+            assert_eq!(stats(&r), (2, 2), "{name}: after cleanup");
+        }
+    }
+}
