@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { CardLens } from "./CardLens";
+import { useRef, type ReactNode } from "react";
 
 import "./scenes.css";
 import { useImmersiveMatch } from "../hud/hudStore";
@@ -11,10 +12,12 @@ export type SceneName = "onepiece" | "lorcana" | "digimon" | "fab" | "swu" | "gu
  */
 export function MatchScene({ scene, testId, className = "", attrs, children }: { scene: SceneName; testId: string; className?: string; attrs?: Record<`data-${string}`, string | number>; children: ReactNode }) {
   useImmersiveMatch();
+  const table = useRef<HTMLDivElement>(null);
   return (
-    <div {...attrs} data-testid={testId} data-scene={scene} className={`match-scene ${className}`}>
+    <div ref={table} {...attrs} data-testid={testId} data-scene={scene} className={`match-scene ${className}`}>
       <div aria-hidden="true" className="match-backdrop"><i /><i /><i /><i /></div>
       {children}
+      <CardLens table={table} />
     </div>
   );
 }
