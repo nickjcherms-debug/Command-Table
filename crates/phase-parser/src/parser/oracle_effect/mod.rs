@@ -35574,12 +35574,10 @@ fn preceding_damage_effect(clauses: &[ClauseIr]) -> Option<&Effect> {
 /// registry ([`resolve_declared_slot_anaphor`]); the rider then targets
 /// `TargetFilter::ParentTargetSlot { index }`.
 ///
-/// CR 608.2c: the anaphor "a creature / a permanent dealt damage this way" after
-/// a mass-damage clause (`DamageAll`, which declares no slot) names the set that
-/// clause published, so the rider is bound to `TrackedSet{TrackedSetId(0)}` before
-/// the no-declared-slot early returns below would leave it on `Any` (Anger of the
-/// Gods). A single-target damage clause keeps `Any` (its declared target is the
-/// recipient).
+/// CR 120.8 + CR 608.2c: "dealt damage this way" follows actual damage
+/// recipients for targeted and mass damage alike. Prevention can leave the
+/// set empty and redirection can change the recipient. Bind the published
+/// set before the declared-slot fallback for "that creature".
 ///
 /// Unchanged (`Any`) when the preceding clause announces no target, its last
 /// declared slot is the antecedent, or it holds the chain's only declared slot
@@ -35599,7 +35597,7 @@ fn bind_die_exile_rider_antecedent(
     if parse_dealt_damage_this_way_subject(subject).is_ok()
         && matches!(
             preceding_damage_effect(clauses),
-            Some(Effect::DamageAll { .. })
+            Some(Effect::DealDamage { .. } | Effect::DamageAll { .. })
         )
     {
         if let Effect::AddTargetReplacement { target, .. } = &mut *rider.effect {
