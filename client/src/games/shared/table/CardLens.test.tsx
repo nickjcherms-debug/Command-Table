@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { CardFace } from "../../digimon/table/CardFace";
 import { OnePieceCard } from "../../onepiece/table/OnePieceCard";
 import { CardLens } from "./CardLens";
 
@@ -51,4 +52,33 @@ describe("match card preview", () => {
     expect(screen.queryByTestId("card-lens")).toBeNull();
     expect(play).not.toHaveBeenCalled();
   });
+});
+
+it("zooms visible Digimon art and all effect sections, then clears on concealment", async () => {
+  const info = {
+    cardId: "TEST-01", name: "Scout", imageUrls: ["/scout.jpg"], kinds: [], colors: ["Blue"],
+    level: 3, playCost: 2, dp: 2000, evoCosts: [], forms: [], attributes: [], types: [], rarity: "",
+    effectText: "Draw once", inheritedEffectText: "Gain memory", securityEffectText: "Play this card",
+  };
+  function Board({ hidden }: { hidden: boolean }) {
+    const table = useRef<HTMLDivElement>(null);
+    return (
+      <div data-scene="digimon" ref={table}>
+        <CardFace info={info} faceDown={hidden} suspended />
+        <CardLens table={table} />
+      </div>
+    );
+  }
+  const { rerender, container } = render(<Board hidden={false} />);
+  const art = screen.getByRole("img");
+  fireEvent(art, Object.assign(new Event("pointerover", { bubbles: true }), { pointerType: "mouse" }));
+  const preview = await screen.findByTestId("card-lens");
+  expect(preview.querySelector("img")?.src).toContain("/scout.jpg");
+  for (const text of [info.name, info.effectText, info.inheritedEffectText, info.securityEffectText]) {
+    expect(preview.textContent).toContain(text);
+  }
+  rerender(<Board hidden />);
+  await waitFor(() => expect(screen.queryByTestId("card-lens")).toBeNull());
+  expect(container.innerHTML).not.toContain(info.effectText);
+  expect(container.querySelector("img")).toBeNull();
 });
