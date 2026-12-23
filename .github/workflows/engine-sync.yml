@@ -30,6 +30,7 @@ jobs:
           - { game: lorcana, name: Lorcana }
           - { game: fab, name: Flesh and Blood }
           - { game: gundam, name: Gundam }
+          - { game: onepiece, name: One Piece }
           - { game: swu, name: "Star Wars: Unlimited" }
     env:
       GH_TOKEN: ${{ github.token }}

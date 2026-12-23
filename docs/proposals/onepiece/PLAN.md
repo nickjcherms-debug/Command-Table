@@ -1,6 +1,7 @@
 # One Piece Card Game on CommandTable — vertical slice
 
 **Status:** in development; local two-player prototype with Rush, Blocker, and deck text import/export.
+**Next engine:** the tcg-engines build in [`games/onepiece`](../../../games/onepiece/README.md) (milestone 2 below) is built and tested in CI. The site still runs the prototype engine this document describes.
 **Data:** synthetic fixture catalog only. No Bandai card text or art is bundled. The public production rollout must stay synthetic unless Bandai provides prior consent or an approved feed; “private use” does not describe content delivered to every visitor of commandtable.win.
 
 ## Why this boundary
