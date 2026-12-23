@@ -94,7 +94,7 @@ export function HubPage() {
                 ))}
               </ul>
             </div>
-            <div className="hidden lg:block"><TableGlimpse /></div>
+            <div className="hidden min-w-0 lg:block"><TableGlimpse /></div>
           </section>
 
           <section aria-labelledby="worlds-h" className="flex flex-col gap-4">
