@@ -197,15 +197,16 @@ echo "Uploading engine WASM to R2 as $ENGINE_KEY..."
 rm -f "$ENGINE_BR"
 export ENGINE_WASM_URL="$R2_PUBLIC/$ENGINE_KEY"
 
-# --- Browser game engines (Digimon, Lorcana, Flesh and Blood, Gundam, SWU) -> R2 ---
+# --- Browser game engines (Digimon, Lorcana, Flesh and Blood, Gundam, SWU, One Piece) -> R2 ---
 # The deploy's engine steps (games/<game>/build.mjs --client) leave each bundle
-# (Digimon ~17 MB, Lorcana ~8.5 MB, Flesh and Blood ~12 MB, Gundam ~2.5 MB, SWU ~3 MB)
+# (Digimon ~17 MB, Lorcana ~8.5 MB, Flesh and Blood ~12 MB, Gundam ~2.5 MB, SWU ~3 MB,
+# One Piece ~4 MB)
 # in client/public/<game>/. Host them on R2
 # like the WASM above (the name carries the upstream commit, so it is immutable)
 # and keep only engine.json on the site, pointing at it; each game's worker
 # imports from `url` when present.
-for GAME in digimon lorcana fab gundam swu; do
-  GAME_MANIFEST="client/public/$GAME/engine.json"
+for GAME_MANIFEST in client/public/{digimon,lorcana,fab,gundam,swu}/engine.json client/public/onepiece/rules-engine.json; do
+  GAME="$(basename "$(dirname "$GAME_MANIFEST")")"
   [ -f "$GAME_MANIFEST" ] || continue
   GAME_FILE="$(jq -r .file "$GAME_MANIFEST")"
   GAME_KEY="$GAME/$GAME_FILE"
@@ -223,10 +224,10 @@ done
 # The Flesh and Blood (~3 MB), Gundam (~0.3 MB) and SWU (~2 MB) previews ship a card
 # database next to the engine; both carry the upstream commit in their names,
 # so both are immutable on R2, and engine.json gains `cardsUrl` alongside `url`.
-# One Piece ships only its card list (a content hash in the name; the engine is in
-# the client), from the TCGCSV step in the deploy.
-for GAME in fab gundam swu onepiece; do
-  CARDS_MANIFEST="client/public/$GAME/engine.json"
+# One Piece has two: engine.json is the deck builder's card list (TCGCSV step in the
+# deploy), rules-engine.json the match engine and its own card records.
+for CARDS_MANIFEST in client/public/{fab,gundam,swu,onepiece}/engine.json client/public/onepiece/rules-engine.json; do
+  GAME="$(basename "$(dirname "$CARDS_MANIFEST")")"
   [ -f "$CARDS_MANIFEST" ] || continue
   CARDS_FILE="$(jq -r .cards "$CARDS_MANIFEST")"
   CARDS_KEY="$GAME/$CARDS_FILE"

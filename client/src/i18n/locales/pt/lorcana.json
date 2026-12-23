@@ -95,9 +95,12 @@
   },
   "dock": {
     "inkwell": "Tinteiro",
-    "inkReady": "{{available}} de {{total}} prontas",
     "inkPick": "Escolha uma carta destacada na sua mão para tingi-la",
     "inkNone": "Nenhuma carta pode ser tingida agora",
-    "loreOf": "de {{goal}} de saber"
+    "ready": "Prontas",
+    "exerted": "Exauridas",
+    "deck": "Deck",
+    "discard": "Descarte",
+    "close": "Fechar"
   }
 }

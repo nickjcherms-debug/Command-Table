@@ -91,13 +91,15 @@
     "groundArena": "Ground arena",
     "discard": "Discard",
     "discardOf": "{{name}}'s discard",
-    "side": "{{name}}'s side"
+    "side": "{{name}}'s side",
+    "deck": "Deck"
   },
   "hud": {
     "initiative": "Initiative",
     "resources": "Resources {{ready}} ready of {{total}}",
-    "counts": "Hand {{hand}} · Deck {{deck}} · Discard {{discard}}",
     "force": "The Force is with you",
-    "base": "Base damage {{damage}} / {{hp}}"
-  }
+    "base": "Base damage {{damage}} / {{hp}}",
+    "hand": "Hand {{n}}"
+  },
+  "close": "Close"
 }

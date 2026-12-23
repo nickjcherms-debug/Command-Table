@@ -95,9 +95,12 @@
   },
   "dock": {
     "inkwell": "Kałamarz",
-    "inkReady": "{{available}} z {{total}} gotowe",
     "inkPick": "Wybierz podświetloną kartę z ręki, aby dodać ją do kałamarza",
     "inkNone": "Teraz nie można dodać żadnej karty do kałamarza",
-    "loreOf": "z {{goal}} wiedzy"
+    "ready": "Gotowe",
+    "exerted": "Wyczerpane",
+    "deck": "Talia",
+    "discard": "Odrzucone",
+    "close": "Zamknij"
   }
 }

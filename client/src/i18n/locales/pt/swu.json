@@ -91,13 +91,15 @@
     "groundArena": "Arena terrestre",
     "discard": "Descarte",
     "discardOf": "Descarte de {{name}}",
-    "side": "Lado de {{name}}"
+    "side": "Lado de {{name}}",
+    "deck": "Deck"
   },
   "hud": {
     "initiative": "Iniciativa",
     "resources": "Recursos {{ready}} prontos de {{total}}",
-    "counts": "Mão {{hand}} · Deck {{deck}} · Descarte {{discard}}",
     "force": "A Força está com você",
-    "base": "Dano na base {{damage}} / {{hp}}"
-  }
+    "base": "Dano na base {{damage}} / {{hp}}",
+    "hand": "Mão {{n}}"
+  },
+  "close": "Fechar"
 }

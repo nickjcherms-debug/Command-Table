@@ -30,7 +30,7 @@
     "deciding": "考え中…",
     "lifeLabel": "ライフ {{n}}",
     "points": "アクション {{ap}} · リソース {{res}}",
-    "counts": "手札 {{hand}} · デッキ {{deck}} · 墓地 {{grave}}"
+    "hand": "手札 {{n}}"
   },
   "zone": {
     "theirSide": "{{name}} の場",
@@ -46,7 +46,8 @@
     "arsenal": "アーセナル",
     "pitch": "ピッチゾーン",
     "graveyard": "墓地",
-    "banished": "追放"
+    "banished": "追放",
+    "deck": "デッキ"
   },
   "combat": {
     "power": "パワー {{n}}",
@@ -87,5 +88,6 @@
     "all": "選択肢",
     "concede": "投了",
     "confirmConcede": "もう一度タップで投了"
-  }
+  },
+  "close": "閉じる"
 }

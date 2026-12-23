@@ -44,19 +44,19 @@
   "hud": {
     "deciding": "deciding…",
     "shieldsLabel": "{{n}} shields",
-    "resources": "Resources {{n}} · Resource deck {{deck}}",
-    "counts": "Hand {{hand}} · Deck {{deck}} · Trash {{trash}}"
+    "resources": "Resources {{n}} · Resource deck {{deck}}"
   },
   "zone": {
     "theirSide": "{{name}}'s side",
     "yourSide": "Your side",
     "yourHand": "Your hand",
     "battle": "Battle",
-    "battleStage": "Battle: {{stage}}",
-    "noBattle": "No battle",
     "base": "Base",
     "units": "Units",
-    "resources": "Resources"
+    "resources": "Resources",
+    "deck": "Deck",
+    "trash": "Trash",
+    "hand": "Hand"
   },
   "combat": {
     "direct": "{{card}} attacks the player",
@@ -123,5 +123,6 @@
     "all": "Your choices",
     "concede": "Concede",
     "confirmConcede": "Tap again to concede"
-  }
+  },
+  "close": "Close"
 }

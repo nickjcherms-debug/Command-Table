@@ -91,13 +91,15 @@
     "groundArena": "Bodenarena",
     "discard": "Ablage",
     "discardOf": "Ablage von {{name}}",
-    "side": "Seite von {{name}}"
+    "side": "Seite von {{name}}",
+    "deck": "Deck"
   },
   "hud": {
     "initiative": "Initiative",
     "resources": "Ressourcen {{ready}} bereit von {{total}}",
-    "counts": "Hand {{hand}} · Deck {{deck}} · Ablage {{discard}}",
     "force": "Die Macht ist mit dir",
-    "base": "Basisschaden {{damage}} / {{hp}}"
-  }
+    "base": "Basisschaden {{damage}} / {{hp}}",
+    "hand": "Hand {{n}}"
+  },
+  "close": "Schließen"
 }

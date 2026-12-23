@@ -1,0 +1,120 @@
+/* Match backdrops and colors for the hub games, one per [data-scene].
+   Card sizes follow the screen so both sides, the hand and the buttons fit. */
+.match-scene {
+  --m-card: clamp(50px, min(10.2dvh, 15.5vw), 104px);
+  --m-pile: clamp(38px, min(7.4dvh, 11vw), 74px);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 3.6rem);
+  padding: 0.5rem;
+  color: var(--m-ink);
+  background: var(--m-bg);
+}
+/* Phones: in the page after the hand, so nothing stays out of reach under it. */
+.match-dock { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 0.5rem); }
+@media (min-width: 1024px) {
+  .match-scene { padding: 0.75rem 1rem 0.75rem; }
+  .match-dock { position: fixed; inset: auto 1rem 1rem auto; width: 17rem; }
+}
+.match-backdrop, .match-backdrop i { position: absolute; inset: 0; pointer-events: none; }
+.match-backdrop { z-index: -1; overflow: hidden; }
+.match-back { border: 2px solid var(--m-back-edge); background: repeating-linear-gradient(45deg, var(--m-back-a) 0 5px, var(--m-back-b) 5px 10px); }
+
+@keyframes m-slide { to { transform: translateX(var(--m-dx)); } }
+@keyframes m-drift { 50% { transform: translate(var(--m-dx, 3vw), var(--m-dy, -2vh)) scale(1.06); } }
+@keyframes m-rise { from { transform: translateY(0); } to { transform: translateY(-300px); } }
+@keyframes m-pulse { 50% { opacity: 0.35; } }
+@keyframes m-spin { to { transform: rotate(360deg); } }
+
+/* One Piece: a ship's deck, the opponent across the water. */
+[data-scene="onepiece"] {
+  --m-ink: #fdf3df; --m-dim: #ead9b6; --m-line: #d9b36c99; --m-panel: #15262fee; --m-zone: #0d1f2966; --m-accent: #f2b632; --m-on-accent: #2b1a05;
+  --m-chip: #14222c; --m-chip-ink: #fdf3df; --m-pip: #f2b632; --m-back-edge: #f2dfb5; --m-back-a: #24506a; --m-back-b: #1b4159;
+  --m-bg: linear-gradient(#5aa5bb, #a9d3d4 14%, #1d6384 34%, #17506c 50%);
+}
+[data-scene="onepiece"] .match-backdrop i:nth-child(-n + 2) {
+  inset: 9% auto auto 0; width: calc(100% + 360px); height: 42%; --m-dx: -360px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='600'%3E%3Cpath d='M0 14q90-14 180 0t180 0V600H0z' fill='%232b7f9c' fill-opacity='.75'/%3E%3C/svg%3E") repeat-x;
+  animation: m-slide 19s linear infinite;
+}
+[data-scene="onepiece"] .match-backdrop i:nth-child(2) { top: 16%; opacity: 0.8; filter: brightness(0.75); animation-duration: 12s; animation-direction: reverse; }
+[data-scene="onepiece"] .match-backdrop i:nth-child(3) {
+  top: 48%; border-top: 12px solid #3f2411;
+  background: linear-gradient(rgb(0 0 0 / 0.1), rgb(20 8 0 / 0.6)), repeating-linear-gradient(90deg, #7a4a26 0 118px, #5d3619 118px 121px);
+}
+
+/* Lorcana: an open storybook with ink drifting under the page. */
+[data-scene="lorcana"] {
+  --m-ink: #2c2140; --m-dim: #5a4a6c; --m-line: #7d6a8b80; --m-panel: #fffaf0f7; --m-zone: #ffffff66; --m-accent: #5b2a86; --m-on-accent: #fff8ea;
+  --m-chip: #2c2140; --m-chip-ink: #fff8ea; --m-pip: #5b2a86; --m-back-edge: #c79a3a; --m-back-a: #4a2f78; --m-back-b: #5a3b8d;
+  --m-bg: radial-gradient(#4b3a63, #221733);
+}
+.storybook { position: relative; isolation: isolate; border-radius: 14px; background: #fbf3df; box-shadow: 0 12px 40px rgb(0 0 0 / 0.45); overflow: hidden; }
+.storybook::before, .storybook::after {
+  content: ""; position: absolute; z-index: -1; width: 24rem; height: 24rem; border-radius: 47% 53% 60% 40%; animation: m-drift 25s ease-in-out infinite;
+}
+.storybook::before { left: 2%; top: 4%; background: radial-gradient(closest-side, #7a53b84d, #7a53b800); }
+.storybook::after { right: 4%; bottom: 2%; --m-dx: -4vw; --m-dy: 3vh; background: radial-gradient(closest-side, #2d8f8640, #d49a2e00); animation-duration: 31s; }
+@media (min-width: 1024px) { .storybook { background: linear-gradient(90deg, #f3e8cf, #fbf3df 40%, #d8c8a6 50%, #fbf3df 60%, #f3e8cf); } }
+
+/* Digimon: a blue digital grid. */
+[data-scene="digimon"] {
+  --m-ink: #0d2a4a; --m-dim: #2f5078; --m-line: #2a7ec5; --m-panel: #f7fcfffa; --m-zone: #ffffff8c; --m-accent: #0b5fae; --m-on-accent: #ffffff;
+  --m-chip: #0d2a4a; --m-chip-ink: #ffffff; --m-pip: #1b83d8; --m-back-edge: #0b3f7a; --m-back-a: #1b6fc0; --m-back-b: #2a86da; --m-bg: #dff1fc;
+  /* The table's own dark colors (table/*.tsx fall back to them elsewhere), in daylight. */
+  --d-on: #ffffff;
+  --d-05080a: #f7fcff; --d-06110c: #f7fcff; --d-08140e: #f7fcff; --d-0b1611: #f7fcff; --d-0c2418: #d6ebfa; --d-0d1512: #f7fcff; --d-140807: #f7fcff; --d-171c1e: #e3edf5; --d-173226: #5d9bcb; --d-1a0c0c: #f7fcff; --d-1f3a2c: #5d9bcb; --d-1f6b45: #5d9bcb; --d-22d3ee: #1b83d8; --d-26100f: #fbe0dd; --d-39ff88: #0b5fae; --d-3a1d1a: #5d9bcb; --d-3f6b55: #2f5078; --d-4f7a63: #2f5078; --d-4fbf80: #0b5fae; --d-5a2a26: #5d9bcb; --d-5fbf8a: #2f5078; --d-7dffb4: #2a7ec5; --d-8fd1aa: #2f5078; --d-9fc4b1: #2f5078; --d-b8e8cc: #0d2a4a; --d-b8ffd6: #0d2a4a; --d-c06c64: #b3261e; --d-d9ffe9: #0d2a4a; --d-e6fff2: #0d2a4a; --d-ff6b5f: #b3261e; --d-ff8a7f: #b3261e; --d-ffb3ad: #b3261e; --d-ffc7c1: #b3261e;
+}
+/* The drop-down and the log keep their dark panels. */
+[data-scene="digimon"] [data-hud] { --d-on: initial; --d-05080a: initial; --d-06110c: initial; --d-08140e: initial; --d-0b1611: initial; --d-0c2418: initial; --d-0d1512: initial; --d-140807: initial; --d-171c1e: initial; --d-173226: initial; --d-1a0c0c: initial; --d-1f3a2c: initial; --d-1f6b45: initial; --d-22d3ee: initial; --d-26100f: initial; --d-39ff88: initial; --d-3a1d1a: initial; --d-3f6b55: initial; --d-4f7a63: initial; --d-4fbf80: initial; --d-5a2a26: initial; --d-5fbf8a: initial; --d-7dffb4: initial; --d-8fd1aa: initial; --d-9fc4b1: initial; --d-b8e8cc: initial; --d-b8ffd6: initial; --d-c06c64: initial; --d-d9ffe9: initial; --d-e6fff2: initial; --d-ff6b5f: initial; --d-ff8a7f: initial; --d-ffb3ad: initial; --d-ffc7c1: initial; }
+[data-scene="digimon"] .match-backdrop i:first-child {
+  inset: -48px; --m-dx: 48px;
+  background: linear-gradient(#7fc3ee55 1px, #0000 1px) 0 0 / 48px 48px, linear-gradient(90deg, #7fc3ee55 1px, #0000 1px) 0 0 / 48px 48px;
+  animation: m-slide 9s linear infinite;
+}
+[data-scene="digimon"] .match-backdrop i:nth-child(2) { inset: auto -20% -30%; height: 70%; background: radial-gradient(closest-side, #6fc3ff80, #6fc3ff00); animation: m-drift 24s ease-in-out infinite; }
+
+/* Flesh and Blood: a dark forge with sparks. */
+[data-scene="fab"] {
+  --m-ink: #f3ece2; --m-dim: #cfc4b4; --m-line: #8c7a5a80; --m-panel: #17181cf2; --m-zone: #0c0d1066; --m-accent: #f0a020; --m-on-accent: #1d1204;
+  --m-chip: #0f0f12; --m-chip-ink: #f3ece2; --m-pip: #f0a020; --m-back-edge: #8d8a83; --m-back-a: #2c3140; --m-back-b: #232735;
+  --m-bg: repeating-linear-gradient(172deg, #ffffff08 0 2px, #0000 2px 46px), linear-gradient(#262b36, #191919 55%, #241c12);
+}
+[data-scene="fab"] .match-backdrop i:first-child { inset: 25% 15%; background: radial-gradient(closest-side, #f0a02040, #f0a02000); animation: m-pulse 7s ease-in-out infinite; }
+[data-scene="fab"] .match-backdrop i:nth-child(n + 2) {
+  bottom: -300px; background: radial-gradient(circle, #ffb84d 0 1.5px, #0000 2px) 0 0 / 190px 300px; opacity: 0.5; animation: m-rise 17s linear infinite;
+}
+[data-scene="fab"] .match-backdrop i:nth-child(3) { background-size: 270px 300px; background-position: 90px 130px; opacity: 0.35; animation-duration: 26s; }
+[data-scene="fab"] .match-backdrop i:nth-child(4) { display: none; }
+
+/* Star Wars: space on the left, dunes on the right. */
+[data-scene="swu"] {
+  --m-ink: #e8ecf4; --m-dim: #b8c2d6; --m-line: #55658680; --m-panel: #0c1324f5; --m-zone: #0a101f8c; --m-accent: #ffc83d; --m-on-accent: #1d1503;
+  --m-chip: #0b1120; --m-chip-ink: #e8ecf4; --m-pip: #ffc83d; --m-back-edge: #55658a; --m-back-a: #141b2b; --m-back-b: #202b44;
+  --m-bg: linear-gradient(90deg, #050914 45%, #2a1c10 62%, #5a3a1a);
+}
+[data-scene="swu"] .match-backdrop i:nth-child(-n + 2) {
+  inset: 0 0 0 -240px; --m-dx: 240px;
+  background: radial-gradient(circle, #fff 0 1px, #0000 1.5px) 0 0 / 80px 96px, radial-gradient(circle, #cfe2ff 0 1.5px, #0000 2px) 40px 60px / 240px 170px;
+  mask-image: linear-gradient(90deg, #000 45%, #0000 62%); opacity: 0.75; animation: m-slide 90s linear infinite;
+}
+[data-scene="swu"] .match-backdrop i:nth-child(2) { background-size: 120px 140px, 240px 260px; background-position: 17px 31px, 90px 11px; opacity: 0.4; animation-duration: 150s; }
+[data-scene="swu"] .match-backdrop i:nth-child(3) { inset: 55% -10% -20% 50%; border-radius: 60% 40% 0 0 / 40% 30% 0 0; background: linear-gradient(#8a5a2666, #3a240f00); --m-dx: -2vw; --m-dy: 1vh; animation: m-drift 34s ease-in-out infinite; }
+
+/* Gundam: a cockpit radar. */
+[data-scene="gundam"] {
+  --m-ink: #e8f8dc; --m-dim: #b9d3a6; --m-line: #6fa04a80; --m-panel: #0b140af5; --m-zone: #0d1a0c8c; --m-accent: #b8f25c; --m-on-accent: #10200a;
+  --m-chip: #0b140a; --m-chip-ink: #e8f8dc; --m-pip: #b8f25c; --m-back-edge: #b8f25c; --m-back-a: #14230f; --m-back-b: #1d3216;
+  --m-bg: radial-gradient(#27401f, #0c160a 75%);
+}
+[data-scene="gundam"] .match-backdrop i:nth-child(-n + 2) { inset: auto; left: 50%; top: 50%; width: 130vmax; height: 130vmax; margin: -65vmax; border-radius: 50%; }
+[data-scene="gundam"] .match-backdrop i:first-child { background: repeating-radial-gradient(#0000 0 119px, #9ddc6326 119px 121px); }
+[data-scene="gundam"] .match-backdrop i:nth-child(2) { background: conic-gradient(#b8f25c00 300deg, #b8f25c33 359deg, #b8f25c00); animation: m-spin 14s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .match-backdrop i, .storybook::before, .storybook::after { animation: none; }
+}

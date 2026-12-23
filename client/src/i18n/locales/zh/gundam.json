@@ -44,19 +44,19 @@
   "hud": {
     "deciding": "思考中…",
     "shieldsLabel": "护盾 {{n}}",
-    "resources": "资源 {{n}} · 资源卡组 {{deck}}",
-    "counts": "手牌 {{hand}} · 卡组 {{deck}} · 弃牌 {{trash}}"
+    "resources": "资源 {{n}} · 资源卡组 {{deck}}"
   },
   "zone": {
     "theirSide": "{{name}} 的场地",
     "yourSide": "你的场地",
     "yourHand": "你的手牌",
     "battle": "战斗",
-    "battleStage": "战斗：{{stage}}",
-    "noBattle": "无战斗",
     "base": "基地",
     "units": "机体",
-    "resources": "资源"
+    "resources": "资源",
+    "deck": "牌库",
+    "trash": "弃牌",
+    "hand": "手牌"
   },
   "combat": {
     "direct": "{{card}} 攻击玩家",
@@ -123,5 +123,6 @@
     "all": "你的选项",
     "concede": "认输",
     "confirmConcede": "再次点击以认输"
-  }
+  },
+  "close": "关闭"
 }

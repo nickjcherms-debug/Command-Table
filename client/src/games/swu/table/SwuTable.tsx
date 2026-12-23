@@ -1,5 +1,8 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+
+import { MatchScene } from "../../shared/table/MatchScene";
+import { ConcedeButton, panel, Pile, Pips, TableDialog } from "../../shared/table/tableKit";
 
 import type { CardInfo, CardView, LogMessage, LogPart, PlayerView, PromptState, Seat, SeatView, SwuAction } from "../engine/types";
 import { PLAYER_ID } from "../engine/types";
@@ -23,16 +26,16 @@ function logText(part: LogPart | LogPart[]): string {
 }
 
 /**
- * The Star Wars: Unlimited table: the opponent's base, leader, arenas and
- * counts on top, the open prompt in the middle, yours below with your hand,
- * and the inspected card with the game log on the right. Display only: cards
- * the engine marks selectable are clickable, and the prompt's own buttons
- * answer it.
+ * The Star Wars: Unlimited table, laid out like the paper mat: space on the
+ * left, ground on the right, both bases and leaders between them, the opponent
+ * on top. The open question, the inspected card and the log sit on the right.
+ * Display only: cards the engine marks selectable are clickable, and the
+ * prompt's own buttons answer it.
  */
 export function SwuTable({ view, names, cards, log, rejection, onAct, onConcede }: SwuTableProps) {
   const { t } = useTranslation("swu");
   const [inspected, setInspected] = useState<CardView | null>(null);
-  const [confirmingConcede, setConfirmingConcede] = useState(false);
+  const [discardOf, setDiscardOf] = useState<Seat | null>(null);
   const me = view.seat;
   const other: Seat = me === "player_one" ? "player_two" : "player_one";
   const you = view.players[PLAYER_ID[me]];
@@ -54,33 +57,75 @@ export function SwuTable({ view, names, cards, log, rejection, onAct, onConcede 
 
   const info = inspected?.id ? cards[inspected.id] : undefined;
 
-  return (
-    <div data-testid="swu-table" className="mx-auto flex max-w-[1500px] flex-col gap-3 px-2 py-3 sm:px-4">
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <main className="flex min-w-0 flex-col gap-2">
-          <Side player={them} name={names[other]} seat={other} slot={slot} mirrored />
-
-          <section aria-label={t("prompt.label")} className="rounded-xl border border-[#ffd166]/40 bg-[#141b2b]/90 px-3 py-2">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <strong role="status" className="font-display text-lg text-[#ffd166]">{status}</strong>
-              <span className="text-xs text-[#e8ecf4]/60">{t("status.phase", { phase: t(`phase.${view.phase}`, { defaultValue: view.phase }) })}</span>
+  const arena = (player: PlayerView, seat: Seat, zone: "spaceArena" | "groundArena", place: string) => (
+    <div role="group" aria-label={`${names[seat]}: ${t(`zone.${zone}`)}`} className={`flex min-h-28 flex-wrap content-start items-start gap-2 rounded-xl border border-(--m-line) bg-(--m-zone) p-2 ${place}`}>
+      <span aria-hidden="true" className="w-full text-[11px] font-bold text-(--m-dim)">{t(`zone.${zone}`)}</span>
+      {player.cardPiles[zone].map((card, n) => slot(card, n))}
+    </div>
+  );
+  const command = (player: PlayerView, seat: Seat, place: string) => {
+    const mine = seat === me;
+    const discard = player.cardPiles.discard;
+    const choosing = discard.some((card) => card.selectable);
+    return (
+      <section data-testid={`hud-${seat}`} aria-label={t("zone.side", { name: names[seat] })} className={`col-span-2 flex min-w-0 flex-col gap-2 lg:col-span-1 ${mine ? "lg:flex-col" : "lg:flex-col-reverse"} ${place}`}>
+        <div className={`flex items-center justify-center gap-2 lg:gap-1.5 ${mine ? "lg:flex-col" : "lg:flex-col-reverse"}`}>
+          {player.base && (
+            <div className="flex flex-col items-center">
+              {slot(player.base, 0, "md")}
+              <span className="text-xs font-semibold tabular-nums">{t("hud.base", { damage: player.base.damage ?? 0, hp: player.base.hp ?? 0 })}</span>
             </div>
-            {rejection && <p role="alert" className="mt-1 rounded bg-red-900/60 px-2 py-1 text-sm">{t("status.rejected", { reason: rejection })}</p>}
+          )}
+          {player.leaders.filter((leader) => leader.zone === "base").map((leader, n) => slot(leader, n, "md"))}
+        </div>
+        <div className="flex items-start justify-center gap-2">
+          <Pile label={t("zone.deck")} count={player.numCardsInDeck} />
+          <div className="flex min-w-0 flex-1 flex-col items-center gap-0.5 text-center text-xs">
+            <strong className="max-w-full truncate text-sm">{names[seat]}</strong>
+            {player.hasInitiative && <span className="rounded bg-(--m-accent) px-1.5 font-semibold text-(--m-on-accent)">{t("hud.initiative")}</span>}
+            {!mine && <span>{t("hud.hand", { n: player.cardPiles.hand.length })}</span>}
+            <span aria-hidden="true" className="tabular-nums">{player.availableResources}/{player.cardPiles.resources.length}</span>
+            <Pips ready={player.availableResources} total={player.cardPiles.resources.length} label={t("hud.resources", { ready: player.availableResources, total: player.cardPiles.resources.length })} className="h-3.5 w-2.5 rounded-xs" />
+            {player.forceToken?.active && <span className="text-[#8fd3ff]">{t("hud.force")}</span>}
+          </div>
+          <Pile label={t("zone.discard")} count={discard.length} onOpen={() => setDiscardOf(seat)} />
+        </div>
+        {/* a question can ask for a card in a discard pile: lay the pile out */}
+        {choosing && (
+          <div role="group" aria-label={t("zone.discardOf", { name: names[seat] })} className="flex gap-2 overflow-x-auto pb-1">{discard.map((card, n) => slot(card, n, "sm"))}</div>
+        )}
+      </section>
+    );
+  };
+
+  return (
+    <MatchScene scene="swu" testId="swu-table" className="gap-2">
+      <div className="grid flex-1 grid-cols-2 content-start gap-2 lg:content-stretch lg:grid-cols-[minmax(0,1fr)_13rem_minmax(0,1fr)_19rem] lg:grid-rows-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+        {command(them, other, "lg:col-start-2 lg:row-start-1 lg:justify-end")}
+        {arena(them, other, "spaceArena", "lg:col-start-1 lg:row-start-1")}
+        {arena(them, other, "groundArena", "lg:col-start-3 lg:row-start-1")}
+        {arena(you, me, "spaceArena", "lg:col-start-1 lg:row-start-2")}
+        {arena(you, me, "groundArena", "lg:col-start-3 lg:row-start-2")}
+        {command(you, me, "lg:col-start-2 lg:row-start-2")}
+
+        <section aria-label={t("zone.yourHand")} className="col-span-2 flex min-h-28 overflow-x-auto px-1 pb-1 pt-2 lg:col-span-3 lg:col-start-1 lg:row-start-3">
+          <span className="mx-auto flex items-start gap-2">{you.cardPiles.hand.map((card, n) => slot(card, n))}</span>
+        </section>
+
+        <aside className="contents lg:col-start-4 lg:row-span-3 lg:row-start-1 lg:flex lg:min-h-0 lg:flex-col lg:gap-2">
+          {/* on phones the question stays at the bottom of the screen */}
+          <section aria-label={t("prompt.label")} className={`${panel} sticky bottom-2 z-30 col-span-2 max-h-[46dvh] overflow-y-auto border-(--m-accent)/60 px-3 py-2 lg:static lg:order-last lg:max-h-none lg:shrink-0`}>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <strong role="status" className="font-display text-lg text-(--m-accent)">{status}</strong>
+              <span className="text-xs text-(--m-dim)">{t("status.phase", { phase: t(`phase.${view.phase}`, { defaultValue: view.phase }) })}</span>
+            </div>
+            {rejection && <p role="alert" className="mt-1 rounded bg-red-900 px-2 py-1 text-sm text-white">{t("status.rejected", { reason: rejection })}</p>}
             {!view.ended && <Prompt prompt={prompt} you={you} them={them} onAct={onAct} />}
           </section>
-
-          <Side player={you} name={names[me]} seat={me} slot={slot} />
-
-          <section aria-label={t("zone.yourHand")} className="flex min-h-[110px] items-start gap-2 overflow-x-auto rounded-xl border border-[#3a4660] bg-[#0d1220]/80 px-2 py-2">
-            {you.cardPiles.hand.length === 0 && <span className="text-xs text-[#e8ecf4]/40">{t("zone.yourHand")}</span>}
-            {you.cardPiles.hand.map((card, i) => slot(card, i))}
-          </section>
-        </main>
-
-        <aside className="flex flex-col gap-3 rounded-xl border border-[#3a4660] bg-[#0d1220]/80 p-3">
+          <div className={`${panel} order-last col-span-2 flex min-h-0 flex-col gap-3 p-3 lg:order-first lg:flex-1`}>
           {info ? (
             <div className="text-sm">
-              <h2 className="font-display text-lg text-[#ffd166]">{info.title}</h2>
+              <h2 className="font-display text-lg text-(--m-accent)">{info.title}</h2>
               {info.subtitle && <p className="text-[#e8ecf4]/70">{info.subtitle}</p>}
               <p className="text-[#e8ecf4]/80">
                 {[
@@ -103,26 +148,21 @@ export function SwuTable({ view, names, cards, log, rejection, onAct, onConcede 
             <p className="text-sm text-[#e8ecf4]/60">{t("inspect.hint")}</p>
           )}
 
-          <section aria-label={t("log.label")} className="flex min-h-0 flex-col">
-            <h3 className="mb-1 text-xs uppercase tracking-wide text-[#ffd166]">{t("log.label")}</h3>
+          <section aria-label={t("log.label")} className="flex min-h-0 flex-col lg:mt-auto">
+            <h3 className="mb-1 text-xs font-bold text-(--m-accent)">{t("log.label")}</h3>
             <Log entries={log} />
           </section>
-
-          <div className="flex justify-end lg:mt-auto">
-            {!view.ended && (
-              <button
-                type="button"
-                onClick={() => (confirmingConcede ? onConcede() : setConfirmingConcede(true))}
-                onBlur={() => setConfirmingConcede(false)}
-                className={`min-h-11 rounded px-3 text-sm ${confirmingConcede ? "bg-red-800 text-white" : "text-[#e8ecf4]/70 hover:text-white"}`}
-              >
-                {t(confirmingConcede ? "action.confirmConcede" : "action.concede")}
-              </button>
-            )}
+          {!view.ended && <ConcedeButton label={t("action.concede")} confirmLabel={t("action.confirmConcede")} onConcede={onConcede} />}
           </div>
         </aside>
       </div>
-    </div>
+
+      {discardOf && (
+        <TableDialog title={t("zone.discardOf", { name: names[discardOf] })} closeLabel={t("close")} onClose={() => setDiscardOf(null)}>
+          <div className="flex flex-wrap gap-2">{[...view.players[PLAYER_ID[discardOf]].cardPiles.discard].reverse().map((card, n) => slot(card, n))}</div>
+        </TableDialog>
+      )}
+    </MatchScene>
   );
 }
 
@@ -132,7 +172,7 @@ function Log({ entries }: { entries: LogMessage[] }) {
     if (box) box.scrollTop = box.scrollHeight;
   }, [box, entries.length]);
   return (
-    <ol ref={setBox} className="max-h-[40vh] overflow-y-auto text-xs leading-snug text-[#e8ecf4]/80">
+    <ol ref={setBox} className="max-h-[40vh] overflow-y-auto text-xs lg:max-h-[26vh] leading-snug text-[#e8ecf4]/80">
       {entries.map((entry, i) => (
         <li key={i} className="border-b border-[#3a4660]/40 py-0.5">{logText(entry.message)}</li>
       ))}
@@ -192,11 +232,11 @@ function Prompt({ prompt, you, them, onAct }: { prompt: PromptState; you: Player
       {prompt.selectNumber && (
         <div className="flex flex-wrap items-center gap-2">
           {Array.from({ length: prompt.selectNumber.max - prompt.selectNumber.min + 1 }, (_, i) => prompt.selectNumber!.min + i).map((n) => (
-            <button key={n} type="button" aria-pressed={number === n} onClick={() => setNumber(n)} className={`min-h-11 min-w-11 rounded border ${number === n ? "border-[#ffd166] bg-[#ffd166]/20" : "border-[#3a4660]"}`}>
+            <button key={n} type="button" aria-pressed={number === n} onClick={() => setNumber(n)} className={`min-h-11 min-w-11 rounded border ${number === n ? "border-(--m-accent) bg-(--m-accent)/20" : "border-[#3a4660]"}`}>
               {n}
             </button>
           ))}
-          <button type="button" disabled={number === null} onClick={() => number !== null && onAct({ type: "value", value: number })} className="min-h-11 rounded bg-[#a8741a] px-3 font-semibold disabled:opacity-40">
+          <button type="button" disabled={number === null} onClick={() => number !== null && onAct({ type: "value", value: number })} className="min-h-11 rounded bg-(--m-accent) px-3 font-semibold text-(--m-on-accent) disabled:opacity-40">
             {t("prompt.confirm")}
           </button>
         </div>
@@ -226,7 +266,7 @@ function Prompt({ prompt, you, them, onAct }: { prompt: PromptState; you: Player
           <button
             type="button"
             onClick={() => onAct({ type: "distribute", values: Object.entries(amounts).map(([uuid, amount]) => ({ uuid, amount })) })}
-            className="min-h-11 self-start rounded bg-[#a8741a] px-3 font-semibold"
+            className="min-h-11 self-start rounded bg-(--m-accent) px-3 font-semibold text-(--m-on-accent)"
           >
             {t("prompt.confirm")}
           </button>
@@ -240,7 +280,7 @@ function Prompt({ prompt, you, them, onAct }: { prompt: PromptState; you: Player
               key={`${button.arg}-${i}`}
               type="button"
               onClick={() => onAct({ type: "button", arg: button.arg, uuid: button.uuid, method: button.method })}
-              className="min-h-11 rounded bg-[#a8741a] px-3 font-semibold text-white hover:bg-[#c58a22]"
+              className="min-h-11 rounded bg-(--m-accent) px-3 font-semibold text-(--m-on-accent) hover:brightness-110"
             >
               {button.text}
             </button>
@@ -248,62 +288,5 @@ function Prompt({ prompt, you, them, onAct }: { prompt: PromptState; you: Player
         </div>
       )}
     </div>
-  );
-}
-
-function Side({ player, name, seat, slot, mirrored = false }: { player: PlayerView; name: string; seat: Seat; slot: (card: CardView, i: number, size?: "sm" | "md") => ReactNode; mirrored?: boolean }) {
-  const { t } = useTranslation("swu");
-  const base = player.base;
-  const arenas = (
-    <div className="grid gap-2 sm:grid-cols-2">
-      {(["spaceArena", "groundArena"] as const).map((arena) => (
-        <div key={arena} aria-label={t(`zone.${arena}`)} role="group" className="flex min-h-[110px] flex-wrap items-start gap-2 rounded-lg border border-[#3a4660]/60 bg-[#0d1220]/60 p-2">
-          <span className="w-full text-[10px] uppercase tracking-wide text-[#e8ecf4]/50">{t(`zone.${arena}`)}</span>
-          {player.cardPiles[arena].map((card, i) => slot(card, i))}
-        </div>
-      ))}
-    </div>
-  );
-  const plate = (
-    <div data-testid={`hud-${seat}`} className="flex flex-wrap items-start gap-3">
-      <div className="flex flex-col gap-1">
-        <span className="font-display text-base">
-          {name}
-          {player.hasInitiative && <span className="ml-2 rounded bg-[#ffd166] px-1 text-xs text-black">{t("hud.initiative")}</span>}
-        </span>
-        <span className="text-xs text-[#e8ecf4]/80">{t("hud.resources", { ready: player.availableResources, total: player.cardPiles.resources.length })}</span>
-        <span className="text-xs text-[#e8ecf4]/70">{t("hud.counts", { hand: player.cardPiles.hand.length, deck: player.numCardsInDeck, discard: player.cardPiles.discard.length })}</span>
-        {player.forceToken?.active && <span className="text-xs text-[#8fd3ff]">{t("hud.force")}</span>}
-      </div>
-      {base && (
-        <div className="flex flex-col items-center">
-          {slot(base, 0, "md")}
-          <span className="text-xs tabular-nums">{t("hud.base", { damage: base.damage ?? 0, hp: base.hp ?? 0 })}</span>
-        </div>
-      )}
-      {player.leaders.filter((leader) => leader.zone === "base").map((leader, i) => slot(leader, i, "md"))}
-      {/* every card, not only the count: prompts can ask for one of these */}
-      {player.cardPiles.discard.length > 0 && (
-        <div role="group" aria-label={t("zone.discardOf", { name })} className="flex min-w-0 max-w-full flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-wide text-[#e8ecf4]/50">{t("zone.discard")}</span>
-          <div className="flex gap-2 overflow-x-auto pb-1">{player.cardPiles.discard.map((card, i) => slot(card, i, "sm"))}</div>
-        </div>
-      )}
-    </div>
-  );
-  return (
-    <section aria-label={t("zone.side", { name })} className="flex flex-col gap-2 rounded-xl border border-[#3a4660]/50 bg-[#10172a]/80 p-2">
-      {mirrored ? (
-        <>
-          {plate}
-          {arenas}
-        </>
-      ) : (
-        <>
-          {arenas}
-          {plate}
-        </>
-      )}
-    </section>
   );
 }

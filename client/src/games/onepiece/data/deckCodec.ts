@@ -1,4 +1,4 @@
-import type { CardDefinition, DeckList } from "../engine/types";
+import type { CardDefinition, DeckList } from "./types";
 
 export type DeckImportError = { code: "duplicateLeader" | "unknownLeader" | "invalidLine" | "unknownCard" | "missingLeader" | "clipboardUnavailable"; line?: number };
 

@@ -13,8 +13,8 @@ interface PromptProps {
   submit: (intent: Intent) => void;
 }
 
-const button = "min-h-10 rounded border border-[#39ff88] px-3 text-sm font-semibold text-[#d9ffe9] hover:bg-[#39ff88]/15 disabled:opacity-40";
-const primary = "min-h-10 rounded bg-[#39ff88] px-4 text-sm font-bold text-[#05080a] hover:bg-[#7dffb4] disabled:opacity-40";
+const button = "min-h-10 rounded border border-[var(--d-39ff88,#39ff88)] px-3 text-sm font-semibold text-[var(--d-d9ffe9,#d9ffe9)] hover:bg-[var(--d-39ff88,#39ff88)]/15 disabled:opacity-40";
+const primary = "min-h-10 rounded bg-[var(--d-39ff88,#39ff88)] px-4 text-sm font-bold text-[var(--d-on,#05080a)] hover:bg-[var(--d-7dffb4,#7dffb4)] disabled:opacity-40";
 
 function parseCounters(json: string | undefined): CounterChoice[] {
   if (!json) return [];
@@ -28,9 +28,9 @@ function parseCounters(json: string | undefined): CounterChoice[] {
 
 function Panel({ title, text, children }: { title: string; text?: string; children: React.ReactNode }) {
   return (
-    <div role="dialog" aria-label={title} className="rounded-lg border border-[#39ff88] bg-[#06110c]/95 p-4 shadow-[0_0_24px_rgba(57,255,136,0.25)]">
-      <h2 className="mb-1 text-base font-bold text-[#39ff88]">{title}</h2>
-      {text && <p className="mb-3 whitespace-pre-line text-sm text-[#b8e8cc]">{text}</p>}
+    <div role="dialog" aria-label={title} className="rounded-lg border border-[var(--d-39ff88,#39ff88)] bg-[var(--d-06110c,#06110c)]/95 p-4 shadow-[0_0_24px_rgba(57,255,136,0.25)]">
+      <h2 className="mb-1 text-base font-bold text-[var(--d-39ff88,#39ff88)]">{title}</h2>
+      {text && <p className="mb-3 whitespace-pre-line text-sm text-[var(--d-b8e8cc,#b8e8cc)]">{text}</p>}
       {children}
     </div>
   );
@@ -175,7 +175,7 @@ function DecisionPrompt({
         setPicked((current) => (current.includes(id) ? current.filter((x) => x !== id) : current.length < max ? [...current, id] : max === 1 ? [id] : current));
       return (
         <Panel title={title} text={effectText}>
-          <p className="mb-2 text-xs text-[#8fd1aa]">{t("prompts.chooseCount", { min, max })}</p>
+          <p className="mb-2 text-xs text-[var(--d-8fd1aa,#8fd1aa)]">{t("prompts.chooseCount", { min, max })}</p>
           <div className="mb-3 flex max-h-[44vh] flex-wrap gap-2 overflow-y-auto">
             {shown.map((id) => {
               const card = index.get(id);
@@ -216,9 +216,9 @@ function DecisionPrompt({
                   type="button"
                   disabled={order >= 0}
                   onClick={() => setPicked((current) => [...current, key])}
-                  className="flex min-h-9 items-center gap-2 rounded border border-[#1f6b45] px-2 text-left text-sm text-[#d9ffe9] disabled:border-[#39ff88]"
+                  className="flex min-h-9 items-center gap-2 rounded border border-[var(--d-1f6b45,#1f6b45)] px-2 text-left text-sm text-[var(--d-d9ffe9,#d9ffe9)] disabled:border-[var(--d-39ff88,#39ff88)]"
                 >
-                  <span className="w-5 text-center font-bold text-[#39ff88]">{order >= 0 ? order + 1 : ""}</span>
+                  <span className="w-5 text-center font-bold text-[var(--d-39ff88,#39ff88)]">{order >= 0 ? order + 1 : ""}</span>
                   {labelFor(key, position)}
                 </button>
               );

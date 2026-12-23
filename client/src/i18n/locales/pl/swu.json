@@ -91,13 +91,15 @@
     "groundArena": "Arena lądowa",
     "discard": "Odrzucone",
     "discardOf": "Odrzucone: {{name}}",
-    "side": "Strona: {{name}}"
+    "side": "Strona: {{name}}",
+    "deck": "Talia"
   },
   "hud": {
     "initiative": "Inicjatywa",
     "resources": "Zasoby gotowe {{ready}} z {{total}}",
-    "counts": "Ręka {{hand}} · Talia {{deck}} · Odrzucone {{discard}}",
     "force": "Moc jest z tobą",
-    "base": "Obrażenia bazy {{damage}} / {{hp}}"
-  }
+    "base": "Obrażenia bazy {{damage}} / {{hp}}",
+    "hand": "Ręka {{n}}"
+  },
+  "close": "Zamknij"
 }

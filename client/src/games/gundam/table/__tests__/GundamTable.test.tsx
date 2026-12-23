@@ -68,6 +68,7 @@ describe("Gundam table", () => {
       }),
       onAct,
     );
+    fireEvent.click(screen.getByRole("button", { name: "Gundam, has actions" }));
     expect(screen.getByRole("button", { name: "Attack Char with Gundam" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Attack Zaku II with Gundam" }));
     expect(onAct).toHaveBeenCalledWith(1);

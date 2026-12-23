@@ -3,9 +3,7 @@
 The One Piece Card Game engine from
 [TheCardGoat/tcg-engines](https://github.com/TheCardGoat/tcg-engines) (MIT,
 © TheCardGoat), the same source as the Lorcana, Flesh and Blood and Gundam
-engines. It is meant to replace the small engine in
-`client/src/games/onepiece/engine/`, which has no Events, Stages, Triggers, card
-effects or AI. **The site does not use it yet**, so the deploy does not build it.
+engines. The `/onepiece` table runs it in a worker.
 
 Nothing from tcg-engines is committed here. `upstream.json` pins the commit, and
 `build.mjs` fetches the One Piece workspace and the packages it links to.
@@ -20,7 +18,7 @@ node --test games/onepiece/build.test.mjs
 
 Set `ONEPIECE_PLAYWRIGHT` to a Playwright module path to use a machine's own
 Playwright install for `--smoke`. `--client` writes `rules-engine.json`, next to
-the `engine.json` card list the current preview reads.
+the `engine.json` card list the deck builder reads.
 
 ## Overlay
 

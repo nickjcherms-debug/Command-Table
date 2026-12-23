@@ -91,13 +91,15 @@
     "groundArena": "地面区",
     "discard": "弃牌",
     "discardOf": "{{name}} 的弃牌",
-    "side": "{{name}} 的场地"
+    "side": "{{name}} 的场地",
+    "deck": "牌库"
   },
   "hud": {
     "initiative": "主动权",
     "resources": "资源 可用 {{ready}} / {{total}}",
-    "counts": "手牌 {{hand}} · 卡组 {{deck}} · 弃牌 {{discard}}",
     "force": "原力与你同在",
-    "base": "基地伤害 {{damage}} / {{hp}}"
-  }
+    "base": "基地伤害 {{damage}} / {{hp}}",
+    "hand": "手牌 {{n}}"
+  },
+  "close": "关闭"
 }

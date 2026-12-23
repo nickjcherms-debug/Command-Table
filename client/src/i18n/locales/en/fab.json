@@ -30,7 +30,7 @@
     "deciding": "deciding…",
     "lifeLabel": "{{n}} life",
     "points": "{{ap}} action · {{res}} resource",
-    "counts": "Hand {{hand}} · Deck {{deck}} · Graveyard {{grave}}"
+    "hand": "Hand {{n}}"
   },
   "zone": {
     "theirSide": "{{name}}'s side",
@@ -46,7 +46,8 @@
     "arsenal": "Arsenal",
     "pitch": "Pitch",
     "graveyard": "Graveyard",
-    "banished": "Banished"
+    "banished": "Banished",
+    "deck": "Deck"
   },
   "combat": {
     "power": "{{n}} power",
@@ -87,5 +88,6 @@
     "all": "Your choices",
     "concede": "Concede",
     "confirmConcede": "Tap again to concede"
-  }
+  },
+  "close": "Close"
 }

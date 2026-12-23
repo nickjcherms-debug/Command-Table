@@ -95,9 +95,12 @@
   },
   "dock": {
     "inkwell": "Encrier",
-    "inkReady": "{{available}} sur {{total}} prêtes",
     "inkPick": "Choisissez une carte en surbrillance dans votre main pour l'encrer",
     "inkNone": "Aucune carte ne peut être encrée pour l'instant",
-    "loreOf": "sur {{goal}} de lore"
+    "ready": "Redressées",
+    "exerted": "Épuisées",
+    "deck": "Deck",
+    "discard": "Défausse",
+    "close": "Fermer"
   }
 }

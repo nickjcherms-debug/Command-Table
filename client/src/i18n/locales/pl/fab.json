@@ -30,7 +30,7 @@
     "deciding": "decyduje…",
     "lifeLabel": "{{n}} życia",
     "points": "{{ap}} akcji · {{res}} zasobów",
-    "counts": "Ręka {{hand}} · Talia {{deck}} · Cmentarz {{grave}}"
+    "hand": "Ręka {{n}}"
   },
   "zone": {
     "theirSide": "Strona gracza {{name}}",
@@ -46,7 +46,8 @@
     "arsenal": "Arsenał",
     "pitch": "Strefa pitch",
     "graveyard": "Cmentarz",
-    "banished": "Wygnane"
+    "banished": "Wygnane",
+    "deck": "Talia"
   },
   "combat": {
     "power": "{{n}} siły",
@@ -87,5 +88,6 @@
     "all": "Twoje opcje",
     "concede": "Poddaj się",
     "confirmConcede": "Dotknij ponownie, aby się poddać"
-  }
+  },
+  "close": "Zamknij"
 }

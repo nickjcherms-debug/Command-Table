@@ -50,7 +50,7 @@ describe("Star Wars: Unlimited table", () => {
   it("shows each side's base, hand counts and the AI's units, with the AI's hand face down", () => {
     renderTable(view());
     expect(within(screen.getByTestId("hud-player_one")).getByText("Base damage 4 / 30")).toBeTruthy();
-    expect(within(screen.getByTestId("hud-player_two")).getByText("Hand 2 · Deck 40 · Discard 0")).toBeTruthy();
+    expect(within(screen.getByTestId("hud-player_two")).getByText("Hand 2")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Death Trooper, exhausted, 3 power, 3 HP, 1 damage" })).toBeTruthy();
     expect(screen.getByText("Your move")).toBeTruthy();
     expect(screen.getByText("AI plays Death Trooper")).toBeTruthy();

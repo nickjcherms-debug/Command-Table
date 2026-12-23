@@ -95,9 +95,12 @@
   },
   "dock": {
     "inkwell": "Inkwell",
-    "inkReady": "{{available}} of {{total}} ready",
     "inkPick": "Pick a highlighted card in your hand to ink it",
     "inkNone": "No card can be inked right now",
-    "loreOf": "of {{goal}} lore"
+    "ready": "Ready",
+    "exerted": "Exerted",
+    "deck": "Deck",
+    "discard": "Discard",
+    "close": "Close"
   }
 }

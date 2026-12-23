@@ -1,6 +1,8 @@
-import { type ReactNode, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { MatchScene } from "../../shared/table/MatchScene";
+import { ActionDock, ConcedeButton, panel, Pile, Pips, primaryButton, quietButton } from "../../shared/table/tableKit";
 import type { ActionKind, ActionView, CardInfo, CardView, PlayerView, Seat, SeatView } from "../engine/types";
 import { GundamCard } from "./GundamCard";
 
@@ -19,15 +21,13 @@ const FLOW_KINDS = new Set<ActionKind>(["passActionStep", "passBattleAction", "p
 const CARD_KINDS = new Set<ActionKind>(["deployUnit", "deployBase", "playCommand", "assignPilot", "playCommandAsPilot", "enterBattle", "declareBlock", "activateAbility"]);
 
 /**
- * The Gundam table: both players' shields, resources and counts in the margin,
- * each side's base and units, the battle between them, your resource area and
- * hand along the bottom, and the picked card with its actions on the right.
+ * The Gundam table as a cockpit: a console per player with shields, base and
+ * resources, both battle areas on the radar between them, and your hand below.
  * Display only: every number and every action comes from the engine's view.
  */
 export function GundamTable({ view, names, cards, rejection, onAct, onConcede }: GundamTableProps) {
   const { t } = useTranslation("gundam");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [confirmingConcede, setConfirmingConcede] = useState(false);
   const me = view.seat;
   const other: Seat = me === "player_one" ? "player_two" : "player_one";
   const you = view.players[me];
@@ -86,7 +86,8 @@ export function GundamTable({ view, names, cards, rejection, onAct, onConcede }:
   const leadOf = (action: ActionView) => (CARD_KINDS.has(action.kind) ? action.cardIds[0] : undefined);
   const actionableIds = new Set(cardActions.flatMap((action) => leadOf(action) ?? []));
   const forSelected = selectedId ? cardActions.filter((action) => leadOf(action) === selectedId) : [];
-  const others = cardActions.filter((action) => !forSelected.includes(action));
+  // Moves no card on the table leads to: listed on their own.
+  const others = cardActions.filter((action) => !byId.has(leadOf(action) ?? ""));
   const selectedCard = selectedId ? byId.get(selectedId) : undefined;
   const selectedInfo = selectedCard ? cards[selectedCard.cardId] : undefined;
   const promptInfo = view.prompt?.sourceCardId ? cards[view.prompt.sourceCardId] : undefined;
@@ -119,167 +120,136 @@ export function GundamTable({ view, names, cards, rejection, onAct, onConcede }:
 
   const combat = view.combat;
 
-  return (
-    <div data-testid="gundam-table" className="mx-auto flex max-w-[1500px] flex-col gap-3 px-2 py-3 sm:px-4">
-      <div className="grid gap-3 lg:grid-cols-[220px_minmax(0,1fr)_300px]">
-        <aside className="order-1 flex flex-col gap-3 rounded-xl border border-[#2b5d99]/40 bg-[#0b1626]/80 p-3 sm:flex-row lg:order-none lg:flex-col lg:justify-between">
-          <Plate player={them} name={names[other]} active={view.turnSeat === other} deciding={view.actor === other} />
-          <div className="flex flex-col items-center gap-1 text-center">
-            <span className="text-xs text-[#e6eef8]/70">{t("status.turn", { turn: view.turn, name: view.turnSeat ? names[view.turnSeat] : "—" })}</span>
-            {view.phase && <span className="text-xs text-[#e6eef8]/50">{[view.phase, view.step].filter(Boolean).join(" · ")}</span>}
-            <strong role="status" className="font-display text-xl text-[#7cc4ff]">{status}</strong>
-            {view.ended && view.endReason && <span className="text-xs text-[#e6eef8]/70">{view.endReason}</span>}
-          </div>
-          <Plate player={you} name={names[me]} active={view.turnSeat === me} deciding={view.actor === me} />
-        </aside>
-
-        <main className="order-3 flex min-w-0 flex-col gap-2 lg:order-none">
-          <Side label={t("zone.theirSide", { name: names[other] })} player={them} slot={slot} />
-
-          <section aria-label={t("zone.battle")} className="flex min-h-[110px] flex-wrap items-center gap-3 rounded-xl border border-[#2b5d99]/50 bg-[#13243a]/60 px-3 py-2">
-            <span className="text-xs uppercase tracking-wide text-[#7cc4ff]">{combat ? t("zone.battleStage", { stage: combat.stage }) : t("zone.noBattle")}</span>
-            {combat && (
-              <span className="flex items-center gap-2 text-sm">
-                {byId.get(combat.attacker) && slot(byId.get(combat.attacker)!, "md")}
-                <span>
-                  {combat.target === "direct"
-                    ? t("combat.direct", { card: nameOf(combat.attacker) })
-                    : t("combat.versus", { card: nameOf(combat.attacker), target: nameOf(combat.target) })}
-                  {combat.blocker && <span className="block text-[#e6eef8]/70">{t("combat.blocked", { card: nameOf(combat.blocker) })}</span>}
-                </span>
-              </span>
-            )}
-          </section>
-
-          <Side label={t("zone.yourSide")} player={you} slot={slot} />
-
-          <section aria-label={t("zone.yourHand")} className="flex min-h-[150px] items-center gap-2 overflow-x-auto rounded-xl border border-[#2b5d99]/40 bg-[#0b1626]/80 px-2 py-2">
-            {you.hand.length === 0 && <span className="text-xs text-[#e6eef8]/40">{t("zone.yourHand")}</span>}
-            {you.hand.map((card) => slot(card, "lg"))}
-          </section>
-        </main>
-
-        <aside className="order-2 flex flex-col gap-3 rounded-xl border border-[#2b5d99]/40 bg-[#0b1626]/80 p-3 lg:order-none">
-          {rejection && <p role="alert" className="rounded bg-red-900/60 px-3 py-2 text-sm">{t("status.rejected", { reason: rejection })}</p>}
-
-          {view.prompt && view.actor === me && (
-            <div className="rounded border border-[#7cc4ff]/60 p-2 text-sm">
-              {promptInfo && <h2 className="font-display text-base text-[#7cc4ff]">{promptInfo.name}</h2>}
-              <p className="whitespace-pre-line">{view.prompt.text}</p>
-            </div>
-          )}
-
-          {flow.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {flow.map((action) => (
-                <button
-                  key={action.index}
-                  type="button"
-                  onClick={() => run(action)}
-                  className="min-h-11 flex-1 rounded bg-[#1f4e8c] px-3 font-semibold text-[#e6eef8] hover:bg-[#2763ad]"
-                >
-                  {label(action)}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {selectedCard ? (
-            <div className="text-sm">
-              <h2 className="font-display text-lg text-[#7cc4ff]">{selectedInfo?.name ?? t("card.unknown")}</h2>
-              {selectedInfo && (
-                <p className="text-[#e6eef8]/80">
-                  {[
-                    t(`type.${selectedInfo.type}`, { defaultValue: selectedInfo.type }),
-                    selectedInfo.level !== undefined ? t("stat.level", { n: selectedInfo.level }) : null,
-                    selectedInfo.cost !== undefined ? t("stat.cost", { n: selectedInfo.cost }) : null,
-                    selectedCard.ap !== undefined ? t("stat.ap", { n: selectedCard.ap }) : null,
-                    selectedCard.hp !== undefined ? t("stat.hp", { n: selectedCard.hp }) : null,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
-              )}
-              {selectedCard.keywords.length > 0 && <p className="text-[#7cc4ff]">{selectedCard.keywords.join(" · ")}</p>}
-              {selectedInfo?.text && <p className="mt-1 whitespace-pre-line">{selectedInfo.text}</p>}
-            </div>
-          ) : (
-            view.actor === me && actionableIds.size > 0 && <p className="text-sm text-[#e6eef8]/70">{t("action.pickCard")}</p>
-          )}
-
-          {forSelected.length > 0 && <ActionList actions={forSelected} label={label} onRun={run} title={t("action.forCard")} />}
-          {others.length > 0 && <ActionList actions={others} label={label} onRun={run} title={t("action.all")} scroll />}
-
-          <div className="flex justify-end lg:mt-auto">
-            {!view.ended && (
-              <button
-                type="button"
-                onClick={() => (confirmingConcede ? onConcede() : setConfirmingConcede(true))}
-                onBlur={() => setConfirmingConcede(false)}
-                className={`min-h-11 rounded px-3 text-sm ${confirmingConcede ? "bg-red-800 text-white" : "text-[#e6eef8]/70 hover:text-white"}`}
-              >
-                {t(confirmingConcede ? "action.confirmConcede" : "action.concede")}
-              </button>
-            )}
-          </div>
-        </aside>
+  const playerConsole = (player: PlayerView) => (
+    <div data-testid={`hud-${player.seat}`} className={`${panel} flex flex-wrap items-start gap-x-4 gap-y-1.5 p-2 text-xs lg:w-60 lg:shrink-0 lg:p-3 ${view.turnSeat === player.seat ? "border-(--m-accent)" : ""}`}>
+      <p className="basis-full truncate text-sm font-bold">
+        {names[player.seat]}
+        {view.actor === player.seat && <span className="ml-2 text-xs text-(--m-accent)">{t("hud.deciding")}</span>}
+      </p>
+      <div className="flex flex-col gap-1">
+        <Pips ready={player.shieldCount} total={Math.max(player.shieldCount, 6)} label={t("hud.shieldsLabel", { n: player.shieldCount })} className="h-7 w-4 -skew-x-12 rounded-xs lg:h-8 lg:w-5" />
+        <span aria-hidden="true" className="font-bold">{t("hud.shieldsLabel", { n: player.shieldCount })}</span>
+      </div>
+      <div role="group" aria-label={t("zone.base")} className="flex gap-1">
+        {player.base.length === 0 ? <span className="grid aspect-[5/7] w-(--m-pile) place-items-center rounded-md border border-dashed border-(--m-line)">{t("zone.base")}</span> : player.base.map((card) => slot(card, "sm"))}
+      </div>
+      <div className="flex flex-col gap-1">
+        <span className="font-bold">{t("zone.resources")}</span>
+        <Pips ready={player.resources.filter((card) => !card.exhausted).length} total={player.resourceCount} label={t("hud.resources", { n: player.resourceCount, deck: player.resourceDeckCount })} className="h-4 w-3 rounded-xs" />
+        <span>{t("hud.resources", { n: player.resourceCount, deck: player.resourceDeckCount })}</span>
       </div>
     </div>
   );
-}
+  const piles = (player: PlayerView) => (
+    <div className="flex gap-3 lg:w-60 lg:shrink-0 lg:justify-center">
+      <Pile label={t("zone.deck")} count={player.deckCount} />
+      <Pile label={t("zone.trash")} count={player.trashCount} />
+      {player.seat !== me && <Pile label={t("zone.hand")} count={player.handCount} />}
+    </div>
+  );
+  // A paired pilot is named on its unit; it takes no slot of its own unless it can act.
+  const paired = new Set([...you.battlefield, ...them.battlefield].map((card) => card.pilotId));
+  const units = (player: PlayerView) => {
+    const shown = player.battlefield.filter((card) => !paired.has(card.id) || actionableIds.has(card.id));
+    return (
+    <div role="group" aria-label={t("zone.units")} className="flex min-w-0 flex-1 items-center justify-center-safe gap-1.5 overflow-x-auto rounded-xl border border-(--m-line) bg-(--m-zone) p-2 sm:gap-3">
+      {shown.map((card) => slot(card, "md"))}
+      {Array.from({ length: Math.max(0, 6 - shown.length) }, (_, i) => <span key={i} aria-hidden="true" className="aspect-[5/7] w-(--m-card) shrink-0 rounded-md border border-dashed border-(--m-line)" />)}
+    </div>
+    );
+  };
+  const usable = view.actor === me ? you.resources.filter((card) => actionableIds.has(card.id)) : [];
 
-function ActionList({ actions, label, onRun, title, scroll = false }: { actions: ActionView[]; label: (action: ActionView) => string; onRun: (action: ActionView) => void; title: string; scroll?: boolean }) {
+  const sheet = (view.prompt && view.actor === me) || selectedCard || others.length > 0 ? (
+    <>
+      {view.prompt && view.actor === me && (
+        <div className="text-sm">
+          {promptInfo && <h2 className="pr-10 font-display text-base text-(--m-accent)">{promptInfo.name}</h2>}
+          <p className="whitespace-pre-line pr-10">{view.prompt.text}</p>
+        </div>
+      )}
+      {selectedCard && (
+        <div className="text-sm">
+          <h2 className="pr-10 font-display text-lg text-(--m-accent)">{selectedInfo?.name ?? t("card.unknown")}</h2>
+          {selectedInfo && (
+            <p className="text-(--m-dim)">
+              {[
+                t(`type.${selectedInfo.type}`, { defaultValue: selectedInfo.type }),
+                selectedInfo.level !== undefined ? t("stat.level", { n: selectedInfo.level }) : null,
+                selectedInfo.cost !== undefined ? t("stat.cost", { n: selectedInfo.cost }) : null,
+                selectedCard.ap !== undefined ? t("stat.ap", { n: selectedCard.ap }) : null,
+                selectedCard.hp !== undefined ? t("stat.hp", { n: selectedCard.hp }) : null,
+              ].filter(Boolean).join(" · ")}
+            </p>
+          )}
+          {selectedCard.keywords.length > 0 && <p className="text-(--m-accent)">{selectedCard.keywords.join(" · ")}</p>}
+          {selectedInfo?.text && <p className="mt-1 whitespace-pre-line">{selectedInfo.text}</p>}
+        </div>
+      )}
+      {forSelected.length > 0 && <ActionList actions={forSelected} label={label} onRun={run} title={t("action.forCard")} />}
+      {others.length > 0 && <ActionList actions={others} label={label} onRun={run} title={t("action.all")} />}
+    </>
+  ) : null;
+
   return (
-    <section aria-label={title}>
-      <h3 className="mb-1 text-xs uppercase tracking-wide text-[#7cc4ff]">{title}</h3>
-      <ul className={`flex flex-col gap-1.5 ${scroll ? "max-h-[45vh] overflow-y-auto pr-1" : ""}`}>
-        {actions.map((action) => (
-          <li key={action.index}>
-            <button
-              type="button"
-              onClick={() => onRun(action)}
-              className="min-h-11 w-full rounded border border-[#2b5d99]/70 px-3 py-1.5 text-left text-sm hover:bg-[#1f4e8c]/30"
-            >
-              <span className="line-clamp-2">{label(action)}</span>
-            </button>
-          </li>
+    <MatchScene scene="gundam" testId="gundam-table" className="gap-2 lg:justify-between">
+      <section aria-label={t("zone.theirSide", { name: names[other] })} className="flex flex-col gap-2 lg:flex-row-reverse lg:items-center">
+        {playerConsole(them)}
+        {units(them)}
+        {piles(them)}
+      </section>
+
+      <section aria-label={t("zone.battle")} className="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-lg bg-(--m-accent) px-3 py-1.5 text-center text-sm font-semibold text-(--m-on-accent)">
+        <span>{t("status.turn", { turn: view.turn, name: view.turnSeat ? names[view.turnSeat] : "—" })}{view.phase && ` · ${[view.phase, view.step].filter(Boolean).join(" · ").replaceAll("-", " ")}`}</span>
+        <strong role="status" className="text-base">{status}</strong>
+        {view.ended && view.endReason && <span>{view.endReason}</span>}
+        {combat && (
+          <span>
+            {combat.target === "direct"
+              ? t("combat.direct", { card: nameOf(combat.attacker) })
+              : t("combat.versus", { card: nameOf(combat.attacker), target: nameOf(combat.target) })}
+            {combat.blocker && ` · ${t("combat.blocked", { card: nameOf(combat.blocker) })}`}
+          </span>
+        )}
+      </section>
+      {rejection && <p role="alert" className="mx-auto rounded bg-red-900 px-3 py-2 text-sm text-white">{t("status.rejected", { reason: rejection })}</p>}
+
+      <section aria-label={t("zone.yourSide")} className="flex flex-col-reverse gap-2 lg:flex-row lg:items-center">
+        {playerConsole(you)}
+        {units(you)}
+        {piles(you)}
+      </section>
+
+      <div className="flex flex-col gap-2 lg:mr-[18rem] lg:flex-row lg:items-end">
+        {!view.ended && <div className="order-last lg:order-first"><ConcedeButton label={t("action.concede")} confirmLabel={t("action.confirmConcede")} onConcede={onConcede} /></div>}
+        <section aria-label={t("zone.yourHand")} className="flex min-w-0 flex-1 overflow-x-auto px-1 pb-1 pt-2">
+          <span className="mx-auto flex gap-1.5">
+            {you.hand.map((card) => slot(card, "lg"))}
+            {/* a resource with an action of its own (an EX Resource) must be reachable */}
+            {usable.map((card) => slot(card, "sm"))}
+          </span>
+        </section>
+      </div>
+
+      <ActionDock sheet={sheet} closeLabel={t("close")} onClose={selectedCard ? () => setSelectedId(null) : undefined}>
+        {!sheet && view.actor === me && actionableIds.size > 0 && <p className="basis-full rounded-lg bg-(--m-chip) px-3 py-2 text-xs">{t("action.pickCard")}</p>}
+        {flow.map((action, i) => (
+          <button key={action.index} type="button" onClick={() => run(action)} className={`${i === 0 && !sheet ? primaryButton : quietButton} flex-1`}>{label(action)}</button>
         ))}
-      </ul>
-    </section>
+      </ActionDock>
+    </MatchScene>
   );
 }
 
-function Plate({ player, name, active, deciding }: { player: PlayerView; name: string; active: boolean; deciding: boolean }) {
-  const { t } = useTranslation("gundam");
+function ActionList({ actions, onRun, label, title }: { actions: ActionView[]; onRun: (action: ActionView) => void; label: (action: ActionView) => string; title: string }) {
   return (
-    <div data-testid={`hud-${player.seat}`} className={`flex flex-1 flex-col gap-0.5 rounded-lg border p-2 text-sm ${active ? "border-[#7cc4ff]" : "border-[#2b5d99]/40"}`}>
-      <span className="font-display text-base text-[#e6eef8]">
-        {name}
-        {deciding && <span className="ml-2 text-xs text-[#e6eef8]/70">{t("hud.deciding")}</span>}
-      </span>
-      <span className="text-2xl font-bold tabular-nums text-[#7cc4ff]" aria-label={t("hud.shieldsLabel", { n: player.shieldCount })}>
-        {player.shieldCount}
-        <span aria-hidden="true" className="ml-1 text-sm font-normal text-[#e6eef8]/70">⛨</span>
-      </span>
-      <span className="text-xs text-[#e6eef8]/80">{t("hud.resources", { n: player.resourceCount, deck: player.resourceDeckCount })}</span>
-      <span className="text-xs text-[#e6eef8]/70">{t("hud.counts", { hand: player.handCount, deck: player.deckCount, trash: player.trashCount })}</span>
-    </div>
-  );
-}
-
-function Side({ label, player, slot }: { label: string; player: PlayerView; slot: (card: CardView, size?: "sm" | "md" | "lg") => ReactNode }) {
-  const { t } = useTranslation("gundam");
-  const group = (title: string, content: ReactNode, empty: boolean) => (
-    <div className="flex flex-col gap-1">
-      <span className="text-[10px] uppercase tracking-wide text-[#e6eef8]/50">{title}</span>
-      <div className="flex min-h-[90px] items-center gap-2">{empty ? <span className="text-xs text-[#e6eef8]/30">—</span> : content}</div>
-    </div>
-  );
-  return (
-    <section aria-label={label} className="flex flex-wrap items-start gap-4 overflow-x-auto rounded-xl border border-[#2b5d99]/30 bg-[#0e1a2b]/80 px-3 py-2">
-      {group(t("zone.base"), player.base.map((card) => slot(card, "sm")), player.base.length === 0)}
-      {group(t("zone.units"), player.battlefield.map((card) => slot(card, "md")), player.battlefield.length === 0)}
-      {group(t("zone.resources"), player.resources.map((card) => slot(card, "sm")), player.resources.length === 0)}
+    <section aria-label={title} className="flex flex-col gap-1.5">
+      <h3 className="text-xs font-bold text-(--m-dim)">{title}</h3>
+      {actions.map((action) => (
+        <button key={action.index} type="button" onClick={() => onRun(action)} title={label(action)} className={`${quietButton} py-1.5 text-left`}>
+          <span className="line-clamp-2">{label(action)}</span>
+        </button>
+      ))}
     </section>
   );
 }

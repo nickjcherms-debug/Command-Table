@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { getCatalog, loadOnePieceCards } from "./catalogProvider";
 
-/** The card list for the page: the demo cards at once, the real list when it arrives. */
+/** The card list for the page; empty until it arrives. */
 export function useOnePieceCatalog() {
   const [cards, setCards] = useState(getCatalog);
   useEffect(() => {
