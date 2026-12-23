@@ -196,7 +196,7 @@ export function checkRules(engine) {
     return seat;
   };
   while (view(session.actor()).actions[0].kind === "chooseJoKenPo") act("chooseJoKenPo", (a) => a.label.includes(session.actor() === "player_one" ? "rock" : "scissors"));
-  const first = act("chooseFirstPlayer", (a) => a.targetId === "south");
+  const first = act("chooseFirstPlayer", (a) => a.targetId === "player_one");
   const second = engine.SEATS.find((seat) => seat !== first);
   while (view(session.actor()).status === "setup") act(view(session.actor()).actions.some((a) => a.kind === "keepHand") ? "keepHand" : "startGame");
 
