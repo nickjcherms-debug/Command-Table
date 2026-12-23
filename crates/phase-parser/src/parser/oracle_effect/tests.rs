@@ -114160,7 +114160,9 @@ fn die_exile_rider_after_single_target_damage_tracks_damage() {
         matches!(
             &*rider.effect,
             Effect::AddTargetReplacement {
-                target: TargetFilter::TrackedSet { id: TrackedSetId(0) },
+                target: TargetFilter::TrackedSet {
+                    id: TrackedSetId(0)
+                },
                 ..
             }
         ),
