@@ -17,7 +17,7 @@ import { getAllCardsSync, getLorcanaCardCatalogSync } from "@tcg/lorcana-cards/c
 import { createInMemoryTransportPair } from "#lorcana-core";
 import { buildAutomatedActionMoveRequest } from "#lorcana-move-adapter";
 import type { AutomatedActionCandidate } from "#lorcana-automation-types";
-import { answerParams, openChoices, openOptions, type Choice, type ChoiceAnswer } from "./choice";
+import { answerParams, firstAnswer, openChoices, openOptions, type Choice, type ChoiceAnswer } from "./choice";
 
 /**
  * One legal action for a person, as the engine's planner enumerates it (costs
@@ -28,6 +28,8 @@ export type LorcanaAction = AutomatedActionCandidate;
 export interface SeatDecision {
   /** Every legal action the engine enumerates for this seat right now, without targets. */
   actions: LorcanaAction[];
+  /** How many actions the AI's planner found. */
+  planned: number;
   /** The card's words for the actions that take one of its options. */
   labels: Map<LorcanaAction, string>;
   /** The engine's open questions to this seat: what to target, discard or arrange. */
@@ -101,6 +103,7 @@ function personActions(candidates: LorcanaAction[], asked: Set<string>): Lorcana
     if (asked.has("bagId" in candidate ? candidate.bagId : "effectId" in candidate ? candidate.effectId : "")) continue;
     const action = { ...candidate };
     if ("targets" in action) delete action.targets;
+    if ("destinations" in action) delete action.destinations;
     const key = JSON.stringify(action);
     if (!actions.has(key)) actions.set(key, action);
   }
@@ -163,6 +166,12 @@ export class LorcanaSession {
   stepBot(): { acted: boolean; conceded: boolean } {
     const actor = this.actor();
     if (!actor || !this.isBot(actor)) return { acted: false, conceded: false };
+    // The AI concedes over an effect its planner has no answer for: give the first answer that fits.
+    const open = this.decision(actor);
+    if (open?.planned === 0 && open.choices[0]) {
+      return { acted: this.choose(actor, open.choices[0].id, firstAnswer(open.choices[0]), this.server.getStateID()).success, conceded: false };
+    }
+    if (open?.planned === 0 && open.actions[0]) return { acted: this.act(actor, open.actions[0]).success, conceded: false };
     const seat = this.config.seats[SEATS.indexOf(actor)] as Extract<SeatConfig, { kind: "bot" }>;
     const strategy = this.server.resolveAutomatedActionStrategyForPlayer(
       BOT_STRATEGY[seat.level],
@@ -188,7 +197,7 @@ export class LorcanaSession {
     const asked = new Set([...choices, ...options].map((question) => question.id));
     const actions = [...options.map((option) => option.action), ...personActions(candidates, asked)];
     const labels = new Map(options.flatMap(({ action, label }) => (label ? [[action, label] as const] : [])));
-    const decision = { actions, labels, choices, canPassTurn };
+    const decision = { planned: candidates.length, actions, labels, choices, canPassTurn };
     this.#decision = { stateId, seat, decision };
     return decision;
   }

@@ -89,7 +89,9 @@ function choiceFor(board: LorcanaProjectedBoardView, seat: PlayerId, id: string)
   // Nothing (or too little) to choose: the planner's own action lets the effect fizzle.
   if (prompt.autoRejected || steps.some((list, i) => i < prompt.minSelections && list.length === 0) || new Set(steps.flat()).size < prompt.minSelections) return undefined;
   const roles = prompt.slots?.filter((slot) => !slot.autoResolved).map((slot) => slot.key);
-  return { ...base, kind: discard ? "discard" : "target", min: prompt.minSelections, max, candidates: steps, roles };
+  // Moving to a location counts only characters in its minimum, but needs the location too.
+  const min = prompt.expectedSlottedKind === "move-to-location" ? Math.max(prompt.minSelections, roles!.length) : prompt.minSelections;
+  return { ...base, kind: discard ? "discard" : "target", min, max, candidates: steps, roles };
 }
 
 /** The questions `seat` may answer now. Triggered abilities can be answered in any order. */
@@ -105,16 +107,40 @@ export function openChoices(board: LorcanaProjectedBoardView, seat: PlayerId): C
 }
 
 /**
- * "You may" and "choose one" questions, every answer as an action. The planner leaves
- * out answers it cannot plan, sometimes all of them.
+ * "You may" and "choose one" questions, every answer as an action, and triggered
+ * abilities that ask nothing until they start. The planner leaves out what it cannot
+ * plan, sometimes everything, and fills in the rest of the answer itself.
  */
 export function openOptions(board: LorcanaProjectedBoardView, seat: PlayerId): { id: string; action: AutomatedActionCandidate; label?: string }[] {
-  return openEntries(board, seat).flatMap(({ origin, requestId: id, selectionContext: asks }) => {
+  const starts = board.pendingEffects.length > 0 || board.pendingChoice ? [] : board.bagEffects
+    .filter(({ chooserId, selectionContext: asks }) => chooserId === seat && (!asks || (asks.kind === "discard-choice" && asks.minSelections === 0)))
+    .map(({ id }) => ({ id, action: { family: "resolveBag" as const, bagId: id } }));
+  const answers = openEntries(board, seat).flatMap(({ origin, requestId: id, selectionContext: asks }) => {
     const effect = origin === "bag" ? { family: "resolveBag" as const, bagId: id } : { family: "resolveEffect" as const, effectId: id };
     if (asks.kind === "optional-selection") return [true, false].map((resolveOptional) => ({ id, action: { ...effect, resolveOptional } }));
     if (asks.kind !== "choice-selection") return [];
     return asks.options.filter((option) => option.legal).map(({ index, label }) => ({ id, label, action: { ...effect, choiceIndex: index } }));
   });
+  return [...starts, ...answers];
+}
+
+/** An answer that fits: as few cards as allowed, the first ones offered. */
+export function firstAnswer({ looked, min, candidates }: Choice): ChoiceAnswer {
+  if (!looked) {
+    const picks = Array<string | undefined>(min).fill(undefined);
+    const offered = (i: number) => candidates[i] ?? candidates[0]!;
+    // The pick with the fewest cards to choose from goes first, so another pick does not take its only card.
+    for (const i of [...picks.keys()].sort((a, b) => offered(a).length - offered(b).length)) picks[i] = offered(i).find((id) => !picks.includes(id));
+    return picks.includes(undefined) ? { decline: true } : { picks: picks as string[] };
+  }
+  const left = new Set(looked.cardIds);
+  const take = (place: ChoicePlace, limit?: number) => {
+    const cardIds = place.cardIds.filter((id) => left.has(id)).slice(0, limit);
+    for (const id of cardIds) left.delete(id);
+    return { id: place.id, cardIds };
+  };
+  const chosen = looked.places.filter((place) => !place.remainder).map((place) => take(place, place.min));
+  return { places: [...chosen, ...looked.places.filter((place) => place.remainder).map((place) => take(place, place.max ?? undefined))] };
 }
 
 /** The engine move for an answer, or why the answer does not fit the question. */

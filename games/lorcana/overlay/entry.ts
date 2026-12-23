@@ -7,3 +7,4 @@ export type { BotLevel, DeckCheck, LorcanaAction, Seat, SeatConfig, SeatDecision
 export { seatView } from "./view";
 export type { ActionView, CardView, ChoiceView, PlayerView, SeatView } from "./view";
 export type { Choice, ChoiceAnswer, ChoicePlace } from "./choice";
+export { firstAnswer } from "./choice";

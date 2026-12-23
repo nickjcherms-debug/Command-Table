@@ -162,27 +162,6 @@ function checkMatch(label, result) {
   if (!result.winner) throw new Error(`${label}: the match ended without a winner`);
 }
 
-// An answer that fits a question: the fewest cards from those offered, starting at a random one.
-function fittingAnswer(choice, random) {
-  if (choice.looked) {
-    const left = new Set(choice.looked.cardIds);
-    const take = (place, limit) => {
-      const cardIds = place.cardIds.filter((id) => left.has(id)).slice(0, limit);
-      for (const id of cardIds) left.delete(id);
-      return { id: place.id, cardIds };
-    };
-    const { places } = choice.looked;
-    const picked = places.filter((place) => !place.remainder).map((place) => take(place, place.min));
-    return { places: [...picked, ...places.filter((place) => place.remainder).map((place) => take(place))] };
-  }
-  const picks = [];
-  for (let i = 0; i < choice.min; i += 1) {
-    const offered = (choice.candidates[i] ?? choice.candidates[0]).filter((id) => !picks.includes(id));
-    picks.push(offered[random(offered.length)]);
-  }
-  return { picks };
-}
-
 // A person (seat one) who picks a seeded-random legal action, or ends the turn,
 // against a bot. Checks that the person's client sees the same state as the
 // server after every move and never sees the bot's hand.
@@ -205,7 +184,7 @@ function playPersonMatch(engine, decks) {
       if (!view.actions) throw new Error("the person's turn has no decision");
       if (view.choices.length > 0) {
         const choice = view.choices[random(view.choices.length)];
-        const answered = session.choose(actor, choice.id, fittingAnswer(choice, random), view.stateId);
+        const answered = session.choose(actor, choice.id, engine.firstAnswer(choice), view.stateId);
         if (!answered.success) throw new Error(`the engine refused an answer it offered: ${answered.error} ${JSON.stringify(choice)}`);
         actions += 1;
         continue;
@@ -293,7 +272,7 @@ function checkDeadEnds(engine) {
       }
       const { canPassTurn, choices, stateId } = engine.seatView(session, actor);
       const result = canPassTurn ? session.passTurn(actor)
-        : choices[0] ? session.choose(actor, choices[0].id, fittingAnswer(choices[0], () => 0), stateId)
+        : choices[0] ? session.choose(actor, choices[0].id, engine.firstAnswer(choices[0]), stateId)
         : session.actAt(actor, 0, stateId);
       if (!result.success) throw new Error(`dead ends: match ${n} offered nothing to do: ${result.error}`);
     }
@@ -325,7 +304,7 @@ function checkChoices(engine) {
         continue;
       }
       if (engine.seatView(session, other).choices.length > 0) throw new Error("choices: the other seat sees the question");
-      const answer = fittingAnswer(choice, random);
+      const answer = engine.firstAnswer(choice);
       const refused = (label, result) => {
         if (result.success) throw new Error(`choices: ${label} was accepted`);
       };
