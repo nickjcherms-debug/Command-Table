@@ -262,6 +262,13 @@ function Side({ label, player, slot, mine = false }: { label: string; player: Pl
       {group(t("zone.arsenal"), player.arsenal.map((card, i) => slot(card, "sm", card?.id ?? `ar${i}`)), player.arsenal.length === 0)}
       {group(t("zone.pitch"), player.pitch.map((card, i) => slot(card, "sm", card?.id ?? `p${i}`)), player.pitch.length === 0)}
       {group(
+        `${t("zone.banished", { defaultValue: "Banished" })} · ${player.banished.length}`,
+        <div className="flex max-w-[min(70vw,22rem)] gap-2 overflow-x-auto">
+          {player.banished.map((card, i) => slot(card, "sm", card?.id ?? `banished-${i}`))}
+        </div>,
+        player.banished.length === 0,
+      )}
+      {group(
         t("zone.graveyard"),
         player.graveyard.length > 0 ? slot(player.graveyard[player.graveyard.length - 1]!, "sm", "grave-top") : null,
         player.graveyard.length === 0,
