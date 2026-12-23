@@ -892,3 +892,67 @@ fn rampage_scales_with_extra_blockers_until_cleanup() {
         }
     }
 }
+
+// CR 601.2c: inspect the legal targets before announcing a selection.
+// Each positive case has a near miss on the same battlefield.
+#[test]
+fn destroy_spells_preserve_alternative_target_qualifiers() {
+    use engine::types::keywords::Keyword;
+
+    for name in ["Wallop", "Radiant Strike"] {
+        let text = if name == "Wallop" {
+            "Destroy target blue or black creature with flying."
+        } else {
+            "Destroy target artifact or tapped creature."
+        };
+        let mut s = GameScenario::new();
+        s.at_phase(Phase::PreCombatMain);
+        let blue = s
+            .add_creature(P1, "Blue flyer", 2, 2)
+            .with_keyword(Keyword::Flying)
+            .with_color(vec![ManaColor::Blue])
+            .id();
+        let black = s
+            .add_creature(P1, "Black flyer", 2, 2)
+            .with_keyword(Keyword::Flying)
+            .with_color(vec![ManaColor::Black])
+            .id();
+        let red = s
+            .add_creature(P1, "Red flyer", 2, 2)
+            .with_keyword(Keyword::Flying)
+            .with_color(vec![ManaColor::Red])
+            .id();
+        let ground = s
+            .add_creature(P1, "Ground", 2, 2)
+            .with_color(vec![ManaColor::Blue])
+            .id();
+        let rock = s.add_artifact_from_oracle(P1, "Rock", "").id();
+        let spell = s.add_spell_to_hand_from_oracle(P0, name, false, text).id();
+        let mut r = s.build();
+        r.state_mut().objects.get_mut(&ground).unwrap().tapped = true;
+        let card_id = r.state().objects[&spell].card_id;
+        r.act(GameAction::CastSpell {
+            object_id: spell,
+            card_id,
+            targets: vec![],
+            payment_mode: Default::default(),
+        })
+        .expect("cast with two available targets");
+        let WaitingFor::TargetSelection { target_slots, .. } = &r.state().waiting_for else {
+            panic!("{name}: expected target selection");
+        };
+        let legal = &target_slots[0].legal_targets;
+        let expected = if name == "Wallop" {
+            [blue, black]
+        } else {
+            [ground, rock]
+        };
+        for id in [blue, black, red, ground, rock] {
+            assert_eq!(
+                legal.contains(&TargetRef::Object(id)),
+                expected.contains(&id),
+                "{name}: {id:?}"
+            );
+        }
+    }
+}
