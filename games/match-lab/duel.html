@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relay Duel · CommandTable Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#10383f,transparent 55%),#080f19;color:#effbff;font:16px/1.48 system-ui}main{max-width:950px;margin:auto;padding:clamp(14px,4vw,42px)}header,.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+h1{font:600 36px Georgia;margin:0}h2{font-size:18px;margin:0 0 8px}small,.sub{color:#a8c2cf}small{letter-spacing:.14em;font-weight:700}p{margin:10px 0}section,details{background:#101f2c;border:1px solid #324554;border-radius:16px;padding:16px;margin:12px 0}section.active{border-color:#53dfc0;background:linear-gradient(100deg,#123e40,#102431)}button{color:#e8f9ff;background:#192d40;border:1px solid #476781;min-height:46px;padding:11px 14px;font:inherit;font-weight:600;border-radius:12px;text-align:left;cursor:pointer}button:hover,button:focus-visible{border-color:#83ffda;background:#21465b}button:focus-visible{outline:3px solid #ffdc91}button span{display:block;font-size:14px;font-weight:400;color:#c4dbe7;margin-top:5px}.gold{color:#ffdc91}.go{background:#8df3d4;color:#09212b}.go:hover,.go:focus-visible{background:#c3ffed}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,184px),1fr));gap:10px}.unit{display:inline-block;padding:8px 12px;border-left:3px solid #ffdc91;background:#071821;margin:5px 6px 0 0;border-radius:5px}.cover{text-align:center;padding:65px 14px}summary{cursor:pointer}strong{color:#83ffda}li{margin:4px 0}details{font-size:15px}#game{min-height:240px}
+</style>
+<main><header><div><small>COMMANDTABLE / LOCAL LAB</small><h1>Relay Duel</h1></div><button id="reset">New match</button></header>
+<p class="sub">Two players · Original training cards · Digimon mechanics study</p>
+<div id="game" aria-live="polite"></div>
+<details open><summary>How to play</summary><p>Break the three security cards, then attack once more to win. Deploy a seed, upgrade it and attack on your next turn. Each attack removes one security card. If its strength meets or beats your power, you lose the attacker.</p><p>At zero memory you can still act. Spend below zero and finish any target choice, then your opponent starts with the overspend. Passing gives them three. Each new turn readies your units and draws one card. An empty draw loses. Four units maximum per side.</p><p>Practice rules only. This match runs entirely on this device. No official deck or engine is loaded.</p></details></main>
+<script>
+/*BUNDLE*/
+let seed=27, session, seat,covered;
+const el=document.getElementById('game');
+function fresh(){session=Lab.practice(seed++);seat=0;covered=true;render()}
+document.getElementById('reset').onclick=()=>{if(confirm('Replace this match?'))fresh()};
+function button(label,fn,category='go',desc=''){
+ const b=document.createElement('button');b.textContent=label;b.className=category;b.onclick=fn;
+ if(desc){const s=document.createElement('span');s.textContent=desc;b.append(s)}return b;
+}
+function render(){
+ const f=session.read(seat),v=f.view;
+ if(covered&&!f.finished){
+ el.innerHTML='<section class="cover"><small>TURN '+v.turn+'</small><h2>Pass to Player '+(seat+1)+'</h2><p>Reveal only when you have the device.</p></section>';
+ el.firstChild.append(button('Show my hand',()=>{covered=false;render()}));return}
+ el.innerHTML='<div class="bar"><strong>Turn '+v.turn+' · Player '+(seat+1)+'</strong><b class="gold">Memory '+v.memory+'</b></div>';
+ for(const n of [1-seat,seat]){
+ const p=v.board[n];const box=document.createElement('section');if(n===seat)box.className='active';
+ box.innerHTML='<div class="bar"><b>Player '+(n+1)+'</b><span class="gold">Security '+p.guards+' / 3</span><span>Hand '+p.hand+' · Deck '+p.deck+'</span></div>';
+ for(const u of p.units){const d=document.createElement('div');d.className='unit';d.textContent='#'+u.id+(u.level===2?' Prism (+1 inherited)':' Seed')+' · '+u.power+' power · '+(u.spent?'Spent':u.born===v.turn?'New':'Ready');box.append(d)}
+ el.append(box)}
+ if(f.finished){el.insertAdjacentHTML('beforeend','<h2>Player '+(v.winner+1)+' wins</h2>');el.append(button('Play again',fresh))}
+ else{
+ el.insertAdjacentHTML('beforeend','<p class="sub">Your hand · '+(v.hand.map(c=>c.name).join(' / ')||'Empty')+'</p><h2>'+(v.pending?'Choose a target':'Legal actions')+'</h2>');
+ const grid=document.createElement('div');grid.className='grid';el.append(grid);
+ for(const m of v.moves)grid.append(button(m.label,async()=>{
+ const r=await session.play(seat,f.revision,m.id);if(!r.ok)return;
+ const next=session.read(seat).actor;if(next!==null&&next!==seat){covered=true;seat=next}render()
+ },m.id.startsWith('attack')?'gold':'',m.detail))}
+ el.insertAdjacentHTML('beforeend','<details><summary>Recent actions</summary><ol>'+v.events.map(t=>'<li>'+t+'</li>').join('')+'</ol></details>')
+}
+fresh();
+</script></html>
