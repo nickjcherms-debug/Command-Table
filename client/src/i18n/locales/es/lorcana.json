@@ -102,5 +102,35 @@
     "deck": "Mazo",
     "discard": "Descarte",
     "close": "Cerrar"
+  },
+  "choice": {
+    "title": "Qué elegir",
+    "pick": "Elige {{n}}",
+    "discard": "Cartas para descartar: {{n}}",
+    "confirm": "Confirmar ({{n}} de {{max}})",
+    "none": "No elegir nada",
+    "decline": "No usarlo",
+    "first": "Responder antes a {{card}}",
+    "look": "Elige adónde va cada carta",
+    "order": "Las cartas del mazo se numeran desde arriba. Toca en el orden que quieras.",
+    "done": "Listo",
+    "theirs": "del oponente",
+    "role": {
+      "from": "Quitar daño de",
+      "to": "Mover daño a",
+      "subject": "Personaje que se mueve",
+      "location": "Lugar de destino",
+      "chosenCard": "Personaje",
+      "banish": "Para desterrar",
+      "play": "Para jugar"
+    },
+    "place": {
+      "hand": "Mano",
+      "deck-top": "Encima del mazo",
+      "deck-bottom": "Fondo del mazo",
+      "discard": "Descarte",
+      "play": "Jugar",
+      "inkwell": "Tintero"
+    }
   }
 }

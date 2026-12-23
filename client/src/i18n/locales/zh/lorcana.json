@@ -102,5 +102,35 @@
     "deck": "牌库",
     "discard": "弃牌堆",
     "close": "关闭"
+  },
+  "choice": {
+    "title": "选择内容",
+    "pick": "选择 {{n}} 个",
+    "discard": "要弃掉的牌:{{n}} 张",
+    "confirm": "确认({{n}}/{{max}})",
+    "none": "不选择",
+    "decline": "不使用",
+    "first": "先处理 {{card}}",
+    "look": "选择每张牌的去向",
+    "order": "牌库中的牌从顶部开始编号。请按想要的顺序点按。",
+    "done": "完成",
+    "theirs": "对手的",
+    "role": {
+      "from": "从谁移走伤害",
+      "to": "伤害移到谁",
+      "subject": "要移动的角色",
+      "location": "目的地点",
+      "chosenCard": "角色",
+      "banish": "要放逐的牌",
+      "play": "要打出的牌"
+    },
+    "place": {
+      "hand": "手牌",
+      "deck-top": "牌库顶",
+      "deck-bottom": "牌库底",
+      "discard": "弃牌堆",
+      "play": "打出",
+      "inkwell": "墨水池"
+    }
   }
 }

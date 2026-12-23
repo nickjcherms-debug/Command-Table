@@ -1,5 +1,5 @@
 import type { DeckCheckResult } from "../../shared/decks/types";
-import type { MatchSnapshot, PrebuiltDeck, Seat, SeatSetup, WorkerMessage, WorkerRequest } from "./types";
+import type { ChoiceAnswer, MatchSnapshot, PrebuiltDeck, Seat, SeatSetup, WorkerMessage, WorkerRequest } from "./types";
 
 type RequestBody = WorkerRequest extends infer R ? (R extends { id: number } ? Omit<R, "id"> : never) : never;
 
@@ -58,6 +58,11 @@ export class LorcanaEngine {
   /** The mulligan: the cards put back, none to keep the hand. */
   alterHand(seat: Seat, cardIds: string[], stateId: number): Promise<boolean> {
     return this.request({ type: "alterHand", seat, cardIds, stateId });
+  }
+
+  /** Answers what an effect asks. */
+  choose(seat: Seat, choiceId: string, answer: ChoiceAnswer, stateId: number): Promise<boolean> {
+    return this.request({ type: "choose", seat, choiceId, answer, stateId });
   }
 
   pass(seat: Seat): Promise<boolean> {

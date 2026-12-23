@@ -102,5 +102,35 @@
     "deck": "Deck",
     "discard": "Ablage",
     "close": "Schließen"
+  },
+  "choice": {
+    "title": "Was wählen",
+    "pick": "Wähle {{n}}",
+    "discard": "Karten zum Abwerfen: {{n}}",
+    "confirm": "Bestätigen ({{n}} von {{max}})",
+    "none": "Nichts wählen",
+    "decline": "Nicht verwenden",
+    "first": "Zuerst {{card}} beantworten",
+    "look": "Wähle, wohin jede Karte kommt",
+    "order": "Karten auf deinem Deck sind von oben nummeriert. Tippe in der gewünschten Reihenfolge.",
+    "done": "Fertig",
+    "theirs": "gegnerisch",
+    "role": {
+      "from": "Schaden nehmen von",
+      "to": "Schaden verschieben auf",
+      "subject": "Zu bewegende Figur",
+      "location": "Zielort",
+      "chosenCard": "Figur",
+      "banish": "Zu verbannen",
+      "play": "Auszuspielen"
+    },
+    "place": {
+      "hand": "Hand",
+      "deck-top": "Oben aufs Deck",
+      "deck-bottom": "Unter das Deck",
+      "discard": "Ablage",
+      "play": "Ausspielen",
+      "inkwell": "Tintenfass"
+    }
   }
 }

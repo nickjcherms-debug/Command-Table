@@ -139,6 +139,7 @@ async function bundle() {
       "@tcg/lorcana-engine": join(engineSrc, "index.ts"),
       "@tcg/lorcana-cards/cards/sync": join(cardsSrc, "cards", "sync.ts"),
       "@tcg/lorcana-cards": join(cardsSrc, "index.ts"),
+      "@tcg/lorcana-interaction": join(packages, "lorcana-interaction", "src", "index.ts"),
       "#lorcana-core": join(engineSrc, "core", "index.ts"),
       "#lorcana-move-adapter": join(engineSrc, "automation", "move-adapter.ts"),
       "#lorcana-automation-types": join(engineSrc, "automation", "types.ts"),
@@ -161,6 +162,27 @@ function checkMatch(label, result) {
   if (!result.winner) throw new Error(`${label}: the match ended without a winner`);
 }
 
+// An answer that fits a question: the fewest cards from those offered, starting at a random one.
+function fittingAnswer(choice, random) {
+  if (choice.looked) {
+    const left = new Set(choice.looked.cardIds);
+    const take = (place, limit) => {
+      const cardIds = place.cardIds.filter((id) => left.has(id)).slice(0, limit);
+      for (const id of cardIds) left.delete(id);
+      return { id: place.id, cardIds };
+    };
+    const { places } = choice.looked;
+    const picked = places.filter((place) => !place.remainder).map((place) => take(place, place.min));
+    return { places: [...picked, ...places.filter((place) => place.remainder).map((place) => take(place))] };
+  }
+  const picks = [];
+  for (let i = 0; i < choice.min; i += 1) {
+    const offered = (choice.candidates[i] ?? choice.candidates[0]).filter((id) => !picks.includes(id));
+    picks.push(offered[random(offered.length)]);
+  }
+  return { picks };
+}
+
 // A person (seat one) who picks a seeded-random legal action, or ends the turn,
 // against a bot. Checks that the person's client sees the same state as the
 // server after every move and never sees the bot's hand.
@@ -181,6 +203,13 @@ function playPersonMatch(engine, decks) {
     } else {
       const view = engine.seatView(session, actor);
       if (!view.actions) throw new Error("the person's turn has no decision");
+      if (view.choices.length > 0) {
+        const choice = view.choices[random(view.choices.length)];
+        const answered = session.choose(actor, choice.id, fittingAnswer(choice, random), view.stateId);
+        if (!answered.success) throw new Error(`the engine refused an answer it offered: ${answered.error} ${JSON.stringify(choice)}`);
+        actions += 1;
+        continue;
+      }
       const choices = view.actions;
       // Mostly act, sometimes end the turn early, so turns keep moving.
       const pass = view.canPassTurn && (choices.length === 0 || random(4) === 0);
@@ -262,12 +291,59 @@ function checkDeadEnds(engine) {
         if (session.stepBot().conceded) throw new Error(`dead ends: the AI conceded match ${n}`);
         continue;
       }
-      const { canPassTurn, stateId } = engine.seatView(session, actor);
-      const result = canPassTurn ? session.passTurn(actor) : session.actAt(actor, 0, stateId);
+      const { canPassTurn, choices, stateId } = engine.seatView(session, actor);
+      const result = canPassTurn ? session.passTurn(actor)
+        : choices[0] ? session.choose(actor, choices[0].id, fittingAnswer(choices[0], () => 0), stateId)
+        : session.actAt(actor, 0, stateId);
       if (!result.success) throw new Error(`dead ends: match ${n} offered nothing to do: ${result.error}`);
     }
   }
   console.log("[lorcana] no dead ends: ok");
+}
+
+// What effects ask: the person's own cards are discarded, a looked-at card goes to the
+// hand they chose it for, wrong answers are refused, and the other seat sees no question.
+function checkChoices(engine) {
+  const lists = engine.PREBUILT_DECKS.map((deck) => deck.cards);
+  let rng = 11;
+  const random = (n) => ((rng = (rng * 1103515245 + 12345) % 2 ** 31), (rng >> 8) % n);
+  const seen = new Set();
+  // Card copies are dealt at random, so play until each kind of question came up.
+  for (let n = 0; seen.size < 3; n += 1) {
+    if (n === 30) throw new Error(`choices: only ${[...seen]} came up`);
+    const session = new engine.LorcanaSession({ seed: `choices-${n}`, decks: [lists[n % lists.length], lists[(n + 3) % lists.length]], seats: [{ kind: "human" }, { kind: "human" }] });
+    for (let step = 0; !session.winner() && step < 1500; step += 1) {
+      const seat = session.actor();
+      const other = engine.SEATS.find((s) => s !== seat);
+      const view = engine.seatView(session, seat);
+      const choice = view.choices[0];
+      if (!choice) {
+        const pass = view.canPassTurn && (view.actions.length === 0 || random(5) === 0);
+        if (!pass && view.actions.length === 0) throw new Error("choices: nothing to do and no question");
+        const result = pass ? session.passTurn(seat) : session.actAt(seat, view.actions[random(view.actions.length)].index, view.stateId);
+        if (!result.success) throw new Error(`choices: a listed action was refused: ${result.error}`);
+        continue;
+      }
+      if (engine.seatView(session, other).choices.length > 0) throw new Error("choices: the other seat sees the question");
+      const answer = fittingAnswer(choice, random);
+      const refused = (label, result) => {
+        if (result.success) throw new Error(`choices: ${label} was accepted`);
+      };
+      refused("an older state", session.choose(seat, choice.id, answer, view.stateId - 1));
+      refused("the other seat's answer", session.choose(other, choice.id, answer, view.stateId));
+      if (answer.picks) refused("a card not offered", session.choose(seat, choice.id, { picks: ["nope", ...answer.picks.slice(1)] }, view.stateId));
+      if (answer.picks?.length > 1) refused("a repeated card", session.choose(seat, choice.id, { picks: answer.picks.map(() => answer.picks[0]) }, view.stateId));
+      const result = session.choose(seat, choice.id, answer, view.stateId);
+      if (!result.success) throw new Error(`choices: an offered answer was refused: ${result.error} ${JSON.stringify(choice)}`);
+      const after = engine.seatView(session, seat).players[seat];
+      const has = (zone, ids) => ids.every((id) => after[zone].some((card) => card.id === id));
+      if (choice.kind === "discard" && !has("discard", answer.picks)) throw new Error("choices: other cards were discarded");
+      const toHand = choice.looked?.places.find((place) => place.zone === "hand");
+      if (toHand && !has("hand", answer.places.find((place) => place.id === toHand.id).cardIds)) throw new Error("choices: the chosen card is not in hand");
+      seen.add(choice.kind);
+    }
+  }
+  console.log("[lorcana] choices: ok");
 }
 
 async function smoke() {
@@ -284,6 +360,7 @@ async function smoke() {
   }
   checkMulligan(engine, decks);
   checkDeadEnds(engine);
+  checkChoices(engine);
   checkMatch("node bot match", engine.playBotMatch({ seed: "commandtable-smoke", decks }));
   checkMatch("node person-vs-bot match", playPersonMatch(engine, decks));
 

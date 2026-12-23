@@ -5,10 +5,12 @@ import type { ActionView, CardView, PlayerView, Seat } from "../engine/types";
 import { MatchScene } from "../../shared/table/MatchScene";
 import { ActionDock, ConcedeButton, panel, Pile, Pips, primaryButton, quietButton, TableDialog } from "../../shared/table/tableKit";
 import { actionLabel } from "./actionLabel";
+import { ChoiceSheet } from "./ChoiceSheet";
 import { CardFace } from "./CardFace";
 import type { LorcanaTableProps } from "./LorcanaTable";
 import { OpeningHand } from "./OpeningHand";
 import { cardName, PENDING_FAMILIES } from "./tableShared";
+import { useChoice } from "./useChoice";
 
 /**
  * The Arcana layout, an open storybook: the opponent's page on the left, yours
@@ -23,6 +25,7 @@ export function LorcanaArcanaTable({
   rejection,
   onAct,
   onAlterHand,
+  onChoose,
   onPass,
   onConcede,
   onToggleLayout,
@@ -40,6 +43,8 @@ export function LorcanaArcanaTable({
     for (const player of Object.values(view.players)) {
       for (const card of [...player.hand, ...player.play, ...player.inkwell, ...player.discard]) map.set(card.id, card);
     }
+    // Looked-at cards and other cards an effect asks about, which no zone here shows.
+    for (const card of view.choices.flatMap((choice) => choice.cards)) if (card.definitionId && !map.get(card.id)?.definitionId) map.set(card.id, card);
     return map;
   }, [view]);
   const nameOf = (cardId: string | undefined) => {
@@ -58,7 +63,28 @@ export function LorcanaArcanaTable({
   const selectedCard = selectedId ? byId.get(selectedId) : undefined;
   const selectedInfo = selectedCard?.definitionId ? cards[selectedCard.definitionId] : undefined;
 
-  const select = (id: string) => setSelectedId((current) => (current === id ? null : id));
+  const asked = useChoice(view);
+  const { choice } = asked;
+  const select = (id: string) => {
+    if (choice && asked.canToggle(id)) {
+      asked.toggle(id);
+      setSelectedId(id); // its text stays readable while choosing
+    } else setSelectedId((current) => (current === id ? null : id));
+  };
+  const choiceSheet = choice && (
+    <ChoiceSheet
+      asked={{ ...asked, choice }}
+      others={view.choices.filter((other) => other !== choice)}
+      viewer={me}
+      cards={cards}
+      nameOf={nameOf}
+      ownerOf={(id) => [you, them].find((player) => player.play.some((card) => card.id === id))?.seat}
+      onAnswer={(choiceId, answer) => {
+        setSelectedId(null);
+        onChoose(choiceId, answer);
+      }}
+    />
+  );
   const run = (action: ActionView) => {
     setSelectedId(null);
     onAct(action.index);
@@ -75,8 +101,8 @@ export function LorcanaArcanaTable({
       key={card.id}
       card={card}
       info={card.definitionId ? cards[card.definitionId] : undefined}
-      actionable={actionableIds.has(card.id)}
-      selected={selectedId === card.id}
+      actionable={choice ? asked.canToggle(card.id) : actionableIds.has(card.id)}
+      selected={choice ? asked.picks.includes(card.id) : selectedId === card.id}
       onSelect={() => select(card.id)}
       size={size}
     />
@@ -129,11 +155,12 @@ export function LorcanaArcanaTable({
       {selectedInfo.text && <p className="mt-1 whitespace-pre-line">{selectedInfo.text}</p>}
     </div>
   );
-  const sheet = details || listed.length > 0 ? (
+  const sheet = choiceSheet || details || listed.length > 0 ? (
     <>
+      {choiceSheet}
       {details}
       {listed.map((action, i) => (
-        <button key={action.index} type="button" onClick={() => run(action)} className={`${i === 0 ? primaryButton : quietButton} text-left`}>{actionLabel(t, action, me, nameOf)}</button>
+        <button key={action.index} type="button" onClick={() => run(action)} className={`${i === 0 && !choice ? primaryButton : quietButton} text-left`}>{actionLabel(t, action, me, nameOf)}</button>
       ))}
     </>
   ) : null;

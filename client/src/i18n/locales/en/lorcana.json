@@ -102,5 +102,35 @@
     "deck": "Deck",
     "discard": "Discard",
     "close": "Close"
+  },
+  "choice": {
+    "title": "What to choose",
+    "pick": "Choose {{n}}",
+    "discard": "Cards to discard: {{n}}",
+    "confirm": "Confirm ({{n}} of {{max}})",
+    "none": "Choose none",
+    "decline": "Don't use this",
+    "first": "Answer {{card}} first",
+    "look": "Choose where each card goes",
+    "order": "Cards on your deck are numbered from the top. Tap in the order you want.",
+    "done": "Done",
+    "theirs": "opponent's",
+    "role": {
+      "from": "Take damage from",
+      "to": "Move damage to",
+      "subject": "Character to move",
+      "location": "Location to move to",
+      "chosenCard": "Character",
+      "banish": "To banish",
+      "play": "To play"
+    },
+    "place": {
+      "hand": "Hand",
+      "deck-top": "Top of deck",
+      "deck-bottom": "Bottom of deck",
+      "discard": "Discard",
+      "play": "Play",
+      "inkwell": "Inkwell"
+    }
   }
 }

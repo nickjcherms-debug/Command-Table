@@ -36,11 +36,12 @@ export function PlayerHud({ player, name, active, deciding }: { player: PlayerVi
   );
 }
 
-export function Row({ cards, cardsInfo, actionableIds, selectedId, onSelect, label, size }: {
+export function Row({ cards, cardsInfo, actionableIds, pickedIds, onSelect, label, size }: {
   cards: CardView[];
   cardsInfo: Record<string, CardInfo>;
   actionableIds: ReadonlySet<string>;
-  selectedId: string | null;
+  /** The selected card, or the cards picked for what an effect asks. */
+  pickedIds: string[];
   onSelect: (id: string) => void;
   label: string;
   size?: "sm" | "md";
@@ -54,7 +55,7 @@ export function Row({ cards, cardsInfo, actionableIds, selectedId, onSelect, lab
           card={card}
           info={card.definitionId ? cardsInfo[card.definitionId] : undefined}
           actionable={actionableIds.has(card.id)}
-          selected={selectedId === card.id}
+          selected={pickedIds.includes(card.id)}
           onSelect={() => onSelect(card.id)}
           size={size}
         />

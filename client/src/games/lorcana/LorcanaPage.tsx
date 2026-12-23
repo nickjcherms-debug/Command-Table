@@ -20,7 +20,10 @@ type Mode = "ai" | "local" | "online";
 
 /** Card ids a seat's view shows (every face-up card); online play sends the other device only these. */
 const visibleCardIds = (view: SeatView) =>
-  Object.values(view.players).flatMap((player) => [...player.hand, ...player.play, ...player.inkwell, ...player.discard].flatMap((card) => (card.definitionId ? [card.definitionId] : [])));
+  [
+    ...Object.values(view.players).flatMap((player) => [...player.hand, ...player.play, ...player.inkwell, ...player.discard]),
+    ...view.choices.flatMap((choice) => choice.cards),
+  ].flatMap((card) => (card.definitionId ? [card.definitionId] : []));
 const LEVELS: BotLevel[] = ["easy", "normal", "hard"];
 
 interface Setup {
@@ -104,7 +107,7 @@ export function LorcanaPage() {
   };
   const ownDeck = setup && decks.find((deck) => deck.id === setup.deckIds[0]);
   const online: OnlineGame<SeatView, OnlineAction, string, CardInfo> = {
-    protocol: "lorcana-2",
+    protocol: "lorcana-3",
     setup: ownDeck ? (ownDeck.id.startsWith("saved:") ? ownDeck.cards : ownDeck.id) : "",
     parseSetup: (value) => (typeof value === "string" && value.length <= 20_000 ? value : null),
     parseAction: parseOnlineAction,
@@ -116,6 +119,7 @@ export function LorcanaPage() {
     act: (seat, action) =>
       "pass" in action ? engine.pass(seat)
       : "alterHand" in action ? engine.alterHand(seat, action.alterHand, action.stateId)
+      : "choose" in action ? engine.choose(seat, action.choose, action.answer, action.stateId)
       : engine.act(seat, action.index, action.stateId),
     concede: engine.concede,
     leave: engine.leave,
@@ -124,6 +128,7 @@ export function LorcanaPage() {
         view={seatView}
         onAct={(index) => onAct({ index, stateId: seatView.stateId })}
         onAlterHand={(cardIds) => onAct({ alterHand: cardIds, stateId: seatView.stateId })}
+        onChoose={(choose, answer) => onAct({ choose, answer, stateId: seatView.stateId })}
         onPass={() => onAct({ pass: true })}
         {...props}
       />
@@ -257,6 +262,7 @@ export function LorcanaPage() {
           rejection={engine.rejection}
           onAct={(index) => engine.act(shownSeat, index, view.stateId)}
           onAlterHand={(cardIds) => engine.alterHand(shownSeat, cardIds, view.stateId)}
+          onChoose={(choiceId, answer) => engine.choose(shownSeat, choiceId, answer, view.stateId)}
           onPass={() => engine.pass(shownSeat)}
           onConcede={() => engine.concede(shownSeat)}
         />

@@ -17,17 +17,21 @@ import { getAllCardsSync, getLorcanaCardCatalogSync } from "@tcg/lorcana-cards/c
 import { createInMemoryTransportPair } from "#lorcana-core";
 import { buildAutomatedActionMoveRequest } from "#lorcana-move-adapter";
 import type { AutomatedActionCandidate } from "#lorcana-automation-types";
+import { answerParams, openChoices, openOptions, type Choice, type ChoiceAnswer } from "./choice";
 
 /**
- * One legal action for a person, exactly as the engine's planner enumerates it
- * (targets, costs and choices already filled in), so the client never builds
- * or validates a move itself.
+ * One legal action for a person, as the engine's planner enumerates it (costs
+ * and options filled in), so the client never builds or validates a move itself.
  */
 export type LorcanaAction = AutomatedActionCandidate;
 
 export interface SeatDecision {
-  /** Every legal action the engine enumerates for this seat right now. */
+  /** Every legal action the engine enumerates for this seat right now, without targets. */
   actions: LorcanaAction[];
+  /** The card's words for the actions that take one of its options. */
+  labels: Map<LorcanaAction, string>;
+  /** The engine's open questions to this seat: what to target, discard or arrange. */
+  choices: Choice[];
   /** The seat may end its turn (main phase priority). */
   canPassTurn: boolean;
 }
@@ -83,6 +87,24 @@ function seededSeat(seed: string): Seat {
   let h = 0x811c9dc5;
   for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 0x01000193);
   return (h >>> 0) % 2 === 0 ? "player_one" : "player_two";
+}
+
+/**
+ * The planner's list for a person. The planner fills in targets for the AI, a few
+ * combinations at most; a person plays the card and the engine then asks, so the
+ * same action with different targets is one action. Effects the engine already
+ * asks about are left out: `choose` or `openOptions` answers them.
+ */
+function personActions(candidates: LorcanaAction[], asked: Set<string>): LorcanaAction[] {
+  const actions = new Map<string, LorcanaAction>();
+  for (const candidate of candidates) {
+    if (asked.has("bagId" in candidate ? candidate.bagId : "effectId" in candidate ? candidate.effectId : "")) continue;
+    const action = { ...candidate };
+    if ("targets" in action) delete action.targets;
+    const key = JSON.stringify(action);
+    if (!actions.has(key)) actions.set(key, action);
+  }
+  return [...actions.values()];
 }
 
 export class LorcanaSession {
@@ -160,7 +182,13 @@ export class LorcanaSession {
     const { actorId, candidates } = this.server.enumerateAutomatedActionsForCurrentActor();
     if (actorId !== seat) return undefined;
     const canPassTurn = this.availableMoves(seat).some((move) => move.moveId === "passTurn");
-    const decision = { actions: candidates, canPassTurn };
+    const board = this.board(seat);
+    const choices = openChoices(board, seat as PlayerId);
+    const options = openOptions(board, seat as PlayerId);
+    const asked = new Set([...choices, ...options].map((question) => question.id));
+    const actions = [...options.map((option) => option.action), ...personActions(candidates, asked)];
+    const labels = new Map(options.flatMap(({ action, label }) => (label ? [[action, label] as const] : [])));
+    const decision = { actions, labels, choices, canPassTurn };
     this.#decision = { stateId, seat, decision };
     return decision;
   }
@@ -184,6 +212,19 @@ export class LorcanaSession {
   alterHand(seat: Seat, cardsToMulligan: string[], stateId: number) {
     if (stateId !== this.server.getStateID()) return { success: false as const, error: "The table changed before that action arrived" };
     return this.server.dispatch("alterHand", seat, { playerId: seat, cardsToMulligan });
+  }
+
+  /** Answers one of the questions `decision(seat)` listed; the engine re-validates it. */
+  choose(seat: Seat, choiceId: string, answer: ChoiceAnswer, stateId: number) {
+    if (stateId !== this.server.getStateID()) return { success: false as const, error: "The table changed before that action arrived" };
+    const choice = this.decision(seat)?.choices.find((open) => open.id === choiceId);
+    if (!choice) return { success: false as const, error: "That choice is no longer open" };
+    const board = this.board(seat);
+    const params = answerParams(board, seat as PlayerId, choice, answer);
+    if (typeof params === "string") return { success: false as const, error: params };
+    return board.bagEffects.some((effect) => effect.id === choiceId)
+      ? this.server.dispatch("resolveBag", seat, { bagId: choiceId, params })
+      : this.server.dispatch("resolveEffect", seat, { effectId: choiceId, params });
   }
 
   /** Plays one of the actions `decision(seat)` listed; the engine re-validates it. */

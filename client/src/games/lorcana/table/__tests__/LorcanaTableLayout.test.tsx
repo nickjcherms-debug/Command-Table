@@ -10,14 +10,14 @@ const player = (seat: PlayerView["seat"], lore: number, hand: PlayerView["hand"]
 });
 const card = { id: "c1", definitionId: "d1", exerted: false, drying: false, damage: 0, keywords: [], cardsUnder: 0 };
 const view: SeatView = {
-  seat: "player_one", stateId: 1, turn: 3, turnSeat: "player_one", actor: "player_one", canPassTurn: true, pendingSourceIds: [],
+  seat: "player_one", stateId: 1, turn: 3, turnSeat: "player_one", actor: "player_one", canPassTurn: true, pendingSourceIds: [], choices: [],
   players: { player_one: player("player_one", 14, [card]), player_two: player("player_two", 11) },
   actions: [{ index: 0, family: "putCardIntoInkwell", cardId: "c1", targetIds: [], paymentCardIds: [] }],
 };
 const cards = { d1: { id: "d1", name: "Field Mouse", cardType: "character", inkType: ["amber"], cost: 1, inkable: true } };
 
 const renderTable = (onAct = vi.fn()) =>
-  render(<LorcanaTable view={view} names={{ player_one: "You", player_two: "Morwen" }} cards={cards} rejection={null} onAct={onAct} onAlterHand={vi.fn()} onPass={vi.fn()} onConcede={vi.fn()} />);
+  render(<LorcanaTable view={view} names={{ player_one: "You", player_two: "Morwen" }} cards={cards} rejection={null} onAct={onAct} onAlterHand={vi.fn()} onChoose={vi.fn()} onPass={vi.fn()} onConcede={vi.fn()} />);
 
 beforeEach(() => act(() => usePreferencesStore.getState().setHubTableLayout("arcana")));
 afterEach(cleanup);
@@ -55,7 +55,7 @@ describe("Lorcana table layouts", () => {
       players: { ...view.players, player_one: player("player_one", 0, hand) },
       actions: [[], ["c1", "c2", "c3"]].map((mulliganIds, index) => ({ index, family: "alterHand", mulliganIds, targetIds: [], paymentCardIds: [] })),
     };
-    render(<LorcanaTable view={mulliganView} names={{ player_one: "You", player_two: "Morwen" }} cards={info} rejection={null} onAct={vi.fn()} onAlterHand={onAlterHand} onPass={vi.fn()} onConcede={vi.fn()} />);
+    render(<LorcanaTable view={mulliganView} names={{ player_one: "You", player_two: "Morwen" }} cards={info} rejection={null} onAct={vi.fn()} onAlterHand={onAlterHand} onChoose={vi.fn()} onPass={vi.fn()} onConcede={vi.fn()} />);
     expect(screen.getByRole("button", { name: "Keep this hand" })).toBeTruthy();
 
     for (const name of ["Ariel", "Stitch", "Moana", "Stitch"]) fireEvent.click(screen.getByRole("button", { name }));
