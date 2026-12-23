@@ -71,6 +71,15 @@ describe("Star Wars: Unlimited table", () => {
     expect(screen.getByText("When Played: Deal 2 damage to a friendly ground unit and an enemy ground unit.")).toBeTruthy();
   });
 
+  it("lets a prompt choose a card in a discard pile", () => {
+    const onAct = vi.fn();
+    const discard = [card("trooper", "Death Trooper", "discard", { selectable: true, power: 3, hp: 3 })];
+    renderTable(view({ players: { p1: player("p1", "You", { promptState: actionWindow }, { discard }), p2: player("p2", "AI") } }), onAct);
+    const pile = screen.getByRole("group", { name: "You's discard" });
+    fireEvent.click(within(pile).getByRole("button", { name: /Death Trooper/ }));
+    expect(onAct).toHaveBeenCalledWith({ type: "card", uuid: "trooper" });
+  });
+
   it("answers the prompt with its own buttons", () => {
     const onAct = vi.fn();
     renderTable(view(), onAct);

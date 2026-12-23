@@ -56,6 +56,15 @@ describe("Flesh and Blood table", () => {
     expect(onAct).toHaveBeenCalledWith(1);
   });
 
+  it("plays a card from the banished zone", () => {
+    const onAct = vi.fn();
+    const you = { ...player("player_one", 40, []), banished: [card("b1", "blow", { power: 6 })] };
+    renderTable(view({ players: { player_one: you, player_two: player("player_two", 32, []) }, actions: [{ index: 3, move: "begin-play", label: "Play Wrecking Ball", cardIds: ["b1"] }] }), onAct);
+    fireEvent.click(screen.getByRole("button", { name: "Wrecking Ball, 6 power, has actions" }));
+    fireEvent.click(within(screen.getByRole("region", { name: "This card" })).getByRole("button", { name: "Play Wrecking Ball" }));
+    expect(onAct).toHaveBeenCalledWith(3);
+  });
+
   it("offers pass and end turn as the main buttons", () => {
     const onAct = vi.fn();
     renderTable(view(), onAct);

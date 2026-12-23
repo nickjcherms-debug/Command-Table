@@ -45,7 +45,8 @@
     "arena": "Arena",
     "arsenal": "Arsenal",
     "pitch": "Pitch-Zone",
-    "graveyard": "Friedhof"
+    "graveyard": "Friedhof",
+    "banished": "Verbannt"
   },
   "combat": {
     "power": "{{n}} Stärke",

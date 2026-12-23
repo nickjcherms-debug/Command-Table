@@ -89,6 +89,8 @@
     "yourHand": "あなたの手札",
     "spaceArena": "宇宙アリーナ",
     "groundArena": "地上アリーナ",
+    "discard": "捨て札",
+    "discardOf": "{{name}}の捨て札",
     "side": "{{name}}の場"
   },
   "hud": {

@@ -45,7 +45,8 @@
     "arena": "竞技场",
     "arsenal": "军械库",
     "pitch": "献祭区",
-    "graveyard": "坟墓场"
+    "graveyard": "坟墓场",
+    "banished": "放逐区"
   },
   "combat": {
     "power": "力量 {{n}}",
