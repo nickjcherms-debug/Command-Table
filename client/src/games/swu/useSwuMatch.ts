@@ -22,6 +22,11 @@ export function useSwuMatch() {
   useEffect(() => {
     const engine = new SwuEngine();
     engineRef.current = engine;
+    engine.onFailure((reason) => {
+      setError(reason.message);
+      setStatus("error");
+      setViews(null);
+    });
     const stop = engine.onSnapshot((snapshot) => {
       if (Object.keys(snapshot.cards).length > 0) setCards((known) => ({ ...known, ...snapshot.cards }));
       setViews(snapshot.views);
@@ -37,10 +42,12 @@ export function useSwuMatch() {
     });
     engine.leaders().then(
       (list) => {
+        if (engineRef.current !== engine) return;
         setLeaders(list);
         setStatus("ready");
       },
       (reason: unknown) => {
+        if (engineRef.current !== engine) return;
         setError(reason instanceof Error ? reason.message : String(reason));
         setStatus("error");
       },
@@ -66,11 +73,14 @@ export function useSwuMatch() {
     return engineRef.current.checkDeck(text);
   }, []);
 
-  const act = useCallback((seat: Seat, action: SwuAction) => void engineRef.current?.act(seat, action), []);
-  const concede = useCallback((seat: Seat) => void engineRef.current?.concede(seat), []);
+  const act = useCallback((seat: Seat, action: SwuAction) => engineRef.current?.dispatch(engineRef.current.act(seat, action)), []);
+  const concede = useCallback((seat: Seat) => engineRef.current?.dispatch(engineRef.current.concede(seat)), []);
 
   const leave = useCallback(async () => {
-    await engineRef.current?.end();
+    if (engineRef.current) await engineRef.current.end().catch((reason: unknown) => {
+      setError(reason instanceof Error ? reason.message : String(reason));
+      setStatus("error");
+    });
     setViews(null);
   }, []);
 
