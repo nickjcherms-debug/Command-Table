@@ -33,27 +33,24 @@ describe("HubPage", () => {
     expect(screen.getByRole("link", { name: "Open the table — Magic: The Gathering" }).getAttribute("href")).toBe("/mtg");
   });
 
-  it("counts open and preview games from the tiles it shows", () => {
-    const player = renderAs("player");
-    expect(screen.getByText("2 open · 1 in preview")).toBeInTheDocument();
-    expect(screen.getByText("3 card games")).toBeInTheDocument();
-    player.unmount();
-    renderAs("owner");
-    expect(screen.getByText("2 open · 5 in preview")).toBeInTheDocument();
-  });
+  for (const role of ["visitor", "player", "admin", "owner"] as const) {
+    it(`offers all seven game links to a ${role} with accurate availability counts`, () => {
+      if (role === "visitor") {
+        useMemberStore.setState({ status: "signed_out", member: null });
+        render(<MemoryRouter><HubPage /></MemoryRouter>);
+      } else {
+        renderAs(role);
+      }
 
-  it("hides unfinished games from visitors and players, not from the owner and admins", () => {
-    const names = () => screen.getAllByRole("article").map((tile) => within(tile).getByRole("heading").textContent);
-    const publicGames = ["Magic: The Gathering", "Disney Lorcana", "DIGIMON_"];
-    const visitor = render(<MemoryRouter><HubPage /></MemoryRouter>);
-    expect(names()).toEqual(publicGames);
-    visitor.unmount();
-    const player = renderAs("player");
-    expect(names()).toEqual(publicGames);
-    player.unmount();
-    renderAs("admin");
-    expect(names()).toHaveLength(7);
-  });
+      expect(screen.getByText("7 card games")).toBeInTheDocument();
+      expect(screen.getByText("2 open · 5 in preview")).toBeInTheDocument();
+      const links = screen.getAllByRole("article").map((tile) => within(tile).getByRole("link").getAttribute("href"));
+      expect(links).toEqual(["/mtg", "/lorcana", "/onepiece", "/digimon", "/fab", "/swu", "/gundam"]);
+      if (role === "visitor" || role === "player") {
+        expect(screen.queryByRole("link", { name: "Manage members" })).toBeNull();
+      }
+    });
+  }
 
   it("links the Star Wars: Unlimited tile to its preview", () => {
     renderAs("owner");
