@@ -33,20 +33,37 @@ describe("HubPage", () => {
     expect(screen.getByRole("link", { name: "Open the table — Magic: The Gathering" }).getAttribute("href")).toBe("/mtg");
   });
 
-  it("counts open and preview games from the game list itself", () => {
-    renderAs("player");
+  it("counts open and preview games from the tiles it shows", () => {
+    const player = renderAs("player");
+    expect(screen.getByText("2 open · 1 in preview")).toBeInTheDocument();
+    expect(screen.getByText("3 card games")).toBeInTheDocument();
+    player.unmount();
+    renderAs("owner");
     expect(screen.getByText("2 open · 5 in preview")).toBeInTheDocument();
   });
 
+  it("hides unfinished games from visitors and players, not from the owner and admins", () => {
+    const names = () => screen.getAllByRole("article").map((tile) => within(tile).getByRole("heading").textContent);
+    const publicGames = ["Magic: The Gathering", "Disney Lorcana", "DIGIMON_"];
+    const visitor = render(<MemoryRouter><HubPage /></MemoryRouter>);
+    expect(names()).toEqual(publicGames);
+    visitor.unmount();
+    const player = renderAs("player");
+    expect(names()).toEqual(publicGames);
+    player.unmount();
+    renderAs("admin");
+    expect(names()).toHaveLength(7);
+  });
+
   it("links the Star Wars: Unlimited tile to its preview", () => {
-    renderAs("player");
+    renderAs("owner");
     const tile = screen.getByRole("heading", { name: "Star Wars: Unlimited" }).closest("article");
     expect(within(tile as HTMLElement).getByText("Preview")).toBeTruthy();
     expect(within(tile as HTMLElement).getByRole("link", { name: "Play the preview — Star Wars: Unlimited" }).getAttribute("href")).toBe("/swu");
   });
 
   it("shows Magic as one tile among the worlds, first, in the same grid", () => {
-    renderAs("player");
+    renderAs("owner");
     const tiles = screen.getAllByRole("article");
     expect(tiles).toHaveLength(7);
     const magic = tiles[0];
@@ -56,7 +73,7 @@ describe("HubPage", () => {
   });
 
   it("opens the One Piece preview from its tile", () => {
-    renderAs("player");
+    renderAs("owner");
     const tile = screen.getByRole("heading", { name: "One Piece" }).closest("article");
     expect(within(tile as HTMLElement).getByText("Preview")).toBeTruthy();
     expect(within(tile as HTMLElement).getByRole("link", { name: "Play the preview — One Piece" }).getAttribute("href")).toBe("/onepiece");
@@ -70,14 +87,14 @@ describe("HubPage", () => {
   });
 
   it("links the Flesh and Blood tile to its preview", () => {
-    renderAs("player");
+    renderAs("owner");
     const tile = screen.getByRole("heading", { name: "Flesh and Blood" }).closest("article");
     expect(within(tile as HTMLElement).getByText("Preview")).toBeTruthy();
     expect(within(tile as HTMLElement).getByRole("link", { name: "Play the preview — Flesh and Blood" }).getAttribute("href")).toBe("/fab");
   });
 
   it("links the Gundam tile to its preview", () => {
-    renderAs("player");
+    renderAs("owner");
     const tile = screen.getByRole("heading", { name: "Gundam Card Game" }).closest("article");
     expect(within(tile as HTMLElement).getByText("Preview")).toBeTruthy();
     expect(within(tile as HTMLElement).getByRole("link", { name: "Play the preview — Gundam Card Game" }).getAttribute("href")).toBe("/gundam");
@@ -117,7 +134,7 @@ describe("HubPage", () => {
   });
 
   it("puts the seven worlds in ring order", () => {
-    renderAs("player");
+    renderAs("owner");
     const names = screen.getAllByRole("article").map((tile) => within(tile).getByRole("heading").textContent);
     expect(names).toEqual(["Magic: The Gathering", "Disney Lorcana", "One Piece", "DIGIMON_", "Flesh and Blood", "Star Wars: Unlimited", "Gundam Card Game"]);
   });
@@ -141,7 +158,7 @@ describe("HubPage", () => {
 
   it("walks through five numbered features", () => {
     renderAs("player");
-    const labels = ["01 / The table", "02 / The rules", "03 / Decks", "04 / Seven games", "05 / Play online"];
+    const labels = ["01 / The table", "02 / The rules", "03 / Decks", "04 / More games", "05 / Play online"];
     for (const label of labels) expect(screen.getByText(label)).toBeTruthy();
     expect(screen.getByRole("heading", { level: 2, name: "Four seats. Your turn." })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Find a game online" }).getAttribute("href")).toBe("/multiplayer");

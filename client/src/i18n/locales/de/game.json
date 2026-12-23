@@ -1489,6 +1489,8 @@
       "rulesColumn": "3 · Regeln",
       "deckSupplied": "Dieses Format teilt dir ein Deck zu, du musst nichts wählen.",
       "noDecks": "Noch keine gespeicherten Decks. Importiere eines unter Zauberbücher.",
+      "checkingLegality": "Prüfe, welche Decks in {{format}} legal sind…",
+      "noLegalDecks": "Noch keines deiner Decks ist in {{format}} legal. Sieh dir alle Decks an oder wähle ein anderes Format.",
       "browseAll_one": "Alle {{count}} Deck ansehen",
       "browseAll_other": "Alle {{count}} Decks ansehen",
       "hideAll": "Gesamte Bibliothek ausblenden",

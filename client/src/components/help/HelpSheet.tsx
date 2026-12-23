@@ -30,6 +30,7 @@ interface ResolvedHelpEntry extends HelpEntry {
 }
 
 const HELP_ENTRIES = [
+  { section: "Flow", id: "playCard" },
   { section: "Flow", id: "automaticPhaseSkips" },
   { section: "Flow", id: "phaseStops" },
   { section: "Flow", id: "fullControl", shortcut: "F" },

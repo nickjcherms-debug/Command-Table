@@ -1844,6 +1844,8 @@
       "rulesColumn": "3 · 规则",
       "deckSupplied": "此赛制会为你分配套牌，无需选择。",
       "noDecks": "还没有保存的套牌。请在法术书中导入。",
+      "checkingLegality": "正在检查哪些套牌在{{format}}中合法…",
+      "noLegalDecks": "你还没有在{{format}}中合法的套牌。浏览全部套牌，或选择其他赛制。",
       "browseAll_one": "浏览全部 {{count}} 副套牌",
       "browseAll_other": "浏览全部 {{count}} 副套牌",
       "hideAll": "隐藏完整牌库",

@@ -1489,6 +1489,8 @@
       "rulesColumn": "3 · Regole",
       "deckSupplied": "Questo formato ti assegna un mazzo, non c'è nulla da scegliere.",
       "noDecks": "Nessun mazzo salvato. Importane uno in Grimori.",
+      "checkingLegality": "Controllo quali mazzi sono legali in {{format}}…",
+      "noLegalDecks": "Nessuno dei tuoi mazzi è ancora legale in {{format}}. Sfoglia tutti i mazzi o scegli un altro formato.",
       "browseAll_one": "Mostra tutti i {{count}} mazzo",
       "browseAll_other": "Mostra tutti i {{count}} mazzi",
       "hideAll": "Nascondi la libreria completa",

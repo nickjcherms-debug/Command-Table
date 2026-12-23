@@ -21,7 +21,7 @@ import type { LobbyGame } from "../components/lobby/GameListItem";
 import { JoinErrorDialog } from "../components/lobby/JoinErrorDialog";
 import { LobbyView } from "../components/lobby/LobbyView";
 import { PlayerIdentityBanner } from "../components/lobby/PlayerIdentityBanner";
-import { ServerOfflinePrompt } from "../components/lobby/ServerOfflinePrompt";
+import { ServerOfflinePrompt, type LobbyClosedReason } from "../components/lobby/ServerOfflinePrompt";
 import { ConnectionToast } from "../components/multiplayer/ConnectionToast";
 import { MenuParticles } from "../components/menu/MenuParticles";
 import { MenuPanel, MenuShell } from "../components/menu/MenuShell";
@@ -61,6 +61,7 @@ import {
 } from "../pwa/registerServiceWorker";
 import { clearWsSession } from "../services/multiplayerSession";
 import { installServerMetricsLifecycle } from "../services/serverMetrics";
+import { useMemberStore } from "../stores/memberStore";
 import {
   adHocLobbySource,
   findLobbyGameByCode,
@@ -245,6 +246,10 @@ function MultiplayerPageContent({
   // retries) or flipping to P2P for direct-code play. Tracked on this page,
   // not in the store, because it's scoped to the Multiplayer flow.
   const [serverOfflinePrompt, setServerOfflinePrompt] = useState(false);
+  // A browser hides why a WebSocket was refused. The lobby Worker turns away
+  // signed-out visitors (lobby-worker/src/member-gate.ts), so say that instead.
+  const signedOut = useMemberStore((s) => s.status === "signed_out");
+  const lobbyClosedReason: LobbyClosedReason = signedOut ? "signedOut" : "unreachable";
   const [lobbyRetryKey, setLobbyRetryKey] = useState(0);
   // Capture the attempted endpoint so an unavailable broker is never reported
   // as the dedicated server the player also happens to be connected to.
@@ -1447,6 +1452,7 @@ function MultiplayerPageContent({
       <ConnectionToast />
       {serverOfflinePrompt && view === "lobby" && (
         <ServerOfflinePrompt
+          reason={lobbyClosedReason}
           serverAddress={hostingServer ?? undefined}
           onUseDirect={() => {
             setConnectionMode("p2p");

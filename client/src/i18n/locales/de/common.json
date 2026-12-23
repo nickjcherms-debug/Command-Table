@@ -219,6 +219,10 @@
       "default": "Das Spiel wartet auf deine Wahl. Folge der aktiven Eingabeaufforderung, um fortzufahren."
     },
     "entries": {
+      "playCard": {
+        "title": "Eine Karte spielen",
+        "body": "Doppelklicke auf eine Karte in deiner Hand oder zieh sie nach oben auf den Tisch. Auf dem Handy öffnest du deine Hand und tippst auf die Karte. Karten, die du jetzt spielen kannst, haben einen leuchtenden Rand."
+      },
       "automaticPhaseSkips": {
         "title": "Automatische Phasenübersprünge",
         "body": "Phasenübersprünge erfolgen automatisch. Nutze Stopps oder volle Kontrolle, wenn du Prioritätsfenster im Papierstil möchtest."
@@ -281,7 +285,7 @@
       }
     },
     "flowNudge": {
-      "message": "Phasenübersprünge erfolgen automatisch. Nutze Stopps oder volle Kontrolle, wenn du Prioritätsfenster im Papierstil möchtest.",
+      "message": "Doppelklicke auf eine Karte oder zieh sie nach oben, um sie zu spielen. Auf dem Handy öffnest du deine Hand und tippst auf die Karte. Phasen werden automatisch übersprungen; nutze Stopps oder volle Kontrolle, wenn du Prioritätsfenster im Papierstil möchtest.",
       "dismiss": "Schließen",
       "learnFlow": "Ablauf kennenlernen"
     },

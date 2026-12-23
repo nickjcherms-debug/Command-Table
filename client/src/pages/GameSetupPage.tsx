@@ -529,6 +529,8 @@ export function GameSetupPage() {
                   onSelect={handleSelectDeck}
                   onBrowseAll={() => setBrowseAllDecks((open) => !open)}
                   browseOpen={browseAllDecks}
+                  selectedFormat={selectedFormat}
+                  selectedMatchType={effectiveMatchType}
                 />
               )}
               {/* The generator builds 100-card Commander decks, legal in Commander only. */}

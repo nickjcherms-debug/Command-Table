@@ -219,6 +219,10 @@
       "default": "The game is waiting for your choice. Follow the active prompt to continue."
     },
     "entries": {
+      "playCard": {
+        "title": "Play a card",
+        "body": "Double-click a card in your hand, or drag it up onto the table. On a phone, open your hand and tap the card. Cards you can play now have a glowing edge."
+      },
       "automaticPhaseSkips": {
         "title": "Automatic phase skips",
         "body": "Phase skips are automatic. Use stops or Full Control when you want paper-style priority windows."
@@ -281,7 +285,7 @@
       }
     },
     "flowNudge": {
-      "message": "Phase skips are automatic. Use stops or Full Control when you want paper-style priority windows.",
+      "message": "Double-click a card or drag it up to play it. On a phone, open your hand and tap the card. Phases skip on their own; use stops or Full Control when you want paper-style priority windows.",
       "dismiss": "Dismiss",
       "learnFlow": "Learn Flow"
     },

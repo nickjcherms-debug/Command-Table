@@ -99,14 +99,15 @@
     "inDigimonMatch": "In a Digimon match",
     "continueTitle": "Continue playing",
     "landing": {
-      "eyebrow": "Seven card games · one table",
+      "eyebrow": "Card games · one table",
       "title": "Your table,",
       "accent": "any night.",
-      "lede": "Play Magic against up to three AI rivals or with friends online, build and test your decks, and try six more card games, all in your browser.",
+      "lede": "Play Magic against up to three AI rivals or with friends online, build and test your decks, and try more card games, all in your browser.",
       "playOnline": "Play online",
       "statsLabel": "At a glance",
       "stats": {
-        "games": "7 card games",
+        "games_one": "{{count}} card game",
+        "games_other": "{{count}} card games",
         "formats_one": "{{count}} format",
         "formats_other": "{{count}} formats",
         "rivals": "1–3 AI rivals",
@@ -169,16 +170,16 @@
         "bracket": "Bracket 3"
       },
       "worlds": {
-        "eyebrow": "04 / Seven games",
+        "eyebrow": "04 / More games",
         "title": "One table,",
-        "accent": "seven games.",
-        "body": "Magic, Lorcana, One Piece, Digimon, Flesh and Blood, Star Wars: Unlimited and Gundam, each with its own table and rules.",
+        "accent": "many games.",
+        "body": "Magic, Digimon and Disney Lorcana, each with its own table and rules. More games are being built.",
         "bullets": [
           "Magic and Digimon open now",
-          "Five more in preview",
+          "Lorcana in preview",
           "One account across every game"
         ],
-        "picture": "The seven games' emblems"
+        "picture": "The games' emblems"
       },
       "online": {
         "eyebrow": "05 / Play online",

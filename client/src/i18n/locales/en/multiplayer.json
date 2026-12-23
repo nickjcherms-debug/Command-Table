@@ -124,6 +124,8 @@
   "serverOfflinePrompt": {
     "title": "Matchmaking unreachable",
     "message": "We couldn't reach the game server, so the public lobby is unavailable right now. You can still play by sharing a direct code with a friend.",
+    "signInTitle": "Sign in to play online",
+    "signInMessage": "Online tables are for signed-in members. Sign in and you'll come back here. You can still play the AI without an account.",
     "keepTrying": "Keep trying",
     "useDirectCode": "Use direct code"
   },

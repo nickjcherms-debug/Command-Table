@@ -99,14 +99,15 @@
     "inDigimonMatch": "En una partida de Digimon",
     "continueTitle": "Seguir jugando",
     "landing": {
-      "eyebrow": "Siete juegos de cartas · una mesa",
+      "eyebrow": "Juegos de cartas · una mesa",
       "title": "Tu mesa,",
       "accent": "cualquier noche.",
-      "lede": "Juega a Magic contra hasta tres rivales de IA o con amigos en línea, crea y prueba tus mazos y descubre seis juegos de cartas más, todo en tu navegador.",
+      "lede": "Juega a Magic contra hasta tres rivales de IA o con amigos en línea, crea y prueba tus mazos y descubre más juegos de cartas, todo en tu navegador.",
       "playOnline": "Jugar en línea",
       "statsLabel": "De un vistazo",
       "stats": {
-        "games": "7 juegos de cartas",
+        "games_one": "{{count}} juego de cartas",
+        "games_other": "{{count}} juegos de cartas",
         "formats_one": "{{count}} formato",
         "formats_other": "{{count}} formatos",
         "rivals": "1–3 rivales de IA",
@@ -169,16 +170,16 @@
         "bracket": "Bracket 3"
       },
       "worlds": {
-        "eyebrow": "04 / Siete juegos",
+        "eyebrow": "04 / Más juegos",
         "title": "Una mesa,",
-        "accent": "siete juegos.",
-        "body": "Magic, Lorcana, One Piece, Digimon, Flesh and Blood, Star Wars: Unlimited y Gundam, cada uno con su mesa y sus reglas.",
+        "accent": "muchos juegos.",
+        "body": "Magic, Digimon y Disney Lorcana, cada uno con su mesa y sus reglas. Hay más juegos en desarrollo.",
         "bullets": [
           "Magic y Digimon ya abiertos",
-          "Cinco más en vista previa",
+          "Lorcana en vista previa",
           "Una cuenta para todos los juegos"
         ],
-        "picture": "Los emblemas de los siete juegos"
+        "picture": "Los emblemas de los juegos"
       },
       "online": {
         "eyebrow": "05 / Jugar en línea",

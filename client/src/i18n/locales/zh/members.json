@@ -99,14 +99,15 @@
     "inDigimonMatch": "数码宝贝对战中",
     "continueTitle": "继续游戏",
     "landing": {
-      "eyebrow": "七款卡牌游戏 · 一张牌桌",
+      "eyebrow": "卡牌游戏 · 一张牌桌",
       "title": "你的牌桌，",
       "accent": "随时开局。",
-      "lede": "在浏览器里与最多三名 AI 对手或在线好友打 Magic，构筑并测试卡组，还能试玩另外六款卡牌游戏。",
+      "lede": "在浏览器里与最多三名 AI 对手或在线好友打 Magic，构筑并测试卡组，还能试玩更多卡牌游戏。",
       "playOnline": "在线对战",
       "statsLabel": "一览",
       "stats": {
-        "games": "7 款卡牌游戏",
+        "games_one": "{{count}} 款卡牌游戏",
+        "games_other": "{{count}} 款卡牌游戏",
         "formats_one": "{{count}} 种赛制",
         "formats_other": "{{count}} 种赛制",
         "rivals": "1–3 名 AI 对手",
@@ -169,16 +170,16 @@
         "bracket": "分级 3"
       },
       "worlds": {
-        "eyebrow": "04 / 七款游戏",
+        "eyebrow": "04 / 更多游戏",
         "title": "一张牌桌，",
-        "accent": "七款游戏。",
-        "body": "Magic、洛卡纳、ONE PIECE、数码宝贝、Flesh and Blood、Star Wars: Unlimited 和高达，各有专属牌桌与规则。",
+        "accent": "多款游戏。",
+        "body": "Magic、数码宝贝和迪士尼洛卡纳，各有专属牌桌与规则。更多游戏正在开发中。",
         "bullets": [
           "Magic 与数码宝贝现已开放",
-          "另有五款处于预览",
+          "洛卡纳处于预览",
           "一个账号通用所有游戏"
         ],
-        "picture": "七款游戏的徽章"
+        "picture": "各游戏的徽章"
       },
       "online": {
         "eyebrow": "05 / 在线对战",

@@ -99,14 +99,15 @@
     "inDigimonMatch": "In einer Digimon-Partie",
     "continueTitle": "Weiterspielen",
     "landing": {
-      "eyebrow": "Sieben Kartenspiele · ein Tisch",
+      "eyebrow": "Kartenspiele · ein Tisch",
       "title": "Dein Tisch,",
       "accent": "jeden Abend.",
-      "lede": "Spiel Magic gegen bis zu drei KI-Gegner oder online mit Freunden, bau und teste deine Decks und probier sechs weitere Kartenspiele aus, alles im Browser.",
+      "lede": "Spiel Magic gegen bis zu drei KI-Gegner oder online mit Freunden, bau und teste deine Decks und probier weitere Kartenspiele aus, alles im Browser.",
       "playOnline": "Online spielen",
       "statsLabel": "Auf einen Blick",
       "stats": {
-        "games": "7 Kartenspiele",
+        "games_one": "{{count}} Kartenspiel",
+        "games_other": "{{count}} Kartenspiele",
         "formats_one": "{{count}} Format",
         "formats_other": "{{count}} Formate",
         "rivals": "1–3 KI-Gegner",
@@ -169,16 +170,16 @@
         "bracket": "Bracket 3"
       },
       "worlds": {
-        "eyebrow": "04 / Sieben Spiele",
+        "eyebrow": "04 / Weitere Spiele",
         "title": "Ein Tisch,",
-        "accent": "sieben Spiele.",
-        "body": "Magic, Lorcana, One Piece, Digimon, Flesh and Blood, Star Wars: Unlimited und Gundam, jedes mit eigenem Tisch und eigenen Regeln.",
+        "accent": "viele Spiele.",
+        "body": "Magic, Digimon und Disney Lorcana, jedes mit eigenem Tisch und eigenen Regeln. Weitere Spiele sind in Arbeit.",
         "bullets": [
           "Magic und Digimon jetzt offen",
-          "Fünf weitere als Vorschau",
+          "Lorcana als Vorschau",
           "Ein Konto für alle Spiele"
         ],
-        "picture": "Die Embleme der sieben Spiele"
+        "picture": "Die Embleme der Spiele"
       },
       "online": {
         "eyebrow": "05 / Online spielen",

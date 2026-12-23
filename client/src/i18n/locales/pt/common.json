@@ -219,6 +219,10 @@
       "default": "O jogo está aguardando sua escolha. Siga o prompt ativo para continuar."
     },
     "entries": {
+      "playCard": {
+        "title": "Jogar um card",
+        "body": "Clique duas vezes em um card da sua mão ou arraste-o para a mesa. No celular, abra sua mão e toque no card. Os cards que você pode jogar agora têm a borda iluminada."
+      },
       "automaticPhaseSkips": {
         "title": "Pulos automáticos de fase",
         "body": "Os pulos de fase são automáticos. Use paradas ou o Controle Total quando quiser janelas de prioridade no estilo papel."
@@ -281,7 +285,7 @@
       }
     },
     "flowNudge": {
-      "message": "Os pulos de fase são automáticos. Use paradas ou o Controle Total quando quiser janelas de prioridade no estilo papel.",
+      "message": "Clique duas vezes em um card ou arraste-o para cima para jogá-lo. No celular, abra sua mão e toque no card. As fases são puladas sozinhas; use paradas ou o Controle Total quando quiser janelas de prioridade no estilo papel.",
       "dismiss": "Dispensar",
       "learnFlow": "Aprender o Fluxo"
     },

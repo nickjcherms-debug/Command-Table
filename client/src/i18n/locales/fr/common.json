@@ -219,6 +219,10 @@
       "default": "La partie attend votre choix. Suivez l'invite active pour continuer."
     },
     "entries": {
+      "playCard": {
+        "title": "Jouer une carte",
+        "body": "Double-cliquez sur une carte de votre main ou faites-la glisser vers la table. Sur téléphone, ouvrez votre main et touchez la carte. Les cartes jouables maintenant ont un contour lumineux."
+      },
       "automaticPhaseSkips": {
         "title": "Sauts de phase automatiques",
         "body": "Les sauts de phase sont automatiques. Utilisez les arrêts ou le Contrôle total quand vous voulez des fenêtres de priorité à la manière du papier."
@@ -281,7 +285,7 @@
       }
     },
     "flowNudge": {
-      "message": "Les sauts de phase sont automatiques. Utilisez les arrêts ou le Contrôle total quand vous voulez des fenêtres de priorité à la manière du papier.",
+      "message": "Double-cliquez sur une carte ou faites-la glisser vers le haut pour la jouer. Sur téléphone, ouvrez votre main et touchez la carte. Les phases sont passées automatiquement ; utilisez les arrêts ou le Contrôle total quand vous voulez des fenêtres de priorité à la manière du papier.",
       "dismiss": "Ignorer",
       "learnFlow": "Comprendre le déroulement"
     },
