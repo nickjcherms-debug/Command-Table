@@ -85,6 +85,10 @@
     "withTargets": "{{action}} → {{targets}}",
     "withChoice": "{{action}} (opção {{option}})"
   },
+  "mulligan": {
+    "help": "Toque nas cartas que quer devolver. Você compra a mesma quantidade e depois seu deck é embaralhado. Só pode fazer isso uma vez.",
+    "confirm": "Devolver {{n}} e comprar {{n}}"
+  },
   "layout": {
     "arcana": "Mesa Arcana",
     "classic": "Mesa clássica"

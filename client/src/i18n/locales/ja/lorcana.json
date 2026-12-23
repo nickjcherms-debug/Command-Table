@@ -85,6 +85,10 @@
     "withTargets": "{{action}} → {{targets}}",
     "withChoice": "{{action}}（選択肢{{option}}）"
   },
+  "mulligan": {
+    "help": "戻したいカードをタップしてください。同じ枚数を引き、その後デッキをシャッフルします。できるのは1回だけです。",
+    "confirm": "{{n}}枚戻して{{n}}枚引く"
+  },
   "layout": {
     "arcana": "アルカナテーブル",
     "classic": "クラシックテーブル"

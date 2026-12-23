@@ -6,6 +6,7 @@ import { useHubTableLayout } from "../../shared/useHubTableLayout";
 import { actionLabel } from "./actionLabel";
 import { LorcanaArcanaTable } from "./LorcanaArcanaTable";
 import { PlayerHud, Row } from "./tableParts";
+import { OpeningHand } from "./OpeningHand";
 import { cardName, NONE, PENDING_FAMILIES } from "./tableShared";
 
 export interface LorcanaTableProps {
@@ -14,6 +15,8 @@ export interface LorcanaTableProps {
   cards: Record<string, CardInfo>;
   rejection: string | null;
   onAct: (index: number) => void;
+  /** The mulligan: the cards to put back, none to keep the hand. */
+  onAlterHand: (cardIds: string[]) => void;
   onPass: () => void;
   onConcede: () => void;
 }
@@ -30,6 +33,7 @@ function LorcanaClassicTable({
   cards,
   rejection,
   onAct,
+  onAlterHand,
   onPass,
   onConcede,
   onToggleLayout,
@@ -57,9 +61,10 @@ function LorcanaClassicTable({
 
   const actions = view.actions ?? [];
   const actionableIds = new Set(actions.map((action) => action.cardId).filter((id): id is string => Boolean(id)));
-  // Pending choices (who goes first, mulligan, effects) always show; card moves show for the picked card.
+  // Pending choices (who goes first, effects) always show; card moves show for the picked card.
   const loose = actions.filter((action) => PENDING_FAMILIES.has(action.family));
   const forSelected = selectedId ? actions.filter((action) => action.cardId === selectedId) : [];
+  const mulligan = actions.some((action) => action.family === "alterHand");
   const selectedCard = selectedId ? byId.get(selectedId) : undefined;
   const selectedInfo = selectedCard?.definitionId ? cards[selectedCard.definitionId] : undefined;
 
@@ -109,7 +114,11 @@ function LorcanaClassicTable({
 
       <Row label={t("zone.yourPlay")} cards={you.play} cardsInfo={cards} actionableIds={actionableIds} selectedId={selectedId} onSelect={select} />
       <PlayerHud player={you} name={names[me]} active={view.turnSeat === me} deciding={view.actor === me} />
-      <Row label={t("zone.yourHand")} cards={you.hand} cardsInfo={cards} actionableIds={actionableIds} selectedId={selectedId} onSelect={select} />
+      {mulligan ? (
+        <OpeningHand key={me} cards={you.hand} cardsInfo={cards} onInspect={setSelectedId} onConfirm={onAlterHand} />
+      ) : (
+        <Row label={t("zone.yourHand")} cards={you.hand} cardsInfo={cards} actionableIds={actionableIds} selectedId={selectedId} onSelect={select} />
+      )}
 
       {(forSelected.length > 0 || loose.length > 0 || selectedInfo) && (
         <div className="grid gap-3 rounded-lg border border-[#e8c46a]/40 bg-[#0d173a] p-3 md:grid-cols-[1fr_2fr]">

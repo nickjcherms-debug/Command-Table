@@ -85,6 +85,10 @@
     "withTargets": "{{action}} → {{targets}}",
     "withChoice": "{{action}} (opción {{option}})"
   },
+  "mulligan": {
+    "help": "Toca las cartas que quieras devolver. Robas la misma cantidad y luego se baraja tu mazo. Solo puedes hacerlo una vez.",
+    "confirm": "Devolver {{n}} y robar {{n}}"
+  },
   "layout": {
     "arcana": "Mesa Arcana",
     "classic": "Mesa clásica"

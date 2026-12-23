@@ -7,6 +7,7 @@ import { DeckShelf } from "../shared/decks/DeckShelf";
 import { OnlineRoom, type OnlineGame } from "../shared/online/OnlineRoom";
 import type { BotLevel, CardInfo, Seat, SeatSetup, SeatView } from "./engine/types";
 import { LorcanaTable } from "./table/LorcanaTable";
+import { parseOnlineAction, type OnlineAction } from "./onlineAction";
 import { useLorcanaMatch } from "./useLorcanaMatch";
 import { GameEmblem } from "../../components/brand/Emblems";
 import { GameLoading } from "../../components/chrome/GameLoading";
@@ -16,16 +17,6 @@ import { GameStartPage, StartBack, type StartChoice } from "../shared/start/Game
 import { reportableCards } from "../shared/report/reportableCards";
 
 type Mode = "ai" | "local" | "online";
-
-/** An action from either device: an offered action by index (for the table state it was offered in), or a pass. */
-type OnlineAction = { index: number; stateId: number } | { pass: true };
-
-/** Trust boundary for actions from another device; the engine refuses stale or out-of-range picks itself. */
-const parseOnlineAction = (value: unknown): OnlineAction | null => {
-  const a = value as { index?: unknown; stateId?: unknown; pass?: unknown } | null;
-  if (a?.pass === true) return { pass: true };
-  return a && Number.isInteger(a.index) && Number.isInteger(a.stateId) && (a.index as number) >= 0 ? { index: a.index as number, stateId: a.stateId as number } : null;
-};
 
 /** Card ids a seat's view shows (every face-up card); online play sends the other device only these. */
 const visibleCardIds = (view: SeatView) =>
@@ -113,7 +104,7 @@ export function LorcanaPage() {
   };
   const ownDeck = setup && decks.find((deck) => deck.id === setup.deckIds[0]);
   const online: OnlineGame<SeatView, OnlineAction, string, CardInfo> = {
-    protocol: "lorcana-1",
+    protocol: "lorcana-2",
     setup: ownDeck ? (ownDeck.id.startsWith("saved:") ? ownDeck.cards : ownDeck.id) : "",
     parseSetup: (value) => (typeof value === "string" && value.length <= 20_000 ? value : null),
     parseAction: parseOnlineAction,
@@ -122,11 +113,20 @@ export function LorcanaPage() {
     cards: engine.cards,
     visibleCardIds,
     rejection: engine.rejection,
-    act: (seat, action) => ("pass" in action ? engine.pass(seat) : engine.act(seat, action.index, action.stateId)),
+    act: (seat, action) =>
+      "pass" in action ? engine.pass(seat)
+      : "alterHand" in action ? engine.alterHand(seat, action.alterHand, action.stateId)
+      : engine.act(seat, action.index, action.stateId),
     concede: engine.concede,
     leave: engine.leave,
     renderTable: ({ view: seatView, onAct, ...props }) => (
-      <LorcanaTable view={seatView} onAct={(index) => onAct({ index, stateId: seatView.stateId })} onPass={() => onAct({ pass: true })} {...props} />
+      <LorcanaTable
+        view={seatView}
+        onAct={(index) => onAct({ index, stateId: seatView.stateId })}
+        onAlterHand={(cardIds) => onAct({ alterHand: cardIds, stateId: seatView.stateId })}
+        onPass={() => onAct({ pass: true })}
+        {...props}
+      />
     ),
   };
 
@@ -256,6 +256,7 @@ export function LorcanaPage() {
           cards={engine.cards}
           rejection={engine.rejection}
           onAct={(index) => engine.act(shownSeat, index, view.stateId)}
+          onAlterHand={(cardIds) => engine.alterHand(shownSeat, cardIds, view.stateId)}
           onPass={() => engine.pass(shownSeat)}
           onConcede={() => engine.concede(shownSeat)}
         />

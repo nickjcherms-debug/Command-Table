@@ -6,10 +6,11 @@
 //   node games/lorcana/build.mjs --client   ...copy the bundle into client/public/lorcana/
 //
 // Output: games/lorcana/dist/lorcana-engine.js (ES module, gitignored). With
-// --client, also client/public/lorcana/engine-<commit>.js and engine.json (also
+// --client, also client/public/lorcana/engine-<commit>-<hash>.js and engine.json (also
 // gitignored). The upstream source is fetched into games/lorcana/.upstream
 // (gitignored) and never committed here; upstream.json pins the exact commit.
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, relative } from "node:path";
@@ -56,6 +57,40 @@ function placeOverlay() {
   cpSync(join(here, "overlay"), overlayDir, { recursive: true });
 }
 
+// Rule fixes to the pinned engine, applied while bundling. Each must match
+// exactly once, so an upstream change here stops the build instead of being lost.
+const ALTER_HAND_FIXES = [
+  // A repeated card would be put back once but redrawn for every repeat.
+  [
+    "    for (const cardId of cardsToMulligan) {\n      if (!handCards.includes(cardId)) {",
+    `    if (new Set(cardsToMulligan).size !== cardsToMulligan.length) {
+      return { valid: false, error: "Each card can be put back only once", errorCode: "DUPLICATE_CARD" };
+    }
+$&`,
+  ],
+  // Comprehensive Rules 2.2.2.3 (v2.2.0): whoever altered their hand shuffles their deck.
+  [
+    "    const mulliganVisibility = {",
+    `    if (cardsToMulligan.length > 0) framework.zones.shuffle(deckZone);
+
+$&`,
+  ],
+];
+
+const engineFixes = {
+  name: "engine-fixes",
+  setup(build) {
+    build.onLoad({ filter: /[\\/]moves[\\/]setup[\\/]alter-hand\.ts$/ }, ({ path }) => {
+      let contents = readFileSync(path, "utf8");
+      for (const [find, replacement] of ALTER_HAND_FIXES) {
+        if (contents.split(find).length !== 2) throw new Error(`alter-hand.ts changed upstream; review the fix for: ${find}`);
+        contents = contents.replace(find, replacement);
+      }
+      return { contents, loader: "ts" };
+    });
+  },
+};
+
 async function bundle() {
   const esbuild = require("esbuild");
   mkdirSync(dirname(outFile), { recursive: true });
@@ -72,6 +107,7 @@ async function bundle() {
       js: `/*! Lorcana engine: tcg-engines ${pin.repository} @ ${pin.commit}\n${readFileSync(join(workspace, "LICENSE"), "utf8").replaceAll("*/", "* /")}*/`,
     },
     logLevel: "warning",
+    plugins: [engineFixes],
     // One tsconfig for every file: the deck lists sit in the Svelte simulator,
     // whose tsconfig extends a generated file the install never creates.
     tsconfig: join(packages, "lorcana-engine", "tsconfig.json"),
@@ -145,6 +181,44 @@ function playPersonMatch(engine, decks) {
   };
 }
 
+// A person's mulligan: any cards they pick go back once, the hand refills to
+// seven, and the deck is shuffled. The engine refuses everything else.
+function checkMulligan(engine, decks) {
+  const session = new engine.LorcanaSession({ seed: "commandtable-mulligan", decks, seats: [{ kind: "human" }, { kind: "human" }] });
+  const view = (seat) => engine.seatView(session, seat);
+  const chooser = session.actor();
+  if (!session.actAt(chooser, 0, view(chooser).stateId).success) throw new Error("could not choose who goes first");
+  const seat = session.actor();
+  const other = engine.SEATS.find((s) => s !== seat);
+  const before = view(seat);
+  const hand = before.players[seat].hand.map((card) => card.id);
+  const picked = [hand[1], hand[4]];
+  const deck = () => [...session.server.getState().ctx.zones.private.zoneCards[`deck:${seat}`]];
+  const refused = (label, result) => {
+    if (result.success) throw new Error(`mulligan: ${label} was accepted`);
+  };
+  refused("a repeated card", session.alterHand(seat, [hand[0], hand[0]], before.stateId));
+  refused("a card not in hand", session.alterHand(seat, [deck()[0]], before.stateId));
+  refused("an older state", session.alterHand(seat, picked, before.stateId - 1));
+  refused("the other seat's turn", session.alterHand(other, [], before.stateId));
+  const deckBefore = deck();
+  const result = session.alterHand(seat, picked, before.stateId);
+  if (!result.success) throw new Error(`mulligan refused: ${JSON.stringify(result.error)}`);
+  const after = view(seat).players[seat];
+  const now = after.hand.map((card) => card.id);
+  if (now.length !== 7 || after.deckCount !== deckBefore.length) throw new Error(`mulligan left ${now.length} in hand, ${after.deckCount} in deck`);
+  if (picked.some((id) => now.includes(id)) || hand.some((id) => !picked.includes(id) && !now.includes(id))) throw new Error("mulligan changed the wrong cards");
+  const unshuffled = [...picked].reverse().concat(deckBefore.filter((id) => !now.includes(id)));
+  if (deck().join() === unshuffled.join() || [...deck()].sort().join() !== unshuffled.sort().join()) throw new Error("the deck was not shuffled after the mulligan");
+  refused("a second mulligan", session.alterHand(seat, [now[0]], view(seat).stateId));
+  // Keeping the hand changes nothing and starts the game.
+  const kept = view(other).players[other].hand.map((card) => card.id).join();
+  if (!session.alterHand(other, [], view(other).stateId).success) throw new Error("keeping the hand was refused");
+  if (view(other).players[other].hand.map((card) => card.id).join() !== kept) throw new Error("keeping the hand changed it");
+  if (session.actor() !== seat) throw new Error("the starting player does not begin after the mulligans");
+  console.log("[lorcana] mulligan: ok");
+}
+
 async function smoke() {
   const engine = await import(pathToFileURL(outFile).href);
   const decks = [engine.PREBUILT_DECKS[0].cards, engine.PREBUILT_DECKS[2].cards];
@@ -157,6 +231,7 @@ async function smoke() {
       }
     }
   }
+  checkMulligan(engine, decks);
   checkMatch("node bot match", engine.playBotMatch({ seed: "commandtable-smoke", decks }));
   checkMatch("node person-vs-bot match", playPersonMatch(engine, decks));
 
@@ -192,7 +267,9 @@ async function smoke() {
 function copyToClient() {
   rmSync(clientDir, { recursive: true, force: true });
   mkdirSync(clientDir, { recursive: true });
-  const file = `engine-${pin.commit.slice(0, 12)}.js`;
+  // The hash keeps a cached bundle from outliving a change to the overlay or the fixes above.
+  const hash = createHash("sha256").update(readFileSync(outFile)).digest("hex").slice(0, 8);
+  const file = `engine-${pin.commit.slice(0, 12)}-${hash}.js`;
   cpSync(outFile, join(clientDir, file));
   writeFileSync(join(clientDir, "engine.json"), `${JSON.stringify({ file, commit: pin.commit })}\n`);
   console.log(`[lorcana] copied to client/public/lorcana/${file}`);

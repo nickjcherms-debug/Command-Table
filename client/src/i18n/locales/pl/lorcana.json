@@ -85,6 +85,10 @@
     "withTargets": "{{action}} → {{targets}}",
     "withChoice": "{{action}} (opcja {{option}})"
   },
+  "mulligan": {
+    "help": "Stuknij karty, które chcesz odłożyć. Dobierzesz tyle samo, a potem talia zostanie przetasowana. Możesz to zrobić tylko raz.",
+    "confirm": "Odłóż ({{n}}) i dobierz ({{n}})"
+  },
   "layout": {
     "arcana": "Stół Arcana",
     "classic": "Stół klasyczny"

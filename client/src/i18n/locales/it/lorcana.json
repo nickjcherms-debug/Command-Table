@@ -85,6 +85,10 @@
     "withTargets": "{{action}} → {{targets}}",
     "withChoice": "{{action}} (opzione {{option}})"
   },
+  "mulligan": {
+    "help": "Tocca le carte che vuoi rimettere. Ne peschi altrettante, poi il tuo mazzo viene mescolato. Puoi farlo una sola volta.",
+    "confirm": "Rimetti {{n}} e pesca {{n}}"
+  },
   "layout": {
     "arcana": "Tavolo Arcana",
     "classic": "Tavolo classico"
