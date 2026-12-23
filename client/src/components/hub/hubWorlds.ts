@@ -14,11 +14,11 @@ export interface World {
 export const WORLDS: World[] = [
   { key: "mtg", name: "Magic: The Gathering", status: "openNow", accent: "#e0c27a" },
   { key: "lorcana", name: "Disney Lorcana", status: "preview", accent: "#f3d993" },
-  { key: "onepiece", name: "One Piece", status: "preview", accent: "#ffb59e", hidden: true },
+  { key: "onepiece", name: "One Piece", status: "preview", accent: "#ffb59e" },
   { key: "digimon", name: "DIGIMON_", status: "openNow", accent: "#39ff88" },
-  { key: "fab", name: "Flesh and Blood", status: "preview", accent: "#ff8a7f", hidden: true },
-  { key: "swu", name: "Star Wars: Unlimited", status: "preview", accent: "#8fd6ff", hidden: true },
-  { key: "gundam", name: "Gundam Card Game", status: "preview", accent: "#f5c518", hidden: true },
+  { key: "fab", name: "Flesh and Blood", status: "preview", accent: "#ff8a7f" },
+  { key: "swu", name: "Star Wars: Unlimited", status: "preview", accent: "#8fd6ff" },
+  { key: "gundam", name: "Gundam Card Game", status: "preview", accent: "#f5c518" },
 ];
 
 /** The games every visitor sees. */
