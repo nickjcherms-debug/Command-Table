@@ -1983,7 +1983,7 @@ mod tests {
         let measured = resolve_deck(&db, &combos, &deck).expect("measured deck resolves");
         assert_eq!(
             measured.estimated_bracket_tier,
-            Some(CommanderBracketTier::Upgraded)
+            Some(CommanderBracketTier::Optimized)
         );
 
         let unmeasured =

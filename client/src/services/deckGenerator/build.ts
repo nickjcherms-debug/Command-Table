@@ -22,7 +22,8 @@ const LIMITS: Record<TargetBracket, Limits> = {
   1: { gameChangers: [0, 0], tutors: 0, extraTurns: 0, landDenial: 0 },
   2: { gameChangers: [0, 0], tutors: 2, extraTurns: 0, landDenial: 0 },
   3: { gameChangers: [0, 3], tutors: 4, extraTurns: 1, landDenial: 0 },
-  4: { gameChangers: [4, Infinity], tutors: Infinity, extraTurns: Infinity, landDenial: Infinity },
+  // Bracket 4 stops at six Game Changers and bars mass land denial (Commander Brackets update, 2026-12-14).
+  4: { gameChangers: [4, 6], tutors: Infinity, extraTurns: Infinity, landDenial: 0 },
 };
 
 const LANDS = 36;

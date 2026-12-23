@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { buildDeck, seededRng, type RolledDeck, type TargetBracket } from "../build";
-import { FLAG, type PoolCard } from "../pool";
+import { FLAG, ROLE, type PoolCard } from "../pool";
 import { fixturePool } from "./fixturePool";
 
 const pool = fixturePool();
@@ -57,9 +57,14 @@ describe("buildDeck", () => {
     }
   });
 
-  it("puts at least four Game Changers in a bracket 4 deck", () => {
-    const deck = roll(4, 11);
-    expect(named(deck).filter((card) => card.flags & 2).length).toBeGreaterThanOrEqual(4);
+  it("puts four to six Game Changers and no land destruction in a bracket 4 deck", () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const cards = named(roll(4, seed));
+      const gameChangers = cards.filter((card) => card.flags & FLAG.gameChanger).length;
+      expect(gameChangers).toBeGreaterThanOrEqual(4);
+      expect(gameChangers).toBeLessThanOrEqual(6);
+      expect(cards.some((card) => card.roles & ROLE.landDenial)).toBe(false);
+    }
   });
 
   it("rolls the same deck from the same seed", () => {
