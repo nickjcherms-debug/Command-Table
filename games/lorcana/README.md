@@ -53,6 +53,12 @@ pull requests that touch this folder.
 shuffles the deck (Comprehensive Rules 2.2.2.3) and refuses a repeated card. The
 build stops if upstream changes those lines. `--smoke` checks both.
 
+It also patches `automation/planner.ts`, which picks the AI's moves and lists a
+person's choices. Upstream plans "look at the top N cards" with the bottom of the
+deck, so the AI's choice was refused and it conceded; and it never considers more
+than 8 cards, so an effect that needs 9 or more offered nothing and the match
+stopped. `--smoke` replays matches that hit both.
+
 ## Known limits
 
 - **Not deterministic per seed.** The engine numbers card copies with
