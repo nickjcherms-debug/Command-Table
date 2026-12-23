@@ -85,6 +85,10 @@
     "withTargets": "{{action}} → {{targets}}",
     "withChoice": "{{action}} (Option {{option}})"
   },
+  "mulligan": {
+    "help": "Tippe auf die Karten, die du zurücklegen willst. Du ziehst ebenso viele nach, dann wird dein Deck gemischt. Das geht nur einmal.",
+    "confirm": "{{n}} zurücklegen und {{n}} ziehen"
+  },
   "layout": {
     "arcana": "Arcana-Tisch",
     "classic": "Klassischer Tisch"

@@ -10,6 +10,7 @@ interface EngineSession {
   winner(): Seat | undefined;
   stepBot(): { acted: boolean; conceded: boolean };
   actAt(seat: Seat, index: number, stateId: number): { success: boolean; error?: string };
+  alterHand(seat: Seat, cardIds: string[], stateId: number): { success: boolean; error?: string };
   readonly server: { getStateID(): number };
   passTurn(seat: Seat): { success: boolean; error?: string };
   concede(seat: Seat): { success: boolean; error?: string };
@@ -128,11 +129,13 @@ async function handle(request: WorkerRequest): Promise<unknown> {
       return true;
     }
     case "act":
+    case "alterHand":
     case "pass":
     case "concede": {
       if (!session) throw new Error("No Lorcana match is running");
       const result =
         request.type === "act" ? session.actAt(request.seat, request.index, request.stateId)
+        : request.type === "alterHand" ? session.alterHand(request.seat, request.cardIds, request.stateId)
         : request.type === "pass" ? session.passTurn(request.seat)
         : session.concede(request.seat);
       publish(engine, result.success ? undefined : (result.error ?? "The engine refused that action"));

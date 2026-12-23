@@ -85,6 +85,10 @@
     "withTargets": "{{action}} → {{targets}}",
     "withChoice": "{{action}}（选项 {{option}}）"
   },
+  "mulligan": {
+    "help": "点选要放回的牌。你会抽取相同数量的牌，然后洗牌库。只能进行一次。",
+    "confirm": "放回 {{n}} 张并抽 {{n}} 张"
+  },
   "layout": {
     "arcana": "Arcana 牌桌",
     "classic": "经典牌桌"

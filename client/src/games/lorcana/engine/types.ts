@@ -115,6 +115,7 @@ export type WorkerRequest =
   | { id: number; type: "checkDeck"; text: string }
   | { id: number; type: "start"; decks: [string, string]; seats: [SeatSetup, SeatSetup] }
   | { id: number; type: "act"; seat: Seat; index: number; stateId: number }
+  | { id: number; type: "alterHand"; seat: Seat; cardIds: string[]; stateId: number }
   | { id: number; type: "pass"; seat: Seat }
   | { id: number; type: "concede"; seat: Seat }
   | { id: number; type: "end" };

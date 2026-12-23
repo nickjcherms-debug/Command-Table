@@ -26,7 +26,7 @@ Playwright install for `--smoke`.
   authoritative `LorcanaServer` to one `LorcanaClient` per seat over in-memory
   transports, as the engine's multiplayer harness does. Each seat reads
   `board(seat)` and `availableMoves(seat)` from its own client, so the other
-  hand and both decks stay hidden. People act with `submit(seat, move, payload)`;
+  hand and both decks stay hidden. People act with `actAt` and, for the mulligan, `alterHand`;
   `actor()` says whose decision it is, and `stepBot()` takes one bot action when
   that seat is a bot (`easy`/`normal` use the engine's default lore-race strategy,
   `hard` its deck-aware one).
@@ -47,6 +47,12 @@ card lists what the engine allows it to do. The deploy workflow builds the
 bundle with `--client`, and the **Lorcana engine** workflow runs `--smoke` on
 pull requests that touch this folder.
 
+## Rule fixes
+
+`build.mjs` patches the engine's `alter-hand.ts` while bundling: a mulligan
+shuffles the deck (Comprehensive Rules 2.2.2.3) and refuses a repeated card. The
+build stops if upstream changes those lines. `--smoke` checks both.
+
 ## Known limits
 
 - **Not deterministic per seed.** The engine numbers card copies with
@@ -54,7 +60,7 @@ pull requests that touch this folder.
   the engine's own snapshot, not a seed.
 - **Choices come from the bot planner.** A person picks from the actions the
   engine's planner enumerates. For effects that choose several cards (discard
-  down to 2, look at the top N and arrange) and for mulligans, the planner lists
+  down to 2, look at the top N and arrange), the planner lists
   only its own selections, so a person cannot yet pick freely. Next step: a
   selection prompt built on the engine's `getEffectTargetInfo`.
 - **Desktop app.** The Tauri app's content security policy allows Scryfall

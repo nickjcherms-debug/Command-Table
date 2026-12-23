@@ -177,6 +177,15 @@ export class LorcanaSession {
     return this.act(seat, action);
   }
 
+  /**
+   * The seat's one mulligan: any cards from its hand, or none to keep it. Not
+   * limited to the planner's suggestions; the engine checks the cards and the turn.
+   */
+  alterHand(seat: Seat, cardsToMulligan: string[], stateId: number) {
+    if (stateId !== this.server.getStateID()) return { success: false as const, error: "The table changed before that action arrived" };
+    return this.server.dispatch("alterHand", seat, { playerId: seat, cardsToMulligan });
+  }
+
   /** Plays one of the actions `decision(seat)` listed; the engine re-validates it. */
   act(seat: Seat, action: LorcanaAction) {
     const request = buildAutomatedActionMoveRequest(seat as PlayerId, action, SEATS as unknown as PlayerId[]);

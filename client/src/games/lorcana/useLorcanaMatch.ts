@@ -46,6 +46,7 @@ export function useLorcanaMatch() {
   }, []);
 
   const act = useCallback((seat: Seat, index: number, stateId: number) => void engineRef.current?.act(seat, index, stateId), []);
+  const alterHand = useCallback((seat: Seat, cardIds: string[], stateId: number) => void engineRef.current?.alterHand(seat, cardIds, stateId), []);
   const pass = useCallback((seat: Seat) => void engineRef.current?.pass(seat), []);
   const concede = useCallback((seat: Seat) => void engineRef.current?.concede(seat), []);
 
@@ -59,5 +60,5 @@ export function useLorcanaMatch() {
     return engineRef.current.checkDeck(text);
   }, []);
 
-  return { status, error, decks, cards, views, rejection, start, checkDeck, act, pass, concede, leave };
+  return { status, error, decks, cards, views, rejection, start, checkDeck, act, alterHand, pass, concede, leave };
 }

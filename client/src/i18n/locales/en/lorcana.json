@@ -85,6 +85,10 @@
     "withTargets": "{{action}} → {{targets}}",
     "withChoice": "{{action}} (option {{option}})"
   },
+  "mulligan": {
+    "help": "Tap any cards you want to put back. You draw the same number, then your deck is shuffled. You can do this once.",
+    "confirm": "Put back {{n}} and draw {{n}}"
+  },
   "layout": {
     "arcana": "Arcana table",
     "classic": "Classic table"

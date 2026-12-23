@@ -85,6 +85,10 @@
     "withTargets": "{{action}} → {{targets}}",
     "withChoice": "{{action}} (option {{option}})"
   },
+  "mulligan": {
+    "help": "Touchez les cartes à remettre. Vous en piochez autant, puis votre deck est mélangé. Vous ne pouvez le faire qu'une fois.",
+    "confirm": "Remettre {{n}} et piocher {{n}}"
+  },
   "layout": {
     "arcana": "Table Arcana",
     "classic": "Table classique"

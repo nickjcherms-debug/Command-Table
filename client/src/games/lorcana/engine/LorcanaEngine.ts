@@ -55,6 +55,11 @@ export class LorcanaEngine {
     return this.request({ type: "act", seat, index, stateId });
   }
 
+  /** The mulligan: the cards put back, none to keep the hand. */
+  alterHand(seat: Seat, cardIds: string[], stateId: number): Promise<boolean> {
+    return this.request({ type: "alterHand", seat, cardIds, stateId });
+  }
+
   pass(seat: Seat): Promise<boolean> {
     return this.request({ type: "pass", seat });
   }

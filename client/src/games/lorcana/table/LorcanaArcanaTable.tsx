@@ -5,6 +5,7 @@ import type { ActionView, CardView, PlayerView, Seat } from "../engine/types";
 import { actionLabel } from "./actionLabel";
 import type { LorcanaTableProps } from "./LorcanaTable";
 import { Row } from "./tableParts";
+import { OpeningHand } from "./OpeningHand";
 import { cardName, NONE, PENDING_FAMILIES } from "./tableShared";
 
 /**
@@ -19,6 +20,7 @@ export function LorcanaArcanaTable({
   cards,
   rejection,
   onAct,
+  onAlterHand,
   onPass,
   onConcede,
   onToggleLayout,
@@ -51,6 +53,7 @@ export function LorcanaArcanaTable({
   const inkForSelected = forSelected.find((action) => action.family === "putCardIntoInkwell");
   const anyInk = actions.some((action) => action.family === "putCardIntoInkwell");
   const pageActions = [...forSelected, ...loose.filter((action) => !forSelected.includes(action))].filter((action) => action !== inkForSelected);
+  const mulligan = actions.some((action) => action.family === "alterHand");
   const selectedCard = selectedId ? byId.get(selectedId) : undefined;
   const selectedInfo = selectedCard?.definitionId ? cards[selectedCard.definitionId] : undefined;
 
@@ -159,7 +162,11 @@ export function LorcanaArcanaTable({
           )}
         </section>
         <div className="min-w-0 flex-1">
-          <Row label={t("zone.yourHand")} cards={you.hand} cardsInfo={cards} actionableIds={actionableIds} selectedId={selectedId} onSelect={select} />
+          {mulligan ? (
+            <OpeningHand key={me} cards={you.hand} cardsInfo={cards} onInspect={setSelectedId} onConfirm={onAlterHand} />
+          ) : (
+            <Row label={t("zone.yourHand")} cards={you.hand} cardsInfo={cards} actionableIds={actionableIds} selectedId={selectedId} onSelect={select} />
+          )}
         </div>
         <div className="flex flex-wrap gap-2 lg:w-[160px] lg:flex-col">
           {view.canPassTurn && !view.winner && (
