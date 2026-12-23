@@ -883,6 +883,16 @@ fn rampage_scales_with_extra_blockers_until_cleanup() {
             let size = 2 + if extra { n } else { 0 };
             assert_eq!(stats(&r), (size, size), "{name}: after blocks");
             r.combat_damage();
+            if extra {
+                r.act(GameAction::AssignCombatDamage {
+                    mode: Default::default(),
+                    assignments: vec![(first, 1), (second, size as u32 - 1)],
+                    trample_damage: 0,
+                    controller_damage: 0,
+                })
+                .expect("split damage across both blockers");
+                r.combat_damage();
+            }
             r.advance_to_end_step();
             assert_eq!(r.state().phase, Phase::End);
             assert_eq!(stats(&r), (size, size), "{name}: end step");
