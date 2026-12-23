@@ -13,6 +13,7 @@ import type {
   WorkerRequest,
 } from "./types";
 import type { DeckCheckResult } from "../../shared/decks/types";
+import { orderedRequests } from "../../shared/EngineClient";
 import { SEATS } from "./types";
 import { visibleCardIds } from "./visible";
 
@@ -183,9 +184,11 @@ async function handle(request: WorkerRequest): Promise<unknown> {
   }
 }
 
+const enqueue = orderedRequests(handle);
+
 self.onmessage = (event: MessageEvent<WorkerRequest>) => {
   const request = event.data;
-  handle(request).then(
+  enqueue(request).then(
     (value) => post({ type: "result", id: request.id, value }),
     (error: unknown) => post({ type: "error", id: request.id, message: error instanceof Error ? error.message : String(error) }),
   );

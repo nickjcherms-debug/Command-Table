@@ -18,6 +18,11 @@ export function useLorcanaMatch() {
   useEffect(() => {
     const engine = new LorcanaEngine();
     engineRef.current = engine;
+    engine.onFailure((reason) => {
+      setError(reason.message);
+      setStatus("error");
+      setViews(null);
+    });
     const stop = engine.onSnapshot((snapshot) => {
       if (Object.keys(snapshot.cards).length > 0) setCards((known) => ({ ...known, ...snapshot.cards }));
       setViews(snapshot.views);
@@ -25,10 +30,12 @@ export function useLorcanaMatch() {
     });
     engine.decks().then(
       (list) => {
+        if (engineRef.current !== engine) return;
         setDecks(list);
         setStatus("ready");
       },
       (reason: unknown) => {
+        if (engineRef.current !== engine) return;
         setError(reason instanceof Error ? reason.message : String(reason));
         setStatus("error");
       },
@@ -45,14 +52,17 @@ export function useLorcanaMatch() {
     await engineRef.current?.start(deckLists, seats);
   }, []);
 
-  const act = useCallback((seat: Seat, index: number, stateId: number) => void engineRef.current?.act(seat, index, stateId), []);
-  const alterHand = useCallback((seat: Seat, cardIds: string[], stateId: number) => void engineRef.current?.alterHand(seat, cardIds, stateId), []);
-  const choose = useCallback((seat: Seat, choiceId: string, answer: ChoiceAnswer, stateId: number) => void engineRef.current?.choose(seat, choiceId, answer, stateId), []);
-  const pass = useCallback((seat: Seat) => void engineRef.current?.pass(seat), []);
-  const concede = useCallback((seat: Seat) => void engineRef.current?.concede(seat), []);
+  const act = useCallback((seat: Seat, index: number, stateId: number) => engineRef.current?.dispatch(engineRef.current.act(seat, index, stateId)), []);
+  const alterHand = useCallback((seat: Seat, cardIds: string[], stateId: number) => engineRef.current?.dispatch(engineRef.current.alterHand(seat, cardIds, stateId)), []);
+  const choose = useCallback((seat: Seat, choiceId: string, answer: ChoiceAnswer, stateId: number) => engineRef.current?.dispatch(engineRef.current.choose(seat, choiceId, answer, stateId)), []);
+  const pass = useCallback((seat: Seat) => engineRef.current?.dispatch(engineRef.current.pass(seat)), []);
+  const concede = useCallback((seat: Seat) => engineRef.current?.dispatch(engineRef.current.concede(seat)), []);
 
   const leave = useCallback(async () => {
-    await engineRef.current?.end();
+    if (engineRef.current) await engineRef.current.end().catch((reason: unknown) => {
+      setError(reason instanceof Error ? reason.message : String(reason));
+      setStatus("error");
+    });
     setViews(null);
   }, []);
 

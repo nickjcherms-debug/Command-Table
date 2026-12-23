@@ -62,6 +62,7 @@ export function SwuCard({
   ]
     .filter(Boolean)
     .join(", ");
+  const rules = [info?.text, info?.deployBox, info?.epicAction].filter(Boolean).join("\n");
   const ring = card.selected
     ? "border-[#ffd166] ring-2 ring-[#ffd166]"
     : card.selectable
@@ -78,6 +79,9 @@ export function SwuCard({
         onMouseEnter={() => inspect?.(card)}
         onFocus={() => inspect?.(card)}
         aria-label={label}
+        data-lens-name={card.name}
+        data-lens-text={rules}
+        aria-description={rules || undefined}
         aria-pressed={card.selected ?? undefined}
         className={`${SIZES[size]} flex flex-col overflow-hidden rounded-md border bg-[#141b2b] text-left transition ${ring} ${card.exhausted ? "rotate-6" : ""} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd166]`}
       >

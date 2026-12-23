@@ -39,9 +39,11 @@ export function CardFace({
     <button
       type="button"
       onClick={onSelect}
+      data-lens-name={name}
+      data-lens-text={info?.text}
+      aria-description={info?.text || undefined}
       aria-pressed={selected}
       aria-label={status ? `${name} (${status})` : name}
-      title={name}
       className={`relative ${width} aspect-[5/7] shrink-0 rounded-md transition-transform ${card.exerted ? (size === "sm" ? "rotate-90 mx-3" : "mx-[calc(var(--m-card,5.75rem)*.2)] rotate-90") : ""} ${
         selected ? "ring-2 ring-[#f3d993]" : actionable ? "ring-1 ring-[#e8c46a]/70 hover:-translate-y-1" : ""
       }`}
