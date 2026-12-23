@@ -5,4 +5,6 @@ export type { LorcanaCardInfo } from "./cards";
 export { LorcanaSession, SEATS, playBotMatch, resolveDeck } from "./session";
 export type { BotLevel, DeckCheck, LorcanaAction, Seat, SeatConfig, SeatDecision, SessionConfig } from "./session";
 export { seatView } from "./view";
-export type { ActionView, CardView, PlayerView, SeatView } from "./view";
+export type { ActionView, CardView, ChoiceView, PlayerView, SeatView } from "./view";
+export type { Choice, ChoiceAnswer, ChoicePlace } from "./choice";
+export { firstAnswer } from "./choice";

@@ -102,5 +102,35 @@
     "deck": "Deck",
     "discard": "Défausse",
     "close": "Fermer"
+  },
+  "choice": {
+    "title": "Que choisir",
+    "pick": "Choisissez {{n}}",
+    "discard": "Cartes à défausser : {{n}}",
+    "confirm": "Confirmer ({{n}} sur {{max}})",
+    "none": "Ne rien choisir",
+    "decline": "Ne pas l'utiliser",
+    "first": "Répondre d'abord à {{card}}",
+    "look": "Choisissez où va chaque carte",
+    "order": "Les cartes du deck sont numérotées depuis le dessus. Touchez-les dans l'ordre voulu.",
+    "done": "Terminé",
+    "theirs": "adverse",
+    "role": {
+      "from": "Retirer les dommages de",
+      "to": "Déplacer les dommages vers",
+      "subject": "Personnage à déplacer",
+      "location": "Lieu de destination",
+      "chosenCard": "Personnage",
+      "banish": "À bannir",
+      "play": "À jouer"
+    },
+    "place": {
+      "hand": "Main",
+      "deck-top": "Dessus du deck",
+      "deck-bottom": "Dessous du deck",
+      "discard": "Défausse",
+      "play": "Jouer",
+      "inkwell": "Encrier"
+    }
   }
 }

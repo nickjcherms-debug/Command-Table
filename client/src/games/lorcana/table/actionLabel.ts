@@ -12,7 +12,7 @@ export function actionLabel(
   const card = nameOf(action.cardId);
   const targets = action.targetIds.map((id) => (id === "player_one" || id === "player_two" ? t(id === viewer ? "action.you" : "action.opponent") : nameOf(id))).join(", ");
   const withTargets = (text: string) => (targets ? t("action.withTargets", { action: text, targets }) : text);
-  const withChoice = (text: string) => (action.choiceIndex !== undefined ? t("action.withChoice", { action: text, option: action.choiceIndex + 1 }) : text);
+  const withChoice = (text: string) => (action.choiceLabel ? `${text}: ${action.choiceLabel}` : action.choiceIndex !== undefined ? t("action.withChoice", { action: text, option: action.choiceIndex + 1 }) : text);
   switch (action.family) {
     case "chooseWhoGoesFirst":
       return t(action.firstPlayer === viewer ? "action.goFirst" : "action.goSecond");

@@ -3,6 +3,7 @@
 // formats them and never derives game state itself.
 import { cardInfo } from "./cards";
 import { DEFAULT_LORE_TO_WIN } from "#lorcana-game-state-check";
+import type { Choice } from "./choice";
 import { SEATS, type LorcanaAction, type LorcanaSession, type Seat } from "./session";
 
 export interface CardView {
@@ -51,12 +52,19 @@ export interface ActionView {
   paymentCardIds: string[];
   abilityIndex?: number;
   choiceIndex?: number;
+  /** What the card says for that choice. */
+  choiceLabel?: string;
   /** For a "may" effect: false declines it. */
   resolveOptional?: boolean;
   /** Mulligan: the cards put back. */
   mulliganIds?: string[];
   /** Choosing who goes first. */
   firstPlayer?: Seat;
+}
+
+/** An open question, with every card it is about (some are in no zone the table shows). */
+export interface ChoiceView extends Choice {
+  cards: CardView[];
 }
 
 export interface SeatView {
@@ -72,6 +80,8 @@ export interface SeatView {
   players: Record<Seat, PlayerView>;
   /** This seat's legal actions, when it is this seat's decision. */
   actions?: ActionView[];
+  /** What the engine asks this seat, when it is this seat's decision. */
+  choices: ChoiceView[];
   canPassTurn: boolean;
   /** Pending effects waiting on this seat, with their source cards. */
   pendingSourceIds: string[];
@@ -190,7 +200,18 @@ export function seatView(session: LorcanaSession, seat: Seat): SeatView {
     actor: session.actor(),
     winner: session.winner(),
     players,
-    actions: decision?.actions.map((action, index) => actionView(action, index, (id) => sources.get(id))),
+    actions: decision?.actions.map((action, index) => ({
+      ...actionView(action, index, (id) => sources.get(id)),
+      choiceLabel: "choiceIndex" in action ? decision.labels.get(action) : undefined,
+    })),
+    choices: (decision?.choices ?? []).map((choice) => {
+      const ids = new Set([choice.sourceId, ...choice.candidates.flat(), ...(choice.looked?.cardIds ?? [])]);
+      const cards = [...ids].filter((id) => !(id in players)).map((id) => {
+        // The board does not always show this seat a card it may choose from a deck or looks at.
+        return cardView(!board.cards[id]?.definitionId ? { id, definitionId: session.server.getCardDefinitionByInstanceId(id as never).id } : board.cards[id], id);
+      });
+      return { ...choice, cards };
+    }),
     canPassTurn: decision?.canPassTurn ?? false,
     pendingSourceIds: board.bagEffects
       .filter((effect) => effect.chooserId === seat && effect.sourceId)

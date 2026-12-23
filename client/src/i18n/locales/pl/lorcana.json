@@ -102,5 +102,35 @@
     "deck": "Talia",
     "discard": "Odrzucone",
     "close": "Zamknij"
+  },
+  "choice": {
+    "title": "Co wybrać",
+    "pick": "Wybierz {{n}}",
+    "discard": "Karty do odrzucenia: {{n}}",
+    "confirm": "Potwierdź ({{n}} z {{max}})",
+    "none": "Nic nie wybieraj",
+    "decline": "Nie używaj",
+    "first": "Najpierw odpowiedz na {{card}}",
+    "look": "Wybierz, gdzie trafi każda karta",
+    "order": "Karty w talii są numerowane od góry. Dotykaj w wybranej kolejności.",
+    "done": "Gotowe",
+    "theirs": "przeciwnika",
+    "role": {
+      "from": "Zabierz obrażenia z",
+      "to": "Przenieś obrażenia na",
+      "subject": "Postać do przeniesienia",
+      "location": "Lokacja docelowa",
+      "chosenCard": "Postać",
+      "banish": "Do wygnania",
+      "play": "Do zagrania"
+    },
+    "place": {
+      "hand": "Ręka",
+      "deck-top": "Wierzch talii",
+      "deck-bottom": "Spód talii",
+      "discard": "Odrzucone",
+      "play": "Zagraj",
+      "inkwell": "Kałamarz"
+    }
   }
 }

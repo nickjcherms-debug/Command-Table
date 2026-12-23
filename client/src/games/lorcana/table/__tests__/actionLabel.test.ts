@@ -30,6 +30,11 @@ describe("Lorcana action labels", () => {
     expect(actionLabel(t, effect, "player_two", nameOf)).toBe("Resolve Stitch – Rock Star → you");
   });
 
+  it("uses the card's own words for its options", () => {
+    const option = action({ family: "resolveEffect", cardId: "a1", choiceIndex: 1, choiceLabel: "draw 2 cards" });
+    expect(actionLabel(t, option, "player_one", nameOf)).toBe("Resolve Stitch – Rock Star: draw 2 cards");
+  });
+
   it("offers declining a may effect and the opening choices", () => {
     expect(actionLabel(t, action({ family: "resolveEffect", cardId: "a1", resolveOptional: false }), "player_one", nameOf)).toBe("Decline Stitch – Rock Star");
     expect(actionLabel(t, action({ family: "chooseWhoGoesFirst", firstPlayer: "player_one" }), "player_one", nameOf)).toBe("Go first");

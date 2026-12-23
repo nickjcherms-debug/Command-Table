@@ -102,5 +102,35 @@
     "deck": "Deck",
     "discard": "Descarte",
     "close": "Fechar"
+  },
+  "choice": {
+    "title": "O que escolher",
+    "pick": "Escolha {{n}}",
+    "discard": "Cartas para descartar: {{n}}",
+    "confirm": "Confirmar ({{n}} de {{max}})",
+    "none": "Não escolher nada",
+    "decline": "Não usar",
+    "first": "Responder a {{card}} primeiro",
+    "look": "Escolha para onde vai cada carta",
+    "order": "As cartas do deck são numeradas a partir do topo. Toque na ordem que quiser.",
+    "done": "Pronto",
+    "theirs": "do oponente",
+    "role": {
+      "from": "Tirar dano de",
+      "to": "Mover dano para",
+      "subject": "Personagem a mover",
+      "location": "Local de destino",
+      "chosenCard": "Personagem",
+      "banish": "Para banir",
+      "play": "Para jogar"
+    },
+    "place": {
+      "hand": "Mão",
+      "deck-top": "Topo do deck",
+      "deck-bottom": "Fundo do deck",
+      "discard": "Descarte",
+      "play": "Jogar",
+      "inkwell": "Tinteiro"
+    }
   }
 }

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { DeckCheckResult } from "../shared/decks/types";
 import { LorcanaEngine } from "./engine/LorcanaEngine";
-import type { CardInfo, PrebuiltDeck, Seat, SeatSetup, SeatView } from "./engine/types";
+import type { CardInfo, ChoiceAnswer, PrebuiltDeck, Seat, SeatSetup, SeatView } from "./engine/types";
 
 export type EngineStatus = "loading" | "ready" | "error";
 
@@ -47,6 +47,7 @@ export function useLorcanaMatch() {
 
   const act = useCallback((seat: Seat, index: number, stateId: number) => void engineRef.current?.act(seat, index, stateId), []);
   const alterHand = useCallback((seat: Seat, cardIds: string[], stateId: number) => void engineRef.current?.alterHand(seat, cardIds, stateId), []);
+  const choose = useCallback((seat: Seat, choiceId: string, answer: ChoiceAnswer, stateId: number) => void engineRef.current?.choose(seat, choiceId, answer, stateId), []);
   const pass = useCallback((seat: Seat) => void engineRef.current?.pass(seat), []);
   const concede = useCallback((seat: Seat) => void engineRef.current?.concede(seat), []);
 
@@ -60,5 +61,5 @@ export function useLorcanaMatch() {
     return engineRef.current.checkDeck(text);
   }, []);
 
-  return { status, error, decks, cards, views, rejection, start, checkDeck, act, alterHand, pass, concede, leave };
+  return { status, error, decks, cards, views, rejection, start, checkDeck, act, alterHand, choose, pass, concede, leave };
 }

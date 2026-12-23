@@ -2,7 +2,7 @@
 // The bundle is served from /lorcana/ (copied there by
 // `node games/lorcana/build.mjs --client`) and loaded on first use.
 import type { DeckCheckResult } from "../../shared/decks/types";
-import type { CardInfo, MatchSnapshot, PrebuiltDeck, Seat, SeatSetup, SeatView, WorkerMessage, WorkerRequest } from "./types";
+import type { CardInfo, ChoiceAnswer, MatchSnapshot, PrebuiltDeck, Seat, SeatSetup, SeatView, WorkerMessage, WorkerRequest } from "./types";
 
 interface EngineSession {
   actor(): Seat | undefined;
@@ -11,6 +11,7 @@ interface EngineSession {
   stepBot(): { acted: boolean; conceded: boolean };
   actAt(seat: Seat, index: number, stateId: number): { success: boolean; error?: string };
   alterHand(seat: Seat, cardIds: string[], stateId: number): { success: boolean; error?: string };
+  choose(seat: Seat, choiceId: string, answer: ChoiceAnswer, stateId: number): { success: boolean; error?: string };
   readonly server: { getStateID(): number };
   passTurn(seat: Seat): { success: boolean; error?: string };
   concede(seat: Seat): { success: boolean; error?: string };
@@ -72,14 +73,13 @@ function publish(engine: EngineModule, rejection?: string) {
   for (const seat of humanSeats) {
     const view = engine.seatView(session, seat);
     views[seat] = view;
-    for (const player of Object.values(view.players)) {
-      for (const card of [...player.hand, ...player.play, ...player.inkwell, ...player.discard]) {
-        const id = card.definitionId;
-        if (!id || sentCards.has(id)) continue;
-        sentCards.add(id);
-        const info = engine.cardInfo(id);
-        if (info) cards[id] = info;
-      }
+    const shown = Object.values(view.players).flatMap((player) => [...player.hand, ...player.play, ...player.inkwell, ...player.discard]);
+    for (const card of [...shown, ...view.choices.flatMap((choice) => choice.cards)]) {
+      const id = card.definitionId;
+      if (!id || sentCards.has(id)) continue;
+      sentCards.add(id);
+      const info = engine.cardInfo(id);
+      if (info) cards[id] = info;
     }
   }
   post({ type: "snapshot", snapshot: { views, cards, rejection } });
@@ -130,12 +130,14 @@ async function handle(request: WorkerRequest): Promise<unknown> {
     }
     case "act":
     case "alterHand":
+    case "choose":
     case "pass":
     case "concede": {
       if (!session) throw new Error("No Lorcana match is running");
       const result =
         request.type === "act" ? session.actAt(request.seat, request.index, request.stateId)
         : request.type === "alterHand" ? session.alterHand(request.seat, request.cardIds, request.stateId)
+        : request.type === "choose" ? session.choose(request.seat, request.choiceId, request.answer, request.stateId)
         : request.type === "pass" ? session.passTurn(request.seat)
         : session.concede(request.seat);
       publish(engine, result.success ? undefined : (result.error ?? "The engine refused that action"));

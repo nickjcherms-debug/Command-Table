@@ -102,5 +102,35 @@
     "deck": "Mazzo",
     "discard": "Scarti",
     "close": "Chiudi"
+  },
+  "choice": {
+    "title": "Cosa scegliere",
+    "pick": "Scegli {{n}}",
+    "discard": "Carte da scartare: {{n}}",
+    "confirm": "Conferma ({{n}} di {{max}})",
+    "none": "Non scegliere nulla",
+    "decline": "Non usarlo",
+    "first": "Rispondi prima a {{card}}",
+    "look": "Scegli dove va ogni carta",
+    "order": "Le carte del mazzo sono numerate dall'alto. Tocca nell'ordine che vuoi.",
+    "done": "Fatto",
+    "theirs": "dell'avversario",
+    "role": {
+      "from": "Togli danni da",
+      "to": "Sposta danni su",
+      "subject": "Personaggio da spostare",
+      "location": "Luogo di destinazione",
+      "chosenCard": "Personaggio",
+      "banish": "Da esiliare",
+      "play": "Da giocare"
+    },
+    "place": {
+      "hand": "Mano",
+      "deck-top": "In cima al mazzo",
+      "deck-bottom": "In fondo al mazzo",
+      "discard": "Scarti",
+      "play": "Gioca",
+      "inkwell": "Calamaio"
+    }
   }
 }
