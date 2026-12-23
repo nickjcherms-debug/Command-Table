@@ -13,7 +13,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join, relative } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -77,17 +77,41 @@ $&`,
   ],
 ];
 
+// The planner that picks the AI's moves and lists a person's choices.
+const PLANNER_FIXES = [
+  // The top of the deck is the end of the list (getScryLookedAtCards). Planning with
+  // the bottom cards was refused as illegal, and the AI conceded.
+  ["  return deckCards.slice(0, amount);", "  return deckCards.slice(-amount);"],
+  // Choosing 9 or more cards from a pool capped at 8 left no choice at all, so the
+  // match could not go on. Keep enough cards to choose from.
+  [
+    `            targets: rawPool,
+          }).slice(0, searchCaps.targetPool)`,
+    `            targets: rawPool,
+          }).slice(0, Math.max(searchCaps.targetPool, selectionContext.minSelections + 2))`,
+  ],
+  [
+    `          targets: rawPool,
+        }).slice(0, searchCaps.targetPool)`,
+    `          targets: rawPool,
+        }).slice(0, Math.max(searchCaps.targetPool, analysis.minSelections + 2))`,
+  ],
+];
+
 const engineFixes = {
   name: "engine-fixes",
   setup(build) {
-    build.onLoad({ filter: /[\\/]moves[\\/]setup[\\/]alter-hand\.ts$/ }, ({ path }) => {
-      let contents = readFileSync(path, "utf8");
-      for (const [find, replacement] of ALTER_HAND_FIXES) {
-        if (contents.split(find).length !== 2) throw new Error(`alter-hand.ts changed upstream; review the fix for: ${find}`);
-        contents = contents.replace(find, replacement);
-      }
-      return { contents, loader: "ts" };
-    });
+    const fix = (filter, fixes) =>
+      build.onLoad({ filter }, ({ path }) => {
+        let contents = readFileSync(path, "utf8");
+        for (const [find, replacement] of fixes) {
+          if (contents.split(find).length !== 2) throw new Error(`${basename(path)} changed upstream; review the fix for: ${find}`);
+          contents = contents.replace(find, replacement);
+        }
+        return { contents, loader: "ts" };
+      });
+    fix(/[\\/]moves[\\/]setup[\\/]alter-hand\.ts$/, ALTER_HAND_FIXES);
+    fix(/[\\/]automation[\\/]planner\.ts$/, PLANNER_FIXES);
   },
 };
 
@@ -219,6 +243,33 @@ function checkMulligan(engine, decks) {
   console.log("[lorcana] mulligan: ok");
 }
 
+// Matches that used to end early (PLANNER_FIXES): the AI conceded over a scry, or a
+// person with a full hand had to discard 9 or more cards and was offered nothing.
+// The person here only ends their turns, so their hand grows.
+function checkDeadEnds(engine) {
+  const lists = engine.PREBUILT_DECKS.map((deck) => deck.cards);
+  for (const n of [7, 8, 23, 24]) {
+    const level = ["easy", "normal", "hard"][n % 3];
+    const session = new engine.LorcanaSession({
+      seed: `w${n}`,
+      decks: [lists[n % lists.length], lists[(n + 1) % lists.length]],
+      seats: [{ kind: "human" }, { kind: "bot", level }],
+    });
+    for (let step = 0; !session.winner(); step += 1) {
+      if (step > 2000) throw new Error(`dead ends: match ${n} did not finish`);
+      const actor = session.actor();
+      if (session.isBot(actor)) {
+        if (session.stepBot().conceded) throw new Error(`dead ends: the AI conceded match ${n}`);
+        continue;
+      }
+      const { canPassTurn, stateId } = engine.seatView(session, actor);
+      const result = canPassTurn ? session.passTurn(actor) : session.actAt(actor, 0, stateId);
+      if (!result.success) throw new Error(`dead ends: match ${n} offered nothing to do: ${result.error}`);
+    }
+  }
+  console.log("[lorcana] no dead ends: ok");
+}
+
 async function smoke() {
   const engine = await import(pathToFileURL(outFile).href);
   const decks = [engine.PREBUILT_DECKS[0].cards, engine.PREBUILT_DECKS[2].cards];
@@ -232,6 +283,7 @@ async function smoke() {
     }
   }
   checkMulligan(engine, decks);
+  checkDeadEnds(engine);
   checkMatch("node bot match", engine.playBotMatch({ seed: "commandtable-smoke", decks }));
   checkMatch("node person-vs-bot match", playPersonMatch(engine, decks));
 
