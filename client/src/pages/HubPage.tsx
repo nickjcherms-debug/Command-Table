@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 
-import { CommandTableMark, GameEmblem } from "../components/brand/Emblems";
+import { CommandTableMark, CollectorCrest } from "../components/brand/Emblems";
 import { SyncPrompt } from "../components/hub/SyncPrompt";
 import { GameShell } from "../components/chrome/GameShell";
 import { HubFeatures } from "../components/hub/HubFeatures";
@@ -53,12 +53,12 @@ export function HubPage() {
         <div aria-hidden="true" className="arcane-backdrop pointer-events-none absolute inset-x-0 top-0 h-[1100px]" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[1100px] bg-[radial-gradient(ellipse_at_65%_30%,rgb(109_63_192/0.28),transparent_60%)]" />
 
-        <div className="relative mx-auto flex max-w-[1360px] flex-col gap-12 px-4 pb-20 pt-8 sm:px-8">
+        <div className="relative mx-auto flex max-w-[1360px] flex-col gap-6 px-4 pb-20 pt-4 sm:gap-10 sm:pt-8 sm:px-8">
           <SyncPrompt />
 
           {match && (
             <section aria-labelledby="hub-continue" className="stone-panel frame-corners flex flex-wrap items-center gap-4 px-5 py-4">
-              <GameEmblem game="mtg" size={52} />
+              <CollectorCrest game="mtg" size={52} />
               <div className="min-w-0 flex-1 basis-48">
                 <h2 id="hub-continue" className="text-xs font-bold uppercase tracking-[0.18em] text-ember">{t("hub.continueTitle")}</h2>
                 <p className="mt-1 text-[15px] font-semibold">
@@ -72,11 +72,11 @@ export function HubPage() {
             </section>
           )}
 
-          <section aria-labelledby="hub-hero" className="grid items-center gap-10 pt-4 lg:grid-cols-[1fr_1.1fr]">
+          <section aria-labelledby="hub-hero" className="grid items-center gap-8 pt-2 lg:grid-cols-[1fr_1.1fr]">
             <div className="flex flex-col items-start gap-5">
               {member && <p className="text-sm text-rune">{t("hub.welcome", { name: member.displayName })}</p>}
               <p className="eyebrow">{t("hub.landing.eyebrow")}</p>
-              <h1 id="hub-hero" className="ty-hero">
+              <h1 id="hub-hero" className="ty-hero max-sm:!text-4xl">
                 {t("hub.landing.title")} <em className="accent-word">{t("hub.landing.accent")}</em>
               </h1>
               <p className="max-w-[34rem] text-[18px] leading-relaxed text-rune">{t("hub.landing.lede")}</p>
@@ -88,13 +88,13 @@ export function HubPage() {
                   {t("hub.landing.playOnline")}
                 </button>
               </div>
-              <ul aria-label={t("hub.landing.statsLabel")} className="mt-2 grid w-full max-w-[34rem] grid-cols-2 gap-3 sm:grid-cols-4">
+              <ul aria-label={t("hub.landing.statsLabel")} className="mt-2 hidden sm:grid w-full max-w-[34rem] grid-cols-2 gap-3 sm:grid-cols-4">
                 {[t("hub.landing.stats.games", { count: worlds.length }), t("hub.landing.stats.formats", { count: SETUP_FORMATS.length }), t("hub.landing.stats.rivals"), t("hub.landing.stats.levels")].map((stat) => (
                   <li key={stat} className="frame-corners rounded-lg border border-rampart-edge bg-rampart/50 px-3 py-2 text-center text-[13px] text-parchment">{stat}</li>
                 ))}
               </ul>
             </div>
-            <TableGlimpse />
+            <div className="hidden lg:block"><TableGlimpse /></div>
           </section>
 
           <section aria-labelledby="worlds-h" className="flex flex-col gap-4">
@@ -105,7 +105,7 @@ export function HubPage() {
                 preview: worlds.filter((world) => world.status === "preview").length,
               })}</span>
             </div>
-            <div className="relative grid grid-cols-1 gap-5 min-[640px]:grid-cols-3 xl:block xl:h-[var(--ring-h)]" style={{ "--ring-h": `${ringHeight(ring)}px`, "--ring-cy": `${RING_CENTER}px` } as CSSProperties}>
+            <div className="relative grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:block xl:h-[var(--ring-h)]" style={{ "--ring-h": `${ringHeight(ring)}px`, "--ring-cy": `${RING_CENTER}px` } as CSSProperties}>
               <div aria-hidden="true" style={{ "--portal": `${PORTAL_SIZE}px` } as CSSProperties} className="hidden xl:absolute xl:left-1/2 xl:top-[var(--ring-cy)] xl:flex xl:h-[var(--portal)] xl:w-[var(--portal)] xl:-translate-x-1/2 xl:-translate-y-1/2 xl:items-center xl:justify-center xl:rounded-full xl:border-2 xl:border-ember/50 xl:bg-[radial-gradient(circle,#6d3fc0_0%,#2a1b3d_55%,#0e0a16_100%)] xl:shadow-[0_0_80px_rgb(167_139_250/0.45)]">
                 <CommandTableMark size={160} />
               </div>
@@ -115,11 +115,11 @@ export function HubPage() {
                 return (
                   <article
                     key={world.key}
-                    style={{ ...ringStyle(ring[index]!), borderTopColor: world.accent }}
-                    className={`stone-panel frame-corners flex flex-col gap-2 border-t-[3px] p-4 xl:absolute xl:left-1/2 xl:top-[var(--ring-cy)] xl:w-[var(--w)] xl:h-[var(--h)] xl:overflow-hidden xl:[transform:translate(calc(-50%_+_var(--x)),calc(-50%_+_var(--y)))] motion-safe:transition-shadow hover:shadow-[0_0_28px_rgb(233_196_106/0.35)] ${live ? "" : "opacity-60"}`}
+                    style={{ ...ringStyle(ring[index]!), borderTopColor: world.accent, backgroundImage: `radial-gradient(ellipse at 12% 0%, color-mix(in srgb, ${world.accent} 16%, transparent), transparent 70%)` }}
+                    className={`stone-panel frame-corners group flex min-w-0 flex-col gap-2 focus-within:ring-2 focus-within:ring-white border-t-[3px] p-4 xl:absolute xl:left-1/2 xl:top-[var(--ring-cy)] xl:w-[var(--w)] xl:h-[var(--h)] xl:overflow-hidden xl:[transform:translate(calc(-50%_+_var(--x)),calc(-50%_+_var(--y)))] motion-safe:transition-shadow hover:shadow-[0_0_28px_rgb(233_196_106/0.35)] ${live ? "" : "opacity-60"}`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <GameEmblem game={world.key} size={84} className="-mt-1" />
+                      <CollectorCrest game={world.key} size={84} className="-mt-1 w-16 drop-shadow-lg motion-safe:transition-transform motion-safe:group-hover:scale-105 sm:w-[84px]" />
                       <span className={`rounded border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider ${STATUS_CHIP[world.status]}`}>
                         {t(`hub.${world.status}`)}
                       </span>
