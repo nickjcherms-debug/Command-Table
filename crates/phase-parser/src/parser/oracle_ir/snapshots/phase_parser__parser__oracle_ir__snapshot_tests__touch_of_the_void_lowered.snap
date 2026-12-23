@@ -75,7 +75,8 @@ expression: "&lowered"
             }
           },
           "target": {
-            "type": "Any"
+            "type": "TrackedSet",
+            "id": 0
           }
         },
         "cost": null,

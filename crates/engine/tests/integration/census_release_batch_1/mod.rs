@@ -747,3 +747,222 @@ fn exile_rider_printed_wordings() {
         "X = 2: 4 damage, exiled"
     );
 }
+
+// CR 514.2: these combat bonuses survive combat but expire at cleanup.
+// Isolate the flagged keyword from each card's unrelated abilities.
+#[test]
+fn combat_keyword_bonuses_last_until_cleanup() {
+    for (name, keyword, text) in [
+        ("Goblin Wardriver", "Battle cry", "Battle cry"),
+        ("Primaris Chaplain", "Battle cry", "Battle cry"),
+        ("Wings of the Guard", "Melee", "Melee"),
+        ("Cursed Ronin", "Bushido", "Bushido 1"),
+        ("Nagao, Bound by Honor", "Bushido", "Bushido 1"),
+    ] {
+        let mut s = GameScenario::new();
+        s.at_phase(Phase::PreCombatMain);
+        let source = s
+            .add_creature(P0, name, 2, 2)
+            .from_oracle_text_with_keywords(&[keyword], text)
+            .id();
+        let ally = s.add_creature(P0, "Ally", 1, 1).id();
+        let idle = s.add_creature(P0, "Idle", 1, 1).id();
+        let blocker = s.add_creature(P1, "Blocker", 0, 6).id();
+        let mut r = s.build();
+        attack_and_reach_blockers(&mut r, &[source, ally]);
+        if keyword == "Bushido" {
+            r.declare_blockers(&[(blocker, source)]).expect("block");
+        } else {
+            r.declare_blockers(&[]).expect("no block");
+        }
+        r.advance_until_stack_empty();
+        let stats = |r: &GameRunner, id: ObjectId| {
+            let obj = &r.state().objects[&id];
+            (obj.power.unwrap(), obj.toughness.unwrap())
+        };
+        let check = |r: &GameRunner| {
+            let (body, other) = if keyword == "Battle cry" {
+                ((2, 2), (2, 1))
+            } else {
+                ((3, 3), (1, 1))
+            };
+            assert_eq!(stats(r, source), body, "{name}: source");
+            assert_eq!(stats(r, ally), other, "{name}: other attacker");
+            assert_eq!(stats(r, idle), (1, 1), "{name}: nonattacker");
+            assert_eq!(stats(r, blocker), (0, 6), "{name}: blocker");
+        };
+        check(&r);
+        r.combat_damage();
+        r.advance_to_end_step();
+        assert_eq!(r.state().phase, Phase::End, "{name}: reached end step");
+        check(&r);
+        r.advance_to_upkeep();
+        assert_eq!(r.state().phase, Phase::Upkeep, "{name}: reached upkeep");
+        assert_eq!(stats(&r, source), (2, 2), "{name}: source reset");
+        assert_eq!(stats(&r, ally), (1, 1), "{name}: other attacker reset");
+    }
+}
+
+// CR 120.8, 614.1a: a legal target can receive no damage. Conversely,
+// nonlethal damage must still replace a later death during the same turn.
+#[test]
+fn exile_requires_damage_received_this_way() {
+    for (name, amount, instant) in [
+        ("Pillar of Flame", 2, false),
+        ("Annihilating Fire", 3, true),
+        ("Yamabushi's Flame", 3, true),
+    ] {
+        for shielded in [false, true] {
+            let mut s = GameScenario::new();
+            s.at_phase(Phase::PreCombatMain);
+            let victim = s.add_creature(P1, "Victim", 2, 4).id();
+            let text = format!(
+                "{name} deals {amount} damage to any target. If a creature dealt damage this way would die this turn, exile it instead."
+            );
+            let burn = s
+                .add_spell_to_hand_from_oracle(P0, name, instant, &text)
+                .id();
+            let shield = s
+                .add_spell_to_hand_from_oracle(
+                    P0,
+                    "Shielded Passage",
+                    true,
+                    "Prevent all damage that would be dealt to target creature this turn.",
+                )
+                .id();
+            let kill = s
+                .add_spell_to_hand_from_oracle(P0, "Murder", true, "Destroy target creature.")
+                .id();
+            let mut r = s.build();
+            if shielded {
+                r.cast(shield).target_object(victim).resolve();
+                r.advance_until_stack_empty();
+            }
+            r.cast(burn).target_object(victim).resolve();
+            r.advance_until_stack_empty();
+            let marked = r.state().objects[&victim].damage_marked;
+            assert_eq!(marked, if shielded { 0 } else { amount }, "{name}");
+            r.cast(kill).target_object(victim).resolve();
+            r.advance_until_stack_empty();
+            let expected = if shielded {
+                Zone::Graveyard
+            } else {
+                Zone::Exile
+            };
+            assert_eq!(r.state().objects[&victim].zone, expected, "{name}");
+        }
+    }
+}
+
+// CR 702.23: count blockers beyond the first and expire at cleanup.
+#[test]
+fn rampage_scales_with_extra_blockers_until_cleanup() {
+    for (name, n) in [("Hunding Gjornersen", 1), ("Eldest Dragon Highlander", 2)] {
+        for extra in [false, true] {
+            let mut s = GameScenario::new();
+            s.at_phase(Phase::PreCombatMain);
+            let text = format!("Rampage {n}");
+            let attacker = s
+                .add_creature(P0, name, 2, 2)
+                .from_oracle_text_with_keywords(&["Rampage"], &text)
+                .id();
+            let first = s.add_creature(P1, "First", 0, 8).id();
+            let second = s.add_creature(P1, "Second", 0, 8).id();
+            let mut r = s.build();
+            attack_and_reach_blockers(&mut r, &[attacker]);
+            let mut blocks = vec![(first, attacker)];
+            if extra {
+                blocks.push((second, attacker));
+            }
+            r.declare_blockers(&blocks).expect("legal blocks");
+            r.advance_until_stack_empty();
+            let stats = |r: &GameRunner| {
+                let obj = &r.state().objects[&attacker];
+                (obj.power.unwrap(), obj.toughness.unwrap())
+            };
+            let size = 2 + if extra { n } else { 0 };
+            assert_eq!(stats(&r), (size, size), "{name}: after blocks");
+            r.combat_damage();
+            if extra {
+                r.act(GameAction::AssignCombatDamage {
+                    mode: Default::default(),
+                    assignments: vec![(first, 1), (second, size as u32 - 1)],
+                    trample_damage: 0,
+                    controller_damage: 0,
+                })
+                .expect("split damage across both blockers");
+                r.combat_damage();
+            }
+            r.advance_to_end_step();
+            assert_eq!(r.state().phase, Phase::End);
+            assert_eq!(stats(&r), (size, size), "{name}: end step");
+            r.advance_to_upkeep();
+            assert_eq!(r.state().phase, Phase::Upkeep);
+            assert_eq!(stats(&r), (2, 2), "{name}: after cleanup");
+        }
+    }
+}
+
+// CR 601.2c: inspect the legal targets before announcing a selection.
+// Each positive case has a near miss on the same battlefield.
+#[test]
+fn destroy_spells_preserve_alternative_target_qualifiers() {
+    use engine::types::keywords::Keyword;
+
+    for name in ["Wallop", "Radiant Strike"] {
+        let text = if name == "Wallop" {
+            "Destroy target blue or black creature with flying."
+        } else {
+            "Destroy target artifact or tapped creature."
+        };
+        let mut s = GameScenario::new();
+        s.at_phase(Phase::PreCombatMain);
+        let blue = s
+            .add_creature(P1, "Blue flyer", 2, 2)
+            .with_keyword(Keyword::Flying)
+            .with_color(vec![ManaColor::Blue])
+            .id();
+        let black = s
+            .add_creature(P1, "Black flyer", 2, 2)
+            .with_keyword(Keyword::Flying)
+            .with_color(vec![ManaColor::Black])
+            .id();
+        let red = s
+            .add_creature(P1, "Red flyer", 2, 2)
+            .with_keyword(Keyword::Flying)
+            .with_color(vec![ManaColor::Red])
+            .id();
+        let ground = s
+            .add_creature(P1, "Ground", 2, 2)
+            .with_color(vec![ManaColor::Blue])
+            .id();
+        let rock = s.add_artifact_from_oracle(P1, "Rock", "").id();
+        let spell = s.add_spell_to_hand_from_oracle(P0, name, false, text).id();
+        let mut r = s.build();
+        r.state_mut().objects.get_mut(&ground).unwrap().tapped = true;
+        let card_id = r.state().objects[&spell].card_id;
+        r.act(GameAction::CastSpell {
+            object_id: spell,
+            card_id,
+            targets: vec![],
+            payment_mode: Default::default(),
+        })
+        .expect("cast with two available targets");
+        let WaitingFor::TargetSelection { target_slots, .. } = &r.state().waiting_for else {
+            panic!("{name}: expected target selection");
+        };
+        let legal = &target_slots[0].legal_targets;
+        let expected = if name == "Wallop" {
+            [blue, black]
+        } else {
+            [ground, rock]
+        };
+        for id in [blue, black, red, ground, rock] {
+            assert_eq!(
+                legal.contains(&TargetRef::Object(id)),
+                expected.contains(&id),
+                "{name}: {id:?}"
+            );
+        }
+    }
+}

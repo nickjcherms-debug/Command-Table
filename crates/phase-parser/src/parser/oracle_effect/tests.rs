@@ -114135,19 +114135,23 @@ fn die_exile_rider_carries_the_subjects_card_type_noun() {
     );
 }
 
-/// Scope boundary, NOT a correctness claim: a SINGLE-target damage clause keeps
-/// the `Any` route (its declared target is the recipient). That rider installs
-/// regardless of whether damage was dealt, a pre-existing defect tracked as
-/// nickjcherms-debug/Command-Table#10965; this pin flips when that issue lands. Reach-guard: the
-/// head is `DealDamage` and the rider exists.
+/// #10965: the damage can target anything, but the rider needs actual damage.
 #[test]
-fn die_exile_rider_after_single_target_damage_keeps_any_route() {
+fn die_exile_rider_after_single_target_damage_tracks_damage() {
+    use crate::types::identifiers::TrackedSetId;
+
     let def = parse_effect_chain(
         "Pillar of Flame deals 2 damage to any target. If a creature dealt damage this way would die this turn, exile it instead.",
         AbilityKind::Spell,
     );
     assert!(
-        matches!(&*def.effect, Effect::DealDamage { .. }),
+        matches!(
+            &*def.effect,
+            Effect::DealDamage {
+                target: TargetFilter::Any,
+                ..
+            }
+        ),
         "head must be DealDamage, got {:?}",
         def.effect
     );
@@ -114156,11 +114160,13 @@ fn die_exile_rider_after_single_target_damage_keeps_any_route() {
         matches!(
             &*rider.effect,
             Effect::AddTargetReplacement {
-                target: TargetFilter::Any,
+                target: TargetFilter::TrackedSet {
+                    id: TrackedSetId(0)
+                },
                 ..
             }
         ),
-        "single-target riders keep Any (#10965), got {:?}",
+        "expected actual damage recipients, got {:?}",
         rider.effect
     );
 }

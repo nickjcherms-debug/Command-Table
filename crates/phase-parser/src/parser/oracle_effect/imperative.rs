@@ -13310,11 +13310,49 @@ fn mass_verb_clause_opens_attachment_qualifier(
     mass_object_opens_attachment_qualifier(object_text, after_verb, ctx)
 }
 
+// CR 601.2c: keep a shared noun and keyword on both color alternatives.
+// A status on a separate noun instead belongs only to that alternative.
+fn qualified_destroy_union(lower: &str) -> Option<TargetFilter> {
+    let prefix = tag::<_, _, OracleError<'_>>("destroy target ");
+    let (phrase, _) = prefix(lower).ok()?;
+    let colors = (
+        recognize(nom_primitives::parse_color),
+        tag(" or "),
+        recognize(nom_primitives::parse_color),
+        recognize((tag(" creature with "), nom_primitives::parse_keyword_name)),
+    );
+    let types = (
+        recognize(nom_primitives::parse_core_type),
+        tag(" or "),
+        recognize((alt((tag("tapped "), tag("untapped "))), tag("creature"))),
+    );
+    let mut shared = all_consuming(terminated(colors, opt(tag("."))));
+    let mut separate = all_consuming(terminated(types, opt(tag("."))));
+    let (left, right) = if let Ok((_, (a, _, b, noun))) = shared.parse(phrase) {
+        (format!("{a}{noun}"), format!("{b}{noun}"))
+    } else {
+        let (_, (a, _, b)) = separate.parse(phrase).ok()?;
+        (a.to_owned(), b.to_owned())
+    };
+    let mut filters = Vec::new();
+    for leg in [&left, &right] {
+        let (filter, remainder) = parse_type_phrase_folding(leg);
+        if !remainder.trim().is_empty() || !matches!(filter, TargetFilter::Typed(_)) {
+            return None;
+        }
+        filters.push(filter);
+    }
+    Some(TargetFilter::Or { filters })
+}
+
 pub(super) fn parse_destroy_ast(
     text: &str,
     lower: &str,
     ctx: &mut ParseContext,
 ) -> Option<ZoneCounterImperativeAst> {
+    if let Some(target) = qualified_destroy_union(lower) {
+        return Some(ZoneCounterImperativeAst::Destroy { target, all: false });
+    }
     if nom_on_lower(text, lower, |input| {
         value((), alt((tag("destroy all "), tag("destroy each ")))).parse(input)
     })
