@@ -89,6 +89,8 @@
     "yourHand": "你的手牌",
     "spaceArena": "太空区",
     "groundArena": "地面区",
+    "discard": "弃牌",
+    "discardOf": "{{name}} 的弃牌",
     "side": "{{name}} 的场地"
   },
   "hud": {

@@ -89,6 +89,8 @@
     "yourHand": "Your hand",
     "spaceArena": "Space arena",
     "groundArena": "Ground arena",
+    "discard": "Discard",
+    "discardOf": "{{name}}'s discard",
     "side": "{{name}}'s side"
   },
   "hud": {

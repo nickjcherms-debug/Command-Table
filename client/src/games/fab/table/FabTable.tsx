@@ -266,6 +266,8 @@ function Side({ label, player, slot, mine = false }: { label: string; player: Pl
         player.graveyard.length > 0 ? slot(player.graveyard[player.graveyard.length - 1]!, "sm", "grave-top") : null,
         player.graveyard.length === 0,
       )}
+      {/* every card, not only the top one: some can be played from here */}
+      {group(t("zone.banished"), player.banished.map((card, i) => slot(card, "sm", card?.id ?? `b${i}`)), player.banished.length === 0)}
     </section>
   );
 }

@@ -89,6 +89,8 @@
     "yourHand": "Deine Hand",
     "spaceArena": "Weltraumarena",
     "groundArena": "Bodenarena",
+    "discard": "Ablage",
+    "discardOf": "Ablage von {{name}}",
     "side": "Seite von {{name}}"
   },
   "hud": {

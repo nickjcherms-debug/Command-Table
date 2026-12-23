@@ -45,7 +45,8 @@
     "arena": "アリーナ",
     "arsenal": "アーセナル",
     "pitch": "ピッチゾーン",
-    "graveyard": "墓地"
+    "graveyard": "墓地",
+    "banished": "追放"
   },
   "combat": {
     "power": "パワー {{n}}",

@@ -45,7 +45,8 @@
     "arena": "Arène",
     "arsenal": "Arsenal",
     "pitch": "Zone de pitch",
-    "graveyard": "Cimetière"
+    "graveyard": "Cimetière",
+    "banished": "Bannies"
   },
   "combat": {
     "power": "{{n}} de puissance",

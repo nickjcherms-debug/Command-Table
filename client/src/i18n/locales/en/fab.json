@@ -45,7 +45,8 @@
     "arena": "Arena",
     "arsenal": "Arsenal",
     "pitch": "Pitch",
-    "graveyard": "Graveyard"
+    "graveyard": "Graveyard",
+    "banished": "Banished"
   },
   "combat": {
     "power": "{{n}} power",

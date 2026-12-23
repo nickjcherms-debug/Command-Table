@@ -89,6 +89,8 @@
     "yourHand": "Ta main",
     "spaceArena": "Arène spatiale",
     "groundArena": "Arène terrestre",
+    "discard": "Défausse",
+    "discardOf": "Défausse de {{name}}",
     "side": "Côté de {{name}}"
   },
   "hud": {

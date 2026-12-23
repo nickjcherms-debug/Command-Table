@@ -89,6 +89,8 @@
     "yourHand": "Twoja ręka",
     "spaceArena": "Arena kosmiczna",
     "groundArena": "Arena lądowa",
+    "discard": "Odrzucone",
+    "discardOf": "Odrzucone: {{name}}",
     "side": "Strona: {{name}}"
   },
   "hud": {

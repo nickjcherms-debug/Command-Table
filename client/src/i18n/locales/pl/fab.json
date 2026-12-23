@@ -45,7 +45,8 @@
     "arena": "Arena",
     "arsenal": "Arsenał",
     "pitch": "Strefa pitch",
-    "graveyard": "Cmentarz"
+    "graveyard": "Cmentarz",
+    "banished": "Wygnane"
   },
   "combat": {
     "power": "{{n}} siły",

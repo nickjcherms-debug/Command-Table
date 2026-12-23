@@ -282,6 +282,13 @@ function Side({ player, name, seat, slot, mirrored = false }: { player: PlayerVi
         </div>
       )}
       {player.leaders.filter((leader) => leader.zone === "base").map((leader, i) => slot(leader, i, "md"))}
+      {/* every card, not only the count: prompts can ask for one of these */}
+      {player.cardPiles.discard.length > 0 && (
+        <div role="group" aria-label={t("zone.discardOf", { name })} className="flex min-w-0 max-w-full flex-col gap-1">
+          <span className="text-[10px] uppercase tracking-wide text-[#e8ecf4]/50">{t("zone.discard")}</span>
+          <div className="flex gap-2 overflow-x-auto pb-1">{player.cardPiles.discard.map((card, i) => slot(card, i, "sm"))}</div>
+        </div>
+      )}
     </div>
   );
   return (

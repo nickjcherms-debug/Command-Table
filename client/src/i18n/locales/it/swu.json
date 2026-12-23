@@ -89,6 +89,8 @@
     "yourHand": "La tua mano",
     "spaceArena": "Arena spaziale",
     "groundArena": "Arena terrestre",
+    "discard": "Scarti",
+    "discardOf": "Scarti di {{name}}",
     "side": "Lato di {{name}}"
   },
   "hud": {

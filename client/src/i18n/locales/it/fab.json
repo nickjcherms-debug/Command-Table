@@ -45,7 +45,8 @@
     "arena": "Arena",
     "arsenal": "Arsenale",
     "pitch": "Zona pitch",
-    "graveyard": "Cimitero"
+    "graveyard": "Cimitero",
+    "banished": "Bandite"
   },
   "combat": {
     "power": "{{n}} di potenza",
