@@ -450,7 +450,11 @@ impl CardDatabase {
             }
         }
         for keys in oracle_id_index.values_mut() {
-            keys.sort_by_key(|key| face_order_index.get(key).copied().unwrap_or(usize::MAX));
+            // Ties break on the key: the export maps iterate in random order.
+            keys.sort_by(|a, b| {
+                let order = |key: &String| face_order_index.get(key).copied().unwrap_or(usize::MAX);
+                order(a).cmp(&order(b)).then_with(|| a.cmp(b))
+            });
         }
         let face_index = FaceIndex(face_index);
         let search_face_keys = build_search_face_keys(&face_index, &face_order_index);

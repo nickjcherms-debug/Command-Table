@@ -494,7 +494,7 @@
       "changelog_note": "Initial corpus recording. Of plan 61-06's four predicted designed misses, only designed-003 remains: its three chained extra turns are labelled Optimized but read Core. designed-001 was cleared by the landed 2026-02-09 split mass_land_sweepers + mass_mana_denial lists, which now classify Winter Orb and Blood Moon; designed-002 was cleared when Aggravated Assault moved from extra_turns to the evidence-only extra_combats list; designed-004 was cleared when the estimator base floor moved to Core. P0's frozen baseline predates the FloorRule table, so no rows were imported from it."
     },
     {
-      "engine_version": "0.146.1",
+      "engine_version": "0.142.0",
       "recorded_on": "2026-12-18",
       "rows_digest": "sha256:ceb4f03bf75f47383d868983b4d1a45098e25d7bb01c78ff7dc9605887a3bb59",
       "changelog_note": "Commander Brackets Beta Update of 2026-12-14. Floor rules now read Game Changers >=1 -> Upgraded, >=4 -> Optimized, >=7 -> cEDH; Permanent Fast Mana >=1 -> Optimized, >=4 -> cEDH; any mass land denial -> cEDH; two or more extra-turn cards -> Optimized. Permanent Fast Mana is a new observed axis and is armed alongside Game Changers. The integration fixture was regenerated from MTGJSON AtomicCards 5.3.0+20261217, so population rows now carry the dated-list stamps. Row changes: designed-001 Optimized -> cEDH (two mass-land-denial cards; band miss against its Optimized label); designed-003 Core -> Optimized (three extra turns now agree with the label); heliod and winota read Optimized (one and three Permanent Fast Mana cards; band misses against their historically dated cEDH labels); inalla reads cEDH on 11 Game Changers and agrees."
