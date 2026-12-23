@@ -38,7 +38,7 @@ export function OnePieceArcanaTable({ snapshot, dispatch, cardById, t, onToggleL
       <header className="flex flex-wrap items-center gap-x-5 gap-y-1 rounded-xl border border-red-400/25 bg-[#1f0f12]/80 px-4 py-2.5 text-sm">
         <span className="font-semibold text-red-100">{opposing.name} · {nameOf(opposing.leader.card)}</span>
         <Stat label={t("life")} value={opposing.lifeCount} tone="text-red-300" />
-        <span className="text-slate-300">{t("don", opposing.don)}</span>
+        <span className="text-slate-300"><DonZones player={opposing} t={t} /></span>
         <Stat label={t("hand")} value={opposing.handCount} />
         <Stat label={t("deck")} value={opposing.deckCount} />
         <Stat label={t("trash")} value={opposing.trashCount} />
@@ -141,7 +141,7 @@ export function OnePieceArcanaTable({ snapshot, dispatch, cardById, t, onToggleL
             </span>
             <span className="text-xl font-black text-amber-200">{t("life")} {current.lifeCount}</span>
           </div>
-          <span className="text-xs text-slate-300">{t("don", current.don)}</span>
+          <span className="text-xs text-slate-300"><DonZones player={current} t={t} /></span>
           <span className="text-xs text-slate-400">{t("deck")}: {current.deckCount} · {t("trash")}: {current.trashCount}</span>
         </div>
 
@@ -231,5 +231,18 @@ function CharacterRow({ player, cardById, highlight, dim, t }: { player: PlayerV
         );
       })}
     </div>
+  );
+}
+
+/** The total includes attached DON!!, which are no longer in the cost area. */
+export function DonZones({ player, t }: { player: PlayerView; t: Props["t"] }) {
+  const { ready, rested, total } = player.don;
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums text-slate-200">
+      <span>{t("deck")} · DON!! {10 - total}</span>
+      <span>{t("costArea", { defaultValue: "Cost area" })} · {t("active")} {ready} / {t("rested")} {rested}</span>
+      <span>{t("battle.donAttached", { n: total - ready - rested })}</span>
+      <span className="border-l border-slate-500 pl-2">{t("stage")} —</span>
+    </span>
   );
 }
