@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { useTranslation } from "react-i18next";
 import { colorHex } from "./colors";
 
 import type { CardInfo } from "../engine/types";
@@ -21,6 +22,12 @@ export function CardFace({ info, faceDown = false, suspended = false, width = 84
   useEffect(() => {
     setAttempt(0);
   }, [info?.cardId]);
+  const { t } = useTranslation("digimon");
+  const rules = faceDown || !info ? undefined : [
+    info.effectText,
+    info.inheritedEffectText && `${t("table.inherited")}: ${info.inheritedEffectText}`,
+    info.securityEffectText && `${t("table.securityEffect")}: ${info.securityEffectText}`,
+  ].filter(Boolean).join("\n");
   const height = Math.round((width * 88) / 63);
   const urls = info?.imageUrls ?? [];
   const url = faceDown ? undefined : urls[attempt];
@@ -34,7 +41,9 @@ export function CardFace({ info, faceDown = false, suspended = false, width = 84
     <div
       style={{ width, height, boxShadow: ring, transform: suspended ? "rotate(90deg)" : undefined }}
       className="relative shrink-0 overflow-hidden rounded-[6px] bg-[#0d1512] transition-transform duration-200"
-      title={faceDown ? undefined : info?.name}
+      data-lens-name={faceDown ? undefined : info?.name}
+      data-lens-text={rules}
+      aria-description={rules || undefined}
     >
       {faceDown ? (
         <div className="flex h-full w-full items-center justify-center border border-[#1f3a2c] bg-[radial-gradient(circle,#123222,#05080a)]">
