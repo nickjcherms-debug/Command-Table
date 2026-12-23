@@ -82,8 +82,8 @@ export function FabCard({
   );
   // A card inside another control (the top of a pile) is a picture, not a second button.
   return onSelect ? (
-    <button type="button" onClick={onSelect} aria-pressed={selected} aria-label={label} className={box}>{face}</button>
+    <button type="button" onClick={onSelect} aria-pressed={selected} aria-label={label} data-lens-name={name} data-lens-text={info?.text} aria-description={info?.text || undefined} className={box}>{face}</button>
   ) : (
-    <span role="img" aria-label={label} className={`${box} block`}>{face}</span>
+    <span role="img" aria-label={label} data-lens-name={name} data-lens-text={info?.text} aria-description={info?.text || undefined} className={`${box} block`}>{face}</span>
   );
 }
