@@ -92,7 +92,7 @@ export function HubPage() {
 
           <section aria-labelledby="hub-hero" className="grid items-center gap-10 pt-4 lg:grid-cols-[1fr_1.1fr]">
             <div className="flex flex-col items-start gap-5">
-              <p className="text-sm text-rune">{t("hub.welcome", { name: member?.displayName ?? "" })}</p>
+              {member && <p className="text-sm text-rune">{t("hub.welcome", { name: member.displayName })}</p>}
               <p className="eyebrow">{t("hub.landing.eyebrow")}</p>
               <h1 id="hub-hero" className="ty-hero">
                 {t("hub.landing.title")} <em className="accent-word">{t("hub.landing.accent")}</em>
