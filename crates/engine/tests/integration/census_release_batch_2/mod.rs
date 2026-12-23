@@ -431,6 +431,94 @@ fn prevent_all_combat_damage_activated_covers_every_recipient() {
     }
 }
 
+// CR 615.1. Resolve during combat so Respite counts only the attacker.
+// Check both recipients in blocked combat and the player in unblocked combat.
+#[test]
+fn combat_prevention_spells_and_sacrifices() {
+    for blocked in [false, true] {
+        for name in [
+            "Moment's Peace",
+            "Respite",
+            "Kami of False Hope",
+            "Glacial Crevasses",
+        ] {
+            let mut s = GameScenario::new();
+            s.at_phase(Phase::PreCombatMain);
+            let a = s.add_creature(P0, "Attacker", 2, 2).id();
+            let b = s.add_creature(P1, "Blocker", 1, 6).id();
+            let (source, payment) = match name {
+                "Kami of False Hope" => {
+                    let kami = s
+                        .add_creature_from_oracle(
+                            P0,
+                            name,
+                            1,
+                            1,
+                            "Sacrifice this creature: Prevent all combat damage that would be dealt this turn.",
+                        )
+                        .id();
+                    (kami, Some(kami))
+                }
+                "Glacial Crevasses" => {
+                    let snow = s
+                        .add_land(P0, "Snow-Covered Mountain")
+                        .with_subtypes(vec!["Mountain"])
+                        .as_snow()
+                        .id();
+                    let source = s
+                        .add_enchantment_from_oracle(
+                            P0,
+                            name,
+                            "Sacrifice a snow Mountain: Prevent all combat damage that would be dealt this turn.",
+                        )
+                        .id();
+                    (source, Some(snow))
+                }
+                _ => {
+                    let text = if name == "Respite" {
+                        "Prevent all combat damage that would be dealt this turn. You gain 1 life for each attacking creature."
+                    } else {
+                        "Prevent all combat damage that would be dealt this turn.\nFlashback {2}{G}"
+                    };
+                    let spell = s.add_spell_to_hand_from_oracle(P0, name, true, text).id();
+                    (spell, None)
+                }
+            };
+            let mut r = s.build();
+            pass_until(&mut r, |w| matches!(w, WaitingFor::DeclareAttackers { .. }));
+            r.act(GameAction::DeclareAttackers {
+                attacks: vec![(a, AttackTarget::Player(P1))],
+                bands: vec![],
+            })
+            .expect("attack");
+            if let Some(cost) = payment {
+                if source == cost {
+                    r.activate(source, 0).resolve();
+                } else {
+                    r.activate(source, 0).pay_with(&[cost]).resolve();
+                }
+                assert_eq!(zone_of(&r, cost), Zone::Graveyard, "{name} cost");
+            } else {
+                r.cast(source).resolve();
+            }
+            assert!(r.state().stack.is_empty(), "{name} resolved");
+            let expected = if name == "Respite" { 21 } else { 20 };
+            assert_eq!(r.life(P0), expected, "{name}");
+            pass_until(&mut r, |w| matches!(w, WaitingFor::DeclareBlockers { .. }));
+            if blocked {
+                r.declare_blockers(&[(b, a)]).expect("block");
+            } else {
+                r.declare_blockers(&[]).expect("no block");
+            }
+            r.combat_damage();
+            assert_eq!(r.life(P1), 20, "{name} player");
+            for id in [a, b] {
+                assert_eq!(r.state().objects[&id].damage_marked, 0, "{name} creature");
+            }
+        }
+    }
+}
+
 // ---- Shape 4: "Whenever you cast an artifact or creature spell using mana produced by Barracks
 // of the Thousand, ..." (Barracks of the Thousand, the back face of Thousand Moons Smithy). The
 // trigger requires mana from this permanent. ----
