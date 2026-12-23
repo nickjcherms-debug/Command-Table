@@ -747,3 +747,58 @@ fn exile_rider_printed_wordings() {
         "X = 2: 4 damage, exiled"
     );
 }
+
+// CR 514.2: these combat bonuses survive combat but expire at cleanup.
+// Isolate the flagged keyword from each card's unrelated abilities.
+#[test]
+fn combat_keyword_bonuses_last_until_cleanup() {
+    for (name, keyword, text) in [
+        ("Goblin Wardriver", "Battle cry", "Battle cry"),
+        ("Primaris Chaplain", "Battle cry", "Battle cry"),
+        ("Wings of the Guard", "Melee", "Melee"),
+        ("Cursed Ronin", "Bushido", "Bushido 1"),
+        ("Nagao, Bound by Honor", "Bushido", "Bushido 1"),
+    ] {
+        let mut s = GameScenario::new();
+        s.at_phase(Phase::PreCombatMain);
+        let source = s
+            .add_creature(P0, name, 2, 2)
+            .from_oracle_text_with_keywords(&[keyword], text)
+            .id();
+        let ally = s.add_creature(P0, "Ally", 1, 1).id();
+        let idle = s.add_creature(P0, "Idle", 1, 1).id();
+        let blocker = s.add_creature(P1, "Blocker", 0, 6).id();
+        let mut r = s.build();
+        attack_and_reach_blockers(&mut r, &[source, ally]);
+        if keyword == "Bushido" {
+            r.declare_blockers(&[(blocker, source)]).expect("block");
+        } else {
+            r.declare_blockers(&[]).expect("no block");
+        }
+        r.advance_until_stack_empty();
+        let stats = |r: &GameRunner, id: ObjectId| {
+            let obj = &r.state().objects[&id];
+            (obj.power.unwrap(), obj.toughness.unwrap())
+        };
+        let check = |r: &GameRunner| {
+            let (body, other) = if keyword == "Battle cry" {
+                ((2, 2), (2, 1))
+            } else {
+                ((3, 3), (1, 1))
+            };
+            assert_eq!(stats(r, source), body, "{name}: source");
+            assert_eq!(stats(r, ally), other, "{name}: other attacker");
+            assert_eq!(stats(r, idle), (1, 1), "{name}: nonattacker");
+            assert_eq!(stats(r, blocker), (0, 6), "{name}: blocker");
+        };
+        check(&r);
+        r.combat_damage();
+        r.advance_to_end_step();
+        assert_eq!(r.state().phase, Phase::End, "{name}: reached end step");
+        check(&r);
+        r.advance_to_upkeep();
+        assert_eq!(r.state().phase, Phase::Upkeep, "{name}: reached upkeep");
+        assert_eq!(stats(&r, source), (2, 2), "{name}: source reset");
+        assert_eq!(stats(&r, ally), (1, 1), "{name}: other attacker reset");
+    }
+}
