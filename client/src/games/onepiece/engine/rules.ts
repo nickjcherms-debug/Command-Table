@@ -128,7 +128,7 @@ export function legalActions(state: GameState, catalog: ReadonlyMap<string, Card
     actions.push({ type: "attachDon", seat, target: "leader" });
     for (const character of player.characters) actions.push({ type: "attachDon", seat, target: character.instanceId });
   }
-  if (state.turn > 1) {
+  if (state.turn > 2) {
     const opponents = state.players[seat === 0 ? 1 : 0];
     if (!player.leader.rested) {
       actions.push({ type: "attack", seat, attacker: "leader", target: { kind: "leader" } });
@@ -170,7 +170,8 @@ function battleView(state: GameState, catalog: ReadonlyMap<string, CardDefinitio
   const defender = mainTarget(battle.target, defendingPlayer);
   if (!attacker || !defender) return null;
   const attackPower = cardPower(attacker, catalog);
-  const defenderPower = cardPower(defender, catalog);
+  // DON!! only grants power during its controller’s turn.
+  const defenderPower = catalog.get(defender.cardId)?.power ?? 0;
   const defensePower = defenderPower + battle.counterPower;
   return { attackerSeat: battle.attackerSeat, attacker, target: battle.target, defender, attackPower, defenderPower, counterPower: battle.counterPower, defensePower, attackLead: attackPower - defensePower, attackerWins: attackPower >= defensePower };
 }
@@ -199,6 +200,7 @@ export function applyAction(state: GameState, action: GameAction, catalog: Reado
         const result = draw(players[seat]);
         if (!result) return finish(state, opponent, event("deckOut", { player: players[seat].name }));
         players[seat] = result;
+        if (!result.deck.length) return finish({ ...state, players }, opponent, event("deckOut", { player: result.name }));
       }
       return { ...state, players, phase: "DON", log: [event(state.turn === 1 && seat === state.firstSeat ? "skipDraw" : "drawn", { player: players[seat].name }), ...state.log] };
     }
@@ -282,14 +284,17 @@ export function applyAction(state: GameState, action: GameAction, catalog: Reado
 }
 
 export function toSnapshot(state: GameState, catalog: ReadonlyMap<string, CardDefinition>, viewer: Seat): GameSnapshot {
+  const turnOwner = state.battle?.attackerSeat ?? state.activeSeat;
+  const power = (card: CardInstance, index: number) =>
+    index === turnOwner ? cardPower(card, catalog) : catalog.get(card.cardId)?.power ?? 0;
   const players = state.players.map((player, index) => ({
     name: player.name,
-    leader: { card: player.leader, power: cardPower(player.leader, catalog) },
+    leader: { card: player.leader, power: power(player.leader, index) },
     deckCount: player.deck.length,
     hand: index === viewer ? player.hand : null,
     handCount: player.hand.length,
     lifeCount: player.life.length,
-    characters: player.characters.map((card) => ({ card, power: cardPower(card, catalog) })),
+    characters: player.characters.map((card) => ({ card, power: power(card, index) })),
     trashCount: player.trash.length,
     don: player.don,
   })) as [GameSnapshot["players"][0], GameSnapshot["players"][1]];
