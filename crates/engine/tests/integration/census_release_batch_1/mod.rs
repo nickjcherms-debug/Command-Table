@@ -819,7 +819,9 @@ fn exile_requires_damage_received_this_way() {
             let text = format!(
                 "{name} deals {amount} damage to any target. If a creature dealt damage this way would die this turn, exile it instead."
             );
-            let burn = s.add_spell_to_hand_from_oracle(P0, name, instant, &text).id();
+            let burn = s
+                .add_spell_to_hand_from_oracle(P0, name, instant, &text)
+                .id();
             let shield = s
                 .add_spell_to_hand_from_oracle(
                     P0,
