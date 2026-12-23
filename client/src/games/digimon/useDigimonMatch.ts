@@ -26,6 +26,11 @@ export function useDigimonMatch() {
   useEffect(() => {
     const engine = new DigimonEngine();
     engineRef.current = engine;
+    engine.onFailure((reason) => {
+      setError(reason.message);
+      setStatus("error");
+      setMatch(null);
+    });
     const stop = engine.onSnapshot((snapshot: MatchSnapshot) => {
       if (Object.keys(snapshot.cards).length > 0) setCards((known) => ({ ...known, ...snapshot.cards }));
       setMatch((previous) => {
@@ -40,10 +45,12 @@ export function useDigimonMatch() {
     });
     engine.decks().then(
       (list) => {
+        if (engineRef.current !== engine) return;
         setDecks(list);
         setStatus("ready");
       },
       (reason: unknown) => {
+        if (engineRef.current !== engine) return;
         setError(reason instanceof Error ? reason.message : String(reason));
         setStatus("error");
       },
@@ -70,13 +77,16 @@ export function useDigimonMatch() {
   }, []);
 
   const submit = useCallback((seat: Seat, intent: Intent) => {
-    void engineRef.current?.submit(seat, intent);
+    engineRef.current?.dispatch(engineRef.current.submit(seat, intent));
   }, []);
 
   const matchLog = useCallback(async () => JSON.stringify(await engineRef.current?.log(), null, 1), []);
 
   const leave = useCallback(async () => {
-    await engineRef.current?.end();
+    if (engineRef.current) await engineRef.current.end().catch((reason: unknown) => {
+      setError(reason instanceof Error ? reason.message : String(reason));
+      setStatus("error");
+    });
     setMatch(null);
   }, []);
 
