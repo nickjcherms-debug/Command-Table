@@ -11,7 +11,7 @@ import { OnePieceEngine } from "./engine/OnePieceEngine";
 import type { CardDefinition, Color, DeckList, GameAction, GameSnapshot, Seat } from "./engine/types";
 import { useHubTableLayout } from "../shared/useHubTableLayout";
 import { actionText } from "./table/actionText";
-import { OnePieceArcanaTable } from "./table/OnePieceArcanaTable";
+import { DonZones, OnePieceArcanaTable } from "./table/OnePieceArcanaTable";
 import { GameEmblem } from "../../components/brand/Emblems";
 import { GameShell } from "../../components/chrome/GameShell";
 import { GameReportButton } from "../shared/report/GameReportButton";
@@ -246,11 +246,29 @@ export function OnePiecePage() {
           ) : (
             <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
               <section className="rounded-2xl border border-emerald-900 bg-[radial-gradient(ellipse_at_center,#17372c,#101b1d_70%,#111722)] p-3 sm:p-5">
-                <div className="mb-2 flex items-center justify-between rounded-xl border border-white/10 bg-slate-950/30 p-3"><div><div className="font-bold">{snapshot.players[snapshot.activeSeat === 0 ? 1 : 0].name}</div><div className="text-xs text-slate-400">{t("don", snapshot.players[snapshot.activeSeat === 0 ? 1 : 0].don)}</div></div><div className="flex gap-1">{Array.from({ length: snapshot.players[snapshot.activeSeat === 0 ? 1 : 0].lifeCount }, (_, i) => <span key={i} className="h-5 w-3 rounded-sm bg-amber-500/80" />)}</div></div>
+                <div className="my-2 flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-slate-950/30 p-3">
+                  <BoardCard card={snapshot.players[snapshot.activeSeat === 0 ? 1 : 0].leader.card} power={snapshot.players[snapshot.activeSeat === 0 ? 1 : 0].leader.power} t={t} />
+                  <div className="flex min-w-0 flex-1 flex-col gap-2">
+                    <strong>{snapshot.players[snapshot.activeSeat === 0 ? 1 : 0].name} · {t("leader")} · {t("life")} {snapshot.players[snapshot.activeSeat === 0 ? 1 : 0].lifeCount}</strong>
+                    <DonZones player={snapshot.players[snapshot.activeSeat === 0 ? 1 : 0]} t={t} />
+                    <span className="text-xs text-slate-300">
+                      {t("hand")} {snapshot.players[snapshot.activeSeat === 0 ? 1 : 0].handCount} · {t("deck")} {snapshot.players[snapshot.activeSeat === 0 ? 1 : 0].deckCount} · {t("trash")} {snapshot.players[snapshot.activeSeat === 0 ? 1 : 0].trashCount}
+                    </span>
+                  </div>
+                </div>
                 <div className="min-h-36 rounded-xl border border-dashed border-emerald-900/70 p-3"><div className="mb-2 text-[10px] uppercase tracking-widest text-emerald-200/70">{t("characters")}</div><div className="flex flex-wrap gap-2">{snapshot.players[snapshot.activeSeat === 0 ? 1 : 0].characters.map(({ card, power }) => <BoardCard key={card.instanceId} card={card} power={power} t={t} />)}</div></div>
                 <div className="my-4 h-5 border-b border-dashed border-slate-700/70" />
                 <div className="min-h-36 rounded-xl border border-dashed border-emerald-900/70 p-3"><div className="mb-2 text-[10px] uppercase tracking-widest text-emerald-200/70">{t("characters")}</div><div className="flex flex-wrap gap-2">{current?.characters.map(({ card, power }) => <BoardCard key={card.instanceId} card={card} power={power} t={t} />)}</div></div>
-                {current && <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-slate-950/30 p-3"><div><div className="font-bold">{current.name} · {t("power", { power: current.leader.power })}</div><div className="text-xs text-slate-400">{t("don", current.don)}</div></div><div className="flex gap-1">{Array.from({ length: current.lifeCount }, (_, i) => <span key={i} className="h-5 w-3 rounded-sm bg-amber-500/80" />)}</div></div>}
+                <div className="my-2 flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-slate-950/30 p-3">
+                  <BoardCard card={snapshot.players[snapshot.activeSeat].leader.card} power={snapshot.players[snapshot.activeSeat].leader.power} t={t} />
+                  <div className="flex min-w-0 flex-1 flex-col gap-2">
+                    <strong>{snapshot.players[snapshot.activeSeat].name} · {t("leader")} · {t("life")} {snapshot.players[snapshot.activeSeat].lifeCount}</strong>
+                    <DonZones player={snapshot.players[snapshot.activeSeat]} t={t} />
+                    <span className="text-xs text-slate-300">
+                      {t("hand")} {snapshot.players[snapshot.activeSeat].handCount} · {t("deck")} {snapshot.players[snapshot.activeSeat].deckCount} · {t("trash")} {snapshot.players[snapshot.activeSeat].trashCount}
+                    </span>
+                  </div>
+                </div>
                 {current?.hand && <div className="mt-4 rounded-xl border border-slate-800 bg-slate-950/40 p-3"><div className="mb-2 flex justify-between text-xs text-slate-400"><span>{t("hand")}</span><span>{t("deck")}: {current.deckCount} · {t("trash")}: {current.trashCount}</span></div><div className="flex flex-wrap gap-2">{current.hand.map((cardId, i) => { const card = cardById(cardId); return card ? <div key={`${cardId}-${i}`} className={`min-w-28 max-w-44 flex-1 rounded-lg border bg-gradient-to-br p-2 ${cardTone(card)}`}><div className="min-h-10 text-xs font-bold">{card.name}</div><div className="text-[10px] text-slate-300">{card.cost} DON!! · {t("power", { power: card.power })} · {card.counter ?? 0} Counter</div></div> : null; })}</div></div>}
               </section>
               <aside className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
