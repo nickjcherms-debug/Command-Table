@@ -74,6 +74,22 @@ describe("Digimon table actions", () => {
     expect(handCardActions({ ...base, combatWindow: { kind: "block", seat: 0, attackerPermanentId: "x", permanentId: "", eligiblePermanentIds: [], mustBlock: false } }, 0, card, nameOf)).toEqual([]);
   });
 
+  it("distinguishes equal-cost routes and same-name targets without changing the intent", () => {
+    const battleArea = ["a", "b"].map((permanentId) => permanent({ permanentId, controllerSeat: 0 }));
+    const state = view({ players: [player(0, { battleArea }), player(1)] });
+    const normal = { permanentId: "a", alternateRequirementIndex: -1, projectedCost: 2 };
+    const choices = handCardActions(state, 0, {
+      instanceId: "h2", cardId: "BT1-030", ownerSeat: 0, faceUp: true,
+      digivolveRoutes: [normal, { ...normal, alternateRequirementIndex: 0 }, { ...normal, permanentId: "b" }, normal],
+    }, nameOf);
+    expect(choices.map((choice) => choice.label)).toEqual([
+      { key: "digivolve", cost: 2, onto: "Agumon · #1 · Standard" },
+      { key: "digivolve", cost: 2, onto: "Agumon · #1 · Alt 1" },
+      { key: "digivolve", cost: 2, onto: "Agumon · #2" },
+    ]);
+    expect(choices[1]!.intent).toMatchObject({ permanentId: "a", useAlternateCost: true, alternateRequirementIndex: 0 });
+  });
+
   it("sends an alternate digivolve with its requirement index", () => {
     const card: CardView = {
       instanceId: "h2",
