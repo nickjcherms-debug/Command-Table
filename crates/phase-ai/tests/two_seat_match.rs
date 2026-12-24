@@ -39,8 +39,12 @@ fn two_seats_play_from_roll_to_deck_exhaustion() {
     let WaitingFor::ChooseStartingPlayer { player, .. } = state.waiting_for else {
         panic!("expected the opening roll");
     };
-    apply(&mut state, player, GameAction::ChooseStartingPlayer { player })
-        .expect("roll winner chooses to play first");
+    apply(
+        &mut state,
+        player,
+        GameAction::ChooseStartingPlayer { player },
+    )
+    .expect("roll winner chooses to play first");
     while let WaitingFor::MulliganDecision { pending, .. } = &state.waiting_for {
         let seat = pending.first().expect("pending keeper").player;
         apply(
