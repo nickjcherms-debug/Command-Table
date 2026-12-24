@@ -739,7 +739,7 @@ export function DraftPage() {
         ) : null}
 
         {!resumeLoading && phase === "setup" && !resumeProblem && (
-          <div className="mx-auto w-full max-w-4xl">
+          <div className="w-full">
             <h1 className="mb-8 menu-display text-3xl text-white">
               {setupMode === "cube"
                 ? t("page.cubeDraftTitle")

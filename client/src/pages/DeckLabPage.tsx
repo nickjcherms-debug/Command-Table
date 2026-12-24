@@ -92,7 +92,7 @@ function DeckLab({ name, deck, onOpenBuilder }: { name: string; deck: NonNullabl
 
   return (
     <main className="arcane-backdrop flex-1 overflow-y-auto text-parchment">
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-8 px-4 py-8 sm:px-8">
+      <div className="flex flex-col gap-8 px-4 py-8 sm:px-[3vw]">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow">{t("lab.eyebrow")}</p>

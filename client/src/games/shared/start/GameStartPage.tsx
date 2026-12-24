@@ -33,7 +33,7 @@ export function GameStartPage({
   const { t } = useTranslation("game");
   const icons = START_ICONS[game];
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4 sm:gap-7 sm:px-6 sm:py-8">
+    <main className="flex w-full flex-col gap-4 px-4 py-4 sm:gap-7 sm:px-[3vw] sm:py-8">
       <div className="flex items-center gap-4">
         <CollectorCrest game={game} size={84} className="w-14 shrink-0 drop-shadow-lg sm:w-20" />
         <div className="min-w-0">

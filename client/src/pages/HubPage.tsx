@@ -53,7 +53,7 @@ export function HubPage() {
         <div aria-hidden="true" className="arcane-backdrop pointer-events-none absolute inset-x-0 top-0 h-[1100px]" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[1100px] bg-[radial-gradient(ellipse_at_65%_30%,rgb(109_63_192/0.28),transparent_60%)]" />
 
-        <div className="relative mx-auto flex max-w-[1360px] flex-col gap-6 px-4 pb-20 pt-4 sm:gap-10 sm:pt-8 sm:px-8">
+        <div className="relative flex flex-col gap-6 px-4 pb-20 pt-4 sm:gap-10 sm:px-[3vw] sm:pt-8">
           <SyncPrompt />
 
           {match && (
@@ -141,7 +141,7 @@ export function HubPage() {
             </div>
           </section>
 
-          <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-3 min-[1800px]:grid-cols-4">
             <HubSocial />
             {isManager && (
               <section aria-labelledby="owner-h" className="rounded-xl border-2 border-dashed border-ember/40 p-5">

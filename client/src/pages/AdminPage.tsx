@@ -77,7 +77,7 @@ export function AdminPage() {
     m.user_id !== me.userId && m.role !== "owner" && (me.role === "owner" || m.role === "player");
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-8 text-[#ecebf3]">
+    <main className="px-6 py-8 sm:px-[3vw] text-[#ecebf3]">
       <Link to="/" className="flex items-center gap-2 text-sm text-[#b9b6c9] no-underline hover:text-white">
         <img src="/logo_only.webp" alt="" aria-hidden="true" className="h-8 w-8" />← COMMANDTABLE
       </Link>
