@@ -45,7 +45,27 @@ jobs:
       - if: matrix.game != 'magic'
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
-          node-version: 24
+          node-version: ${{ matrix.game == 'swu' && '26' || '24' }}
+      - name: Check release gates without publishing
+        if: matrix.game == 'onepiece'
+        run: |
+          bash -n scripts/deploy-cf.sh
+          node --test scripts/workflow-doctor/doctor.test.mjs
+          sed -n '/^require_current_main() {/,/^}/p' scripts/deploy-cf.sh > "$RUNNER_TEMP/check.sh"
+          source "$RUNNER_TEMP/check.sh"
+          git remote set-url origin "$GITHUB_WORKSPACE"
+          git update-ref refs/heads/main HEAD
+          (export GITHUB_REF=refs/heads/main; require_current_main)
+          if (export GITHUB_REF=refs/heads/main GITHUB_SHA=0000000; require_current_main); then exit 1; fi
+          if (export GITHUB_REF=refs/heads/stale; require_current_main); then exit 1; fi
+          sed -n '/^node --input-type=module <<.*JS/ ,/^JS$/p' scripts/deploy-cf.sh | sed '1d;$d' > "$RUNNER_TEMP/verify.mjs"
+          test -s "$RUNNER_TEMP/verify.mjs"
+          mkdir -p client/dist
+          printf '{"build":"%s"}' "$GITHUB_SHA" > client/dist/build.json
+          node "$RUNNER_TEMP/verify.mjs"
+          echo '{"build":"unknown"}' > client/dist/build.json
+          if node "$RUNNER_TEMP/verify.mjs"; then exit 1; fi
+          rm client/dist/build.json
       - name: Run ten seeded pairs through the native match validators
         if: matrix.game != 'magic'
         working-directory: games/${{ matrix.game }}
