@@ -1,0 +1,84 @@
+name: Seven game match verification
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/seven-game-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  matches:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [magic, onepiece, digimon, lorcana, fab, swu, gundam]
+    env:
+      GAME: ${{ matrix.game }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - if: matrix.game == 'magic'
+        uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659
+        with:
+          rustflags: ""
+      - name: Magic opening through library exhaustion, ten seeds
+        if: matrix.game == 'magic'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("crates/phase-ai/tests/two_seat_match.rs")
+          s = p.read_text()
+          prefix, test = s.split("#[test]", 1)
+          assert "new_two_player(42)" in test and "seed_from_u64(42)" in test
+          cases = [test.replace("deck_exhaustion()", f"deck_exhaustion_{i}()").replace("(42)", f"({i})") for i in range(101,111)]
+          p.with_name("seeded_seats.rs").write_text(prefix + "".join("#[test]" + case for case in cases))
+          PY
+          cargo test --locked -p phase-ai --test seeded_seats | tee "$RUNNER_TEMP/results"
+          grep -F '10 passed; 0 failed' "$RUNNER_TEMP/results"
+      - if: matrix.game != 'magic'
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
+        with:
+          version: 10
+      - if: matrix.game != 'magic'
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+      - name: Run ten seeded pairs through the native match validators
+        if: matrix.game != 'magic'
+        working-directory: games/${{ matrix.game }}
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium-headless-shell
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          game = os.environ["GAME"]
+          path = Path("build.mjs")
+          s = path.read_text()
+          def change(a,b):
+              global s
+              assert s.count(a)==1, a
+              s=s.replace(a,b)
+          if game=="digimon":
+              change("async function smoke()", "async function smoke(seed)")
+              change("seed: 4242", "seed: ${seed}")
+              change("await smoke();", "for(let seed=101;seed<=110;seed++){console.log('pair',seed);await smoke(seed);if(process.exitCode)break;}")
+          elif game=="swu":
+              start=s.index("const SMOKE_SEEDS =")
+              change(s[start:s.index(";",start)], 'const SMOKE_SEEDS = Array.from({length:10},(_,i)=>"pair-"+(101+i))')
+          else:
+              anchor, call = {
+                  "onepiece": ('report("hard vs normal",', 'report(seed,{seed,decks:i%2?["red-aggro","blue-control"]:["purple-ramp","black-removal"],seats:[bot("hard"),bot("normal")]});'),
+                  "fab": ('async function smoke(engine) {', 'checkMatch(seed,engine.playBotMatch({seed,decks:[engine.PREBUILT_DECKS[i%2].id,engine.PREBUILT_DECKS[i%2+2].id]}));'),
+                  "gundam": ('async function smoke(engine) {', 'checkMatch(seed,engine.playBotMatch({seed,...(i%2?{decks:["gd01-mixed","topdecks-01"]}:{})}));'),
+                  "lorcana": ('checkMatch("node bot match",', 'checkMatch(seed,engine.playBotMatch({seed,decks:i%2?decks:[engine.PREBUILT_DECKS[4].cards,engine.PREBUILT_DECKS[7].cards]}));')
+              }[game]
+              loop='for(let i=0;i<10;i++){const seed="pair-"+(101+i);'+call+'}\n  '
+              change(anchor,anchor+loop if anchor.endswith("{") else loop+anchor)
+          path.write_text(s)
+          PY
+          node build.mjs --smoke
+      - run: echo "$GAME finished 10 two-seat checks" >> "$GITHUB_STEP_SUMMARY"
