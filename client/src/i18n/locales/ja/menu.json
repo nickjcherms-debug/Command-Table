@@ -338,7 +338,14 @@
     "collapseAll": "すべて折りたたむ",
     "expandAll": "すべて展開",
     "poolBracketConflict": "選択中の{{selected}}デッキは現在のフィルターで1つも使用できないため、あなたのランダムデッキは全{{total}}デッキから選択されます。",
-    "browsePrecons": "構築済みデッキを見る"
+    "browsePrecons": "構築済みデッキを見る",
+    "selectDecks": "デッキを選択",
+    "pickedCount_one": "{{count}}件選択",
+    "pickedCount_other": "{{count}}件選択",
+    "deletePicked": "選択を削除",
+    "deletePickedConfirm_one": "{{count}}個のデッキを削除？もう一度押す",
+    "deletePickedConfirm_other": "{{count}}個のデッキを削除？もう一度押す",
+    "cancelPicking": "キャンセル"
   },
   "subscriptions": {
     "emptyTitle": "フィードを購読していません",

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { addRecentDeck, loadRecentDecks, RECENT_DECKS_KEY, RECENT_DECKS_LIMIT } from "../recentDecks";
+import { addRecentDeck, clearRecentDecks, loadRecentDecks, RECENT_DECKS_KEY, RECENT_DECKS_LIMIT, removeRecentDeck } from "../recentDecks";
 
 const entry = (commander: string, at: number) => ({
   at,
@@ -25,6 +25,15 @@ describe("recent generated decks", () => {
     localStorage.setItem(RECENT_DECKS_KEY, JSON.stringify([entry("Kept", 1), { at: "x" }, null]));
     expect(loadRecentDecks().map((recent) => recent.deck.commander)).toEqual(["Kept"]);
     localStorage.setItem(RECENT_DECKS_KEY, "not json");
+    expect(loadRecentDecks()).toEqual([]);
+  });
+
+  it("removes one generated deck, or all of them", () => {
+    addRecentDeck(entry("First", 1));
+    addRecentDeck(entry("Second", 2));
+    expect(removeRecentDeck(1).map((recent) => recent.deck.commander)).toEqual(["Second"]);
+    expect(loadRecentDecks().map((recent) => recent.deck.commander)).toEqual(["Second"]);
+    expect(clearRecentDecks()).toEqual([]);
     expect(loadRecentDecks()).toEqual([]);
   });
 });

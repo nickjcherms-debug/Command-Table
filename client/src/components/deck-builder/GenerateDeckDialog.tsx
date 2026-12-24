@@ -11,7 +11,7 @@ import {
   type RolledDeck,
   type TargetBracket,
 } from "../../services/deckGenerator";
-import { addRecentDeck, loadRecentDecks, type RecentDeck } from "../../services/deckGenerator/recentDecks";
+import { addRecentDeck, clearRecentDecks, loadRecentDecks, removeRecentDeck, type RecentDeck } from "../../services/deckGenerator/recentDecks";
 import { saveGeneratedDeck } from "../../services/deckGenerator/rolledDecks";
 import { BRACKET_LABEL } from "../../types/bracket";
 import { ModalPanelShell } from "../ui/ModalPanelShell";
@@ -183,7 +183,12 @@ export function GenerateDeckDialog({
 
         {recent.length > 0 && (
           <section aria-labelledby="generator-recent" className="border-t border-rampart-edge pt-3">
-            <h3 id="generator-recent" className="mb-2 text-sm font-semibold text-rune">{t("generator.recent")}</h3>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h3 id="generator-recent" className="text-sm font-semibold text-rune">{t("generator.recent")}</h3>
+              <button type="button" onClick={() => setRecent(clearRecentDecks())} className="min-h-9 px-2 text-xs text-rune hover:text-ember-text hover:underline">
+                {t("generator.clearRecent")}
+              </button>
+            </div>
             <ul aria-label={t("generator.recent")} className="flex max-h-56 flex-col gap-1 overflow-y-auto">
               {recent.map((entry: RecentDeck) => (
                 <li key={entry.at} className="flex items-center gap-2 text-sm">
@@ -201,6 +206,14 @@ export function GenerateDeckDialog({
                     className="min-h-9 shrink-0 rounded border border-ember/40 px-2 text-xs text-ember-text hover:bg-ember/10 disabled:opacity-50"
                   >
                     {t("generator.openShort")}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={t("generator.removeNamed", { name: entry.deck.commander })}
+                    onClick={() => setRecent(removeRecentDeck(entry.at))}
+                    className="min-h-9 min-w-9 shrink-0 rounded text-rune hover:bg-red-900/40 hover:text-white"
+                  >
+                    ×
                   </button>
                 </li>
               ))}

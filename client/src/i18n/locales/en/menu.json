@@ -338,7 +338,14 @@
     "collapseAll": "Collapse all",
     "expandAll": "Expand all",
     "poolBracketConflict": "None of the {{selected}} selected decks are legal under the current filters, so your random deck will be drawn from all {{total}} decks.",
-    "browsePrecons": "Browse precons"
+    "browsePrecons": "Browse precons",
+    "selectDecks": "Select decks",
+    "pickedCount_one": "{{count}} selected",
+    "pickedCount_other": "{{count}} selected",
+    "deletePicked": "Delete selected",
+    "deletePickedConfirm_one": "Delete {{count}} deck? Click again",
+    "deletePickedConfirm_other": "Delete {{count}} decks? Click again",
+    "cancelPicking": "Cancel"
   },
   "subscriptions": {
     "emptyTitle": "No feed subscriptions",
