@@ -166,7 +166,7 @@ export function CardImage({
           style={borderStyle ?? { border: "1px solid #4b5563" }}
         />
       )}
-      <UnimplementedMechanicsBadge mechanics={unimplementedMechanics} variant="overlay" />
+      <UnimplementedMechanicsBadge sourceName={renderedAlt} mechanics={faceDown ? undefined : unimplementedMechanics} variant="overlay" />
       {tapIndicator && (
         <span
           className="absolute top-1 right-1 flex items-center justify-center rounded-full bg-black/70 p-1 shadow-md ring-1 ring-white/20"
