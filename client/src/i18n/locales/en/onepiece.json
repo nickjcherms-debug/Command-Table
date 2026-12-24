@@ -38,7 +38,7 @@
   "validation": {
     "leader_missing": "Choose one Leader.",
     "leader_type": "Only Character, Event, or Stage cards can go in the main deck.",
-    "count": "Main deck needs {{count}} cards; the limit is exactly 50.",
+    "count": "Main deck has {{count}} cards. Exactly 50 are required.",
     "color": "{{cardId}} does not match the Leader's color identity.",
     "copies": "{{cardId}} has {{count}} copies; the limit is four.",
     "unknown_card": "The card record {{cardId}} is unavailable."
