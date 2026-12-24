@@ -6,6 +6,7 @@ name: One Piece engine
 on:
   pull_request:
     paths:
+      - "client/src/games/onepiece/**"
       - "games/onepiece/**"
       - ".github/workflows/onepiece-engine.yml"
   workflow_dispatch:
