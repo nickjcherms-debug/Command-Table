@@ -6,6 +6,7 @@ name: Gundam engine
 on:
   pull_request:
     paths:
+      - "client/src/games/gundam/**"
       - "games/gundam/**"
       - ".github/workflows/gundam-engine.yml"
   workflow_dispatch:
