@@ -8,6 +8,22 @@ cd "$(dirname "$0")/.."
 # which decodes transparently). Fail early if brotli is missing.
 command -v brotli >/dev/null || { echo "ERROR: brotli required (brew install brotli)"; exit 1; }
 
+# Only a current main build may update the production Worker. A queued
+# re-run can become stale while compiling, so recheck before publication.
+require_current_main() {
+  local tip
+  if [[ "${GITHUB_ACTIONS:-}" != true || "${GITHUB_REF:-}" != refs/heads/main ]]; then
+    echo "Production releases must run through GitHub Actions on main." >&2
+    exit 1
+  fi
+  tip=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+  if [[ -z "$tip" || "$tip" != "${GITHUB_SHA:-}" || "$tip" != "$(git rev-parse HEAD)" ]]; then
+    echo "Refusing stale deployment. Current main is $tip." >&2
+    exit 1
+  fi
+}
+require_current_main
+
 PROJECT_NAME="${1:-commandtable}"
 R2_BUCKET="commandtable-data"
 R2_PUBLIC="https://data.commandtable.win"
@@ -278,6 +294,23 @@ fi
 # Cache headers (Workers static assets honor _headers like Pages did).
 cp client/deploy/cloudflare-pages/_headers client/dist/_headers
 
+# Require the build marker and all seven public launch routes before publishing.
+node --input-type=module <<'JS'
+import { readFileSync } from "node:fs";
+const { build } = JSON.parse(readFileSync("client/dist/build.json", "utf8"));
+if (!/^[a-f0-9]{7,40}$/.test(build) || !process.env.GITHUB_SHA.startsWith(build)) {
+  throw new Error("Unexpected client build identity");
+}
+const app = readFileSync("client/src/App.tsx", "utf8");
+const worlds = readFileSync("client/src/components/hub/hubWorlds.ts", "utf8");
+for (const key of ["mtg", "onepiece", "digimon", "lorcana", "fab", "swu", "gundam"]) {
+  const row = worlds.split("\n").find(line => line.includes(`key: "${key}"`));
+  if (!app.includes(`path="/${key}"`) || !row || !/status: "(openNow|preview)"/.test(row) || /hidden:\s*true/.test(row)) {
+    throw new Error(`Missing public game: ${key}`);
+  }
+}
+JS
+require_current_main
 echo "Deploying web client to the command-table Worker (client/wrangler.jsonc)..."
 (cd client && pnpm wrangler deploy)
 
