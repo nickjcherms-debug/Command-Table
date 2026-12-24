@@ -286,6 +286,8 @@ interface DeckTileProps {
   recordWins?: number;
   recordLosses?: number;
   recordDraws?: number;
+  /** Set while picking decks to delete together: the tile toggles instead of opening. */
+  picked?: boolean;
 }
 
 /** Spine color for a deck's leading color-identity symbol (W/U/B/R/G/C). */
@@ -301,7 +303,7 @@ function deckSpineColor(symbol: string | undefined): string {
   return (symbol && SPINE_COLORS[symbol]) ?? "#5b4690";
 }
 
-const DeckTile = memo(function DeckTile({ deckName, isActive, compatibility, onClick, onEdit, onDelete, onAdopt, hideFeedBadge, feedDeckOverride, preconDeckOverride, catalogCandidate, actionsMenu, starred, onToggleStar, recordWins = 0, recordLosses = 0, recordDraws = 0 }: DeckTileProps) {
+const DeckTile = memo(function DeckTile({ deckName, isActive, compatibility, onClick, onEdit, onDelete, onAdopt, hideFeedBadge, feedDeckOverride, preconDeckOverride, catalogCandidate, actionsMenu, starred, onToggleStar, recordWins = 0, recordLosses = 0, recordDraws = 0, picked }: DeckTileProps) {
   const { t } = useTranslation(["menu", "common"]);
   const [coverageHovered, setCoverageHovered] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -349,12 +351,16 @@ const DeckTile = memo(function DeckTile({ deckName, isActive, compatibility, onC
 
   return (
     <div
-      role="button"
+      role={picked === undefined ? "button" : "checkbox"}
+      aria-checked={picked}
+      aria-label={picked === undefined ? undefined : deckName}
       tabIndex={0}
       onClick={onClick}
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } }}
       className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-xl bg-[#1b1229] pl-2.5 text-left transition hover:-translate-y-0.5 ${
-        isActive
+        picked
+          ? "ring-2 ring-red-400"
+          : isActive
           ? "ring-2 ring-ember/80"
           : "ring-1 ring-ember/30 hover:ring-ember/60"
       }`}
@@ -388,7 +394,12 @@ const DeckTile = memo(function DeckTile({ deckName, isActive, compatibility, onC
         {/* Top-left: selected check only — the source label lives in the body so
             it never competes with the color-identity mana pips. Hover actions
             (delete/adopt) overlay this corner. */}
-        {isActive && (
+        {picked !== undefined && (
+          <span aria-hidden="true" className={`absolute left-2 top-2 z-20 flex h-6 w-6 items-center justify-center rounded border-2 border-white/80 ${picked ? "bg-red-500 text-white" : "bg-black/60"}`}>
+            {picked && "✓"}
+          </span>
+        )}
+        {isActive && picked === undefined && (
           <span className="absolute left-2 top-2 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-400 text-[#04241a]">
             <svg viewBox="0 0 16 16" fill="currentColor" className="h-3 w-3"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-6.5 6.5a.75.75 0 0 1-1.06 0l-3-3a.75.75 0 1 1 1.06-1.06L6.75 10.19l5.97-5.97a.75.75 0 0 1 1.06 0Z" /></svg>
           </span>
@@ -557,6 +568,7 @@ const DeckTile = memo(function DeckTile({ deckName, isActive, compatibility, onC
 });
 
 interface SavedDeckTileProps {
+  picked?: boolean;
   deckName: string;
   isActive: boolean;
   compatibility: DeckCompatibilityResult | undefined;
@@ -603,6 +615,7 @@ const SavedDeckTile = memo(function SavedDeckTile({
   recordWins,
   recordLosses,
   recordDraws,
+  picked,
 }: SavedDeckTileProps) {
   const handleClick = useCallback(() => onTileClick(deckName), [deckName, onTileClick]);
   const handleEdit = useMemo(
@@ -642,9 +655,10 @@ const SavedDeckTile = memo(function SavedDeckTile({
       preconDeckOverride={preconDeckOverride}
       catalogCandidate={catalogCandidate ?? preconCandidate}
       onClick={handleClick}
-      onEdit={handleEdit}
-      onDelete={handleDelete}
-      actionsMenu={actionsMenu}
+      onEdit={picked === undefined ? handleEdit : undefined}
+      onDelete={picked === undefined ? handleDelete : undefined}
+      actionsMenu={picked === undefined ? actionsMenu : undefined}
+      picked={picked}
       starred={starred}
       onToggleStar={handleToggleStar}
       recordWins={recordWins}
@@ -1728,6 +1742,31 @@ export function MyDecks({
     if (deleted.ok) setDeckNames(listSavedDeckNames());
   }, []);
 
+  // Picking several of your own decks to delete together (manage mode); null when not picking.
+  const [picked, setPicked] = useState<Set<string> | null>(null);
+  const [confirmingPickedDelete, setConfirmingPickedDelete] = useState(false);
+  const togglePicked = useCallback((deckName: string) => {
+    setConfirmingPickedDelete(false);
+    setPicked((current) => {
+      const next = new Set(current);
+      if (!next.delete(deckName)) next.add(deckName);
+      return next;
+    });
+  }, []);
+  const stopPicking = () => {
+    setPicked(null);
+    setConfirmingPickedDelete(false);
+  };
+  const handleDeletePicked = async () => {
+    if (!picked?.size) return;
+    const decks = [...picked].map(captureSavedDeck).filter((deck) => deck.raw !== null);
+    const deleted = await attemptSavedDeckWrite("delete", () => withSavedDeckLibrary((txn) => decks.forEach((deck) => deleteDeck(txn, deck))));
+    if (deleted.ok) {
+      setDeckNames(listSavedDeckNames());
+      stopPicking();
+    }
+  };
+
   const handleFeedManagerClose = () => {
     setShowFeedManager(false);
     setDeckNames(listSavedDeckNames());
@@ -1796,9 +1835,10 @@ export function MyDecks({
           deckName={deckName}
           isActive={deckName === activeDeckName}
           compatibility={compatibilities[deckName]}
-          onTileClick={handleTileClick}
+          onTileClick={picked ? togglePicked : handleTileClick}
           onEditDeck={onEditDeck}
           onDeleteDeck={handleDeleteDeck}
+          picked={picked ? picked.has(deckName) : undefined}
           preconCandidate={legalPreconByName.get(deckName)}
           catalogCandidate={deckCandidatesByName.get(deckName)}
           folders={manage ? folders : undefined}
@@ -1826,6 +1866,8 @@ export function MyDecks({
       handleToggleStar,
       handleAssignFolder,
       handleNewFolderForDeck,
+      picked,
+      togglePicked,
     ],
   );
 
@@ -1895,12 +1937,35 @@ export function MyDecks({
           )}
         </div>
         {mode === "manage" && activeTab === "decks" && (
-          <button
-            onClick={onCreateDeck}
-            className={`${menuButtonClass({ tone: "neutral", size: "sm" })} self-start sm:self-auto`}
-          >
-            {t("myDecks.createNew")}
-          </button>
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            {picked ? (
+              <>
+                <span role="status" className="text-sm text-slate-300">{t("myDecks.pickedCount", { count: picked.size })}</span>
+                <button
+                  type="button"
+                  disabled={picked.size === 0}
+                  onClick={() => (confirmingPickedDelete ? void handleDeletePicked() : setConfirmingPickedDelete(true))}
+                  className={`${menuButtonClass({ tone: "neutral", size: "sm" })} ${confirmingPickedDelete ? "!bg-red-700 !text-white" : ""} disabled:opacity-50`}
+                >
+                  {confirmingPickedDelete ? t("myDecks.deletePickedConfirm", { count: picked.size }) : t("myDecks.deletePicked")}
+                </button>
+                <button type="button" onClick={stopPicking} className={menuButtonClass({ tone: "neutral", size: "sm" })}>
+                  {t("myDecks.cancelPicking")}
+                </button>
+              </>
+            ) : (
+              <>
+                {userDecks.length > 0 && (
+                  <button type="button" onClick={() => setPicked(new Set())} className={menuButtonClass({ tone: "neutral", size: "sm" })}>
+                    {t("myDecks.selectDecks")}
+                  </button>
+                )}
+                <button onClick={onCreateDeck} className={menuButtonClass({ tone: "neutral", size: "sm" })}>
+                  {t("myDecks.createNew")}
+                </button>
+              </>
+            )}
+          </div>
         )}
         {mode === "manage" && activeTab === "subscriptions" && (
           <div className="flex flex-wrap gap-2 self-start sm:self-auto">

@@ -338,7 +338,14 @@
     "collapseAll": "Recolher tudo",
     "expandAll": "Expandir tudo",
     "poolBracketConflict": "Nenhum dos {{selected}} decks selecionados é legal com os filtros atuais, então seu deck aleatório será escolhido entre os {{total}} decks.",
-    "browsePrecons": "Ver decks pré-construídos"
+    "browsePrecons": "Ver decks pré-construídos",
+    "selectDecks": "Selecionar decks",
+    "pickedCount_one": "{{count}} selecionado",
+    "pickedCount_other": "{{count}} selecionados",
+    "deletePicked": "Excluir selecionados",
+    "deletePickedConfirm_one": "Excluir {{count}} deck? Clique de novo",
+    "deletePickedConfirm_other": "Excluir {{count}} decks? Clique de novo",
+    "cancelPicking": "Cancelar"
   },
   "subscriptions": {
     "emptyTitle": "Nenhuma inscrição em feed",

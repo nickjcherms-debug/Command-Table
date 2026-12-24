@@ -338,7 +338,14 @@
     "collapseAll": "Zwiń wszystko",
     "expandAll": "Rozwiń wszystko",
     "poolBracketConflict": "Żadna z {{selected}} wybranych talii nie jest legalna przy obecnych filtrach, więc twoja losowa talia zostanie wybrana ze wszystkich {{total}} talii.",
-    "browsePrecons": "Przeglądaj gotowe talie"
+    "browsePrecons": "Przeglądaj gotowe talie",
+    "selectDecks": "Zaznacz talie",
+    "pickedCount_one": "Zaznaczono: {{count}}",
+    "pickedCount_other": "Zaznaczono: {{count}}",
+    "deletePicked": "Usuń zaznaczone",
+    "deletePickedConfirm_one": "Usunąć {{count}} talię? Kliknij ponownie",
+    "deletePickedConfirm_other": "Usunąć talie ({{count}})? Kliknij ponownie",
+    "cancelPicking": "Anuluj"
   },
   "subscriptions": {
     "emptyTitle": "Brak subskrypcji kanałów",

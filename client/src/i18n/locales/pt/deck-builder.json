@@ -599,6 +599,8 @@
       "budget": "Econômico",
       "casual": "Casual",
       "optimized": "Otimizado"
-    }
+    },
+    "clearRecent": "Limpar tudo",
+    "removeNamed": "Remover {{name}}"
   }
 }

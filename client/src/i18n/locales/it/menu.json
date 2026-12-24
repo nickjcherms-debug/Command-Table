@@ -338,7 +338,14 @@
     "collapseAll": "Comprimi tutto",
     "expandAll": "Espandi tutto",
     "poolBracketConflict": "Nessuno degli {{selected}} mazzi selezionati è legale con i filtri attuali, quindi il tuo mazzo casuale sarà pescato da tutti gli {{total}} mazzi.",
-    "browsePrecons": "Sfoglia i mazzi precostruiti"
+    "browsePrecons": "Sfoglia i mazzi precostruiti",
+    "selectDecks": "Seleziona mazzi",
+    "pickedCount_one": "{{count}} selezionato",
+    "pickedCount_other": "{{count}} selezionati",
+    "deletePicked": "Elimina selezionati",
+    "deletePickedConfirm_one": "Eliminare {{count}} mazzo? Clicca di nuovo",
+    "deletePickedConfirm_other": "Eliminare {{count}} mazzi? Clicca di nuovo",
+    "cancelPicking": "Annulla"
   },
   "subscriptions": {
     "emptyTitle": "Nessuna iscrizione ai feed",

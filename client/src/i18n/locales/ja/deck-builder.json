@@ -599,6 +599,8 @@
       "budget": "低予算",
       "casual": "カジュアル",
       "optimized": "最適化"
-    }
+    },
+    "clearRecent": "すべて消去",
+    "removeNamed": "{{name}}を削除"
   }
 }

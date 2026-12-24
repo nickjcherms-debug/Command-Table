@@ -338,7 +338,14 @@
     "collapseAll": "全部折叠",
     "expandAll": "全部展开",
     "poolBracketConflict": "所选 {{selected}} 套牌在当前过滤器下均不可用，因此你的随机套牌将从全部 {{total}} 套牌中选择。",
-    "browsePrecons": "浏览预组"
+    "browsePrecons": "浏览预组",
+    "selectDecks": "选择卡组",
+    "pickedCount_one": "已选 {{count}} 个",
+    "pickedCount_other": "已选 {{count}} 个",
+    "deletePicked": "删除所选",
+    "deletePickedConfirm_one": "删除 {{count}} 个卡组？再点一次",
+    "deletePickedConfirm_other": "删除 {{count}} 个卡组？再点一次",
+    "cancelPicking": "取消"
   },
   "subscriptions": {
     "emptyTitle": "没有订阅源",

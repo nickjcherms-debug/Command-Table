@@ -11,6 +11,7 @@ import {
   createFolder,
   getDeckMeta,
   listFolders,
+  listSavedDeckNames,
   removeDeckMeta,
   removeSavedDeckData,
   saveFeedSubscriptions,
@@ -879,6 +880,29 @@ describe("MyDecks", () => {
       description: "This deck changed before your action ran, so nothing was changed. Check the deck and try again.",
     });
     uninstallWebLocks();
+  });
+
+  it("deletes several picked decks together after a confirm, leaving the rest", async () => {
+    installFifoWebLocks();
+    await resetSavedDeckLibraryForTests();
+    for (const name of ["Deck Alpha", "Deck Beta", "Deck Gamma"]) saveDeck(name, { main: [{ name: "Island", count: 60 }], sideboard: [] });
+    vi.mocked(evaluateDeckCompatibilityBatch).mockResolvedValue({});
+    const onEditDeck = vi.fn();
+
+    render(<MyDecks mode="manage" activeDeckName={null} onCreateDeck={vi.fn()} onEditDeck={onEditDeck} />);
+    expect(await screen.findByText("Deck Alpha")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Select decks" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Deck Alpha" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Deck Gamma" }));
+    expect(onEditDeck).not.toHaveBeenCalled();
+    expect(screen.getByRole("status")).toHaveTextContent("2 selected");
+
+    await userEvent.click(screen.getByRole("button", { name: "Delete selected" }));
+    await userEvent.click(screen.getByRole("button", { name: "Delete 2 decks? Click again" }));
+
+    await waitFor(() => expect(listSavedDeckNames()).toEqual(["Deck Beta"]));
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
   });
 
   it("a delete queued behind a transaction that leaves the deck unchanged still deletes it", async () => {

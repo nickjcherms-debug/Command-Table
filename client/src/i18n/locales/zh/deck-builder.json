@@ -599,6 +599,8 @@
       "budget": "低预算",
       "casual": "休闲",
       "optimized": "优化"
-    }
+    },
+    "clearRecent": "全部清除",
+    "removeNamed": "移除 {{name}}"
   }
 }

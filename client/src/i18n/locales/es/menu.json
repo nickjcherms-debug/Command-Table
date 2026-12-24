@@ -338,7 +338,14 @@
     "collapseAll": "Contraer todo",
     "expandAll": "Expandir todo",
     "poolBracketConflict": "Ninguno de los {{selected}} mazos elegidos es legal con los filtros actuales, así que tu mazo aleatorio se elegirá entre los {{total}} mazos.",
-    "browsePrecons": "Ver mazos preconstruidos"
+    "browsePrecons": "Ver mazos preconstruidos",
+    "selectDecks": "Seleccionar mazos",
+    "pickedCount_one": "{{count}} seleccionado",
+    "pickedCount_other": "{{count}} seleccionados",
+    "deletePicked": "Borrar selección",
+    "deletePickedConfirm_one": "¿Borrar {{count}} mazo? Pulsa otra vez",
+    "deletePickedConfirm_other": "¿Borrar {{count}} mazos? Pulsa otra vez",
+    "cancelPicking": "Cancelar"
   },
   "subscriptions": {
     "emptyTitle": "Sin suscripciones a feeds",

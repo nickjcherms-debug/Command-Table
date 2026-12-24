@@ -338,7 +338,14 @@
     "collapseAll": "Alle einklappen",
     "expandAll": "Alle ausklappen",
     "poolBracketConflict": "Keines der {{selected}} gewählten Decks ist unter den aktuellen Filtern legal, daher wird dein zufälliges Deck aus allen {{total}} Decks gezogen.",
-    "browsePrecons": "Vorgefertigte Decks ansehen"
+    "browsePrecons": "Vorgefertigte Decks ansehen",
+    "selectDecks": "Decks auswählen",
+    "pickedCount_one": "{{count}} ausgewählt",
+    "pickedCount_other": "{{count}} ausgewählt",
+    "deletePicked": "Auswahl löschen",
+    "deletePickedConfirm_one": "{{count}} Deck löschen? Nochmal klicken",
+    "deletePickedConfirm_other": "{{count}} Decks löschen? Nochmal klicken",
+    "cancelPicking": "Abbrechen"
   },
   "subscriptions": {
     "emptyTitle": "Keine Feed-Abonnements",
