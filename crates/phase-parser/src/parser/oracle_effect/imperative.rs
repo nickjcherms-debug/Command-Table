@@ -4164,7 +4164,7 @@ fn parse_zone_word(input: &str) -> nom::IResult<&str, Zone, OracleError<'_>> {
 /// `clippy::type_complexity`.
 type MultiZonePlayerExileParse<'a> = (&'a str, (Vec<TypeFilter>, ControllerRef, Vec<Zone>));
 
-/// CR 508.1d + CR 506.3: result of the defender-bound "attack(s) `<defender>`
+/// CR 508.1d + CR 509.1: result of the defender-bound "attack(s) `<defender>`
 /// [window] if able" parse — the required defender plus the window it states for
 /// itself. `None` is the WINDOWLESS form ("attack ~ if able" — Gideon Jura),
 /// whose span comes from an enclosing clause instead.
@@ -13319,7 +13319,10 @@ fn qualified_destroy_union(lower: &str) -> Option<TargetFilter> {
         recognize(nom_primitives::parse_color),
         tag(" or "),
         recognize(nom_primitives::parse_color),
-        recognize((tag(" creature with "), nom_primitives::parse_keyword_name)),
+        alt((
+            recognize((tag(" creature with "), nom_primitives::parse_keyword_name)),
+            tag(" creature that's attacking or blocking"),
+        )),
     );
     let types = (
         recognize(nom_primitives::parse_core_type),
@@ -13329,6 +13332,25 @@ fn qualified_destroy_union(lower: &str) -> Option<TargetFilter> {
     let mut shared = all_consuming(terminated(colors, opt(tag("."))));
     let mut separate = all_consuming(terminated(types, opt(tag("."))));
     let (left, right) = if let Ok((_, (a, _, b, noun))) = shared.parse(phrase) {
+        if noun == " creature that's attacking or blocking" {
+            // CR 506.3: the combat restriction applies to either color.
+            let (combat, rest) = parse_type_phrase_folding("attacking or blocking creature");
+            if !rest.is_empty() {
+                return None;
+            }
+            let mut choices = Vec::new();
+            for color in [a, b] {
+                let leg = format!("{color} creature");
+                let (filter, rest) = parse_type_phrase_folding(&leg);
+                if !rest.is_empty() || !matches!(filter, TargetFilter::Typed(_)) {
+                    return None;
+                }
+                choices.push(filter);
+            }
+            return Some(TargetFilter::And {
+                filters: vec![TargetFilter::Or { filters: choices }, combat],
+            });
+        }
         (format!("{a}{noun}"), format!("{b}{noun}"))
     } else {
         let (_, (a, _, b)) = separate.parse(phrase).ok()?;
