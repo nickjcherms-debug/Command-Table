@@ -756,6 +756,7 @@ fn combat_keyword_bonuses_last_until_cleanup() {
         ("Goblin Wardriver", "Battle cry", "Battle cry"),
         ("Primaris Chaplain", "Battle cry", "Battle cry"),
         ("Wings of the Guard", "Melee", "Melee"),
+        ("Skyhunter Strike Force", "Melee", "Melee"),
         ("Cursed Ronin", "Bushido", "Bushido 1"),
         ("Nagao, Bound by Honor", "Bushido", "Bushido 1"),
     ] {
@@ -962,6 +963,97 @@ fn destroy_spells_preserve_alternative_target_qualifiers() {
                 legal.contains(&TargetRef::Object(id)),
                 expected.contains(&id),
                 "{name}: {id:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn surge_requires_both_color_and_combat_status() {
+    let mut s = GameScenario::new();
+    s.at_phase(Phase::PreCombatMain);
+    let red = s
+        .add_creature(P0, "Red attacker", 2, 3)
+        .with_color(vec![ManaColor::Red])
+        .id();
+    let blue = s
+        .add_creature(P0, "Blue attacker", 2, 3)
+        .with_color(vec![ManaColor::Blue])
+        .id();
+    let black = s
+        .add_creature(P1, "Black blocker", 2, 3)
+        .with_color(vec![ManaColor::Black])
+        .id();
+    let idle = s
+        .add_creature(P1, "Red bystander", 2, 3)
+        .with_color(vec![ManaColor::Red])
+        .id();
+    let spell = s
+        .add_spell_to_hand_from_oracle(
+            P0,
+            "Surge of Righteousness",
+            true,
+            "Destroy target black or red creature that's attacking or blocking. You gain 2 life.",
+        )
+        .id();
+    let mut r = s.build();
+    attack_and_reach_blockers(&mut r, &[red, blue]);
+    r.declare_blockers(&[(black, blue)]).expect("legal block");
+    let card_id = r.state().objects[&spell].card_id;
+    r.act(GameAction::CastSpell {
+        object_id: spell,
+        card_id,
+        targets: vec![],
+        payment_mode: Default::default(),
+    })
+    .expect("cast after blocks");
+    let WaitingFor::TargetSelection { target_slots, .. } = &r.state().waiting_for else {
+        panic!("expected target selection");
+    };
+    let legal = &target_slots[0].legal_targets;
+    for id in [red, black, blue, idle] {
+        assert_eq!(
+            legal.contains(&TargetRef::Object(id)),
+            id == red || id == black,
+            "target {id:?}"
+        );
+    }
+}
+
+#[test]
+fn blocker_damage_is_limited_to_the_activating_creatures_blockers() {
+    for name in ["Flowstone Salamander", "Godo's Irregulars"] {
+        let mut s = GameScenario::new();
+        s.at_phase(Phase::PreCombatMain);
+        s.add_basic_land(P0, ManaColor::Red);
+        let source = s
+            .add_creature(P0, name, 2, 3)
+            .from_oracle_text("{R}: This creature deals 1 damage to target creature blocking it.")
+            .id();
+        let ally = s.add_creature(P0, "Ally", 2, 3).id();
+        let first = s.add_creature(P1, "First", 1, 4).id();
+        let second = s.add_creature(P1, "Second", 1, 4).id();
+        let other = s.add_creature(P1, "Other", 1, 4).id();
+        let idle = s.add_creature(P1, "Idle", 1, 4).id();
+        let mut r = s.build();
+        attack_and_reach_blockers(&mut r, &[source, ally]);
+        r.declare_blockers(&[(first, source), (second, source), (other, ally)])
+            .expect("legal blocks");
+        r.act(GameAction::ActivateAbility {
+            source_id: source,
+            ability_index: 0,
+            payment_mode: Default::default(),
+        })
+        .expect("activate after blocks");
+        let WaitingFor::TargetSelection { target_slots, .. } = &r.state().waiting_for else {
+            panic!("{name}: expected target selection");
+        };
+        let legal = &target_slots[0].legal_targets;
+        for id in [first, second, other, idle, source, ally] {
+            assert_eq!(
+                legal.contains(&TargetRef::Object(id)),
+                id == first || id == second,
+                "{name}: target {id:?}"
             );
         }
     }
