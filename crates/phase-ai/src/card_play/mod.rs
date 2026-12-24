@@ -27,7 +27,7 @@ use crate::config::{create_config_for_players, AiDifficulty, Platform};
 use crate::session::AiSession;
 
 use deck::{test_deck, DeckError};
-use effects::{expected_deltas, observed_deltas, Resolution};
+use effects::{expected_deltas, judge, observed_deltas, Resolution, Verdict};
 use engine::game::coverage::audit_card_lines;
 use engine::types::identifiers::ObjectId;
 
@@ -154,36 +154,28 @@ fn level_two(
     let Some(face) = db.get_face_by_name(card) else {
         return result;
     };
-    if let Some(text) = face.oracle_text.as_deref().filter(|t| !t.is_empty()) {
-        if let Some(finding) = audit_card_lines(text, face).first() {
+    let audit = face
+        .oracle_text
+        .as_deref()
+        .filter(|t| !t.is_empty())
+        .and_then(|text| {
+            audit_card_lines(text, face)
+                .first()
+                .map(|f| format!("{f:?}"))
+        });
+    let (expected, unjudged) = expected_deltas(face);
+    match judge(audit, &expected, &unjudged, resolutions) {
+        Verdict::Pass => result,
+        Verdict::Fail(error) => {
             let seed = result.seed.unwrap_or_default();
-            return fail(
-                result,
-                2,
-                seed,
-                format!("the engine reads the card differently from its text: {finding:?}"),
-            );
+            fail(result, 2, seed, error)
+        }
+        Verdict::Look(error) => {
+            result.status = Status::Look;
+            result.error = Some(error);
+            result
         }
     }
-    let (expected, unjudged) = expected_deltas(face);
-    let judged: Vec<_> = resolutions.iter().filter(|r| !r.countered).collect();
-    if judged.is_empty() {
-        result.status = Status::Look;
-        result.error = Some("every cast of the card was countered".into());
-    } else if !judged.iter().any(|r| expected.is_subset(&r.observed)) {
-        let seed = result.seed.unwrap_or_default();
-        let seen = &judged[0].observed;
-        return fail(
-            result,
-            2,
-            seed,
-            format!("expected {expected:?} when it resolved, saw {seen:?}"),
-        );
-    } else if !unjudged.is_empty() {
-        result.status = Status::Look;
-        result.error = Some(format!("not judged by the check: {}", unjudged.join("; ")));
-    }
-    result
 }
 
 fn fail(mut result: CardResult, level: u8, seed: u64, error: String) -> CardResult {

@@ -126,3 +126,66 @@ mod level_two {
         assert!(!unjudged.is_empty());
     }
 }
+
+mod verdicts {
+    use std::collections::BTreeSet;
+
+    use phase_ai::card_play::effects::{judge, Delta, Resolution, Verdict};
+
+    fn seen(deltas: &[Delta]) -> Resolution {
+        Resolution {
+            observed: deltas.iter().copied().collect(),
+            countered: false,
+        }
+    }
+
+    #[test]
+    fn text_audit_finding_is_look_not_fail() {
+        let expected: BTreeSet<_> = [Delta::CardsDrawn].into();
+        let verdict = judge(
+            Some("SilentDrop".into()),
+            &expected,
+            &[],
+            &[seen(&[Delta::CardsDrawn])],
+        );
+        assert!(matches!(verdict, Verdict::Look(_)), "{verdict:?}");
+    }
+
+    #[test]
+    fn missing_effect_fails() {
+        let expected: BTreeSet<_> = [Delta::CardsDrawn].into();
+        let verdict = judge(None, &expected, &[], &[seen(&[Delta::LifeChanged])]);
+        assert!(matches!(verdict, Verdict::Fail(_)), "{verdict:?}");
+    }
+
+    #[test]
+    fn all_countered_is_look() {
+        let expected: BTreeSet<_> = [Delta::CardsDrawn].into();
+        let countered = Resolution {
+            countered: true,
+            ..Resolution::default()
+        };
+        assert!(matches!(
+            judge(None, &expected, &[], &[countered]),
+            Verdict::Look(_)
+        ));
+    }
+
+    #[test]
+    fn expected_seen_passes_unless_clauses_unjudged() {
+        let expected: BTreeSet<_> = [Delta::CardsDrawn].into();
+        assert_eq!(
+            judge(None, &expected, &[], &[seen(&[Delta::CardsDrawn])]),
+            Verdict::Pass
+        );
+        assert!(matches!(
+            judge(
+                None,
+                &expected,
+                &["trigger".into()],
+                &[seen(&[Delta::CardsDrawn])]
+            ),
+            Verdict::Look(_)
+        ));
+    }
+}

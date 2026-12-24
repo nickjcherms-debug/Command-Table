@@ -165,3 +165,39 @@ pub struct Resolution {
     pub observed: BTreeSet<Delta>,
     pub countered: bool,
 }
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Verdict {
+    Pass,
+    Fail(String),
+    Look(String),
+}
+
+/// Level 2's decision. Only a resolution that missed a declared change fails;
+/// the text audit is a heuristic, so its findings (and anything unjudged) are a look.
+pub fn judge(
+    audit: Option<String>,
+    expected: &BTreeSet<Delta>,
+    unjudged: &[String],
+    resolutions: &[Resolution],
+) -> Verdict {
+    let judged: Vec<_> = resolutions.iter().filter(|r| !r.countered).collect();
+    if judged.is_empty() {
+        return Verdict::Look("every cast of the card was countered".into());
+    }
+    if !judged.iter().any(|r| expected.is_subset(&r.observed)) {
+        let seen = &judged[0].observed;
+        return Verdict::Fail(format!(
+            "expected {expected:?} when it resolved, saw {seen:?}"
+        ));
+    }
+    if let Some(finding) = audit {
+        return Verdict::Look(format!(
+            "the text audit flags the engine's reading: {finding}"
+        ));
+    }
+    if !unjudged.is_empty() {
+        return Verdict::Look(format!("not judged by the check: {}", unjudged.join("; ")));
+    }
+    Verdict::Pass
+}
