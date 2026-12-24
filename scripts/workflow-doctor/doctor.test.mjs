@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { classify, errorExcerpt, supersededBy } from "./doctor.mjs";
+import { classify, errorExcerpt, prunable, supersededBy } from "./doctor.mjs";
 
 test("runner deaths are infra and get re-run", () => {
   assert.equal(classify("The hosted runner lost communication with the server. Anything in your workflow that terminates the runner process, starves it for CPU/Memory, or blocks its network access can cause this error.").kind, "infra");
@@ -47,4 +47,19 @@ test("a failure is superseded only by a success of a later run", () => {
   assert.equal(supersededBy(failed, [{ id: 2, created_at: "2026-12-14T00:10:16Z" }]), true);
   assert.equal(supersededBy(failed, [{ id: 3, created_at: "2026-12-13T20:00:00Z" }]), false);
   assert.equal(supersededBy(failed, []), false);
+});
+
+test("prunable: the doctor's own old runs and week-old cancelled or skipped runs, never this run", () => {
+  const now = Date.parse("2026-12-23T12:00:00Z");
+  const run = (id, name, conclusion, created_at, status = "completed") => ({ id, name, conclusion, created_at, status });
+  const runs = [
+    run(1, "Workflow doctor", "success", "2026-12-22T10:00:00Z"),
+    run(2, "Workflow doctor", "success", "2026-12-23T10:00:00Z"),
+    run(3, "PR checks", "cancelled", "2026-12-15T10:00:00Z"),
+    run(4, "PR checks", "cancelled", "2026-12-20T10:00:00Z"),
+    run(5, "PR checks", "failure", "2026-12-01T10:00:00Z"),
+    run(6, "Workflow doctor", null, "2026-12-20T10:00:00Z", "in_progress"),
+    run(7, "Workflow doctor", "success", "2026-12-20T10:00:00Z"),
+  ];
+  assert.deepEqual(prunable(runs, now, 7), [1, 3]);
 });

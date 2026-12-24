@@ -3,7 +3,8 @@
 # cancelled deploy left it undeployed, and files one `workflow-failure` issue
 # per failing step of main/scheduled runs (closed again when a run succeeds).
 # Every 6 hours it also checks that commandtable.win serves the last deployed
-# build and redeploys once if something replaced it.
+# build and redeploys once if something replaced it, and prunes the Actions list
+# (its own runs older than a day, cancelled/skipped runs older than a week).
 name: Workflow doctor
 
 on:
@@ -19,7 +20,6 @@ on:
       - One Piece engine
       - SWU engine
       - Refresh deck feeds
-      - Simulations
       - Upstream sync
       - Aegis sync
       - Engine sync
@@ -42,7 +42,8 @@ concurrency:
 
 jobs:
   doctor:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'skipped'
+    # Successes off main need nothing (only main successes close issues).
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion != 'skipped' && (github.event.workflow_run.conclusion != 'success' || github.event.workflow_run.head_branch == 'main' || github.event.workflow_run.event == 'schedule'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
