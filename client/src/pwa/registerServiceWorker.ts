@@ -367,6 +367,21 @@ function submitRetainedReload(candidate: Lifecycle): void {
   if (!reload || !isCurrent(candidate) || getEffectiveOffline() || candidate.deferredReloadCancel) return;
   const scheduled = deferUntilMultiplayerSessionEnds(() => {
     if (!isCurrent(candidate) || getEffectiveOffline() || candidate.deferredReload !== reload) return;
+    // Local tables share their route with setup and may only exist in memory.
+    // Keep the update pending until the player leaves the game, even if a
+    // multiplayer session ended while this callback was parked.
+    const onGameRoute = () => /^\/(?:game|onepiece|digimon|lorcana|fab|swu|gundam)(?:\/|$)/i.test(window.location.pathname);
+    if (onGameRoute()) {
+      const timer = window.setInterval(() => {
+        if (onGameRoute()) return;
+        window.clearInterval(timer);
+        candidate.deferredReloadCancel = null;
+        submitRetainedReload(candidate);
+      }, 2000);
+      candidate.deferredReloadCancel = () => window.clearInterval(timer);
+      setLifecycleStatus(candidate, "deferred");
+      return;
+    }
     candidate.deferredReload = null;
     candidate.deferredReloadCancel = null;
     if (!claimServiceWorkerReload()) {
