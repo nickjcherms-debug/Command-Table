@@ -40,6 +40,16 @@ function renderTable(seatView: SeatView) {
 afterEach(cleanup);
 
 describe("One Piece table", () => {
+  it.each([0, 2000])("labels the pending counter window after %i power in counters", (counter) => {
+    renderTable(view({
+      actions: [],
+      battle: { step: "block", attackerId: "a1", targetId: "player_two-leader", blockerId: null, attackPower: 5000, defensePower: 5000 + counter, counter },
+      prompt: { kind: "selectCards", title: "Counter step", text: "Use Counter cards", sourceCardId: null, options: [], min: 0, max: 1 },
+    }));
+    expect(screen.queryByText("Block step")).toBeNull();
+    expect(screen.getByText("Counter step", { selector: "span[aria-live]" })).toBeInTheDocument();
+  });
+
   it("shows both sides' Life, DON!! and piles", () => {
     renderTable(view());
     expect(screen.getAllByRole("img", { name: "4 Life cards" })).toHaveLength(2);
