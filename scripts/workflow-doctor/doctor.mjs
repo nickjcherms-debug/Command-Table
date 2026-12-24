@@ -177,6 +177,29 @@ async function onWorkflowRun(run) {
   for (const failure of failures) await report(run, failure);
 }
 
+// Keeps the Actions list readable: the doctor's own finished runs older than a day,
+// and cancelled or skipped runs of any workflow older than a week.
+export function prunable(runs, now, selfId) {
+  const age = (run) => now - Date.parse(run.created_at);
+  return runs
+    .filter((run) => run.status === "completed" && run.id !== selfId)
+    .filter((run) => (run.name === "Workflow doctor" && age(run) > 864e5) || (["cancelled", "skipped"].includes(run.conclusion) && age(run) > 7 * 864e5))
+    .map((run) => run.id);
+}
+
+async function prune() {
+  const runs = [];
+  // shortcut: looks at the newest 1000 runs, enough at four doctor runs a day.
+  for (let page = 1; page <= 10; page += 1) {
+    const { workflow_runs: batch } = await gh("GET", `/actions/runs?status=completed&per_page=100&page=${page}`);
+    runs.push(...batch);
+    if (batch.length < 100) break;
+  }
+  const ids = prunable(runs, Date.now(), Number(process.env.GITHUB_RUN_ID));
+  for (const id of ids) await gh("DELETE", `/actions/runs/${id}`);
+  console.log(`pruned ${ids.length} runs`);
+}
+
 async function checkLiveSite() {
   const res = await fetch(SITE_BUILD, { cache: "no-store" });
   const live = res.ok ? (await res.json()).build : null;
@@ -204,5 +227,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (!token || !repo) throw new Error("GITHUB_TOKEN and GITHUB_REPOSITORY are required");
   const event = process.env.GITHUB_EVENT_PATH ? JSON.parse(await import("node:fs").then((fs) => fs.readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"))) : {};
   if (event.workflow_run) await onWorkflowRun(event.workflow_run);
-  else await checkLiveSite();
+  else {
+    await checkLiveSite();
+    await prune();
+  }
 }
