@@ -195,6 +195,9 @@ export function DigimonTable(props: DigimonTableProps) {
               </button>
             </div>
           );
+  const move = me.breeding
+    ? permanentActions(view, seat, me.breeding, nameOf).find((action) => action.label.key === "moveOut")
+    : undefined;
   const canHatch = canActInBreeding(view, seat) && !me.breeding && me.eggDeckCount > 0;
 
   // "Arcana": the blue playmat. Every pile lies where it does on the paper mat, the
@@ -253,6 +256,7 @@ export function DigimonTable(props: DigimonTableProps) {
         )}
       >
         <div className="basis-full empty:hidden">{prompt}</div>
+        {move && <button type="button" className={`${primaryButton} flex-1`} onClick={() => act(move.intent)}>{actionText(t, move)}</button>}
         {canHatch && <button type="button" className={`${primaryButton} flex-1`} onClick={() => act({ type: "hatchEgg" })}>{t("table.hatch")}</button>}
         {canActInBreeding(view, seat) && <button type="button" className={`${quietButton} flex-1`} onClick={() => act({ type: "endPhase" })}>{t("table.skipBreeding")}</button>}
         {canActInMain(view, seat) && <button type="button" className={`${selectionActions.length > 0 ? quietButton : primaryButton} flex-1`} onClick={() => act({ type: "endPhase" })}>{t("table.endTurn")}</button>}
@@ -379,6 +383,7 @@ export function DigimonTable(props: DigimonTableProps) {
             </div>
           )}
             <div className="flex flex-wrap gap-2">
+              {move && <button type="button" className={primary} onClick={() => act(move.intent)}>{actionText(t, move)}</button>}
               {canActInBreeding(view, seat) && !me.breeding && me.eggDeckCount > 0 && (
                 <button type="button" className={primary} onClick={() => act({ type: "hatchEgg" })}>{t("table.hatch")}</button>
               )}
