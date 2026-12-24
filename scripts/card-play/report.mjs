@@ -70,6 +70,13 @@ export function planIssues(results, openIssuesByTitle, limit = ISSUE_LIMIT) {
   return { create, comment, summary };
 }
 
+/** Tomorrow's queue: the leftovers, plus tonight's cards that did not get a real answer, keeping their dates. */
+export function nextQueue({ queue, tonight, results, infra }) {
+  const unanswered = new Set(results.filter((r) => r.status === "infra").map((r) => `${r.game}\u0000${r.card}`));
+  const again = tonight.filter((e) => infra || unanswered.has(`${e.game}\u0000${e.card}`));
+  return [...queue, ...again];
+}
+
 export function summaryMarkdown(results, queuedCount) {
   const games = [...new Set(results.map((r) => r.game))].sort();
   const count = (game, status) => results.filter((r) => r.game === game && (!status || r.status === status)).length;
@@ -113,17 +120,20 @@ async function openIssues() {
 
 async function main() {
   const { values: a } = parseArgs({
-    options: { results: { type: "string" }, queue: { type: "string" }, out: { type: "string" }, "file-issues": { type: "boolean" }, infra: { type: "boolean" } },
+    options: {
+      results: { type: "string" }, queue: { type: "string" }, tonight: { type: "string" }, out: { type: "string" },
+      "file-issues": { type: "boolean" }, infra: { type: "boolean" },
+    },
   });
   const results = mergeResults(...a.results.split(",").map(readLines));
-  const queue = a.queue && existsSync(a.queue) ? JSON.parse(readFileSync(a.queue, "utf8")) : [];
+  const readJson = (file) => (file && existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : []);
+  const queue = readJson(a.queue);
   const infra = a.infra || isInfraRun(results);
-  // A broken run, and every infra card, goes back on the queue for tomorrow.
-  const again = results.filter((r) => infra || r.status === "infra").map(({ game, card }) => ({ game, card, since: new Date().toISOString().slice(0, 10) }));
+  const next = nextQueue({ queue, tonight: readJson(a.tonight), results, infra });
   mkdirSync(a.out, { recursive: true });
-  writeFileSync(join(a.out, "queue-next.json"), JSON.stringify([...queue, ...again], null, 2));
+  writeFileSync(join(a.out, "queue-next.json"), JSON.stringify(next, null, 2));
   writeFileSync(join(a.out, "report.json"), JSON.stringify(results, null, 2));
-  const summary = summaryMarkdown(results, queue.length + again.length) + (infra ? "\n\nThis run broke for its own reasons; no issues were filed." : "");
+  const summary = summaryMarkdown(results, next.length) + (infra ? "\n\nThis run broke for its own reasons; no issues were filed." : "");
   writeFileSync(join(a.out, "summary.md"), summary);
   if (!a["file-issues"] || infra) return console.log(summary);
   await gh("POST", "/labels", { name: "play-check", color: "5319e7", description: "Found by the nightly card play check" });

@@ -14,4 +14,6 @@ The [React client](../client/src/) owns routing and presentation. Each game's ru
 
 [`registry.json`](registry.json) lists all seven games, where each publishes its official rules, and where its cards and engine come from. The weekly [Game rules watch](../.github/workflows/game-rules-watch.yml) opens a PR when a rules document changes; engines are never changed automatically.
 
+The nightly [Card play check](../.github/workflows/card-play-nightly.yml) plays every card fixed since its last run, through that game's engine ([games/card-play.mjs](card-play.mjs), Magic's `card-play` tool in [phase-ai](../crates/phase-ai/src/card_play/)). It checks that the card plays without errors, does what its text says and shows in the browser, and files a `play-check` card report for each failure. Flesh and Blood, Digimon and Star Wars: Unlimited cards are listed as needing a look until their engines can be driven.
+
 [Repository guide](../docs/REPOSITORY.md)

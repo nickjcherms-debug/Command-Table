@@ -1,0 +1,125 @@
+# Nightly card play check: plays every card fixed since the last run, in real
+# games, through each game's own engine. Checks it plays without errors, does
+# what its text says, and shows in the browser; files a card-report issue for
+# each failure. Scripts: scripts/card-play/ and games/card-play.mjs.
+name: Card play check
+
+on:
+  schedule:
+    - cron: "4 11 * * *" # 03:04 Pacific standard time
+  workflow_dispatch:
+
+concurrency:
+  group: card-play-nightly
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+  actions: read
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        with:
+          version: 10
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+
+      - name: Self-test
+        run: node --test scripts/card-play/select.test.mjs scripts/card-play/report.test.mjs games/card-play.test.mjs
+
+      - name: Last run's state
+        run: |
+          mkdir -p state data night out
+          last=$(gh run list -R "$REPO" --workflow card-play-nightly.yml --status success --limit 1 --json databaseId -q '.[0].databaseId // empty')
+          if [ -n "$last" ]; then gh run download "$last" -R "$REPO" -n card-play-state -D state || true; fi
+          ls state
+
+      - name: Tonight's cards
+        run: |
+          curl --fail --retry 5 --retry-all-errors --compressed -sSL -o data/coverage-data.json https://data.commandtable.win/coverage-data.json
+          gh api "repos/$REPO/pulls?state=closed&per_page=100" --paginate --jq '[.[] | select(.merged_at != null) | {number, merged_at, body, head: {ref: .head.ref}}]' | jq -s add > night/prs.json
+          echo '{}' > night/issues.json
+          for n in $(jq -r '.[].body // ""' night/prs.json | grep -oiE 'fixes #[0-9]+' | grep -oE '[0-9]+' | sort -u); do
+            gh api "repos/$REPO/issues/$n" --jq "{\"$n\": {title: .title}}" > night/issue.json || continue
+            jq -s add night/issues.json night/issue.json > night/merged.json && mv night/merged.json night/issues.json
+          done
+          prev=state/coverage-data.json; [ -f "$prev" ] || prev=missing
+          queue=state/queue.json; [ -f "$queue" ] || queue=missing
+          since=$(cat state/ran-at.txt 2>/dev/null || echo missing)
+          date -u +%Y-%m-%dT%H:%M:%SZ > night/ran-at.txt
+          node scripts/card-play/select.mjs --prev "$prev" --curr data/coverage-data.json --prs night/prs.json \
+            --issues night/issues.json --queue "$queue" --since "$since" --out night
+          echo "MTG=$(jq '[.[] | select(.game == "mtg")] | length' night/tonight.json)" >> "$GITHUB_ENV"
+          echo "GAMES=$(jq -r '[.[] | select(.game != "mtg") | .game] | unique | join(" ")' night/tonight.json)" >> "$GITHUB_ENV"
+
+      - uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0
+        if: env.MTG != '0'
+        with:
+          cache-shared-key: commandtable
+
+      - name: Magic
+        id: magic
+        if: env.MTG != '0'
+        run: |
+          curl --fail --retry 5 --retry-all-errors --compressed -sSL -o data/card-data.json https://data.commandtable.win/card-data.json
+          cargo build --locked --profile server-release -p phase-ai --bin card-play
+          target/server-release/card-play --cards night/tonight.json --db data/card-data.json --out out/results-mtg.jsonl --snapshots out/snapshots
+
+      - name: Other games
+        id: games
+        if: env.GAMES != ''
+        run: |
+          for g in $GAMES; do
+            case "$g" in lorcana|onepiece|gundam) (cd "games/$g" && pnpm install --frozen-lockfile) && node "games/$g/build.mjs" ;; esac
+          done
+          node games/card-play.mjs --cards night/tonight.json --out out/results-games.jsonl --snapshots out/snapshots
+
+      - name: Browser
+        id: browser
+        if: steps.magic.outcome == 'success' || steps.games.outcome == 'success'
+        run: |
+          (cd client && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium)
+          node scripts/card-play/browser-check.mjs --results out/results-mtg.jsonl,out/results-games.jsonl --out out/results-browser.jsonl
+
+      - name: Report
+        if: always() && !cancelled()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          BROKE: ${{ steps.magic.outcome == 'failure' || steps.games.outcome == 'failure' || steps.browser.outcome == 'failure' }}
+        run: |
+          infra=""; [ "$BROKE" = "true" ] && infra="--infra"
+          node scripts/card-play/report.mjs --results out/results-mtg.jsonl,out/results-games.jsonl,out/results-browser.jsonl \
+            --queue night/queue.json --tonight night/tonight.json --out out --file-issues $infra
+          cat out/summary.md >> "$GITHUB_STEP_SUMMARY"
+          cp data/coverage-data.json out/queue-next.json night/ran-at.txt state/ 2>/dev/null || true
+          mv state/queue-next.json state/queue.json
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always() && !cancelled()
+        with:
+          name: card-play-state
+          path: |
+            state/coverage-data.json
+            state/queue.json
+            state/ran-at.txt
+          retention-days: 30
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always() && !cancelled()
+        with:
+          name: card-play-report
+          path: |
+            out/report.json
+            out/summary.md
+          retention-days: 30

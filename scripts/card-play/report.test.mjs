@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isInfraRun, mergeResults, planIssues, summaryMarkdown } from "./report.mjs";
+import { isInfraRun, mergeResults, nextQueue, planIssues, summaryMarkdown } from "./report.mjs";
 
 test("worst status wins", () => {
   const [r] = mergeResults([{ game: "mtg", card: "A", status: "pass" }], [{ game: "mtg", card: "A", status: "fail", level: 3, error: "missing" }]);
@@ -54,4 +54,17 @@ test("summary has a row per game and lists the cards that need a look", () => {
   assert.match(md, /\| mtg \| 1 \| 1 \| 0 \| 0 \|/);
   assert.match(md, /B.*never played/);
   assert.match(md, /3 cards queued for tomorrow/);
+});
+
+test("a broken run puts every card of the night back on the queue", () => {
+  const tonight = [{ game: "mtg", card: "A", since: "2026-12-20" }, { game: "lorcana", card: "B", since: "2026-12-21" }];
+  const next = nextQueue({ queue: [{ game: "gundam", card: "C", since: "2026-12-19" }], tonight, results: [], infra: true });
+  assert.deepEqual(next.map((e) => e.card), ["C", "A", "B"]);
+  assert.equal(next[1].since, "2026-12-20");
+});
+
+test("a normal run re-queues only its infra cards", () => {
+  const tonight = [{ game: "mtg", card: "A", since: "2026-12-20" }, { game: "mtg", card: "B", since: "2026-12-20" }];
+  const results = [{ game: "mtg", card: "A", status: "pass" }, { game: "mtg", card: "B", status: "infra" }];
+  assert.deepEqual(nextQueue({ queue: [], tonight, results, infra: false }).map((e) => e.card), ["B"]);
 });
