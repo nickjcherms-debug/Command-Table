@@ -124,7 +124,7 @@ export function GundamTable({ view, names, cards, rejection, onAct, onConcede }:
     <div data-testid={`hud-${player.seat}`} className={`${panel} flex flex-wrap items-start gap-x-4 gap-y-1.5 p-2 text-xs lg:w-60 lg:shrink-0 lg:p-3 ${view.turnSeat === player.seat ? "border-(--m-accent)" : ""}`}>
       <p className="basis-full truncate text-sm font-bold">
         {names[player.seat]}
-        {view.actor === player.seat && <span className="ml-2 text-xs text-(--m-accent)">{t("hud.deciding")}</span>}
+        {view.actor === player.seat && <span className="ml-2 text-xs text-(--m-accent)">{" · "}{t("hud.deciding")}</span>}
       </p>
       <div className="flex flex-col gap-1">
         <Pips ready={player.shieldCount} total={Math.max(player.shieldCount, 6)} label={t("hud.shieldsLabel", { n: player.shieldCount })} className="h-7 w-4 -skew-x-12 rounded-xs lg:h-8 lg:w-5" />
@@ -137,6 +137,21 @@ export function GundamTable({ view, names, cards, rejection, onAct, onConcede }:
         <span className="font-bold">{t("zone.resources")}</span>
         <Pips ready={player.resources.filter((card) => !card.exhausted).length} total={player.resourceCount} label={t("hud.resources", { n: player.resourceCount, deck: player.resourceDeckCount })} className="h-4 w-3 rounded-xs" />
         <span>{t("hud.resources", { n: player.resourceCount, deck: player.resourceDeckCount })}</span>
+        {player.resources.length > 0 && (
+          <details>
+            <summary className="cursor-pointer text-(--m-accent)">
+              {t("hud.resourceReady")} {player.resources.filter((card) => !card.exhausted).length}
+              {" · "}{t("hud.resourceRested")} {player.resources.filter((card) => card.exhausted).length}
+            </summary>
+            <ul>
+              {player.resources.map((card) => (
+                <li key={card.id}>
+                  {cards[card.cardId]?.name ?? card.cardId} · {t(card.exhausted ? "hud.resourceRested" : "hud.resourceReady")}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
       </div>
     </div>
   );
