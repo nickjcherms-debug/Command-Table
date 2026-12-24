@@ -4,6 +4,9 @@ on:
     paths:
       - '.github/workflows/seven-game-check.yml'
   workflow_dispatch:
+concurrency:
+  group: seven-games-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
