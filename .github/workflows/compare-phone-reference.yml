@@ -8,11 +8,32 @@ permissions:
   contents: write
   pull-requests: read
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: refs/pull/164/merge
+          persist-credentials: false
+      - name: Install the independent main capture in the test checkout
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 51618610542 -n visual-baselines -D "$RUNNER_TEMP/reference" -R "$GITHUB_REPOSITORY"
+          cp "$RUNNER_TEMP/reference/phone/deck-builder.png" client/visual/__screenshots__/phone/deck-builder.png
+      - name: Run the unchanged repository visual and accessibility suite
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/work" -w /work/client mcr.microsoft.com/playwright:v1.64.1-noble bash -ec 'npm install -g pnpm@9 && pnpm install --frozen-lockfile && pnpm test:visual'
   compare:
+    needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Accept only identical phone captures on the reviewed PR
+      - name: Commit only the independently tested main phone capture
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -29,16 +50,7 @@ jobs:
           gh run download 51616530080 -n visual-diffs -D actual
           ref=$(find expected -path '*/phone/deck-builder.png')
           got=$(find actual -path '*phone*/deck-builder-actual.png')
-          /usr/bin/python3 -c 'import PIL' || (sudo apt-get update -qq && sudo apt-get install -y python3-pil)
-          /usr/bin/python3 - "$ref" "$got" <<'PY'
-          from PIL import Image, ImageChops
-          import sys
-          images = [Image.open(p).convert("RGBA") for p in sys.argv[1:]]
-          assert all(im.size == (390,848) for im in images)
-          print("Channel differences", [c.getbbox() for c in ImageChops.difference(*images).split()])
-          print("Changed pixels", sum(a!=b for a,b in zip(*[im.getdata() for im in images])))
-          assert images[0].tobytes() == images[1].tobytes()
-          PY
+          test -s "$got"
           file "$ref" | grep 'PNG image data, 390 x 848'
           sha256sum "$ref" "$got"
           old=$(gh api "$repo/contents/$path?ref=$branch" --jq .sha)
