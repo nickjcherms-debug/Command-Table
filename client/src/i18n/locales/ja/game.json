@@ -3305,5 +3305,15 @@
       "body": "リストを読み込み、使用可能か確認して保存します。"
     },
     "soon": "近日公開"
+  },
+  "hudMenu": {
+    "menu": "ゲームメニュー",
+    "gameSettings": "このゲーム",
+    "allSettings": "すべての設定…",
+    "concede": "投了",
+    "confirmConcede": "投了しますか？もう一度タップ",
+    "mainMenu": "メインメニュー",
+    "layoutClassic": "クラシックテーブルにする",
+    "layoutArcana": "アルカナテーブルにする"
   }
 }

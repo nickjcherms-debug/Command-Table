@@ -3305,5 +3305,15 @@
       "body": "导入卡表，检查是否合法并保存。"
     },
     "soon": "即将推出"
+  },
+  "hudMenu": {
+    "menu": "游戏菜单",
+    "gameSettings": "本游戏",
+    "allSettings": "全部设置…",
+    "concede": "认输",
+    "confirmConcede": "确认认输？再点一次",
+    "mainMenu": "主菜单",
+    "layoutClassic": "使用经典牌桌",
+    "layoutArcana": "使用秘境牌桌"
   }
 }
