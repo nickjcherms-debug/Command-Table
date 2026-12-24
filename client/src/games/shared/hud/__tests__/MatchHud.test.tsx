@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { useHudStore, useImmersiveMatch } from "../hudStore";
-import { EdgeDrawer, HudDock } from "../MatchHud";
+import { EdgeDrawer, GameHudMenu, HudDock } from "../MatchHud";
 
 function Immersive({ active }: { active: boolean }) {
   useImmersiveMatch(active);
@@ -34,5 +34,24 @@ describe("MatchHud", () => {
     fireEvent.click(screen.getByRole("button", { name: "Game log" }));
     expect(screen.getByRole("complementary", { name: "Game log" })).toBeTruthy();
     expect(screen.getByText("Alice drew")).toBeTruthy();
+  });
+
+  it("game menu: this game's options, concede after a second tap, main menu, and it hides the site header", () => {
+    const onConcede = vi.fn();
+    const onMainMenu = vi.fn();
+    render(<GameHudMenu options={<button type="button">Player info</button>} onConcede={onConcede} onMainMenu={onMainMenu} />);
+    expect(useHudStore.getState().immersive).toBe(1);
+    expect(screen.queryByRole("button", { name: "Player info" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Game menu" }));
+    expect(screen.getByRole("button", { name: "Player info" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Concede" }));
+    expect(onConcede).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Concede? Tap again" }));
+    expect(onConcede).toHaveBeenCalledOnce();
+
+    fireEvent.click(screen.getByRole("button", { name: "Game menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Main menu" }));
+    expect(onMainMenu).toHaveBeenCalledOnce();
   });
 });

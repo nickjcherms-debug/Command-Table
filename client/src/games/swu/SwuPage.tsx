@@ -14,6 +14,7 @@ import { GameEmblem } from "../../components/brand/Emblems";
 import { GameLoading } from "../../components/chrome/GameLoading";
 import { GameShell } from "../../components/chrome/GameShell";
 import { GameReportButton } from "../shared/report/GameReportButton";
+import { GameHudMenu } from "../shared/hud/MatchHud";
 import { GameStartPage, StartBack, type StartChoice } from "../shared/start/GameStartPage";
 import { reportableCards } from "../shared/report/reportableCards";
 
@@ -126,20 +127,25 @@ export function SwuPage() {
   return (
     <GameShell>
     <div className="flex-1 bg-[#0b1020] text-[#e8ecf4]">
-      <header className="flex min-h-14 items-center justify-between gap-3 border-b border-[#a8741a]/50 px-4">
+      {!playing && (
+        <header className="flex min-h-14 items-center justify-between gap-3 border-b border-[#a8741a]/50 px-4">
         <h1 className="inline-flex items-center gap-3 font-display text-2xl text-[#e8ecf4]">
           <GameEmblem game="swu" size={36} />
           Star Wars: Unlimited <span className="align-middle text-xs text-[#e8ecf4]/70">{t("preview")}</span>
         </h1>
-        {playing ? (
-          <div className="flex items-center gap-3">
-            <GameReportButton game="swu" cards={reportCards} className="text-[13px]" />
-            <button type="button" onClick={() => void leave()} className="min-h-11 text-sm text-[#ffd166] hover:text-white">{t("leave")}</button>
-          </div>
-        ) : (
-          <span className="w-12" />
-        )}
-      </header>
+        <span className="w-12" />
+        </header>
+      )}
+      {playing && (
+        <GameHudMenu
+          options=<GameReportButton game="swu" cards={reportCards} className="hover:bg-white/10" />
+          onConcede={setup?.mode !== "online" && view ? () => engine.concede(shownSeat) : undefined}
+          onMainMenu={() => {
+            void leave();
+            setStage(null);
+          }}
+        />
+      )}
 
       {engine.status === "error" && (
         <p role="alert" className="mx-auto mt-8 max-w-xl rounded bg-red-900/60 p-4">{t("engineError", { error: engine.error })}</p>

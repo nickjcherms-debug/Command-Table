@@ -1,5 +1,9 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { type ReactNode, useEffect, useId, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+
+import { PreferencesModal } from "../../../components/settings/PreferencesModal";
+import { useImmersiveMatch } from "./hudStore";
 
 function useEscape(open: boolean, close: () => void) {
   useEffect(() => {
@@ -91,5 +95,71 @@ export function TuckedHand({ label, open, children }: { label: string; open: boo
     >
       {children}
     </section>
+  );
+}
+
+/**
+ * The hovering top-left game menu, like Magic's: this game's own options, the
+ * full Settings window, Concede (asks once more) and Main menu. Opening a match
+ * with it also hides the site header (see useImmersiveMatch).
+ */
+export function GameHudMenu({ options, onConcede, onMainMenu }: { options?: ReactNode; onConcede?: () => void; onMainMenu: () => void }) {
+  const { t } = useTranslation("game");
+  const [open, setOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const launcher = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  useImmersiveMatch();
+  const close = () => {
+    setOpen(false);
+    setConfirming(false);
+  };
+  useEscape(open, close);
+  const item = "flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/60";
+  return (
+    <>
+      <div className="fixed left-2 top-2 z-40 flex flex-col items-start gap-1">
+        <button
+          ref={launcher}
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          aria-label={t("hudMenu.menu")}
+          onClick={() => (open ? close() : setOpen(true))}
+          className="grid h-11 w-11 place-items-center rounded-full border border-white/25 bg-black/75 text-white shadow-lg backdrop-blur hover:border-white/50"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+        {open && (
+          <div id={id} role="region" aria-label={t("hudMenu.menu")} className="flex w-64 flex-col gap-1 rounded-xl border border-white/20 bg-black/90 p-2 text-white shadow-2xl backdrop-blur">
+            {options && (
+              <>
+                <p className="px-3 pt-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/60">{t("hudMenu.gameSettings")}</p>
+                <div className="flex flex-col gap-1 px-1 pb-1 [&>button]:min-h-11 [&>button]:w-full [&>button]:rounded-lg [&>button]:px-2 [&>button]:text-left [&>button]:text-sm">{options}</div>
+              </>
+            )}
+            <button type="button" className={item} onClick={() => { close(); setSettingsOpen(true); }}>
+              {t("hudMenu.allSettings")}
+            </button>
+            {onConcede && (
+              <button
+                type="button"
+                className={`${item} ${confirming ? "bg-red-800 hover:bg-red-700" : "text-red-200"}`}
+                onClick={() => (confirming ? (close(), onConcede()) : setConfirming(true))}
+              >
+                {confirming ? t("hudMenu.confirmConcede") : t("hudMenu.concede")}
+              </button>
+            )}
+            <button type="button" className={item} onClick={() => { close(); onMainMenu(); }}>
+              {t("hudMenu.mainMenu")}
+            </button>
+          </div>
+        )}
+      </div>
+      {settingsOpen && <PreferencesModal onClose={() => setSettingsOpen(false)} returnFocusRef={launcher} />}
+    </>
   );
 }

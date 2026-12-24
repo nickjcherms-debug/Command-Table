@@ -279,12 +279,15 @@ export function DigimonPage() {
           rejection={engine.match?.lastRejection?.seat === shownSeat ? engine.match.lastRejection : null}
           onDismissRejection={engine.clearRejection}
           submit={(intent) => engine.submit(shownSeat, intent)}
-          onLeave={() => void leave()}
+          onLeave={() => {
+            void leave();
+            setStage(null);
+          }}
           onPlayAgain={() => void startMatch()}
           onNewSetup={() => void leave()}
           matchLog={engine.matchLog}
           historyMatchId={aiMatchId}
-          menu={<GameReportButton game="digimon" cards={reportCards} className="min-h-10 rounded border border-[#1f6b45] px-3 text-sm" />}
+          menu={<GameReportButton game="digimon" cards={reportCards} className="hover:bg-white/10" />}
         />
       )}
     </div>
