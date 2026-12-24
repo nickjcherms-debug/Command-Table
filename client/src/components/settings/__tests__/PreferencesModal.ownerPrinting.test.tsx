@@ -10,6 +10,9 @@ import englishSettings from "../../../i18n/locales/en/settings.json";
 import { usePreferencesStore } from "../../../stores/preferencesStore";
 import { PreferencesModal } from "../PreferencesModal";
 
+// These tests reach rarely used settings, which show once "Show advanced" is on.
+beforeEach(() => localStorage.setItem("ct.settings.advanced", "1"));
+
 vi.mock("../../../services/backup", () => ({
   downloadBackup: vi.fn(),
   importBackupFromFile: vi.fn(),
@@ -43,7 +46,7 @@ describe("PreferencesModal owner printing preference", () => {
     act(() => usePreferencesStore.setState(siblings));
     expect(usePreferencesStore.getState()).toMatchObject(siblings);
     const modal = render(<PreferencesModal onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Visual" }));
+    fireEvent.click(screen.getByRole("button", { name: "Look & sound" }));
     // The modal shell starts at opacity 0 while its entrance animation runs.
     await waitFor(() => {
       expect(screen.getByText("In-game card art")).toBeVisible();

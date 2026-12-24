@@ -37,7 +37,7 @@ export function AppShell() {
     setSettingsTab(tab);
   }, []);
 
-  // "What's New": the unread dot lives on the rail, the modal is shell-owned.
+  // "What's New": opened from Settings; the unread dot rides the Settings medallion.
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
   const [draftChromeConfig, setDraftChromeConfig] = useState<DraftShellChromeConfig>({ mode: "default" });
   const { mode: draftChromeMode, phoneAction, showProgress = true, topActions = [] } = draftChromeConfig;
@@ -92,11 +92,7 @@ export function AppShell() {
             pt reserves, no z-index races for in-flow chrome. */}
         <div className={`relative z-10 flex flex-col ${responsiveDraftChrome ? "h-full min-h-0" : "min-h-screen"}`}>
           {!phoneDraftChrome && (
-            <Rail
-              onSettings={(launcher) => openSettings("gameplay", launcher)}
-              onWhatsNew={openWhatsNew}
-              hasUnread={changelog.hasUnread}
-            />
+<Rail />
           )}
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             {/* Sticky top chrome row: hosts the social strip and reserves the
@@ -196,12 +192,14 @@ export function AppShell() {
           </div>
         </div>
 
-        {!phoneDraftChrome && <TabBar onWhatsNew={openWhatsNew} hasUnread={changelog.hasUnread} />}
+        {!phoneDraftChrome && <TabBar />}
         <ChromeControls
           settingsOpen={settingsTab !== null}
           settingsInitialTab={settingsTab ?? undefined}
           onSettingsOpenChange={(open) => setSettingsTab(open ? "gameplay" : null)}
           settingsReturnFocusRef={settingsReturnFocusRef}
+          onWhatsNew={openWhatsNew}
+          whatsNewUnread={changelog.hasUnread}
           hideVolume={phoneDraftChrome}
           hideLanguage={phoneDraftChrome}
         />

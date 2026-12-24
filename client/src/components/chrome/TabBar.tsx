@@ -3,21 +3,14 @@ import { Link, useLocation } from "react-router";
 
 import { BuildBadge } from "./BuildBadge";
 import { activeNavKey, navItemsFor } from "./navItems";
-import { WhatsNewNavIcon } from "./navIcons";
 import { usePreferencesStore } from "../../stores/preferencesStore";
 
-interface TabBarProps {
-  onWhatsNew: () => void;
-  /** When true, an unread dot rides the "What's New" tab. */
-  hasUnread: boolean;
-}
-
 /**
- * Mobile bottom tab bar (<820px) — the rail's counterpart. Same five primary
- * destinations plus the "What's New" affordance the rail carries; the rail is
- * hidden at this width.
+ * Mobile bottom tab bar (<820px) — the rail's counterpart, with the same
+ * primary destinations; the rail is hidden at this width. What's New lives in
+ * Settings.
  */
-export function TabBar({ onWhatsNew, hasUnread }: TabBarProps) {
+export function TabBar() {
   const { t } = useTranslation("menu");
   const experimentalTournamentsEnabled = usePreferencesStore((s) => s.experimentalTournamentsEnabled);
   const navItems = navItemsFor(experimentalTournamentsEnabled);
@@ -55,23 +48,6 @@ export function TabBar({ onWhatsNew, hasUnread }: TabBarProps) {
         );
       })}
 
-      <button
-        onClick={onWhatsNew}
-        className="flex min-w-0 flex-1 flex-col items-center gap-1 rounded-[8px] border border-transparent px-0.5 py-1.5 text-[10.5px] font-semibold text-fg-meta transition-colors"
-      >
-        <span className="relative">
-          <WhatsNewNavIcon className="h-7 w-7 opacity-80" />
-          {hasUnread && (
-            <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-amber-400 ring-2 ring-[rgba(6,10,22,0.92)]">
-              <span className="sr-only">{t("whatsNew.unread")}</span>
-            </span>
-          )}
-        </span>
-        <span className="flex min-w-0 max-w-full flex-col items-center leading-none">
-          <span className="max-w-full truncate font-grimoire text-[11.5px] font-bold leading-tight text-fg">{t("navThemedShort.whatsNew")}</span>
-          <span className="mt-0.5 text-[8.5px] font-semibold uppercase tracking-[0.1em]">{t("nav.whatsNew")}</span>
-        </span>
-      </button>
     </nav>
   );
 }

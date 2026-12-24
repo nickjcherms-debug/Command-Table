@@ -1,7 +1,10 @@
 {
   "modal": {
     "title": "Impostazioni",
-    "subtitle": "Regola gameplay, grafica, audio e impostazioni predefinite del multigiocatore."
+    "subtitle": "Regola gameplay, grafica, audio e impostazioni predefinite del multigiocatore.",
+    "search": "Cerca impostazioni",
+    "noResults": "Nessuna impostazione corrisponde a «{{query}}».",
+    "showAdvanced": "Mostra avanzate"
   },
   "tabs": {
     "gameplay": "Giocabilità",
@@ -579,5 +582,11 @@
       "unreachable": "Impossibile raggiungere l'endpoint. Controlla l'URL e che il provider consenta richieste dal browser.",
       "oversized": "L'endpoint ha restituito molti più dati di una risposta di chat."
     }
+  },
+  "groups": {
+    "game": "Gioco",
+    "look": "Aspetto e suono",
+    "ai": "IA",
+    "account": "Account e dati"
   }
 }

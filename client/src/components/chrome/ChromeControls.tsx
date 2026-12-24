@@ -8,6 +8,7 @@ import { PreferencesModal, type SettingsTabId } from "../settings/PreferencesMod
 import { LanguageFlag } from "../ui/LanguageFlag";
 import { AccountControl } from "./AccountControl";
 import { FullscreenButton } from "./FullscreenButton";
+import { SettingsNavIcon } from "./navIcons";
 import { VolumeControl } from "./VolumeControl";
 
 interface ChromeControlsProps {
@@ -19,23 +20,10 @@ interface ChromeControlsProps {
   hideLanguage?: boolean;
   /** Shared launcher authority when settings state is owned by an ancestor. */
   settingsReturnFocusRef?: RefObject<HTMLButtonElement | null>;
-}
-
-function SettingsIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 20 20"
-      fill="currentColor"
-      className="h-5 w-5"
-    >
-      <path
-        fillRule="evenodd"
-        d="M7.84 1.804A1 1 0 0 1 8.82 1h2.36a1 1 0 0 1 .98.804l.331 1.652a6.993 6.993 0 0 1 1.929 1.115l1.598-.54a1 1 0 0 1 1.186.447l1.18 2.044a1 1 0 0 1-.205 1.251l-1.267 1.113a7.047 7.047 0 0 1 0 2.228l1.267 1.113a1 1 0 0 1 .206 1.25l-1.18 2.045a1 1 0 0 1-1.187.447l-1.598-.54a6.993 6.993 0 0 1-1.929 1.115l-.33 1.652a1 1 0 0 1-.98.804H8.82a1 1 0 0 1-.98-.804l-.331-1.652a6.993 6.993 0 0 1-1.929-1.115l-1.598.54a1 1 0 0 1-1.186-.447l-1.18-2.044a1 1 0 0 1 .205-1.251l1.267-1.114a7.05 7.05 0 0 1 0-2.227L1.821 7.773a1 1 0 0 1-.206-1.25l1.18-2.045a1 1 0 0 1 1.187-.447l1.598.54A6.992 6.992 0 0 1 7.51 3.456l.33-1.652Z"
-        clipRule="evenodd"
-      />
-    </svg>
-  );
+  /** Opens the release notes; Settings shows a What's New entry when given. */
+  onWhatsNew?: () => void;
+  /** Unread release notes: a dot rides the Settings medallion. */
+  whatsNewUnread?: boolean;
 }
 
 /**
@@ -51,8 +39,11 @@ export function ChromeControls({
   hideVolume = false,
   hideLanguage = false,
   settingsReturnFocusRef,
+  onWhatsNew,
+  whatsNewUnread = false,
 }: ChromeControlsProps) {
   const { t } = useTranslation();
+  const { t: tMenu } = useTranslation("menu");
   const language = usePreferencesStore((s) => s.language);
   const [internalShowSettings, setInternalShowSettings] = useState(false);
   const ownedSettingsReturnFocusRef = useRef<HTMLButtonElement>(null);
@@ -106,7 +97,14 @@ export function ChromeControls({
           aria-label={t("chrome.settings")}
           title={t("chrome.settings")}
         >
-          <SettingsIcon />
+          <span className="relative">
+            <SettingsNavIcon className="h-7 w-7" />
+            {whatsNewUnread && (
+              <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-[#160f22]">
+                <span className="sr-only">{tMenu("whatsNew.unread")}</span>
+              </span>
+            )}
+          </span>
         </motion.button>
       </div>
 
@@ -118,6 +116,8 @@ export function ChromeControls({
       {showSettings && (
         <PreferencesModal
           initialTab={settingsInitialTab}
+          onWhatsNew={onWhatsNew && (() => { setShowSettings(false); onWhatsNew(); })}
+          whatsNewUnread={whatsNewUnread}
           onClose={() => setShowSettings(false)}
           returnFocusRef={resolvedSettingsReturnFocusRef}
         />

@@ -1,7 +1,10 @@
 {
   "modal": {
     "title": "Ajustes",
-    "subtitle": "Ajusta la jugabilidad, los gráficos, el audio y los valores predeterminados del multijugador."
+    "subtitle": "Ajusta la jugabilidad, los gráficos, el audio y los valores predeterminados del multijugador.",
+    "search": "Buscar ajustes",
+    "noResults": "Ningún ajuste coincide con «{{query}}».",
+    "showAdvanced": "Mostrar avanzado"
   },
   "tabs": {
     "gameplay": "Jugabilidad",
@@ -579,5 +582,11 @@
       "unreachable": "No se pudo contactar con el endpoint. Comprueba la URL y que el proveedor permita peticiones desde el navegador.",
       "oversized": "El endpoint devolvió muchos más datos de los que cabe esperar de una respuesta de chat."
     }
+  },
+  "groups": {
+    "game": "Partida",
+    "look": "Imagen y sonido",
+    "ai": "IA",
+    "account": "Cuenta y datos"
   }
 }

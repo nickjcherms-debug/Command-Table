@@ -4,6 +4,9 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { usePreferencesStore } from "../../../stores/preferencesStore";
 import { PreferencesModal } from "../PreferencesModal";
 
+// These tests reach rarely used settings, which show once "Show advanced" is on.
+beforeEach(() => localStorage.setItem("ct.settings.advanced", "1"));
+
 vi.mock("../../../services/backup", () => ({
   downloadBackup: vi.fn(),
   importBackupFromFile: vi.fn(),
@@ -22,7 +25,7 @@ afterEach(() => {
 
 it("lets the viewer toggle foil in Visual and describes reduced motion accessibly", async () => {
   const modal = render(<PreferencesModal onClose={vi.fn()} />);
-  fireEvent.click(screen.getByRole("button", { name: "Visual" }));
+  fireEvent.click(screen.getByRole("button", { name: "Look & sound" }));
   expect(screen.getByText("Foil cards")).toBeInTheDocument();
   const checkbox = screen.getByRole("checkbox", { name: "Show foil effects" });
   expect(checkbox).toHaveAccessibleDescription(

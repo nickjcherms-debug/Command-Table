@@ -1,7 +1,10 @@
 {
   "modal": {
     "title": "Einstellungen",
-    "subtitle": "Passe Spielablauf, Grafik, Audio und Mehrspieler-Standards an."
+    "subtitle": "Passe Spielablauf, Grafik, Audio und Mehrspieler-Standards an.",
+    "search": "Einstellungen durchsuchen",
+    "noResults": "Keine Einstellung passt zu „{{query}}“.",
+    "showAdvanced": "Erweitert anzeigen"
   },
   "tabs": {
     "gameplay": "Spielablauf",
@@ -579,5 +582,11 @@
       "unreachable": "Der Endpunkt war nicht erreichbar. Prüfe die URL und ob der Anbieter Browser-Anfragen zulässt.",
       "oversized": "Der Endpunkt hat weit mehr Daten zurückgegeben, als eine Chat-Antwort umfasst."
     }
+  },
+  "groups": {
+    "game": "Spiel",
+    "look": "Optik & Ton",
+    "ai": "KI",
+    "account": "Konto & Daten"
   }
 }

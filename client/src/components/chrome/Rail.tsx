@@ -1,15 +1,14 @@
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router";
 
-import { BuildBadge } from "./BuildBadge";
 import { activeNavKey, navItemsFor } from "./navItems";
-import { SettingsNavIcon, WhatsNewNavIcon } from "./navIcons";
 import { usePreferencesStore } from "../../stores/preferencesStore";
 
 /**
  * Desktop navigation bar (≥820px) — the "Arcana" top bar. Logo + wordmark, the
  * primary destinations (each a grimoire name over its plain word), then the
- * social strip, What's New and Settings. Sticky at the top of the document and
+ * Settings medallion in the ChromeControls cluster (What's New and the version
+ * live inside Settings). Sticky at the top of the document and
  * exactly `--shell-top-bar` tall, so the deck builder's fixed-height shell can
  * subtract it. The right padding (`--shell-chrome-reserve`) keeps everything
  * clear of the fixed ChromeControls cluster in the top-right corner. Hidden
@@ -18,17 +17,7 @@ import { usePreferencesStore } from "../../stores/preferencesStore";
  * Kept under the `Rail` name so the shell's wiring (and its tests) are
  * unchanged by the move from a side rail to a top bar.
  */
-interface RailProps {
-  onSettings: (launcher: HTMLButtonElement) => void;
-  onWhatsNew: () => void;
-  /** When true, an unread dot rides the "What's New" button. */
-  hasUnread: boolean;
-}
-
-const UTILITY_BUTTON =
-  "group relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-ember/30 transition-colors hover:border-ember/60 hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember/60";
-
-export function Rail({ onSettings, onWhatsNew, hasUnread }: RailProps) {
+export function Rail() {
   const { t } = useTranslation("menu");
   const navigate = useNavigate();
   const experimentalTournamentsEnabled = usePreferencesStore((s) => s.experimentalTournamentsEnabled);
@@ -83,35 +72,6 @@ export function Rail({ onSettings, onWhatsNew, hasUnread }: RailProps) {
         })}
       </div>
 
-      <div className="flex shrink-0 items-center gap-2">
-        <button
-          type="button"
-          onClick={onWhatsNew}
-          aria-label={t("nav.whatsNew")}
-          title={`${t("navThemed.whatsNew")} · ${t("nav.whatsNew")}`}
-          className={UTILITY_BUTTON}
-        >
-          <WhatsNewNavIcon className="h-8 w-8 opacity-80 group-hover:opacity-100" />
-          {hasUnread && (
-            <span className="absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-[#160f22]">
-              <span className="sr-only">{t("whatsNew.unread")}</span>
-            </span>
-          )}
-        </button>
-        <button
-          type="button"
-          onClick={(event) => onSettings(event.currentTarget)}
-          aria-label={t("nav.settings")}
-          title={`${t("navThemed.settings")} · ${t("nav.settings")}`}
-          className={UTILITY_BUTTON}
-        >
-          <SettingsNavIcon className="h-8 w-8 opacity-80 group-hover:opacity-100" />
-        </button>
-        {/* The version chip yields its space to the destinations below lg. */}
-        <div className="hidden lg:block">
-          <BuildBadge compact />
-        </div>
-      </div>
     </nav>
   );
 }

@@ -1,7 +1,10 @@
 {
   "modal": {
     "title": "Configurações",
-    "subtitle": "Ajuste a jogabilidade, os visuais, o áudio e os padrões de multijogador."
+    "subtitle": "Ajuste a jogabilidade, os visuais, o áudio e os padrões de multijogador.",
+    "search": "Buscar configurações",
+    "noResults": "Nenhuma configuração corresponde a “{{query}}”.",
+    "showAdvanced": "Mostrar avançado"
   },
   "tabs": {
     "gameplay": "Jogabilidade",
@@ -579,5 +582,11 @@
       "unreachable": "Não foi possível contactar o endpoint. Verifica o URL e se o fornecedor permite pedidos a partir do navegador.",
       "oversized": "O endpoint devolveu muitos mais dados do que uma resposta de chat."
     }
+  },
+  "groups": {
+    "game": "Jogo",
+    "look": "Visual e som",
+    "ai": "IA",
+    "account": "Conta e dados"
   }
 }
