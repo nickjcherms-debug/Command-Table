@@ -43,6 +43,8 @@
   },
   "hud": {
     "deciding": "考え中…",
+    "resourceReady": "アクティブ",
+    "resourceRested": "レスト",
     "shieldsLabel": "シールド{{n}}枚",
     "resources": "リソース {{n}} · リソースデッキ {{deck}}"
   },
