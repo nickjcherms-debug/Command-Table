@@ -252,6 +252,7 @@ beforeEach(() => {
   observation.textures.length = 0;
   observation.deaths.length = 0;
   localStorage.clear();
+  localStorage.setItem("ct.settings.advanced", "1");
 });
 afterEach(() => {
   cleanup();
