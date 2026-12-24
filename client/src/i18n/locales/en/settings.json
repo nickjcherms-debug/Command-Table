@@ -1,7 +1,9 @@
 {
   "modal": {
     "title": "Settings",
-    "subtitle": "Tune gameplay, visuals, audio, and multiplayer defaults."
+    "subtitle": "Tune gameplay, visuals, audio, and multiplayer defaults.",
+    "search": "Search settings",
+    "noResults": "No settings match “{{query}}”."
   },
   "tabs": {
     "gameplay": "Gameplay",

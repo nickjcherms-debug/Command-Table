@@ -1,7 +1,9 @@
 {
   "modal": {
     "title": "Paramètres",
-    "subtitle": "Réglez le gameplay, les visuels, l'audio et les valeurs par défaut du multijoueur."
+    "subtitle": "Réglez le gameplay, les visuels, l'audio et les valeurs par défaut du multijoueur.",
+    "search": "Rechercher un réglage",
+    "noResults": "Aucun réglage ne correspond à « {{query}} »."
   },
   "tabs": {
     "gameplay": "Jouabilité",

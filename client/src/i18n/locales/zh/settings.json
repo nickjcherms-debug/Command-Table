@@ -232,7 +232,9 @@
   },
   "modal": {
     "subtitle": "调整玩法、画面、音频和多人游戏的默认设置。",
-    "title": "设置"
+    "title": "设置",
+    "search": "搜索设置",
+    "noResults": "没有与“{{query}}”匹配的设置。"
   },
   "multiplayer": {
     "displayName": "显示名称",

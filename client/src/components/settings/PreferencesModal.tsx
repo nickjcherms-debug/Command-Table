@@ -1,7 +1,9 @@
 import { CustomSleevesSection } from "./CustomSleevesSection";
 import { SleevePicker } from "../card/SleevePicker.tsx";
 import {
+  createContext,
   useCallback,
+  useContext,
   useEffect,
   useId,
   useMemo,
@@ -68,6 +70,7 @@ import { OfflinePreparationSection } from "./OfflinePreparationSection.tsx";
 import { LlmOpponentsSection } from "./LlmOpponentsSection.tsx";
 
 import { TroubleshootingDialog } from "../help/TroubleshootingDialog";
+import { WhatsNewNavIcon } from "../chrome/navIcons";
 
 export type SettingsHighlight = "board-background";
 
@@ -76,6 +79,34 @@ interface PreferencesModalProps {
   initialTab?: SettingsTabId;
   highlight?: SettingsHighlight;
   returnFocusRef?: RefObject<HTMLElement | SVGElement | null>;
+  /** Opens the release notes; the nav shows a What's New entry when given. */
+  onWhatsNew?: () => void;
+  whatsNewUnread?: boolean;
+}
+
+/** The lowercase search text; while non-empty every tab renders and only matching rows show. */
+const SettingsSearchContext = createContext("");
+/** True inside a section whose title matches the search, so all its rows show. */
+const SectionMatchContext = createContext(false);
+
+/** Line icons for the settings tabs (24px, currentColor). */
+const TAB_ICON_PATHS: Record<SettingsTabId, string> = {
+  gameplay: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-2 5.5 6 3.5-6 3.5v-7Z",
+  ai: "M9 3v2M15 3v2M9 19v2M15 19v2M3 9h2M3 15h2M19 9h2M19 15h2M7 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm3 5h4v4h-4z",
+  experimental: "M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 15h9",
+  visual: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Zm10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z",
+  combat: "M12 6v6l4 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z",
+  audio: "M4 9v6h4l5 4V5L8 9H4Zm12.5-1.5a5 5 0 0 1 0 9M19 5a9 9 0 0 1 0 14",
+  multiplayer: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-6 9a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6m2 9a6 6 0 0 0-3-5.2",
+  data: "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Zm0 0v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3",
+};
+
+function TabIcon({ id }: { id: SettingsTabId }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-5 w-5 shrink-0">
+      <path d={TAB_ICON_PATHS[id]} />
+    </svg>
+  );
 }
 
 /** Locale options for the language selector. Labels are autonyms (each language's
@@ -165,6 +196,8 @@ export function PreferencesModal({
   initialTab = "gameplay",
   highlight,
   returnFocusRef,
+  onWhatsNew,
+  whatsNewUnread = false,
 }: PreferencesModalProps) {
   const { t } = useTranslation(["settings", "common"]);
   const { t: tMenu } = useTranslation("menu");
@@ -368,6 +401,9 @@ export function PreferencesModal({
   const displayName = useMultiplayerStore((s) => s.displayName);
   const setDisplayName = useMultiplayerStore((s) => s.setDisplayName);
   const [activeTab, setActiveTab] = useState<SettingsTabId>(initialTab);
+  const [search, setSearch] = useState("");
+  const query = search.trim().toLowerCase();
+  const showTab = (id: SettingsTabId) => query !== "" || activeTab === id;
 
   return (
     <>
@@ -384,18 +420,43 @@ export function PreferencesModal({
     >
       <div className="flex min-h-0 flex-1 flex-col gap-4 md:min-h-[28rem] md:flex-row md:overflow-hidden">
             <aside className="flex shrink-0 flex-col md:w-[200px] md:justify-between">
-              <nav className="tome-spine flex snap-x gap-1.5 overflow-x-auto pb-1 md:flex-col md:overflow-visible md:pb-0">
-                {SETTINGS_TABS.map((tab) => (
+              <nav aria-label={t("modal.title")} className="flex snap-x gap-1 overflow-x-auto pb-1 md:flex-col md:overflow-visible md:pb-0">
+                {SETTINGS_TABS.map((tab) => {
+                  const current = query === "" && activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      ref={tab.id === "visual" ? visualTabRef : tab.id === "data" ? dataTabRef : undefined}
+                      onClick={() => {
+                        setSearch("");
+                        setActiveTab(tab.id);
+                      }}
+                      aria-current={current ? "page" : undefined}
+                      className={`flex min-h-11 shrink-0 snap-start items-center gap-3 rounded-lg border px-3 text-left text-sm font-medium transition-colors md:w-full ${
+                        current
+                          ? "border-ember/50 bg-ember/15 text-ember-text"
+                          : "border-transparent text-slate-300 hover:border-white/10 hover:bg-white/[0.04] hover:text-white"
+                      }`}
+                    >
+                      <TabIcon id={tab.id} />
+                      {t(`tabs.${tab.id}`)}
+                    </button>
+                  );
+                })}
+                {onWhatsNew && (
                   <button
-                    key={tab.id}
-                    ref={tab.id === "visual" ? visualTabRef : tab.id === "data" ? dataTabRef : undefined}
-                    onClick={() => setActiveTab(tab.id)}
-                    aria-current={activeTab === tab.id ? "page" : undefined}
-                    className="tome-tab shrink-0 snap-start md:w-full"
+                    type="button"
+                    onClick={onWhatsNew}
+                    className="flex min-h-11 shrink-0 snap-start items-center gap-3 rounded-lg border border-transparent px-3 text-left text-sm font-medium text-slate-300 hover:border-white/10 hover:bg-white/[0.04] hover:text-white md:mt-2 md:w-full md:border-t-white/10"
                   >
-                    {t(`tabs.${tab.id}`)}
+                    <span className="relative shrink-0">
+                      <WhatsNewNavIcon className="h-5 w-5" />
+                      {whatsNewUnread && <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-amber-400" />}
+                    </span>
+                    {tMenu("nav.whatsNew")}
+                    {whatsNewUnread && <span className="sr-only">{tMenu("whatsNew.unread")}</span>}
                   </button>
-                ))}
+                )}
               </nav>
               <button ref={troubleshootingButtonRef} type="button" onClick={() => setTroubleshootingOpen(true)} className="mt-2 min-h-11 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-200 hover:bg-white/10 active:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">{t("common:troubleshooting.title")}</button>
               <div className="hidden shrink-0 border-t border-white/5 pt-6 pb-8 md:block">
@@ -403,8 +464,20 @@ export function PreferencesModal({
               </div>
             </aside>
 
-            <div className="thin-scrollbar flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto pb-4 pr-3 md:pr-4">
-              {activeTab === "gameplay" && (
+            <SettingsSearchContext.Provider value={query}>
+            <div className="thin-scrollbar group/settings flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto pb-4 pr-3 md:pr-4">
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder={t("modal.search")}
+                aria-label={t("modal.search")}
+                className="sticky top-0 z-10 min-h-11 w-full shrink-0 rounded-lg border border-white/10 bg-[#120c1c]/95 px-3 text-sm text-white placeholder:text-slate-500 focus:border-ember/60 focus:outline-none"
+              />
+              {query !== "" && (
+                <p className="hidden text-sm text-slate-400 group-[&:not(:has([data-setting-group]))]/settings:block">{t("modal.noResults", { query: search.trim() })}</p>
+              )}
+              {showTab("gameplay") && (
                 <SettingsSection title={t("gameplay.title")}>
                   <SettingGroup label={t("gameplay.language")}>
                     <div className="flex flex-wrap gap-2">
@@ -619,13 +692,13 @@ export function PreferencesModal({
                 </SettingsSection>
               )}
 
-              {activeTab === "ai" && (
+              {showTab("ai") && (
                 <SettingsSection title={t("llm.title")}>
                   <LlmOpponentsSection />
                 </SettingsSection>
               )}
 
-              {activeTab === "experimental" && (
+              {showTab("experimental") && (
                 <SettingsSection title={t("experimental.title")}>
                   <SettingGroup label={t("experimental.tournaments")}>
                     <label className="flex min-h-11 items-start gap-2">
@@ -646,7 +719,7 @@ export function PreferencesModal({
                 </SettingsSection>
               )}
 
-              {activeTab === "visual" && (
+              {showTab("visual") && (
                 <SettingsSection title={t("visual.title")}>
                   <SettingGroup label={t("visual.vfxQuality")}>
                     <SegmentedControl
@@ -887,7 +960,7 @@ export function PreferencesModal({
                 </SettingsSection>
               )}
 
-              {activeTab === "combat" && (
+              {showTab("combat") && (
                 <PacingSection
                   animationSpeedMultiplier={animationSpeedMultiplier}
                   setAnimationSpeedMultiplier={setAnimationSpeedMultiplier}
@@ -897,7 +970,7 @@ export function PreferencesModal({
                 />
               )}
 
-              {activeTab === "audio" && (<>
+              {showTab("audio") && (<>
                 <SettingsSection title={t("audio.title")}>
                   <SettingGroup label={t("audio.muteAll")}>
                     <label className="flex min-h-11 items-center gap-2">
@@ -1017,7 +1090,7 @@ export function PreferencesModal({
                 </SettingsSection>
               </>)}
 
-              {activeTab === "multiplayer" && (
+              {showTab("multiplayer") && (
                 <SettingsSection title={t("multiplayer.title")}>
                   <SettingGroup label={t("multiplayer.displayName")}>
                       <input
@@ -1036,7 +1109,7 @@ export function PreferencesModal({
                 </SettingsSection>
               )}
 
-              {activeTab === "data" && (
+              {showTab("data") && (
         <>
           {/* Not gated on the desktop shell. The service worker precaches the
               app shell, engine WASM and card data for the browser too, so a
@@ -1054,6 +1127,7 @@ export function PreferencesModal({
                 <ResetAllFooter resetAllPreferences={resetAllPreferences} />
               </div>
             </div>
+            </SettingsSearchContext.Provider>
           </div>
     </ModalPanelShell>
     </>
@@ -1472,21 +1546,32 @@ function SettingsSection({
   title: string;
   children: React.ReactNode;
 }) {
+  const query = useContext(SettingsSearchContext);
+  const titleMatches = query !== "" && title.toLowerCase().includes(query);
   return (
-    <section className="rounded-[20px] border border-white/10 bg-black/18 p-4 shadow-[0_18px_54px_rgba(0,0,0,0.18)] backdrop-blur-md sm:p-5">
-      <h3 className="mb-4 text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-slate-500">{title}</h3>
-      <div className="flex flex-col gap-4">{children}</div>
+    <section
+      className={`rounded-xl border border-ember/15 bg-black/25 px-4 pb-2 pt-4 shadow-[0_12px_32px_rgba(0,0,0,0.2)] sm:px-5 ${
+        query !== "" && !titleMatches ? "[&:not(:has([data-setting-group]))]:hidden" : ""
+      }`}
+      data-setting-group={titleMatches ? "" : undefined}
+    >
+      <h3 className="mb-1 font-grimoire text-base font-semibold text-ember-text">{title}</h3>
+      <SectionMatchContext.Provider value={titleMatches}>
+        <div className="flex flex-col divide-y divide-white/[0.06]">{children}</div>
+      </SectionMatchContext.Provider>
     </section>
   );
 }
 
+/** One setting: its name on the left, its control on the right (stacked on phones). */
 function SettingGroup({ label, children }: { label: string; children: React.ReactNode }) {
+  const query = useContext(SettingsSearchContext);
+  const sectionMatches = useContext(SectionMatchContext);
+  if (query !== "" && !sectionMatches && !label.toLowerCase().includes(query)) return null;
   return (
-    <div>
-      <label className="mb-2 block text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-slate-500">
-        {label}
-      </label>
-      {children}
+    <div data-setting-group="" className="grid gap-2 py-3 sm:grid-cols-[minmax(9rem,13rem)_minmax(0,1fr)] sm:items-start sm:gap-6">
+      <label className="pt-2 text-sm font-medium text-slate-200">{label}</label>
+      <div className="min-w-0">{children}</div>
     </div>
   );
 }
@@ -1628,13 +1713,14 @@ function PacingSection({
     PACING_CATEGORIES.every(
       (c) => Math.abs(pacingMultipliers[c] - pacingDefaults[c]) < 1e-9,
     );
+  const query = useContext(SettingsSearchContext);
+  const searchable = [t("pacing.title"), t("pacing.animationSpeed"), ...PACING_CATEGORIES.map((category) => t(`pacing.labels.${category}`))];
+  if (query !== "" && !searchable.some((label) => label.toLowerCase().includes(query))) return null;
 
   return (
-    <section className="rounded-[20px] border border-white/10 bg-black/18 p-4 shadow-[0_18px_54px_rgba(0,0,0,0.18)] backdrop-blur-md sm:p-5">
+    <section data-setting-group="" className="rounded-xl border border-ember/15 bg-black/25 p-4 shadow-[0_12px_32px_rgba(0,0,0,0.2)] sm:p-5">
       <header className="mb-4 flex items-center justify-between">
-        <h3 className="text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-slate-500">
-          {t("pacing.title")}
-        </h3>
+        <h3 className="font-grimoire text-base font-semibold text-ember-text">{t("pacing.title")}</h3>
         <button
           type="button"
           onClick={resetPacing}

@@ -1,7 +1,9 @@
 {
   "modal": {
     "title": "Einstellungen",
-    "subtitle": "Passe Spielablauf, Grafik, Audio und Mehrspieler-Standards an."
+    "subtitle": "Passe Spielablauf, Grafik, Audio und Mehrspieler-Standards an.",
+    "search": "Einstellungen durchsuchen",
+    "noResults": "Keine Einstellung passt zu „{{query}}“."
   },
   "tabs": {
     "gameplay": "Spielablauf",

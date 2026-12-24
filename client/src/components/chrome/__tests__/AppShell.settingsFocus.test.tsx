@@ -44,17 +44,9 @@ function renderShell(page = <div>Decks page</div>) {
     </MemoryRouter>,
   );
 
-  const navigation = screen.getByRole("navigation", {
-    name: "Primary navigation",
-  });
-  const railSettings = within(navigation).getByRole("button", {
-    name: "Settings",
-  });
-  const chromeSettings = screen
-    .getAllByRole("button", { name: "Settings" })
-    .find((button) => !navigation.contains(button));
-  if (!chromeSettings) throw new Error("Chrome Settings launcher was not rendered");
-  return { railSettings, chromeSettings };
+  // Settings is a single medallion in the chrome cluster (the top bar no longer has its own).
+  const chromeSettings = screen.getByRole("button", { name: "Settings" });
+  return { chromeSettings };
 }
 
 async function closeSettings(): Promise<void> {
@@ -95,19 +87,9 @@ describe("AppShell settings focus restoration", () => {
     expect(chromeSettings).toHaveFocus();
   });
 
-  it("returns the controlled modal to the Rail launcher", async () => {
-    const { railSettings, chromeSettings } = renderShell();
-    chromeSettings.focus();
-
-    fireEvent.click(railSettings);
-    await closeSettings();
-
-    expect(railSettings).toHaveFocus();
-  });
-
   it("returns the controlled modal to the Chrome launcher", async () => {
-    const { railSettings, chromeSettings } = renderShell();
-    railSettings.focus();
+    const { chromeSettings } = renderShell();
+    expect(within(screen.getByRole("navigation", { name: "Primary navigation" })).queryByRole("button", { name: "Settings" })).toBeNull();
 
     fireEvent.click(chromeSettings);
     await closeSettings();

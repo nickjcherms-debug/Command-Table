@@ -1,7 +1,9 @@
 {
   "modal": {
     "title": "Configurações",
-    "subtitle": "Ajuste a jogabilidade, os visuais, o áudio e os padrões de multijogador."
+    "subtitle": "Ajuste a jogabilidade, os visuais, o áudio e os padrões de multijogador.",
+    "search": "Buscar configurações",
+    "noResults": "Nenhuma configuração corresponde a “{{query}}”."
   },
   "tabs": {
     "gameplay": "Jogabilidade",

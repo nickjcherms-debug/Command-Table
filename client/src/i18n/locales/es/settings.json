@@ -1,7 +1,9 @@
 {
   "modal": {
     "title": "Ajustes",
-    "subtitle": "Ajusta la jugabilidad, los gráficos, el audio y los valores predeterminados del multijugador."
+    "subtitle": "Ajusta la jugabilidad, los gráficos, el audio y los valores predeterminados del multijugador.",
+    "search": "Buscar ajustes",
+    "noResults": "Ningún ajuste coincide con «{{query}}»."
   },
   "tabs": {
     "gameplay": "Jugabilidad",

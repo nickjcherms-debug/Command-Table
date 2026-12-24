@@ -1,7 +1,9 @@
 {
   "modal": {
     "title": "Impostazioni",
-    "subtitle": "Regola gameplay, grafica, audio e impostazioni predefinite del multigiocatore."
+    "subtitle": "Regola gameplay, grafica, audio e impostazioni predefinite del multigiocatore.",
+    "search": "Cerca impostazioni",
+    "noResults": "Nessuna impostazione corrisponde a «{{query}}»."
   },
   "tabs": {
     "gameplay": "Giocabilità",

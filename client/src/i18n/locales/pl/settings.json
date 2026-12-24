@@ -1,7 +1,9 @@
 {
   "modal": {
     "title": "Ustawienia",
-    "subtitle": "Dostosuj rozgrywkę, grafikę, dźwięk i domyślne ustawienia trybu wieloosobowego."
+    "subtitle": "Dostosuj rozgrywkę, grafikę, dźwięk i domyślne ustawienia trybu wieloosobowego.",
+    "search": "Szukaj ustawień",
+    "noResults": "Brak ustawień pasujących do „{{query}}”."
   },
   "tabs": {
     "gameplay": "Rozgrywka",
