@@ -35,10 +35,15 @@ fn plays_split_card_by_full_name() {
 }
 
 #[test]
-fn uncastable_card_is_look() {
-    // Fifteen mana: a game of bears ends long before the deck reaches it.
-    let result = play_card(db(), "Emrakul, the Aeons Torn", &quick());
+fn card_never_played_is_look() {
+    // No game at all, so the card is never played: that is a look, never a failure.
+    let opts = PlayOptions {
+        seeds: Vec::new(),
+        ..PlayOptions::default()
+    };
+    let result = play_card(db(), "Grizzly Bears", &opts);
     assert_eq!(result.status, Status::Look, "{result:?}");
+    assert_eq!(result.error.as_deref(), Some("never played in any game"));
 }
 
 #[test]
