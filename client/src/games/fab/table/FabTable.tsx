@@ -213,7 +213,18 @@ export function FabTable({ view, names, cards, rejection, onAct, onConcede }: Fa
       <div className="flex flex-col gap-2 lg:mr-[18rem] lg:flex-row lg:items-end">
         {!view.ended && <div className="order-last lg:order-first"><ConcedeButton label={t("action.concede")} confirmLabel={t("action.confirmConcede")} onConcede={onConcede} /></div>}
         <section aria-label={t("zone.yourHand")} className="flex min-w-0 flex-1 overflow-x-auto px-1 pb-1 pt-2">
-          <span className="mx-auto flex gap-1.5">{you.hand.map((card, i) => slot(card, "lg", card?.id ?? `hand-${i}`))}</span>
+          <span className="mx-auto flex gap-1.5">
+            {you.hand.map((card, i) => (
+              <span key={card?.id ?? `hand-${i}`} className="flex shrink-0 flex-col items-center gap-1">
+                {slot(card, "lg")}
+                {card?.stats.pitch !== undefined && (
+                  <span className="rounded bg-(--m-chip) px-2 text-xs font-semibold tabular-nums">
+                    {t("stat.pitch", { n: card.stats.pitch })}
+                  </span>
+                )}
+              </span>
+            ))}
+          </span>
         </section>
       </div>
 
