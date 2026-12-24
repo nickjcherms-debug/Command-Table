@@ -192,7 +192,7 @@ function Prompt({ prompt, you, them, onAct }: { prompt: PromptState; you: Player
     setAmounts({});
   }, [promptUuid]);
 
-  const buttons = (prompt.buttons ?? []).filter((button) => !button.disabled);
+  const buttons = prompt.buttons ?? [];
   const title = prompt.menuTitle || prompt.promptTitle;
   const distribute = prompt.distributeAmongTargets;
   const targets = distribute
@@ -278,9 +278,10 @@ function Prompt({ prompt, you, them, onAct }: { prompt: PromptState; you: Player
           {buttons.map((button, i) => (
             <button
               key={`${button.arg}-${i}`}
+              disabled={button.disabled}
               type="button"
               onClick={() => onAct({ type: "button", arg: button.arg, uuid: button.uuid, method: button.method })}
-              className="min-h-11 rounded bg-(--m-accent) px-3 font-semibold text-(--m-on-accent) hover:brightness-110"
+              className="min-h-11 rounded bg-(--m-accent) px-3 font-semibold text-(--m-on-accent) enabled:hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {button.text}
             </button>
