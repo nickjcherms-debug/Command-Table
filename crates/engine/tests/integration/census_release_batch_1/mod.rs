@@ -1058,3 +1058,44 @@ fn blocker_damage_is_limited_to_the_activating_creatures_blockers() {
         }
     }
 }
+
+// Isolate the printed keyword and check that it does not spill over to an ally.
+#[test]
+fn printed_combat_keywords_stay_on_their_source() {
+    use engine::types::keywords::Keyword;
+
+    for (name, keyword, power, toughness) in [
+        ("Angelic Skirmisher", "Flying", 4, 4),
+        ("Steel Seraph", "Flying", 5, 4),
+        ("Zur, Eternal Schemer", "Flying", 1, 4),
+        ("Commander Mustard", "Vigilance", 5, 5),
+    ] {
+        let mut s = GameScenario::new();
+        s.at_phase(Phase::PreCombatMain);
+        let card = s
+            .add_creature(P0, name, power, toughness)
+            .from_oracle_text_with_keywords(&[keyword], keyword)
+            .id();
+        let ally = s.add_creature(P0, "Ally", 2, 2).id();
+        let ground = s.add_creature(P1, "Ground", 1, 2).id();
+        let air = s
+            .add_creature(P1, "Air", 1, 2)
+            .with_keyword(Keyword::Flying)
+            .id();
+        let mut r = s.build();
+        attack_and_reach_blockers(&mut r, &[card, ally]);
+        assert!(r.state().objects[&ally].tapped, "{name}: ally must tap");
+        assert_eq!(
+            r.state().objects[&card].tapped,
+            keyword != "Vigilance",
+            "{name}: attack tap"
+        );
+        assert!(blocks_ok(&r, &[(ground, ally)]), "{name}: ground ally");
+        assert!(blocks_ok(&r, &[(air, card)]), "{name}: flying blocker");
+        assert_eq!(
+            blocks_ok(&r, &[(ground, card)]),
+            keyword != "Flying",
+            "{name}: ground blocker"
+        );
+    }
+}
