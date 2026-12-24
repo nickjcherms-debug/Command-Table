@@ -6,6 +6,7 @@ name: Flesh and Blood engine
 on:
   pull_request:
     paths:
+      - "client/src/games/fab/**"
       - "games/fab/**"
       - ".github/workflows/fab-engine.yml"
   workflow_dispatch:

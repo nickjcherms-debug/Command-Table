@@ -150,7 +150,7 @@ export function LorcanaArcanaTable({
       <h2 className="pr-10 font-grimoire text-xl font-bold">{cardName(selectedInfo, "")}</h2>
       <p className="text-xs text-(--m-dim)">
         {t("card.summary", { cost: selectedInfo.cost, type: selectedInfo.cardType, ink: selectedInfo.inkType.join("/") })}
-            {selectedCard?.strength !== undefined && ` · ${t("card.stats", { strength: selectedCard.strength, willpower: selectedCard.willpower ?? 0, lore: selectedCard.lore ?? 0 })}`}
+            {selectedInfo.cardType.toLowerCase() === "character" && selectedCard?.strength !== undefined && ` · ${t("card.stats", { strength: selectedCard.strength, willpower: selectedCard.willpower ?? 0, lore: selectedCard.lore ?? 0 })}`}
       </p>
       {selectedInfo.text && <p className="mt-1 whitespace-pre-line">{selectedInfo.text}</p>}
     </div>

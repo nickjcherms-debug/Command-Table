@@ -43,6 +43,8 @@
   },
   "hud": {
     "deciding": "思考中…",
+    "resourceReady": "竖置",
+    "resourceRested": "横置",
     "shieldsLabel": "护盾 {{n}}",
     "resources": "资源 {{n}} · 资源卡组 {{deck}}"
   },
