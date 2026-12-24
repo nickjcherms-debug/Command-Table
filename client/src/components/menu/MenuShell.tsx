@@ -125,7 +125,7 @@ export function MenuShell({
               </div>
             )}
             {aside && (
-              <div className={`mt-6 w-full ${centered ? "max-w-4xl" : ""}`}>
+              <div className="mt-6 w-full">
                 {aside}
               </div>
             )}
@@ -134,7 +134,7 @@ export function MenuShell({
 
         <section
           className={[
-            centered ? "flex w-full max-w-5xl justify-center" : "w-full",
+            centered ? "flex w-full justify-center" : "w-full",
             embeddedHeightFill ? "min-h-0 flex-1 flex flex-col" : "",
           ].filter(Boolean).join(" ")}
         >

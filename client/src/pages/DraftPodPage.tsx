@@ -369,7 +369,7 @@ function PodSetup({
 
   if (mode === "host") {
     return (
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+      <div className="flex w-full flex-col gap-6">
         <div className="flex items-center gap-4">
           <button
             onClick={() => setMode("choose")}
@@ -1061,7 +1061,7 @@ function BetweenGamesView({
     return (
       <div className={tabletLayout
         ? `mx-auto flex ${fillEmbeddedHeight ? "h-full flex-1" : "h-[calc(100dvh_-_4rem)]"} min-h-0 w-full max-w-none flex-col gap-4 overflow-hidden`
-        : "mx-auto flex w-full max-w-4xl flex-col gap-4 py-8"}
+        : "flex w-full flex-col gap-4 py-8"}
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -2192,7 +2192,7 @@ function DraftPodOfflineUnavailable() {
         description={t("offline.unavailableDescription", { ns: "draft" })}
         layout="stacked"
       >
-        <MenuPanel className="relative z-10 flex w-full max-w-3xl flex-col items-start gap-4 px-5 py-6">
+        <MenuPanel className="relative z-10 flex w-full flex-col items-start gap-4 px-5 py-6">
           <button
             onClick={() => navigate("/")}
             className={menuButtonClass({ tone: "neutral", size: "sm" })}

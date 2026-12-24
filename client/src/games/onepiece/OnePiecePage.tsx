@@ -229,7 +229,7 @@ export function OnePiecePage() {
       )}
 
       {!playing && stage === "decks" && (
-        <main className="mx-auto w-full max-w-[1440px] p-4 sm:p-6">
+        <main className="w-full p-4 sm:px-[3vw] sm:py-6">
           <DeckBuilder check={checkDeck} onSavedChange={setSavedDecks} />
         </main>
       )}

@@ -1284,7 +1284,6 @@ function MultiplayerPageContent({
         title={title}
         description={description}
         layout="stacked"
-        contentWidthClass={view === "host-setup" ? "max-w-4xl" : view === "lobby" ? undefined : "max-w-3xl"}
       >
         <div className="flex w-full flex-col items-start">
         {/* Player identity — always available on lobby/host-setup so users
@@ -1296,7 +1295,7 @@ function MultiplayerPageContent({
             joining a table picks the deck against the host's format via
             the deck-select view. */}
         {view === "host-setup" && !hostFormatSupplied && activeDeckName && (
-          <div className="mb-4 flex w-full max-w-3xl items-center justify-between gap-3 rounded-[10px] border border-white/10 bg-black/20 px-4 py-2.5 shadow-[0_8px_22px_rgba(0,0,0,0.18)] backdrop-blur-sm">
+          <div className="mb-4 flex w-full items-center justify-between gap-3 rounded-[10px] border border-white/10 bg-black/20 px-4 py-2.5 shadow-[0_8px_22px_rgba(0,0,0,0.18)] backdrop-blur-sm">
             <div className="min-w-0">
               <div className="text-[0.6rem] uppercase tracking-[0.22em] text-slate-500">
                 {t("page.activeDeck")}
@@ -1332,7 +1331,7 @@ function MultiplayerPageContent({
 
         {/* No deck warning — host-setup only, for the same reason as above. */}
         {view === "host-setup" && !hostFormatSupplied && !activeDeckName && (
-          <div className="mb-4 flex w-full max-w-3xl items-center justify-between gap-3 rounded-[10px] border border-amber-400/20 bg-amber-500/[0.07] px-4 py-2.5 shadow-[0_8px_22px_rgba(0,0,0,0.18)] backdrop-blur-sm">
+          <div className="mb-4 flex w-full items-center justify-between gap-3 rounded-[10px] border border-amber-400/20 bg-amber-500/[0.07] px-4 py-2.5 shadow-[0_8px_22px_rgba(0,0,0,0.18)] backdrop-blur-sm">
             <span className="text-xs text-amber-200">
               {t("page.noDeckWarning")}
             </span>
@@ -1411,7 +1410,7 @@ function MultiplayerPageContent({
         {view === "deck-select" && (
           <>
             {pendingAction?.type === "join" && pendingAction.context && (
-              <div className="mb-4 w-full max-w-3xl rounded-[10px] border border-cyan-400/20 bg-cyan-500/[0.07] px-4 py-2.5 shadow-[0_8px_22px_rgba(0,0,0,0.18)] backdrop-blur-sm">
+              <div className="mb-4 w-full rounded-[10px] border border-cyan-400/20 bg-cyan-500/[0.07] px-4 py-2.5 shadow-[0_8px_22px_rgba(0,0,0,0.18)] backdrop-blur-sm">
                 <div className="text-[0.6rem] uppercase tracking-[0.22em] text-cyan-300/70">
                   {t("page.joining")}
                 </div>
@@ -1540,7 +1539,7 @@ function MultiplayerOfflineUnavailable({ onHome }: { onHome: () => void }) {
         description={t("page.offlineUnavailableDescription", { ns: "multiplayer" })}
         layout="stacked"
       >
-        <MenuPanel className="relative z-10 flex w-full max-w-3xl flex-col items-start gap-4 px-5 py-6">
+        <MenuPanel className="relative z-10 flex w-full flex-col items-start gap-4 px-5 py-6">
           <button
             onClick={onHome}
             className={menuButtonClass({ tone: "neutral", size: "sm" })}
@@ -1558,7 +1557,7 @@ function DeckLegalityChip({ check }: { check: LiveCheck }) {
   if (check.status === "idle") return null;
 
   const base =
-    "mb-4 flex w-full max-w-3xl items-start gap-3 rounded-[10px] border px-4 py-2.5 shadow-[0_8px_22px_rgba(0,0,0,0.18)] backdrop-blur-sm";
+    "mb-4 flex w-full items-start gap-3 rounded-[10px] border px-4 py-2.5 shadow-[0_8px_22px_rgba(0,0,0,0.18)] backdrop-blur-sm";
 
   if (check.status === "checking") {
     return (
