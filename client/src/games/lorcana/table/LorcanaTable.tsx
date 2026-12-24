@@ -163,7 +163,7 @@ function LorcanaClassicTable({
               <h2 className="font-['Cormorant_Garamond'] text-lg font-semibold italic text-[#f3d993]">{cardName(selectedInfo, "")}</h2>
               <p className="text-[#f4ecd6]/80">
                 {t("card.summary", { cost: selectedInfo.cost, type: selectedInfo.cardType, ink: selectedInfo.inkType.join("/") })}
-                {selectedCard?.strength !== undefined && ` · ${t("card.stats", { strength: selectedCard.strength, willpower: selectedCard.willpower ?? 0, lore: selectedCard.lore ?? 0 })}`}
+                {selectedInfo.cardType.toLowerCase() === "character" && selectedCard?.strength !== undefined && ` · ${t("card.stats", { strength: selectedCard.strength, willpower: selectedCard.willpower ?? 0, lore: selectedCard.lore ?? 0 })}`}
               </p>
               {selectedInfo.text && <p className="mt-1 whitespace-pre-line">{selectedInfo.text}</p>}
             </div>
