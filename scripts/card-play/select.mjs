@@ -8,7 +8,7 @@ import { issueFor } from "../card-reports/nightly.mjs";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function normalizeName(name) {
-  return name.trim().replace(/\s*\/\/\s*/g, " // ").replace(/\s+/g, " ");
+  return name.trim().replace(/\s+\/\/\s+/g, " // ").replace(/\s+/g, " ");
 }
 
 export function newlyFixedMagic(prevCoverage, currCoverage) {

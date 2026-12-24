@@ -46,6 +46,7 @@ test("cap carries the rest, oldest first", () => {
 
 test("normalizes multi-face names", () => {
   assert.equal(normalizeName(" Fire  //  Ice "), "Fire // Ice");
+  assert.equal(normalizeName("SP//dr, Piloted by Peni"), "SP//dr, Piloted by Peni");
 });
 
 test("first run uses last 7 days", () => {
