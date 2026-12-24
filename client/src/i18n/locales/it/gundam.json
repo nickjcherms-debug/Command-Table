@@ -43,6 +43,8 @@
   },
   "hud": {
     "deciding": "sta decidendo…",
+    "resourceReady": "Pronta",
+    "resourceRested": "A riposo",
     "shieldsLabel": "{{n}} scudi",
     "resources": "Risorse {{n}} · Mazzo risorse {{deck}}"
   },
