@@ -43,6 +43,8 @@
   },
   "hud": {
     "deciding": "decidindo…",
+    "resourceReady": "Disponível",
+    "resourceRested": "Em descanso",
     "shieldsLabel": "{{n}} escudos",
     "resources": "Recursos {{n}} · Deck de recursos {{deck}}"
   },
