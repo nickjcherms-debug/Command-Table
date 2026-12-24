@@ -80,6 +80,36 @@ async function importBuild(game, file) {
   return import(pathToFileURL(path).href);
 }
 
+/** Every card definition id a seat view shows. */
+function viewCardIds(view) {
+  const ids = new Set();
+  JSON.stringify(view, (key, value) => {
+    if ((key === "cardId" || key === "definitionId") && typeof value === "string") ids.add(value);
+    return value;
+  });
+  return ids;
+}
+
+/** What the browser check mounts: the seat view and the client's card info for every card in it. */
+function snapshotOf(view, info) {
+  return { view, cards: Object.fromEntries([...viewCardIds(view)].flatMap((id) => (info(id) ? [[id, info(id)]] : []))) };
+}
+
+/** Whether the view offers to play that card instance (not a mulligan): only then can the browser check click it. */
+const offersPlay = (view, instanceIds) =>
+  (view.actions ?? []).some((action) =>
+    /play|deploy|cast/i.test(action.family ?? action.kind ?? "") && [...instanceIds].some((id) => JSON.stringify(action).includes(`"${id}"`)));
+
+const clientCards = new Map();
+/** The client's card database for a game, as its build wrote it. */
+function clientCardInfo(game) {
+  if (!clientCards.has(game)) {
+    const { cards } = JSON.parse(readFileSync(join(here, game, "dist", `${game}-cards.json`), "utf8"));
+    clientCards.set(game, new Map(cards.map((c) => [c.id, c])));
+  }
+  return (id) => clientCards.get(game).get(id);
+}
+
 const LORCANA_SEATS = ["player_one", "player_two"];
 
 export const lorcana = {
@@ -117,7 +147,8 @@ export const lorcana = {
     while (!session.winner() && actions < 4000) {
       if (watch && !snapshot && session.actor() === LORCANA_SEATS[0]) {
         const view = e.seatView(session, LORCANA_SEATS[0]);
-        if (view.players.player_one.hand.some((c) => c.definitionId === watch)) snapshot = view;
+        const mine = view.players.player_one.hand.filter((c) => c.definitionId === watch).map((c) => c.id);
+        if (offersPlay(view, mine)) snapshot = snapshotOf(view, (id) => e.cardInfo(id));
       }
       const before = session.server.getStateID();
       const { acted, conceded } = session.stepBot();
@@ -157,7 +188,7 @@ function cardName(e, id) {
  * A session-and-seatView engine (One Piece, Flesh and Blood, Gundam): steps both
  * bots and watches for an instance of the card leaving a hand for a play zone.
  */
-function sessionMatch(e, Session, { seed, decks, watch, playZones, onStep }) {
+function sessionMatch(e, Session, { seed, decks, watch, playZones, onStep, info }) {
   const session = new Session({ seed, decks, seats: [{ kind: "bot", level: "normal" }, { kind: "bot", level: "normal" }] });
   const [me] = e.SEATS;
   const inHand = new Set();
@@ -173,7 +204,8 @@ function sessionMatch(e, Session, { seed, decks, watch, playZones, onStep }) {
       for (const id of inHand) if (!played && playZones(views[i], seat).some((c) => c?.id === id)) played = true;
       for (const c of p.hand) if (c?.cardId === watch) inHand.add(c.id);
     }
-    if (!snapshot && session.actor() === me && views[0].players[me].hand.some((c) => c?.cardId === watch)) snapshot = views[0];
+    const mine = views[0].players[me].hand.filter((c) => c?.cardId === watch).map((c) => c.id);
+    if (!snapshot && session.actor() === me && offersPlay(views[0], mine)) snapshot = snapshotOf(views[0], info);
     onStep?.(views[0], played);
   };
   while (!session.ended() && actions < 4000) {
@@ -234,7 +266,7 @@ export const onepiece = {
     const name = watch && e.allCards().find((c) => c.id === watch).name;
     const log = new Map();
     const result = sessionMatch(e, e.OnePieceSession, {
-      seed, decks, watch,
+      seed, decks, watch, info: clientCardInfo("onepiece"),
       playZones: (v, seat) => [...v.players[seat].characters, ...(v.players[seat].stage ? [v.players[seat].stage] : []), ...v.players[seat].trash],
       onStep: (v) => { for (const entry of v.log ?? []) log.set(entry.id, entry.text); },
     });
@@ -262,7 +294,7 @@ export const gundam = {
   fillerDeck: (e, id) => gundam.deck(e, id, false),
   match(e, { seed, decks, watch }) {
     const result = sessionMatch(e, e.GundamSession, {
-      seed, decks, watch,
+      seed, decks, watch, info: clientCardInfo("gundam"),
       playZones: (v, seat) => [...v.players[seat].battlefield, ...(v.players[seat].base ? [v.players[seat].base].flat() : [])],
     });
     return watch ? { winner: result.winner, watched: { played: result.played, effects: [], snapshot: result.snapshot } } : { winner: result.winner };
