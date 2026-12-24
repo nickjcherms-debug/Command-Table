@@ -43,6 +43,8 @@
   },
   "hud": {
     "deciding": "decyduje…",
+    "resourceReady": "Gotowy",
+    "resourceRested": "Odpoczywa",
     "shieldsLabel": "Tarcze: {{n}}",
     "resources": "Zasoby {{n}} · Talia zasobów {{deck}}"
   },
