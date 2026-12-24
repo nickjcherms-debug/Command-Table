@@ -202,9 +202,14 @@ async function prune() {
 
 async function checkLiveSite() {
   const res = await fetch(SITE_BUILD, { cache: "no-store" });
-  const live = res.ok ? (await res.json()).build : null;
+  // Old single-page clients may serve index.html with HTTP 200 for build.json.
+  // Treat a missing marker as drift, but do not publish on transient HTTP errors.
+  if (!res.ok && res.status !== 404) throw new Error("Build probe failed: " + res.status);
+  const manifest = res.ok ? await res.json().catch(() => null) : null;
+  const live = typeof manifest?.build === "string" && /^[0-9a-f]{7,40}$/.test(manifest.build)
+    ? manifest.build : "missing-or-invalid";
   const [last] = await deployRuns("status=success&branch=main");
-  if (!live || !last) return console.log(`live build ${live}, last deploy ${last?.head_sha}: nothing to compare`);
+  if (!last) return console.log(`live build ${live}, last deploy ${last?.head_sha}: nothing to compare`);
   if (last.head_sha.startsWith(live)) {
     console.log(`live build ${live} matches`);
     return closeFixed({ ...last, name: "Live site check" }); // no workflow run is named this, so nothing else closes these issues
