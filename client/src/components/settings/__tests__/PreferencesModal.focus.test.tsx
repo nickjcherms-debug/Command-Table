@@ -4,6 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { usePreferencesStore } from "../../../stores/preferencesStore";
 import { PreferencesModal } from "../PreferencesModal";
 
+// These tests reach rarely used settings, which show once "Show advanced" is on.
+beforeEach(() => localStorage.setItem("ct.settings.advanced", "1"));
+
 vi.mock("../../../services/backup", () => ({
   downloadBackup: vi.fn(),
   importBackupFromFile: vi.fn(),
@@ -57,7 +60,7 @@ describe("PreferencesModal focus restoration", () => {
     const trigger = screen.getAllByRole("button", {
       name: "Reset all preferences",
     })[0];
-    screen.getByRole("button", { name: "Gameplay" }).focus();
+    screen.getByRole("button", { name: "Game" }).focus();
 
     fireEvent.click(trigger);
     await dismissConfirmation();
@@ -79,7 +82,7 @@ describe("PreferencesModal focus restoration", () => {
     const trigger = screen.getByRole("button", {
       name: "Clear All Art Overrides (1)",
     });
-    screen.getByRole("button", { name: "Visual" }).focus();
+    screen.getByRole("button", { name: "Look & sound" }).focus();
 
     fireEvent.click(trigger);
     await dismissConfirmation();
@@ -98,7 +101,7 @@ describe("PreferencesModal focus restoration", () => {
       },
     });
     render(<PreferencesModal onClose={vi.fn()} initialTab="visual" />);
-    const visualTab = screen.getByRole("button", { name: "Visual" });
+    const visualTab = screen.getByRole("button", { name: "Look & sound" });
     fireEvent.click(screen.getByRole("button", {
       name: "Clear All Art Overrides (1)",
     }));

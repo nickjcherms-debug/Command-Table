@@ -11,6 +11,9 @@ import { installFifoWebLocks, uninstallWebLocks } from "../../../test/helpers/we
 import { SleevePicker } from "../../card/SleevePicker";
 import { PreferencesModal } from "../PreferencesModal";
 
+// These tests reach rarely used settings, which show once "Show advanced" is on.
+beforeEach(() => localStorage.setItem("ct.settings.advanced", "1"));
+
 const uploadLabel = "Upload a sleeve image";
 const secureMessage = "Custom sleeves need a secure connection (HTTPS or localhost).";
 const png = new NodeFile([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])], "sleeve.png", { type: "image/png" });
@@ -39,11 +42,11 @@ it.each([
   const user = userEvent.setup();
   render(<PreferencesModal onClose={vi.fn()} initialTab={hasImages ? "data" : "visual"} />);
   const dialog = screen.getByRole("dialog", { name: "Settings" });
-  const dataTab = within(dialog).getByRole("button", { name: "Data" });
+  const dataTab = within(dialog).getByRole("button", { name: "Account & data" });
   if (hasImages) {
     fireEvent.change(within(dialog).getByLabelText(uploadLabel), { target: { files: [png] } });
     await within(dialog).findByRole("button", { name: "Delete sleeve" });
-    await user.click(within(dialog).getByRole("button", { name: "Visual" }));
+    await user.click(within(dialog).getByRole("button", { name: "Look & sound" }));
   }
 
   await user.click(await within(dialog).findByRole("button", { name: label }));

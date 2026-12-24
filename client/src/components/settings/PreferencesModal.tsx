@@ -52,7 +52,6 @@ import type {
   ZoneCollapseMode,
 } from "../../stores/preferencesStore.ts";
 import type { SupportedLng } from "../../i18n/resources.ts";
-import { LanguageFlag } from "../ui/LanguageFlag.tsx";
 import { BATTLEFIELDS } from "../board/battlefields.ts";
 import { PLAIN_BACKGROUNDS } from "../board/plainBackgrounds.ts";
 import { CardAnimationStylePicker } from "./CardAnimationStylePicker.tsx";
@@ -89,6 +88,8 @@ interface PreferencesModalProps {
 const SettingsSearchContext = createContext("");
 /** True inside a section whose title matches the search, so all its rows show. */
 const SectionMatchContext = createContext(false);
+/** Whether rarely used settings show (search always shows them). */
+const AdvancedContext = createContext(false);
 
 /** Line icons for the settings tabs (24px, currentColor). */
 const TAB_ICON_PATHS: Record<SettingsTabId, string> = {
@@ -143,18 +144,20 @@ function formatSpeed(value: number, max: number, labels: { instant: string; slow
   if (value <= 0) return labels.slowest;
   return `${value.toFixed(2)}×`;
 }
-const SETTINGS_TABS = [
-  { id: "gameplay" },
-  { id: "ai" },
-  { id: "experimental" },
-  { id: "visual" },
-  { id: "combat" },
-  { id: "audio" },
-  { id: "multiplayer" },
-  { id: "data" },
-] as const;
+/** Sections of Settings; deep links (e.g. Settings › Data) still name one. */
+export type SettingsTabId = "gameplay" | "ai" | "experimental" | "visual" | "combat" | "audio" | "multiplayer" | "data";
 
-export type SettingsTabId = (typeof SETTINGS_TABS)[number]["id"];
+/** The nav shows four groups; each opens the sections of its tabs. Tab ids stay for deep links. */
+const SETTINGS_GROUPS = [
+  { id: "game", icon: "gameplay", tabs: ["gameplay", "combat"] },
+  { id: "look", icon: "visual", tabs: ["visual", "audio"] },
+  { id: "ai", icon: "ai", tabs: ["ai", "experimental"] },
+  { id: "account", icon: "data", tabs: ["multiplayer", "data"] },
+] as const satisfies readonly { id: string; icon: SettingsTabId; tabs: readonly SettingsTabId[] }[];
+type SettingsGroupId = (typeof SETTINGS_GROUPS)[number]["id"];
+const groupOf = (tab: SettingsTabId): SettingsGroupId =>
+  SETTINGS_GROUPS.find((group) => (group.tabs as readonly SettingsTabId[]).includes(tab))!.id;
+const ADVANCED_KEY = "ct.settings.advanced";
 
 /** Board-background select groups. `labelKey` is a settings-namespace i18n key
  *  for the frontend-authored group/option labels; battlefield and plain
@@ -401,10 +404,25 @@ export function PreferencesModal({
   // from the lobby header in either server or P2P mode), not here.
   const displayName = useMultiplayerStore((s) => s.displayName);
   const setDisplayName = useMultiplayerStore((s) => s.setDisplayName);
-  const [activeTab, setActiveTab] = useState<SettingsTabId>(initialTab);
+  const [activeGroup, setActiveGroup] = useState<SettingsGroupId>(() => groupOf(initialTab));
   const [search, setSearch] = useState("");
   const query = search.trim().toLowerCase();
-  const showTab = (id: SettingsTabId) => query !== "" || activeTab === id;
+  const showTab = (id: SettingsTabId) => query !== "" || groupOf(id) === activeGroup;
+  const [showAdvanced, setShowAdvanced] = useState(() => {
+    try {
+      return localStorage.getItem(ADVANCED_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const toggleAdvanced = (next: boolean) => {
+    setShowAdvanced(next);
+    try {
+      localStorage.setItem(ADVANCED_KEY, next ? "1" : "0");
+    } catch {
+      // Not kept between visits; the choice still applies now.
+    }
+  };
 
   return (
     <>
@@ -416,31 +434,31 @@ export function PreferencesModal({
       subtitle={t("modal.subtitle")}
       onClose={onClose}
       returnFocusRef={returnFocusRef}
-      maxWidthClassName="max-w-5xl"
-      bodyClassName="flex min-h-0 flex-1 flex-col overflow-hidden pl-4 pt-4 pr-1.5 pb-8 sm:pl-6 sm:pt-6 sm:pr-2 sm:pb-10 lg:h-[36rem]"
+      maxWidthClassName="max-w-none lg:h-[calc(100dvh-3rem)]!"
+      bodyClassName="flex min-h-0 flex-1 flex-col overflow-hidden pl-4 pt-4 pr-1.5 pb-8 sm:pl-6 sm:pt-6 sm:pr-2 sm:pb-10"
     >
       <div className="flex min-h-0 flex-1 flex-col gap-4 md:min-h-[28rem] md:flex-row md:overflow-hidden">
-            <aside className="flex shrink-0 flex-col md:w-[200px] md:justify-between">
+            <aside className="flex shrink-0 flex-col md:w-[230px] md:justify-between">
               <nav aria-label={t("modal.title")} className="flex snap-x gap-1 overflow-x-auto pb-1 md:flex-col md:overflow-visible md:pb-0">
-                {SETTINGS_TABS.map((tab) => {
-                  const current = query === "" && activeTab === tab.id;
+                {SETTINGS_GROUPS.map((group) => {
+                  const current = query === "" && activeGroup === group.id;
                   return (
                     <button
-                      key={tab.id}
-                      ref={tab.id === "visual" ? visualTabRef : tab.id === "data" ? dataTabRef : undefined}
+                      key={group.id}
+                      ref={group.id === "look" ? visualTabRef : group.id === "account" ? dataTabRef : undefined}
                       onClick={() => {
                         setSearch("");
-                        setActiveTab(tab.id);
+                        setActiveGroup(group.id);
                       }}
                       aria-current={current ? "page" : undefined}
-                      className={`flex min-h-11 shrink-0 snap-start items-center gap-3 rounded-lg border px-3 text-left text-sm font-medium transition-colors md:w-full ${
+                      className={`flex min-h-12 shrink-0 snap-start items-center gap-3 rounded-lg border px-3 text-left text-[15px] font-medium transition-colors md:w-full ${
                         current
                           ? "border-ember/50 bg-ember/15 text-ember-text"
                           : "border-transparent text-slate-300 hover:border-white/10 hover:bg-white/[0.04] hover:text-white"
                       }`}
                     >
-                      <TabIcon id={tab.id} />
-                      {t(`tabs.${tab.id}`)}
+                      <TabIcon id={group.icon} />
+                      {t(`groups.${group.id}`)}
                     </button>
                   );
                 })}
@@ -467,45 +485,36 @@ export function PreferencesModal({
             </aside>
 
             <SettingsSearchContext.Provider value={query}>
+            <AdvancedContext.Provider value={showAdvanced}>
             <div className="thin-scrollbar group/settings flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto pb-4 pr-3 md:pr-4">
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder={t("modal.search")}
-                aria-label={t("modal.search")}
-                className="sticky top-0 z-10 min-h-11 w-full shrink-0 rounded-lg border border-white/10 bg-[#120c1c]/95 px-3 text-sm text-white placeholder:text-slate-500 focus:border-ember/60 focus:outline-none"
-              />
+              <div className="sticky top-0 z-10 flex shrink-0 flex-wrap items-center gap-3 bg-[#140d1f]/95 pb-1">
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder={t("modal.search")}
+                  aria-label={t("modal.search")}
+                  className="min-h-11 min-w-0 flex-1 rounded-lg border border-white/10 bg-black/30 px-3 text-sm text-white placeholder:text-slate-500 focus:border-ember/60 focus:outline-none"
+                />
+                <ToggleChip pressed={showAdvanced} onToggle={toggleAdvanced} label={t("modal.showAdvanced")} />
+              </div>
               {query !== "" && (
                 <p className="hidden text-sm text-slate-400 group-[&:not(:has([data-setting-group]))]/settings:block">{t("modal.noResults", { query: search.trim() })}</p>
               )}
               {showTab("gameplay") && (
                 <SettingsSection title={t("gameplay.title")}>
                   <SettingGroup label={t("gameplay.language")}>
-                    <div className="flex flex-wrap gap-2">
-                      {LANGUAGE_OPTIONS.map((opt) => {
-                        const selected = opt.value === language;
-                        return (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            onClick={() => setLanguage(opt.value)}
-                            aria-pressed={selected}
-                            aria-label={opt.label}
-                            className={`flex min-h-11 items-center gap-2 rounded-[14px] border px-3 py-2 text-sm transition-colors ${
-                              selected
-                                ? "border-sky-400/60 bg-sky-400/15 text-white"
-                                : "border-white/10 bg-black/18 text-slate-200 hover:border-white/25 hover:text-white"
-                            }`}
-                          >
-                            <LanguageFlag lng={opt.value} className="h-4 w-6 shrink-0 rounded-sm" />
-                            <span>{opt.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <MenuSelect
+                      ariaLabel={t("gameplay.language")}
+                      label={LANGUAGE_OPTIONS.find((opt) => opt.value === language)?.label ?? language}
+                      selectedValue={language}
+                      items={LANGUAGE_OPTIONS}
+                      onSelect={(value) => setLanguage(value as SupportedLng)}
+                      menuLayout="dropdown"
+                      wrapperClassName="w-full sm:w-72"
+                      className={SETTINGS_MENU_CLASS}
+                    />
                   </SettingGroup>
-
                   <SettingGroup label={t("gameplay.cardSize")}>
                     <SegmentedControl
                       options={CARD_SIZES}
@@ -586,7 +595,7 @@ export function PreferencesModal({
                     </p>
                   </SettingGroup>
 
-                  <SettingGroup label={t("gameplay.unCardActions")}>
+                  <SettingGroup advanced label={t("gameplay.unCardActions")}>
                     <ToggleChip
                       pressed={unCardActionsEnabled}
                       onToggle={setUnCardActionsEnabled}
@@ -597,7 +606,7 @@ export function PreferencesModal({
                     </p>
                   </SettingGroup>
 
-                  <SettingGroup label={t("gameplay.confirmActivations")}>
+                  <SettingGroup advanced label={t("gameplay.confirmActivations")}>
                     <ToggleChip
                       pressed={confirmActivations}
                       onToggle={setConfirmActivations}
@@ -608,7 +617,7 @@ export function PreferencesModal({
                     </p>
                   </SettingGroup>
 
-                  <SettingGroup label={t("gameplay.commandZone")}>
+                  <SettingGroup advanced label={t("gameplay.commandZone")}>
                     <SegmentedControl
                       options={COMMAND_ZONE_DISPLAYS}
                       value={commandZoneDisplay}
@@ -617,7 +626,7 @@ export function PreferencesModal({
                     />
                   </SettingGroup>
 
-                  <SettingGroup label={t("gameplay.collapseLands")}>
+                  <SettingGroup advanced label={t("gameplay.collapseLands")}>
                     <SegmentedControl
                       options={ZONE_COLLAPSE_MODES}
                       value={collapseLands}
@@ -626,7 +635,7 @@ export function PreferencesModal({
                     />
                   </SettingGroup>
 
-                  <SettingGroup label={t("gameplay.collapseSupport")}>
+                  <SettingGroup advanced label={t("gameplay.collapseSupport")}>
                     <SegmentedControl
                       options={ZONE_COLLAPSE_MODES}
                       value={collapseSupport}
@@ -635,7 +644,7 @@ export function PreferencesModal({
                     />
                   </SettingGroup>
 
-                  <SettingGroup label={t("gameplay.spellPayment")}>
+                  <SettingGroup advanced label={t("gameplay.spellPayment")}>
                     <SegmentedControl
                       options={SPELL_PAYMENT_MODES}
                       value={spellPaymentMode}
@@ -701,7 +710,7 @@ export function PreferencesModal({
               )}
 
               {showTab("experimental") && (
-                <SettingsSection title={t("experimental.title")}>
+                <SettingsSection advanced title={t("experimental.title")}>
                   <SettingGroup label={t("experimental.tournaments")}>
                     <label className="flex min-h-11 items-start gap-2">
                       <input
@@ -723,7 +732,7 @@ export function PreferencesModal({
 
               {showTab("visual") && (
                 <SettingsSection title={t("visual.title")}>
-                  <SettingGroup label={t("visual.vfxQuality")}>
+                  <SettingGroup advanced label={t("visual.vfxQuality")}>
                     <SegmentedControl
                       options={VFX_QUALITIES}
                       value={vfxQuality}
@@ -760,7 +769,7 @@ export function PreferencesModal({
                     </p>
                   </SettingGroup>
 
-                  <SettingGroup label={t("visual.keywordStrip")}>
+                  <SettingGroup advanced label={t("visual.keywordStrip")}>
                     <label className="flex min-h-11 items-center gap-2">
                       <input
                         type="checkbox"
@@ -772,7 +781,7 @@ export function PreferencesModal({
                     </label>
                   </SettingGroup>
 
-                  <SettingGroup label={t("visual.opponentHoverPreview")}>
+                  <SettingGroup advanced label={t("visual.opponentHoverPreview")}>
                     <label className="flex min-h-11 items-center gap-2">
                       <input
                         type="checkbox"
@@ -784,7 +793,7 @@ export function PreferencesModal({
                     </label>
                   </SettingGroup>
 
-                  <SettingGroup label={t("visual.multiplayerBoardLayout")}>
+                  <SettingGroup advanced label={t("visual.multiplayerBoardLayout")}>
                     <SegmentedControl
                       options={MULTIPLAYER_BOARD_LAYOUTS}
                       value={multiplayerBoardLayout}
@@ -805,7 +814,7 @@ export function PreferencesModal({
                     </p>
                   </SettingGroup>
 
-                  <SettingGroup label={t("visual.draftCardPreview")}>
+                  <SettingGroup advanced label={t("visual.draftCardPreview")}>
                     <SegmentedControl
                       options={DRAFT_CARD_PREVIEW_MODES}
                       value={draftCardPreviewMode}
@@ -819,7 +828,7 @@ export function PreferencesModal({
                     </p>
                   </SettingGroup>
 
-                  <SettingGroup label={t("visual.draftDoubleClickConfirmPick")}>
+                  <SettingGroup advanced label={t("visual.draftDoubleClickConfirmPick")}>
                     <SegmentedControl
                       options={DRAFT_DOUBLE_CLICK_CONFIRM_PICK_OPTIONS}
                       value={draftDoubleClickConfirmPick ? "enabled" : "disabled"}
@@ -832,7 +841,7 @@ export function PreferencesModal({
                       "shift" bind-key mode is keypress-triggered, so the control
                       is mutually exclusive with it and hidden in that mode. */}
                   {cardPreviewMode !== "shift" && (
-                    <SettingGroup label={t("visual.cardPreviewDelay")}>
+                    <SettingGroup advanced label={t("visual.cardPreviewDelay")}>
                       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                         <input
                           type="range"
@@ -856,7 +865,7 @@ export function PreferencesModal({
                     </SettingGroup>
                   )}
 
-                  <SettingGroup label={t("visual.cardPreviewFooter")}>
+                  <SettingGroup advanced label={t("visual.cardPreviewFooter")}>
                     <label className="flex min-h-11 items-center gap-2">
                       <input
                         type="checkbox"
@@ -878,7 +887,7 @@ export function PreferencesModal({
                       value={defaultSleeve}
                       onChange={setDefaultSleeve}
                       onManageImages={() => {
-                        setActiveTab("data");
+                        setActiveGroup("account");
                         dataTabRef.current?.focus();
                       }}
                     />
@@ -909,7 +918,7 @@ export function PreferencesModal({
                     </p>
                   </SettingGroup>
 
-                  <SettingGroup label={t("visual.ownerCardArt")}>
+                  <SettingGroup advanced label={t("visual.ownerCardArt")}>
                     <label className="flex min-h-11 items-center gap-2">
                       <input
                         type="checkbox"
@@ -926,7 +935,7 @@ export function PreferencesModal({
                     </p>
                   </SettingGroup>
 
-                  <SettingGroup label={t("visual.cardArtPreferences")}>
+                  <SettingGroup advanced label={t("visual.cardArtPreferences")}>
                     <ArtChainEditor
                       chain={artChain}
                       onAdd={addArtChainEntry}
@@ -942,7 +951,7 @@ export function PreferencesModal({
                     )}
                   </SettingGroup>
 
-                  <SettingGroup label={t("flexLayout.title")}>
+                  <SettingGroup advanced label={t("flexLayout.title")}>
                     <p className="mb-2 text-xs text-slate-400">
                       {t("flexLayout.description")}
                     </p>
@@ -1046,7 +1055,7 @@ export function PreferencesModal({
                     />
                   </SettingGroup>
 
-                  <SettingGroup label={t("audioTheme.importTheme")}>
+                  <SettingGroup advanced label={t("audioTheme.importTheme")}>
                     <div className="flex flex-col gap-2">
                       <div className="flex gap-2">
                         <input
@@ -1072,7 +1081,7 @@ export function PreferencesModal({
                   </SettingGroup>
 
                   {customThemeUrls.length > 0 && (
-                    <SettingGroup label={t("audioTheme.customThemes")}>
+                    <SettingGroup advanced label={t("audioTheme.customThemes")}>
                       <div className="flex flex-col gap-1">
                         {customThemeUrls.map((theme) => (
                           <div key={theme.id} className="flex items-center justify-between rounded-lg bg-black/20 px-3 py-2">
@@ -1129,6 +1138,7 @@ export function PreferencesModal({
                 <ResetAllFooter resetAllPreferences={resetAllPreferences} />
               </div>
             </div>
+            </AdvancedContext.Provider>
             </SettingsSearchContext.Provider>
           </div>
     </ModalPanelShell>
@@ -1544,11 +1554,16 @@ function DataSection() {
 function SettingsSection({
   title,
   children,
+  advanced = false,
 }: {
   title: string;
   children: React.ReactNode;
+  /** Rarely used: hidden until "Show advanced" is on (or a search finds it). */
+  advanced?: boolean;
 }) {
   const query = useContext(SettingsSearchContext);
+  const showAdvanced = useContext(AdvancedContext);
+  if (advanced && !showAdvanced && query === "") return null;
   const titleMatches = query !== "" && title.toLowerCase().includes(query);
   return (
     <section
@@ -1566,9 +1581,11 @@ function SettingsSection({
 }
 
 /** One setting: its name on the left, its control on the right (stacked on phones). */
-function SettingGroup({ label, children }: { label: string; children: React.ReactNode }) {
+function SettingGroup({ label, children, advanced = false }: { label: string; children: React.ReactNode; advanced?: boolean }) {
   const query = useContext(SettingsSearchContext);
   const sectionMatches = useContext(SectionMatchContext);
+  const showAdvanced = useContext(AdvancedContext);
+  if (advanced && !showAdvanced && query === "") return null;
   if (query !== "" && !sectionMatches && !label.toLowerCase().includes(query)) return null;
   return (
     <div data-setting-group="" className="grid gap-2 py-3 sm:grid-cols-[minmax(9rem,13rem)_minmax(0,1fr)] sm:items-start sm:gap-6">
@@ -1578,7 +1595,7 @@ function SettingGroup({ label, children }: { label: string; children: React.Reac
   );
 }
 
-/** On/off chip, styled like the language picker's selected state. */
+/** On/off switch with its label. */
 function ToggleChip({
   pressed,
   onToggle,
@@ -1594,17 +1611,11 @@ function ToggleChip({
       role="switch"
       aria-checked={pressed}
       onClick={() => onToggle(!pressed)}
-      className={`flex min-h-11 items-center rounded-[14px] border px-3 py-2 text-sm transition-colors ${
-        pressed
-          ? "border-sky-400/60 bg-sky-400/15 text-white"
-          : "border-white/10 bg-black/18 text-slate-200 hover:border-white/25 hover:text-white"
-      }`}
+      className="group flex min-h-11 items-center gap-3 rounded-lg px-1 text-sm text-slate-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember/70"
     >
-      {pressed && (
-        <span aria-hidden="true" className="mr-1.5">
-          ✓
-        </span>
-      )}
+      <span aria-hidden="true" className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${pressed ? "bg-ember" : "bg-white/15 group-hover:bg-white/25"}`}>
+        <span className={`absolute left-0 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${pressed ? "translate-x-[22px]" : "translate-x-0.5"}`} />
+      </span>
       {label}
     </button>
   );

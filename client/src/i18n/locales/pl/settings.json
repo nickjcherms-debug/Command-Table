@@ -3,7 +3,8 @@
     "title": "Ustawienia",
     "subtitle": "Dostosuj rozgrywkę, grafikę, dźwięk i domyślne ustawienia trybu wieloosobowego.",
     "search": "Szukaj ustawień",
-    "noResults": "Brak ustawień pasujących do „{{query}}”."
+    "noResults": "Brak ustawień pasujących do „{{query}}”.",
+    "showAdvanced": "Pokaż zaawansowane"
   },
   "tabs": {
     "gameplay": "Rozgrywka",
@@ -581,5 +582,11 @@
       "unreachable": "Nie udało się połączyć z endpointem. Sprawdź adres URL oraz to, czy dostawca zezwala na zapytania z przeglądarki.",
       "oversized": "Endpoint zwrócił znacznie więcej danych niż odpowiedź czatu."
     }
+  },
+  "groups": {
+    "game": "Gra",
+    "look": "Wygląd i dźwięk",
+    "ai": "SI",
+    "account": "Konto i dane"
   }
 }

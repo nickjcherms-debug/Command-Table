@@ -4,6 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { usePreferencesStore } from "../../../stores/preferencesStore";
 import { PreferencesModal } from "../PreferencesModal";
 
+// These tests reach rarely used settings, which show once "Show advanced" is on.
+beforeEach(() => localStorage.setItem("ct.settings.advanced", "1"));
+
 vi.mock("../../../services/backup", () => ({
   downloadBackup: vi.fn(),
   importBackupFromFile: vi.fn(),

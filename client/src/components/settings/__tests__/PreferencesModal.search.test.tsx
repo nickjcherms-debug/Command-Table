@@ -22,7 +22,7 @@ describe("PreferencesModal search and What's New", () => {
     expect(screen.queryByText("Card Size")).toBeNull();
 
     // Picking a tab clears the search.
-    fireEvent.click(screen.getByRole("button", { name: "Gameplay" }));
+    fireEvent.click(screen.getByRole("button", { name: "Game" }));
     expect(screen.getByRole("searchbox", { name: "Search settings" })).toHaveValue("");
     expect(screen.getByText("Card Size")).toBeInTheDocument();
   });

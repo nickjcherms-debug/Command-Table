@@ -3,7 +3,8 @@
     "title": "Paramètres",
     "subtitle": "Réglez le gameplay, les visuels, l'audio et les valeurs par défaut du multijoueur.",
     "search": "Rechercher un réglage",
-    "noResults": "Aucun réglage ne correspond à « {{query}} »."
+    "noResults": "Aucun réglage ne correspond à « {{query}} ».",
+    "showAdvanced": "Afficher l'avancé"
   },
   "tabs": {
     "gameplay": "Jouabilité",
@@ -581,5 +582,11 @@
       "unreachable": "Impossible de joindre le point de terminaison. Vérifiez l'URL et que le fournisseur autorise les requêtes depuis le navigateur.",
       "oversized": "Le point de terminaison a renvoyé bien plus de données qu'une réponse de chat."
     }
+  },
+  "groups": {
+    "game": "Jeu",
+    "look": "Image et son",
+    "ai": "IA",
+    "account": "Compte et données"
   }
 }

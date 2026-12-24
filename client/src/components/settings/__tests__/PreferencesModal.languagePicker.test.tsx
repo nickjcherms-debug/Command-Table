@@ -33,41 +33,32 @@ describe("PreferencesModal language picker", () => {
 
   afterEach(() => cleanup());
 
+  // The picker is a drop-down: open it, then read its options.
+  const openPicker = () => {
+    // The first drop-down in Gameplay is the language picker (its label is translated).
+    fireEvent.click(document.querySelector<HTMLButtonElement>('[aria-haspopup="listbox"]')!);
+    return screen.getAllByRole("option");
+  };
+
   it("renders exactly one selectable entry per shipped locale", () => {
     render(<PreferencesModal onClose={vi.fn()} initialTab="gameplay" />);
-
-    // The language group is the only surface in this modal that renders
-    // `aria-pressed` buttons, so the count is a direct read of the picker.
-    const pickerButtons = screen
-      .getAllByRole("button")
-      .filter((button) => button.getAttribute("aria-pressed") !== null);
-
-    expect(pickerButtons).toHaveLength(SUPPORTED_LNGS.length);
+    expect(openPicker()).toHaveLength(SUPPORTED_LNGS.length);
   });
 
   it("can actually select Simplified Chinese", () => {
     render(<PreferencesModal onClose={vi.fn()} initialTab="gameplay" />);
-
+    openPicker();
     // Presence alone is not the contract — selecting is what proves the entry is
     // wired to the store rather than merely rendered.
-    const zhButton = screen.getByRole("button", { name: "简体中文" });
-
-    fireEvent.click(zhButton);
-
+    fireEvent.click(screen.getByRole("option", { name: "简体中文" }));
     expect(usePreferencesStore.getState().language).toBe("zh");
-    expect(zhButton).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("marks the active locale as pressed and the others as not", () => {
+  it("marks the active locale as selected and the others as not", () => {
     usePreferencesStore.setState({ language: "zh" });
     render(<PreferencesModal onClose={vi.fn()} initialTab="gameplay" />);
-
-    const pickerButtons = screen
-      .getAllByRole("button")
-      .filter((button) => button.getAttribute("aria-pressed") !== null);
-
-    const pressed = pickerButtons.filter((b) => b.getAttribute("aria-pressed") === "true");
-    expect(pressed).toHaveLength(1);
-    expect(pressed[0]).toHaveAccessibleName("简体中文");
+    const selected = openPicker().filter((option) => option.getAttribute("aria-selected") === "true");
+    expect(selected).toHaveLength(1);
+    expect(selected[0]).toHaveAccessibleName("简体中文");
   });
 });

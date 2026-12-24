@@ -3,7 +3,8 @@
     "title": "Settings",
     "subtitle": "Tune gameplay, visuals, audio, and multiplayer defaults.",
     "search": "Search settings",
-    "noResults": "No settings match “{{query}}”."
+    "noResults": "No settings match “{{query}}”.",
+    "showAdvanced": "Show advanced"
   },
   "tabs": {
     "gameplay": "Gameplay",
@@ -581,5 +582,11 @@
       "unreachable": "Could not reach the endpoint. Check the URL, and that the provider allows browser requests.",
       "oversized": "The endpoint returned far more data than a chat completion."
     }
+  },
+  "groups": {
+    "game": "Game",
+    "look": "Look & sound",
+    "ai": "AI",
+    "account": "Account & data"
   }
 }

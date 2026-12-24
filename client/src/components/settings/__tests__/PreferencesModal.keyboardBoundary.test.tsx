@@ -12,6 +12,9 @@ import { setGameStoreForTest } from "../../../test/helpers/gameStoreHelpers";
 import { useKeyboardShortcuts } from "../../../hooks/useKeyboardShortcuts";
 import { ChromeControls } from "../../chrome/ChromeControls";
 
+// These tests reach rarely used settings, which show once "Show advanced" is on.
+beforeEach(() => localStorage.setItem("ct.settings.advanced", "1"));
+
 const dispatchActionMock = vi.hoisted(() => vi.fn<(action: GameAction) => Promise<void>>());
 const storeDispatchMock = vi.fn<(action: GameAction) => Promise<GameEvent[]>>();
 
@@ -71,7 +74,7 @@ async function openSettingsAndFocusControl() {
   const launcher = screen.getByRole("button", { name: "Settings" });
   fireEvent.click(launcher);
   const dialog = await screen.findByRole("dialog", { name: "Settings" });
-  const control = within(dialog).getByRole("button", { name: "Gameplay" });
+  const control = within(dialog).getByRole("button", { name: "Game" });
   control.focus();
   return { launcher, dialog, control };
 }
@@ -188,7 +191,7 @@ describe("PreferencesModal keyboard boundary", () => {
       const user = userEvent.setup();
       render(<KeyboardSettingsHarness />);
       const { dialog } = await openSettingsAndFocusControl();
-      const tab = within(dialog).getByRole("button", { name: "Multiplayer" });
+      const tab = within(dialog).getByRole("button", { name: "Account & data" });
       tab.focus();
 
       await user.keyboard(key);
@@ -205,7 +208,7 @@ describe("PreferencesModal keyboard boundary", () => {
     const user = userEvent.setup();
     render(<KeyboardSettingsHarness />);
     const { dialog } = await openSettingsAndFocusControl();
-    const multiplayerTab = within(dialog).getByRole("button", { name: "Multiplayer" });
+    const multiplayerTab = within(dialog).getByRole("button", { name: "Account & data" });
     multiplayerTab.focus();
     await user.keyboard(" ");
     const nameInput = within(dialog).getByPlaceholderText("Enter your name");
