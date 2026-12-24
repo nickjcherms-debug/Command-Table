@@ -1,0 +1,40 @@
+name: Compare phone baseline for PR 164
+on:
+  push:
+    branches: [compare-phone-reference-164]
+    paths: [.github/workflows/compare-phone-reference.yml]
+permissions:
+  actions: read
+  contents: write
+  pull-requests: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Accept only identical phone captures on the reviewed PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GH_REPO"
+          branch=verify-seven-game-release
+          path=client/visual/__screenshots__/phone/deck-builder.png
+          test "$(gh api "$repo/pulls/164" --jq .head.ref)" = "$branch"
+          test "$(gh api "$repo/pulls/164" --jq .state)" = open
+          test "$(gh api "$repo/actions/runs/51618610542" --jq .conclusion)" = success
+          test "$(gh api "$repo/actions/runs/51616530080" --jq .head_sha)" = "$(gh api "$repo/pulls/164" --jq .head.sha)"
+          gh run download 51618610542 -n visual-baselines -D expected
+          gh run download 51616530080 -n visual-diffs -D actual
+          ref=$(find expected -path '*/phone/deck-builder.png')
+          got=$(find actual -path '*phone*/deck-builder-actual.png')
+          cmp "$ref" "$got"
+          file "$ref" | grep 'PNG image data, 390 x 848'
+          sha256sum "$ref" "$got"
+          old=$(gh api "$repo/contents/$path?ref=$branch" --jq .sha)
+          if [[ "$old" == "$(git hash-object "$ref")" ]]; then exit 0; fi
+          test "$old" = "$(gh api "$repo/contents/$path?ref=main" --jq .sha)"
+          base64 -w0 "$ref" > encoded
+          jq -n --arg branch "$branch" --arg sha "$old" --rawfile content encoded '{branch:$branch,sha:$sha,content:$content,message:"Refresh phone deck builder reference verified against main and PR 164"}' |
+            gh api --method PUT "$repo/contents/$path" --input - --jq .commit.html_url
