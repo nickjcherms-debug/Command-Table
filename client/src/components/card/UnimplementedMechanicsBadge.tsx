@@ -19,6 +19,7 @@ export interface UnimplementedMechanicsBadgeProps {
    * absent or empty, so no call site has to repeat the emptiness guard.
    */
   mechanics?: string[];
+  sourceName?: string;
   variant?: UnimplementedMechanicsBadgeVariant;
 }
 
@@ -42,12 +43,14 @@ const VARIANT_CLASSES: Record<UnimplementedMechanicsBadgeVariant, string> = {
  */
 export function UnimplementedMechanicsBadge({
   mechanics,
+  sourceName,
   variant = "overlay",
 }: UnimplementedMechanicsBadgeProps) {
   const { t } = useTranslation("game");
   if (!mechanics || mechanics.length === 0) return null;
 
-  const label = t("card.unimplemented", { mechanics: mechanics.join(", ") });
+  const warning = t("card.unimplemented", { mechanics: mechanics.join(", ") });
+  const label = sourceName ? `${sourceName} — ${warning}` : warning;
   return (
     <span
       className={`${VARIANT_CLASSES[variant]} bg-amber-500 font-bold text-black`}

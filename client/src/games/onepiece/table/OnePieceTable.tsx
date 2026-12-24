@@ -109,6 +109,8 @@ export function OnePieceTable({ view, names, cards, rejection, onAct, onAnswer, 
 
   const phase = known(PHASES, view.phase);
   const step = known(STEPS, battle?.step);
+  // A pending decision can advance before the battle snapshot does.
+  const battleStatus = prompt ? prompt.title : step && t(`match.battle.step.${step}`);
   const status = view.winner
     ? t(view.winner === me ? "match.status.won" : "match.status.lost")
     : view.ended
@@ -158,7 +160,7 @@ export function OnePieceTable({ view, names, cards, rejection, onAct, onAnswer, 
         <div data-testid={`hud-${player.seat}`} className={`${panel} w-fit max-w-full px-2 py-1 text-xs sm:px-3 sm:py-1.5 ${view.turnSeat === player.seat ? "border-(--m-accent)" : ""}`}>
           <strong className="block truncate text-sm">{names[player.seat]}</strong>
           {!mine && <span className="block">{t("match.hud.hand", { n: player.handCount })}</span>}
-          <span className="block">DON!! {player.don.active}/{player.don.active + player.don.rested}</span>
+          <span className="block">{t("match.hud.don", player.don)}</span>
           <Pips ready={player.don.active} total={player.don.active + player.don.rested} label={t("match.hud.don", player.don)} className="h-3 w-2.5 rounded-xs" />
         </div>
       </div>
@@ -208,7 +210,7 @@ export function OnePieceTable({ view, names, cards, rejection, onAct, onAnswer, 
           <span className="rounded-lg bg-(--m-accent) px-3 py-1 font-bold text-(--m-on-accent)">
             {t("match.battle.line", { attacker: nameOf(battle.attackerId), attack: battle.attackPower, defender: nameOf(battle.blockerId ?? battle.targetId), defense: battle.defensePower })}
             {battle.counter > 0 && ` · ${t("match.battle.counter", { n: battle.counter })}`}
-            {step && <span className="block text-xs font-semibold">{t(`match.battle.step.${step}`)}</span>}
+            {battleStatus && <span className="block text-xs font-semibold" aria-live="polite">{battleStatus}</span>}
           </span>
         )}
       </section>

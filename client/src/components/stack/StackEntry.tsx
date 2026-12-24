@@ -1004,7 +1004,7 @@ export function StackEntry({ entry, choiceObjectId = entry.id, groupedObjectIds,
           battlefield cards already surface this through CardImage; a spell is
           most consequential while it is on the stack about to resolve, so the
           same badge is shown here from the same engine-provided projection. */}
-      <UnimplementedMechanicsBadge mechanics={sourceObj?.unimplemented_mechanics} variant="corner" />
+      <UnimplementedMechanicsBadge sourceName={displaySourceName} mechanics={sourceObj?.unimplemented_mechanics} variant="corner" />
 
       {/* Badge: ×N coalesce count for engine-grouped mass triggers. */}
       {groupCount > 1 && (

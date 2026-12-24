@@ -821,7 +821,7 @@ describe("StackEntry", () => {
 
     const badge = screen.getByTestId("unimplemented-mechanics-badge");
     expect(badge).toBeInTheDocument();
-    expect(badge).toHaveAttribute("title", "Unimplemented: cascade");
+    expect(badge).toHaveAttribute("title", "Bloodghast — Unimplemented: cascade");
   });
 
   it("shows no warning for a fully-supported spell on the stack", () => {
