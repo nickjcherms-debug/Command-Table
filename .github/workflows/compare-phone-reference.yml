@@ -29,7 +29,16 @@ jobs:
           gh run download 51616530080 -n visual-diffs -D actual
           ref=$(find expected -path '*/phone/deck-builder.png')
           got=$(find actual -path '*phone*/deck-builder-actual.png')
-          cmp "$ref" "$got"
+          /usr/bin/python3 -c 'import PIL' || (sudo apt-get update -qq && sudo apt-get install -y python3-pil)
+          /usr/bin/python3 - "$ref" "$got" <<'PY'
+          from PIL import Image, ImageChops
+          import sys
+          images = [Image.open(p).convert("RGBA") for p in sys.argv[1:]]
+          assert all(im.size == (390,848) for im in images)
+          print("Channel differences", [c.getbbox() for c in ImageChops.difference(*images).split()])
+          print("Changed pixels", sum(a!=b for a,b in zip(*[im.getdata() for im in images])))
+          assert images[0].tobytes() == images[1].tobytes()
+          PY
           file "$ref" | grep 'PNG image data, 390 x 848'
           sha256sum "$ref" "$got"
           old=$(gh api "$repo/contents/$path?ref=$branch" --jq .sha)
