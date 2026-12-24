@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { playCard } from "./card-play.mjs";
+import { adapters, playCard } from "./card-play.mjs";
 
 /** A stand-in engine: the watched match plays as told, the control match finishes unless told otherwise. */
 function fake({ played = false, effects = [], throws, controlOk = true, cardId = "id-1" }) {
@@ -58,4 +58,16 @@ test("a stalled watched match fails when its control match finishes", async () =
   adapter.match = (engine, opts) => (opts.watch ? { winner: null, stalled: true, watched: { played: true, effects: ["x"] } } : base(engine, opts));
   const r = await playCard(adapter, "X", { seeds: 1 });
   assert.deepEqual([r.status, r.level], ["fail", 1]);
+});
+
+test("no legal test deck is look, not fail", async () => {
+  const adapter = fake({ played: true, effects: ["x"] });
+  adapter.deckFor = () => { throw new Error("no legal test deck: off colour"); };
+  const r = await playCard(adapter, "X", { seeds: 1 });
+  assert.deepEqual([r.status, r.error], ["look", "no legal test deck: off colour"]);
+});
+
+test("a game with no adapter yet is look", async () => {
+  const r = await playCard(adapters.digimon, "Agumon", { seeds: 1 });
+  assert.deepEqual([r.status, r.error], ["look", "no play adapter for Digimon yet"]);
 });
