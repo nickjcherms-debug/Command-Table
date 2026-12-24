@@ -43,6 +43,8 @@
   },
   "hud": {
     "deciding": "deciding…",
+    "resourceReady": "Ready",
+    "resourceRested": "Rested",
     "shieldsLabel": "{{n}} shields",
     "resources": "Resources {{n}} · Resource deck {{deck}}"
   },
