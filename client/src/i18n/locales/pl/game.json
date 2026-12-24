@@ -3305,5 +3305,15 @@
       "body": "Zaimportuj listę, sprawdź jej legalność i zapisz ją."
     },
     "soon": "Wkrótce"
+  },
+  "hudMenu": {
+    "menu": "Menu gry",
+    "gameSettings": "Ta gra",
+    "allSettings": "Wszystkie ustawienia…",
+    "concede": "Poddaj się",
+    "confirmConcede": "Poddać się? Dotknij ponownie",
+    "mainMenu": "Menu główne",
+    "layoutClassic": "Klasyczny stół",
+    "layoutArcana": "Stół Arcana"
   }
 }

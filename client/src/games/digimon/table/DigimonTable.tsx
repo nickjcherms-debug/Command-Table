@@ -10,7 +10,7 @@ import { CardFace } from "./CardFace";
 import { eventLine, type LogLine } from "./eventText";
 import { SeatPrompt } from "./Prompts";
 import { useImmersiveMatch } from "../../shared/hud/hudStore";
-import { EdgeDrawer, HudDock, TuckedHand } from "../../shared/hud/MatchHud";
+import { EdgeDrawer, GameHudMenu, HudDock, TuckedHand } from "../../shared/hud/MatchHud";
 import { MatchScene } from "../../shared/table/MatchScene";
 import { ActionDock, primaryButton, quietButton } from "../../shared/table/tableKit";
 import { useHubTableLayout } from "../../shared/useHubTableLayout";
@@ -394,23 +394,26 @@ export function DigimonTable(props: DigimonTableProps) {
                 <button type="button" className={primary} onClick={() => act({ type: "endPhase" })}>{t("table.endTurn")}</button>
               )}
             </div>
-          <div className="flex flex-wrap gap-2 border-t border-white/10 pt-3">
-            {!arcana && <button type="button" className="min-h-10 rounded border border-[var(--d-1f6b45,#1f6b45)] px-3 text-sm" aria-pressed={statsOpen} onClick={() => setStatsOpen((open) => !open)}>
-              {t("table.playerInfo")}
-            </button>}
-            <button type="button" className="min-h-10 rounded border border-[var(--d-1f6b45,#1f6b45)] px-3 text-sm" aria-pressed={arcana} onClick={toggleLayout}>
+        </div>
+      </HudDock>
+
+      <GameHudMenu
+        options={
+          <>
+            {!arcana && (
+              <button type="button" aria-pressed={statsOpen} onClick={() => setStatsOpen((open) => !open)}>
+                {t("table.playerInfo")}
+              </button>
+            )}
+            <button type="button" aria-pressed={arcana} onClick={toggleLayout}>
               {arcana ? t("table.layoutClassic") : t("table.layoutArcana")}
             </button>
             {props.menu}
-            {!view.gameOver && (
-              <button type="button" className="min-h-10 rounded border border-[#e5483d] px-3 text-sm text-[var(--d-ffb3ad,#ffb3ad)]" onClick={() => submit({ type: "surrender" })}>
-                {t("table.surrender")}
-              </button>
-            )}
-            <button type="button" className="min-h-10 rounded border border-[var(--d-1f6b45,#1f6b45)] px-3 text-sm" onClick={props.onLeave}>{t("table.leave")}</button>
-          </div>
-        </div>
-      </HudDock>
+          </>
+        }
+        onConcede={view.gameOver ? undefined : () => submit({ type: "surrender" })}
+        onMainMenu={props.onLeave}
+      />
 
       <EdgeDrawer label={t("table.log")} closeLabel={t("table.close")}>
         <GameLog lines={logLines} label={t("table.log")} seat={seat} />
@@ -420,7 +423,7 @@ export function DigimonTable(props: DigimonTableProps) {
         <button
           type="button"
           onClick={() => setSheetOpen(true)}
-          className="fixed left-2 top-2 z-30 max-w-[50vw] truncate rounded-full border border-[var(--d-39ff88,#39ff88)] bg-[var(--d-06110c,#06110c)]/95 px-3 py-1.5 text-xs text-[var(--d-d9ffe9,#d9ffe9)]"
+          className="fixed left-16 top-3 z-30 max-w-[50vw] truncate rounded-full border border-[var(--d-39ff88,#39ff88)] bg-[var(--d-06110c,#06110c)]/95 px-3 py-1.5 text-xs text-[var(--d-d9ffe9,#d9ffe9)]"
         >
           ⓘ {inspectInfo.name}
         </button>

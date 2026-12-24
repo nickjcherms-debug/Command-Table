@@ -3305,5 +3305,15 @@
       "body": "Import a list, check it's legal and keep it for later."
     },
     "soon": "Coming soon"
+  },
+  "hudMenu": {
+    "menu": "Game menu",
+    "gameSettings": "This game",
+    "allSettings": "All settings…",
+    "concede": "Concede",
+    "confirmConcede": "Concede? Tap again",
+    "mainMenu": "Main menu",
+    "layoutClassic": "Use the classic table",
+    "layoutArcana": "Use the Arcana table"
   }
 }

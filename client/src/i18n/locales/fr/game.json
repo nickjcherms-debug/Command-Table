@@ -3305,5 +3305,15 @@
       "body": "Importez une liste, vérifiez qu'elle est légale et gardez-la."
     },
     "soon": "Bientôt"
+  },
+  "hudMenu": {
+    "menu": "Menu de partie",
+    "gameSettings": "Ce jeu",
+    "allSettings": "Tous les réglages…",
+    "concede": "Abandonner",
+    "confirmConcede": "Abandonner ? Touchez encore",
+    "mainMenu": "Menu principal",
+    "layoutClassic": "Table classique",
+    "layoutArcana": "Table Arcana"
   }
 }

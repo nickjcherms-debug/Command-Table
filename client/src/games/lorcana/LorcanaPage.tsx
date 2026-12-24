@@ -13,6 +13,8 @@ import { GameEmblem } from "../../components/brand/Emblems";
 import { GameLoading } from "../../components/chrome/GameLoading";
 import { GameShell } from "../../components/chrome/GameShell";
 import { GameReportButton } from "../shared/report/GameReportButton";
+import { GameHudMenu } from "../shared/hud/MatchHud";
+import { useHubTableLayout } from "../shared/useHubTableLayout";
 import { GameStartPage, StartBack, type StartChoice } from "../shared/start/GameStartPage";
 import { reportableCards } from "../shared/report/reportableCards";
 
@@ -50,6 +52,8 @@ export function LorcanaPage() {
   const [setup, setSetup] = useState<Setup | null>(null);
   // null: the start page; otherwise the way to play the player picked there.
   const [stage, setStage] = useState<StartChoice | null>(null);
+  const { arcana, toggle: toggleLayout } = useHubTableLayout();
+  const { t: tGame } = useTranslation("game");
   const [playing, setPlaying] = useState(false);
   const [shownSeat, setShownSeat] = useState<Seat>("player_one");
   const [handoffTo, setHandoffTo] = useState<Seat | null>(null);
@@ -138,20 +142,28 @@ export function LorcanaPage() {
   return (
     <GameShell>
     <div className="flex-1 bg-[#13204a] text-[#f4ecd6]">
-      <header className="flex min-h-14 items-center justify-between gap-3 border-b border-[#e8c46a]/30 px-4">
+      {!playing && (
+        <header className="flex min-h-14 items-center justify-between gap-3 border-b border-[#e8c46a]/30 px-4">
         <h1 className="inline-flex items-center gap-3 font-['Cormorant_Garamond'] text-2xl font-semibold italic text-[#f3d993]">
           <GameEmblem game="lorcana" size={36} />
           Disney Lorcana <span className="align-middle text-xs not-italic text-[#f4ecd6]/70">{t("preview")}</span>
         </h1>
-        {playing ? (
-          <div className="flex items-center gap-3">
-            <GameReportButton game="lorcana" cards={reportCards} className="text-[13px]" />
-            <button type="button" onClick={() => void leave()} className="min-h-11 text-sm text-[#f3d993] hover:text-white">{t("leave")}</button>
-          </div>
-        ) : (
-          <span className="w-12" />
-        )}
-      </header>
+        <span className="w-12" />
+        </header>
+      )}
+      {playing && (
+        <GameHudMenu
+          options=<>
+              <button type="button" onClick={toggleLayout}>{tGame(arcana ? "hudMenu.layoutClassic" : "hudMenu.layoutArcana")}</button>
+              <GameReportButton game="lorcana" cards={reportCards} className="hover:bg-white/10" />
+            </>
+          onConcede={setup?.mode !== "online" && view ? () => engine.concede(shownSeat) : undefined}
+          onMainMenu={() => {
+            void leave();
+            setStage(null);
+          }}
+        />
+      )}
 
       {engine.status === "error" && (
         <p role="alert" className="mx-auto mt-8 max-w-xl rounded bg-red-900/60 p-4">{t("engineError", { error: engine.error })}</p>

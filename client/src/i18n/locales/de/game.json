@@ -3305,5 +3305,15 @@
       "body": "Liste importieren, auf Legalität prüfen und speichern."
     },
     "soon": "Bald verfügbar"
+  },
+  "hudMenu": {
+    "menu": "Spielmenü",
+    "gameSettings": "Dieses Spiel",
+    "allSettings": "Alle Einstellungen…",
+    "concede": "Aufgeben",
+    "confirmConcede": "Aufgeben? Nochmal tippen",
+    "mainMenu": "Hauptmenü",
+    "layoutClassic": "Klassischen Tisch nutzen",
+    "layoutArcana": "Arcana-Tisch nutzen"
   }
 }
