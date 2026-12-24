@@ -141,7 +141,8 @@ function DecisionPrompt({
   const options = decision.options ?? {};
   const respond = (response: DecisionResponse) => submit(respondWith(decision, response));
   const title = decision.promptText || t("title");
-  const effectText = options.effectText;
+  const sourceCard = decision.sourceCardId ? cards[decision.sourceCardId] : undefined;
+  const effectText = options.effectText || (decision.kind === "selectCards" ? sourceCard?.effectText : undefined);
 
   switch (decision.kind) {
     case "optional":
@@ -180,9 +181,16 @@ function DecisionPrompt({
             {shown.map((id) => {
               const card = index.get(id);
               const selectable = candidates.has(id);
+              const info = card?.cardId ? cards[card.cardId] : undefined;
               return (
                 <button key={id} type="button" disabled={!selectable} onClick={() => toggle(id)} className="rounded disabled:opacity-35" aria-pressed={picked.includes(id)}>
-                  <CardFace info={cards[card?.cardId ?? ""]} faceDown={!card?.cardId} width={74} highlighted={picked.includes(id)} />
+                  <CardFace info={info} faceDown={!card?.cardId} width={74} highlighted={picked.includes(id)} />
+                  {info && (
+                    <span className="block max-w-24 break-words text-xs">
+                      {info.name}
+                      <span className="block font-semibold">{info.types.join(" · ")}</span>
+                    </span>
+                  )}
                 </button>
               );
             })}
