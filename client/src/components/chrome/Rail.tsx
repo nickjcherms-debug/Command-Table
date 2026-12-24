@@ -1,15 +1,14 @@
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router";
 
-import { BuildBadge } from "./BuildBadge";
 import { activeNavKey, navItemsFor } from "./navItems";
 import { usePreferencesStore } from "../../stores/preferencesStore";
 
 /**
  * Desktop navigation bar (≥820px) — the "Arcana" top bar. Logo + wordmark, the
  * primary destinations (each a grimoire name over its plain word), then the
- * version chip. Settings (with What's New inside it) is the medallion in the
- * ChromeControls cluster. Sticky at the top of the document and
+ * Settings medallion in the ChromeControls cluster (What's New and the version
+ * live inside Settings). Sticky at the top of the document and
  * exactly `--shell-top-bar` tall, so the deck builder's fixed-height shell can
  * subtract it. The right padding (`--shell-chrome-reserve`) keeps everything
  * clear of the fixed ChromeControls cluster in the top-right corner. Hidden
@@ -73,12 +72,6 @@ export function Rail() {
         })}
       </div>
 
-      <div className="flex shrink-0 items-center gap-2">
-        {/* The version chip yields its space to the destinations below lg. */}
-        <div className="hidden lg:block">
-          <BuildBadge compact />
-        </div>
-      </div>
     </nav>
   );
 }

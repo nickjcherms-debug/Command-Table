@@ -71,6 +71,7 @@ import { LlmOpponentsSection } from "./LlmOpponentsSection.tsx";
 
 import { TroubleshootingDialog } from "../help/TroubleshootingDialog";
 import { WhatsNewNavIcon } from "../chrome/navIcons";
+import { BuildBadge } from "../chrome/BuildBadge";
 
 export type SettingsHighlight = "board-background";
 
@@ -459,6 +460,7 @@ export function PreferencesModal({
                 )}
               </nav>
               <button ref={troubleshootingButtonRef} type="button" onClick={() => setTroubleshootingOpen(true)} className="mt-2 min-h-11 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-200 hover:bg-white/10 active:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">{t("common:troubleshooting.title")}</button>
+              <BuildBadge compact className="mt-3 self-start" />
               <div className="hidden shrink-0 border-t border-white/5 pt-6 pb-8 md:block">
                 <ResetAllFooter resetAllPreferences={resetAllPreferences} />
               </div>
