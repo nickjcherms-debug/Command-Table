@@ -94,3 +94,35 @@ fn filler_cards_are_supported() {
         );
     }
 }
+
+mod level_two {
+    use super::*;
+    use phase_ai::card_play::effects::{expected_deltas, Delta};
+
+    #[test]
+    fn lightning_bolt_expects_damage() {
+        let face = db()
+            .get_face_by_name("Lightning Bolt")
+            .expect("Lightning Bolt");
+        let (expected, unjudged) = expected_deltas(face);
+        assert!(expected.contains(&Delta::DamageDealt), "{expected:?}");
+        assert!(unjudged.is_empty(), "{unjudged:?}");
+    }
+
+    #[test]
+    fn divination_draw_observed_passes() {
+        let result = play_card(db(), "Divination", &quick());
+        assert_eq!(result.status, Status::Pass, "{result:?}");
+    }
+
+    #[test]
+    fn creature_with_a_trigger_is_unjudged() {
+        // Its "enters" trigger has no level-2 judgement: the clause is listed, so the card can only be a look.
+        let face = db()
+            .get_face_by_name("Elvish Visionary")
+            .expect("Elvish Visionary");
+        let (expected, unjudged) = expected_deltas(face);
+        assert!(expected.contains(&Delta::EnteredBattlefield));
+        assert!(!unjudged.is_empty());
+    }
+}

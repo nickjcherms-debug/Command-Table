@@ -5,6 +5,7 @@
 //! engine and the AI.
 
 pub mod deck;
+pub mod effects;
 
 use std::collections::{HashMap, HashSet};
 use std::panic::{catch_unwind, AssertUnwindSafe};
@@ -26,6 +27,9 @@ use crate::config::{create_config_for_players, AiDifficulty, Platform};
 use crate::session::AiSession;
 
 use deck::{test_deck, DeckError};
+use effects::{expected_deltas, observed_deltas, Resolution};
+use engine::game::coverage::audit_card_lines;
+use engine::types::identifiers::ObjectId;
 
 /// The same action budget `ai-duel` gives one game.
 pub const MAX_TOTAL_ACTIONS: usize = 10_000;
@@ -72,6 +76,7 @@ impl Default for PlayOptions {
 struct GameReport {
     played: bool,
     snapshot: Option<PathBuf>,
+    resolutions: Vec<Resolution>,
 }
 
 impl CardResult {
@@ -108,6 +113,7 @@ pub fn play_card(db: &CardDatabase, card: &str, opts: &PlayOptions) -> CardResul
     let payload = resolve_deck_list(db, &ComboTable::default(), &list);
 
     let mut result = CardResult::new(card, Status::Look);
+    let mut resolutions = Vec::new();
     for &seed in &opts.seeds {
         result.games += 1;
         let game = catch_unwind(AssertUnwindSafe(|| {
@@ -128,9 +134,54 @@ pub fn play_card(db: &CardDatabase, card: &str, opts: &PlayOptions) -> CardResul
         if result.snapshot.is_none() {
             result.snapshot = report.snapshot;
         }
+        resolutions.extend(report.resolutions);
     }
     if result.status == Status::Look {
         result.error = Some("never played in any game".into());
+        return result;
+    }
+    level_two(db, card, result, &resolutions)
+}
+
+/// Level 2: the engine's reading against the card's text (the semantic audit),
+/// then each resolution against the changes the parsed effects declare.
+fn level_two(
+    db: &CardDatabase,
+    card: &str,
+    mut result: CardResult,
+    resolutions: &[Resolution],
+) -> CardResult {
+    let Some(face) = db.get_face_by_name(card) else {
+        return result;
+    };
+    if let Some(text) = face.oracle_text.as_deref().filter(|t| !t.is_empty()) {
+        if let Some(finding) = audit_card_lines(text, face).first() {
+            let seed = result.seed.unwrap_or_default();
+            return fail(
+                result,
+                2,
+                seed,
+                format!("the engine reads the card differently from its text: {finding:?}"),
+            );
+        }
+    }
+    let (expected, unjudged) = expected_deltas(face);
+    let judged: Vec<_> = resolutions.iter().filter(|r| !r.countered).collect();
+    if judged.is_empty() {
+        result.status = Status::Look;
+        result.error = Some("every cast of the card was countered".into());
+    } else if !judged.iter().any(|r| expected.is_subset(&r.observed)) {
+        let seed = result.seed.unwrap_or_default();
+        let seen = &judged[0].observed;
+        return fail(
+            result,
+            2,
+            seed,
+            format!("expected {expected:?} when it resolved, saw {seen:?}"),
+        );
+    } else if !unjudged.is_empty() {
+        result.status = Status::Look;
+        result.error = Some(format!("not judged by the check: {}", unjudged.join("; ")));
     }
     result
 }
@@ -183,7 +234,10 @@ fn play_game(
     let mut report = GameReport {
         played: false,
         snapshot: None,
+        resolutions: Vec::new(),
     };
+    // The card on the stack, and what has happened since it was cast.
+    let mut pending: Option<(ObjectId, Resolution)> = None;
     let mut actions = 0;
 
     loop {
@@ -201,19 +255,52 @@ fn play_game(
             };
         }
         for result in &run {
-            report.played |= result.events.iter().any(|event| match event {
-                GameEvent::ZoneChanged {
-                    object_id,
-                    from,
-                    to,
-                    ..
-                } => {
-                    *from == Some(Zone::Hand)
-                        && matches!(to, Zone::Stack | Zone::Battlefield)
-                        && object_named(&result.state, object_id, card)
+            if let Some((_, resolution)) = &mut pending {
+                resolution.observed.extend(observed_deltas(&result.events));
+            }
+            for event in &result.events {
+                match event {
+                    GameEvent::ZoneChanged {
+                        object_id,
+                        from,
+                        to,
+                        ..
+                    } if *from == Some(Zone::Hand)
+                        && object_named(&result.state, object_id, card) =>
+                    {
+                        match to {
+                            Zone::Stack => {
+                                report.played = true;
+                                pending = Some((*object_id, Resolution::default()));
+                            }
+                            // A land played, or a permanent put straight onto the battlefield.
+                            Zone::Battlefield => {
+                                report.played = true;
+                                report.resolutions.push(Resolution {
+                                    observed: observed_deltas(&result.events),
+                                    countered: false,
+                                });
+                            }
+                            _ => {}
+                        }
+                    }
+                    GameEvent::SpellCountered { object_id, .. } => {
+                        if let Some((id, resolution)) = &mut pending {
+                            resolution.countered |= id == object_id;
+                        }
+                    }
+                    GameEvent::ZoneChanged {
+                        object_id,
+                        from: Some(Zone::Stack),
+                        ..
+                    } if pending.as_ref().is_some_and(|(id, _)| id == object_id) => {
+                        if let Some((_, resolution)) = pending.take() {
+                            report.resolutions.push(resolution);
+                        }
+                    }
+                    _ => {}
                 }
-                _ => false,
-            });
+            }
         }
         actions += run.len();
         if actions >= opts.max_actions {
