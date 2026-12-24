@@ -1,6 +1,6 @@
 import { useEffect, useState, type RefObject } from "react";
 
-type Preview = { name: string; text: string; image?: string; right: boolean };
+type Preview = { name: string; text: string; image?: string; digimon: boolean; right: boolean };
 
 // Only face-up renderers opt in. Never query the card database or inspect the other seat.
 function face(target: EventTarget | null) {
@@ -41,6 +41,7 @@ export function CardLens({ table }: { table: RefObject<HTMLDivElement | null> })
         const rect = card.getBoundingClientRect();
         const art = card.querySelector("img");
         setPreview({
+          digimon: root.dataset.scene === "digimon",
           name: card.dataset.lensName,
           text: card.dataset.lensText ?? "",
           image: art?.currentSrc || art?.src,
@@ -51,8 +52,17 @@ export function CardLens({ table }: { table: RefObject<HTMLDivElement | null> })
     const leave = (event: PointerEvent | FocusEvent) => {
       if (active && face(event.relatedTarget) !== active) clear();
     };
+    const scrollRules = (event: WheelEvent) => {
+      if (root.dataset.scene !== "digimon" || !active || face(event.target) !== active || event.ctrlKey || !event.deltaY) return;
+      const rules = root.querySelector<HTMLElement>("[data-zoom-rules]");
+      if (!rules || rules.scrollHeight <= rules.clientHeight) return;
+      event.preventDefault();
+      event.stopPropagation();
+      rules.scrollTop += event.deltaY * (event.deltaMode === 1 ? 18 : 1);
+    };
     const press = () => { pointerFocus = true; clear(); };
     const escape = (event: KeyboardEvent) => { pointerFocus = false; if (event.key === "Escape") clear(); };
+    root.addEventListener("wheel", scrollRules, { passive: false, capture: true });
     root.addEventListener("pointerover", show);
     root.addEventListener("pointerout", leave);
     root.addEventListener("focusin", show);
@@ -60,10 +70,14 @@ export function CardLens({ table }: { table: RefObject<HTMLDivElement | null> })
     root.addEventListener("pointerdown", press, true);
     window.addEventListener("keydown", escape);
     window.addEventListener("blur", clear);
-    window.addEventListener("scroll", clear, true);
+    const onScroll = (event: Event) => {
+      if (!(event.target instanceof Element && event.target.hasAttribute("data-zoom-rules"))) clear();
+    };
+    window.addEventListener("scroll", onScroll, true);
     return () => {
       observer.disconnect();
       window.clearTimeout(timer);
+      root.removeEventListener("wheel", scrollRules, true);
       root.removeEventListener("pointerover", show);
       root.removeEventListener("pointerout", leave);
       root.removeEventListener("focusin", show);
@@ -71,11 +85,30 @@ export function CardLens({ table }: { table: RefObject<HTMLDivElement | null> })
       root.removeEventListener("pointerdown", press, true);
       window.removeEventListener("keydown", escape);
       window.removeEventListener("blur", clear);
-      window.removeEventListener("scroll", clear, true);
+      window.removeEventListener("scroll", onScroll, true);
     };
   }, [table]);
 
   if (!preview) return null;
+  if (preview.digimon) {
+    return (
+      <aside
+        aria-hidden="true"
+        data-testid="card-lens"
+        className={`pointer-events-none fixed top-1/2 z-[70] flex max-h-[92dvh] w-[min(38rem,47vw)] -translate-y-1/2 gap-4 overflow-hidden rounded-2xl border border-(--m-accent) bg-(--m-panel) p-4 text-(--m-ink) shadow-2xl max-lg:flex-col ${preview.right ? "right-3" : "left-3"}`}
+      >
+        {preview.image && (
+          <img key={preview.image} src={preview.image} alt="" referrerPolicy="no-referrer"
+            className="max-h-[80dvh] w-[46%] shrink-0 self-center rounded-lg object-contain max-lg:max-h-[40dvh] max-lg:w-full"
+            onError={(event) => { event.currentTarget.hidden = true; }} />
+        )}
+        <div data-zoom-rules="" className="min-h-0 min-w-0 overflow-y-auto text-left">
+          <strong className="text-lg leading-tight text-(--m-accent)">{preview.name}</strong>
+          {preview.text && <p className="mt-2 whitespace-pre-line text-sm leading-relaxed">{preview.text}</p>}
+        </div>
+      </aside>
+    );
+  }
   return (
     <aside aria-hidden="true" data-testid="card-lens" className={`pointer-events-none fixed top-1/2 z-[70] flex max-h-[88dvh] w-[min(21rem,44vw)] -translate-y-1/2 flex-col gap-2 overflow-hidden rounded-2xl border border-(--m-accent) bg-(--m-panel) p-3 text-(--m-ink) shadow-2xl ${preview.right ? "right-3" : "left-3"}`}>
       {preview.image && <img key={preview.image} src={preview.image} alt="" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.hidden = true; }} className="mx-auto max-h-[48dvh] min-h-0 rounded-lg object-contain" />}
