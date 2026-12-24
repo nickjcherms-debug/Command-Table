@@ -150,7 +150,7 @@ it("replaces the active board's custom sleeve when it is deleted in game Setting
     await user.click(screen.getByRole("button", { name: "Game menu" }));
     await user.click(screen.getByRole("button", { name: "Settings" }));
     const settings = within(screen.getByRole("dialog", { name: "Settings" }));
-    await user.click(settings.getByRole("button", { name: "Data" }));
+    await user.click(settings.getByRole("button", { name: "Account & data" }));
     await user.click(await settings.findByRole("button", { name: "Delete board-sleeve" }));
     const confirm = within(screen.getByRole("alertdialog", { name: "Delete custom sleeve?" }));
     await user.click(confirm.getByRole("button", { name: "Delete board-sleeve" }));

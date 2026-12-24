@@ -252,6 +252,8 @@ beforeEach(() => {
   observation.textures.length = 0;
   observation.deaths.length = 0;
   localStorage.clear();
+  // Owner card art is an advanced setting; show advanced so its toggle is reachable.
+  localStorage.setItem("ct.settings.advanced", "1");
 });
 afterEach(() => {
   cleanup();
