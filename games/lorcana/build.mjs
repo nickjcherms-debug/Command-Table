@@ -314,9 +314,12 @@ function checkChoices(engine) {
       if (answer.picks?.length > 1) refused("a repeated card", session.choose(seat, choice.id, { picks: answer.picks.map(() => answer.picks[0]) }, view.stateId));
       const result = session.choose(seat, choice.id, answer, view.stateId);
       if (!result.success) throw new Error(`choices: an offered answer was refused: ${result.error} ${JSON.stringify(choice)}`);
-      const after = engine.seatView(session, seat).players[seat];
+      const players = engine.seatView(session, seat).players;
+      const after = players[seat];
       const has = (zone, ids) => ids.every((id) => after[zone].some((card) => card.id === id));
-      if (choice.kind === "discard" && !has("discard", answer.picks)) throw new Error("choices: other cards were discarded");
+      // A discard can be the opponent's ("discards a card of your choice"), so look in every discard pile.
+      const discarded = (ids) => ids.every((id) => engine.SEATS.some((s) => players[s].discard.some((card) => card.id === id)));
+      if (choice.kind === "discard" && !discarded(answer.picks)) throw new Error("choices: other cards were discarded");
       const toHand = choice.looked?.places.find((place) => place.zone === "hand");
       if (toHand && !has("hand", answer.places.find((place) => place.id === toHand.id).cardIds)) throw new Error("choices: the chosen card is not in hand");
       seen.add(choice.kind);
