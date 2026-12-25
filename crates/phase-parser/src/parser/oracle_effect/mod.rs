@@ -110,13 +110,14 @@ use super::oracle_quantity::{
 };
 use super::oracle_target::{
     exiled_caused_tracked_set, history_clause_subject, parse_anaphoric_target_ref,
-    parse_block_history_clause, parse_definite_anaphor, parse_definite_parent_reference,
-    parse_event_context_ref, parse_exiled_card_anaphor, parse_fight_target,
-    parse_parent_target_controller_population, parse_return_target_with_syntax, parse_target,
-    parse_target_with_ctx, parse_target_with_disjunctive_restriction, parse_type_phrase_folding,
-    parse_type_phrase_folding_with_ctx, population_drops_block_history_clause,
-    resolve_demonstrative_target, resolve_singular_exiled_card_target, strip_block_history_clauses,
-    unique_slot_for_anaphor, AnaphorNoun, AnaphorZoneClass, DefiniteAnaphor, TargetSyntax,
+    parse_block_history_clause, parse_cost_paid_object_reference, parse_definite_anaphor,
+    parse_definite_parent_reference, parse_event_context_ref, parse_exiled_card_anaphor,
+    parse_fight_target, parse_parent_target_controller_population, parse_return_target_with_syntax,
+    parse_target, parse_target_with_ctx, parse_target_with_disjunctive_restriction,
+    parse_type_phrase_folding, parse_type_phrase_folding_with_ctx,
+    population_drops_block_history_clause, resolve_demonstrative_target,
+    resolve_singular_exiled_card_target, strip_block_history_clauses, unique_slot_for_anaphor,
+    AnaphorNoun, AnaphorZoneClass, DefiniteAnaphor, TargetSyntax,
 };
 use super::oracle_util::{
     contains_possessive, first_sentence, has_unconsumed_conditional, parse_count_expr,
@@ -27262,6 +27263,27 @@ fn try_split_targeted_compound(text: &str, ctx: &mut ParseContext) -> Option<Par
             let reparsed = parse_imperative_effect(&reparsed_text, &mut continuation_ctx);
             if !matches!(reparsed.effect, Effect::Unimplemented { .. }) {
                 sub_clause = reparsed;
+                shares_primary_verb = true;
+            }
+        }
+    }
+
+    // CR 608.2c + CR 608.2k: a verbless cost-paid-object conjunct ("return that
+    // card and the sacrificed card to the battlefield under your control",
+    // Rescue from the Underworld) is a further object of the primary's one
+    // instruction. The destination and control clause were consumed with the
+    // primary, so re-heading the bare verb would lose them; reuse the primary
+    // effect whole and swap only its object.
+    if matches!(sub_clause.effect, Effect::Unimplemented { .. }) {
+        let mut object_ref = all_consuming(terminated(
+            |i| parse_cost_paid_object_reference(i, &continuation_ctx),
+            opt(tag::<_, _, OracleError<'_>>(".")),
+        ));
+        if let Ok((_, filter)) = object_ref.parse(sub_lower.as_str()) {
+            let mut effect = primary_effect.clone();
+            if let Some(target) = effect.target_filter_mut() {
+                *target = filter;
+                sub_clause = crate::parser::oracle_ir::ast::parsed_clause(effect);
                 shares_primary_verb = true;
             }
         }
