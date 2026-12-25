@@ -61,11 +61,30 @@ export function handCardActions(view: SeatView, seat: Seat, card: CardView, name
       intent: { type: "playCard", instanceId: card.instanceId },
     });
   }
-  for (const route of card.digivolveRoutes ?? []) {
+  const routes = card.digivolveRoutes ?? [];
+  const seen = new Set<string>();
+  for (const route of routes) {
     const alternate = route.alternateRequirementIndex >= 0;
+    const id = `digivolve:${card.instanceId}:${route.permanentId}:${route.alternateRequirementIndex}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const name = permanentName(view, route.permanentId, nameOf);
+    const cost = Math.max(route.projectedCost, 0);
+    const peers = routes.filter((other) =>
+      Math.max(other.projectedCost, 0) === cost && permanentName(view, other.permanentId, nameOf) === name,
+    );
+    let onto = name;
+    if (peers.some((other) => other.permanentId !== route.permanentId)) {
+      const owner = view.players[seat]!;
+      const slot = owner.battleArea.findIndex((p) => p.permanentId === route.permanentId);
+      onto += slot >= 0 ? ` · #${slot + 1}` : " · Raising";
+    }
+    if (peers.some((other) => other.permanentId === route.permanentId && other.alternateRequirementIndex !== route.alternateRequirementIndex)) {
+      onto += alternate ? ` · Alt ${route.alternateRequirementIndex + 1}` : " · Standard";
+    }
     actions.push({
-      id: `digivolve:${card.instanceId}:${route.permanentId}:${route.alternateRequirementIndex}`,
-      label: { key: "digivolve", cost: Math.max(route.projectedCost, 0), onto: permanentName(view, route.permanentId, nameOf) },
+      id,
+      label: { key: "digivolve", cost, onto },
       intent: {
         type: "digivolve",
         permanentId: route.permanentId,
