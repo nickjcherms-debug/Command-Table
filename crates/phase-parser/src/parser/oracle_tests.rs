@@ -43486,3 +43486,137 @@ fn return_that_card_and_the_sacrificed_card_returns_both() {
         );
     }
 }
+
+/// The first `PreventDamage` in a card's abilities (descending into chains).
+fn first_prevent_damage(parsed: &ParsedAbilities) -> Option<Effect> {
+    let mut effects = Vec::new();
+    for ability in &parsed.abilities {
+        chain_effects(ability, &mut effects);
+    }
+    effects
+        .into_iter()
+        .find(|e| matches!(e, Effect::PreventDamage { .. }))
+}
+
+/// CR 609.7 + CR 609.7a + CR 609.7b: every "a [qualified] source of your choice"
+/// prevention shield keeps the chosen-source restriction. Before this family
+/// fix the clause parsed to a shield on ALL damage (or, for Invulnerability, a
+/// static replacement), silently dropping the source choice.
+#[test]
+fn source_of_your_choice_prevention_keeps_the_chosen_source() {
+    struct Case {
+        name: &'static str,
+        text: &'static str,
+        types: &'static [&'static str],
+        recipient: TargetFilter,
+        amount: PreventionAmount,
+        /// Debug substrings the chosen-source qualifier must carry; empty = bare.
+        qualifier: &'static [&'static str],
+    }
+    let cases = [
+        Case {
+            name: "Invulnerability",
+            text: "Buyback {3} (You may pay an additional {3} as you cast this spell. If you do, put this card into your hand as it resolves.)\nThe next time a source of your choice would deal damage to you this turn, prevent that damage.",
+            types: &["Instant"],
+            recipient: TargetFilter::Controller,
+            amount: PreventionAmount::All,
+            qualifier: &[],
+        },
+        Case {
+            name: "Story Circle",
+            text: "As this enchantment enters, choose a color.\n{W}: The next time a source of your choice of the chosen color would deal damage to you this turn, prevent that damage.",
+            types: &["Enchantment"],
+            recipient: TargetFilter::Controller,
+            amount: PreventionAmount::All,
+            qualifier: &["IsChosenColor"],
+        },
+        Case {
+            name: "Greater Realm of Preservation",
+            text: "{1}{W}: The next time a black or red source of your choice would deal damage to you this turn, prevent that damage.",
+            types: &["Enchantment"],
+            recipient: TargetFilter::Controller,
+            amount: PreventionAmount::All,
+            qualifier: &["Black", "Red"],
+        },
+        Case {
+            name: "Healing Grace",
+            text: "Prevent the next 3 damage that would be dealt to any target this turn by a source of your choice. You gain 3 life.",
+            types: &["Instant"],
+            recipient: TargetFilter::Any,
+            amount: PreventionAmount::Next(3),
+            qualifier: &[],
+        },
+        Case {
+            name: "Consulate Surveillance",
+            text: "When this enchantment enters, you get {E}{E}{E}{E} (four energy counters).\nPay {E}{E}: Prevent all damage that would be dealt to you this turn by a source of your choice.",
+            types: &["Enchantment"],
+            recipient: TargetFilter::Controller,
+            amount: PreventionAmount::All,
+            qualifier: &[],
+        },
+        Case {
+            name: "Burrenton Forge-Tender",
+            text: "Protection from red\nSacrifice this creature: Prevent all damage a red source of your choice would deal this turn.",
+            types: &["Creature"],
+            recipient: TargetFilter::Any,
+            amount: PreventionAmount::All,
+            qualifier: &["Red"],
+        },
+        Case {
+            name: "Auriok Replica",
+            text: "{W}, Sacrifice this creature: Prevent all damage a source of your choice would deal to you this turn.",
+            types: &["Artifact", "Creature"],
+            recipient: TargetFilter::Controller,
+            amount: PreventionAmount::All,
+            qualifier: &[],
+        },
+    ];
+    let mut failures = Vec::new();
+    for case in cases {
+        let name = case.name;
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let parsed = parse(case.text, case.name, &[], case.types, &[]);
+            assert!(
+                !parsed
+                    .replacements
+                    .iter()
+                    .any(|r| r.event == ReplacementEvent::DamageDone),
+                "{}: must not become a static replacement: {:?}",
+                case.name,
+                parsed.replacements
+            );
+            let Some(Effect::PreventDamage {
+                amount,
+                target,
+                damage_source_filter,
+                ..
+            }) = first_prevent_damage(&parsed)
+            else {
+                panic!("{}: no PreventDamage: {:?}", case.name, parsed.abilities);
+            };
+            assert_eq!(amount, case.amount, "{}: amount", case.name);
+            assert_eq!(target, case.recipient, "{}: recipient", case.name);
+            let Some(TargetFilter::ChosenDamageSource { filter }) = damage_source_filter else {
+                panic!(
+                    "{}: source choice dropped: {damage_source_filter:?}",
+                    case.name
+                );
+            };
+            match (case.qualifier, filter) {
+                ([], None) => {}
+                ([], Some(f)) => panic!("{}: bare form got qualifier {f:?}", case.name),
+                (_, None) => panic!("{}: qualifier dropped", case.name),
+                (want, Some(f)) => {
+                    let shown = format!("{f:?}");
+                    for part in want {
+                        assert!(shown.contains(part), "{}: qualifier {shown}", case.name);
+                    }
+                }
+            }
+        }));
+        if outcome.is_err() {
+            failures.push(name);
+        }
+    }
+    assert!(failures.is_empty(), "failing cards: {failures:?}");
+}
