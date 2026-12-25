@@ -43436,3 +43436,53 @@ fn set_of_creatures_cant_block_this_creature() {
     );
     assert_eq!(target, None, "no target is chosen");
 }
+
+/// Every effect node of an ability chain, descending into delayed payloads.
+fn chain_effects(def: &AbilityDefinition, out: &mut Vec<Effect>) {
+    out.push((*def.effect).clone());
+    if let Effect::CreateDelayedTrigger { effect, .. } = def.effect.as_ref() {
+        chain_effects(effect, out);
+    }
+    if let Some(sub) = &def.sub_ability {
+        chain_effects(sub, out);
+    }
+}
+
+/// CR 608.2c + CR 608.2k: Rescue from the Underworld — "Return that card and
+/// the sacrificed card to the battlefield …" names two objects of one return.
+/// The verbless second object takes the primary's verb AND destination, and
+/// "the sacrificed card" is the cost-paid object.
+#[test]
+fn return_that_card_and_the_sacrificed_card_returns_both() {
+    let parsed = parse(
+        "As an additional cost to cast this spell, sacrifice a creature.\nChoose target creature card in your graveyard. Return that card and the sacrificed card to the battlefield under your control at the beginning of your next upkeep. Exile Rescue from the Underworld.",
+        "Rescue from the Underworld",
+        &[],
+        &["Instant"],
+        &[],
+    );
+    let mut effects = Vec::new();
+    for ability in &parsed.abilities {
+        chain_effects(ability, &mut effects);
+    }
+    assert!(
+        !effects
+            .iter()
+            .any(|e| matches!(e, Effect::Unimplemented { .. })),
+        "no clause may stay unparsed: {effects:?}"
+    );
+    for referent in [TargetFilter::ParentTarget, TargetFilter::CostPaidObject] {
+        assert!(
+            effects.iter().any(|e| matches!(
+                e,
+                Effect::ChangeZone {
+                    destination: Zone::Battlefield,
+                    target,
+                    enters_under: Some(_),
+                    ..
+                } if *target == referent
+            )),
+            "{referent:?} must return to the battlefield under your control: {effects:?}"
+        );
+    }
+}

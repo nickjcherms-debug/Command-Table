@@ -1067,6 +1067,14 @@ pub fn resolve(
     // CR 603.7c: A delayed triggered ability that refers to information from
     // its creation event keeps that creation-time binding for later resolution.
     delayed_ability.scoped_player = ability.scoped_player;
+    // CR 400.7j + CR 608.2k + CR 603.7c: "the sacrificed card" in a delayed
+    // payload still names the object the creating spell's cost put into a
+    // public zone (Rescue from the Underworld). Carry the snapshot pinned to
+    // that incarnation; once the object leaves that zone it is a new object
+    // and the payload no longer finds it.
+    if let Some(snapshot) = ability.cost_paid_object.clone() {
+        delayed_ability.set_cost_paid_object_recursive(snapshot);
+    }
     // CR 603.7 + CR 603.10a + CR 608.2h: a phase-delayed ability created under
     // a battlefield departure ("When this creature dies, at the beginning of the
     // next end step, …") fires on a phase event that names no object. Carry the
