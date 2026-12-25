@@ -2374,6 +2374,63 @@ fn try_parse_subject_restriction_clause(
         return build_restriction_clause(application, predicate);
     }
 
+    // CR 509.1b + CR 608.2c: "<blockers> can't block this creature this turn"
+    // (Duct Crawler, Sabertooth Alley Cat) restricts blocks of THIS creature
+    // only, never all blocks.
+    // - A chosen target may block only attackers other than the source: a
+    //   `BlockRestriction` granted to that target, whose `SelfRef` names the
+    //   source and is pinned to it when the grant resolves.
+    // - A set of blockers keeps its filter, like the printed Kraken of the
+    //   Straits wording: the source can't be blocked by them.
+    if let Some((before, after)) = tp.split_around(" can't block ") {
+        // allow-noncombinator: sentence-final punctuation cleanup before the combinator
+        let object = after.lower.trim_end_matches('.');
+        if let Ok((_, duration)) = all_consuming(parse_this_creature_this_turn).parse(object) {
+            let application = parse_subject_application_for(
+                before.original.trim(),
+                ctx,
+                AnaphorConsumer::AffectedObject,
+            )?;
+            let (mode, affected) = if application.target.is_some() {
+                let mode = StaticMode::BlockRestriction {
+                    filter: TargetFilter::Not {
+                        filter: Box::new(TargetFilter::SelfRef),
+                    },
+                };
+                (mode, static_affected_for_application(&application))
+            } else {
+                let mode = StaticMode::CantBeBlockedBy {
+                    filter: application.affected.clone(),
+                };
+                (mode, TargetFilter::SelfRef)
+            };
+            return Some(ParsedEffectClause {
+                history: Vec::new(),
+                damage_source_subject: None,
+                head_text: None,
+                optional_targeting: false,
+                unlowered_guard: None,
+                linked_exile_return: None,
+                effect: Effect::GenericEffect {
+                    static_abilities: vec![StaticDefinition::new(mode.clone())
+                        .affected(affected)
+                        .modifications(vec![ContinuousModification::AddStaticMode { mode }])],
+                    duration: duration.clone(),
+                    target: application.target,
+                    end_cost: None,
+                },
+                distribute: None,
+                multi_target: None,
+                duration,
+                sub_ability: None,
+                condition: None,
+                optional: false,
+                unless_pay: None,
+                entry_onset: ContinuousEffectOnset::WhenFollowed,
+            });
+        }
+    }
+
     if let Some((before, _)) = tp.split_around(" must be blocked") {
         let subject = before.original.trim();
         let application =
@@ -8940,6 +8997,17 @@ fn parse_cant_block_object_predicate(input: &str) -> OracleResult<'_, TargetFilt
 
 /// Parse restriction predicates into one or more `StaticMode` variants.
 /// Handles simple ("can't block") and compound ("can't attack or block") patterns.
+/// "~ this turn" / "this creature this turn" — the object of a "can't block"
+/// restriction that names the source attacker for the rest of the turn.
+fn parse_this_creature_this_turn(input: &str) -> OracleResult<'_, Option<Duration>> {
+    (
+        alt((tag("~"), tag("this creature"))),
+        opt(value(Duration::UntilEndOfTurn, tag(" this turn"))),
+    )
+        .map(|(_, duration)| duration)
+        .parse(input)
+}
+
 pub(crate) fn parse_restriction_modes(lower: &str) -> Option<Vec<StaticMode>> {
     // Negation prefix × verb-phrase-list grammar (CLAUDE.md "Compose nom
     // combinators, don't enumerate permutations"): "can't"/"cannot" applies

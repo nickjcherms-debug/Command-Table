@@ -465,6 +465,34 @@ fn bind_transient_effect(
         has_library_permission = true;
         true
     });
+    // CR 509.1b + CR 608.2c + CR 400.7: "Target creature can't block ~ this
+    // turn" grants the target `BlockRestriction { Not(SelfRef) }`: it may block
+    // only attackers other than the source. The granted static lives on the
+    // target, where `SelfRef` would name the target itself, so pin it now to the
+    // source that created the grant. A source that has left the battlefield is
+    // a new object (CR 400.7) the restriction must not follow, so the grant is
+    // dropped.
+    modifications.retain_mut(|modification| {
+        let ContinuousModification::AddStaticMode {
+            mode: StaticMode::BlockRestriction { filter },
+        } = modification
+        else {
+            return true;
+        };
+        let TargetFilter::Not { filter: excluded } = filter else {
+            return true;
+        };
+        if **excluded != TargetFilter::SelfRef {
+            return true;
+        }
+        if ability.self_ref_binding(state).is_none() {
+            return false;
+        }
+        **excluded = TargetFilter::SpecificObject {
+            id: ability.source_id,
+        };
+        true
+    });
     if modifications.is_empty() && original_modification_count != 0 {
         return;
     }
