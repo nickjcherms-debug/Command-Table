@@ -43354,3 +43354,85 @@ fn player_scoped_combat_caps_preserve_printed_controls() {
         ability.effect.as_ref(), Effect::Unimplemented { name, .. } if name == "unparsed_quantity"
     )), "{:?}", sivitri.abilities);
 }
+
+// -----------------------------------------------------------------------
+// "<blockers> can't block this creature this turn" (CR 509.1b)
+// -----------------------------------------------------------------------
+
+/// The restriction granted by an activated "… can't block this creature this turn".
+fn cant_block_this_creature_grant(
+    parsed: &ParsedAbilities,
+) -> (StaticDefinition, Option<TargetFilter>) {
+    let ability = parsed.abilities.first().expect("one activated ability");
+    let Effect::GenericEffect {
+        static_abilities,
+        target,
+        duration,
+        ..
+    } = ability.effect.as_ref()
+    else {
+        panic!("expected a GenericEffect grant, got {:?}", ability.effect);
+    };
+    assert_eq!(*duration, Some(Duration::UntilEndOfTurn));
+    let [grant] = static_abilities.as_slice() else {
+        panic!("expected exactly one granted static, got {static_abilities:?}");
+    };
+    (grant.clone(), target.clone())
+}
+
+/// CR 509.1b: Duct Crawler — "Target creature can't block this creature this
+/// turn." restricts only blocks of THIS creature: the target may block only
+/// attackers other than the source, never a blanket "the target can't block".
+#[test]
+fn target_creature_cant_block_this_creature_restricts_only_this_attacker() {
+    let parsed = parse(
+        "{1}{R}: Target creature can't block this creature this turn.",
+        "Duct Crawler",
+        &[],
+        &["Creature"],
+        &["Insect"],
+    );
+    let (grant, target) = cant_block_this_creature_grant(&parsed);
+    assert_eq!(
+        grant.affected,
+        Some(TargetFilter::ParentTarget),
+        "granted to the chosen target"
+    );
+    let only_others = StaticMode::BlockRestriction {
+        filter: TargetFilter::Not {
+            filter: Box::new(TargetFilter::SelfRef),
+        },
+    };
+    assert_eq!(
+        grant.mode, only_others,
+        "it may block only attackers other than the source"
+    );
+    assert_eq!(
+        grant.modifications,
+        vec![ContinuousModification::AddStaticMode { mode: only_others }]
+    );
+    assert_eq!(target, Some(TargetFilter::Typed(TypedFilter::creature())));
+}
+
+/// CR 509.1b: Sabertooth Alley Cat — a non-targeted set of blockers.
+#[test]
+fn set_of_creatures_cant_block_this_creature() {
+    let parsed = parse(
+        "{1}{R}: Creatures without defender can't block this creature this turn.",
+        "Sabertooth Alley Cat",
+        &[],
+        &["Creature"],
+        &["Cat"],
+    );
+    let (grant, target) = cant_block_this_creature_grant(&parsed);
+    assert_eq!(grant.affected, Some(TargetFilter::SelfRef));
+    let StaticMode::CantBeBlockedBy { filter } = &grant.mode else {
+        panic!("expected CantBeBlockedBy, got {:?}", grant.mode);
+    };
+    let dbg = format!("{filter:?}");
+    assert!(
+        dbg.contains("Creature") && dbg.contains("Defender"),
+        "blocker filter: {dbg}"
+    );
+    assert_eq!(target, None, "no target is chosen");
+}
