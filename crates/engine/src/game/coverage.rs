@@ -14461,7 +14461,7 @@ fn mana_cost_is_single_color(cost: &ManaCost, color: ManaColor) -> bool {
 }
 
 /// Per-line audit of a single card: match Oracle lines to parsed elements and check properties.
-fn audit_card_lines(oracle_text: &str, face: &CardFace) -> Vec<SemanticFinding> {
+pub fn audit_card_lines(oracle_text: &str, face: &CardFace) -> Vec<SemanticFinding> {
     let mut findings = Vec::new();
     let card_name_lower = face.name.to_lowercase();
 

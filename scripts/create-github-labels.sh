@@ -79,4 +79,6 @@ create_label "resolution:cannot-reproduce"  "e4e669" "Cannot reproduce"
 echo "Creating special labels..."
 create_label "collector" "fbca04" "Omnibus issue pending split"
 
+create_label "play-check"                     "5319e7" "Found by the nightly card play check"
+
 echo "Done. All labels created/updated in $REPO."
