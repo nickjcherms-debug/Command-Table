@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -19,6 +19,9 @@ function renderAs(role: MemberRole) {
   });
   return render(<MemoryRouter><HubPage /></MemoryRouter>);
 }
+
+const gameRows = () => within(screen.getByRole("group", { name: "Choose a world" })).getAllByRole("button");
+const detail = () => document.querySelector<HTMLElement>("section[aria-live]")!;
 
 describe("HubPage", () => {
   beforeEach(() => {
@@ -44,64 +47,44 @@ describe("HubPage", () => {
 
       expect(screen.getByText("7 card games")).toBeInTheDocument();
       expect(screen.getByText("2 open · 5 in preview")).toBeInTheDocument();
-      const links = screen.getAllByRole("article").map((tile) => within(tile).getByRole("link").getAttribute("href"));
-      expect(links).toEqual(["/mtg", "/lorcana", "/onepiece", "/digimon", "/fab", "/swu", "/gundam"]);
+      const links = gameRows().map((row) => {
+        fireEvent.click(row);
+        return within(detail()).getByRole("link").getAttribute("href");
+      });
+      expect(links).toEqual(["/mtg", "/digimon", "/lorcana", "/onepiece", "/fab", "/swu", "/gundam"]);
       if (role === "visitor" || role === "player") {
         expect(screen.queryByRole("link", { name: "Manage members" })).toBeNull();
       }
     });
   }
 
-  it("links the Star Wars: Unlimited tile to its preview", () => {
+  const games = [
+    ["Magic: The Gathering", "Open now", "Open the table", "/mtg"],
+    ["DIGIMON_", "Open now", "Open the table", "/digimon"],
+    ["Disney Lorcana", "Preview", "Play the preview", "/lorcana"],
+    ["One Piece", "Preview", "Play the preview", "/onepiece"],
+    ["Flesh and Blood", "Preview", "Play the preview", "/fab"],
+    ["Star Wars: Unlimited", "Preview", "Play the preview", "/swu"],
+    ["Gundam Card Game", "Preview", "Play the preview", "/gundam"],
+  ] as const;
+  for (const [name, status, action, href] of games) {
+    it(`opens ${name} from the launcher panel once its row is picked`, () => {
+      renderAs("player");
+      const row = gameRows().find((r) => r.textContent?.startsWith(name))!;
+      fireEvent.click(row);
+      expect(row.getAttribute("aria-pressed")).toBe("true");
+      const panel = detail();
+      expect(within(panel).getByRole("heading", { name })).toBeTruthy();
+      expect(within(panel).getByText(status)).toBeTruthy();
+      expect(within(panel).getByRole("link", { name: `${action} — ${name}` }).getAttribute("href")).toBe(href);
+    });
+  }
+
+  it("picks Magic first, with one row pressed at a time", () => {
     renderAs("owner");
-    const tile = screen.getByRole("heading", { name: "Star Wars: Unlimited" }).closest("article");
-    expect(within(tile as HTMLElement).getByText("Preview")).toBeTruthy();
-    expect(within(tile as HTMLElement).getByRole("link", { name: "Play the preview — Star Wars: Unlimited" }).getAttribute("href")).toBe("/swu");
-  });
-
-  it("shows Magic as one tile among the worlds, first, in the same grid", () => {
-    renderAs("owner");
-    const tiles = screen.getAllByRole("article");
-    expect(tiles).toHaveLength(7);
-    const magic = tiles[0];
-    expect(within(magic).getByRole("heading", { name: "Magic: The Gathering" })).toBeTruthy();
-    expect(within(magic).getByRole("link", { name: "Open the table — Magic: The Gathering" }).getAttribute("href")).toBe("/mtg");
-    expect(magic.parentElement).toBe(tiles[1].parentElement);
-  });
-
-  it("opens the One Piece preview from its tile", () => {
-    renderAs("owner");
-    const tile = screen.getByRole("heading", { name: "One Piece" }).closest("article");
-    expect(within(tile as HTMLElement).getByText("Preview")).toBeTruthy();
-    expect(within(tile as HTMLElement).getByRole("link", { name: "Play the preview — One Piece" }).getAttribute("href")).toBe("/onepiece");
-  });
-
-  it("opens the Digimon table from its tile", () => {
-    renderAs("player");
-    const tile = screen.getByRole("heading", { name: "DIGIMON_" }).closest("article");
-    expect(within(tile as HTMLElement).getByText("Open now")).toBeTruthy();
-    expect(within(tile as HTMLElement).getByRole("link", { name: "Open the table — DIGIMON_" }).getAttribute("href")).toBe("/digimon");
-  });
-
-  it("links the Flesh and Blood tile to its preview", () => {
-    renderAs("owner");
-    const tile = screen.getByRole("heading", { name: "Flesh and Blood" }).closest("article");
-    expect(within(tile as HTMLElement).getByText("Preview")).toBeTruthy();
-    expect(within(tile as HTMLElement).getByRole("link", { name: "Play the preview — Flesh and Blood" }).getAttribute("href")).toBe("/fab");
-  });
-
-  it("links the Gundam tile to its preview", () => {
-    renderAs("owner");
-    const tile = screen.getByRole("heading", { name: "Gundam Card Game" }).closest("article");
-    expect(within(tile as HTMLElement).getByText("Preview")).toBeTruthy();
-    expect(within(tile as HTMLElement).getByRole("link", { name: "Play the preview — Gundam Card Game" }).getAttribute("href")).toBe("/gundam");
-  });
-
-  it("links the Lorcana tile to its preview", () => {
-    renderAs("player");
-    const tile = screen.getByRole("heading", { name: "Disney Lorcana" }).closest("article");
-    expect(within(tile as HTMLElement).getByText("Preview")).toBeTruthy();
-    expect(within(tile as HTMLElement).getByRole("link", { name: "Play the preview — Disney Lorcana" }).getAttribute("href")).toBe("/lorcana");
+    expect(gameRows().filter((r) => r.getAttribute("aria-pressed") === "true").map((r) => r.textContent)).toEqual(["Magic: The GatheringOpen now"]);
+    fireEvent.click(gameRows()[3]!);
+    expect(gameRows().filter((r) => r.getAttribute("aria-pressed") === "true")).toHaveLength(1);
   });
 
   it("shows owner tools only to the owner and admins", () => {
@@ -130,10 +113,10 @@ describe("HubPage", () => {
     expect(screen.queryByRole("link", { name: "All decks" })).toBeNull();
   });
 
-  it("puts the seven worlds in ring order", () => {
+  it("lists open games first, then previews, in their usual order", () => {
     renderAs("owner");
-    const names = screen.getAllByRole("article").map((tile) => within(tile).getByRole("heading").textContent);
-    expect(names).toEqual(["Magic: The Gathering", "Disney Lorcana", "One Piece", "DIGIMON_", "Flesh and Blood", "Star Wars: Unlimited", "Gundam Card Game"]);
+    const names = gameRows().map((row) => row.textContent?.replace(/(Open now|Preview)$/, ""));
+    expect(names).toEqual(["Magic: The Gathering", "DIGIMON_", "Disney Lorcana", "One Piece", "Flesh and Blood", "Star Wars: Unlimited", "Gundam Card Game"]);
   });
 
   it("sits under the platform header, on Games", () => {
