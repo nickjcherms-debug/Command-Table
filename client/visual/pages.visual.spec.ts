@@ -28,27 +28,28 @@ for (const [name, ready] of Object.entries(PAGES)) {
 
 // Longer translations must not push hub tiles into each other or cut off their buttons.
 for (const lng of ["en", "de", "fr", "pl"]) {
-  test(`hub tiles stay apart in ${lng}`, async ({ page }) => {
+  test(`hub launcher stays tidy in ${lng}`, async ({ page }) => {
     await page.goto(`/visual/hub.html?lng=${lng}`);
     await expect(page.locator("html")).toHaveAttribute("lang", lng);
-    const boxes = await page.locator("article").evaluateAll((tiles) =>
-      tiles.map((tile) => {
-        const box = tile.getBoundingClientRect();
-        const action = tile.querySelector("a")?.getBoundingClientRect();
-        const blurb = tile.querySelector("p");
-        // Lines the blurb should show (all of it, at most its 3-line clamp) minus what fits in its box.
-        const line = blurb ? parseFloat(getComputedStyle(blurb).lineHeight) : 0;
-        const hiddenText = blurb ? Math.min(blurb.scrollHeight, 3 * line) - blurb.clientHeight : 0;
-        return { top: box.top, bottom: box.bottom, left: box.left, right: box.right, actionBottom: action?.bottom ?? box.top, hiddenText };
+    // The launcher: seven game rows plus the picked game's panel, none overlapping, nothing cut off.
+    const boxes = await page.locator('[role="group"] > *').evaluateAll((items) =>
+      items.map((item) => {
+        const box = item.getBoundingClientRect();
+        const action = item.querySelector("a")?.getBoundingClientRect();
+        return {
+          top: box.top, bottom: box.bottom, left: box.left, right: box.right,
+          actionBottom: action?.bottom ?? box.top,
+          overflowX: item.scrollWidth - item.clientWidth,
+        };
       }),
     );
-    expect(boxes).toHaveLength(7);
+    expect(boxes).toHaveLength(8);
     for (const [i, a] of boxes.entries()) {
-      expect(a.actionBottom, `tile ${i} button inside its tile`).toBeLessThanOrEqual(a.bottom);
-      expect(a.hiddenText, `tile ${i} blurb squeezed under its button`).toBeLessThanOrEqual(1);
+      expect(a.actionBottom, `item ${i} button inside its box`).toBeLessThanOrEqual(a.bottom);
+      expect(a.overflowX, `item ${i} text wider than its box`).toBeLessThanOrEqual(1);
       for (const b of boxes.slice(i + 1)) {
         const overlap = a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-        expect(overlap, `tile ${i} overlaps another`).toBe(false);
+        expect(overlap, `item ${i} overlaps another`).toBe(false);
       }
     }
   });
