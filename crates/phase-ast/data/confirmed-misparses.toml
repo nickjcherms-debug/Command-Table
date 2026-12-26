@@ -1205,7 +1205,6 @@ face = [
   { key = "lich's mastery", class = "wrong_zone", clauses = ["Whenever you lose life, for each 1 life you lost, exile a permanent you control or a card from your hand or graveyard."] },
   { key = "lich's mirror", class = "missing_effect", clauses = ["If you would lose the game, instead shuffle your hand, your graveyard, and all permanents you own into your library, then draw seven cards and your life total becomes 20."] },
   { key = "lich's tomb", class = "dropped_qualifier", clauses = ["You don't lose the game for having 0 or less life."] },
-  { key = "lich-knights' conquest", class = "wrong_object", clauses = ["Return that many creature cards from your graveyard to the battlefield."] },
   { key = "life", class = "extra_effect", clauses = ["They're still lands."] },
   { key = "life at stake", class = "condition_wrong", clauses = ["You and target creature's controller each secretly choose a number 0 or greater.", "If your number was highest or tied for the highest, exile that creature.", "Each player who chose the highest number loses that much life."] },
   { key = "life cloud", class = "wrong_count", clauses = ["returns X creatures from their graveyard to the battlefield", "then returns X lands from their graveyard to the battlefield."] },
