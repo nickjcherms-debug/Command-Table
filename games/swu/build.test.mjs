@@ -48,11 +48,11 @@ test("writes each card's picture links next to the card data, once", () => {
 });
 
 test("takes the table-size picture, a leader's other side, and copes without one", () => {
-  const side = (name) => ({ en: { cardImage: { url: `https://cdn.test/${name}.png`, sizes: { w400: { url: `https://cdn.test/${name}-400.webp` } } } } });
+  const side = (name) => ({ cardImage: { url: `https://cdn.test/${name}.png`, sizes: { w400: { url: `https://cdn.test/${name}-400.webp` } } } });
   assert.deepEqual(cardImagesOf({ ...side("Darth Vader"), reverse: side("back") }), {
     image: "https://cdn.test/Darth%20Vader-400.webp",
     backImage: "https://cdn.test/back-400.webp",
   });
-  assert.deepEqual(cardImagesOf({ en: { cardImage: { url: "https://cdn.test/x.png", sizes: { w400: { url: null } } } } }), { image: "https://cdn.test/x.png", backImage: null });
+  assert.deepEqual(cardImagesOf({ cardImage: { url: "https://cdn.test/x.png", sizes: { w400: { url: null } } } }), { image: "https://cdn.test/x.png", backImage: null });
   assert.deepEqual(cardImagesOf({}), { image: null, backImage: null });
 });

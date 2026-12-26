@@ -98,7 +98,7 @@ export function keepCardImages(file = join(upstream, "scripts", "cardData", "fet
 /** A printing's English pictures at table size: its front, and a leader's other side. */
 export function cardImagesOf(printing) {
   const link = (side) => {
-    const picture = side?.en?.cardImage;
+    const picture = side?.cardImage;
     const url = picture?.sizes?.w400?.url ?? picture?.url;
     return url ? new URL(url).href : null; // the API leaves spaces in its links
   };
@@ -141,6 +141,12 @@ const browserShims = (indexFile) => ({
     build.onResolve({ filter: /^(node:)?(fs|http|https|os|util|zlib)$/ }, () => ({ path: "empty", namespace: "shim" }));
     build.onResolve({ filter: /^(node:)?v8$/ }, () => ({ path: "v8", namespace: "shim" }));
     build.onResolve({ filter: /(^|\/)logger(\.js)?$/ }, () => ({ path: "logger", namespace: "shim" }));
+    // Karabast's client draws codes such as {keyword:raid:1} as icons; keep upstream's own words, which its tests use.
+    build.onLoad({ filter: /TextHelper\.js$/ }, ({ path }) => {
+      const source = readFileSync(path, "utf8");
+      if (!source.includes("process.env.NODE_ENV === 'test'")) throw new Error("forceteki's TextHelper.js changed shape; update browserShims");
+      return { loader: "js", contents: source.replaceAll("process.env.NODE_ENV === 'test'", "true") };
+    });
     build.onResolve({ filter: /^path$/ }, () => ({ path: require.resolve("path-browserify", { paths: [upstream] }) }));
     build.onLoad({ filter: /.*/, namespace: "shim" }, ({ path }) => ({
       loader: "js",
@@ -289,6 +295,8 @@ export async function checkSeatSession(engine, data, seed) {
     if (actors.includes("player_one")) {
       const view = structuredClone(session.seatView("player_one"));
       if (view.players.p2.cardPiles.hand.some((c) => c.name)) throw new Error("the AI's hand is visible");
+      const code = JSON.stringify(view).match(/\{(keyword|trait|resource):[^}]*\}|:(vigilance|command|aggression|cunning|villainy|heroism):/);
+      if (code) throw new Error(`a raw text code reached the player: ${code[0]}`);
       const actions = viewActions(view);
       if (actions.length === 0) throw new Error(`the person must act but has no actions: ${JSON.stringify(view.players.p1.promptState).slice(0, 300)}`);
       pick = (pick * 1103515245 + 12345) % 2147483648;
@@ -350,6 +358,9 @@ async function smoke() {
   const module = await import(engineFile);
   const engine = module.default ?? module;
   const data = JSON.parse(readFileSync(cardsFile, "utf8"));
+  // The API can move its picture links without failing the build; tokens have none.
+  const pictured = Object.values(data.cards).filter((card) => card.image).length;
+  if (existsSync(join(cardsDir, "_cardImages.json")) && pictured < Object.keys(data.cards).length * 0.9) throw new Error(`only ${pictured} cards have a picture; check cardImagesOf`);
   await checkSeatSession(engine, data, "commandtable-smoke-session");
   await checkImportedDeck(engine, data);
   console.log(`[swu] ${SMOKE_SEEDS.length} Node matches and the browser replay finished with a winner`);

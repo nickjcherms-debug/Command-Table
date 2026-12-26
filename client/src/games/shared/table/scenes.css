@@ -45,7 +45,7 @@
   }
   /* Raised by hardly more than it dips, so it does not slip out from under the pointer. */
   .match-held:hover, .match-held:focus-within, .match-held:has([aria-pressed="true"]) { z-index: 5; transform: translateY(calc(var(--m-hand) * (var(--m-dip, 0) + 0.05) * -1)); }
-  [data-scene="onepiece"], [data-scene="lorcana"] { --m-dip: 0.22; }
+  [data-scene="onepiece"], [data-scene="lorcana"], [data-scene="swu"] { --m-dip: 0.22; }
 }
 .match-backdrop, .match-backdrop i { position: absolute; inset: 0; pointer-events: none; }
 .match-backdrop { z-index: -1; overflow: hidden; }

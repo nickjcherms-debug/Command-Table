@@ -14,10 +14,10 @@ const ASPECT_COLOR: Record<string, string> = {
 };
 
 const SIZES = {
-  sm: "w-(--m-pile) aspect-[5/7]",
-  md: "w-(--m-card) aspect-[5/7]",
+  sm: { width: "w-(--m-pile)", shape: "aspect-[5/7]" },
+  md: { width: "w-(--m-card)", shape: "aspect-[5/7]" },
   /** Leaders and bases lie on their side, as on the paper mat. */
-  wide: "w-[calc(var(--m-card)*1.4)] aspect-[7/5]",
+  wide: { width: "w-[calc(var(--m-card)*1.4)]", shape: "aspect-[7/4]" },
 } as const;
 
 /**
@@ -48,7 +48,7 @@ export function SwuCard({
       <div
         role="img"
         aria-label={t("card.hidden")}
-        className={`${SIZES[size]} shrink-0 rounded-md border border-[#3a4660] bg-[repeating-linear-gradient(45deg,#141b2b,#141b2b_6px,#1b2438_6px,#1b2438_12px)]`}
+        className={`${SIZES[size].width} ${SIZES[size].shape} shrink-0 rounded-md border border-[#3a4660] bg-[repeating-linear-gradient(45deg,#141b2b,#141b2b_6px,#1b2438_6px,#1b2438_12px)]`}
       />
     );
   }
@@ -81,7 +81,7 @@ export function SwuCard({
         : "border-[#3a4660]";
 
   return (
-    <div className={`relative shrink-0 ${card.exhausted ? "opacity-80" : ""}`}>
+    <div className={`relative shrink-0 ${SIZES[size].width} ${card.exhausted ? "opacity-80" : ""}`}>
       <button
         type="button"
         onClick={() => (card.selectable && card.uuid ? pick?.(card.uuid) : inspect?.(card))}
@@ -92,10 +92,10 @@ export function SwuCard({
         data-lens-text={rules}
         aria-description={rules || undefined}
         aria-pressed={card.selected ?? undefined}
-        className={`${SIZES[size]} relative flex flex-col overflow-hidden rounded-md border bg-[#141b2b] text-left transition ${ring} ${card.exhausted ? "rotate-6" : ""} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd166]`}
+        className={`${SIZES[size].shape} relative flex w-full flex-col overflow-hidden rounded-md border bg-[#141b2b] text-left transition ${ring} ${card.exhausted ? "rotate-6" : ""} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd166]`}
       >
         {art ? (
-          <img src={art} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailedImage(art)} className="absolute inset-0 h-full w-full object-cover" />
+          <img src={art} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailedImage(art)} className="absolute inset-0 h-full w-full object-cover object-top" />
         ) : (
           <>
             <span aria-hidden="true" className="flex h-1.5 w-full shrink-0">
