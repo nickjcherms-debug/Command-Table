@@ -184,10 +184,11 @@ export function PlayerArea(props: PlayerAreaProps) {
           {player.battleArea.length === 0 && <span className="m-auto text-xs text-[var(--d-3f6b55,#3f6b55)]">{t("table.battleArea")}</span>}
         </div>
 
-        <div className="flex shrink-0 flex-col items-center gap-2">
+        {/* Short laptop screens: security beside the deck, so both boards and the hand fit. */}
+        <div className="flex shrink-0 flex-col items-center gap-2 [@media(min-width:1024px)_and_(max-height:800px)]:grid [@media(min-width:1024px)_and_(max-height:800px)]:grid-cols-2 [@media(min-width:1024px)_and_(max-height:800px)]:content-start">
           <Pile title={t("table.security")} count={player.securityCount} accent="#22d3ee" compact />
           <Pile title={t("table.deck")} count={player.deckCount} compact />
-          <button type="button" onClick={props.onOpenTrash} className="flex flex-col items-center gap-1" aria-label={`${t("table.trash")}: ${player.trash.length}`}>
+          <button type="button" onClick={props.onOpenTrash} className="flex flex-col items-center gap-1 [@media(min-width:1024px)_and_(max-height:800px)]:col-span-2" aria-label={`${t("table.trash")}: ${player.trash.length}`}>
             <span className={label}>{t("table.trash")}</span>
             {topTrash ? (
               <CardFace info={cards[topTrash.cardId ?? ""]} width={44} />

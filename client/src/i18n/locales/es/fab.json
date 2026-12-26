@@ -51,7 +51,10 @@
   },
   "combat": {
     "power": "{{n}} de poder",
-    "attacking": "{{attacker}} ataca a {{defender}}"
+    "attacking": "{{attacker}} ataca a {{defender}}",
+    "score": "{{power}} de poder contra {{defense}} de defensa",
+    "through": "Pasan {{n}} de daño",
+    "blocked": "Bloqueado por completo"
   },
   "status": {
     "turn": "Turno {{turn}} · {{name}}",

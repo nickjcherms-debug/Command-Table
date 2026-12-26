@@ -56,6 +56,16 @@ describe("Flesh and Blood table", () => {
     expect(onAct).toHaveBeenCalledWith(1);
   });
 
+  it("shows attack against defense and what gets through", () => {
+    const fight = (defense: number, damage: number) => view({ combat: { open: true, step: "reaction", linkNumber: 1, closedLinks: 0, active: { attack: card("a1", "blow", { power: 7 }), attacker: "player_two", defender: "player_one", power: 7, defense, damage, defenders: [] } } });
+    renderTable(fight(5, 2));
+    expect(screen.getByRole("img", { name: "7 power against 5 defense" })).toBeTruthy();
+    expect(screen.getByText("2 damage gets through")).toBeTruthy();
+    cleanup();
+    renderTable(fight(8, 0));
+    expect(screen.getByText("Fully blocked")).toBeTruthy();
+  });
+
   it("plays a card from the banished zone", () => {
     const onAct = vi.fn();
     const you = { ...player("player_one", 40, []), banished: [card("b1", "blow", { power: 6 })] };

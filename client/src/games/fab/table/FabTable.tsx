@@ -188,7 +188,14 @@ export function FabTable({ view, names, cards, rejection, onAct, onConcede }: Fa
           <span className="flex flex-wrap items-center justify-center gap-3">
             {slot(link.attack, "lg", "attack")}
             <span className="max-w-48 text-sm">
-              {link.power !== undefined && <strong className="block text-2xl text-(--m-accent) lg:text-4xl">{t("combat.power", { n: link.power })}</strong>}
+              {link.power !== undefined && (link.defense === undefined || link.damage === undefined ? (
+                <strong className="block text-2xl text-(--m-accent) lg:text-4xl">{t("combat.power", { n: link.power })}</strong>
+              ) : (
+                <>
+                  <strong role="img" aria-label={t("combat.score", { power: link.power, defense: link.defense })} className="block whitespace-nowrap text-2xl tabular-nums lg:text-4xl">⚔{link.power} <span className="text-(--m-dim)">–</span> ⛨{link.defense}</strong>
+                  <strong className="block text-(--m-accent)">{link.damage > 0 ? t("combat.through", { n: link.damage }) : t("combat.blocked")}</strong>
+                </>
+              ))}
               {link.attacker && link.defender && t("combat.attacking", { attacker: names[link.attacker], defender: names[link.defender] })}
             </span>
             {link.defenders.map((card, i) => slot(card, "md", `defender-${card?.id ?? i}`))}
