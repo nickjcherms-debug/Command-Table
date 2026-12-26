@@ -156,9 +156,6 @@
 @media (max-width: 1023px) { [data-scene="gundam"] .match-backdrop i:nth-child(3), [data-scene="onepiece"] .match-backdrop i:nth-child(4) { display: none; } }
 [data-scene="gundam"] .match-backdrop i:nth-child(2) { background: conic-gradient(#b8f25c00 300deg, #b8f25c33 359deg, #b8f25c00); animation: m-spin 14s linear infinite; }
 
-@media (min-width: 1024px) { [data-scene="swu"] { --m-hand: 6rem; } }
-@media (min-width: 1280px) { [data-scene="swu"] { --m-hand: 7rem; } }
-
 @media (prefers-reduced-motion: reduce) {
   .match-backdrop i, .storybook::before, .storybook::after { animation: none; }
   .match-held { transition: none; }

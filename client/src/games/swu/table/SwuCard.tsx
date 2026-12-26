@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { CardInfo, CardView } from "../engine/types";
@@ -13,16 +14,16 @@ const ASPECT_COLOR: Record<string, string> = {
 };
 
 const SIZES = {
-  sm: "w-[70px] min-h-[56px]",
-  md: "w-[78px] min-h-[96px] lg:w-24 lg:min-h-28 xl:w-28 xl:min-h-[14dvh]",
+  sm: "w-(--m-pile) aspect-[5/7]",
+  md: "w-(--m-card) aspect-[5/7]",
   /** Leaders and bases lie on their side, as on the paper mat. */
-  wide: "w-32 min-h-[72px] lg:w-44 lg:min-h-[9dvh]",
+  wide: "w-[calc(var(--m-card)*1.4)] aspect-[7/5]",
 } as const;
 
 /**
- * One card on the Star Wars: Unlimited table. Text only (no art yet): name,
- * cost, power and HP, damage, exhausted (turned), and any upgrades. A face-down
- * card shows its back. Display only: every value is the engine's.
+ * One card on the Star Wars: Unlimited table: its picture, or its name, aspects
+ * and cost when there is none, with current power, HP and damage, exhausted
+ * (turned), and any upgrades. A face-down card shows its back. Display only: every value is the engine's.
  */
 export function SwuCard({
   card,
@@ -40,6 +41,8 @@ export function SwuCard({
   size?: keyof typeof SIZES;
 }) {
   const { t } = useTranslation("swu");
+  // A picture that fails to load (offline, blocked host) falls back to the text.
+  const [failedImage, setFailedImage] = useState<string | null>(null);
   if (!card.name) {
     return (
       <div
@@ -65,6 +68,10 @@ export function SwuCard({
     .filter(Boolean)
     .join(", ");
   const rules = [info?.text, info?.deployBox, info?.epicAction].filter(Boolean).join("\n");
+  // A leader shows its other side once deployed, or once flipped to its other name.
+  const flipped = card.zone !== "base" || card.name !== info?.title;
+  const image = (flipped && info?.backImage) || info?.image;
+  const art = image && image !== failedImage ? image : null;
   const ring = card.selected
     ? "border-[#ffd166] ring-2 ring-[#ffd166]"
     : card.selectable
@@ -85,19 +92,25 @@ export function SwuCard({
         data-lens-text={rules}
         aria-description={rules || undefined}
         aria-pressed={card.selected ?? undefined}
-        className={`${SIZES[size]} flex flex-col overflow-hidden rounded-md border bg-[#141b2b] text-left transition ${ring} ${card.exhausted ? "rotate-6" : ""} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd166]`}
+        className={`${SIZES[size]} relative flex flex-col overflow-hidden rounded-md border bg-[#141b2b] text-left transition ${ring} ${card.exhausted ? "rotate-6" : ""} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd166]`}
       >
-        <span aria-hidden="true" className="flex h-1.5 w-full">
-          {aspects.map((aspect, i) => (
-            <span key={`${aspect}-${i}`} className="flex-1" style={{ background: ASPECT_COLOR[aspect] ?? "#64748b" }} />
-          ))}
-        </span>
-        <span aria-hidden="true" className="flex items-start justify-between gap-1 px-1 pt-0.5">
-          <span className="line-clamp-3 text-[11px] leading-tight text-[#e8ecf4]">{card.name}</span>
-          {info?.cost != null && <span className="rounded bg-[#ffd166] px-1 text-[10px] font-bold text-black">{info.cost}</span>}
-        </span>
+        {art ? (
+          <img src={art} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailedImage(art)} className="absolute inset-0 h-full w-full object-cover" />
+        ) : (
+          <>
+            <span aria-hidden="true" className="flex h-1.5 w-full shrink-0">
+              {aspects.map((aspect, i) => (
+                <span key={`${aspect}-${i}`} className="flex-1" style={{ background: ASPECT_COLOR[aspect] ?? "#64748b" }} />
+              ))}
+            </span>
+            <span aria-hidden="true" className="flex items-start justify-between gap-1 px-1 pt-0.5">
+              <span className="line-clamp-3 text-[11px] leading-tight text-[#e8ecf4]">{card.name}</span>
+              {info?.cost != null && <span className="rounded bg-[#ffd166] px-1 text-[10px] font-bold text-black">{info.cost}</span>}
+            </span>
+          </>
+        )}
         {(card.power !== undefined || card.hp !== undefined) && (
-          <span aria-hidden="true" className="mt-auto flex justify-between bg-black/60 px-1 text-[11px] font-semibold tabular-nums">
+          <span aria-hidden="true" className="relative mt-auto flex w-full justify-between bg-black/75 px-1 text-[11px] font-semibold tabular-nums">
             <span className="text-[#ff8f8f]">{card.power ?? ""}</span>
             <span className="text-[#8fd3ff]">
               {card.hp ?? ""}

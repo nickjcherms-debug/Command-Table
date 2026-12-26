@@ -123,7 +123,7 @@ export function SwuTable({ view, names, cards, log, rejection, onAct, onConcede 
               <span className="text-xs text-(--m-dim)">{t("status.phase", { phase: t(`phase.${view.phase}`, { defaultValue: view.phase }) })}</span>
             </div>
             {rejection && <p role="alert" className="mt-1 rounded bg-red-900 px-2 py-1 text-sm text-white">{t("status.rejected", { reason: rejection })}</p>}
-            {!view.ended && <Prompt prompt={prompt} you={you} them={them} onAct={onAct} />}
+            {!view.ended && <Prompt prompt={prompt} you={you} them={them} cards={cards} onAct={onAct} />}
           </section>
           <div className={`${panel} order-last col-span-2 flex min-h-0 flex-col gap-3 p-3 lg:order-first lg:flex-1`}>
           {info ? (
@@ -184,7 +184,7 @@ function Log({ entries }: { entries: LogMessage[] }) {
 }
 
 /** The open prompt: its title, any cards it displays, its inputs and its buttons. */
-function Prompt({ prompt, you, them, onAct }: { prompt: PromptState; you: PlayerView; them: PlayerView; onAct: (action: SwuAction) => void }) {
+function Prompt({ prompt, you, them, cards, onAct }: { prompt: PromptState; you: PlayerView; them: PlayerView; cards: Record<string, CardInfo>; onAct: (action: SwuAction) => void }) {
   const { t } = useTranslation("swu");
   const [number, setNumber] = useState<number | null>(null);
   const [amounts, setAmounts] = useState<Record<string, number>>({});
@@ -211,9 +211,11 @@ function Prompt({ prompt, you, them, onAct }: { prompt: PromptState; you: Player
         <ul className="flex flex-wrap gap-2">
           {prompt.displayCards!.map((card) => {
             const name = [card.name, card.displayText].filter(Boolean).join(" — ") || card.cardUuid;
+            const image = card.id ? cards[card.id]?.image : null;
             const canChoose = (prompt.perCardButtons ?? []).length === 0 && (card.selectionState === "selectable" || card.selectionState === "selected");
             return (
               <li key={card.cardUuid} className={`flex min-w-[120px] flex-col gap-1 rounded border p-1.5 text-xs ${card.selectionState === "selected" ? "border-[#ffd166]" : "border-[#3a4660]"}`}>
+                {image && <img src={image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.hidden = true; }} className="h-28 self-center rounded" />}
                 <span>{name}</span>
                 {canChoose && (
                   <button type="button" onClick={() => onAct({ type: "value", value: card.cardUuid })} className="min-h-9 rounded bg-[#26314a] px-2">

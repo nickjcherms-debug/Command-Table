@@ -32,6 +32,9 @@ export interface CardInfo {
   aspects: string[];
   types: string[];
   arena: string | null;
+  /** Links to the card's picture and, for a leader, its deployed side. */
+  image?: string | null;
+  backImage?: string | null;
 }
 
 /** A card as forceteki summarizes it; hidden cards carry only zone and owner. */

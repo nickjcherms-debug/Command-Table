@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { skipUnnumberedCards } from "./build.mjs";
+import { cardImagesOf, keepCardImages, skipUnnumberedCards } from "./build.mjs";
 
 // The loop in forceteki's scripts/cardData/fetchCardData.ts that the patch extends.
 const UPSTREAM = [
@@ -33,4 +33,26 @@ test("skips printings with no cardUID, once", () => {
 
 test("fails loudly when upstream's loop changes shape", () => {
   assert.throws(() => skipUnnumberedCards(fixture("for (const p of printings) {}\n")), /changed shape/);
+});
+
+test("writes each card's picture links next to the card data, once", () => {
+  const file = fixture(`${UPSTREAM}async function mainAsync() {\n    await writeOutputAsync(cards, mockCardNames);\n}\n`);
+  skipUnnumberedCards(file);
+  keepCardImages(file);
+  keepCardImages(file);
+  const patched = readFileSync(file, "utf8");
+  assert.equal(patched.match(/_cardImages\.json/g)?.length, 1);
+  assert.match(patched, /const recordId = printing\.card\.id;\n {8}cardImages\[/);
+  assert.match(patched, /writeOutputAsync\(cards, mockCardNames\);\n {4}await writeJsonAsync/);
+  assert.throws(() => keepCardImages(fixture(UPSTREAM)), /changed shape/);
+});
+
+test("takes the table-size picture, a leader's other side, and copes without one", () => {
+  const side = (name) => ({ en: { cardImage: { url: `https://cdn.test/${name}.png`, sizes: { w400: { url: `https://cdn.test/${name}-400.webp` } } } } });
+  assert.deepEqual(cardImagesOf({ ...side("Darth Vader"), reverse: side("back") }), {
+    image: "https://cdn.test/Darth%20Vader-400.webp",
+    backImage: "https://cdn.test/back-400.webp",
+  });
+  assert.deepEqual(cardImagesOf({ en: { cardImage: { url: "https://cdn.test/x.png", sizes: { w400: { url: null } } } } }), { image: "https://cdn.test/x.png", backImage: null });
+  assert.deepEqual(cardImagesOf({}), { image: null, backImage: null });
 });

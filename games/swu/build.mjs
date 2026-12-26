@@ -12,6 +12,7 @@
 // Card text and art belong to their publishers; the card data is downloaded at
 // build time and never committed.
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
@@ -51,6 +52,7 @@ function build() {
   if (major !== 26) throw new Error(`forceteki needs Node 26; this is Node ${process.versions.node}`);
   run("npm", ["ci", "--ignore-scripts", "--no-audit", "--no-fund"], upstream);
   skipUnnumberedCards();
+  keepCardImages();
   // Card data comes from the official API; forceteki checks its hash against the build.
   run("npm", ["run", "get-cards"], upstream);
   run("npm", ["run", "build"], upstream);
@@ -70,6 +72,37 @@ export function skipUnnumberedCards(file = join(upstream, "scripts", "cardData",
   if (source.includes(loop + skip)) return;
   if (!source.includes(loop)) throw new Error("forceteki's fetchCardData.ts changed shape; update skipUnnumberedCards");
   writeFileSync(file, source.replace(loop, loop + skip));
+}
+
+/**
+ * forceteki drops the official records' picture links; have get-cards also write
+ * them to test/json/_cardImages.json, keyed by card id. Printings come earliest
+ * first and a card's id is its earliest printing's, so the first one seen is kept.
+ */
+export function keepCardImages(file = join(upstream, "scripts", "cardData", "fetchCardData.ts")) {
+  let source = readFileSync(file, "utf8");
+  if (source.includes("_cardImages.json")) return;
+  const add = (anchor, text) => {
+    if (!source.includes(anchor)) throw new Error("forceteki's fetchCardData.ts changed shape; update keepCardImages");
+    source = source.replace(anchor, () => text);
+  };
+  const record = "        const recordId = printing.card.id;\n";
+  add(record, record + "        cardImages[printing.card.cardUID.padStart(10, '0')] ??= cardImagesOf(printing);\n");
+  const write = "    await writeOutputAsync(cards, mockCardNames);\n";
+  add(write, write + "    await writeJsonAsync('_cardImages.json', cardImages);\n");
+  const start = "function buildOfficialCards(";
+  add(start, `const cardImages: Record<string, unknown> = {};\nconst cardImagesOf = ${cardImagesOf};\n${start}`);
+  writeFileSync(file, source);
+}
+
+/** A printing's English pictures at table size: its front, and a leader's other side. */
+export function cardImagesOf(printing) {
+  const link = (side) => {
+    const picture = side?.en?.cardImage;
+    const url = picture?.sizes?.w400?.url ?? picture?.url;
+    return url ? new URL(url).href : null; // the API leaves spaces in its links
+  };
+  return { image: link(printing), backImage: link(printing.reverse) };
 }
 
 /**
@@ -152,7 +185,12 @@ async function bundle() {
 function packCards() {
   const read = (file) => JSON.parse(readFileSync(join(cardsDir, file), "utf8"));
   const cards = {};
-  for (const file of readdirSync(join(cardsDir, "Card")).sort()) cards[file.replace(/\.json$/, "")] = read(join("Card", file));
+  // Card data downloaded before pictures were kept has no _cardImages.json; those cards show text.
+  const images = existsSync(join(cardsDir, "_cardImages.json")) ? read("_cardImages.json") : {};
+  for (const file of readdirSync(join(cardsDir, "Card")).sort()) {
+    const card = read(join("Card", file));
+    cards[file.replace(/\.json$/, "")] = { ...card, ...images[card.id] };
+  }
   const data = {
     cards,
     cardMap: read("_cardMap.json"),
@@ -162,7 +200,7 @@ function packCards() {
     leaderNames: read("_leaderNames.json"),
   };
   writeFileSync(cardsFile, JSON.stringify(data));
-  console.log(`[swu] wrote dist/swu-cards.json: ${Object.keys(cards).length} cards (${(statSync(cardsFile).size / 1e6).toFixed(1)} MB)`);
+  console.log(`[swu] wrote dist/swu-cards.json: ${Object.keys(cards).length} cards, ${Object.values(cards).filter((card) => card.image).length} with a picture (${(statSync(cardsFile).size / 1e6).toFixed(1)} MB)`);
 }
 
 function nodeMatch(seed) {
@@ -321,8 +359,10 @@ function copyToClient() {
   rmSync(clientDir, { recursive: true, force: true });
   mkdirSync(clientDir, { recursive: true });
   const tag = pin.commit.slice(0, 12);
-  const file = `engine-${tag}.js`;
-  const cards = `cards-${tag}.json`;
+  // The content is in the names too: the deploy caches these files for a year.
+  const hash = (path) => createHash("sha256").update(readFileSync(path)).digest("hex").slice(0, 8);
+  const file = `engine-${tag}-${hash(engineFile)}.js`;
+  const cards = `cards-${tag}-${hash(cardsFile)}.json`;
   cpSync(engineFile, join(clientDir, file));
   cpSync(cardsFile, join(clientDir, cards));
   writeFileSync(join(clientDir, "engine.json"), `${JSON.stringify({ file, cards, commit: pin.commit })}\n`);

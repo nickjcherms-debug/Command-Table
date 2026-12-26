@@ -82,8 +82,8 @@ function load(): Promise<Loaded> {
     const cards = new Map<string, CardInfo>();
     for (const card of Object.values(data.cards)) {
       if (cards.has(card.id)) continue;
-      const { id, title, subtitle, cost, power, hp, text, deployBox, epicAction, traits, keywords, aspects, types, arena } = card;
-      cards.set(id, { id, title, subtitle, cost, power, hp, text, deployBox, epicAction, traits, keywords, aspects, types, arena });
+      const { id, title, subtitle, cost, power, hp, text, deployBox, epicAction, traits, keywords, aspects, types, arena, image, backImage } = card;
+      cards.set(id, { id, title, subtitle, cost, power, hp, text, deployBox, epicAction, traits, keywords, aspects, types, arena, image, backImage });
     }
     return { engine, getter: engine.MemoryCardDataGetter.fromBundle(data), cards };
   })();
