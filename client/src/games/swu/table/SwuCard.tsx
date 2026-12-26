@@ -43,6 +43,8 @@ export function SwuCard({
   const { t } = useTranslation("swu");
   // A picture that fails to load (offline, blocked host) falls back to the text.
   const [failedImage, setFailedImage] = useState<string | null>(null);
+  // The publisher stores many leaders and bases turned on their side; those are turned back.
+  const [sidewaysImage, setSidewaysImage] = useState<string | null>(null);
   if (!card.name) {
     return (
       <div
@@ -70,7 +72,7 @@ export function SwuCard({
   const rules = [info?.text, info?.deployBox, info?.epicAction].filter(Boolean).join("\n");
   // A leader shows its other side once deployed, or once flipped to its other name.
   const flipped = card.zone !== "base" || card.name !== info?.title;
-  const image = (flipped && info?.backImage) || info?.image;
+  const image = flipped && info?.types.includes("leader") ? info.backImage : info?.image;
   const art = image && image !== failedImage ? image : null;
   const ring = card.selected
     ? "border-[#ffd166] ring-2 ring-[#ffd166]"
@@ -95,7 +97,9 @@ export function SwuCard({
         className={`${SIZES[size].shape} relative flex w-full flex-col overflow-hidden rounded-md border bg-[#141b2b] text-left transition ${ring} ${card.exhausted ? "rotate-6" : ""} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd166]`}
       >
         {art ? (
-          <img src={art} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailedImage(art)} className="absolute inset-0 h-full w-full object-cover object-top" />
+          <img src={art} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailedImage(art)}
+            onLoad={({ currentTarget: img }) => size === "wide" && img.naturalHeight > img.naturalWidth && setSidewaysImage(art)}
+            className={art === sidewaysImage ? "match-sideways" : "absolute inset-0 h-full w-full object-cover object-top"} />
         ) : (
           <>
             <span aria-hidden="true" className="flex h-1.5 w-full shrink-0">

@@ -1,6 +1,6 @@
 import { useEffect, useState, type RefObject } from "react";
 
-type Preview = { name: string; text: string; image?: string; digimon: boolean; right: boolean };
+type Preview = { name: string; text: string; image?: string; sideways: boolean; digimon: boolean; right: boolean };
 
 // Only face-up renderers opt in. Never query the card database or inspect the other seat.
 function face(target: EventTarget | null) {
@@ -45,6 +45,7 @@ export function CardLens({ table }: { table: RefObject<HTMLDivElement | null> })
           name: card.dataset.lensName,
           text: card.dataset.lensText ?? "",
           image: art?.currentSrc || art?.src,
+          sideways: art?.classList.contains("match-sideways") ?? false,
           right: rect.left + rect.width / 2 < window.innerWidth / 2,
         });
       }, event.type === "focusin" ? 0 : 280);
@@ -111,7 +112,11 @@ export function CardLens({ table }: { table: RefObject<HTMLDivElement | null> })
   }
   return (
     <aside aria-hidden="true" data-testid="card-lens" className={`pointer-events-none fixed top-1/2 z-[70] flex max-h-[88dvh] w-[min(21rem,44vw)] -translate-y-1/2 flex-col gap-2 overflow-hidden rounded-2xl border border-(--m-accent) bg-(--m-panel) p-3 text-(--m-ink) shadow-2xl ${preview.right ? "right-3" : "left-3"}`}>
-      {preview.image && <img key={preview.image} src={preview.image} alt="" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.hidden = true; }} className="mx-auto max-h-[48dvh] min-h-0 rounded-lg object-contain" />}
+      {preview.image && (preview.sideways ? (
+        <span className="relative aspect-[7/5] w-full shrink-0 overflow-hidden rounded-lg"><img key={preview.image} src={preview.image} alt="" referrerPolicy="no-referrer" className="match-sideways" /></span>
+      ) : (
+        <img key={preview.image} src={preview.image} alt="" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.hidden = true; }} className="mx-auto max-h-[48dvh] min-h-0 rounded-lg object-contain" />
+      ))}
       <strong className="text-lg leading-tight text-(--m-accent)">{preview.name}</strong>
       {preview.text && <p className="whitespace-pre-line text-sm leading-relaxed">{preview.text}</p>}
     </aside>

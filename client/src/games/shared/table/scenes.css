@@ -47,6 +47,8 @@
   .match-held:hover, .match-held:focus-within, .match-held:has([aria-pressed="true"]) { z-index: 5; transform: translateY(calc(var(--m-hand) * (var(--m-dip, 0) + 0.05) * -1)); }
   [data-scene="onepiece"], [data-scene="lorcana"], [data-scene="swu"] { --m-dip: 0.22; }
 }
+/* A picture stored on its side, turned back to fill its box's width. */
+.match-sideways { position: absolute; left: 0; top: 0; width: calc(100% * 5 / 7); max-width: none; aspect-ratio: 5 / 7; transform-origin: 0 0; transform: translateX(140%) rotate(90deg); }
 .match-backdrop, .match-backdrop i { position: absolute; inset: 0; pointer-events: none; }
 .match-backdrop { z-index: -1; overflow: hidden; }
 .match-back { border: 2px solid var(--m-back-edge); background: repeating-linear-gradient(45deg, var(--m-back-a) 0 5px, var(--m-back-b) 5px 10px); }

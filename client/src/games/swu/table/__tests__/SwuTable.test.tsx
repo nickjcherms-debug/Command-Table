@@ -63,6 +63,35 @@ describe("Star Wars: Unlimited table", () => {
     expect(onAct).toHaveBeenCalledWith({ type: "card", uuid: "wing" });
   });
 
+  describe("pictures", () => {
+    const leaderInfo = (image: string | null, backImage: string | null): CardInfo => ({ ...cards.wing!, id: "p1-leader", title: "Luke Skywalker", types: ["leader"], image, backImage });
+    const withLeader = (info: CardInfo, zone: string) => {
+      const seatView = view();
+      const leader = card("p1-leader", "Luke Skywalker", zone);
+      seatView.players.p1.leaders = zone === "base" ? [leader] : [];
+      seatView.players.p1.cardPiles.groundArena = zone === "base" ? [] : [leader];
+      const { container } = render(<SwuTable view={seatView} names={{ player_one: "You", player_two: "AI" }} cards={{ ...cards, "p1-leader": info }} log={[]} rejection={null} onAct={vi.fn()} onConcede={vi.fn()} />);
+      return container;
+    };
+
+    it("shows a leader's front in the command zone and its other side once deployed", () => {
+      expect(withLeader(leaderInfo("front.webp", "back.webp"), "base").querySelector("img")?.getAttribute("src")).toBe("front.webp");
+      cleanup();
+      expect(withLeader(leaderInfo("front.webp", "back.webp"), "groundArena").querySelector("img")?.getAttribute("src")).toBe("back.webp");
+      cleanup();
+      expect(withLeader(leaderInfo("front.webp", null), "groundArena").querySelector("img")).toBeNull();
+    });
+
+    it("turns a leader picture stored on its side, and falls back to the name when one fails", () => {
+      const img = withLeader(leaderInfo("front.webp", null), "base").querySelector("img")!;
+      Object.defineProperties(img, { naturalWidth: { value: 400 }, naturalHeight: { value: 557 } });
+      fireEvent.load(img);
+      expect(img.className).toBe("match-sideways");
+      fireEvent.error(img);
+      expect(within(screen.getByRole("button", { name: "Luke Skywalker" })).getByText("Luke Skywalker")).toBeTruthy();
+    });
+  });
+
   it("shows a card's text instead of acting when it can't be chosen", () => {
     const onAct = vi.fn();
     renderTable(view(), onAct);
