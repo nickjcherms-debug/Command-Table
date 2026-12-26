@@ -1,8 +1,9 @@
-import type { CSSProperties } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 
-import { CommandTableMark, CollectorCrest } from "../components/brand/Emblems";
+import portalArt from "../assets/emblems/portal.webp";
+import { CollectorCrest } from "../components/brand/Emblems";
 import { SyncPrompt } from "../components/hub/SyncPrompt";
 import { GameShell } from "../components/chrome/GameShell";
 import { HubFeatures } from "../components/hub/HubFeatures";
@@ -12,12 +13,12 @@ import { HubSocial } from "../components/members/HubSocial";
 import { SETUP_FORMATS } from "../data/formatRegistry";
 import { useResumables } from "../hooks/useResumables";
 import { useMemberStore } from "../stores/memberStore";
-import { PORTAL_SIZE, RING_CENTER, RING_TILE, ringHeight, ringOffsets, type RingOffset } from "./hubRing";
 
 /**
- * The hub: the site's front door for every game. The worlds ring a violet
- * portal; Magic opens its dashboard at /mtg and each other game its own page.
- * Each world keeps its own colour inside its tile; the frame is stone and gold.
+ * The hub: the site's front door for every game. The worlds sit in a launcher:
+ * a list of games beside a panel for the picked one, open games first. Magic
+ * opens its dashboard at /mtg and each other game its own page. Each world keeps
+ * its own colour inside the panel; the frame is stone and gold.
  */
 
 const STATUS_CHIP: Record<World["status"], string> = {
@@ -27,14 +28,39 @@ const STATUS_CHIP: Record<World["status"], string> = {
   planned: "border-rune/50 text-rune",
 };
 
-/** On wide screens each tile is a fixed-size card at its place on the ring. */
-function ringStyle({ x, y }: RingOffset): CSSProperties {
-  return {
-    "--x": `${x}px`,
-    "--y": `${y}px`,
-    "--w": `${RING_TILE.width}px`,
-    "--h": `${RING_TILE.height}px`,
-  } as CSSProperties;
+const STATUS_RANK: Record<World["status"], number> = { openNow: 0, preview: 1, nextUp: 2, planned: 3 };
+
+const isLive = (world: World) => world.status === "openNow" || world.status === "preview";
+
+/** The picked game: its crest, status, blurb and the one way in. */
+function WorldDetail({ world, order, rows }: { world: World; order: number; rows: number }) {
+  const { t } = useTranslation("members");
+  const action = t(world.status === "openNow" ? "hub.openTable" : "hub.openPreview");
+  return (
+    <section
+      aria-live="polite"
+      aria-labelledby="world-detail-h"
+      style={{ order, gridRow: `1 / span ${rows}`, borderTopColor: world.accent, backgroundImage: `radial-gradient(ellipse at 30% 20%, color-mix(in srgb, ${world.accent} 18%, transparent), transparent 60%)` }}
+      className="stone-panel relative flex flex-col items-start gap-4 overflow-hidden border-t-[3px] p-5 sm:flex-row sm:items-center sm:gap-10 sm:p-10 lg:col-start-2"
+    >
+      <img src={portalArt} alt="" aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-20 hidden w-[440px] opacity-15 lg:block" />
+      <CollectorCrest game={world.key} size={240} className="relative w-28 shrink-0 drop-shadow-2xl sm:w-44 xl:w-60" />
+      <div className="relative flex min-w-0 flex-col items-start gap-3 sm:gap-4">
+        <span className={`rounded border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${STATUS_CHIP[world.status]}`}>{t(`hub.${world.status}`)}</span>
+        <h3 id="world-detail-h" style={{ color: world.accent }} className="font-display text-3xl font-bold leading-tight sm:text-[42px]">{world.name}</h3>
+        <p className="max-w-[28rem] text-base leading-relaxed text-parchment/90 sm:text-lg">{t(world.key === "mtg" ? "hub.mtgBlurb" : `hub.${world.key}`)}</p>
+        {isLive(world) && (
+          <Link
+            to={`/${world.key}`}
+            aria-label={`${action} — ${world.name}`}
+            className="mt-1 inline-flex min-h-12 items-center rounded-lg bg-ember px-7 text-base font-bold text-abyss no-underline hover:bg-ember-bright"
+          >
+            {action}
+          </Link>
+        )}
+      </div>
+    </section>
+  );
 }
 
 export function HubPage() {
@@ -44,8 +70,10 @@ export function HubPage() {
   const { match, matchSummary, resumeMatch } = useResumables();
   const isManager = member?.role === "owner" || member?.role === "admin";
   // Unfinished games stay visible to the people who build and test them.
-  const worlds = isManager ? WORLDS : PUBLIC_WORLDS;
-  const ring = ringOffsets(worlds.length);
+  const worlds = [...(isManager ? WORLDS : PUBLIC_WORLDS)].sort((a, b) => STATUS_RANK[a.status] - STATUS_RANK[b.status]);
+  const [picked, setPicked] = useState<World["key"]>("mtg");
+  const pickedIndex = Math.max(0, worlds.findIndex((world) => world.key === picked));
+  const pickedWorld = worlds[pickedIndex]!;
 
   return (
     <GameShell current="games">
@@ -98,46 +126,34 @@ export function HubPage() {
           </section>
 
           <section aria-labelledby="worlds-h" className="flex flex-col gap-4">
-            <div className="flex flex-wrap items-baseline justify-between gap-2 xl:sr-only">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="worlds-h" className="ty-section !text-3xl">{t("hub.chooseWorld")}</h2>
               <span className="text-sm text-rune">{t("hub.worldsStatus", {
                 open: worlds.filter((world) => world.status === "openNow").length,
                 preview: worlds.filter((world) => world.status === "preview").length,
               })}</span>
             </div>
-            <div className="relative grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:block xl:h-[var(--ring-h)]" style={{ "--ring-h": `${ringHeight(ring)}px`, "--ring-cy": `${RING_CENTER}px` } as CSSProperties}>
-              <div aria-hidden="true" style={{ "--portal": `${PORTAL_SIZE}px` } as CSSProperties} className="hidden xl:absolute xl:left-1/2 xl:top-[var(--ring-cy)] xl:flex xl:h-[var(--portal)] xl:w-[var(--portal)] xl:-translate-x-1/2 xl:-translate-y-1/2 xl:items-center xl:justify-center xl:rounded-full xl:border-2 xl:border-ember/50 xl:bg-[radial-gradient(circle,#6d3fc0_0%,#2a1b3d_55%,#0e0a16_100%)] xl:shadow-[0_0_80px_rgb(167_139_250/0.45)]">
-                <CommandTableMark size={160} />
-              </div>
+            {/* One list of games beside one detail panel. On narrow screens the panel opens under the
+                picked row (flex order); on wide screens it sits to the right, spanning every row. */}
+            <div role="group" aria-labelledby="worlds-h" className="flex flex-col gap-1.5 lg:grid lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)] lg:gap-x-6">
               {worlds.map((world, index) => {
-                const live = world.status === "openNow" || world.status === "preview";
-                const action = t(world.status === "openNow" ? "hub.openTable" : "hub.openPreview");
+                const picked = index === pickedIndex;
                 return (
-                  <article
+                  <button
                     key={world.key}
-                    style={{ ...ringStyle(ring[index]!), borderTopColor: world.accent, backgroundImage: `radial-gradient(ellipse at 12% 0%, color-mix(in srgb, ${world.accent} 16%, transparent), transparent 70%)` }}
-                    className={`stone-panel frame-corners group flex min-w-0 flex-col gap-2 focus-within:ring-2 focus-within:ring-white border-t-[3px] p-4 xl:absolute xl:left-1/2 xl:top-[var(--ring-cy)] xl:w-[var(--w)] xl:h-[var(--h)] xl:overflow-hidden xl:[transform:translate(calc(-50%_+_var(--x)),calc(-50%_+_var(--y)))] motion-safe:transition-shadow hover:shadow-[0_0_28px_rgb(233_196_106/0.35)] ${live ? "" : "opacity-60"}`}
+                    type="button"
+                    aria-pressed={picked}
+                    onClick={() => setPicked(world.key)}
+                    style={{ order: index * 2 }}
+                    className={`flex min-h-16 items-center gap-3.5 rounded-xl border px-3 py-2 text-left lg:col-start-1 motion-safe:transition-colors ${picked ? "border-ember/60 bg-ember/10" : "border-rampart-edge bg-rampart/60 hover:bg-parchment/5"} ${isLive(world) ? "" : "opacity-60"}`}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <CollectorCrest game={world.key} size={84} className="-mt-1 w-16 drop-shadow-lg motion-safe:transition-transform motion-safe:group-hover:scale-105 sm:w-[84px]" />
-                      <span className={`rounded border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider ${STATUS_CHIP[world.status]}`}>
-                        {t(`hub.${world.status}`)}
-                      </span>
-                    </div>
-                    <h3 style={{ color: world.accent }} className="font-display text-[19px] font-bold leading-tight xl:line-clamp-2">{world.name}</h3>
-                    <p className="flex-1 text-sm text-parchment/85 xl:line-clamp-3">{t(world.key === "mtg" ? "hub.mtgBlurb" : `hub.${world.key}`)}</p>
-                    {live && (
-                      <Link
-                        to={`/${world.key}`}
-                        aria-label={`${action} — ${world.name}`}
-                        className="inline-flex min-h-11 items-center justify-center rounded-lg bg-ember px-3 text-sm font-bold text-abyss no-underline hover:bg-ember-bright"
-                      >
-                        {action}
-                      </Link>
-                    )}
-                  </article>
+                    <CollectorCrest game={world.key} size={44} className="shrink-0" />
+                    <span style={{ color: world.accent }} className="min-w-0 flex-1 text-[15px] font-semibold">{world.name}</span>
+                    <span className={`rounded border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${STATUS_CHIP[world.status]}`}>{t(`hub.${world.status}`)}</span>
+                  </button>
                 );
               })}
+              <WorldDetail world={pickedWorld} order={pickedIndex * 2 + 1} rows={worlds.length} />
             </div>
           </section>
 
