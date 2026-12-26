@@ -10624,6 +10624,25 @@ fn parse_prevent_dealt_by_target_source<'a>(
 fn parse_prevent_that_would_deal_source_filter(text: &str, lower: &str) -> Option<TargetFilter> {
     let (before_would_deal, _) = split_once_on_lower(text, lower, " would deal")?;
     let before_lower = before_would_deal.to_lowercase();
+    // CR 609.7a: "prevent all damage a [qualified] source of your choice would
+    // deal" (Burrenton Forge-Tender, Auriok Replica) names a chosen source with
+    // or without a relative "that".
+    let chosen = |descriptor: &str| {
+        crate::parser::oracle_replacement::parse_chosen_damage_source_subject(
+            descriptor.trim().to_lowercase().as_str(),
+        )
+    };
+    if let Some(filter) = split_once_on_lower(before_would_deal, &before_lower, "damage ").and_then(
+        |(_, descriptor)| {
+            let descriptor_lower = descriptor.to_lowercase();
+            let (_, after_that) = nom_on_lower(descriptor, &descriptor_lower, |i| {
+                value((), opt(tag("that "))).parse(i)
+            })?;
+            chosen(after_that)
+        },
+    ) {
+        return Some(filter);
+    }
     let (_, source_descriptor) = split_once_on_lower(before_would_deal, &before_lower, "that ")?;
     let mut ctx = ParseContext::default();
     let (filter, rem) = parse_target_with_ctx(source_descriptor.trim(), &mut ctx);

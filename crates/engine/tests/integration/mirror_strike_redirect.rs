@@ -6,8 +6,7 @@ use engine::game::scenario::{GameScenario, P0, P1};
 use engine::parser::oracle::parse_oracle_text;
 use engine::types::ability::{
     AbilityKind, CombatDamageScope, DamageRedirectTarget, Effect, QuantityExpr,
-    RedirectionLifetime, ResolvedAbility, ShieldKind, TargetFilter, TargetRef, TypeFilter,
-    TypedFilter,
+    RedirectionLifetime, ResolvedAbility, TargetFilter, TargetRef, TypeFilter, TypedFilter,
 };
 use engine::types::actions::GameAction;
 use engine::types::events::GameEvent;
@@ -205,10 +204,19 @@ fn non_source_controller_oneshot_oracles_fall_through_to_their_existing_routes()
             .any(|keyword| matches!(keyword, Keyword::Buyback(_))),
         "Invulnerability's exact Buyback line must remain on the normal keyword route"
     );
-    assert!(matches!(
-        invulnerability.replacements.first(),
-        Some(replacement) if matches!(replacement.shield_kind, ShieldKind::Prevention { .. })
-    ));
+    // CR 609.7a: the chosen-source prevention is the spell's own effect (the
+    // choice is made as it resolves), not a card-hosted static replacement.
+    assert!(
+        invulnerability.replacements.is_empty(),
+        "Invulnerability must not host a static replacement"
+    );
+    assert!(invulnerability.abilities.iter().any(|ability| matches!(
+        ability.effect.as_ref(),
+        Effect::PreventDamage {
+            damage_source_filter: Some(TargetFilter::ChosenDamageSource { filter: None }),
+            ..
+        }
+    )));
 }
 
 /// CR 115.1a + CR 608.2b + CR 614.9: all declared roles define a single

@@ -6829,6 +6829,14 @@ fn oneshot_damage_replacement_requires_direct_spell_route(effect: &Effect) -> bo
             source_filter: Some(TargetFilter::ChosenDamageSource { .. }),
             ..
         } => true,
+        // CR 609.7a: a spell's chosen-source prevention ("the next time a source
+        // of your choice would deal damage to you this turn" — Invulnerability)
+        // makes its choice as the spell resolves; a card-hosted replacement
+        // could not host that choice.
+        Effect::PreventDamage {
+            damage_source_filter: Some(TargetFilter::ChosenDamageSource { .. }),
+            ..
+        } => true,
         Effect::PreventDamage {
             damage_source_filter: Some(filter),
             ..

@@ -11481,7 +11481,7 @@ fn parse_oneshot_source_filter(body: &str) -> Option<TargetFilter> {
 /// Protection cycles). The whole `subject` slice must be the phrase. Shared by
 /// the "the next time" spine ([`parse_oneshot_source_filter`]) and the active
 /// next-N production ([`parse_oneshot_next_n_source_damage_redirect`]).
-fn parse_chosen_damage_source_subject(subject: &str) -> Option<TargetFilter> {
+pub(crate) fn parse_chosen_damage_source_subject(subject: &str) -> Option<TargetFilter> {
     value(
         TargetFilter::ChosenDamageSource { filter: None },
         all_consuming(alt((
@@ -11505,6 +11505,62 @@ fn parse_chosen_damage_source_subject(subject: &str) -> Option<TargetFilter> {
 /// `TypeFilter::Land` — so any future color/type/supertype word `parse_type_phrase_folding`
 /// recognizes is covered for free, not just the 13 Circle/Rune of Protection cards.
 fn parse_qualified_chosen_damage_source(subject: &str) -> Option<TargetFilter> {
+    parse_chosen_color_qualified_damage_source(subject)
+        .or_else(|| parse_color_disjunction_qualified_damage_source(subject))
+        .or_else(|| parse_type_qualified_damage_source(subject))
+        .map(|filter| TargetFilter::ChosenDamageSource {
+            filter: Some(Box::new(filter)),
+        })
+}
+
+/// CR 609.7b: the postfix qualifier "a source of your choice of the
+/// chosen color" (Story Circle, Prismatic Circle). `IsChosenColor` is resolved
+/// against the ability source's chosen color when the shield is created.
+fn parse_chosen_color_qualified_damage_source(subject: &str) -> Option<TargetFilter> {
+    all_consuming((
+        nom_primitives::parse_article,
+        tag::<_, _, OracleError<'_>>("source of your choice of the chosen color"),
+    ))
+    .parse(subject)
+    .ok()?;
+    Some(TargetFilter::Typed(
+        TypedFilter::default().properties(vec![FilterProp::IsChosenColor]),
+    ))
+}
+
+/// CR 609.7b: a color disjunction qualifier, "a black or red source of your
+/// choice" (Penance, Greater Realm of Preservation): the chosen source must have
+/// at least one of the colors.
+fn parse_color_disjunction_qualified_damage_source(subject: &str) -> Option<TargetFilter> {
+    let (_, (_, colors, _)) = all_consuming((
+        nom_primitives::parse_article,
+        separated_list1(
+            tag::<_, _, OracleError<'_>>(" or "),
+            nom_primitives::parse_color,
+        ),
+        tag(" source of your choice"),
+    ))
+    .parse(subject)
+    .ok()?;
+    let mut legs: Vec<TargetFilter> = colors
+        .into_iter()
+        .map(|color| {
+            TargetFilter::Typed(
+                TypedFilter::default().properties(vec![FilterProp::HasColor { color }]),
+            )
+        })
+        .collect();
+    Some(if legs.len() == 1 {
+        legs.remove(0)
+    } else {
+        TargetFilter::Or { filters: legs }
+    })
+}
+
+/// CR 609.7b: a color/type/supertype qualifier ahead of the noun, "a red source
+/// of your choice" / "a land source of your choice", read with the shared
+/// `parse_type_phrase_folding`.
+fn parse_type_qualified_damage_source(subject: &str) -> Option<TargetFilter> {
     let (rest, _) = nom_primitives::parse_article.parse(subject).ok()?;
     let (filter, rest) = parse_type_phrase_folding(rest.trim_start());
     if matches!(filter, TargetFilter::Any) {
@@ -11515,12 +11571,7 @@ fn parse_qualified_chosen_damage_source(subject: &str) -> Option<TargetFilter> {
     let (rest, _) = tag::<_, _, OracleError<'_>>("source of your choice")
         .parse(rest.trim_start())
         .ok()?;
-    if !rest.trim().is_empty() {
-        return None;
-    }
-    Some(TargetFilter::ChosenDamageSource {
-        filter: Some(Box::new(filter)),
-    })
+    rest.trim().is_empty().then_some(filter)
 }
 
 /// CR 614.9: Parse the redirection recipient from the result clause by scanning
@@ -12013,7 +12064,10 @@ fn parse_attached_host_subject(input: &str) -> OracleResult<'_, TargetFilter> {
 }
 
 pub(crate) fn parse_damage_source_subject_filter(subject: &str) -> Option<TargetFilter> {
-    damage_source_subject_deixis(subject)
+    // CR 609.7a: "by a [qualified] source of your choice" (Consulate Surveillance,
+    // Healing Grace) is a chosen source, not a type phrase.
+    parse_chosen_damage_source_subject(subject)
+        .or_else(|| damage_source_subject_deixis(subject))
         .or_else(|| parse_damage_source_subject(subject))
         .or_else(|| {
             // Typed damage sources ("creature you control with a +1/+1 counter on it",
@@ -12041,7 +12095,9 @@ fn parse_damage_source_subject_filter_with_ctx(
     subject: &str,
     ctx: &mut ParseContext,
 ) -> Option<TargetFilter> {
-    damage_source_subject_deixis(subject)
+    // CR 609.7a: a chosen source, as in the default variant above.
+    parse_chosen_damage_source_subject(subject)
+        .or_else(|| damage_source_subject_deixis(subject))
         .or_else(|| parse_damage_source_subject(subject))
         .or_else(|| {
             // CR 509.1g: "creatures it's blocking" carries its relation after the
