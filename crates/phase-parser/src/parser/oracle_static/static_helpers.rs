@@ -182,6 +182,18 @@ fn parse_cost_mod_spell_type_prefix(type_desc: &str) -> Option<TargetFilter> {
         return Some(filter);
     }
 
+    // CR 708.4: "face-down spells" (Goblin Maskmaker) are spells cast face
+    // down; the spell-filter projection answers `FaceDown` through
+    // `spell_is_cast_face_down`.
+    if all_consuming(tag::<_, _, OracleError<'_>>("face-down"))
+        .parse(base)
+        .is_ok()
+    {
+        return Some(TargetFilter::Typed(
+            TypedFilter::default().properties(vec![FilterProp::FaceDown]),
+        ));
+    }
+
     let that_split: Result<(&str, (&str, &str)), nom::Err<OracleError<'_>>> = all_consuming(alt((
         (
             take_until(" that's "),
@@ -430,6 +442,23 @@ fn strip_cost_mod_during_your_turn_scope(text: &str) -> (&str, Option<StaticCond
         return (before, Some(StaticCondition::DuringYourTurn));
     }
     (text, None)
+}
+
+/// CR 611.2a + CR 601.2f: "[type] spells you cast this turn cost {N} less"
+/// (Armor Wars, Urza, Spellbinding Soprano) is made by a resolving effect,
+/// which carries "this turn" as its own duration. Peel the scope so the type
+/// words reach the spell-filter parse; leaving it in dropped the type and cut
+/// the cost of every spell.
+fn strip_cost_mod_this_turn_scope(text: &str) -> &str {
+    terminated(
+        recognize((
+            take_until::<_, _, OracleError<'_>>(" you cast this turn"),
+            tag(" you cast"),
+        )),
+        (tag(" this turn"), eof),
+    )
+    .parse(text)
+    .map_or(text, |(_, kept)| kept)
 }
 
 pub(super) fn strip_cost_mod_spell_noun_suffix(input: &str) -> &str {
@@ -720,6 +749,7 @@ pub(crate) fn try_parse_cost_modification(
         let prefix = &lower[..cost_idx];
         let (prefix, turn_scope) = strip_cost_mod_during_your_turn_scope(prefix);
         during_your_turn_scope = turn_scope;
+        let prefix = strip_cost_mod_this_turn_scope(prefix);
         let prefix = strip_cost_modifier_target_clause(prefix);
         // Strip "from [zones]" clause (only if zones were detected), player scope, then "spells"
         let without_from = if !cast_from_zones.is_empty() || origin_exclusion.is_some() {
