@@ -673,15 +673,36 @@ pub(crate) fn resolve_enters_under_player(
 /// nothing about whether that behavior is right. (Egon, God of Death's counted
 /// graveyard exile is a resolution cost, CR 118.12 + CR 118.3, not evidence
 /// about ordinary graveyard-zone moves.)
+///
+/// CR 609.3 + CR 608.2c: the same holds for a mandatory, rider-free return of an
+/// exactly counted graveyard population to the battlefield or a hand ("Return that many
+/// creature cards from your graveyard to the battlefield", Lich-Knights'
+/// Conquest): with fewer qualifying cards it returns as many as it can. A
+/// graveyard EXILE stays out of scope, per the note above.
 fn hand_pick_takes_what_exists(ability: &ResolvedAbility) -> bool {
-    if !matches!(
-        &ability.effect,
-        Effect::ChangeZone {
-            origin: Some(Zone::Hand),
-            destination: Zone::Exile,
-            ..
-        }
-    ) || ability.optional
+    let exact_count = ability
+        .multi_target
+        .as_ref()
+        .is_some_and(|spec| spec.max.as_ref() == Some(&spec.min));
+    let counted_graveyard_return = exact_count
+        && matches!(
+            &ability.effect,
+            Effect::ChangeZone {
+                origin: Some(Zone::Graveyard),
+                destination: Zone::Battlefield | Zone::Hand,
+                ..
+            }
+        );
+    if !(counted_graveyard_return
+        || matches!(
+            &ability.effect,
+            Effect::ChangeZone {
+                origin: Some(Zone::Hand),
+                destination: Zone::Exile,
+                ..
+            }
+        ))
+        || ability.optional
         || ability.optional_for.is_some()
     {
         return false;
