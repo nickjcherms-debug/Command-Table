@@ -43706,3 +43706,96 @@ fn return_any_number_of_cards_keeps_its_unbounded_count() {
         Some(crate::types::ability::MultiTargetSpec::unlimited(0))
     );
 }
+
+/// Every `ModifyCost.spell_filter` in a parsed card, as JSON.
+fn cost_mod_spell_filters(parsed: &ParsedAbilities) -> Vec<serde_json::Value> {
+    fn walk(value: &serde_json::Value, out: &mut Vec<serde_json::Value>) {
+        match value {
+            serde_json::Value::Object(map) => {
+                if let Some(modify) = map.get("ModifyCost") {
+                    out.push(modify.get("spell_filter").cloned().unwrap_or_default());
+                }
+                map.values().for_each(|v| walk(v, out));
+            }
+            serde_json::Value::Array(items) => items.iter().for_each(|v| walk(v, out)),
+            _ => {}
+        }
+    }
+    let mut out = Vec::new();
+    walk(&serde_json::to_value(parsed).unwrap(), &mut out);
+    out
+}
+
+/// CR 611.2a + CR 601.2f: "[type] spells you cast this turn cost {N} less" made
+/// by a resolving effect keeps its type restriction. Before this fix the
+/// "this turn" infix kept the type words from the spell-filter parse, and the
+/// granted reducer cut the cost of EVERY spell.
+#[test]
+fn spells_you_cast_this_turn_cost_reduction_keeps_its_type() {
+    /// (name, Oracle text, types, subtypes, filter parts the reducer must keep)
+    type Case = (
+        &'static str,
+        &'static str,
+        &'static [&'static str],
+        &'static [&'static str],
+        &'static [&'static str],
+    );
+    let cases: [Case; 6] = [
+        (
+            "Armor Wars",
+            "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — You may draw a card for each artifact you control. If you do, each opponent draws a card.\nII — Artifact spells you cast this turn cost {1} less to cast.\nIII — This Saga deals X damage to target opponent, where X is the greatest mana value among artifacts you control.",
+            &["Enchantment"],
+            &["Saga"],
+            &["Artifact"],
+        ),
+        (
+            "Spellbinding Soprano",
+            "Whenever this creature attacks, instant and sorcery spells you cast this turn cost {1} less to cast.",
+            &["Creature"],
+            &["Human", "Bard"],
+            &["Instant", "Sorcery"],
+        ),
+        (
+            "Urza, Planeswalker",
+            "[+2]: Artifact, instant, and sorcery spells you cast this turn cost {2} less to cast. You gain 2 life.",
+            &["Planeswalker"],
+            &["Urza"],
+            &["Artifact", "Instant", "Sorcery"],
+        ),
+        (
+            "Ballad of the Black Flag",
+            "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after IV.)\nIV — Historic spells you cast this turn cost {2} less to cast.",
+            &["Enchantment"],
+            &["Saga"],
+            &["Historic"],
+        ),
+        (
+            "Goblin Maskmaker",
+            "Whenever this creature attacks, face-down spells you cast this turn cost {1} less to cast.",
+            &["Creature"],
+            &["Goblin", "Citizen"],
+            &["FaceDown"],
+        ),
+        (
+            "Izzet Steam Maze",
+            "Whenever chaos ensues, instant and sorcery spells you cast this turn cost {3} less to cast.",
+            &["Plane"],
+            &["Ravnica"],
+            &["Instant", "Sorcery"],
+        ),
+    ];
+    let mut failures = Vec::new();
+    for (name, text, types, subtypes, want) in cases {
+        let parsed = parse(text, name, &[], types, subtypes);
+        let filters = cost_mod_spell_filters(&parsed);
+        let ok = !filters.is_empty()
+            && filters.iter().all(|filter| {
+                let shown = filter.to_string();
+                !filter.is_null() && want.iter().all(|part| shown.contains(part))
+            });
+        if !ok {
+            failures.push(format!("{name}: {filters:?}"));
+        }
+    }
+    assert!(failures.is_empty(), "type dropped: {failures:#?}");
+}
