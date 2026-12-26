@@ -14,7 +14,9 @@ const ASPECT_COLOR: Record<string, string> = {
 
 const SIZES = {
   sm: "w-[70px] min-h-[56px]",
-  md: "w-[78px] min-h-[96px] lg:w-[104px]",
+  md: "w-[78px] min-h-[96px] lg:w-24 lg:min-h-28 xl:w-28 xl:min-h-[14dvh]",
+  /** Leaders and bases lie on their side, as on the paper mat. */
+  wide: "w-32 min-h-[72px] lg:w-44 lg:min-h-[9dvh]",
 } as const;
 
 /**
@@ -72,7 +74,7 @@ export function SwuCard({
         : "border-[#3a4660]";
 
   return (
-    <div className={`relative shrink-0 ${card.exhausted ? "opacity-70" : ""}`}>
+    <div className={`relative shrink-0 ${card.exhausted ? "opacity-80" : ""}`}>
       <button
         type="button"
         onClick={() => (card.selectable && card.uuid ? pick?.(card.uuid) : inspect?.(card))}

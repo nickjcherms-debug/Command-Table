@@ -3,22 +3,49 @@
 .match-scene {
   --m-card: clamp(50px, min(10.2dvh, 15.5vw), 104px);
   --m-pile: clamp(38px, min(7.4dvh, 11vw), 74px);
+  --m-hand: calc(var(--m-card) * 1.1);
   position: relative;
   isolation: isolate;
   overflow: clip;
   flex: 1;
   display: flex;
   flex-direction: column;
-  min-height: calc(100dvh - 3.6rem);
+  min-height: 100dvh; /* the site header is hidden during a match */
   padding: 0.5rem;
   color: var(--m-ink);
   background: var(--m-bg);
 }
+/* Phones: room for the game menu's button, where the table does not leave it any. */
+@media (max-width: 1023px) { .match-scene:is([data-scene="onepiece"], [data-scene="fab"], [data-scene="gundam"], [data-scene="swu"]) { padding-top: 3.5rem; } }
 /* Phones: in the page after the hand, so nothing stays out of reach under it. */
 .match-dock { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 0.5rem); }
 @media (min-width: 1024px) {
-  .match-scene { padding: 0.75rem 1rem 0.75rem; }
+  .match-scene {
+    --m-card: clamp(64px, min(11dvh, 8.2vw), 120px);
+    --m-pile: clamp(48px, min(8.2dvh, 5.6vw), 84px);
+    --m-hand: calc(var(--m-card) * 1.22);
+    padding: 0.75rem 1rem 0.75rem;
+  }
   .match-dock { position: fixed; inset: auto 1rem 1rem auto; width: 17rem; }
+}
+/* The hand: a row to swipe on phones; on wider screens a fan that closes up when it
+   is full. Where a card's numbers are not along its bottom edge, the fan dips under
+   the screen's edge (--m-dip). The card you point at stands up. */
+.match-hand { --m-card: var(--m-hand); display: flex; flex: 1; min-width: 0; overflow-x: auto; padding: 0.75rem 0.25rem 0.25rem; }
+.match-fan { display: flex; gap: 0.375rem; margin-inline: auto; }
+.match-held { flex: none; }
+@media (min-width: 1024px) {
+  .match-hand { overflow: visible; padding: 0; margin-bottom: calc(var(--m-hand) * var(--m-dip, 0) * -1); }
+  .match-fan { gap: 0; width: 100%; justify-content: center; padding-right: calc(var(--m-hand) * 0.14); }
+  .match-held {
+    flex: 0 1 calc(var(--m-hand) * 0.86);
+    min-width: 0;
+    transform: translateY(calc(var(--i) * var(--i) * 56px / (var(--n) * var(--n)))) rotate(calc(var(--i) * min(2.4deg, 18deg / var(--n))));
+    transition: transform 0.18s ease;
+  }
+  /* Raised by hardly more than it dips, so it does not slip out from under the pointer. */
+  .match-held:hover, .match-held:focus-within, .match-held:has([aria-pressed="true"]) { z-index: 5; transform: translateY(calc(var(--m-hand) * (var(--m-dip, 0) + 0.05) * -1)); }
+  [data-scene="onepiece"], [data-scene="lorcana"] { --m-dip: 0.22; }
 }
 .match-backdrop, .match-backdrop i { position: absolute; inset: 0; pointer-events: none; }
 .match-backdrop { z-index: -1; overflow: hidden; }
@@ -47,12 +74,19 @@
   background: linear-gradient(rgb(0 0 0 / 0.1), rgb(20 8 0 / 0.6)), repeating-linear-gradient(90deg, #7a4a26 0 118px, #5d3619 118px 121px);
 }
 
+[data-scene="onepiece"] .match-backdrop i:nth-child(4) {
+  inset: 0 0 auto; height: 14%; --m-dx: 4vw; --m-dy: 0px;
+  background: radial-gradient(closest-side, #fff9 60%, #fff0) 14% 60% / 18rem 3rem no-repeat, radial-gradient(closest-side, #fff7 60%, #fff0) 78% 85% / 24rem 3.4rem no-repeat;
+  animation: m-drift 40s ease-in-out infinite;
+}
+
 /* Lorcana: an open storybook with ink drifting under the page. */
 [data-scene="lorcana"] {
   --m-ink: #2c2140; --m-dim: #5a4a6c; --m-line: #7d6a8b80; --m-panel: #fffaf0f7; --m-zone: #ffffff66; --m-accent: #5b2a86; --m-on-accent: #fff8ea;
   --m-chip: #2c2140; --m-chip-ink: #fff8ea; --m-pip: #5b2a86; --m-back-edge: #c79a3a; --m-back-a: #4a2f78; --m-back-b: #5a3b8d;
   --m-bg: radial-gradient(#4b3a63, #221733);
 }
+@media (min-width: 1024px) { [data-scene="lorcana"] { --m-card: clamp(72px, min(19dvh - 55px, 8.6vw), 132px); --m-hand: calc(var(--m-card) * 1.08); } }
 .storybook { position: relative; isolation: isolate; border-radius: 14px; background: #fbf3df; box-shadow: 0 12px 40px rgb(0 0 0 / 0.45); overflow: hidden; }
 .storybook::before, .storybook::after {
   content: ""; position: absolute; z-index: -1; width: 24rem; height: 24rem; border-radius: 47% 53% 60% 40%; animation: m-drift 25s ease-in-out infinite;
@@ -66,7 +100,7 @@
   --m-ink: #0d2a4a; --m-dim: #2f5078; --m-line: #2a7ec5; --m-panel: #f7fcfffa; --m-zone: #ffffff8c; --m-accent: #0b5fae; --m-on-accent: #ffffff;
   --m-chip: #0d2a4a; --m-chip-ink: #ffffff; --m-pip: #1b83d8; --m-back-edge: #0b3f7a; --m-back-a: #1b6fc0; --m-back-b: #2a86da; --m-bg: #dff1fc;
   /* The table's own dark colors (table/*.tsx fall back to them elsewhere), in daylight. */
-  --d-on: #ffffff;
+  --d-on: #ffffff; --d-back: repeating-linear-gradient(45deg, var(--m-back-a) 0 5px, var(--m-back-b) 5px 10px); --d-back-ink: #ffffff; --d-back-edge: #0b3f7a; --d-badge: #0d2a4a; --d-badge-ink: #ffffff;
   --d-05080a: #f7fcff; --d-06110c: #f7fcff; --d-08140e: #f7fcff; --d-0b1611: #f7fcff; --d-0c2418: #d6ebfa; --d-0d1512: #f7fcff; --d-140807: #f7fcff; --d-171c1e: #e3edf5; --d-173226: #5d9bcb; --d-1a0c0c: #f7fcff; --d-1f3a2c: #5d9bcb; --d-1f6b45: #5d9bcb; --d-22d3ee: #1b83d8; --d-26100f: #fbe0dd; --d-39ff88: #0b5fae; --d-3a1d1a: #5d9bcb; --d-3f6b55: #2f5078; --d-4f7a63: #2f5078; --d-4fbf80: #0b5fae; --d-5a2a26: #5d9bcb; --d-5fbf8a: #2f5078; --d-7dffb4: #2a7ec5; --d-8fd1aa: #2f5078; --d-9fc4b1: #2f5078; --d-b8e8cc: #0d2a4a; --d-b8ffd6: #0d2a4a; --d-c06c64: #b3261e; --d-d9ffe9: #0d2a4a; --d-e6fff2: #0d2a4a; --d-ff6b5f: #b3261e; --d-ff8a7f: #b3261e; --d-ffb3ad: #b3261e; --d-ffc7c1: #b3261e;
 }
 /* The drop-down and the log keep their dark panels. */
@@ -113,8 +147,19 @@
 }
 [data-scene="gundam"] .match-backdrop i:nth-child(-n + 2) { inset: auto; left: 50%; top: 50%; width: 130vmax; height: 130vmax; margin: -65vmax; border-radius: 50%; }
 [data-scene="gundam"] .match-backdrop i:first-child { background: repeating-radial-gradient(#0000 0 119px, #9ddc6326 119px 121px); }
+/* The console's edge, under your hand. */
+[data-scene="gundam"] .match-backdrop i:nth-child(3) {
+  inset: auto 0 0; height: 23%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M-1 5L21 1H79L101 5V21H-1z' fill='%23070d06' stroke='%239ddc63' stroke-opacity='.5' stroke-width='2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+[data-scene="gundam"] [data-side="theirs"] { --m-pip: #ff9a66; --m-accent: #ff9a66; --m-line: #ff9a6680; }
+@media (max-width: 1023px) { [data-scene="gundam"] .match-backdrop i:nth-child(3), [data-scene="onepiece"] .match-backdrop i:nth-child(4) { display: none; } }
 [data-scene="gundam"] .match-backdrop i:nth-child(2) { background: conic-gradient(#b8f25c00 300deg, #b8f25c33 359deg, #b8f25c00); animation: m-spin 14s linear infinite; }
+
+@media (min-width: 1024px) { [data-scene="swu"] { --m-hand: 6rem; } }
+@media (min-width: 1280px) { [data-scene="swu"] { --m-hand: 7rem; } }
 
 @media (prefers-reduced-motion: reduce) {
   .match-backdrop i, .storybook::before, .storybook::after { animation: none; }
+  .match-held { transition: none; }
 }

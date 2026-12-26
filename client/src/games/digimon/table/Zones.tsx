@@ -13,7 +13,7 @@ const label = "font-['JetBrains_Mono_Variable'] text-[10px] uppercase tracking-[
 /** A face-down pile (deck, Digi-Eggs, security) with its count. */
 export function Pile({ title, count, accent = "#39ff88", compact = false }: { title: string; count: number; accent?: string; compact?: boolean }) {
   const layers = Math.min(count, 4);
-  const width = compact ? (typeof window !== "undefined" && window.innerWidth < 640 ? 34 : 44) : 56;
+  const width = compact ? (typeof window !== "undefined" && (window.innerWidth < 640 || window.innerHeight < 850) ? 34 : 44) : 56;
   return (
     <div className="flex flex-col items-center gap-1" aria-label={`${title}: ${count}`}>
       <span className={label}>{title}</span>
@@ -31,8 +31,8 @@ export function Pile({ title, count, accent = "#39ff88", compact = false }: { ti
           key={count}
           initial={{ scale: 1.6, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          style={{ borderColor: accent, color: accent }}
-          className="absolute -bottom-1 -right-1 rounded border bg-[#05080a] px-1.5 font-['JetBrains_Mono_Variable'] text-xs font-bold"
+          style={{ borderColor: `var(--d-badge-ink,${accent})`, color: `var(--d-badge-ink,${accent})` }}
+          className="absolute -bottom-1 -right-1 rounded border bg-[var(--d-badge,#05080a)] px-1.5 font-['JetBrains_Mono_Variable'] text-xs font-bold"
         >
           {count}
         </motion.span>
@@ -230,6 +230,25 @@ export function MemoryGauge({ memory, label: title }: { memory: number; label: s
           </span>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** The memory line of the blue playmat: one bar across the table, between the players. `memory` is from the viewing seat (positive = yours). */
+export function MemoryBar({ memory, label: title }: { memory: number; label: string }) {
+  const { t } = useTranslation("digimon");
+  return (
+    <div role="img" aria-label={`${title}: ${memory}`} className="flex w-full items-center gap-0.5 rounded-lg bg-(--m-chip) p-1 text-xs font-bold tabular-nums text-(--m-chip-ink) lg:gap-1 lg:p-1.5 lg:text-sm">
+      <span className="px-2 text-[11px] text-[#9fd2ff] max-lg:hidden">{t("table.memoryYours")}</span>
+      {Array.from({ length: 21 }, (_, i) => 10 - i).map((value) => (
+        <span key={value} className={`relative grid h-7 min-w-0 flex-1 place-items-center rounded lg:h-9 lg:border ${value > 0 ? "border-[#4aa8ea]" : value < 0 ? "border-[#e2675c]" : "border-transparent"}`}>
+          {value === memory && (
+            <motion.span layoutId="memory-bar-marker" transition={{ type: "spring", stiffness: 380, damping: 30 }} className={`absolute inset-0 rounded ${memory >= 0 ? "bg-[#4db5ff] shadow-[0_0_12px_#4db5ff]" : "bg-[#ff8a7f] shadow-[0_0_12px_#ff8a7f]"}`} />
+          )}
+          <span className={`relative ${value === memory ? "text-(--m-ink)" : ""}`}>{Math.abs(value)}</span>
+        </span>
+      ))}
+      <span className="px-2 text-[11px] text-[#ffb3ab] max-lg:hidden">{t("table.memoryTheirs")}</span>
     </div>
   );
 }
