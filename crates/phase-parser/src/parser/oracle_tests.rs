@@ -43620,3 +43620,89 @@ fn source_of_your_choice_prevention_keeps_the_chosen_source() {
     }
     assert!(failures.is_empty(), "failing cards: {failures:?}");
 }
+
+/// CR 608.2c + CR 609.3: "Return that many creature cards from your graveyard
+/// to the battlefield" (Lich-Knights' Conquest) is an untargeted choice of
+/// exactly that many creature cards, counted from the sacrifice before it.
+/// Before the fix "that" read as an anaphor for the sacrificed permanents.
+#[test]
+fn return_that_many_creature_cards_is_an_exact_graveyard_choice() {
+    let parsed = parse(
+        "Sacrifice any number of artifacts, enchantments, and/or tokens. Return that many creature cards from your graveyard to the battlefield.",
+        "Lich-Knights' Conquest",
+        &[],
+        &["Sorcery"],
+        &[],
+    );
+    let ret = parsed.abilities[0]
+        .sub_ability
+        .as_deref()
+        .expect("the return follows the sacrifice");
+    let Effect::ChangeZone {
+        origin: Some(Zone::Graveyard),
+        destination: Zone::Battlefield,
+        target: TargetFilter::Typed(filter),
+        ..
+    } = ret.effect.as_ref()
+    else {
+        panic!(
+            "expected a graveyard-to-battlefield return: {:?}",
+            ret.effect
+        );
+    };
+    assert_eq!(filter.type_filters, vec![TypeFilter::Creature]);
+    let that_many = QuantityExpr::Ref {
+        qty: QuantityRef::EventContextAmount,
+    };
+    assert_eq!(
+        ret.multi_target,
+        Some(crate::types::ability::MultiTargetSpec::exact(that_many))
+    );
+    assert_eq!(
+        ret.target_choice_timing,
+        crate::types::ability::TargetChoiceTiming::Resolution
+    );
+}
+
+/// The same building block for a fixed count, and its two boundaries: a bare
+/// article stays single, and a targeted count stays a target slot.
+#[test]
+fn return_n_cards_count_prefix_boundaries() {
+    let exact = crate::parser::oracle_effect::parse_effect_chain(
+        "return two creature cards from your graveyard to your hand",
+        crate::types::ability::AbilityKind::Spell,
+    );
+    assert_eq!(
+        exact.multi_target,
+        Some(crate::types::ability::MultiTargetSpec::exact(
+            QuantityExpr::Fixed { value: 2 }
+        ))
+    );
+    let single = crate::parser::oracle_effect::parse_effect_chain(
+        "return a creature card from your graveyard to your hand",
+        crate::types::ability::AbilityKind::Spell,
+    );
+    assert_eq!(single.multi_target, None);
+    let targeted = crate::parser::oracle_effect::parse_effect_chain(
+        "return two target creature cards from your graveyard to your hand",
+        crate::types::ability::AbilityKind::Spell,
+    );
+    assert_ne!(
+        targeted.target_choice_timing,
+        crate::types::ability::TargetChoiceTiming::Resolution
+    );
+}
+
+/// The exact-count helper must keep the unbounded "any number of" count it
+/// shares with `strip_leading_quantifier` (Eerie Ultimatum).
+#[test]
+fn return_any_number_of_cards_keeps_its_unbounded_count() {
+    let def = crate::parser::oracle_effect::parse_effect_chain(
+        "return any number of permanent cards with different names from your graveyard to the battlefield",
+        crate::types::ability::AbilityKind::Spell,
+    );
+    assert_eq!(
+        def.multi_target,
+        Some(crate::types::ability::MultiTargetSpec::unlimited(0))
+    );
+}

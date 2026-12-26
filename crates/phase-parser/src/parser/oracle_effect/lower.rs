@@ -11069,6 +11069,58 @@ pub(super) fn strip_leading_quantifier(after_verb: &str) -> (&str, Option<MultiT
     (after_verb, None)
 }
 
+/// CR 608.2c + CR 609.3: the count of an untargeted "return N
+/// [type] cards" choice. "Any number of" and the bounded "up to N" come from
+/// `strip_leading_quantifier`; an exact count is "that many" (Lich-Knights'
+/// Conquest: "Return that many creature cards from your graveyard to the
+/// battlefield"), a number of two or more, or X. An exact count takes what
+/// exists when fewer cards qualify (CR 609.3). A bare article ("a card") and a
+/// targeted count ("two target creature cards") are left to their own paths.
+/// Pure slice arithmetic, like `strip_leading_quantifier`.
+pub(super) fn strip_return_count_quantifier(after_verb: &str) -> (&str, Option<MultiTargetSpec>) {
+    let (stripped, spec) = strip_leading_quantifier(after_verb);
+    if spec.is_some() {
+        return (stripped, spec);
+    }
+    let lower = after_verb.to_ascii_lowercase();
+    let exact: OracleResult<'_, QuantityExpr> = terminated(
+        alt((
+            value(
+                QuantityExpr::Ref {
+                    qty: QuantityRef::EventContextAmount,
+                },
+                (tag("that"), multispace1, tag("many")),
+            ),
+            value(
+                QuantityExpr::Ref {
+                    qty: QuantityRef::Variable {
+                        name: "X".to_string(),
+                    },
+                },
+                tag("x"),
+            ),
+            map(
+                verify(nom_primitives::parse_number, |number| *number >= 2),
+                |number| QuantityExpr::Fixed {
+                    value: number as i32,
+                },
+            ),
+        )),
+        (
+            multispace1,
+            not(alt((tag("target"), tag("other target"), tag("of ")))),
+        ),
+    )
+    .parse(lower.as_str());
+    match exact {
+        Ok((rest, count)) => (
+            &after_verb[lower.len() - rest.len()..],
+            Some(MultiTargetSpec::exact(count)),
+        ),
+        Err(_) => (after_verb, None),
+    }
+}
+
 /// CR 115.1d: Strip "any number of" or "up to N" quantifier from imperative text.
 /// Only applies to verbs where the quantifier modifies target selection.
 pub(super) fn strip_any_number_quantifier(text: &str) -> (String, Option<MultiTargetSpec>) {
@@ -11082,7 +11134,11 @@ pub(super) fn strip_any_number_quantifier(text: &str) -> (String, Option<MultiTa
     let verb_end = lower.find(' ').map(|i| i + 1).unwrap_or(0);
     let (verb_tp, after_verb_tp) = tp.split_at(verb_end);
 
-    let (rest, spec) = strip_leading_quantifier(after_verb_tp.original);
+    let (rest, spec) = if verb == "return" {
+        strip_return_count_quantifier(after_verb_tp.original)
+    } else {
+        strip_leading_quantifier(after_verb_tp.original)
+    };
     match spec {
         Some(spec) => (format!("{}{}", verb_tp.original, rest), Some(spec)),
         None => (text.to_string(), None),

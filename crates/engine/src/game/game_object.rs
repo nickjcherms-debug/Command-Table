@@ -4978,11 +4978,14 @@ impl GameObject {
     ///   prepared permanent's copy in exile as an explicit exception to
     ///   CR 704.5e; that copy is not a card and must not be counted, chosen or
     ///   moved as one.
-    /// - `Library`, `Hand`, `Graveyard`: every object. CR 704.5d and CR 704.5e
-    ///   make a token or a copy of a card in these zones cease to exist at the
-    ///   next state-based-action check; only exile holds a non-card across SBA
-    ///   checks (the CR 722.3c exception), so only exile is gated here, and a
-    ///   transient non-card in another zone stays in the population.
+    /// - `Graveyard`: only objects represented by a card. A token sacrificed
+    ///   or destroyed mid-resolution sits in the graveyard until the next
+    ///   state-based-action check (CR 704.5d), and the rest of that resolution
+    ///   must not count, choose or move it as a card (CR 111.6 + CR 111.8;
+    ///   Lich-Knights' Conquest's "that many creature cards").
+    /// - `Library`, `Hand`: every object. CR 704.5d and CR 704.5e make a
+    ///   transient non-card in these zones cease to exist at the next
+    ///   state-based-action check.
     /// - `Battlefield`, `Stack`, `Command`: every object. These zones
     ///   legitimately hold non-card objects that their populations include —
     ///   tokens are permanents (CR 110.1, CR 111.1), copies of spells are
@@ -4993,13 +4996,8 @@ impl GameObject {
     /// not use this predicate. Exhaustive so a new `Zone` forces a decision.
     pub fn is_card_population_member(&self) -> bool {
         match self.zone {
-            Zone::Exile => self.is_represented_by_a_card(),
-            Zone::Library
-            | Zone::Hand
-            | Zone::Graveyard
-            | Zone::Battlefield
-            | Zone::Stack
-            | Zone::Command => true,
+            Zone::Exile | Zone::Graveyard => self.is_represented_by_a_card(),
+            Zone::Library | Zone::Hand | Zone::Battlefield | Zone::Stack | Zone::Command => true,
         }
     }
 
@@ -5450,10 +5448,11 @@ mod tests {
     }
 
     /// CR 108.2 + CR 109.1 + CR 722.3c: `is_card_population_member` excludes
-    /// non-card objects (tokens, copies of cards) from the exile card
-    /// population only; every other zone keeps its full population (library,
-    /// hand and graveyard non-cards cease under CR 704.5d/704.5e; battlefield,
-    /// stack and command legitimately hold tokens, spell copies and emblems).
+    /// non-card objects (tokens, copies of cards) from the exile and graveyard
+    /// card populations (CR 111.6: a token mid-resolution in a graveyard is no
+    /// card); library and hand keep their full population (non-cards cease
+    /// under CR 704.5d/704.5e; battlefield, stack and command legitimately hold
+    /// tokens, spell copies and emblems).
     #[test]
     fn exile_card_population_member_truth_table() {
         let kinds: [(&str, bool, bool); 4] = [
@@ -5491,10 +5490,9 @@ mod tests {
                     "{label}: fixture must be the intended object kind"
                 );
                 let expected = match zone {
-                    Zone::Exile => is_card,
+                    Zone::Exile | Zone::Graveyard => is_card,
                     Zone::Library
                     | Zone::Hand
-                    | Zone::Graveyard
                     | Zone::Battlefield
                     | Zone::Stack
                     | Zone::Command => true,

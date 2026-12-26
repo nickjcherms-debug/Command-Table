@@ -293,6 +293,7 @@ mod library_search_this_way;
 mod library_search_this_way_peers;
 mod library_size_and_empty_hand_conditions;
 mod library_top_arrangement;
+mod lich_knights_conquest_that_many;
 mod lictor_opponent_entered_this_turn;
 mod life_and_limb_sylvan_advocate;
 mod life_at_stake_both_choosers_6965;
