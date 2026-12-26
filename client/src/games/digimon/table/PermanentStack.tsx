@@ -52,7 +52,7 @@ export function PermanentStack({ permanent, cards, width, selected, actionable, 
         transition={{ type: "spring", stiffness: 260, damping: 26 }}
         style={{ width, height, left: turned ? (height - width) / 2 : 0, top: turned ? (width - height) / 2 : 0 }}
         className={`absolute flex flex-col rounded-[7px] text-left outline-none ${
-          selected ? "ring-2 ring-[#39ff88] shadow-[0_0_18px_rgba(57,255,136,0.55)]" : actionable ? "ring-1 ring-[#39ff88]/70" : ""
+          selected ? "ring-2 ring-[var(--d-39ff88,#39ff88)] shadow-[0_0_18px_var(--d-39ff88,rgba(57,255,136,0.55))]" : actionable ? "ring-1 ring-[var(--d-39ff88,#39ff88)]/70" : ""
         }`}
       >
         <span className="relative block" onMouseEnter={() => permanent.topCard.cardId && onInspect(permanent.topCard.cardId)}>

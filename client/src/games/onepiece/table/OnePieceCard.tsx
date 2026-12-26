@@ -40,7 +40,7 @@ export function OnePieceCard({ card, info, actionable = false, target = false, s
         ? "shadow-[0_0_14px_var(--m-accent)] ring-2 ring-(--m-accent)/80"
         : "shadow-md";
   const badge = "absolute rounded bg-(--m-chip) px-1 text-[11px] font-bold leading-4 tabular-nums text-(--m-chip-ink)";
-  const box = `${className} relative block aspect-[5/7] shrink-0 rounded-md bg-[#f4e3bf] text-left transition-transform motion-reduce:transition-none ${ring} ${card.rested ? "scale-[.78] rotate-90" : ""}`;
+  const box = `${className} relative block aspect-[5/7] shrink-0 rounded-md bg-[#f4e3bf] text-left transition-transform motion-reduce:transition-none ${ring} ${card.rested ? "scale-[.78] rotate-90 xl:mx-[calc(var(--m-card)*.2)] xl:scale-100" : ""}`;
   const face = (
     <>
       {info?.image && failedImage !== info.image ? (

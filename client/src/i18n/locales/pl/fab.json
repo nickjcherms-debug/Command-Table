@@ -51,7 +51,10 @@
   },
   "combat": {
     "power": "{{n}} siły",
-    "attacking": "{{attacker}} atakuje {{defender}}"
+    "attacking": "{{attacker}} atakuje {{defender}}",
+    "score": "{{power}} siły przeciw {{defense}} obrony",
+    "through": "Przechodzi obrażeń: {{n}}",
+    "blocked": "Całkowicie zablokowane"
   },
   "status": {
     "turn": "Tura {{turn}} · {{name}}",

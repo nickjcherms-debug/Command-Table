@@ -14,7 +14,7 @@ import { EdgeDrawer, GameHudMenu, HudDock, TuckedHand } from "../../shared/hud/M
 import { MatchScene } from "../../shared/table/MatchScene";
 import { ActionDock, primaryButton, quietButton } from "../../shared/table/tableKit";
 import { useHubTableLayout } from "../../shared/useHubTableLayout";
-import { MemoryGauge, MemorySpine, PlayerArea, type Selection, TrashViewer } from "./Zones";
+import { MemoryBar, MemoryGauge, MemorySpine, PlayerArea, type Selection, TrashViewer } from "./Zones";
 
 const SPINE_PHASES = ["Active", "Draw", "Breeding", "Main"] as const;
 
@@ -44,13 +44,14 @@ const primary = "min-h-11 rounded bg-[var(--d-39ff88,#39ff88)] px-4 text-sm font
 const secondary = "min-h-11 rounded border border-[var(--d-39ff88,#39ff88)] px-4 text-sm text-[var(--d-d9ffe9,#d9ffe9)] hover:bg-[var(--d-39ff88,#39ff88)]/10";
 
 function useStackWidth(): number {
-  const [width, setWidth] = useState(() => (typeof window === "undefined" ? 1280 : window.innerWidth));
+  const [size, setSize] = useState(() => (typeof window === "undefined" ? [1280, 720] : [window.innerWidth, window.innerHeight]));
   useEffect(() => {
-    const onResize = () => setWidth(window.innerWidth);
+    const onResize = () => setSize([window.innerWidth, window.innerHeight]);
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
-  return width < 640 ? 58 : width < 1024 ? 70 : 82;
+  const [width, height] = size as [number, number];
+  return width < 640 ? 58 : width < 1024 || height < 800 ? 70 : width < 1280 || height < 850 ? 82 : 96;
 }
 
 export function DigimonTable(props: DigimonTableProps) {
@@ -204,7 +205,7 @@ export function DigimonTable(props: DigimonTableProps) {
   // memory line runs between the players, and what you can do now is always in view.
   const playmat = (
     <>
-      <div className="flex flex-1 flex-col gap-1 pr-7 pt-9 lg:pr-9 lg:pt-6">
+      <div className="flex flex-1 flex-col gap-1 pr-7 pt-12 lg:pr-9">
           <PlayerArea
             player={them}
             name={names[opponent]}
@@ -221,12 +222,12 @@ export function DigimonTable(props: DigimonTableProps) {
             variant="classic"
             
           />
-        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
-          <p className="flex flex-wrap items-center justify-center gap-2 text-sm">
+        <div className="flex flex-col gap-1.5 max-lg:mr-3 lg:flex-row lg:items-center lg:gap-4">
+          <p className="flex shrink-0 flex-wrap items-center justify-center gap-2 text-sm">
             <span>{t("table.turn", { turn: view.turnCount })} · {t(`table.phases.${view.phase}`)}</span>
             {!view.gameOver && <strong role="status" className="rounded-full bg-(--m-chip) px-3 py-1 text-(--m-chip-ink)">{waitingOnOther ? t("table.waiting", { name: names[view.inputSeat as Seat] }) : status}</strong>}
           </p>
-          <MemoryGauge memory={memory} label={t("table.memory")} />
+          <MemoryBar memory={memory} label={t("table.memory")} />
         </div>
           <PlayerArea
             player={me}
@@ -244,7 +245,7 @@ export function DigimonTable(props: DigimonTableProps) {
             
           />
       </div>
-      <section aria-label={t("table.hand")} className="overflow-x-auto px-1 pt-5 lg:sticky lg:bottom-0 lg:z-20 lg:mr-[18rem]">{handCards}</section>
+      <section aria-label={t("table.hand")} className="overflow-x-auto px-1 pt-5 lg:sticky lg:-bottom-6 lg:z-20 lg:-mb-6 lg:mr-[18rem]">{handCards}</section>
       {stallNotice}
       <ActionDock
         sheet={selectionActions.length > 0 && (

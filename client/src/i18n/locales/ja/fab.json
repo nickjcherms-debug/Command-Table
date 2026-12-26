@@ -51,7 +51,10 @@
   },
   "combat": {
     "power": "パワー {{n}}",
-    "attacking": "{{attacker}} が {{defender}} を攻撃"
+    "attacking": "{{attacker}} が {{defender}} を攻撃",
+    "score": "パワー {{power}} 対 防御 {{defense}}",
+    "through": "{{n}} ダメージが通る",
+    "blocked": "完全に防御"
   },
   "status": {
     "turn": "ターン {{turn}} · {{name}}",

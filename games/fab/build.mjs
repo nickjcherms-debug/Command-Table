@@ -11,6 +11,7 @@
 // whether the engine can play it). The upstream source is fetched into
 // games/fab/.upstream (gitignored) and never committed; upstream.json pins it.
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, relative } from "node:path";
@@ -185,6 +186,29 @@ export function checkSeatSession(engine, seed, decks) {
   return summary;
 }
 
+/** The power and defense a seat sees right before a pass resolves damage are the ones the engine then uses. */
+export function checkCombatTotals(engine) {
+  const session = new engine.FabSession({ seed: "commandtable-smoke-combat", decks: [engine.PREBUILT_DECKS[3].id, engine.PREBUILT_DECKS[11].id], seats: [{ kind: "human" }, { kind: "human" }] });
+  let rng = 3;
+  let compared = 0;
+  for (let step = 0; !session.ended() && step < 3000; step += 1) {
+    const actor = session.actor();
+    const view = engine.seatView(session, actor);
+    rng = (rng * 1103515245 + 12345) % 2 ** 31;
+    const action = view.actions[(rng >> 8) % view.actions.length];
+    const link = () => session.runtime.getState().combat?.activeLink;
+    const attack = link()?.resolvedAttackLki ? undefined : link()?.activeAttack.sourceObjectId;
+    session.actAt(actor, action.index, view.stateId);
+    const resolved = link()?.resolvedAttackLki;
+    if (!attack || !resolved || action.move !== "pass" || link().activeAttack.sourceObjectId !== attack) continue;
+    const { power, defense } = view.combat.active;
+    if (power !== resolved.power || defense !== resolved.totalDefense) throw new Error(`combat totals: shown ${power}-${defense}, resolved ${resolved.power}-${resolved.totalDefense}`);
+    compared += 1;
+  }
+  if (compared < 3) throw new Error(`combat totals: only ${compared} attacks compared`);
+  console.log(`[fab] combat totals: ${compared} attacks match`);
+}
+
 /** A prebuilt deck pasted back in must pass the deck check and play; broken lists must not pass. */
 export function checkImportedDeck(engine) {
   const text = engine.prebuiltDeckText(engine.PREBUILT_DECKS[5].id);
@@ -204,6 +228,7 @@ async function smoke(engine) {
   }
   checkSeatSession(engine, "commandtable-smoke-session", [engine.PREBUILT_DECKS[5].id, engine.PREBUILT_DECKS[9].id]);
   checkImportedDeck(engine);
+  checkCombatTotals(engine);
   const { chromium } = require(process.env.FAB_PLAYWRIGHT ?? "playwright");
   const { createServer } = await import("node:http");
   const page = `<script type="module">
@@ -239,7 +264,9 @@ function copyToClient() {
   rmSync(clientDir, { recursive: true, force: true });
   mkdirSync(clientDir, { recursive: true });
   const tag = pin.commit.slice(0, 12);
-  const file = `engine-${tag}.js`;
+  // The hash keeps a cached bundle from outliving a change to the overlay.
+  const hash = createHash("sha256").update(readFileSync(outFile)).digest("hex").slice(0, 8);
+  const file = `engine-${tag}-${hash}.js`;
   const cards = `cards-${tag}.json`;
   cpSync(outFile, join(clientDir, file));
   cpSync(cardsFile, join(clientDir, cards));

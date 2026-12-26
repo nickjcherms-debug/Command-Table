@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { MatchScene } from "../../shared/table/MatchScene";
-import { ActionDock, ConcedeButton, panel, Pile, Pips, primaryButton, quietButton } from "../../shared/table/tableKit";
+import { ActionDock, ConcedeButton, HandFan, panel, Pile, Pips, primaryButton, quietButton } from "../../shared/table/tableKit";
 import type { ActionKind, ActionView, CardInfo, CardView, PlayerView, Seat, SeatView } from "../engine/types";
 import { GundamCard } from "./GundamCard";
 
@@ -97,7 +97,7 @@ export function GundamTable({ view, names, cards, rejection, onAct, onConcede }:
     setSelectedId(null);
     onAct(action.index);
   };
-  const slot = (card: CardView, size: "sm" | "md" | "lg" = "md") => (
+  const slot = (card: CardView, size: "sm" | "md" = "md") => (
     <GundamCard
       key={card.id}
       card={card}
@@ -121,21 +121,21 @@ export function GundamTable({ view, names, cards, rejection, onAct, onConcede }:
   const combat = view.combat;
 
   const playerConsole = (player: PlayerView) => (
-    <div data-testid={`hud-${player.seat}`} className={`${panel} flex flex-wrap items-start gap-x-4 gap-y-1.5 p-2 text-xs lg:w-60 lg:shrink-0 lg:p-3 ${view.turnSeat === player.seat ? "border-(--m-accent)" : ""}`}>
+    <div data-testid={`hud-${player.seat}`} data-side={player.seat === me ? "yours" : "theirs"} className={`${panel} flex flex-wrap items-start gap-x-4 gap-y-1.5 p-2 text-xs lg:w-60 lg:shrink-0 lg:p-3 ${view.turnSeat === player.seat ? "border-(--m-accent)" : ""}`}>
       <p className="basis-full truncate text-sm font-bold">
         {names[player.seat]}
         {view.actor === player.seat && <span className="ml-2 text-xs text-(--m-accent)">{" · "}{t("hud.deciding")}</span>}
       </p>
       <div className="flex flex-col gap-1">
-        <Pips ready={player.shieldCount} total={Math.max(player.shieldCount, 6)} label={t("hud.shieldsLabel", { n: player.shieldCount })} className="h-7 w-4 -skew-x-12 rounded-xs lg:h-8 lg:w-5" />
+        <Pips ready={player.shieldCount} total={Math.max(player.shieldCount, 6)} label={t("hud.shieldsLabel", { n: player.shieldCount })} className="h-7 w-4 -skew-x-12 rounded-xs lg:h-[5.4dvh] lg:w-7" />
         <span aria-hidden="true" className="font-bold">{t("hud.shieldsLabel", { n: player.shieldCount })}</span>
       </div>
       <div role="group" aria-label={t("zone.base")} className="flex gap-1">
         {player.base.length === 0 ? <span className="grid aspect-[5/7] w-(--m-pile) place-items-center rounded-md border border-dashed border-(--m-line)">{t("zone.base")}</span> : player.base.map((card) => slot(card, "sm"))}
       </div>
-      <div className="flex flex-col gap-1">
+      <div className="flex min-w-24 flex-1 flex-col gap-1 lg:basis-0">
         <span className="font-bold">{t("zone.resources")}</span>
-        <Pips ready={player.resources.filter((card) => !card.exhausted).length} total={player.resourceCount} label={t("hud.resources", { n: player.resourceCount, deck: player.resourceDeckCount })} className="h-4 w-3 rounded-xs" />
+        <Pips ready={player.resources.filter((card) => !card.exhausted).length} total={player.resourceCount} label={t("hud.resources", { n: player.resourceCount, deck: player.resourceDeckCount })} className="h-4 w-3 rounded-xs lg:h-5 lg:w-4" />
         <span>{t("hud.resources", { n: player.resourceCount, deck: player.resourceDeckCount })}</span>
         {player.resources.length > 0 && (
           <details>
@@ -156,7 +156,7 @@ export function GundamTable({ view, names, cards, rejection, onAct, onConcede }:
     </div>
   );
   const piles = (player: PlayerView) => (
-    <div className="flex gap-3 lg:w-60 lg:shrink-0 lg:justify-center">
+    <div className="flex gap-3 lg:w-60 lg:gap-2 lg:shrink-0 lg:justify-center">
       <Pile label={t("zone.deck")} count={player.deckCount} />
       <Pile label={t("zone.trash")} count={player.trashCount} />
       {player.seat !== me && <Pile label={t("zone.hand")} count={player.handCount} />}
@@ -167,7 +167,7 @@ export function GundamTable({ view, names, cards, rejection, onAct, onConcede }:
   const units = (player: PlayerView) => {
     const shown = player.battlefield.filter((card) => !paired.has(card.id) || actionableIds.has(card.id));
     return (
-    <div role="group" aria-label={t("zone.units")} className="flex min-w-0 flex-1 items-center justify-center-safe gap-1.5 overflow-x-auto rounded-xl border border-(--m-line) bg-(--m-zone) p-2 sm:gap-3">
+    <div role="group" aria-label={t("zone.units")} className="flex min-w-0 flex-1 items-center justify-center-safe self-stretch gap-1.5 overflow-x-auto rounded-xl border border-(--m-line) bg-(--m-zone) p-2 sm:gap-3">
       {shown.map((card) => slot(card, "md"))}
       {Array.from({ length: Math.max(0, 6 - shown.length) }, (_, i) => <span key={i} aria-hidden="true" className="aspect-[5/7] w-(--m-card) shrink-0 rounded-md border border-dashed border-(--m-line)" />)}
     </div>
@@ -237,13 +237,11 @@ export function GundamTable({ view, names, cards, rejection, onAct, onConcede }:
 
       <div className="flex flex-col gap-2 lg:mr-[18rem] lg:flex-row lg:items-end">
         {!view.ended && <div className="order-last lg:order-first"><ConcedeButton label={t("action.concede")} confirmLabel={t("action.confirmConcede")} onConcede={onConcede} /></div>}
-        <section aria-label={t("zone.yourHand")} className="flex min-w-0 flex-1 overflow-x-auto px-1 pb-1 pt-2">
-          <span className="mx-auto flex gap-1.5">
-            {you.hand.map((card) => slot(card, "lg"))}
-            {/* a resource with an action of its own (an EX Resource) must be reachable */}
-            {usable.map((card) => slot(card, "sm"))}
-          </span>
-        </section>
+        <HandFan label={t("zone.yourHand")}>
+          {you.hand.map((card) => slot(card))}
+          {/* a resource with an action of its own (an EX Resource) must be reachable */}
+          {usable.map((card) => slot(card, "sm"))}
+        </HandFan>
       </div>
 
       <ActionDock sheet={sheet} closeLabel={t("close")} onClose={selectedCard ? () => setSelectedId(null) : undefined}>

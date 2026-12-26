@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { MatchScene } from "../../shared/table/MatchScene";
-import { ConcedeButton, panel, Pile, Pips, TableDialog } from "../../shared/table/tableKit";
+import { ConcedeButton, HandFan, panel, Pile, Pips, TableDialog } from "../../shared/table/tableKit";
 
 import type { CardInfo, CardView, LogMessage, LogPart, PlayerView, PromptState, Seat, SeatView, SwuAction } from "../engine/types";
 import { PLAYER_ID } from "../engine/types";
@@ -43,7 +43,7 @@ export function SwuTable({ view, names, cards, log, rejection, onAct, onConcede 
   const prompt = you.promptState ?? {};
 
   const pick = (uuid: string) => onAct({ type: "card", uuid });
-  const slot = (card: CardView, i: number, size: "sm" | "md" = "md") => (
+  const slot = (card: CardView, i: number, size: "sm" | "md" | "wide" = "md") => (
     <SwuCard key={card.uuid ?? `${card.zone}-${i}`} card={card} info={card.id ? cards[card.id] : undefined} pick={pick} inspect={setInspected} size={size} />
   );
 
@@ -58,8 +58,8 @@ export function SwuTable({ view, names, cards, log, rejection, onAct, onConcede 
   const info = inspected?.id ? cards[inspected.id] : undefined;
 
   const arena = (player: PlayerView, seat: Seat, zone: "spaceArena" | "groundArena", place: string) => (
-    <div role="group" aria-label={`${names[seat]}: ${t(`zone.${zone}`)}`} className={`flex min-h-28 flex-wrap content-start items-start gap-2 rounded-xl border border-(--m-line) bg-(--m-zone) p-2 ${place}`}>
-      <span aria-hidden="true" className="w-full text-[11px] font-bold text-(--m-dim)">{t(`zone.${zone}`)}</span>
+    <div role="group" aria-label={`${names[seat]}: ${t(`zone.${zone}`)}`} className={`relative flex min-h-28 flex-wrap items-start justify-center gap-2 rounded-xl border border-(--m-line) bg-(--m-zone) p-2 pt-7 ${seat === me ? "content-start" : "content-start lg:content-end"} ${place}`}>
+      <span aria-hidden="true" className="absolute right-2 top-1.5 text-[11px] font-bold text-(--m-dim)">{t(`zone.${zone}`)}</span>
       {player.cardPiles[zone].map((card, n) => slot(card, n))}
     </div>
   );
@@ -72,11 +72,14 @@ export function SwuTable({ view, names, cards, log, rejection, onAct, onConcede 
         <div className={`flex items-center justify-center gap-2 lg:gap-1.5 ${mine ? "lg:flex-col" : "lg:flex-col-reverse"}`}>
           {player.base && (
             <div className="flex flex-col items-center">
-              {slot(player.base, 0, "md")}
+              {slot(player.base, 0, "wide")}
+              <span aria-hidden="true" className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-(--m-line)">
+                <span className="block h-full bg-(--m-accent)" style={{ width: `${100 - (100 * (player.base.damage ?? 0)) / (player.base.hp || 1)}%` }} />
+              </span>
               <span className="text-xs font-semibold tabular-nums">{t("hud.base", { damage: player.base.damage ?? 0, hp: player.base.hp ?? 0 })}</span>
             </div>
           )}
-          {player.leaders.filter((leader) => leader.zone === "base").map((leader, n) => slot(leader, n, "md"))}
+          {player.leaders.filter((leader) => leader.zone === "base").map((leader, n) => slot(leader, n, "wide"))}
         </div>
         <div className="flex items-start justify-center gap-2">
           <Pile label={t("zone.deck")} count={player.numCardsInDeck} />
@@ -100,7 +103,7 @@ export function SwuTable({ view, names, cards, log, rejection, onAct, onConcede 
 
   return (
     <MatchScene scene="swu" testId="swu-table" className="gap-2">
-      <div className="grid flex-1 grid-cols-2 content-start gap-2 lg:content-stretch lg:grid-cols-[minmax(0,1fr)_13rem_minmax(0,1fr)_19rem] lg:grid-rows-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+      <div className="grid flex-1 grid-cols-2 content-start gap-2 lg:content-stretch lg:grid-cols-[minmax(0,1fr)_13rem_minmax(0,1fr)_15rem] xl:grid-cols-[minmax(0,1fr)_13rem_minmax(0,1fr)_19rem] lg:grid-rows-[minmax(0,1fr)_minmax(0,1fr)_auto]">
         {command(them, other, "lg:col-start-2 lg:row-start-1 lg:justify-end")}
         {arena(them, other, "spaceArena", "lg:col-start-1 lg:row-start-1")}
         {arena(them, other, "groundArena", "lg:col-start-3 lg:row-start-1")}
@@ -108,9 +111,9 @@ export function SwuTable({ view, names, cards, log, rejection, onAct, onConcede 
         {arena(you, me, "groundArena", "lg:col-start-3 lg:row-start-2")}
         {command(you, me, "lg:col-start-2 lg:row-start-2")}
 
-        <section aria-label={t("zone.yourHand")} className="col-span-2 flex min-h-28 overflow-x-auto px-1 pb-1 pt-2 lg:col-span-3 lg:col-start-1 lg:row-start-3">
-          <span className="mx-auto flex items-start gap-2">{you.cardPiles.hand.map((card, n) => slot(card, n))}</span>
-        </section>
+        <div className="col-span-2 flex min-h-28 min-w-0 lg:col-span-3 lg:col-start-1 lg:row-start-3">
+          <HandFan label={t("zone.yourHand")}>{you.cardPiles.hand.map((card, n) => slot(card, n))}</HandFan>
+        </div>
 
         <aside className="contents lg:col-start-4 lg:row-span-3 lg:row-start-1 lg:flex lg:min-h-0 lg:flex-col lg:gap-2">
           {/* on phones the question stays at the bottom of the screen */}

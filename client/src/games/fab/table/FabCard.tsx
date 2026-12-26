@@ -6,7 +6,8 @@ import type { CardInfo, CardSlot } from "../engine/types";
 const SIZES = {
   sm: "w-(--m-pile)",
   md: "w-(--m-card)",
-  lg: "w-[calc(var(--m-card)*1.1)]",
+  /** The attack on the combat chain. */
+  lg: "w-[calc(var(--m-card)*1.1)] lg:w-[calc(var(--m-card)*1.75)]",
   fill: "w-full",
 } as const;
 

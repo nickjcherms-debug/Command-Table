@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import type { ActionView, CardView, PlayerView, Seat } from "../engine/types";
 import { MatchScene } from "../../shared/table/MatchScene";
-import { ActionDock, ConcedeButton, panel, Pile, Pips, primaryButton, quietButton, TableDialog } from "../../shared/table/tableKit";
+import { ActionDock, ConcedeButton, HandFan, panel, Pile, Pips, primaryButton, quietButton, TableDialog } from "../../shared/table/tableKit";
 import { actionLabel } from "./actionLabel";
 import { ChoiceSheet } from "./ChoiceSheet";
 import { CardFace } from "./CardFace";
@@ -183,11 +183,9 @@ export function LorcanaArcanaTable({
           {!view.winner && <ConcedeButton label={t("action.concede")} confirmLabel={t("action.confirmConcede")} onConcede={onConcede} />}
         </div>
         {mulligan ? (
-          <div className="min-w-0 flex-1 text-(--m-chip-ink)"><OpeningHand key={me} cards={you.hand} cardsInfo={cards} onInspect={setSelectedId} onConfirm={onAlterHand} />{details && <div className={`${panel} mt-2 p-3 lg:hidden`}>{details}</div>}</div>
+          <div className="min-w-0 flex-1 text-(--m-chip-ink) lg:[--m-card:5rem]"><OpeningHand key={me} cards={you.hand} cardsInfo={cards} onInspect={setSelectedId} onConfirm={onAlterHand} />{details && <div className={`${panel} mt-2 p-3 lg:hidden`}>{details}</div>}</div>
         ) : (
-          <section aria-label={t("zone.yourHand")} className="flex min-w-0 flex-1 overflow-x-auto px-1 pb-1 pt-2">
-            <span className="mx-auto flex gap-1.5">{you.hand.map((card) => face(card))}</span>
-          </section>
+          <HandFan label={t("zone.yourHand")}>{you.hand.map((card) => face(card))}</HandFan>
         )}
       </div>
 
@@ -217,7 +215,7 @@ function LoreDial({ player, name, mine }: { player: PlayerView; name: string; mi
       className="grid h-14 w-14 shrink-0 place-items-center rounded-full lg:h-20 lg:w-20"
       style={{ background: `conic-gradient(${mine ? "#b8862c" : "#8b6fc0"} ${share}%, #d9ccb0 ${share}%)` }}
     >
-      <span className="grid h-11 w-11 place-items-center rounded-full bg-(--m-chip) font-grimoire text-2xl font-bold tabular-nums text-(--m-chip-ink) lg:h-16 lg:w-16 lg:text-4xl">{player.lore}</span>
+      <span className="grid h-11 w-11 place-items-center rounded-full bg-(--m-chip) text-center font-grimoire text-2xl font-bold leading-none tabular-nums text-(--m-chip-ink) lg:h-16 lg:w-16 lg:text-3xl"><span>{player.lore}<span className="block font-sans text-[11px] font-semibold max-lg:hidden">/ {player.loreToWin}</span></span></span>
     </div>
   );
 }

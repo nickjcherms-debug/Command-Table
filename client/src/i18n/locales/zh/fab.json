@@ -51,7 +51,10 @@
   },
   "combat": {
     "power": "力量 {{n}}",
-    "attacking": "{{attacker}} 攻击 {{defender}}"
+    "attacking": "{{attacker}} 攻击 {{defender}}",
+    "score": "力量 {{power}} 对 防御 {{defense}}",
+    "through": "{{n}} 点伤害通过",
+    "blocked": "完全挡下"
   },
   "status": {
     "turn": "第 {{turn}} 回合 · {{name}}",

@@ -72,6 +72,9 @@ export interface ChainLinkView {
   attacker?: Seat;
   defender?: Seat;
   power?: number;
+  /** Total defense and the damage that would land, as the engine evaluates them now. */
+  defense?: number;
+  damage?: number;
   defenders: CardSlot[];
 }
 

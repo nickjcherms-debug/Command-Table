@@ -2,6 +2,7 @@
 // seat (CR 3.0 visibility: decks hidden from everyone, hands and arsenals only
 // from their owner). Plain JSON so it survives postMessage; the client renders
 // it as-is and never derives game state from it.
+import { buildFabRulesView } from "../src/rules/state-rules-view.ts";
 import { FAB_FACE_DOWN } from "../src/view.ts";
 import type { FabSession, Seat } from "./session.ts";
 import { SEATS } from "./session.ts";
@@ -45,6 +46,9 @@ export interface ChainLinkView {
   defender: Seat | undefined;
   /** Evaluated power of the attack, when the engine reports it. */
   power?: number;
+  /** Total defense and the damage that would land, from the evaluation combat damage itself uses. */
+  defense?: number;
+  damage?: number;
   defenders: CardSlot[];
 }
 
@@ -166,6 +170,14 @@ export function seatView(session: FabSession, seat: Seat): SeatView {
 
   const combat = state.combat;
   const link = combat?.activeLink ?? null;
+  // Defending cards are public, so both seats may see the totals.
+  // Once damage resolves, the engine's record of it stands: values can still move after.
+  const game = session.runtime.getState();
+  const resolved = link ? game.combat?.activeLink?.resolvedAttackLki : undefined;
+  const evaluated = link && !resolved ? buildFabRulesView(game).combat() : null;
+  const totals = resolved
+    ? { power: resolved.power, defense: resolved.totalDefense }
+    : evaluated && { power: Math.max(0, evaluated.attackPower), defense: Math.max(0, evaluated.defense) };
   const actor = session.actor();
   return {
     seat,
@@ -190,7 +202,8 @@ export function seatView(session: FabSession, seat: Seat): SeatView {
                 attack: card(link.activeAttack.sourceObjectId),
                 attacker: session.seatOf(link.attackingPlayerId),
                 defender: session.seatOf(link.defendingPlayerId),
-                power: link.attackPower,
+                power: totals?.power ?? link.attackPower,
+                ...(totals ? { defense: totals.defense, damage: Math.max(0, totals.power - totals.defense) } : {}),
                 defenders: Object.values(link.defendingInstanceIdsByTarget).flat().map(card),
               }
             : null,

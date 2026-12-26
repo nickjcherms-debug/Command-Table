@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { Children, type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 
 /** Colors come from the scene's --m-* variables (scenes.css), so every game shares these parts. */
 export const primaryButton = "min-h-11 rounded-lg bg-(--m-accent) px-4 text-sm font-bold text-(--m-on-accent) hover:brightness-110 disabled:opacity-40";
@@ -31,12 +31,26 @@ export function Pile({ label, count, children, onOpen }: { label: string; count:
   );
 }
 
-/** Small squares or drops for ready and used resources. The caller names the row for screen readers. */
-export function Pips({ ready, total, label, className = "h-5 w-4 rounded-sm" }: { ready: number; total: number; label: string; className?: string }) {
+/** Your hand: a row on phones, a fan on wider screens (scenes.css). */
+export function HandFan({ label, children }: { label: string; children: ReactNode }) {
+  const held = Children.toArray(children);
   return (
-    <span role="img" aria-label={label} className="flex flex-wrap gap-1">
+    <section aria-label={label} className="match-hand">
+      <div className="match-fan">
+        {held.map((card, i) => (
+          <div key={i} className="match-held" style={{ "--i": i - (held.length - 1) / 2, "--n": held.length } as CSSProperties}>{card}</div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Small squares or drops for ready and used resources, used ones on their side when `turned`. The caller names the row for screen readers. */
+export function Pips({ ready, total, label, turned = false, className = "h-5 w-4 rounded-sm" }: { ready: number; total: number; label: string; turned?: boolean; className?: string }) {
+  return (
+    <span role="img" aria-label={label} className={`flex flex-wrap ${turned ? "gap-2" : "gap-1"}`}>
       {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={`border border-(--m-pip) ${i < ready ? "bg-(--m-pip)" : "bg-transparent"} ${className}`} />
+        <span key={i} className={`border border-(--m-pip) ${i < ready ? "bg-(--m-pip)" : `bg-transparent ${turned ? "rotate-90" : ""}`} ${className}`} />
       ))}
     </span>
   );

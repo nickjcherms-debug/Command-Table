@@ -31,7 +31,7 @@ export function CardFace({ info, faceDown = false, suspended = false, width = 84
   const height = Math.round((width * 88) / 63);
   const urls = info?.imageUrls ?? [];
   const url = faceDown ? undefined : urls[attempt];
-  const ring = highlighted ? "0 0 0 2px #39ff88, 0 0 14px rgba(57,255,136,0.55)" : "0 1px 3px rgba(0,0,0,0.6)";
+  const ring = highlighted ? "0 0 0 2px var(--d-39ff88,#39ff88), 0 0 14px var(--d-39ff88,rgba(57,255,136,0.55))" : "0 1px 3px rgba(0,0,0,0.6)";
 
   return (
     <div
@@ -46,8 +46,8 @@ export function CardFace({ info, faceDown = false, suspended = false, width = 84
       aria-description={rules || undefined}
     >
       {faceDown ? (
-        <div className="flex h-full w-full items-center justify-center border border-[#1f3a2c] bg-[radial-gradient(circle,#123222,#05080a)]">
-          <span className="font-['JetBrains_Mono_Variable'] text-[10px] tracking-widest text-[#39ff88]/70">DIGI</span>
+        <div className="flex h-full w-full items-center justify-center border border-[var(--d-back-edge,#1f3a2c)] [background:var(--d-back,radial-gradient(circle,#123222,#05080a))]">
+          <span className="font-['JetBrains_Mono_Variable'] text-[10px] tracking-widest text-[var(--d-back-ink,#39ff88)]/70">DIGI</span>
         </div>
       ) : url ? (
         <img

@@ -51,7 +51,10 @@
   },
   "combat": {
     "power": "{{n}} Stärke",
-    "attacking": "{{attacker}} greift {{defender}} an"
+    "attacking": "{{attacker}} greift {{defender}} an",
+    "score": "{{power}} Stärke gegen {{defense}} Verteidigung",
+    "through": "{{n}} Schaden kommt durch",
+    "blocked": "Ganz abgewehrt"
   },
   "status": {
     "turn": "Zug {{turn}} · {{name}}",

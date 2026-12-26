@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { MatchScene } from "../../shared/table/MatchScene";
-import { ActionDock, CardBack, ConcedeButton, panel, Pile, Pips, primaryButton, quietButton, TableDialog } from "../../shared/table/tableKit";
+import { ActionDock, CardBack, ConcedeButton, HandFan, panel, Pile, Pips, primaryButton, quietButton, TableDialog } from "../../shared/table/tableKit";
 import type { ActionView, CardInfo, CardView, PlayerView, PromptAnswer, Seat, SeatView } from "../engine/types";
 import { visibleCards } from "../engine/visible";
 import { OnePieceCard } from "./OnePieceCard";
@@ -161,7 +161,7 @@ export function OnePieceTable({ view, names, cards, rejection, onAct, onAnswer, 
           <strong className="block truncate text-sm">{names[player.seat]}</strong>
           {!mine && <span className="block">{t("match.hud.hand", { n: player.handCount })}</span>}
           <span className="block">{t("match.hud.don", player.don)}</span>
-          <Pips ready={player.don.active} total={player.don.active + player.don.rested} label={t("match.hud.don", player.don)} className="h-3 w-2.5 rounded-xs" />
+          <span className={mine ? "lg:hidden" : ""}><Pips ready={player.don.active} total={player.don.active + player.don.rested} label={t("match.hud.don", player.don)} className="h-3 w-2.5 rounded-xs" /></span>
         </div>
       </div>
     </div>
@@ -192,7 +192,7 @@ export function OnePieceTable({ view, names, cards, rejection, onAct, onAnswer, 
     </div>
   ) : null;
   const skipped = view.skipped.map((id) => cards[id]?.name ?? id);
-  const side = "grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 lg:grid-cols-[14rem_minmax(0,1fr)_14rem]";
+  const side = "grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 lg:grid-cols-[15rem_minmax(0,1fr)_15rem]";
 
   return (
     <MatchScene scene="onepiece" testId="onepiece-table" className="gap-2 lg:justify-between lg:gap-1">
@@ -219,7 +219,13 @@ export function OnePieceTable({ view, names, cards, rejection, onAct, onAnswer, 
 
       <section aria-label={t("match.zone.yourSide")} className={side}>
         <div className="col-span-2 flex flex-col gap-1 lg:order-2 lg:col-span-1">{captain(you, true)}{characters(you)}</div>
-        <div className="lg:order-1 lg:justify-self-end">{life(you)}</div>
+        <div className="flex items-center gap-3 lg:order-1 lg:justify-self-end">
+          <div className={`${panel} w-32 p-2.5 max-lg:hidden`}>
+            <strong aria-hidden="true" className="mb-2 block font-display">DON!!</strong>
+            <Pips turned ready={you.don.active} total={you.don.active + you.don.rested} label={t("match.hud.don", you.don)} className="h-6 w-4.5 rounded" />
+          </div>
+          {life(you)}
+        </div>
         <div className="justify-self-end lg:order-3 lg:justify-self-start">{piles(you)}</div>
       </section>
 
@@ -228,9 +234,7 @@ export function OnePieceTable({ view, names, cards, rejection, onAct, onAnswer, 
           <button type="button" onClick={() => setOpen("log")} className={quietButton}>{t("match.log")}</button>
           {!view.ended && <ConcedeButton label={t("match.action.concede")} confirmLabel={t("match.action.confirmConcede")} onConcede={onConcede} />}
         </div>
-        <section aria-label={t("match.zone.yourHand")} className="flex min-w-0 flex-1 overflow-x-auto px-1 pb-1 pt-3">
-          <span className="mx-auto flex gap-1.5">{you.hand.map((card, i) => slot(card, `hand-${i}`, "w-[calc(var(--m-card)*1.1)]"))}</span>
-        </section>
+        <HandFan label={t("match.zone.yourHand")}>{you.hand.map((card, i) => slot(card, `hand-${i}`))}</HandFan>
       </div>
 
       <ActionDock sheet={sheet} closeLabel={t("match.close")} onClose={prompt ? undefined : () => setSelectedId(null)}>

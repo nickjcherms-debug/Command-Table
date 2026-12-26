@@ -6,7 +6,6 @@ import type { CardInfo, CardView } from "../engine/types";
 const SIZES = {
   sm: "w-(--m-pile)",
   md: "w-(--m-card)",
-  lg: "w-[calc(var(--m-card)*1.1)]",
   fill: "w-full",
 } as const;
 
@@ -62,7 +61,7 @@ export function GundamCard({
       ]
         .filter(Boolean)
         .join(", ")}
-      className={`${SIZES[size]} relative aspect-[5/7] shrink-0 overflow-hidden rounded-md border bg-[#1c2a18] text-left transition ${ring} ${card.exhausted ? "rotate-90 scale-[.78]" : ""} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white`}
+      className={`${SIZES[size]} relative aspect-[5/7] shrink-0 overflow-hidden rounded-md border bg-[#1c2a18] text-left transition ${ring} ${card.exhausted ? "scale-[.78] rotate-90 xl:mx-[calc(var(--m-card)*.2)] xl:scale-100" : ""} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white`}
     >
       {info?.image && failedImage !== info.image ? (
         <img src={info.image} alt="" loading="lazy" onError={() => setFailedImage(info.image)} className="h-full w-full object-cover" />
