@@ -39,7 +39,8 @@ for (const lng of ["en", "de", "fr", "pl"]) {
         return {
           top: box.top, bottom: box.bottom, left: box.left, right: box.right,
           actionBottom: action?.bottom ?? box.top,
-          overflowX: item.scrollWidth - item.clientWidth,
+          // The panel's portal art is clipped decoration; measure its text column instead.
+          overflowX: ((text) => text.scrollWidth - text.clientWidth)(item.tagName === "SECTION" ? item.querySelector("div") ?? item : item),
         };
       }),
     );
