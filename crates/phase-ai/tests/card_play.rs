@@ -125,6 +125,17 @@ mod level_two {
         assert!(expected.contains(&Delta::EnteredBattlefield));
         assert!(!unjudged.is_empty());
     }
+
+    #[test]
+    fn a_prevention_rider_is_not_expected_when_the_spell_resolves() {
+        // Reverse Damage gains life when damage is prevented, after it has resolved.
+        let face = db()
+            .get_face_by_name("Reverse Damage")
+            .expect("Reverse Damage");
+        let (expected, unjudged) = expected_deltas(face);
+        assert!(!expected.contains(&Delta::LifeChanged), "{expected:?}");
+        assert!(!unjudged.is_empty());
+    }
 }
 
 mod verdicts {

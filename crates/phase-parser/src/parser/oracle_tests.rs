@@ -18800,47 +18800,51 @@ fn mixed_anaphor_for_each_drawn_this_way_rider_is_not_folded_onto_a_prevention()
     );
 }
 
-/// #8777 (VM-5) — HOSTILE / scalar sibling: Reverse Damage's rider stays
-/// `SequentialSibling` (charter constraint: this fix must not change its
-/// behaviour). Reverse Damage is measured BROKEN independent of this change
-/// — see `printed_damage_prevention_survives_turn.rs`'s assertion "the
-/// shield must prevent the chosen source's damage in its own turn" — so this
-/// row is not "protecting a working card".
-#[test]
-fn scalar_prevented_this_way_rider_is_not_folded() {
-    // Verbatim, matching printed_damage_prevention_survives_turn.rs's REVERSE_DAMAGE_TEXT.
-    let oracle = "The next time a source of your choice would deal damage to you this \
-                   turn, prevent that damage. You gain life equal to the damage \
-                   prevented this way.";
-    let parsed = parse_oracle_text(oracle, "Reverse Damage", &[], &["Instant".into()], &[]);
+/// The link between a card's `PreventDamage` root and the instruction after it.
+fn prevention_rider_link(oracle: &str, name: &str) -> SubAbilityLink {
+    let parsed = parse_oracle_text(oracle, name, &[], &["Instant".into()], &[]);
     let root = parsed
         .abilities
         .iter()
         .find(|a| matches!(a.effect.as_ref(), Effect::PreventDamage { .. }))
-        .unwrap_or_else(|| {
-            panic!("Reverse Damage: must have a PreventDamage root, got {parsed:?}")
-        });
-    let sub = root
-        .sub_ability
+        .unwrap_or_else(|| panic!("{name}: must have a PreventDamage root, got {parsed:?}"));
+    root.sub_ability
         .as_deref()
-        .expect("Reverse Damage: PreventDamage root must carry a sub_ability");
-    assert!(
-        matches!(sub.effect.as_ref(), Effect::GainLife { .. }),
-        "Reverse Damage: sub_ability must be the GainLife rider, got {:?}",
-        sub.effect
-    );
-    assert!(
-        sub.repeat_for.is_none(),
-        "Reverse Damage: the GainLife rider's amount is a scalar effect quantity, not a \
-         clause-level repeat_for, got {:?}",
-        sub.repeat_for
-    );
+        .unwrap_or_else(|| panic!("{name}: the prevention must carry a sub_ability"))
+        .sub_link
+}
+
+/// CR 615.5: "equal to the damage prevented this way" reads an amount that exists
+/// only after the shield prevents damage, so the rider rides the shield whatever
+/// the prevention's shape is.
+#[test]
+fn scalar_prevented_this_way_rider_folds_onto_every_prevention_shape() {
+    for (name, oracle) in [
+        ("Reverse Damage", "The next time a source of your choice would deal damage to you this turn, prevent that damage. You gain life equal to the damage prevented this way."),
+        ("Bone Mask", "{2}, {T}: The next time a source of your choice would deal damage to you this turn, prevent that damage. Exile cards from the top of your library equal to the damage prevented this way."),
+        ("Candles' Glow", "Prevent the next 3 damage that would be dealt to any target this turn. You gain life equal to the damage prevented this way."),
+        ("Chant of Vitu-Ghazi", "Prevent all damage that would be dealt by creatures this turn. You gain life equal to the damage prevented this way."),
+        ("Hallow", "Prevent all damage target spell would deal this turn. You gain life equal to the damage prevented this way."),
+        ("Awe Strike", "The next time target creature would deal damage this turn, prevent that damage. You gain life equal to the damage prevented this way."),
+    ] {
+        assert_eq!(
+            prevention_rider_link(oracle, name),
+            SubAbilityLink::ContinuationStep,
+            "{name}"
+        );
+    }
+}
+
+/// Shadowbane's rider depends on the source's color, which the parser does not
+/// represent yet: folding it would gain life from every source.
+#[test]
+fn color_conditional_prevented_this_way_rider_is_not_folded() {
     assert_eq!(
-        sub.sub_link,
+        prevention_rider_link(
+            "The next time a source of your choice would deal damage to you and/or creatures you control this turn, prevent that damage. If damage from a black source is prevented this way, you gain that much life.",
+            "Shadowbane",
+        ),
         SubAbilityLink::SequentialSibling,
-        "Reverse Damage: bare scalar rider over a ChosenDamageSource root must stay \
-         SequentialSibling (this fix must not change Reverse Damage's behaviour), got {:?}",
-        sub.sub_link
     );
 }
 

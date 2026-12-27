@@ -6,7 +6,7 @@
 
 use std::collections::BTreeSet;
 
-use engine::types::ability::{AbilityDefinition, AbilityKind, Effect};
+use engine::types::ability::{AbilityDefinition, AbilityKind, Effect, SubAbilityLink};
 use engine::types::card::CardFace;
 use engine::types::events::GameEvent;
 use engine::types::zones::Zone;
@@ -59,10 +59,18 @@ fn delta_of(effect: &Effect) -> Option<Delta> {
     }
 }
 
-fn walk<'a>(ability: &'a AbilityDefinition, out: &mut Vec<&'a AbilityDefinition>) {
-    out.push(ability);
+/// Every instruction of the chain, with whether it runs as the ability resolves.
+fn walk<'a>(
+    ability: &'a AbilityDefinition,
+    resolves_now: bool,
+    out: &mut Vec<(&'a AbilityDefinition, bool)>,
+) {
+    out.push((ability, resolves_now));
     if let Some(sub) = &ability.sub_ability {
-        walk(sub, out);
+        // CR 615.5: a prevention's rider happens when damage is prevented, not now.
+        let is_prevention_rider = matches!(*ability.effect, Effect::PreventDamage { .. })
+            && sub.sub_link == SubAbilityLink::ContinuationStep;
+        walk(sub, resolves_now && !is_prevention_rider, out);
     }
 }
 
@@ -88,10 +96,10 @@ pub fn expected_deltas(face: &CardFace) -> (BTreeSet<Delta>, Vec<String>) {
     }
     for root in &face.abilities {
         let mut chain = Vec::new();
-        walk(root, &mut chain);
-        for ability in chain {
+        walk(root, true, &mut chain);
+        for (ability, resolves_now) in chain {
             match (
-                ability.kind == AbilityKind::Spell && is_spell,
+                resolves_now && ability.kind == AbilityKind::Spell && is_spell,
                 delta_of(&ability.effect),
             ) {
                 (true, Some(delta)) => {

@@ -80,29 +80,18 @@ pub fn has_each_time_event_relative_prevention(input: &str) -> bool {
     .is_some()
 }
 
-/// ORIGINAL-CASE input, case-sensitive — the OPPOSITE of this module's `has_*`
-/// siblings, which document already-lowercased input. The contract is in the
-/// name so a caller cannot silently feed it lowered text. Measured: across the
-/// 38 corpus occurrences of this phrase (37 cards) ZERO are capitalized, so the
-/// lowercase tag misses nothing today; if a capitalized printing ever appears,
-/// lower the input at the call site rather than widening the tag, which would
-/// also widen the adjacent Awe Strike arm in `oracle_effect/assembly.rs`.
+/// CR 615.5: recognize "equal to the damage prevented this way" anywhere in a
+/// clause fragment — the back-reference by which a rider names the amount an
+/// earlier prevention in the same effect chain prevented.
 ///
-/// CR 615.5: recognize the `"prevented this way"` back-reference anywhere in a
-/// clause fragment. The anaphor can only bind to a prevention printed earlier in
-/// the same effect chain, so its presence is the TEXTUAL half of "this clause is
-/// a rider on that prevention". The STRUCTURAL half — whether the clause carries
-/// a clause-level distributive quantifier over the prevented amount — is read
-/// from the lowered IR by the caller (`ClauseIr::repeat_for`), never re-parsed
-/// here: the parser already lowered it, and re-deriving it would put one truth
-/// in two representations that can drift.
-///
-/// Scanned at word boundaries rather than matched as an arbitrary substring, so
-/// only the complete phrase counts as Oracle grammar.
-pub fn scan_original_case_prevented_this_way_back_reference(input: &str) -> bool {
+/// ORIGINAL-CASE input, unlike this module's `has_*` siblings: the phrase is
+/// never sentence-initial, so its printings are all lowercase.
+pub fn scan_original_case_equal_to_damage_prevented_this_way(input: &str) -> bool {
     crate::parser::oracle_nom::primitives::scan_at_word_boundaries(
         input,
-        tag::<_, _, crate::parser::oracle_nom::error::OracleError<'_>>("prevented this way"),
+        tag::<_, _, crate::parser::oracle_nom::error::OracleError<'_>>(
+            "equal to the damage prevented this way",
+        ),
     )
     .is_some()
 }
@@ -118,9 +107,7 @@ pub fn scan_original_case_prevented_this_way_back_reference(input: &str) -> bool
 /// is the binding; a stricter parallel grammar would be a second truth that can drift.
 ///
 /// LOWERCASE input, like this module's `has_*` siblings and UNLIKE
-/// `scan_original_case_prevented_this_way_back_reference`, whose doc prescribes lowering at the
-/// call site rather than widening a tag (widening the shared scanner would also widen the
-/// adjacent Awe Strike arm in `oracle_effect/assembly.rs`).
+/// `scan_original_case_equal_to_damage_prevented_this_way`.
 ///
 /// ANCHORED AT THE HEAD, and that is the whole point. `oracle_effect::lower::
 /// strip_for_each_prefix_with_difference` matches `tag("for each ")` at the head of the clause
@@ -251,37 +238,29 @@ mod tests {
     }
 
     #[test]
-    fn scans_original_case_prevented_this_way_back_reference() {
-        // Positive, leading order (Inkshield's fragment).
-        assert!(scan_original_case_prevented_this_way_back_reference(
-            "For each 1 damage prevented this way, create a 2/1 white and black Inkling creature token with flying."
-        ));
-        // Positive, trailing order (Immortal Coil's fragment). The recognizer
-        // is position-agnostic, and so is the caller's predicate: nothing
-        // tests clause position. Immortal Coil is refused there by the
-        // `repeat_for` conjunct, not by position — it is a static replacement
-        // whose `ChangeZone` rider has no count axis at all, so the trailing
-        // for-each is dropped rather than absorbed and no clause-level
-        // `repeat_for` survives either way.
-        assert!(scan_original_case_prevented_this_way_back_reference(
-            "Exile a card from your graveyard for each 1 damage prevented this way."
-        ));
-        // Negative: a different anaphor over the same "for each ... this way"
-        // grammar (Read the Runes) must not be recognized as this one.
-        assert!(!scan_original_case_prevented_this_way_back_reference(
-            "for each card drawn this way, discard a card"
-        ));
-        // Negative: the bare word alone is not the phrase.
-        assert!(!scan_original_case_prevented_this_way_back_reference(
-            "prevented"
-        ));
-        // Negative: CASE CONTRACT. This combinator takes ORIGINAL-case input
-        // and its tag is lowercase-only, unlike this module's `has_*` siblings
-        // which document lowercased input. A capitalized printing must not
-        // match until the input is explicitly lowered at the call site.
-        assert!(!scan_original_case_prevented_this_way_back_reference(
-            "Prevented this way"
-        ));
+    fn scans_equal_to_damage_prevented_this_way() {
+        for rider in [
+            "You gain life equal to the damage prevented this way.",
+            "Exile cards from the top of your library equal to the damage prevented this way.",
+        ] {
+            assert!(
+                scan_original_case_equal_to_damage_prevented_this_way(rider),
+                "{rider}"
+            );
+        }
+        for other in [
+            // Conditional on the source (Shadowbane): not an unconditional rider.
+            "If damage from a black source is prevented this way, you gain that much life.",
+            // Distributive riders have their own arm.
+            "For each 1 damage prevented this way, put a +1/+1 counter on that creature.",
+            // A fraction of the amount (Stuffy Doll Avatar).
+            "~ deals damage to you equal to half the damage prevented this way, rounded up.",
+        ] {
+            assert!(
+                !scan_original_case_equal_to_damage_prevented_this_way(other),
+                "{other}"
+            );
+        }
     }
 
     /// #8849 (M-3, M-9): the leading distributive quantifier combinator's
@@ -333,7 +312,7 @@ mod tests {
         )
         .is_err());
         // Negative: CASE CONTRACT — this combinator takes LOWERCASE input,
-        // unlike `scan_original_case_prevented_this_way_back_reference`. A
+        // unlike `scan_original_case_equal_to_damage_prevented_this_way`. A
         // capitalized printing must not match until the caller lowers it.
         assert!(parse_leading_prevented_this_way_for_each(
             "For each 1 damage prevented this way, create a token"

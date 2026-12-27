@@ -40056,56 +40056,6 @@ mod snapshot_tests {
         );
     }
 
-    /// Reverse Damage vs Awe Strike, full verbatim texts: the bare
-    /// "damage prevented this way" rider folds into the shield ONLY for the
-    /// one-shot target-source prevention (Awe Strike → ContinuationStep);
-    /// Reverse Damage's `ChosenDamageSource` root keeps the rider as a
-    /// SequentialSibling.
-    #[test]
-    fn bare_prevented_this_way_rider_folds_only_for_target_source_prevent() {
-        use crate::types::ability::SubAbilityLink;
-
-        let awe_strike = parse_oracle_text(
-            "The next time target creature would deal damage this turn, prevent that damage. You gain life equal to the damage prevented this way.",
-            "Awe Strike",
-            &[],
-            &["Instant".to_string()],
-            &[],
-        );
-        let awe_ability = &awe_strike.abilities[0];
-        assert!(
-            matches!(&*awe_ability.effect, Effect::PreventDamage { .. }),
-            "Awe Strike must parse to PreventDamage"
-        );
-        assert_eq!(
-            awe_ability.sub_ability.as_ref().map(|s| s.sub_link),
-            Some(SubAbilityLink::ContinuationStep),
-            "Awe Strike's bare rider must fold into the shield as a ContinuationStep"
-        );
-        assert!(matches!(
-            awe_ability.sub_ability.as_ref().map(|s| s.effect.as_ref()),
-            Some(Effect::GainLife { .. })
-        ));
-
-        let reverse_damage = parse_oracle_text(
-            "The next time a source of your choice would deal damage to you this turn, prevent that damage. You gain life equal to the damage prevented this way.",
-            "Reverse Damage",
-            &[],
-            &["Instant".to_string()],
-            &[],
-        );
-        let reverse_ability = &reverse_damage.abilities[0];
-        assert!(
-            matches!(&*reverse_ability.effect, Effect::PreventDamage { .. }),
-            "Reverse Damage must parse to PreventDamage (reach guard for the sibling assertion)"
-        );
-        assert_eq!(
-            reverse_ability.sub_ability.as_ref().map(|s| s.sub_link),
-            Some(SubAbilityLink::SequentialSibling),
-            "Reverse Damage's ChosenDamageSource root must keep the bare rider a SequentialSibling"
-        );
-    }
-
     /// P7: Awe Strike's full verbatim text must NOT route through
     /// `parse_static_line` (it is an effect-creating one-shot, not a static
     /// replacement).
