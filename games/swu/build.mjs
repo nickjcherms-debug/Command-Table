@@ -12,6 +12,7 @@
 // Card text and art belong to their publishers; the card data is downloaded at
 // build time and never committed.
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
@@ -51,6 +52,7 @@ function build() {
   if (major !== 26) throw new Error(`forceteki needs Node 26; this is Node ${process.versions.node}`);
   run("npm", ["ci", "--ignore-scripts", "--no-audit", "--no-fund"], upstream);
   skipUnnumberedCards();
+  keepCardImages();
   // Card data comes from the official API; forceteki checks its hash against the build.
   run("npm", ["run", "get-cards"], upstream);
   run("npm", ["run", "build"], upstream);
@@ -70,6 +72,37 @@ export function skipUnnumberedCards(file = join(upstream, "scripts", "cardData",
   if (source.includes(loop + skip)) return;
   if (!source.includes(loop)) throw new Error("forceteki's fetchCardData.ts changed shape; update skipUnnumberedCards");
   writeFileSync(file, source.replace(loop, loop + skip));
+}
+
+/**
+ * forceteki drops the official records' picture links; have get-cards also write
+ * them to test/json/_cardImages.json, keyed by card id. Printings come earliest
+ * first and a card's id is its earliest printing's, so the first one seen is kept.
+ */
+export function keepCardImages(file = join(upstream, "scripts", "cardData", "fetchCardData.ts")) {
+  let source = readFileSync(file, "utf8");
+  if (source.includes("_cardImages.json")) return;
+  const add = (anchor, text) => {
+    if (!source.includes(anchor)) throw new Error("forceteki's fetchCardData.ts changed shape; update keepCardImages");
+    source = source.replace(anchor, () => text);
+  };
+  const record = "        const recordId = printing.card.id;\n";
+  add(record, record + "        cardImages[printing.card.cardUID.padStart(10, '0')] ??= cardImagesOf(printing);\n");
+  const write = "    await writeOutputAsync(cards, mockCardNames);\n";
+  add(write, write + "    await writeJsonAsync('_cardImages.json', cardImages);\n");
+  const start = "function buildOfficialCards(";
+  add(start, `const cardImages: Record<string, unknown> = {};\nconst cardImagesOf = ${cardImagesOf};\n${start}`);
+  writeFileSync(file, source);
+}
+
+/** A printing's English pictures at table size: its front, and a leader's other side. */
+export function cardImagesOf(printing) {
+  const link = (side) => {
+    const picture = side?.cardImage;
+    const url = picture?.sizes?.w400?.url ?? picture?.url;
+    return url ? new URL(url).href : null; // the API leaves spaces in its links
+  };
+  return { image: link(printing), backImage: link(printing.reverse) };
 }
 
 /**
@@ -108,6 +141,12 @@ const browserShims = (indexFile) => ({
     build.onResolve({ filter: /^(node:)?(fs|http|https|os|util|zlib)$/ }, () => ({ path: "empty", namespace: "shim" }));
     build.onResolve({ filter: /^(node:)?v8$/ }, () => ({ path: "v8", namespace: "shim" }));
     build.onResolve({ filter: /(^|\/)logger(\.js)?$/ }, () => ({ path: "logger", namespace: "shim" }));
+    // Karabast's client draws codes such as {keyword:raid:1} as icons; keep upstream's own words, which its tests use.
+    build.onLoad({ filter: /TextHelper\.js$/ }, ({ path }) => {
+      const source = readFileSync(path, "utf8");
+      if (!source.includes("process.env.NODE_ENV === 'test'")) throw new Error("forceteki's TextHelper.js changed shape; update browserShims");
+      return { loader: "js", contents: source.replaceAll("process.env.NODE_ENV === 'test'", "true") };
+    });
     build.onResolve({ filter: /^path$/ }, () => ({ path: require.resolve("path-browserify", { paths: [upstream] }) }));
     build.onLoad({ filter: /.*/, namespace: "shim" }, ({ path }) => ({
       loader: "js",
@@ -152,7 +191,12 @@ async function bundle() {
 function packCards() {
   const read = (file) => JSON.parse(readFileSync(join(cardsDir, file), "utf8"));
   const cards = {};
-  for (const file of readdirSync(join(cardsDir, "Card")).sort()) cards[file.replace(/\.json$/, "")] = read(join("Card", file));
+  // Card data downloaded before pictures were kept has no _cardImages.json; those cards show text.
+  const images = existsSync(join(cardsDir, "_cardImages.json")) ? read("_cardImages.json") : {};
+  for (const file of readdirSync(join(cardsDir, "Card")).sort()) {
+    const card = read(join("Card", file));
+    cards[file.replace(/\.json$/, "")] = { ...card, ...images[card.id] };
+  }
   const data = {
     cards,
     cardMap: read("_cardMap.json"),
@@ -162,7 +206,7 @@ function packCards() {
     leaderNames: read("_leaderNames.json"),
   };
   writeFileSync(cardsFile, JSON.stringify(data));
-  console.log(`[swu] wrote dist/swu-cards.json: ${Object.keys(cards).length} cards (${(statSync(cardsFile).size / 1e6).toFixed(1)} MB)`);
+  console.log(`[swu] wrote dist/swu-cards.json: ${Object.keys(cards).length} cards, ${Object.values(cards).filter((card) => card.image).length} with a picture (${(statSync(cardsFile).size / 1e6).toFixed(1)} MB)`);
 }
 
 function nodeMatch(seed) {
@@ -251,6 +295,8 @@ export async function checkSeatSession(engine, data, seed) {
     if (actors.includes("player_one")) {
       const view = structuredClone(session.seatView("player_one"));
       if (view.players.p2.cardPiles.hand.some((c) => c.name)) throw new Error("the AI's hand is visible");
+      const code = JSON.stringify(view).match(/\{(keyword|trait|resource):[^}]*\}|:(vigilance|command|aggression|cunning|villainy|heroism):/);
+      if (code) throw new Error(`a raw text code reached the player: ${code[0]}`);
       const actions = viewActions(view);
       if (actions.length === 0) throw new Error(`the person must act but has no actions: ${JSON.stringify(view.players.p1.promptState).slice(0, 300)}`);
       pick = (pick * 1103515245 + 12345) % 2147483648;
@@ -312,6 +358,9 @@ async function smoke() {
   const module = await import(engineFile);
   const engine = module.default ?? module;
   const data = JSON.parse(readFileSync(cardsFile, "utf8"));
+  // The API can move its picture links without failing the build; tokens have none.
+  const pictured = Object.values(data.cards).filter((card) => card.image).length;
+  if (existsSync(join(cardsDir, "_cardImages.json")) && pictured < Object.keys(data.cards).length * 0.9) throw new Error(`only ${pictured} cards have a picture; check cardImagesOf`);
   await checkSeatSession(engine, data, "commandtable-smoke-session");
   await checkImportedDeck(engine, data);
   console.log(`[swu] ${SMOKE_SEEDS.length} Node matches and the browser replay finished with a winner`);
@@ -321,8 +370,10 @@ function copyToClient() {
   rmSync(clientDir, { recursive: true, force: true });
   mkdirSync(clientDir, { recursive: true });
   const tag = pin.commit.slice(0, 12);
-  const file = `engine-${tag}.js`;
-  const cards = `cards-${tag}.json`;
+  // The content is in the names too: the deploy caches these files for a year.
+  const hash = (path) => createHash("sha256").update(readFileSync(path)).digest("hex").slice(0, 8);
+  const file = `engine-${tag}-${hash(engineFile)}.js`;
+  const cards = `cards-${tag}-${hash(cardsFile)}.json`;
   cpSync(engineFile, join(clientDir, file));
   cpSync(cardsFile, join(clientDir, cards));
   writeFileSync(join(clientDir, "engine.json"), `${JSON.stringify({ file, cards, commit: pin.commit })}\n`);

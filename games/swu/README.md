@@ -51,7 +51,9 @@ forceteki's changes for anything that moves `Game`, `Deck`,
 - **Random decks and a random AI.** Each seat gets a random 50-card deck for
   its leader, and the AI picks among its legal choices at random (leaning to
   playing and attacking). Deck building and a stronger AI are later stages.
-- **No card art.** The table shows card text only.
+- **Card pictures are linked, not copied.** The build keeps each card's picture
+  link from the official card API and the browser loads it from the publisher's
+  host. A card without one (tokens, for example) or that fails to load shows text.
 - **Rare engine errors.** About 1 in 60 random matches stops on an error inside
   a card's code. The smoke seeds are ones that finish; report others upstream.
 - **Card data drift.** The card API changes as sets release, so a smoke seed can
