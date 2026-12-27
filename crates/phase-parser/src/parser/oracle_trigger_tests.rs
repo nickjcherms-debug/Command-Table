@@ -2586,6 +2586,25 @@ fn damage_done_recipient_gates_on_blocking_creature() {
     }
 }
 
+#[test]
+fn batched_damage_done_recipient_gates_on_blocking_creatures() {
+    // CR 509.1g + CR 603.2c: "to one or more blocking creatures" is the batched
+    // recipient (Arashin War Beast, verbatim), still gated on Blocking.
+    let def = parse_trigger_line(
+        "Whenever this creature deals combat damage to one or more blocking creatures, manifest the top card of your library.",
+        "Arashin War Beast",
+    );
+    assert_eq!(def.mode, TriggerMode::DamageDone);
+    assert!(def.batched);
+    match &def.valid_target {
+        Some(TargetFilter::Typed(tf)) => {
+            assert_eq!(tf.type_filters, vec![TypeFilter::Creature]);
+            assert!(tf.properties.contains(&FilterProp::Blocking), "{tf:?}");
+        }
+        other => panic!("expected a blocking-creature valid_target, got {other:?}"),
+    }
+}
+
 fn blocking_source_beyond_first_expr() -> QuantityExpr {
     let count_minus_one = QuantityExpr::Offset {
         inner: Box::new(QuantityExpr::Ref {

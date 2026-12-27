@@ -77,7 +77,6 @@ face = [
   { key = "appetite for brains", class = "wrong_object", clauses = ["You choose a card from it with mana value 4 or greater and exile that card."] },
   { key = "arachne, psionic weaver", class = "other", clauses = ["As Arachne enters, look at an opponent's hand, then choose a card type other than creature."] },
   { key = "arachnus spinner", class = "condition_wrong", clauses = ["If you search your library this way, shuffle."] },
-  { key = "arashin war beast", class = "dropped_qualifier", clauses = ["Whenever this creature deals combat damage to one or more blocking creatures, manifest the top card of your library."] },
   { key = "arc spitter", class = "target_wrong", clauses = ["Equipped creature has \"{1}: This creature deals 1 damage to target creature that's blocking it.\""] },
   { key = "arcane artisan", class = "wrong_object", clauses = ["When this creature leaves the battlefield, exile all tokens created with it at the beginning of the next end step."] },
   { key = "arcane heist", class = "missing_effect", clauses = ["If that spell would be put into their graveyard, exile it instead."] },

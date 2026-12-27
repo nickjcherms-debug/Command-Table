@@ -15695,7 +15695,7 @@ fn parse_damage_verb(input: &str) -> OracleResult<'_, ()> {
 /// gains a form.
 ///
 /// `parse_object_recipient_filter` is what makes this OBJECT-only: it requires
-/// an `"a "`/`"an "` article plus a type phrase and explicitly declines the
+/// an `"a "`/`"an "`/`"one or more "` article plus a type phrase and explicitly declines the
 /// `"creature or player"` / `"creature or opponent"` disjunctions, so a
 /// player-recipient trigger ("deals combat damage to a player") never reaches
 /// here and keeps its own `TriggeringPlayer` / `DefendingPlayer` antecedents.
@@ -17217,7 +17217,9 @@ fn parse_object_recipient_pt_gate(
 fn parse_object_recipient_filter(after_verb: &str) -> OracleResult<'_, TargetFilter> {
     let (rest, ()) =
         value((), tag::<_, _, OracleError<'_>>("to ")).parse(after_verb.trim_start())?;
-    let (rest, _) = alt((tag("a "), tag("an "))).parse(rest)?;
+    // CR 603.2c: "one or more" is the batched recipient ("deals combat damage to
+    // one or more blocking creatures" — Arashin War Beast).
+    let (rest, _) = alt((tag("one or more "), tag("a "), tag("an "))).parse(rest)?;
     // CR 111.1: "token" is not a card type but an object property, so "to a
     // token" is a TypedFilter with the Token property. The word boundary keeps
     // longer words ("tokens", a hypothetical "tokenized") from matching.
