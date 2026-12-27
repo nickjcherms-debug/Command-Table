@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { classify, errorExcerpt, prunable, supersededBy } from "./doctor.mjs";
+import { classify, errorExcerpt, isStaleDeploy, prunable, supersededBy } from "./doctor.mjs";
 
 test("runner deaths are infra and get re-run", () => {
   assert.equal(classify("The hosted runner lost communication with the server. Anything in your workflow that terminates the runner process, starves it for CPU/Memory, or blocks its network access can cause this error.").kind, "infra");
@@ -20,6 +20,14 @@ test("known code failures carry their fix", () => {
 
 test("unknown failures are code with no hint", () => {
   assert.deepEqual(classify("Error: something new"), { kind: "code", hint: null });
+});
+
+test("only a deploy stopped because main moved on is stale", () => {
+  assert.equal(isStaleDeploy("x\n2026-12-27T17:51:50.3256307Z Refusing stale deployment. Current main is d225fda4209b013f27915d53bc0b59f958bf4c86.\n##[error]Process completed with exit code 1."), true);
+  // main's tip could not be read: a real failure.
+  assert.equal(isStaleDeploy("2026-12-27T17:51:50.3Z Refusing stale deployment. Current main is ."), false);
+  // the script's own source, as a log may print it
+  assert.equal(isStaleDeploy('    echo "Refusing stale deployment. Current main is $tip." >&2'), false);
 });
 
 test("the excerpt keeps error lines and drops debug noise and timestamps", () => {
