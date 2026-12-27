@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { CardImage } from "../card/CardImage";
-import { GameEmblem } from "../brand/Emblems";
 import { PUBLIC_WORLDS, type World } from "./hubWorlds";
 
 /**
@@ -60,13 +59,13 @@ export function GamesGlimpse() {
   );
 }
 
-/** The picked game's three cards, fanned with its lead card in front. */
+/** A game's three cards, fanned with its lead card in front; on a phone the lead card alone, large enough to read. */
 export function WorldFan({ world, className = "" }: { world: World; className?: string }) {
   return (
     <div aria-hidden="true" className={`flex items-center justify-center ${className}`}>
-      <WorldCard key={world.cards[1]} world={world} index={1} className="w-[36%] translate-y-[4%] -rotate-[9deg]" />
-      <WorldCard key={world.cards[0]} world={world} index={0} className="z-10 -mx-[8%] w-[42%]" />
-      <WorldCard key={world.cards[2]} world={world} index={2} className="w-[36%] translate-y-[4%] rotate-[9deg]" />
+      <WorldCard key={world.cards[1]} world={world} index={1} className="hidden w-[36%] sm:block translate-y-[4%] -rotate-[9deg]" />
+      <WorldCard key={world.cards[0]} world={world} index={0} className="z-10 w-4/5 sm:-mx-[8%] sm:w-[42%]" />
+      <WorldCard key={world.cards[2]} world={world} index={2} className="hidden w-[36%] sm:block translate-y-[4%] rotate-[9deg]" />
     </div>
   );
 }
@@ -105,17 +104,6 @@ export function DecksGlimpse() {
         {["Sol Ring", "Arcane Signet", "Command Tower", "Swords to Plowshares", "Counterspell", "Llanowar Elves", "Lightning Bolt", "Cultivate"].map((name) => (
           <Card key={name} name={name} />
         ))}
-      </div>
-    </Frame>
-  );
-}
-
-export function WorldsGlimpse() {
-  const { t } = useTranslation("members");
-  return (
-    <Frame label={t("hub.landing.worlds.picture")}>
-      <div className="flex flex-wrap items-center justify-evenly gap-3 py-2">
-        {PUBLIC_WORLDS.map(({ key }) => <GameEmblem key={key} game={key} size={64} />)}
       </div>
     </Frame>
   );

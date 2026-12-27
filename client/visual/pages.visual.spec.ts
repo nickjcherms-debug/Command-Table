@@ -28,23 +28,22 @@ for (const [name, ready] of Object.entries(PAGES)) {
 
 // Longer translations must not push hub tiles into each other or cut off their buttons.
 for (const lng of ["en", "de", "fr", "pl"]) {
-  test(`hub launcher stays tidy in ${lng}`, async ({ page }) => {
+  test(`hub tiles stay tidy in ${lng}`, async ({ page }) => {
     await page.goto(`/visual/hub.html?lng=${lng}`);
     await expect(page.locator("html")).toHaveAttribute("lang", lng);
-    // The launcher: seven game rows plus the picked game's panel, none overlapping, nothing cut off.
-    const boxes = await page.locator('[role="group"] > *').evaluateAll((items) =>
+    // Seven game tiles, none overlapping, nothing cut off.
+    const boxes = await page.locator('ul[aria-labelledby="worlds-h"] > li').evaluateAll((items) =>
       items.map((item) => {
         const box = item.getBoundingClientRect();
         const action = item.querySelector("a")?.getBoundingClientRect();
         return {
           top: box.top, bottom: box.bottom, left: box.left, right: box.right,
           actionBottom: action?.bottom ?? box.top,
-          // The panel's portal art is clipped decoration; measure its text column instead.
-          overflowX: ((text) => text.scrollWidth - text.clientWidth)(item.tagName === "SECTION" ? item.querySelector("div") ?? item : item),
+          overflowX: item.scrollWidth - item.clientWidth,
         };
       }),
     );
-    expect(boxes).toHaveLength(8);
+    expect(boxes).toHaveLength(7);
     for (const [i, a] of boxes.entries()) {
       expect(a.actionBottom, `item ${i} button inside its box`).toBeLessThanOrEqual(a.bottom);
       expect(a.overflowX, `item ${i} text wider than its box`).toBeLessThanOrEqual(1);

@@ -1,8 +1,6 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 
-import portalArt from "../assets/emblems/portal.webp";
 import { CollectorCrest } from "../components/brand/Emblems";
 import { CardShopLink } from "../components/hub/CardShopLink";
 import { SyncPrompt } from "../components/hub/SyncPrompt";
@@ -16,10 +14,10 @@ import { useResumables } from "../hooks/useResumables";
 import { useMemberStore } from "../stores/memberStore";
 
 /**
- * The hub: the site's front door for every game. The worlds sit in a launcher:
- * a list of games beside a panel for the picked one, open games first. Magic
- * opens its dashboard at /mtg and each other game its own page. Each world keeps
- * its own colour inside the panel; the frame is stone and gold.
+ * The hub: the site's front door for every game. Every world has its own tile,
+ * all the same size and all in view, open games first. Magic opens its dashboard
+ * at /mtg and each other game its own page. Each world keeps its own colour
+ * inside its tile; the frame is stone and gold.
  */
 
 const STATUS_CHIP: Record<World["status"], string> = {
@@ -33,35 +31,34 @@ const STATUS_RANK: Record<World["status"], number> = { openNow: 0, preview: 1, n
 
 const isLive = (world: World) => world.status === "openNow" || world.status === "preview";
 
-/** The picked game: its cards, status, blurb and the one way in. */
-function WorldDetail({ world, order, rows }: { world: World; order: number; rows: number }) {
+/** One game: its cards, status, blurb, the way in and where to buy its cards. */
+function WorldTile({ world }: { world: World }) {
   const { t } = useTranslation("members");
   const action = t(world.status === "openNow" ? "hub.openTable" : "hub.openPreview");
   return (
-    <section
-      aria-live="polite"
-      aria-labelledby="world-detail-h"
-      style={{ order, gridRow: `1 / span ${rows}`, borderTopColor: world.accent, backgroundImage: `radial-gradient(ellipse at 30% 20%, color-mix(in srgb, ${world.accent} 18%, transparent), transparent 60%)` }}
-      className="stone-panel relative flex flex-col items-start gap-4 overflow-hidden border-t-[3px] p-5 sm:gap-6 sm:p-10 lg:col-start-2 lg:justify-center xl:flex-row xl:items-center xl:gap-10"
+    <li
+      style={{ borderTopColor: world.accent, backgroundImage: `radial-gradient(ellipse at 50% 15%, color-mix(in srgb, ${world.accent} 18%, transparent), transparent 65%)` }}
+      className="stone-panel flex w-full items-center gap-4 border-t-[3px] p-4 sm:w-[calc(50%-0.5rem)] sm:flex-col sm:items-stretch sm:p-5 lg:w-[calc(25%-0.75rem)]"
     >
-      <img src={portalArt} alt="" aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-20 hidden w-[440px] opacity-15 lg:block" />
-      <div className="relative flex min-w-0 flex-col items-start gap-3 sm:gap-4 xl:flex-1">
-        <span className={`rounded border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${STATUS_CHIP[world.status]}`}>{t(`hub.${world.status}`)}</span>
-        <h3 id="world-detail-h" style={{ color: world.accent }} className="font-display text-3xl font-bold leading-tight sm:text-[42px]">{world.name}</h3>
-        <p className="max-w-[28rem] text-base leading-relaxed text-parchment/90 sm:text-lg">{t(world.key === "mtg" ? "hub.mtgBlurb" : `hub.${world.key}`)}</p>
-        {isLive(world) && (
-          <Link
-            to={`/${world.key}`}
-            aria-label={`${action} — ${world.name}`}
-            className="mt-1 inline-flex min-h-12 items-center rounded-lg bg-ember px-7 text-base font-bold text-abyss no-underline hover:bg-ember-bright"
-          >
-            {action}
-          </Link>
-        )}
-        <CardShopLink game={world.key} className="text-parchment decoration-ember/60" />
+      <WorldFan world={world} className="order-last w-[34%] shrink-0 sm:order-none sm:mx-auto sm:w-full sm:max-w-72 sm:py-2" />
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
+        <span className={`rounded border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${STATUS_CHIP[world.status]}`}>{t(`hub.${world.status}`)}</span>
+        <h3 style={{ color: world.accent }} className="font-display text-xl font-bold leading-tight">{world.name}</h3>
+        <p className="text-[15px] leading-relaxed text-parchment/90">{t(world.key === "mtg" ? "hub.mtgBlurb" : `hub.${world.key}`)}</p>
+        <div className="mt-auto flex w-full flex-col items-start gap-1.5 pt-2">
+          {isLive(world) && (
+            <Link
+              to={`/${world.key}`}
+              aria-label={`${action} — ${world.name}`}
+              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-ember px-5 text-center text-[15px] font-bold text-abyss no-underline hover:bg-ember-bright sm:w-full"
+            >
+              {action}
+            </Link>
+          )}
+          <CardShopLink game={world.key} className="text-parchment decoration-ember/60" />
+        </div>
       </div>
-      <WorldFan world={world} className="relative w-full max-w-72 self-center xl:w-[46%] xl:max-w-[34rem] xl:shrink-0" />
-    </section>
+    </li>
   );
 }
 
@@ -73,9 +70,6 @@ export function HubPage() {
   const isManager = member?.role === "owner" || member?.role === "admin";
   // Unfinished games stay visible to the people who build and test them.
   const worlds = [...(isManager ? WORLDS : PUBLIC_WORLDS)].sort((a, b) => STATUS_RANK[a.status] - STATUS_RANK[b.status]);
-  const [picked, setPicked] = useState<World["key"]>("mtg");
-  const pickedIndex = Math.max(0, worlds.findIndex((world) => world.key === picked));
-  const pickedWorld = worlds[pickedIndex]!;
 
   return (
     <GameShell current="games">
@@ -111,8 +105,8 @@ export function HubPage() {
               </h1>
               <p className="max-w-[34rem] text-[18px] leading-relaxed text-rune">{t("hub.landing.lede")}</p>
               <div className="flex flex-wrap gap-3">
-                <button type="button" onClick={() => navigate("/setup")} className="min-h-12 rounded-lg bg-ember px-6 text-[15px] font-bold text-abyss shadow-[0_8px_24px_rgb(233_196_106/0.25)] hover:bg-ember-bright">
-                  {t("hub.playMagic")}
+                <button type="button" onClick={() => document.getElementById("worlds-h")?.scrollIntoView()} className="min-h-12 rounded-lg bg-ember px-6 text-[15px] font-bold text-abyss shadow-[0_8px_24px_rgb(233_196_106/0.25)] hover:bg-ember-bright">
+                  {t("hub.chooseWorld")}
                 </button>
                 <button type="button" onClick={() => navigate("/multiplayer")} className="min-h-12 rounded-lg border border-ember/60 bg-rampart/60 px-6 text-[15px] font-semibold text-parchment hover:bg-ember/10">
                   {t("hub.landing.playOnline")}
@@ -129,34 +123,15 @@ export function HubPage() {
 
           <section aria-labelledby="worlds-h" className="flex flex-col gap-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 id="worlds-h" className="ty-section !text-3xl">{t("hub.chooseWorld")}</h2>
+              <h2 id="worlds-h" className="scroll-mt-24 ty-section !text-3xl">{t("hub.chooseWorld")}</h2>
               <span className="text-sm text-rune">{t("hub.worldsStatus", {
                 open: worlds.filter((world) => world.status === "openNow").length,
                 preview: worlds.filter((world) => world.status === "preview").length,
               })}</span>
             </div>
-            {/* One list of games beside one detail panel. On narrow screens the panel opens under the
-                picked row (flex order); on wide screens it sits to the right, spanning every row. */}
-            <div role="group" aria-labelledby="worlds-h" className="flex flex-col gap-1.5 lg:grid lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)] lg:gap-x-6">
-              {worlds.map((world, index) => {
-                const picked = index === pickedIndex;
-                return (
-                  <button
-                    key={world.key}
-                    type="button"
-                    aria-pressed={picked}
-                    onClick={() => setPicked(world.key)}
-                    style={{ order: index * 2 }}
-                    className={`flex min-h-16 items-center gap-3.5 rounded-xl border px-3 py-2 text-left lg:col-start-1 motion-safe:transition-colors ${picked ? "border-ember/60 bg-ember/10" : "border-rampart-edge bg-rampart/60 hover:bg-parchment/5"} ${isLive(world) ? "" : "opacity-60"}`}
-                  >
-                    <CollectorCrest game={world.key} size={44} className="shrink-0" />
-                    <span style={{ color: world.accent }} className="min-w-0 flex-1 text-[15px] font-semibold">{world.name}</span>
-                    <span className={`rounded border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${STATUS_CHIP[world.status]}`}>{t(`hub.${world.status}`)}</span>
-                  </button>
-                );
-              })}
-              <WorldDetail world={pickedWorld} order={pickedIndex * 2 + 1} rows={worlds.length} />
-            </div>
+            <ul aria-labelledby="worlds-h" className="flex flex-wrap justify-center gap-4">
+              {worlds.map((world) => <WorldTile key={world.key} world={world} />)}
+            </ul>
           </section>
 
           <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-3 min-[1800px]:grid-cols-4">

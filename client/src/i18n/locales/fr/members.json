@@ -41,7 +41,6 @@
   },
   "hub": {
     "welcome": "Réservé aux membres · bon retour, {{name}}",
-    "playMagic": "Jouer à Magic",
     "chooseWorld": "Choisissez un monde",
     "worldsStatus": "{{open}} ouverts · {{preview}} aperçus",
     "openNow": "Ouvert",
@@ -119,7 +118,7 @@
         "label": "Une carte de chaque jeu"
       },
       "table": {
-        "eyebrow": "01 / La table",
+        "eyebrow": "La table",
         "title": "Quatre places.",
         "accent": "Votre tour.",
         "body": "Suivez chaque sort et chaque attaque autour de la table, gardez la priorité quand il le faut et répondez depuis la pile avant sa résolution.",
@@ -137,7 +136,7 @@
         "pass": "Passer"
       },
       "rules": {
-        "eyebrow": "02 / Les règles",
+        "eyebrow": "Les règles",
         "title": "Chaque règle,",
         "accent": "à la lettre.",
         "body": "Un moteur de règles écrit d'après les Comprehensive Rules décide de ce qui est légal : vous jouez au lieu de chercher.",
@@ -151,7 +150,7 @@
         "damage": "Blessures de commandant"
       },
       "decks": {
-        "eyebrow": "03 / Decks",
+        "eyebrow": "Decks",
         "title": "Construisez.",
         "accent": "Testez.",
         "body": "Construisez en piles, en grille ou en liste, consultez la vérification de bracket du moteur, ou tirez un deck Commander au hasard pour n'importe quel bracket.",
@@ -167,20 +166,8 @@
         "list": "Liste",
         "bracket": "Bracket 3"
       },
-      "worlds": {
-        "eyebrow": "04 / Plus de jeux",
-        "title": "Une table,",
-        "accent": "plusieurs jeux.",
-        "body": "Magic, Digimon et Disney Lorcana, chacun avec sa table et ses règles. D'autres jeux sont en préparation.",
-        "bullets": [
-          "Magic et Digimon ouverts",
-          "Lorcana en aperçu",
-          "Un seul compte pour tous les jeux"
-        ],
-        "picture": "Les emblèmes des jeux"
-      },
       "online": {
-        "eyebrow": "05 / Jouer en ligne",
+        "eyebrow": "Jouer en ligne",
         "title": "Amenez",
         "accent": "votre groupe.",
         "body": "Ouvrez un salon privé pour vos amis, trouvez un adversaire au hasard, ou draftez en groupe et organisez un tournoi.",

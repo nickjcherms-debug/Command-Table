@@ -41,7 +41,6 @@
   },
   "hub": {
     "welcome": "Só membros · bem-vindo de volta, {{name}}",
-    "playMagic": "Jogar Magic",
     "chooseWorld": "Escolha um mundo",
     "worldsStatus": "{{open}} abertos · {{preview}} prévias",
     "openNow": "Aberto",
@@ -119,7 +118,7 @@
         "label": "Uma carta de cada jogo"
       },
       "table": {
-        "eyebrow": "01 / A mesa",
+        "eyebrow": "A mesa",
         "title": "Quatro lugares.",
         "accent": "Sua vez.",
         "body": "Acompanhe cada mágica e cada ataque na mesa, mantenha a prioridade quando precisar e responda da pilha antes que ela resolva.",
@@ -137,7 +136,7 @@
         "pass": "Passar"
       },
       "rules": {
-        "eyebrow": "02 / As regras",
+        "eyebrow": "As regras",
         "title": "Cada regra,",
         "accent": "ao pé da letra.",
         "body": "Um motor de regras escrito segundo as Comprehensive Rules decide o que é válido, para você jogar em vez de consultar.",
@@ -151,7 +150,7 @@
         "damage": "Dano de comandante"
       },
       "decks": {
-        "eyebrow": "03 / Decks",
+        "eyebrow": "Decks",
         "title": "Monte.",
         "accent": "Teste.",
         "body": "Monte em pilhas, em grade ou em lista, veja a verificação de bracket do motor ou sorteie um deck de Commander para qualquer bracket.",
@@ -167,20 +166,8 @@
         "list": "Lista",
         "bracket": "Bracket 3"
       },
-      "worlds": {
-        "eyebrow": "04 / Mais jogos",
-        "title": "Uma mesa,",
-        "accent": "muitos jogos.",
-        "body": "Magic, Digimon e Disney Lorcana, cada um com sua mesa e suas regras. Mais jogos estão em desenvolvimento.",
-        "bullets": [
-          "Magic e Digimon já abertos",
-          "Lorcana em prévia",
-          "Uma conta para todos os jogos"
-        ],
-        "picture": "Os emblemas dos jogos"
-      },
       "online": {
-        "eyebrow": "05 / Jogar online",
+        "eyebrow": "Jogar online",
         "title": "Traga",
         "accent": "sua turma.",
         "body": "Abra uma sala privada para os amigos, encontre um rival aleatório ou faça um draft em grupo e organize um torneio.",
