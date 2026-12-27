@@ -6,6 +6,8 @@
 //     signal) is re-run, up to its 3rd attempt;
 //   * a deploy of main that was cancelled (superseded) is re-dispatched when no
 //     other deploy is queued and main's head was never deployed;
+//   * a deploy that refused to publish because main had moved on is left alone:
+//     it stays a failed run, since later deploys compare with the last success;
 //   * every other failure of a main/scheduled run becomes one issue per
 //     workflow and step (label `workflow-failure`), with the error lines and a
 //     hint for failures seen before; the midnight fixer drafts a PR for it
@@ -26,6 +28,9 @@ export const INFRA = [
   /received request to deprovision/i,
   /Failed to connect to the runner/i,
 ];
+
+/** deploy-cf.sh stopped an outdated build; the newer main commit has its own deploy. */
+export const isStaleDeploy = (text) => /^(\S+Z )?Refusing stale deployment\. Current main is [0-9a-f]{40}\.\r?$/m.test(text);
 
 // Failures seen before, with what fixed them.
 export const KNOWN = [
@@ -174,7 +179,10 @@ async function onWorkflowRun(run) {
   // A re-run of an old commit that failed after a newer run already succeeded is history, not news.
   const { workflow_runs: later } = await gh("GET", `/actions/workflows/${run.workflow_id}/runs?status=success&branch=${run.head_branch}&per_page=5`);
   if (supersededBy(run, later)) return console.log(`run ${run.id} is superseded by a later success`);
-  for (const failure of failures) await report(run, failure);
+  for (const failure of failures) {
+    if (isStaleDeploy(failure.text)) console.log(`${failure.job} of ${run.id} stopped because main moved on`);
+    else await report(run, failure);
+  }
 }
 
 // Keeps the Actions list readable: the doctor's own finished runs older than a day,
