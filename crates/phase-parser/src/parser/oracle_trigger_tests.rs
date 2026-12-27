@@ -2602,6 +2602,10 @@ fn batched_damage_done_recipient_gates_on_blocking_creatures() {
             assert!(tf.properties.contains(&FilterProp::Blocking), "{tf:?}");
         }
         other => panic!("expected a blocking-creature valid_target, got {other:?}"),
+    }
+}
+
+#[test]
 fn cast_trigger_keeps_spell_of_the_chosen_color() {
     // CR 105.4 + CR 607.2d: verbatim Diamond Knight and Curse of Wizardry.
     for (line, name) in [
