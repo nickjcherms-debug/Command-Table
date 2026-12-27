@@ -5918,13 +5918,24 @@ pub(super) fn parse_copy_retarget_clause(input: &str) -> OracleResult<'_, bool> 
         (
             opt(parse_inline_copy_retarget_connector),
             opt(alt((tag(", and "), tag("and ")))),
-            opt(tag("you ")),
+            // CR 707.10c: the grantee is the copy's controller, named as "you", or as
+            // the copying player when another player copies ("The player may …" —
+            // Izzet Steam Maze; "Each of those players may … their copy" — Hive Mind).
+            opt(alt((
+                tag("you "),
+                tag("the player "),
+                tag("that player "),
+                tag("each of those players "),
+            ))),
             tag("may choose "),
             alt((tag("a new target "), tag("new targets "))),
             tag("for "),
             alt((
                 value(true, tag("the copies")),
-                value(false, alt((tag("the copy"), tag("that copy")))),
+                value(
+                    false,
+                    alt((tag("the copy"), tag("that copy"), tag("their copy"))),
+                ),
             )),
             opt(alt((tag("."), tag(",")))),
         ),

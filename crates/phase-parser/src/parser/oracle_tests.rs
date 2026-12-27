@@ -43862,5 +43862,55 @@ fn prevent_all_damage_from_a_source_group_keeps_the_group() {
             panic!("{name}: {effect:?}");
         };
         assert_eq!(damage_source_filter.as_ref(), Some(&expected), "{name}");
+
+/// CR 707.10 + CR 707.10c: a spell-cast trigger whose copy is made by a player
+/// named in the subject ("that player copies it", "each other player copies that
+/// spell") keeps that player as the copier, and the follow-up grant ("The player
+/// may …", "Each of those players may … their copy") patches the copy's retarget
+/// permission instead of becoming a stray targeting step. Verbatim Oracle text.
+#[test]
+fn player_copier_trigger_keeps_copier_and_retarget_grant() {
+    type ScopeCheck = fn(Option<&PlayerFilter>) -> bool;
+    let cases: [(&str, &str, ScopeCheck); 2] = [
+        (
+            "Izzet Steam Maze",
+            "Whenever a player casts an instant or sorcery spell, that player copies it. The player may choose new targets for the copy.",
+            |scope| scope == Some(&PlayerFilter::TriggeringPlayer),
+        ),
+        (
+            "Hive Mind",
+            "Whenever a player casts an instant or sorcery spell, each other player copies that spell. Each of those players may choose new targets for their copy.",
+            |scope| matches!(scope, Some(PlayerFilter::AllExcept { exclude, .. }) if **exclude == PlayerFilter::TriggeringPlayer),
+        ),
+    ];
+    for (name, text, scope) in cases {
+        let parsed = parse_oracle_text(text, name, &[], &["Enchantment".to_string()], &[]);
+        let execute = parsed.triggers[0].execute.as_deref().expect("trigger body");
+        assert!(
+            matches!(
+                *execute.effect,
+                Effect::CopySpell {
+                    retarget: crate::types::ability::CopyRetargetPermission::MayChooseNewTargets,
+                    ..
+                }
+            ),
+            "{name}: {:?}",
+            execute.effect
+        );
+        assert!(
+            execute.sub_ability.is_none(),
+            "{name}: stray step {:?}",
+            execute.sub_ability
+        );
+        assert!(
+            scope(execute.player_scope.as_ref()),
+            "{name}: {:?}",
+            execute.player_scope
+        );
+        assert!(
+            parsed.parse_warnings.is_empty(),
+            "{name}: {:?}",
+            parsed.parse_warnings
+        );
     }
 }

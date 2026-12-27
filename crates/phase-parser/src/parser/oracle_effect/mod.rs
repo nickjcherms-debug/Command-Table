@@ -37545,6 +37545,15 @@ fn lower_subject_predicate_ast_body(
                     ctx.pending_player_scope = Some(scope);
                 }
             }
+            // CR 707.10: a copy is controlled by the player who copies it. CopySpell
+            // has no player slot either, so "that player copies it" (Izzet Steam
+            // Maze) anchors the copy to the triggering player through `player_scope`,
+            // the same axis Hive Mind's "each other player copies that spell" uses.
+            if matches!(clause.effect, Effect::CopySpell { .. })
+                && affected == TargetFilter::TriggeringPlayer
+            {
+                ctx.pending_player_scope = Some(PlayerFilter::TriggeringPlayer);
+            }
 
             // CR 701.16a + CR 608.2c + CR 400.7: only Investigate supports the
             // "for each ... this way" repetition grammar below. Incubate carries
