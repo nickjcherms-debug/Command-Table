@@ -10,7 +10,7 @@
 use engine::game::scenario::{GameRunner, GameScenario, P0, P1};
 use engine::types::ability::{AbilityKind, ChosenAttribute, Effect, TargetRef};
 use engine::types::actions::GameAction;
-use engine::types::game_state::{CastPaymentMode, WaitingFor};
+use engine::types::game_state::{CastPaymentMode, ExileLink, ExileLinkKind, WaitingFor};
 use engine::types::identifiers::ObjectId;
 use engine::types::mana::{ManaColor, ManaType, ManaUnit};
 use engine::types::phase::Phase;
@@ -22,6 +22,7 @@ const STORY_CIRCLE: &str = "As this enchantment enters, choose a color.\n{W}: Th
 const AURIOK_REPLICA: &str =
     "{W}, Sacrifice this creature: Prevent all damage a source of your choice would deal to you this turn.";
 const BURRENTON: &str = "Protection from red\nSacrifice this creature: Prevent all damage a red source of your choice would deal this turn.";
+const MOURNERS_SHIELD: &str = "Imprint — When this artifact enters, you may exile target card from a graveyard.\n{2}, {T}: Prevent all damage that would be dealt this turn by a source of your choice that shares a color with the exiled card.";
 const PINGER: &str = "{1}{R}: This creature deals 1 damage to any target.";
 
 fn add_mana(runner: &mut GameRunner, player: PlayerId, color: ManaType, count: usize) {
@@ -238,5 +239,47 @@ fn recipientless_source_choice_prevents_damage_to_creatures_too() {
         runner.state().objects[&ally].damage_marked,
         1,
         "the chosen red source's damage to a creature is prevented"
+    );
+}
+
+/// Mourner's Shield: only a source sharing a color with the imprinted card may be
+/// chosen (CR 609.7b + CR 105.2c); damage from it is prevented, other damage is
+/// not. Before the fix the qualifier was dropped and the shield prevented all
+/// damage dealt that turn, with no source choice at all.
+#[test]
+fn shares_a_color_with_the_exiled_card_limits_the_source_choice() {
+    let mut scenario = GameScenario::new();
+    scenario.at_phase(Phase::PreCombatMain);
+    let shield = scenario
+        .add_artifact_from_oracle(P0, "Mourner's Shield", MOURNERS_SHIELD)
+        .id();
+    let imprinted = scenario
+        .add_creature_to_exile(P1, "Imprinted Red Card", 1, 1)
+        .with_color(vec![ManaColor::Red])
+        .id();
+    let red = add_pinger(&mut scenario, "Red Pinger", ManaColor::Red);
+    let green = add_pinger(&mut scenario, "Green Pinger", ManaColor::Green);
+    let mut runner = scenario.build();
+    runner.state_mut().exile_links.push(ExileLink {
+        source_id: shield,
+        exiled_id: imprinted,
+        kind: ExileLinkKind::TrackedBySource,
+        supplier: None,
+    });
+    add_mana(&mut runner, P0, ManaType::Colorless, 2);
+
+    shield_from(&mut runner, shield, &[red], &[green], red);
+
+    ping(&mut runner, green, TargetRef::Player(P0));
+    assert_eq!(
+        runner.state().players[0].life,
+        19,
+        "a green source is not covered"
+    );
+    ping(&mut runner, red, TargetRef::Player(P0));
+    assert_eq!(
+        runner.state().players[0].life,
+        19,
+        "the red source is prevented"
     );
 }
