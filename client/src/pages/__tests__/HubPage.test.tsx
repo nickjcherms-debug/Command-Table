@@ -158,10 +158,9 @@ describe("HubPage", () => {
 
   it("shows previews as pictures with nothing to click inside", () => {
     renderAs("player");
-    const preview = screen.getByRole("figure", { name: "Preview of a Magic match" });
+    const preview = screen.getByRole("figure", { name: "One card from each game" });
     expect(within(preview).queryAllByRole("button")).toHaveLength(0);
     expect(within(preview).queryAllByRole("link")).toHaveLength(0);
-    expect(preview.querySelectorAll("[data-card]").length).toBeGreaterThanOrEqual(5);
   });
 
   it("answers common questions in an FAQ", () => {

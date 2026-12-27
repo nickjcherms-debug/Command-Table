@@ -41,10 +41,10 @@ function WorldDetail({ world, order, rows }: { world: World; order: number; rows
       aria-live="polite"
       aria-labelledby="world-detail-h"
       style={{ order, gridRow: `1 / span ${rows}`, borderTopColor: world.accent, backgroundImage: `radial-gradient(ellipse at 30% 20%, color-mix(in srgb, ${world.accent} 18%, transparent), transparent 60%)` }}
-      className="stone-panel relative flex flex-col items-start gap-4 overflow-hidden border-t-[3px] p-5 sm:flex-row sm:items-center sm:gap-10 sm:p-10 lg:col-start-2"
+      className="stone-panel relative flex flex-col items-start gap-4 overflow-hidden border-t-[3px] p-5 sm:gap-6 sm:p-10 lg:col-start-2 lg:justify-center xl:flex-row xl:items-center xl:gap-10"
     >
       <img src={portalArt} alt="" aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-20 hidden w-[440px] opacity-15 lg:block" />
-      <div className="relative flex min-w-0 flex-1 flex-col items-start gap-3 sm:gap-4">
+      <div className="relative flex min-w-0 flex-col items-start gap-3 sm:gap-4 xl:flex-1">
         <span className={`rounded border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${STATUS_CHIP[world.status]}`}>{t(`hub.${world.status}`)}</span>
         <h3 id="world-detail-h" style={{ color: world.accent }} className="font-display text-3xl font-bold leading-tight sm:text-[42px]">{world.name}</h3>
         <p className="max-w-[28rem] text-base leading-relaxed text-parchment/90 sm:text-lg">{t(world.key === "mtg" ? "hub.mtgBlurb" : `hub.${world.key}`)}</p>
@@ -58,7 +58,7 @@ function WorldDetail({ world, order, rows }: { world: World; order: number; rows
           </Link>
         )}
       </div>
-      <WorldFan world={world} className="relative w-full max-w-72 self-center sm:w-[46%] sm:max-w-[34rem] sm:shrink-0" />
+      <WorldFan world={world} className="relative w-full max-w-72 self-center xl:w-[46%] xl:max-w-[34rem] xl:shrink-0" />
     </section>
   );
 }
