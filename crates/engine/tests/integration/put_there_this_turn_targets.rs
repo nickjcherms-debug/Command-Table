@@ -558,3 +558,53 @@ fn twilight_shepherd_returns_a_land_destroyed_this_turn() {
     assert_zone(&runner, milled, Zone::Graveyard);
     assert_zone(&runner, old, Zone::Graveyard);
 }
+
+/// CR 400.7: Abyssal Harvester — "{T}: Exile target creature card from a
+/// graveyard that was put there this turn." A creature card already in the
+/// graveyard before this turn is not a legal target.
+#[test]
+fn abyssal_harvester_targets_only_a_creature_card_put_there_this_turn() {
+    const HARVESTER: &str = "{T}: Exile target creature card from a graveyard that was put there this turn. Create a token that's a copy of it, except it's a Nightmare in addition to its other types. Then exile all other Nightmare tokens you control.";
+    let db = shared_card_db().expect("integration fixture");
+    let mut scenario = scenario();
+    let harvester = scenario
+        .add_creature_from_oracle(P0, "Abyssal Harvester", 3, 3, HARVESTER)
+        .id();
+    let old = scenario.add_real_card(P1, "Grizzly Bears", Zone::Battlefield, db);
+    let fresh = scenario.add_real_card(P1, "Grizzly Bears", Zone::Battlefield, db);
+    let early_murder = scenario.add_real_card(P0, "Murder", Zone::Hand, db);
+    let late_murder = scenario.add_real_card(P1, "Murder", Zone::Hand, db);
+    scenario.add_real_card(P1, "Swamp", Zone::Library, db);
+    let mut runner = scenario.build();
+
+    // One Bear dies on an earlier turn, the other on the turn Harvester acts.
+    murder(&mut runner, P0, early_murder, old);
+    next_turn_main(&mut runner, P1);
+    murder(&mut runner, P1, late_murder, fresh);
+    runner.act(GameAction::PassPriority).unwrap();
+
+    // CR 601.2c + CR 602.2b: the only legal target is the Bear that died this
+    // turn, so the activation auto-selects it instead of offering a choice.
+    runner
+        .act(GameAction::ActivateAbility {
+            source_id: harvester,
+            ability_index: 0,
+            payment_mode: CastPaymentMode::Auto,
+        })
+        .expect("activate Abyssal Harvester");
+    let ability = runner.state().stack.back().unwrap_or_else(|| {
+        panic!(
+            "expected an auto-targeted activation, got {:?}",
+            runner.state().waiting_for
+        )
+    });
+    assert_eq!(ability.source_id, harvester);
+    assert_eq!(
+        declared_targets_in_chain(ability.ability().unwrap()),
+        [TargetRef::Object(fresh)],
+        "a card put into the graveyard before this turn is not a legal target"
+    );
+    runner.advance_until_stack_empty();
+    assert_zone(&runner, fresh, Zone::Exile);
+    assert_zone(&runner, old, Zone::Graveyard);
+}
