@@ -43961,3 +43961,41 @@ fn stack_ability_target_keeps_its_source_kind() {
         }
     }
 }
+
+/// CR 609.7b + CR 105.2c: "by a source of your choice that shares a color with the
+/// exiled card" keeps the chosen-source qualifier, bound to the imprinted card.
+/// Verbatim Oracle text.
+#[test]
+fn chosen_source_shares_a_color_with_the_exiled_card() {
+    let text = "Imprint — When this artifact enters, you may exile target card from a graveyard.\n{2}, {T}: Prevent all damage that would be dealt this turn by a source of your choice that shares a color with the exiled card.";
+    let parsed = parse_oracle_text(
+        text,
+        "Mourner's Shield",
+        &[],
+        &["Artifact".to_string()],
+        &[],
+    );
+    let effect = parsed
+        .abilities
+        .iter()
+        .map(|a| &*a.effect)
+        .find(|e| matches!(e, Effect::PreventDamage { .. }))
+        .expect("prevention ability");
+    let Effect::PreventDamage {
+        damage_source_filter,
+        ..
+    } = effect
+    else {
+        unreachable!()
+    };
+    let expected = TargetFilter::ChosenDamageSource {
+        filter: Some(Box::new(TargetFilter::Typed(
+            TypedFilter::default().properties(vec![FilterProp::SharesQuality {
+                quality: crate::types::ability::SharedQuality::Color,
+                reference: Some(Box::new(TargetFilter::ExiledBySource)),
+                relation: crate::types::ability::SharedQualityRelation::Shares,
+            }]),
+        ))),
+    };
+    assert_eq!(damage_source_filter.as_ref(), Some(&expected));
+}

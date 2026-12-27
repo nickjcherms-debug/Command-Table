@@ -11506,6 +11506,7 @@ pub(crate) fn parse_chosen_damage_source_subject(subject: &str) -> Option<Target
 /// recognizes is covered for free, not just the 13 Circle/Rune of Protection cards.
 fn parse_qualified_chosen_damage_source(subject: &str) -> Option<TargetFilter> {
     parse_chosen_color_qualified_damage_source(subject)
+        .or_else(|| parse_shares_color_qualified_damage_source(subject))
         .or_else(|| parse_color_disjunction_qualified_damage_source(subject))
         .or_else(|| parse_type_qualified_damage_source(subject))
         .map(|filter| TargetFilter::ChosenDamageSource {
@@ -11526,6 +11527,32 @@ fn parse_chosen_color_qualified_damage_source(subject: &str) -> Option<TargetFil
     Some(TargetFilter::Typed(
         TypedFilter::default().properties(vec![FilterProp::IsChosenColor]),
     ))
+}
+
+/// CR 609.7b + CR 105.2c: the postfix qualifier "a source of your choice that
+/// shares a color with the exiled card" (Mourner's Shield); a colorless source
+/// shares no color (CR 105.2c). The reference is the
+/// card this source exiled earlier (CR 607.2a imprint link), so it binds to
+/// `ExiledBySource`. A reference the grammar cannot name (Protective Sphere's
+/// "the mana spent on this activation cost") leaves the qualifier unparsed.
+fn parse_shares_color_qualified_damage_source(subject: &str) -> Option<TargetFilter> {
+    let (_, (_, _, _)) = all_consuming((
+        nom_primitives::parse_article,
+        tag::<_, _, OracleError<'_>>("source of your choice that shares a color with "),
+        crate::parser::oracle_target::parse_exiled_card_anaphor,
+    ))
+    .parse(subject)
+    .ok()
+    .filter(|(_, (_, _, number))| {
+        *number == crate::parser::oracle_ir::ast::AnaphorNumber::Singular
+    })?;
+    Some(TargetFilter::Typed(TypedFilter::default().properties(
+        vec![FilterProp::SharesQuality {
+            quality: crate::types::ability::SharedQuality::Color,
+            reference: Some(Box::new(TargetFilter::ExiledBySource)),
+            relation: crate::types::ability::SharedQualityRelation::Shares,
+        }],
+    )))
 }
 
 /// CR 609.7b: a color disjunction qualifier, "a black or red source of your

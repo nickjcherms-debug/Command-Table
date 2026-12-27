@@ -1368,7 +1368,6 @@ face = [
   { key = "mossbridge troll", class = "cost_wrong", clauses = ["Tap any number of untapped creatures you control other than this creature with total power 10 or greater:"] },
   { key = "mothers yamazaki", class = "wrong_object", clauses = ["Partner with itself", "As long as you control exactly two permanents named Mothers Yamazaki, the \"legend rule\" doesn't apply to them", "and Samurai you control get +2/+2 and have vigilance and haste."] },
   { key = "mount keralia", class = "dropped_qualifier", clauses = ["Whenever chaos ensues, prevent all damage that planes named Mount Keralia would deal this game to permanents you control."] },
-  { key = "mourner's shield", class = "dropped_qualifier", clauses = ["{2}, {T}: Prevent all damage that would be dealt this turn by a source of your choice that shares a color with the exiled card."] },
   { key = "mowu, loyal companion", class = "dropped_qualifier", clauses = ["If one or more +1/+1 counters would be put on Mowu, that many plus one +1/+1 counters are put on it instead."] },
   { key = "mr. foxglove", class = "condition_wrong", clauses = ["If you didn't draw cards this way, you may put a creature card from your hand onto the battlefield."] },
   { key = "munda, ambush leader", class = "missing_effect", clauses = ["If you do, reveal any number of Ally cards from among them", "then put those cards on top of your library in any order and the rest on the bottom in any order."] },
