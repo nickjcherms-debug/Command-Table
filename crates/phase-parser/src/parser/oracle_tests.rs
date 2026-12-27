@@ -8582,6 +8582,46 @@ fn she_hulk_blocking_count_binds_the_event_subject() {
     );
 }
 
+/// CR 509.1g + CR 608.2k: Labyrinth Raptor's sacrifice keeps "that's blocking
+/// it", bound to the blocked attacker (the event subject), not the Raptor.
+#[test]
+fn labyrinth_raptor_sacrifice_is_limited_to_blockers_of_the_event_attacker() {
+    // Verbatim Labyrinth Raptor (MTGJSON Oracle text).
+    let r = parse(
+        "Whenever a creature you control with menace becomes blocked, defending player sacrifices a creature of their choice that's blocking it.",
+        "Labyrinth Raptor",
+        &[],
+        &["Creature"],
+        &["Dinosaur"],
+    );
+    let trigger = r
+        .triggers
+        .iter()
+        .find(|t| t.mode == TriggerMode::BecomesBlocked)
+        .expect("BecomesBlocked trigger");
+    let execute = trigger.execute.as_ref().expect("trigger payload");
+    let Effect::Sacrifice { target, .. } = execute.effect.as_ref() else {
+        panic!("payload must be Sacrifice, got {:?}", execute.effect);
+    };
+    let TargetFilter::Typed(tf) = target else {
+        panic!("sacrifice filter must be typed, got {target:?}");
+    };
+    assert!(
+        tf.properties.iter().any(|prop| matches!(
+            prop,
+            FilterProp::CombatRelation {
+                relation: CombatRelation::BlockPairing {
+                    direction: BlockPairDirection::CandidateIsBlocker,
+                    ..
+                },
+                subject: CombatRelationSubject::EventParentTarget,
+            }
+        )),
+        "sacrifice is limited to blockers of the event attacker: {:?}",
+        tf.properties
+    );
+}
+
 /// Mirror guard: self BecomesBlocked triggers ("Whenever this creature
 /// becomes blocked …", Gang of Elk) keep the legacy source reading — source
 /// and event subject coincide there.

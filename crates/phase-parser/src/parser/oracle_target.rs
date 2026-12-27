@@ -4933,6 +4933,24 @@ fn parse_type_phrase_folding_unbound<'a>(
         pos += consumed;
     }
 
+    // CR 509.1g + CR 608.2k: "that's blocking it" (Labyrinth Raptor) — the
+    // candidate blocks the referent; a bare "it" is bound by context.
+    if let Ok((rest, word)) = preceded(
+        (
+            multispace0::<_, OracleError<'_>>,
+            alt((tag("that's"), tag("that is"))),
+        ),
+        nom_quantity::parse_blocking_referent_word,
+    )
+    .parse(&lower[pos..])
+    {
+        properties.push(nom_quantity::blocking_referent_prop(
+            word,
+            ctx.blocking_it_subject(),
+        ));
+        pos += lower[pos..].len() - rest.len();
+    }
+
     // Positive relative card-type restriction:
     // "permanent that's an artifact, creature, or enchantment" keeps the base
     // permanent/supertype restrictions and distributes the trailing card-type

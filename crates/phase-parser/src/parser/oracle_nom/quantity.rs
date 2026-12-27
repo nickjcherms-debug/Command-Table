@@ -9104,20 +9104,7 @@ fn parse_for_each_blocking_type(
 ) -> OracleResult<'_, QuantityRef> {
     let (rest, tf) = parse_type_filter_word(input)?;
     let (rest, word) = parse_blocking_referent_word(rest)?;
-    let prop = match (word, subject) {
-        // Source-explicit surfaces bind the source whatever the context says.
-        (BlockingReferentWord::SourceName, _)
-        | (BlockingReferentWord::It, BlockItSubject::Source) => FilterProp::BlockingSource,
-        // CR 608.2k + CR 509.1g: "it" names the trigger event's subject —
-        // count the candidates blocking THAT object, not the source.
-        (BlockingReferentWord::It, BlockItSubject::EventSubject) => FilterProp::CombatRelation {
-            relation: CombatRelation::BlockPairing {
-                direction: BlockPairDirection::CandidateIsBlocker,
-                scope: None,
-            },
-            subject: CombatRelationSubject::EventParentTarget,
-        },
-    };
+    let prop = blocking_referent_prop(word, subject);
     Ok((
         rest,
         QuantityRef::ObjectCount {
@@ -9137,6 +9124,28 @@ pub(crate) enum BlockingReferentWord {
     It,
     /// "~" / "this creature" — source-explicit, always the source.
     SourceName,
+}
+
+/// CR 509.1g: the filter property for a candidate blocking the referent named
+/// by [`parse_blocking_referent_word`], with a bare "it" bound by context.
+pub(crate) fn blocking_referent_prop(
+    word: BlockingReferentWord,
+    subject: BlockItSubject,
+) -> FilterProp {
+    match (word, subject) {
+        // Source-explicit surfaces bind the source whatever the context says.
+        (BlockingReferentWord::SourceName, _)
+        | (BlockingReferentWord::It, BlockItSubject::Source) => FilterProp::BlockingSource,
+        // CR 608.2k + CR 509.1g: "it" names the trigger event's subject —
+        // match the candidates blocking THAT object, not the source.
+        (BlockingReferentWord::It, BlockItSubject::EventSubject) => FilterProp::CombatRelation {
+            relation: CombatRelation::BlockPairing {
+                direction: BlockPairDirection::CandidateIsBlocker,
+                scope: None,
+            },
+            subject: CombatRelationSubject::EventParentTarget,
+        },
+    }
 }
 
 /// CR 509.1g: word-level parse of the " blocking <it|~|this creature>"
