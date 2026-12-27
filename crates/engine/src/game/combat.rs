@@ -9436,10 +9436,23 @@ pub(crate) fn player_is_attacking_player(
 /// triggering event and resolve *its* defending player individually (CR 508.5a — the
 /// defending player is determined per attacking creature, not as a single batch value).
 pub fn resolve_defending_player(state: &GameState, source_id: ObjectId) -> Option<PlayerId> {
-    defending_player_for_attacker(state, source_id).or_else(|| {
-        crate::game::quantity::triggering_event_source_object(state)
-            .and_then(|attacker| defending_player_for_attacker(state, attacker))
-    })
+    defending_player_for_attacker(state, source_id)
+        .or_else(|| {
+            crate::game::quantity::triggering_event_source_object(state)
+                .and_then(|attacker| defending_player_for_attacker(state, attacker))
+        })
+        // CR 508.5: a "becomes blocked" trigger of another permanent refers to
+        // the blocked attacker (Labyrinth Raptor), so the defending player is the
+        // one that attacker is attacking.
+        .or_else(|| {
+            state
+                .current_trigger_event
+                .as_ref()
+                .and_then(|event| {
+                    crate::game::targeting::blocked_attacker_from_event(event, source_id)
+                })
+                .and_then(|attacker| defending_player_for_attacker(state, attacker))
+        })
 }
 
 /// Run `f` with the attack event, if any, that an attack anaphor is BOUND to.

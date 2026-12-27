@@ -271,6 +271,7 @@ mod l02_bb6_conditional_enters_with_counter;
 mod l02_bb7_cast_context_gates;
 mod l02_bbfu2_batched_counter_triggers;
 mod l02_bbfu4_copy_cast_origin;
+mod labyrinth_raptor_blocker_sacrifice;
 mod lady_loki_agent_of_chaos;
 mod laezel_acrobatics_tracked_set_double_exile;
 mod land_equilibrium_forced_sacrifice;
