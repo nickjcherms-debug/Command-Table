@@ -423,7 +423,7 @@ pub(crate) fn is_capitalized_words(s: &str) -> bool {
 /// Returns (filter, remainder_starting_at_predicate). Invoked AFTER the caller has
 /// already consumed a leading `"<subject> that's a "` prefix.
 ///
-/// For a single subtype → `TargetFilter::Typed(typed_filter_for_subtype(X).controller(You))`.
+/// For a single subtype → `TargetFilter::Typed(typed_filter_for_creature_subtype(X).controller(You))`.
 /// For multiple → `TargetFilter::Or` of per-subtype typed filters (all controller=You).
 /// Plural subtypes are normalized via `parse_subtype`.
 pub(crate) fn try_parse_thats_a_subtype_list(input: &str) -> Option<(TargetFilter, &str)> {
@@ -459,7 +459,11 @@ pub(crate) fn try_parse_thats_a_subtype_list(input: &str) -> Option<(TargetFilte
             let canonical = parse_subtype(w)
                 .map(|(c, _)| c)
                 .unwrap_or_else(|| w.to_string());
-            TargetFilter::Typed(typed_filter_for_subtype(&canonical).controller(ControllerRef::You))
+            // CR 205.2b: the subject is "each creature", so each leg keeps
+            // Creature beside its subtype's own type (a Food is an artifact).
+            TargetFilter::Typed(
+                typed_filter_for_creature_subtype(&canonical).controller(ControllerRef::You),
+            )
         })
         .collect();
     let filter = if filters.len() == 1 {

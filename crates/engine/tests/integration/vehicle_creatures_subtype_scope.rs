@@ -119,3 +119,49 @@ fn lifecraft_engine_types_only_a_crewed_vehicle() {
         "an uncrewed Vehicle is not a Vehicle creature (CR 205.3d)"
     );
 }
+
+/// Brenard, Ginger Sculptor: "Each creature you control that's a Food or a
+/// Golem gets +2/+2 and has trample." A Food that isn't a creature is outside
+/// the subject; a Food artifact creature is inside it.
+#[test]
+fn brenard_pumps_food_creatures_but_not_a_plain_food() {
+    let mut s = GameScenario::new();
+    s.at_phase(Phase::PreCombatMain);
+    s.add_creature_from_oracle(
+        P0,
+        "Brenard, Ginger Sculptor",
+        2,
+        4,
+        "Each creature you control that's a Food or a Golem gets +2/+2 and has trample.",
+    );
+    let plain_food = s
+        .add_creature(P0, "Gingerbread Loaf", 1, 1)
+        .as_artifact()
+        .with_subtypes(vec!["Food"])
+        .id();
+    let food_creature = s
+        .add_creature(P0, "Gingerbread Cabin Kid", 1, 1)
+        .as_artifact_creature()
+        .with_subtypes(vec!["Food"])
+        .id();
+    let golem = s
+        .add_creature(P0, "Clay Golem", 1, 1)
+        .with_subtypes(vec!["Golem"])
+        .id();
+    let mut r = s.build();
+    engine::game::layers::mark_layers_full(r.state_mut());
+    engine::game::layers::flush_layers(r.state_mut());
+    assert!(
+        !is_creature(&r, plain_food),
+        "reach: the plain Food is not a creature"
+    );
+
+    let power = |id: ObjectId| r.state().objects[&id].power;
+    assert_eq!(power(food_creature), Some(3), "a Food creature gets +2/+2");
+    assert_eq!(power(golem), Some(3), "a Golem creature gets +2/+2");
+    assert_eq!(
+        power(plain_food),
+        Some(1),
+        "a noncreature Food is not pumped"
+    );
+}
