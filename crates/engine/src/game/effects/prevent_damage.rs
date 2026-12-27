@@ -639,12 +639,9 @@ pub fn resolve(
     // CR 615.5: which sentence-boundary riders arrive here as
     // `ContinuationStep` is decided by `assembly.rs`'s `prevented_this_way_gate`,
     // which has three arms. (1) An explicit `when|whenever|if … is prevented
-    // this way,` prelude — shape-unrestricted. (2) AWE STRIKE — "You gain life
-    // equal to the damage prevented this way" is a BARE rider (no prelude), and
-    // folds only when the chain root's prevention carries the
-    // `And{[ParentTargetSlot, Typed(creature)]}` source filter; for every other
-    // chain root (e.g. Reverse Damage's `ChosenDamageSource` shape) the bare
-    // rider stays a `SequentialSibling` and must NOT install here. (3) The
+    // this way,` prelude — shape-unrestricted. (2) The SCALAR rider "… equal to
+    // the damage prevented this way" (Reverse Damage, Awe Strike, Candles'
+    // Glow), also shape-unrestricted. (3) The
     // DISTRIBUTIVE rider "For each 1 damage prevented this way, <effect>",
     // recognized by its clause-level `repeat_for` reading `EventContextAmount`
     // plus the anaphor (#8777). Arm 3 has NO shape gate whatsoever — not on the

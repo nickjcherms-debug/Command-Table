@@ -1450,29 +1450,24 @@ fn damage_amount_reads_event_context(effect: &Effect) -> bool {
     reads
 }
 
-/// CR 615.5 + CR 609.7a + CR 609.7b: true when the chain's most recent
-/// `PreventDamage` is the one-shot TARGET-SOURCE shape — a
-/// `damage_source_filter` matching the shared
-/// `crate::types::ability::is_oneshot_target_source_prevent_shape` predicate
-/// (the single authority, also consumed by the resolver discriminator in
-/// `prevent_damage::resolve`). The bare "prevented this way" rider folds into
-/// the shield only for this root; other prevention roots (Reverse Damage's
-/// `ChosenDamageSource`, Comeuppance's color-axis source filter, ...) keep
-/// their bare rider as an independent `SequentialSibling`.
-fn is_oneshot_target_source_prevent_chain(defs: &[AbilityDefinition]) -> bool {
-    defs.iter()
-        .rfind(|d| matches!(&*d.effect, Effect::PreventDamage { .. }))
-        .is_some_and(|d| {
-            matches!(
-                &*d.effect,
-                Effect::PreventDamage {
-                    damage_source_filter: Some(source_filter),
-                    ..
-                } if crate::types::ability::is_oneshot_target_source_prevent_shape(
-                    source_filter
-                )
-            )
-        })
+/// CR 615.5: true when this clause is a SCALAR rider on a preceding prevention —
+/// one that names the prevented total: "You gain life equal to the damage
+/// prevented this way" (Reverse Damage, Awe Strike, Candles' Glow, Hallow, Chant
+/// of Vitu-Ghazi), "Exile cards from the top of your library equal to the damage
+/// prevented this way" (Bone Mask). The amount exists only once damage has been
+/// prevented, so the rider belongs to the shield whatever the prevention's own
+/// shape is.
+///
+/// The phrase itself keeps out riders this cannot represent: a source condition
+/// ("If damage from a black source IS prevented this way, …" — Shadowbane,
+/// Honorable Passage) must not fold unconditionally. CR 603.7a: neither may a
+/// clause that creates a delayed triggered ability.
+fn is_scalar_prevented_this_way_rider(clause_ir: &ClauseIr) -> bool {
+    clause_ir.delayed_condition.is_none()
+        && clause_ir.prefix_delayed_condition.is_none()
+        && crate::parser::oracle_nom::prevention::scan_original_case_equal_to_damage_prevented_this_way(
+            clause_ir.source.fragment().unwrap_or_default(),
+        )
 }
 
 /// CR 615.5 + CR 608.2c: true when this clause is a DISTRIBUTIVE rider on a
@@ -1532,16 +1527,9 @@ fn is_oneshot_target_source_prevent_chain(defs: &[AbilityDefinition]) -> bool {
 ///    `runtime_execute` slot implements both reads, and Awe Strike's SCALAR
 ///    rider folds and works (`tests/integration/awe_strike_prevention.rs`,
 ///    +3 through a real combat step). What this conjunct leaves out is the bare
-///    scalar rider, which is already owned by the adjacent
-///    `is_oneshot_target_source_prevent_chain` arm — whose coverage is narrower
-///    than the class: Reverse Damage's `ChosenDamageSource` chain root is
-///    refused there and the card consequently never pays off its CR 615.5 life
-///    gain (measured broken in
-///    `tests/integration/printed_damage_prevention_survives_turn.rs`, the
-///    assertion "the shield must prevent the chosen source's damage in its own
-///    turn"). Fixing that is separate work; this predicate must not change its
-///    behaviour. Deliberately NOT `damage_amount_reads_event_context`, which
-///    walks EFFECT quantities and would therefore admit Reverse Damage.
+///    scalar rider, which the adjacent `is_scalar_prevented_this_way_rider`
+///    owns. Deliberately NOT `damage_amount_reads_event_context`, which walks
+///    EFFECT quantities and would therefore admit those scalar riders here.
 /// 2. TEXTUAL — the quantifier is BOUND to the prevention anaphor, not merely
 ///    co-located with it (#8849). Conjunct 1 reads a `repeat_for` that
 ///    `lower::strip_for_each_prefix_with_difference` produced from a
@@ -3785,15 +3773,10 @@ pub(crate) fn assemble_effect_chain_with_provenance(
         // immediate predecessor is the first rider, not the PreventDamage) so the
         // clause is folded into the prevention rather than dropped as a sibling.
         //
-        // CR 615.5: AWE STRIKE — "You gain life equal to the damage prevented
-        // this way." is a BARE rider (no when/whenever/if prelude; the "this
-        // way" binds to the preceding prevention sentence). It folds into the
-        // shield ONLY when the chain root's prevention is the one-shot
-        // target-source shape (`And { [ParentTargetSlot, Typed(creature)] }`
-        // damage_source_filter) — that is the Awe Strike class. Reverse Damage's
-        // chain root (`ChosenDamageSource`) must NOT fold: its bare rider stays a
-        // `SequentialSibling` (its "equal to the damage prevented this way"
-        // quantity still resolves via `last_effect_count`).
+        // CR 615.5: REVERSE DAMAGE / AWE STRIKE / CANDLES' GLOW / BONE MASK —
+        // "… equal to the damage prevented this way" is a SCALAR rider with no
+        // when/whenever/if prelude. It folds into the shield whatever the
+        // prevention's shape, via `is_scalar_prevented_this_way_rider`.
         //
         // CR 615.5: INKSHIELD / BRACE FOR IMPACT / TEMPER / TEST OF FAITH — "For
         // each 1 damage prevented this way, <effect>" is a DISTRIBUTIVE rider
@@ -3813,18 +3796,9 @@ pub(crate) fn assemble_effect_chain_with_provenance(
                 // Arm 1, unchanged: explicit when/whenever/if prelude,
                 // shape-unrestricted.
                 gate
-            } else if is_oneshot_target_source_prevent_chain(&defs) {
-                // Arm 2, unchanged verdict (Awe Strike's bare rider) — now
-                // consuming the extracted combinator instead of an open-coded
-                // scan. The combinator's name records that `fragment` is
-                // ORIGINAL-case; do not lower it here.
-                if crate::parser::oracle_nom::prevention::scan_original_case_prevented_this_way_back_reference(
-                    fragment,
-                ) {
-                    Some(None)
-                } else {
-                    None
-                }
+            } else if is_scalar_prevented_this_way_rider(clause_ir) {
+                // Arm 2: the bare scalar rider, no source-type gate.
+                Some(None)
             } else if is_distributive_prevented_this_way_rider(clause_ir) {
                 // CR 615.5: Arm 3 — the distributive rider printed as its
                 // own sentence (Inkshield, Brace for Impact, Temper, Test of
