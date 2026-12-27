@@ -9438,6 +9438,7 @@ fn teferis_response_destroy_rider_absorbed_draw_chains() {
                             controller: None,
                             tag: None,
                             kind: None,
+                            source: None,
                         },
                         qualifier,
                     ],
@@ -14134,6 +14135,7 @@ fn effect_counter_all_abilities_kadena() {
                     controller: Some(ControllerRef::Opponent),
                     tag: None,
                     kind: None,
+                    source: None,
                 },
             }
         ),
@@ -14176,6 +14178,7 @@ fn effect_counter_single_target_ability_preservation() {
                     controller: None,
                     tag: None,
                     kind: None,
+                    source: None,
                 },
                 ..
             }
@@ -16349,6 +16352,7 @@ fn effect_copy_target_controlled_activated_or_triggered_ability_x_times() {
             controller: Some(ControllerRef::You),
             tag: None,
             kind: None,
+            source: None,
         }
     ));
 }
@@ -17082,6 +17086,7 @@ fn controlled_ability_population() -> TargetFilter {
         controller: Some(ControllerRef::You),
         tag: None,
         kind: None,
+        source: None,
     }
 }
 
@@ -38557,6 +38562,7 @@ fn change_targets_spell_or_ability_with_single_target() {
                             controller: None,
                             tag: None,
                             kind: None,
+                            source: None,
                         },
                         single(),
                     ],
@@ -38594,6 +38600,7 @@ fn change_targets_spell_or_ability_that_targets_only_self() {
                             controller: None,
                             tag: None,
                             kind: None,
+                            source: None,
                         },
                         only_self(),
                     ],
@@ -38627,6 +38634,7 @@ fn choose_new_targets_spell_or_ability_deflecting_swat() {
             controller: None,
             tag: None,
             kind: None,
+            source: None,
         }
     ));
 }

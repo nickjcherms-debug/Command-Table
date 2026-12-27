@@ -1410,6 +1410,7 @@ fn parse_it_targets_that_targets_spell_filter(cond_text: &str) -> Option<TargetF
                         controller: None,
                         tag: None,
                         kind: None,
+                        source: None,
                     },
                 ],
             },
@@ -1437,6 +1438,7 @@ fn parse_it_targets_that_targets_spell_filter(cond_text: &str) -> Option<TargetF
                 controller: None,
                 tag: None,
                 kind,
+                source: None,
             },
         ),
         // CR 113.3b / CR 113.3c: bare "an ability" names NO kind, so both kinds
@@ -1453,6 +1455,7 @@ fn parse_it_targets_that_targets_spell_filter(cond_text: &str) -> Option<TargetF
                 controller: None,
                 tag: None,
                 kind: None,
+                source: None,
             },
             tag::<_, _, OracleError<'_>>("an ability"),
         ),

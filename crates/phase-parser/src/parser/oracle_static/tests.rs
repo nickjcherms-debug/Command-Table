@@ -7818,6 +7818,7 @@ fn static_this_spell_cost_less_if_it_targets_spell_or_ability_targeting_large_cr
                     .iter()
                     .any(|f| matches!(f, TargetFilter::StackAbility { controller: None, tag: None,
         kind: None,
+        source: None,
         }))
     )));
     let stack_targets_filter = filters
@@ -7901,6 +7902,7 @@ fn it_targets_ability_kind_delegates_to_axis() {
             controller: None,
             tag: None,
             kind: Some(StackAbilityKind::Triggered),
+            source: None,
         },
         "a narrowing spelling must reach the shared kind axis"
     );
@@ -7916,6 +7918,7 @@ fn it_targets_ability_kind_delegates_to_axis() {
             controller: None,
             tag: None,
             kind: None,
+            source: None,
         },
         "the reverse comma order must fully consume as the combined kind axis"
     );
@@ -7931,6 +7934,7 @@ fn it_targets_ability_kind_delegates_to_axis() {
             controller: None,
             tag: None,
             kind: None,
+            source: None,
         },
         "bare \"an ability\" names no kind — it must parse and stay kindless"
     );
@@ -7947,6 +7951,7 @@ fn it_targets_ability_kind_delegates_to_axis() {
                     controller: None,
                     tag: None,
                     kind: None,
+                    source: None,
                 },
             ],
         },

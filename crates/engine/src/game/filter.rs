@@ -5121,6 +5121,25 @@ pub(crate) fn matching_pending_stack_entry_ids(
         .collect()
 }
 
+/// CR 113.7: does a stack ability's source — the object that generated it —
+/// match the filter's `source` qualifier ("ability from an artifact source")?
+/// The single authority for both the CR 601.2c announce gate (`game::targeting`)
+/// and the CR 608.2b resolution recheck. `None` accepts any source.
+// shortcut: the source is read from its current object record, not a CR 113.7a
+// last-known snapshot, so a source whose characteristics changed as it left its
+// zone (an animated land) reads as it is now; upgrade if such a card appears.
+pub(crate) fn stack_ability_source_matches(
+    state: &GameState,
+    source_id: ObjectId,
+    source: Option<&TargetFilter>,
+    ctx: &FilterContext<'_>,
+) -> bool {
+    source.is_none_or(|filter| {
+        state.objects.contains_key(&source_id)
+            && matches_target_filter(state, source_id, filter, ctx)
+    })
+}
+
 fn matches_stack_entry_filter(
     state: &GameState,
     entry: &crate::types::game_state::StackEntry,
@@ -5135,6 +5154,7 @@ fn matches_stack_entry_filter(
             controller,
             tag,
             kind,
+            source,
         } => {
             // CR 113.3b / CR 113.3c + CR 115.1: membership in the stack-ability
             // set and the optional `kind` narrowing both come from
@@ -5159,6 +5179,7 @@ fn matches_stack_entry_filter(
                 && tag.as_ref().is_none_or(|tag| {
                     entry.ability().and_then(|a| a.context.ability_tag.as_ref()) == Some(tag)
                 })
+                && stack_ability_source_matches(state, entry.source_id, source.as_deref(), ctx)
         }
         TargetFilter::Typed(tf) => {
             // CR 205.1: this is a stack-entry-vs-object DISPATCH, not a guard
@@ -18643,6 +18664,7 @@ mod tests {
             controller: None,
             tag: None,
             kind: None,
+            source: None,
         };
         assert!(
             matches_stack_target_filter(&state, ability_entry_id, &ability_leg, &ctx),
@@ -18758,6 +18780,7 @@ mod tests {
             controller: None,
             tag: None,
             kind: Some(StackAbilityKind::Triggered),
+            source: None,
         };
         // Positive reach-guard first: the filter is live against the right kind,
         // so the negative below cannot pass because the entry lookup failed.
@@ -18780,6 +18803,7 @@ mod tests {
             controller: None,
             tag: None,
             kind: Some(StackAbilityKind::Activated),
+            source: None,
         };
         assert!(
             matches_stack_target_filter(&state, activated, &activated_filter, &ctx),
@@ -18801,6 +18825,7 @@ mod tests {
             controller: None,
             tag: None,
             kind: None,
+            source: None,
         };
         assert!(matches_stack_target_filter(
             &state, activated, &kindless, &ctx
@@ -18823,6 +18848,7 @@ mod tests {
             controller: None,
             tag: Some(crate::types::ability::AbilityTag::Backup),
             kind: None,
+            source: None,
         };
         assert!(!matches_stack_target_filter(&state, equip, &tagged, &ctx));
     }
@@ -31446,6 +31472,7 @@ mod declared_group_binder_tests {
             controller: Some(declared(G)),
             tag: None,
             kind: None,
+            source: None,
         };
         assert_eq!(bind(&stack), stack, "that reader has no ability context");
     }

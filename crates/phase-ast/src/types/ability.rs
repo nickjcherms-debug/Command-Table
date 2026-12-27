@@ -9435,6 +9435,13 @@ pub enum TargetFilter {
         tag: Option<AbilityTag>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         kind: Option<StackAbilityKind>,
+        /// CR 113.7: the object the ability came from must match this filter —
+        /// "activated ability from an artifact source" (Rust), "ability you
+        /// control from a creature source" (Echo, Perceptive Prodigy). It is read
+        /// against the source as it exists now, or as last known if it has left
+        /// its zone (CR 113.7a). `None` accepts any source.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        source: Option<Box<TargetFilter>>,
     },
     /// Matches spells on the stack (not activated/triggered abilities).
     /// CR 115.1a: Used by "becomes the target of a spell" triggers to filter source type.
@@ -50042,6 +50049,7 @@ mod tests {
                     controller: None,
                     tag: None,
                     kind: None,
+                    source: None,
                 },
             ],
         };
@@ -53229,6 +53237,7 @@ mod tests {
                 controller: None,
                 tag: None,
                 kind: None,
+                source: None,
             }
         );
         assert_eq!(
@@ -53247,6 +53256,7 @@ mod tests {
                 controller: Some(ControllerRef::You),
                 tag: None,
                 kind: None,
+                source: None,
             }
         );
         assert_eq!(
@@ -53330,6 +53340,7 @@ mod tests {
                 controller: None,
                 tag: None,
                 kind: None,
+                source: None,
             }
             .extract_in_zone(),
             Some(Zone::Stack)
@@ -53601,6 +53612,7 @@ mod tests {
                 controller: Some(ControllerRef::Opponent),
                 tag: None,
                 kind: None,
+                source: None,
             }
             .controller_scope(),
             None

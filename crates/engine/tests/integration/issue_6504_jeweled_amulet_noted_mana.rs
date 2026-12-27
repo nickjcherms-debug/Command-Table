@@ -562,6 +562,7 @@ fn jeweled_amulet_copied_activation_does_not_note_original_payment() {
                 controller: None,
                 tag: None,
                 kind: None,
+                source: None,
             },
             retarget: CopyRetargetPermission::KeepOriginalTargets,
             copier: None,

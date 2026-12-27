@@ -13615,6 +13615,7 @@ mod attach_host_authority_tests {
                 controller: None,
                 tag: None,
                 kind: None,
+                source: None,
             },
         ] {
             assert!(

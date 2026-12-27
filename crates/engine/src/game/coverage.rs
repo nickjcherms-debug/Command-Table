@@ -838,6 +838,7 @@ fn fmt_target(filter: &TargetFilter) -> String {
             controller,
             tag,
             kind,
+            source,
         } => {
             let kind_word = match kind {
                 None => "ability",
@@ -850,7 +851,11 @@ fn fmt_target(filter: &TargetFilter) -> String {
             let controller_suffix = controller.as_ref().map_or_else(String::new, |controller| {
                 format!(" {}", fmt_controller(controller))
             });
-            format!("{tag_prefix}{kind_word}{controller_suffix} on stack")
+            // CR 113.7: the source qualifier is its own axis ("from a creature source").
+            let source_suffix = source.as_deref().map_or_else(String::new, |source| {
+                format!(" from {}", fmt_target(source))
+            });
+            format!("{tag_prefix}{kind_word}{controller_suffix}{source_suffix} on stack")
         }
         TargetFilter::StackSpell => "spell on stack".into(),
         TargetFilter::AttachedTo => "attached permanent".into(),
@@ -19182,6 +19187,7 @@ mod tests {
                 controller,
                 tag: None,
                 kind,
+                source: None,
             })
         };
 
@@ -19227,6 +19233,7 @@ mod tests {
                 controller: Some(ControllerRef::TargetPlayer),
                 tag: Some(crate::types::ability::AbilityTag::Backup),
                 kind: Some(StackAbilityKind::Triggered),
+                source: None,
             }),
             "Backup triggered ability target player controls on stack"
         );

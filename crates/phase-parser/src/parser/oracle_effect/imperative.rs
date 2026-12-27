@@ -8983,6 +8983,7 @@ fn parse_copy_all_controlled_stack_entries(input: &str) -> OracleResult<'_, Targ
                 controller: Some(ControllerRef::You),
                 tag: None,
                 kind: None,
+                source: None,
             },
             preceded(opt(tag("other ")), tag("activated and triggered abilities")),
         ),
@@ -9648,11 +9649,16 @@ fn parse_copy_stack_ability_target(input: &str) -> Option<(TargetFilter, &str)> 
     let (input, kind) = nom_target::parse_ability_kind(input).ok()?;
     let (input, _) = nom::character::complete::multispace0::<_, OracleError<'_>>(input).ok()?;
     if let Ok((rem, _)) = tag::<_, _, OracleError<'_>>("you control").parse(input) {
+        // CR 113.7: "… you control from an artifact source" (Tawnos).
+        let (rem, source) = opt(nom_target::parse_stack_ability_source_suffix)
+            .parse(rem)
+            .ok()?;
         return Some((
             TargetFilter::StackAbility {
                 controller: Some(ControllerRef::You),
                 tag: None,
                 kind,
+                source: source.map(Box::new),
             },
             rem,
         ));
@@ -9667,6 +9673,7 @@ fn parse_copy_stack_ability_target(input: &str) -> Option<(TargetFilter, &str)> 
                 controller: None,
                 tag: None,
                 kind,
+                source: None,
             },
             input,
         ));
@@ -9703,6 +9710,7 @@ pub(super) fn stack_ability_filter_from_text(input: &str) -> TargetFilter {
         controller,
         tag: None,
         kind: None,
+        source: None,
     }
 }
 
@@ -23338,6 +23346,7 @@ mod tests {
                     controller: None,
                     tag: None,
                     kind: None,
+                    source: None,
                 }
             )),
             "missing the activated/triggered ability disjunct: {target:?}"
@@ -23385,6 +23394,7 @@ mod tests {
                     controller: None,
                     tag: None,
                     kind: Some(crate::types::ability::StackAbilityKind::Triggered),
+                    source: None,
                 }
             )),
             "missing the triggered-ability disjunct: {target:?}"
@@ -23438,6 +23448,7 @@ mod tests {
                     controller: None,
                     tag: None,
                     kind: None,
+                    source: None,
                 }
             )),
             "missing the activated/triggered ability disjunct: {target:?}"
@@ -31755,6 +31766,7 @@ mod tests {
                 controller: Some(ControllerRef::You),
                 tag: None,
                 kind: None,
+                source: None,
             }
         );
 
@@ -31771,6 +31783,7 @@ mod tests {
                 controller: Some(ControllerRef::You),
                 tag: None,
                 kind: Some(StackAbilityKind::Triggered),
+                source: None,
             }
         );
 
@@ -31783,6 +31796,7 @@ mod tests {
                 controller: None,
                 tag: None,
                 kind: Some(StackAbilityKind::Triggered),
+                source: None,
             }
         );
 
@@ -31810,6 +31824,7 @@ mod tests {
                 controller: Some(ControllerRef::You),
                 tag: None,
                 kind: Some(StackAbilityKind::Activated),
+                source: None,
             }
         );
 
@@ -31823,6 +31838,7 @@ mod tests {
                 controller: Some(ControllerRef::You),
                 tag: None,
                 kind: Some(StackAbilityKind::Triggered),
+                source: None,
             }
         );
     }
@@ -31852,28 +31868,31 @@ mod tests {
                     controller: Some(ControllerRef::You),
                     tag: None,
                     kind: None,
+                    source: None,
                 },
                 "combined spelling names both kinds, so kind must stay None: {phrase}"
             );
         }
     }
 
-    /// The source restriction stays in the remainder, byte-identical to
-    /// pre-delegation behavior — delegating the kind axis must not change which
-    /// bytes the combinator consumes.
+    /// CR 113.7: the source restriction is part of the target — it is consumed
+    /// and kept as the stack-ability filter's `source` (Tawnos, Urza's Apprentice).
     #[test]
-    fn copy_stack_ability_target_remainder_survives_source_restriction() {
+    fn copy_stack_ability_target_keeps_its_source_restriction() {
         let (filter, rem) = parse_copy_stack_ability_target(
             "target activated or triggered ability you control from an artifact source",
         )
-        .expect("source-restricted phrase should still parse its prefix");
-        assert_eq!(rem, " from an artifact source");
+        .expect("source-restricted phrase should parse");
+        assert_eq!(rem, "");
         assert_eq!(
             filter,
             TargetFilter::StackAbility {
                 controller: Some(ControllerRef::You),
                 tag: None,
                 kind: None,
+                source: Some(Box::new(TargetFilter::Typed(
+                    TypedFilter::default().with_type(TypeFilter::Artifact)
+                ))),
             }
         );
     }
