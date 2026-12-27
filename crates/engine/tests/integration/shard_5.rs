@@ -407,6 +407,7 @@ mod tricksters_stratagem_second_from_top;
 mod trigger_batch_after_sba;
 mod trigger_construction_cursor_release;
 mod trigger_construction_target_events;
+mod trigger_doubling_player_action;
 mod trigger_index_readiness;
 mod trigger_index_stale_entry_panics;
 mod trigger_that_creature_stat;
