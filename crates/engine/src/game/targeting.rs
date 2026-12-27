@@ -4635,6 +4635,7 @@ fn stack_ability_matches_filter(
             controller,
             tag,
             kind,
+            source,
         } => {
             // CR 113.3b / CR 113.3c: Activated and triggered abilities are
             // objects on the stack. Mana abilities do not reach the stack
@@ -4661,7 +4662,13 @@ fn stack_ability_matches_filter(
                     return false;
                 }
             }
-            stack_entry_controller_matches(entry, controller.as_ref(), source_controller)
+            // CR 113.7: "from an artifact source" — shared with the resolution recheck.
+            crate::game::filter::stack_ability_source_matches(
+                state,
+                entry.source_id,
+                source.as_deref(),
+                &crate::game::filter::FilterContext::from_source(state, source_id),
+            ) && stack_entry_controller_matches(entry, controller.as_ref(), source_controller)
         }
         TargetFilter::Typed(tf) => {
             if !tf.type_filters.is_empty()
@@ -6055,6 +6062,7 @@ mod tests {
             controller: Some(ControllerRef::SpecificPlayer { id }),
             tag: None,
             kind: None,
+            source: None,
         };
 
         // The snapshot naming this entry's controller matches...
@@ -6078,6 +6086,7 @@ mod tests {
                     controller: Some(ControllerRef::Opponent),
                     tag: None,
                     kind: None,
+                    source: None,
                 },
                 other,
                 ObjectId(0),

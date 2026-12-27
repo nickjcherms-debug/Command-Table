@@ -3668,6 +3668,7 @@ mod tests {
                     controller: Some(crate::types::ability::ControllerRef::You),
                     tag: None,
                     kind: None,
+                    source: None,
                 },
                 retarget: CopyRetargetPermission::KeepOriginalTargets,
                 copier: None,
@@ -3696,6 +3697,7 @@ mod tests {
                     controller: Some(crate::types::ability::ControllerRef::You),
                     tag: None,
                     kind: None,
+                    source: None,
                 },
                 retarget: CopyRetargetPermission::KeepOriginalTargets,
                 copier: None,
@@ -4004,6 +4006,7 @@ mod tests {
             controller: Some(crate::types::ability::ControllerRef::You),
             tag: None,
             kind: None,
+            source: None,
         };
         assert_eq!(
             crate::game::targeting::find_legal_targets(

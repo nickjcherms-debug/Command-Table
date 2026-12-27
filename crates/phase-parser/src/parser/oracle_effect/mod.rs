@@ -65831,6 +65831,7 @@ mod change_targets_stack_object_tests {
                 controller: None,
                 tag: None,
                 kind: Some(StackAbilityKind::Activated),
+                source: None,
             },
             "the ability leg must narrow to Activated (FLIPS to a kindless leg on revert)"
         );
@@ -65965,6 +65966,7 @@ mod change_targets_stack_object_tests {
                 controller: None,
                 tag: None,
                 kind: None,
+                source: None,
             },
             "a combined spelling must widen to both kinds"
         );

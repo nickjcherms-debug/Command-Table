@@ -19480,6 +19480,7 @@ fn gogo_copy_ability_targets_controlled_stack_ability_and_strips_annotations() {
             controller: Some(ControllerRef::You),
             tag: None,
             kind: None,
+            source: None,
         }
     ));
     assert!(
@@ -43914,5 +43915,49 @@ fn player_copier_trigger_keeps_copier_and_retarget_grant() {
             "{name}: {:?}",
             parsed.parse_warnings
         );
+    }
+}
+
+/// CR 113.7: "target … ability [you control] from a(n) <kind> source" keeps the
+/// kind of source on the stack-ability filter, for counter and copy effects alike.
+/// Verbatim Oracle text; each card's own source kind is pinned.
+#[test]
+fn stack_ability_target_keeps_its_source_kind() {
+    let artifact = TargetFilter::Typed(TypedFilter::default().with_type(TypeFilter::Artifact));
+    let creature = TargetFilter::Typed(TypedFilter::creature());
+    let enchantment =
+        TargetFilter::Typed(TypedFilter::default().with_type(TypeFilter::Enchantment));
+    let cases: [(&str, &str, &str, Option<TargetFilter>); 8] = [
+        ("Rust", "Instant", "Counter target activated ability from an artifact source. (Mana abilities can't be targeted.)", Some(artifact.clone())),
+        ("Brown Ouphe", "Creature", "{1}{G}, {T}: Counter target activated ability from an artifact source. (Mana abilities can't be targeted.)", Some(artifact.clone())),
+        ("Ouphe Vandals", "Creature", "{G}, Sacrifice this creature: Counter target activated ability from an artifact source and destroy that artifact if it's on the battlefield. (Mana abilities can't be targeted.)", Some(artifact.clone())),
+        ("Tawnos, Urza's Apprentice", "Creature", "Haste\n{U}{R}, {T}: Copy target activated or triggered ability you control from an artifact source. You may choose new targets for the copy. (Mana abilities can't be targeted.)", Some(artifact.clone())),
+        ("Scientist Supreme of A.I.M.", "Creature", "Pay 2 life: Copy target activated or triggered ability you control from an artifact source. You may choose new targets for the copy. Activate only during your turn and only once each turn. (Mana abilities can't be targeted.)", Some(artifact)),
+        ("Echo, Perceptive Prodigy", "Creature", "Vigilance\n{1}, {T}: Copy target activated or triggered ability you control from a creature source. You may choose new targets for the copy. (Mana abilities can't be targeted.)", Some(creature)),
+        ("Weaver of Harmony", "Creature", "Other enchantment creatures you control get +1/+1.\n{G}, {T}: Copy target activated or triggered ability you control from an enchantment source. You may choose new targets for the copy. (Mana abilities can't be targeted.)", Some(enchantment)),
+        // Colorless is a colour property, not a type: only checked for presence.
+        ("Abstruse Archaic", "Creature", "Vigilance\n{1}, {T}: Copy target activated or triggered ability you control from a colorless source. You may choose new targets for the copy. (Mana abilities can't be targeted.)", None),
+    ];
+    for (name, card_type, text, expected) in cases {
+        let parsed = parse_oracle_text(text, name, &[], &[card_type.to_string()], &[]);
+        let effect = parsed
+            .abilities
+            .iter()
+            .map(|a| &*a.effect)
+            .find(|e| matches!(e, Effect::Counter { .. } | Effect::CopySpell { .. }))
+            .unwrap_or_else(|| panic!("{name}: no counter/copy in {:?}", parsed.abilities));
+        let target = match effect {
+            Effect::Counter { target, .. } | Effect::CopySpell { target, .. } => target,
+            _ => unreachable!(),
+        };
+        let TargetFilter::StackAbility { source, .. } = target else {
+            panic!("{name}: {target:?}");
+        };
+        let source = source
+            .as_deref()
+            .unwrap_or_else(|| panic!("{name}: source dropped"));
+        if let Some(expected) = expected {
+            assert_eq!(source, &expected, "{name}");
+        }
     }
 }

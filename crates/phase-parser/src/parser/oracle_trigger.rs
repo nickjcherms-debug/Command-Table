@@ -264,6 +264,7 @@ fn becomes_target_source_filter(controller: ControllerRef) -> TargetFilter {
                 controller: Some(controller),
                 tag: None,
                 kind: None,
+                source: None,
             },
         ],
     }
@@ -19529,6 +19530,7 @@ fn try_parse_event(
                     controller: None,
                     tag: Some(AbilityTag::Backup),
                     kind: None,
+                    source: None,
                 });
             }
             // CR 115.1a + CR 602.2b: ability-only targeting source (no spell branch).
@@ -19558,6 +19560,7 @@ fn try_parse_event(
                     controller,
                     tag: None,
                     kind,
+                    source: None,
                 });
             }
             // CR 120.1 + CR 120.2a + CR 120.2b + CR 120.4b + CR 120.10: the channel axis

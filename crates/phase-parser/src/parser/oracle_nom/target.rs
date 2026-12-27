@@ -4,7 +4,7 @@
 //! into typed `TargetFilter` values using nom 8.0 combinators.
 
 use nom::branch::alt;
-use nom::bytes::complete::tag;
+use nom::bytes::complete::{tag, take_until};
 use nom::character::complete::{one_of, satisfy, space1};
 use nom::combinator::{all_consuming, eof, map, map_opt, not, opt, peek, success, value, verify};
 use nom::multi::separated_list1;
@@ -1019,6 +1019,20 @@ pub fn parse_the_player_recipient(input: &str) -> OracleResult<'_, TargetFilter>
 pub fn parse_stack_object_target(input: &str) -> OracleResult<'_, TargetFilter> {
     let (rest, mut legs) = parse_stack_object_legs(input)?;
     let (rest, controller) = opt(preceded(tag(" "), parse_controller_suffix)).parse(rest)?;
+    // CR 113.7: "… ability [you control] from a colorless source" (Abstruse
+    // Archaic) / "from an artifact source" (Rust) qualifies the object the
+    // ability came from. It binds only ability legs, so a mixed spell leg leaves
+    // the phrase unconsumed for the caller.
+    let (rest, legs_with_source) = match opt(parse_stack_ability_source_suffix).parse(rest)? {
+        (after, Some(source)) => match with_stack_ability_source(&legs, &source) {
+            Some(sourced) => (after, Some(sourced)),
+            None => (rest, None),
+        },
+        (rest, None) => (rest, None),
+    };
+    if let Some(sourced) = legs_with_source {
+        legs = sourced;
+    }
     let (rest, properties) =
         match crate::parser::oracle_target::parse_that_clause_suffix(rest, None) {
             Some((properties, consumed)) => (&rest[consumed..], properties),
@@ -1047,6 +1061,46 @@ pub fn parse_stack_object_target(input: &str) -> OracleResult<'_, TargetFilter> 
     Ok((rest, filter))
 }
 
+/// CR 113.7: " from a(n) <qualifier> source" — the stack ability's source. The
+/// qualifier is read by the damage-source reader, the one authority for
+/// "<qualifier> source" subjects, so colour, type and supertype words all work.
+pub(crate) fn parse_stack_ability_source_suffix(input: &str) -> OracleResult<'_, TargetFilter> {
+    let (rest, qualifier) = preceded(
+        (tag(" from "), alt((tag("an "), tag("a ")))),
+        terminated(take_until(" source"), tag(" source")),
+    )
+    .parse(input)?;
+    let filter = crate::parser::oracle_replacement::finish_damage_source_subject(&format!(
+        "{qualifier} source"
+    ))
+    .filter(|filter| matches!(filter, TargetFilter::Typed(_) | TargetFilter::Or { .. }))
+    .ok_or_else(|| oracle_err(input))?;
+    Ok((rest, filter))
+}
+
+/// Put `source` on every leg when every leg is a stack ability; `None` otherwise.
+fn with_stack_ability_source(
+    legs: &[TargetFilter],
+    source: &TargetFilter,
+) -> Option<Vec<TargetFilter>> {
+    legs.iter()
+        .map(|leg| match leg {
+            TargetFilter::StackAbility {
+                controller,
+                tag,
+                kind,
+                source: None,
+            } => Some(TargetFilter::StackAbility {
+                controller: controller.clone(),
+                tag: *tag,
+                kind: *kind,
+                source: Some(Box::new(source.clone())),
+            }),
+            _ => None,
+        })
+        .collect()
+}
+
 /// The disjunct legs of a stack-object phrase, in source order (never empty).
 fn parse_stack_object_legs(input: &str) -> OracleResult<'_, Vec<TargetFilter>> {
     alt((
@@ -1065,6 +1119,7 @@ fn parse_stack_object_legs(input: &str) -> OracleResult<'_, Vec<TargetFilter>> {
                     controller: None,
                     tag: None,
                     kind: None,
+                    source: None,
                 },
             ],
             alt((
@@ -1197,6 +1252,7 @@ fn parse_ability_kind_leg(input: &str) -> OracleResult<'_, TargetFilter> {
         controller: None,
         tag: None,
         kind,
+        source: None,
     })
     .parse(input)
 }
@@ -2532,6 +2588,7 @@ mod tests {
                             controller: None,
                             tag: None,
                             kind: None,
+                            source: None,
                         },
                         noncreature_spell_leg(),
                     ],
@@ -2578,6 +2635,7 @@ mod tests {
                 controller: None,
                 tag: None,
                 kind: None,
+                source: None,
             }
         );
     }
@@ -2592,6 +2650,7 @@ mod tests {
                 controller: None,
                 tag: None,
                 kind: Some(crate::types::ability::StackAbilityKind::Activated),
+                source: None,
             }
         );
     }
@@ -2606,6 +2665,7 @@ mod tests {
                 controller: None,
                 tag: None,
                 kind: Some(crate::types::ability::StackAbilityKind::Triggered),
+                source: None,
             }
         );
     }
@@ -2647,6 +2707,7 @@ mod tests {
                         controller: None,
                         tag: None,
                         kind: None,
+                        source: None,
                     },
                 ],
             }
@@ -2658,6 +2719,7 @@ mod tests {
             controller: None,
             tag: None,
             kind: None,
+            source: None,
         }
     }
 
@@ -2831,6 +2893,7 @@ mod tests {
                         controller: None,
                         tag: None,
                         kind: Some(crate::types::ability::StackAbilityKind::Triggered),
+                        source: None,
                     },
                 ],
             }
