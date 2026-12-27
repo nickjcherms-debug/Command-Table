@@ -11744,7 +11744,7 @@ pub(crate) fn parse_choose_damage_source_candidate(input: &str) -> Option<Target
 /// Handles ability-word "if " unwrapping, self-reference resolution, article
 /// stripping, and the untyped "a spell"/"a source" no-filter cases before
 /// delegating to `parse_damage_source_subject_filter`.
-fn finish_damage_source_subject(subject: &str) -> Option<TargetFilter> {
+pub(crate) fn finish_damage_source_subject(subject: &str) -> Option<TargetFilter> {
     damage_source_subject_scope(subject).into_filter()
 }
 
@@ -11851,6 +11851,22 @@ fn damage_source_subject_scope_with_ctx(
                 _ => DamageSourceScope::Unrecognized,
             };
         }
+    }
+
+    // CR 615.1a: "black sources and red sources" (Luminesce) names two source
+    // groups, each with its own noun; damage from either is in scope. Split only
+    // after a complete "<qualifier> sources" leg, and require both legs to scope.
+    if let Ok((_, (head, tail))) = nom_primitives::split_once_on(subject, " sources and ") {
+        let first_leg = &subject[..head.len() + " sources".len()];
+        return match (
+            damage_source_subject_scope_with_ctx(first_leg, ctx),
+            damage_source_subject_scope_with_ctx(tail, ctx),
+        ) {
+            (DamageSourceScope::Scoped(first), DamageSourceScope::Scoped(second)) => {
+                DamageSourceScope::Scoped(merge_or_filters(first, second))
+            }
+            _ => DamageSourceScope::Unrecognized,
+        };
     }
 
     // Strip leading "a " or "an "

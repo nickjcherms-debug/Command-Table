@@ -10643,6 +10643,17 @@ fn parse_prevent_that_would_deal_source_filter(text: &str, lower: &str) -> Optio
     ) {
         return Some(filter);
     }
+    // CR 615.1a: an untargeted group of sources, with or without a relative
+    // "that" ("prevent all combat damage non-Soldier creatures would deal" —
+    // Frontline Strategist; "… that black sources and red sources would deal" —
+    // Luminesce). The replacement surface's damage-source reader is the single
+    // authority for these subjects; only a group filter is taken here, so
+    // pronouns and declared targets keep their own routes.
+    if let Some(filter @ (TargetFilter::Typed(_) | TargetFilter::Or { .. })) =
+        crate::parser::oracle_replacement::finish_damage_source_subject(&before_lower)
+    {
+        return Some(filter);
+    }
     let (_, source_descriptor) = split_once_on_lower(before_would_deal, &before_lower, "that ")?;
     let mut ctx = ParseContext::default();
     let (filter, rem) = parse_target_with_ctx(source_descriptor.trim(), &mut ctx);

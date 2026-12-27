@@ -43799,3 +43799,68 @@ fn spells_you_cast_this_turn_cost_reduction_keeps_its_type() {
     }
     assert!(failures.is_empty(), "type dropped: {failures:#?}");
 }
+
+/// CR 615.1a: an untargeted "prevent all [combat] damage [that] <sources> would
+/// deal this turn" keeps its source group as the shield's source filter, with or
+/// without the relative "that" and with one noun per leg. Verbatim Oracle text.
+#[test]
+fn prevent_all_damage_from_a_source_group_keeps_the_group() {
+    let color = |c: ManaColor| FilterProp::HasColor { color: c };
+    let cases: [(&str, &str, &[&str], TargetFilter); 3] = [
+        (
+            "Luminesce",
+            "Prevent all damage that black sources and red sources would deal this turn.",
+            &["Instant"],
+            TargetFilter::Or {
+                filters: vec![
+                    TargetFilter::Typed(TypedFilter::default().properties(vec![color(ManaColor::Black)])),
+                    TargetFilter::Typed(TypedFilter::default().properties(vec![color(ManaColor::Red)])),
+                ],
+            },
+        ),
+        (
+            "Radiant Kavu",
+            "{R}{G}{W}: Prevent all combat damage blue creatures and black creatures would deal this turn.",
+            &["Creature"],
+            TargetFilter::Or {
+                filters: vec![
+                    TargetFilter::Typed(TypedFilter::creature().properties(vec![color(ManaColor::Blue)])),
+                    TargetFilter::Typed(TypedFilter::creature().properties(vec![color(ManaColor::Black)])),
+                ],
+            },
+        ),
+        (
+            "Frontline Strategist",
+            "When this creature is turned face up, prevent all combat damage non-Soldier creatures would deal this turn.",
+            &["Creature"],
+            TargetFilter::Typed(TypedFilter {
+                type_filters: vec![TypeFilter::Creature, TypeFilter::Non(Box::new(TypeFilter::Subtype("Soldier".into())))],
+                ..TypedFilter::default()
+            }),
+        ),
+    ];
+    for (name, text, types, expected) in cases {
+        let types: Vec<String> = types.iter().map(|t| t.to_string()).collect();
+        let parsed = parse_oracle_text(text, name, &[], &types, &[]);
+        let effect = parsed
+            .abilities
+            .first()
+            .map(|a| &a.effect)
+            .or_else(|| {
+                parsed
+                    .triggers
+                    .first()
+                    .and_then(|t| t.execute.as_deref())
+                    .map(|e| &e.effect)
+            })
+            .expect("one ability");
+        let Effect::PreventDamage {
+            damage_source_filter,
+            ..
+        } = &**effect
+        else {
+            panic!("{name}: {effect:?}");
+        };
+        assert_eq!(damage_source_filter.as_ref(), Some(&expected), "{name}");
+    }
+}
