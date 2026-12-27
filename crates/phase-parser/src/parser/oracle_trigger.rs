@@ -19444,9 +19444,15 @@ fn try_parse_event(
         }))
     }
     fn parse_becomes_blocked_by_filter(input: &str) -> Option<TargetFilter> {
-        let (type_phrase, _) = alt((tag::<_, _, OracleError<'_>>(" by a "), tag(" by an ")))
-            .parse(input)
-            .ok()?;
+        // CR 509.1h + CR 603.2c: "by one or more <blockers>" names the same
+        // blocker filter in plural (Amphibious Kavu, Dwarven Soldier).
+        let (type_phrase, _) = alt((
+            tag::<_, _, OracleError<'_>>(" by a "),
+            tag(" by an "),
+            tag(" by one or more "),
+        ))
+        .parse(input)
+        .ok()?;
         let (filter, rest) = parse_type_phrase_folding(type_phrase);
         if rest.trim().is_empty() {
             return Some(filter);

@@ -185,6 +185,7 @@ mod blocked_by_at_least_threshold;
 mod blocked_history_primitive;
 mod blocked_status_filter;
 mod blocking_token_entry;
+mod blocks_or_becomes_blocked_by_one_or_more;
 mod bolas_citadel_regression;
 mod bolas_dragon_god_grants;
 mod bombur_gentle_dreamer_conditional_untap;

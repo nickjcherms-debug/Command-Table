@@ -2638,6 +2638,20 @@ fn cast_trigger_keeps_spell_of_the_chosen_color() {
     }
 }
 
+#[test]
+fn blocks_or_becomes_blocked_by_one_or_more_keeps_the_blocker_filter() {
+    // CR 509.1h + CR 603.2c: verbatim Amphibious Kavu, Dwarven Soldier, Serra Inquisitors.
+    for (line, name) in [
+        ("Whenever this creature blocks or becomes blocked by one or more blue and/or black creatures, this creature gets +3/+3 until end of turn.", "Amphibious Kavu"),
+        ("Whenever this creature blocks or becomes blocked by one or more Orcs, this creature gets +0/+2 until end of turn.", "Dwarven Soldier"),
+        ("Whenever this creature blocks or becomes blocked by one or more black creatures, this creature gets +2/+0 until end of turn.", "Serra Inquisitors"),
+    ] {
+        let def = parse_trigger_line(line, name);
+        assert_eq!(def.mode, TriggerMode::BlocksOrBecomesBlocked, "{name}");
+        assert!(def.valid_target.is_some(), "{name}: blocker filter dropped");
+    }
+}
+
 fn blocking_source_beyond_first_expr() -> QuantityExpr {
     let count_minus_one = QuantityExpr::Offset {
         inner: Box::new(QuantityExpr::Ref {
