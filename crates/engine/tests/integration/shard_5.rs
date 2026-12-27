@@ -484,6 +484,7 @@ mod vanille_meld_optional_cost;
 mod vannifar_cloak_from_hand;
 mod vanquish_horde_ai_manapayment_wedge;
 mod varragoth_search_top;
+mod vehicle_creatures_subtype_scope;
 mod veteran_armorsmith_soldier_anthem;
 mod veyran_own_magecraft_doubling;
 mod veyran_storm_source_scope;

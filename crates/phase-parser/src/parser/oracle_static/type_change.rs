@@ -143,8 +143,10 @@ impl ChosenCreatureTypeStaticScope {
             }
             // CR 301.7 + CR 607.2d: Lifecraft Engine grants a creature subtype to
             // Vehicle permanents you control — not the Creature card type.
+            // CR 301.7 + CR 205.3d: "Vehicle creatures" names only Vehicles that are
+            // currently creatures (crewed), not every Vehicle.
             Self::VehicleCreatures => TargetFilter::Typed(
-                TypedFilter::new(TypeFilter::Subtype("Vehicle".to_string()))
+                super::grammar::typed_filter_for_creature_subtype("Vehicle")
                     .controller(ControllerRef::You),
             ),
             // CR 109.2a: "each creature card in your graveyard" names a card plus a

@@ -134,7 +134,8 @@ pub(crate) fn parse_typed_you_control(
                     return None;
                 } else if is_capitalized_words(descriptor) {
                     TargetFilter::Typed(
-                        typed_filter_for_subtype(descriptor).controller(ControllerRef::You),
+                        typed_filter_for_creature_subtype(descriptor)
+                            .controller(ControllerRef::You),
                     )
                 // CR 105.1 + CR 205.4a: a compound color/supertype descriptor
                 // ("Black legendary", "Legendary black", ...) — the Legends
@@ -205,7 +206,7 @@ pub(crate) fn parse_typed_you_control(
             } else if is_capitalized_words(desc_remaining) {
                 // Combat-status prefix found + remaining is a subtype
                 TargetFilter::Typed(
-                    typed_filter_for_subtype(desc_remaining)
+                    typed_filter_for_creature_subtype(desc_remaining)
                         .controller(ControllerRef::You)
                         .properties(extra_props),
                 )

@@ -361,6 +361,20 @@ pub(crate) fn typed_filter_for_subtype(subtype: &str) -> TypedFilter {
     }
 }
 
+/// CR 205.2b + CR 301.7: a subtype descriptor on the noun "creatures" —
+/// "Vehicle creatures you control" (Lifecraft Engine), "Spacecraft creatures you
+/// control" (Captain Kirk, Boldly Going). The subtype still implies its own card
+/// type (a Vehicle is an artifact), but the noun requires the object to be a
+/// creature as well, so `Creature` is kept alongside that type.
+pub(crate) fn typed_filter_for_creature_subtype(subtype: &str) -> TypedFilter {
+    use crate::types::ability::TypeFilter;
+    let mut filter = typed_filter_for_subtype(subtype);
+    if !filter.type_filters.contains(&TypeFilter::Creature) {
+        filter.type_filters.insert(0, TypeFilter::Creature);
+    }
+    filter
+}
+
 /// CR 110.5a + CR 506.3: Recognize a bare battlefield descriptor ("untapped",
 /// "tapped", "attacking", "blocking", "transformed", "suspected") used as a whole
 /// creature descriptor and resolve it to a creature filter carrying the matching

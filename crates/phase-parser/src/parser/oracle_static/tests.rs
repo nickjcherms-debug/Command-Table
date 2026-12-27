@@ -28788,8 +28788,10 @@ fn compound_chosen_type_static_declines_non_additive_predicate() {
 }
 
 // CR 607.2d + CR 301.7: Lifecraft Engine grants the chosen creature subtype to
-// Vehicle permanents you control — not the Creature card type. The additive-type
-// fallback must not mis-tokenize "the chosen creature type" as AddType(Creature).
+// Vehicle creatures you control — not the Creature card type. The additive-type
+// fallback must not mis-tokenize "the chosen creature type" as AddType(Creature),
+// and the subject keeps its creature noun: an uncrewed Vehicle is not affected
+// (CR 205.3d).
 #[test]
 fn parser_shape_lifecraft_engine_vehicle_chosen_creature_type_static() {
     let def = parse_static_line(
@@ -28808,11 +28810,24 @@ fn parser_shape_lifecraft_engine_vehicle_chosen_creature_type_static() {
             assert_eq!(tf.controller, Some(ControllerRef::You));
             assert_eq!(tf.get_subtype(), Some("Vehicle"));
             assert!(
-                !tf.type_filters
-                    .iter()
-                    .any(|filter| matches!(filter, TypeFilter::Creature)),
-                "Vehicle scope must not require the Creature card type"
+                tf.type_filters.contains(&TypeFilter::Creature),
+                "\"Vehicle creatures\" must require the Creature card type"
             );
+        }
+        other => panic!("Expected Some(Typed filter), got {other:?}"),
+    }
+}
+
+// CR 205.2b + CR 301.7: "<artifact subtype> creatures you control" keeps the
+// creature noun beside the subtype's own card type (Captain Kirk, Boldly Going).
+#[test]
+fn artifact_subtype_creatures_anthem_keeps_the_creature_noun() {
+    let def = parse_static_line("Spacecraft creatures you control get +3/+3.").unwrap();
+    match &def.affected {
+        Some(TargetFilter::Typed(tf)) => {
+            assert_eq!(tf.controller, Some(ControllerRef::You));
+            assert_eq!(tf.get_subtype(), Some("Spacecraft"));
+            assert!(tf.type_filters.contains(&TypeFilter::Creature), "{tf:?}");
         }
         other => panic!("Expected Some(Typed filter), got {other:?}"),
     }
