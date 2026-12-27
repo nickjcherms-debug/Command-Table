@@ -233,7 +233,6 @@ face = [
   { key = "breaking point", class = "dropped_qualifier", clauses = ["Creatures destroyed this way can't be regenerated."] },
   { key = "breathkeeper seraph", class = "wrong_player", clauses = ["As long as Breathkeeper Seraph is paired with another creature, each of those creatures has \"When this creature dies, you may return it to the battlefield under its owner's control at the beginning of your next upkeep.\""] },
   { key = "breathstealer's crypt", class = "wrong_object", clauses = ["If a player would draw a card, instead they draw a card and reveal it.", "If it's a creature card, that player discards it unless they pay 3 life."] },
-  { key = "brenard, ginger sculptor", class = "dropped_qualifier", clauses = ["Each creature you control that's a Food or a Golem gets +2/+2 and has trample."] },
   { key = "briarbridge patrol", class = "trigger_wrong", clauses = ["Whenever this creature deals damage to one or more creatures, investigate."] },
   { key = "brightflame", class = "missing_effect", clauses = ["Radiance — Brightflame deals X damage to target creature and each other creature that shares a color with it."] },
   { key = "brimstone vandal", class = "trigger_wrong", clauses = ["If it's neither day nor night, it becomes day as this creature enters."] },

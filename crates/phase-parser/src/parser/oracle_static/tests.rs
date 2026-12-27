@@ -28820,6 +28820,28 @@ fn parser_shape_lifecraft_engine_vehicle_chosen_creature_type_static() {
 
 // CR 205.2b + CR 301.7: "<artifact subtype> creatures you control" keeps the
 // creature noun beside the subtype's own card type (Captain Kirk, Boldly Going).
+// CR 205.2b: "each creature you control that's a Food or a Golem" (Brenard,
+// Ginger Sculptor) — the Food leg keeps Creature beside Food's own Artifact type.
+#[test]
+fn each_creature_thats_a_food_or_a_golem_keeps_creature_on_every_leg() {
+    let def = parse_static_line(
+        "Each creature you control that's a Food or a Golem gets +2/+2 and has trample.",
+    )
+    .unwrap();
+    let Some(TargetFilter::Or { filters }) = &def.affected else {
+        panic!("expected Or, got {:?}", def.affected);
+    };
+    assert_eq!(filters.len(), 2);
+    for (leg, subtype) in filters.iter().zip(["Food", "Golem"]) {
+        let TargetFilter::Typed(tf) = leg else {
+            panic!("expected Typed leg, got {leg:?}");
+        };
+        assert_eq!(tf.get_subtype(), Some(subtype));
+        assert_eq!(tf.controller, Some(ControllerRef::You));
+        assert!(tf.type_filters.contains(&TypeFilter::Creature), "{tf:?}");
+    }
+}
+
 #[test]
 fn artifact_subtype_creatures_anthem_keeps_the_creature_noun() {
     let def = parse_static_line("Spacecraft creatures you control get +3/+3.").unwrap();
