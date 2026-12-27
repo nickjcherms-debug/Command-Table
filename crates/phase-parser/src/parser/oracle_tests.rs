@@ -44074,3 +44074,92 @@ fn chosen_source_shares_a_color_with_the_exiled_card() {
     };
     assert_eq!(damage_source_filter.as_ref(), Some(&expected));
 }
+
+/// CR 401.4: "put the rest on the bottom of your library in <order>" keeps
+/// the bottom destination and the order on the look/reveal effect. These
+/// verbatim cards were listed as dropping it; they all parse it today.
+#[test]
+fn rest_on_the_bottom_keeps_destination_and_order() {
+    fn rests(value: &serde_json::Value, out: &mut Vec<(String, String)>) {
+        match value {
+            serde_json::Value::Object(map) => {
+                if let Some(dest) = map.get("rest_destination").and_then(|d| d.as_str()) {
+                    let order = map.get("rest_order").and_then(|o| o.as_str()).unwrap_or("");
+                    out.push((dest.to_string(), order.to_string()));
+                }
+                map.values().for_each(|v| rests(v, out));
+            }
+            serde_json::Value::Array(items) => items.iter().for_each(|v| rests(v, out)),
+            _ => {}
+        }
+    }
+    let cases: &[(&str, &str, &[&str], &[&str], &str)] = &[
+        ("Azcanta, the Sunken Ruin", "{2}{U}, {T}: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order.", &["Land"][..], &[][..], "player_choice"),
+        ("Beastrider Vanguard", "{4}{G}: Look at the top three cards of your library. You may reveal a permanent card from among them and put it into your hand. Put the rest on the bottom of your library in any order.", &["Creature"][..], &["Human", "Knight"][..], "player_choice"),
+        ("Experimental Augury", "Look at the top three cards of your library. Put one of them into your hand and the rest on the bottom of your library in any order. Proliferate. (Choose any number of permanents and/or players, then give each another counter of each kind already there.)", &["Instant"][..], &[][..], "player_choice"),
+        ("Follow the Lumarets", "Infusion — Look at the top four cards of your library. You may reveal a creature or land card from among them and put it into your hand. If you gained life this turn, you may instead reveal two creature and/or land cards from among them and put them into your hand. Put the rest on the bottom of your library in a random order.", &["Sorcery"][..], &[][..], "random"),
+        ("Inscribed Tablet", "{1}, {T}, Sacrifice this artifact: Reveal the top five cards of your library. Put a land card from among them into your hand and the rest on the bottom of your library in a random order. If you didn't put a card into your hand this way, draw a card.", &["Artifact"][..], &[][..], "random"),
+        ("Meletis Astronomer", "Heroic — Whenever you cast a spell that targets this creature, look at the top three cards of your library. You may reveal an enchantment card from among them and put it into your hand. Put the rest on the bottom of your library in any order.", &["Creature"][..], &["Human", "Wizard"][..], "player_choice"),
+        ("New Argive", "Whenever chaos ensues, reveal cards from the top of your library until you reveal a historic card. Put that card into your hand and the rest on the bottom of your library in a random order.", &["Plane"][..], &["Dominaria"][..], "random"),
+        ("Zurgo and Ojutai", "Whenever one or more Dragons you control deal combat damage to a player or battle, look at the top three cards of your library. Put one of them into your hand and the rest on the bottom of your library in any order. You may return one of those Dragons to its owner's hand.", &["Creature"][..], &["Orc", "Dragon"][..], "player_choice"),
+    ];
+    for (name, oracle, types, subtypes, order) in cases {
+        let parsed = parse(oracle, name, &[], types, subtypes);
+        let mut found = Vec::new();
+        rests(
+            &serde_json::to_value(&parsed.abilities).unwrap(),
+            &mut found,
+        );
+        rests(&serde_json::to_value(&parsed.triggers).unwrap(), &mut found);
+        assert!(
+            found
+                .iter()
+                .any(|(dest, o)| dest == "Library" && o == order),
+            "{name}: expected rest on the bottom ({order}), got {found:?}"
+        );
+    }
+}
+
+/// CR 101.2 + CR 201.2: "can't cast spells with the same name as the exiled
+/// card" scopes the prohibition to that name (verbatim lines).
+#[test]
+fn cant_cast_same_name_as_exiled_card_keeps_the_name_scope() {
+    let cases: &[(&str, &str, &[&str])] = &[
+        (
+            "Ashiok's Erasure",
+            "Your opponents can't cast spells with the same name as the exiled card.",
+            &["Enchantment"],
+        ),
+        (
+            "Ixalan's Binding",
+            "Your opponents can't cast spells with the same name as the exiled card.",
+            &["Enchantment"],
+        ),
+        (
+            "Exclusion Ritual",
+            "Players can't cast spells with the same name as the exiled card.",
+            &["Enchantment"],
+        ),
+        (
+            "Circu, Dimir Lobotomist",
+            "Your opponents can't cast spells with the same name as a card exiled with Circu.",
+            &["Creature"],
+        ),
+    ];
+    for (name, oracle, types) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let def = parsed
+            .statics
+            .iter()
+            .find(|d| matches!(d.mode, StaticMode::CantBeCast { .. }))
+            .unwrap_or_else(|| panic!("{name}: no CantBeCast static: {parsed:?}"));
+        let Some(TargetFilter::Typed(tf)) = &def.affected else {
+            panic!("{name}: prohibition must be scoped, got {:?}", def.affected);
+        };
+        assert_eq!(
+            tf.properties,
+            vec![FilterProp::SameNameAsExiledBySource],
+            "{name}"
+        );
+    }
+}

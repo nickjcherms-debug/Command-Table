@@ -1598,6 +1598,38 @@ pub(crate) fn parse_cant_cast_type_spells(
         return attach_parsed_static_gate(def, gate_condition_text);
     }
 
+    // --- "spells with the same name as <the card(s) exiled with ~>" ---
+    // CR 101.2 + CR 201.2 + CR 607.2a: the prohibition names spells sharing a
+    // name with a card this permanent exiled (Ashiok's Erasure, Exclusion
+    // Ritual, Circu), so scope `affected` to that name — never every spell.
+    if (
+        tag::<_, _, OracleError<'_>>("spells with the same name as "),
+        alt((
+            value((), tag("the exiled card")),
+            value(
+                (),
+                (
+                    alt((tag("a card"), tag("cards"), tag("the card"))),
+                    tag(" exiled with ~"),
+                ),
+            ),
+        )),
+        opt(tag(".")),
+        nom::combinator::eof,
+    )
+        .parse(trimmed)
+        .is_ok()
+    {
+        let filter = TargetFilter::Typed(TypedFilter {
+            properties: vec![FilterProp::SameNameAsExiledBySource],
+            ..TypedFilter::default()
+        });
+        let def = StaticDefinition::new(StaticMode::CantBeCast { who })
+            .affected(filter)
+            .description(text.to_string());
+        return attach_parsed_static_gate(def, gate_condition_text);
+    }
+
     // --- "spells with the same name as ..." ---
     // CR 101.2: "can't cast spells with the same name as [reference]" — approximate as
     // blanket prohibition; the name-matching filter is too dynamic for static representation.

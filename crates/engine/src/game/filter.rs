@@ -10802,6 +10802,20 @@ fn spell_object_matches_property(
                 .and_then(|source| source.current_chosen_color())
                 .is_some_and(|color| record.colors.contains(&color))
         }),
+        // CR 201.2 + CR 607.2a: "spells with the same name as the exiled card"
+        // (Exclusion Ritual, Ashiok's Erasure, Circu) — the spell matches when a
+        // card the static's source exiled shares a name with it.
+        FilterProp::SameNameAsExiledBySource => context.is_some_and(|context| {
+            crate::game::exile_links::live_links_for_source(context.state, context.source_id).any(
+                |link| {
+                    context
+                        .state
+                        .objects
+                        .get(&link.exiled_id)
+                        .is_some_and(|exiled| card_names_match(&record.name, &exiled.name))
+                },
+            )
+        }),
         FilterProp::IsChosenCardType => context.is_some_and(|context| {
             // CR 205.2a: `chosen_card_type()` resolves both the `CardType`
             // attribute and a restricted card-type `Label` ("Choose creature or
