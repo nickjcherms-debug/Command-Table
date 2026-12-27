@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { type EmblemGame, CollectorCrest } from "../../../components/brand/Emblems";
+import { CardShopLink } from "../../../components/hub/CardShopLink";
 import { START_ICONS } from "./startIcons";
 
 export type StartChoice = "ai" | "online" | "local" | "decks";
@@ -66,6 +67,7 @@ export function GameStartPage({
           );
         })}
       </div>
+      <CardShopLink game={game} className="self-center" />
     </main>
   );
 }

@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SETUP_FORMATS } from "../../data/formatRegistry";
+import { WORLDS } from "../../components/hub/hubWorlds";
 import { HubPage } from "../HubPage";
 import { useMemberStore, type MemberRole } from "../../stores/memberStore";
 
@@ -49,7 +50,7 @@ describe("HubPage", () => {
       expect(screen.getByText("2 open · 5 in preview")).toBeInTheDocument();
       const links = gameRows().map((row) => {
         fireEvent.click(row);
-        return within(detail()).getByRole("link").getAttribute("href");
+        return within(detail()).getByRole("link", { name: /^(Open the table|Play the preview)/ }).getAttribute("href");
       });
       expect(links).toEqual(["/mtg", "/digimon", "/lorcana", "/onepiece", "/fab", "/swu", "/gundam"]);
       if (role === "visitor" || role === "player") {
@@ -79,6 +80,19 @@ describe("HubPage", () => {
       expect(within(panel).getByRole("link", { name: `${action} — ${name}` }).getAttribute("href")).toBe(href);
     });
   }
+
+  it("shows a card from every game up top, and the picked game's own cards in its panel", () => {
+    renderAs("player");
+    const spread = screen.getByRole("figure", { name: "One card from each game" });
+    expect(spread.querySelectorAll("img")).toHaveLength(7);
+    for (const world of WORLDS) {
+      fireEvent.click(gameRows().find((r) => r.textContent?.startsWith(world.name))!);
+      const shown = [...detail().querySelectorAll('[aria-hidden="true"] img')].map((img) => img.getAttribute("src"));
+      expect(shown.sort()).toEqual([...world.cards].sort());
+      const buy = within(detail()).getByRole("link", { name: `Get the cards from ${world.shop.maker} — ${world.name} (opens in a new tab)` });
+      expect(buy.getAttribute("href")).toBe(world.shop.url);
+    }
+  });
 
   it("picks Magic first, with one row pressed at a time", () => {
     renderAs("owner");
@@ -146,10 +160,9 @@ describe("HubPage", () => {
 
   it("shows previews as pictures with nothing to click inside", () => {
     renderAs("player");
-    const preview = screen.getByRole("figure", { name: "Preview of a Magic match" });
+    const preview = screen.getByRole("figure", { name: "One card from each game" });
     expect(within(preview).queryAllByRole("button")).toHaveLength(0);
     expect(within(preview).queryAllByRole("link")).toHaveLength(0);
-    expect(preview.querySelectorAll("[data-card]").length).toBeGreaterThanOrEqual(5);
   });
 
   it("answers common questions in an FAQ", () => {

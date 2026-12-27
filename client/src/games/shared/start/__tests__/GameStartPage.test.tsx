@@ -12,6 +12,7 @@ describe("GameStartPage", () => {
     for (const name of [/Play vs AI/, /Play online/, /Pass and play/, /Decks/]) {
       expect(screen.getByRole("button", { name })).toBeTruthy();
     }
+    expect(screen.getByRole("link", { name: /Get the cards from Bandai/ }).getAttribute("href")).toBe("https://world.digimoncard.com/products/");
     fireEvent.click(screen.getByRole("button", { name: /Pass and play/ }));
     expect(onChoose).toHaveBeenCalledWith("local");
   });

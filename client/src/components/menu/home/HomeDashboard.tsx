@@ -7,6 +7,7 @@ import { isAiDifficulty } from "../../../constants/ai";
 import { ACTIVE_DECK_KEY, isRandomDeckSelection } from "../../../constants/storage";
 import { START_ICONS } from "../../../games/shared/start/startIcons";
 import { CollectorCrest } from "../../brand/Emblems";
+import { CardShopLink } from "../../hub/CardShopLink";
 import { MenuShell } from "../MenuShell";
 import { ManaSymbol } from "../../mana/ManaSymbol";
 import { useCardImage } from "../../../hooks/useCardImage";
@@ -397,6 +398,7 @@ export function HomeDashboard() {
           <ActiveDeckCard />
           <CoverageCard />
         </div>
+        <CardShopLink game="mtg" className="self-center text-ember-text" />
       </div>
     </MenuShell>
   );

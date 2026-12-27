@@ -22,7 +22,7 @@ for (const [name, ready] of Object.entries(PAGES)) {
     await expect(page.getByRole(ready.role, { name: ready.name }).first()).toBeVisible();
     await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true, maxDiffPixelRatio: 0.01 });
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
-    expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+    expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical").flatMap((v) => v.nodes.map((node) => `${v.id}: ${node.html.slice(0, 200)} (${node.failureSummary})`))).toEqual([]);
   });
 }
 

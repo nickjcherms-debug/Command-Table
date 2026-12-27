@@ -49,6 +49,8 @@
     "planned": "Planned",
     "preview": "Preview",
     "openPreview": "Play the preview",
+    "buyCards": "Get the cards from {{maker}}",
+    "newTab": "(opens in a new tab)",
     "mtgBlurb": "Commander pods, 1v1, AI opponents and the deck builder you already use.",
     "openTable": "Open the table",
     "lorcana": "Ink your cards, quest for lore, first to 20.",
@@ -102,7 +104,7 @@
       "eyebrow": "Card games · one table",
       "title": "Your table,",
       "accent": "any night.",
-      "lede": "Play Magic against up to three AI rivals or with friends online, build and test your decks, and try more card games, all in your browser.",
+      "lede": "Play seven card games against AI rivals: Magic, Digimon, Disney Lorcana, One Piece, Flesh and Blood, Star Wars: Unlimited and Gundam. Or play with friends online, all in your browser.",
       "playOnline": "Play online",
       "statsLabel": "At a glance",
       "stats": {
@@ -114,11 +116,7 @@
         "levels": "5 AI levels"
       },
       "glimpse": {
-        "label": "Preview of a Magic match",
-        "you": "You",
-        "yourTurn": "Your turn · Main 1",
-        "canCast": "{{card}} can be cast.",
-        "cast": "Cast"
+        "label": "One card from each game"
       },
       "table": {
         "eyebrow": "01 / The table",

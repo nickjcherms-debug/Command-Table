@@ -49,6 +49,8 @@
     "planned": "Prévu",
     "preview": "Aperçu",
     "openPreview": "Jouer l'aperçu",
+    "buyCards": "Obtenir les cartes chez {{maker}}",
+    "newTab": "(ouvre un nouvel onglet)",
     "mtgBlurb": "Parties Commander, 1 contre 1, adversaires IA et le constructeur de decks que vous utilisez déjà.",
     "openTable": "Ouvrir la table",
     "lorcana": "Encrez vos cartes, partez en quête de lore, premier à 20.",
@@ -102,7 +104,7 @@
       "eyebrow": "Jeux de cartes · une table",
       "title": "Votre table,",
       "accent": "chaque soir.",
-      "lede": "Jouez à Magic contre jusqu'à trois adversaires IA ou en ligne avec vos amis, construisez et testez vos decks, et essayez d'autres jeux de cartes, le tout dans votre navigateur.",
+      "lede": "Jouez à sept jeux de cartes contre des adversaires IA : Magic, Digimon, Disney Lorcana, One Piece, Flesh and Blood, Star Wars: Unlimited et Gundam. Ou jouez en ligne avec vos amis, le tout dans votre navigateur.",
       "playOnline": "Jouer en ligne",
       "statsLabel": "En bref",
       "stats": {
@@ -114,11 +116,7 @@
         "levels": "5 niveaux d'IA"
       },
       "glimpse": {
-        "label": "Aperçu d'une partie de Magic",
-        "you": "Vous",
-        "yourTurn": "Votre tour · Principale 1",
-        "canCast": "Vous pouvez lancer {{card}}.",
-        "cast": "Lancer"
+        "label": "Une carte de chaque jeu"
       },
       "table": {
         "eyebrow": "01 / La table",

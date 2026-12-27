@@ -49,6 +49,8 @@
     "planned": "计划中",
     "preview": "预览",
     "openPreview": "试玩预览",
+    "buyCards": "获取 {{maker}} 官方卡牌",
+    "newTab": "（在新标签页中打开）",
     "mtgBlurb": "指挥官多人局、1 对 1、AI 对手，以及你熟悉的组牌器。",
     "openTable": "打开牌桌",
     "lorcana": "墨化卡牌，探索传说，率先达到 20。",
@@ -102,7 +104,7 @@
       "eyebrow": "卡牌游戏 · 一张牌桌",
       "title": "你的牌桌，",
       "accent": "随时开局。",
-      "lede": "在浏览器里与最多三名 AI 对手或在线好友打 Magic，构筑并测试卡组，还能试玩更多卡牌游戏。",
+      "lede": "与 AI 对手玩七款卡牌游戏：Magic、Digimon、Disney Lorcana、One Piece、Flesh and Blood、Star Wars: Unlimited 和 Gundam。也可以与好友在线对战，全部在浏览器中进行。",
       "playOnline": "在线对战",
       "statsLabel": "一览",
       "stats": {
@@ -114,11 +116,7 @@
         "levels": "5 档 AI 难度"
       },
       "glimpse": {
-        "label": "Magic 对局预览",
-        "you": "你",
-        "yourTurn": "你的回合 · 行动阶段 1",
-        "canCast": "可以施放{{card}}。",
-        "cast": "施放"
+        "label": "每款游戏各一张卡牌"
       },
       "table": {
         "eyebrow": "01 / 牌桌",

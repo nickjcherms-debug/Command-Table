@@ -49,6 +49,8 @@
     "planned": "予定",
     "preview": "プレビュー",
     "openPreview": "プレビューで遊ぶ",
+    "buyCards": "{{maker}}公式のカード商品を見る",
+    "newTab": "（新しいタブで開きます）",
     "mtgBlurb": "統率者戦、1対1、AI対戦、いつものデッキビルダー。",
     "openTable": "テーブルを開く",
     "lorcana": "カードをインクに、ロアを集めて先に20へ。",
@@ -102,7 +104,7 @@
       "eyebrow": "カードゲーム・ひとつのテーブル",
       "title": "あなたのテーブルで、",
       "accent": "いつでも。",
-      "lede": "最大3人のAI相手や、オンラインの友だちとMagicを遊び、デッキを組んで試し、ほかのカードゲームも、すべてブラウザで楽しめます。",
+      "lede": "Magic、Digimon、Disney Lorcana、One Piece、Flesh and Blood、Star Wars: Unlimited、Gundamの7つのカードゲームでAIと対戦。オンラインで友だちとも遊べます。すべてブラウザで楽しめます。",
       "playOnline": "オンラインで遊ぶ",
       "statsLabel": "ひと目で",
       "stats": {
@@ -114,11 +116,7 @@
         "levels": "AI難易度5段階"
       },
       "glimpse": {
-        "label": "Magicの対戦のプレビュー",
-        "you": "あなた",
-        "yourTurn": "あなたのターン・メイン1",
-        "canCast": "{{card}}を唱えられます。",
-        "cast": "唱える"
+        "label": "各ゲームのカード1枚ずつ"
       },
       "table": {
         "eyebrow": "01 / テーブル",
