@@ -43862,6 +43862,8 @@ fn prevent_all_damage_from_a_source_group_keeps_the_group() {
             panic!("{name}: {effect:?}");
         };
         assert_eq!(damage_source_filter.as_ref(), Some(&expected), "{name}");
+    }
+}
 
 /// CR 707.10 + CR 707.10c: a spell-cast trigger whose copy is made by a player
 /// named in the subject ("that player copies it", "each other player copies that
