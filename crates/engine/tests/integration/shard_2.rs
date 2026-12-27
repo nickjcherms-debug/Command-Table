@@ -89,6 +89,7 @@ mod anya_merciless_angel_5920;
 mod appended_token_batch_replacement_order;
 mod april_oneil_card_types_among_spells_cast;
 mod arashin_sovereign_self_tuck;
+mod arashin_war_beast_blocking_damage;
 mod arbalest_engineers_modal_pump_anaphor;
 mod arcbound_tracker_nonfirst_spell;
 mod archdruids_charm_search_destination;
