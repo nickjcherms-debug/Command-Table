@@ -42876,6 +42876,37 @@ fn put_there_this_turn_targeted_graveyard_history() {
     );
 }
 
+// CR 400.7: "that was put there this turn" with no origin clause still limits
+// the pool to cards that reached the graveyard this turn (Abyssal Harvester).
+#[test]
+fn put_there_this_turn_without_an_origin_keeps_the_this_turn_limit() {
+    let oracle = "{T}: Exile target creature card from a graveyard that was put there this turn. Create a token that's a copy of it, except it's a Nightmare in addition to its other types. Then exile all other Nightmare tokens you control.";
+    let harvester = parse(
+        oracle,
+        "Abyssal Harvester",
+        &[],
+        &["Creature"],
+        &["Nightmare"],
+    );
+    let ability = &harvester.abilities[0];
+    let Effect::ChangeZone {
+        destination: Zone::Exile,
+        target: TargetFilter::Typed(filter),
+        ..
+    } = ability.effect.as_ref()
+    else {
+        panic!("unexpected Abyssal Harvester effect: {ability:?}");
+    };
+    assert_eq!(filter.type_filters, [TypeFilter::Creature]);
+    assert!(filter.properties.contains(&FilterProp::InZone {
+        zone: Zone::Graveyard
+    }));
+    assert!(
+        filter.properties.contains(&graveyard_history(None)),
+        "{filter:?}"
+    );
+}
+
 // AST shape through the complete Oracle parser.
 #[test]
 fn put_there_this_turn_mass_returns_use_the_graveyard() {

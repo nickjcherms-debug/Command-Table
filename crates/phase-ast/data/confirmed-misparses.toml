@@ -13,7 +13,6 @@ face = [
   { key = "abandon hope", class = "wrong_count", clauses = ["Look at target opponent's hand and choose X cards from it.", "That player discards those cards."] },
   { key = "absorb energy", class = "missing_effect", clauses = ["Counter target spell.", "Cards in your hand that share a card type with that spell perpetually gain \"This spell costs {1} less to cast.\""] },
   { key = "abuelo's awakening", class = "missing_effect", clauses = ["Return target artifact or non-Aura enchantment card from your graveyard to the battlefield with X additional +1/+1 counters on it."] },
-  { key = "abyssal harvester", class = "dropped_qualifier", clauses = ["{T}: Exile target creature card from a graveyard that was put there this turn."] },
   { key = "academy researchers", class = "missing_effect", clauses = ["When this creature enters, you may put an Aura card from your hand onto the battlefield attached to this creature."] },
   { key = "acererak the archlich", class = "wrong_player", clauses = ["Whenever Acererak attacks, for each opponent, you create a 2/2 black Zombie creature token unless that player sacrifices a creature of their choice."] },
   { key = "acquire", class = "wrong_object", clauses = ["Search target opponent's library for an artifact card and put that card onto the battlefield under your control."] },

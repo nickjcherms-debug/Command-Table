@@ -10948,19 +10948,28 @@ fn parse_zone_change_provenance(
 ) -> Option<(FilterProp, usize)> {
     let trimmed = input.trim_start();
     let offset = input.len() - trimmed.len();
-    let (rest, from) = (
+    let (rest, origin) = (
         tag::<_, _, OracleError<'_>>("that "),
         alt((tag("were "), tag("was "))),
         alt((tag("put "), tag("placed "), tag("moved "))),
-        tag("there from "),
-        alt((
-            map(parse_zone_change_origin_zone, Some),
-            value(None, tag("anywhere")),
+        tag("there"),
+        // `None` = no origin clause ("that was put there this turn" — Abyssal
+        // Harvester); `Some(None)` = "from anywhere".
+        opt(preceded(
+            tag(" from "),
+            alt((
+                map(parse_zone_change_origin_zone, Some),
+                value(None, tag("anywhere")),
+            )),
         )),
     )
-        .map(|(_, _, _, _, from)| from)
+        .map(|(_, _, _, _, origin)| origin)
         .parse(trimmed)
         .ok()?;
+    // Without an origin clause the time phrase is the whole qualifier, so it is
+    // always required ("that was put there" alone states nothing).
+    let require_this_turn = require_this_turn || origin.is_none();
+    let from = origin.flatten();
     if from.is_none() && !require_this_turn {
         return None;
     }
