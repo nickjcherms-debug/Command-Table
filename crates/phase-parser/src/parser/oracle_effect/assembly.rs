@@ -1461,9 +1461,11 @@ fn damage_amount_reads_event_context(effect: &Effect) -> bool {
 /// The phrase itself keeps out riders this cannot represent: a source condition
 /// ("If damage from a black source IS prevented this way, …" — Shadowbane,
 /// Honorable Passage) must not fold unconditionally. CR 603.7a: neither may a
-/// clause that creates a delayed triggered ability.
+/// clause that creates a delayed triggered ability, nor one repeated over some
+/// other count ("For each card drawn this way, …").
 fn is_scalar_prevented_this_way_rider(clause_ir: &ClauseIr) -> bool {
-    clause_ir.delayed_condition.is_none()
+    clause_ir.repeat_for.is_none()
+        && clause_ir.delayed_condition.is_none()
         && clause_ir.prefix_delayed_condition.is_none()
         && crate::parser::oracle_nom::prevention::scan_original_case_equal_to_damage_prevented_this_way(
             clause_ir.source.fragment().unwrap_or_default(),
