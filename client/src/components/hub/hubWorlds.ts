@@ -14,13 +14,18 @@ export interface World {
   hidden?: true;
 }
 
-/** Ring order: Magic at the top, then clockwise. */
+/** In the order the home page shows them: open games, then previews. */
 export const WORLDS: World[] = [
   { key: "mtg", name: "Magic: The Gathering", status: "openNow", accent: "#e0c27a", cards: [
     "https://cards.scryfall.io/normal/front/d/0/d0d33d52-3d28-4635-b985-51e126289259.jpg",
     "https://cards.scryfall.io/normal/front/b/8/b8c5e74c-96e7-4a1f-93b7-14d776fe4b2d.jpg",
     "https://cards.scryfall.io/normal/front/7/6/7673784e-db4b-43a1-8d55-1bb9fc1e284f.jpg",
   ], shop: { maker: "Wizards of the Coast", url: "https://magic.wizards.com/en/shop" } },
+  { key: "digimon", name: "DIGIMON_", status: "openNow", accent: "#39ff88", cards: [
+    "https://world.digimoncard.com/images/cardlist/card/BT1-084.png",
+    "https://world.digimoncard.com/images/cardlist/card/ST1-03.png",
+    "https://world.digimoncard.com/images/cardlist/card/ST1-11.png",
+  ], shop: { maker: "Bandai", url: "https://world.digimoncard.com/products/" } },
   { key: "lorcana", name: "Disney Lorcana", status: "preview", accent: "#f3d993", cards: [
     "https://cards.lorcast.io/card/digital/normal/crd_096f0a6be34a4134aaa682c768cceeec.avif",
     "https://cards.lorcast.io/card/digital/normal/crd_a0a1e1bb99794f04991929ced6001ae8.avif",
@@ -31,11 +36,6 @@ export const WORLDS: World[] = [
     "https://tcgplayer-cdn.tcgplayer.com/product/602789_in_1000x1000.jpg",
     "https://tcgplayer-cdn.tcgplayer.com/product/602808_in_1000x1000.jpg",
   ], shop: { maker: "Bandai", url: "https://en.onepiece-cardgame.com/products/" } },
-  { key: "digimon", name: "DIGIMON_", status: "openNow", accent: "#39ff88", cards: [
-    "https://world.digimoncard.com/images/cardlist/card/BT1-084.png",
-    "https://world.digimoncard.com/images/cardlist/card/ST1-03.png",
-    "https://world.digimoncard.com/images/cardlist/card/ST1-11.png",
-  ], shop: { maker: "Bandai", url: "https://world.digimoncard.com/products/" } },
   { key: "fab", name: "Flesh and Blood", status: "preview", accent: "#ff8a7f", cards: [
     "https://cdn.tcg.online/public/fab/assets/full/6acf8333022f7d2335605813b2de8898068f3c6b1ccc70d22443604670529a00.webp",
     "https://cdn.tcg.online/public/fab/assets/full/464f3e93e8a296ca95724ffc8bdc28e2152a7f1bc4a2cbd1a37d6b09dd570009.webp",

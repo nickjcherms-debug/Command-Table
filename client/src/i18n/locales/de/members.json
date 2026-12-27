@@ -41,7 +41,6 @@
   },
   "hub": {
     "welcome": "Nur für Mitglieder · willkommen zurück, {{name}}",
-    "playMagic": "Magic spielen",
     "chooseWorld": "Wähle eine Welt",
     "worldsStatus": "{{open}} offen · {{preview}} Vorschauen",
     "openNow": "Offen",
@@ -119,7 +118,7 @@
         "label": "Eine Karte aus jedem Spiel"
       },
       "table": {
-        "eyebrow": "01 / Der Tisch",
+        "eyebrow": "Der Tisch",
         "title": "Vier Plätze.",
         "accent": "Dein Zug.",
         "body": "Verfolge jeden Zauber und jeden Angriff am Tisch, behalte Priorität, wenn du sie brauchst, und antworte vom Stapel, bevor er verrechnet wird.",
@@ -137,7 +136,7 @@
         "pass": "Passen"
       },
       "rules": {
-        "eyebrow": "02 / Die Regeln",
+        "eyebrow": "Die Regeln",
         "title": "Jede Regel,",
         "accent": "nach dem Buch.",
         "body": "Eine Regel-Engine, geschrieben nach den Comprehensive Rules, entscheidet, was erlaubt ist. Du spielst, statt nachzuschlagen.",
@@ -151,7 +150,7 @@
         "damage": "Commander-Schaden"
       },
       "decks": {
-        "eyebrow": "03 / Decks",
+        "eyebrow": "Decks",
         "title": "Bau es.",
         "accent": "Teste es.",
         "body": "Baue in Stapeln, als Kartenraster oder als Liste, sieh die Bracket-Prüfung der Engine oder würfle ein zufälliges Commander-Deck für jedes Bracket.",
@@ -167,20 +166,8 @@
         "list": "Liste",
         "bracket": "Bracket 3"
       },
-      "worlds": {
-        "eyebrow": "04 / Weitere Spiele",
-        "title": "Ein Tisch,",
-        "accent": "viele Spiele.",
-        "body": "Magic, Digimon und Disney Lorcana, jedes mit eigenem Tisch und eigenen Regeln. Weitere Spiele sind in Arbeit.",
-        "bullets": [
-          "Magic und Digimon jetzt offen",
-          "Lorcana als Vorschau",
-          "Ein Konto für alle Spiele"
-        ],
-        "picture": "Die Embleme der Spiele"
-      },
       "online": {
-        "eyebrow": "05 / Online spielen",
+        "eyebrow": "Online spielen",
         "title": "Bring",
         "accent": "deine Runde mit.",
         "body": "Öffne einen privaten Raum für deine Freunde, finde einen zufälligen Gegner oder drafte mit einer Gruppe und veranstalte ein Turnier.",

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -21,8 +21,7 @@ function renderAs(role: MemberRole) {
   return render(<MemoryRouter><HubPage /></MemoryRouter>);
 }
 
-const gameRows = () => within(screen.getByRole("group", { name: "Choose a world" })).getAllByRole("button");
-const detail = () => document.querySelector<HTMLElement>("section[aria-live]")!;
+const tiles = () => within(screen.getByRole("list", { name: "Choose a world" })).getAllByRole("listitem");
 
 describe("HubPage", () => {
   beforeEach(() => {
@@ -48,10 +47,7 @@ describe("HubPage", () => {
 
       expect(screen.getByText("7 card games")).toBeInTheDocument();
       expect(screen.getByText("2 open · 5 in preview")).toBeInTheDocument();
-      const links = gameRows().map((row) => {
-        fireEvent.click(row);
-        return within(detail()).getByRole("link", { name: /^(Open the table|Play the preview)/ }).getAttribute("href");
-      });
+      const links = tiles().map((tile) => within(tile).getByRole("link", { name: /^(Open the table|Play the preview)/ }).getAttribute("href"));
       expect(links).toEqual(["/mtg", "/digimon", "/lorcana", "/onepiece", "/fab", "/swu", "/gundam"]);
       if (role === "visitor" || role === "player") {
         expect(screen.queryByRole("link", { name: "Manage members" })).toBeNull();
@@ -69,36 +65,25 @@ describe("HubPage", () => {
     ["Gundam Card Game", "Preview", "Play the preview", "/gundam"],
   ] as const;
   for (const [name, status, action, href] of games) {
-    it(`opens ${name} from the launcher panel once its row is picked`, () => {
+    it(`shows ${name} with its status and its way in, nothing to pick first`, () => {
       renderAs("player");
-      const row = gameRows().find((r) => r.textContent?.startsWith(name))!;
-      fireEvent.click(row);
-      expect(row.getAttribute("aria-pressed")).toBe("true");
-      const panel = detail();
-      expect(within(panel).getByRole("heading", { name })).toBeTruthy();
-      expect(within(panel).getByText(status)).toBeTruthy();
-      expect(within(panel).getByRole("link", { name: `${action} — ${name}` }).getAttribute("href")).toBe(href);
+      const tile = tiles().find((item) => within(item).queryByRole("heading", { name }))!;
+      expect(within(tile).getByText(status)).toBeTruthy();
+      expect(within(tile).getByRole("link", { name: `${action} — ${name}` }).getAttribute("href")).toBe(href);
     });
   }
 
-  it("shows a card from every game up top, and the picked game's own cards in its panel", () => {
+  it("shows a card from every game up top, and each game's own cards in its tile", () => {
     renderAs("player");
     const spread = screen.getByRole("figure", { name: "One card from each game" });
     expect(spread.querySelectorAll("img")).toHaveLength(7);
     for (const world of WORLDS) {
-      fireEvent.click(gameRows().find((r) => r.textContent?.startsWith(world.name))!);
-      const shown = [...detail().querySelectorAll('[aria-hidden="true"] img')].map((img) => img.getAttribute("src"));
+      const tile = tiles().find((item) => within(item).queryByRole("heading", { name: world.name }))!;
+      const shown = [...tile.querySelectorAll("img")].map((img) => img.getAttribute("src"));
       expect(shown.sort()).toEqual([...world.cards].sort());
-      const buy = within(detail()).getByRole("link", { name: `Get the cards from ${world.shop.maker} — ${world.name} (opens in a new tab)` });
+      const buy = within(tile).getByRole("link", { name: `Get the cards from ${world.shop.maker} — ${world.name} (opens in a new tab)` });
       expect(buy.getAttribute("href")).toBe(world.shop.url);
     }
-  });
-
-  it("picks Magic first, with one row pressed at a time", () => {
-    renderAs("owner");
-    expect(gameRows().filter((r) => r.getAttribute("aria-pressed") === "true").map((r) => r.textContent)).toEqual(["Magic: The GatheringOpen now"]);
-    fireEvent.click(gameRows()[3]!);
-    expect(gameRows().filter((r) => r.getAttribute("aria-pressed") === "true")).toHaveLength(1);
   });
 
   it("shows owner tools only to the owner and admins", () => {
@@ -129,7 +114,7 @@ describe("HubPage", () => {
 
   it("lists open games first, then previews, in their usual order", () => {
     renderAs("owner");
-    const names = gameRows().map((row) => row.textContent?.replace(/(Open now|Preview)$/, ""));
+    const names = tiles().map((tile) => within(tile).getByRole("heading").textContent);
     expect(names).toEqual(["Magic: The Gathering", "DIGIMON_", "Disney Lorcana", "One Piece", "Flesh and Blood", "Star Wars: Unlimited", "Gundam Card Game"]);
   });
 
@@ -150,9 +135,9 @@ describe("HubPage", () => {
     expect(screen.getByText(`${SETUP_FORMATS.length} formats`)).toBeTruthy();
   });
 
-  it("walks through five numbered features", () => {
+  it("walks through four numbered features and says which are Magic", () => {
     renderAs("player");
-    const labels = ["01 / The table", "02 / The rules", "03 / Decks", "04 / More games", "05 / Play online"];
+    const labels = ["01 / Magic: The Gathering · The table", "02 / Magic: The Gathering · The rules", "03 / Magic: The Gathering · Decks", "04 / Play online"];
     for (const label of labels) expect(screen.getByText(label)).toBeTruthy();
     expect(screen.getByRole("heading", { level: 2, name: "Four seats. Your turn." })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Find a game online" }).getAttribute("href")).toBe("/multiplayer");

@@ -41,7 +41,6 @@
   },
   "hub": {
     "welcome": "Members only · welcome back, {{name}}",
-    "playMagic": "Play Magic",
     "chooseWorld": "Choose a world",
     "worldsStatus": "{{open}} open · {{preview}} in preview",
     "openNow": "Open now",
@@ -119,7 +118,7 @@
         "label": "One card from each game"
       },
       "table": {
-        "eyebrow": "01 / The table",
+        "eyebrow": "The table",
         "title": "Four seats.",
         "accent": "Your turn.",
         "body": "Follow every spell and attack across the table, hold priority when you need it, and answer from the stack before it resolves.",
@@ -137,7 +136,7 @@
         "pass": "Pass"
       },
       "rules": {
-        "eyebrow": "02 / The rules",
+        "eyebrow": "The rules",
         "title": "Every rule,",
         "accent": "by the book.",
         "body": "A rules engine written against the Comprehensive Rules decides what's legal, so you play the game instead of looking things up.",
@@ -151,7 +150,7 @@
         "damage": "Commander damage"
       },
       "decks": {
-        "eyebrow": "03 / Decks",
+        "eyebrow": "Decks",
         "title": "Build it.",
         "accent": "Test it.",
         "body": "Build in stacks, a card grid or a list, see the engine's bracket check, or roll a random Commander deck for any bracket.",
@@ -167,20 +166,8 @@
         "list": "List",
         "bracket": "Bracket 3"
       },
-      "worlds": {
-        "eyebrow": "04 / More games",
-        "title": "One table,",
-        "accent": "many games.",
-        "body": "Magic, Digimon and Disney Lorcana, each with its own table and rules. More games are being built.",
-        "bullets": [
-          "Magic and Digimon open now",
-          "Lorcana in preview",
-          "One account across every game"
-        ],
-        "picture": "The games' emblems"
-      },
       "online": {
-        "eyebrow": "05 / Play online",
+        "eyebrow": "Play online",
         "title": "Bring",
         "accent": "your pod.",
         "body": "Open a private room for your friends, find a random opponent, or draft with a pod and run a tournament.",

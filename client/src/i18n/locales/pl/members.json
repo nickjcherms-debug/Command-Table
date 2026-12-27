@@ -41,7 +41,6 @@
   },
   "hub": {
     "welcome": "Tylko dla członków · witaj ponownie, {{name}}",
-    "playMagic": "Graj w Magic",
     "chooseWorld": "Wybierz świat",
     "worldsStatus": "{{open}} dostępne · {{preview}} podglądy",
     "openNow": "Otwarte",
@@ -119,7 +118,7 @@
         "label": "Po jednej karcie z każdej gry"
       },
       "table": {
-        "eyebrow": "01 / Stół",
+        "eyebrow": "Stół",
         "title": "Cztery miejsca.",
         "accent": "Twoja tura.",
         "body": "Śledź każde zaklęcie i każdy atak przy stole, zatrzymaj priorytet, gdy go potrzebujesz, i odpowiadaj ze stosu, zanim się rozpatrzy.",
@@ -137,7 +136,7 @@
         "pass": "Pasuj"
       },
       "rules": {
-        "eyebrow": "02 / Zasady",
+        "eyebrow": "Zasady",
         "title": "Każda zasada,",
         "accent": "zgodnie z przepisami.",
         "body": "Silnik zasad napisany według Comprehensive Rules decyduje, co jest dozwolone, więc grasz zamiast sprawdzać.",
@@ -151,7 +150,7 @@
         "damage": "Obrażenia od dowódcy"
       },
       "decks": {
-        "eyebrow": "03 / Talie",
+        "eyebrow": "Talie",
         "title": "Zbuduj.",
         "accent": "Przetestuj.",
         "body": "Buduj w stosach, w siatce kart albo na liście, zobacz ocenę bracketu przez silnik lub wylosuj talię Commander dla dowolnego bracketu.",
@@ -167,20 +166,8 @@
         "list": "Lista",
         "bracket": "Bracket 3"
       },
-      "worlds": {
-        "eyebrow": "04 / Więcej gier",
-        "title": "Jeden stół,",
-        "accent": "wiele gier.",
-        "body": "Magic, Digimon i Disney Lorcana, każda z własnym stołem i zasadami. Kolejne gry są w przygotowaniu.",
-        "bullets": [
-          "Magic i Digimon już otwarte",
-          "Lorcana w podglądzie",
-          "Jedno konto do wszystkich gier"
-        ],
-        "picture": "Emblematy gier"
-      },
       "online": {
-        "eyebrow": "05 / Graj online",
+        "eyebrow": "Graj online",
         "title": "Przyprowadź",
         "accent": "swoją ekipę.",
         "body": "Otwórz prywatny pokój dla znajomych, znajdź losowego przeciwnika albo zrób draft w grupie i zorganizuj turniej.",

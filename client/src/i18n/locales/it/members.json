@@ -41,7 +41,6 @@
   },
   "hub": {
     "welcome": "Solo membri · bentornato, {{name}}",
-    "playMagic": "Gioca a Magic",
     "chooseWorld": "Scegli un mondo",
     "worldsStatus": "{{open}} aperti · {{preview}} anteprime",
     "openNow": "Aperto",
@@ -119,7 +118,7 @@
         "label": "Una carta di ogni gioco"
       },
       "table": {
-        "eyebrow": "01 / Il tavolo",
+        "eyebrow": "Il tavolo",
         "title": "Quattro posti.",
         "accent": "Il tuo turno.",
         "body": "Segui ogni magia e ogni attacco al tavolo, tieni la priorità quando serve e rispondi dalla pila prima che si risolva.",
@@ -137,7 +136,7 @@
         "pass": "Passa"
       },
       "rules": {
-        "eyebrow": "02 / Le regole",
+        "eyebrow": "Le regole",
         "title": "Ogni regola,",
         "accent": "alla lettera.",
         "body": "Un motore di regole scritto sulle Comprehensive Rules decide cosa è legale, così giochi invece di controllare.",
@@ -151,7 +150,7 @@
         "damage": "Danno da comandante"
       },
       "decks": {
-        "eyebrow": "03 / Mazzi",
+        "eyebrow": "Mazzi",
         "title": "Costruiscilo.",
         "accent": "Provalo.",
         "body": "Costruisci a pile, in griglia o in elenco, guarda il controllo del bracket del motore o genera a caso un mazzo Commander per qualsiasi bracket.",
@@ -167,20 +166,8 @@
         "list": "Elenco",
         "bracket": "Bracket 3"
       },
-      "worlds": {
-        "eyebrow": "04 / Altri giochi",
-        "title": "Un tavolo,",
-        "accent": "tanti giochi.",
-        "body": "Magic, Digimon e Disney Lorcana, ognuno con il suo tavolo e le sue regole. Altri giochi sono in lavorazione.",
-        "bullets": [
-          "Magic e Digimon già aperti",
-          "Lorcana in anteprima",
-          "Un solo account per tutti i giochi"
-        ],
-        "picture": "Gli emblemi dei giochi"
-      },
       "online": {
-        "eyebrow": "05 / Gioca online",
+        "eyebrow": "Gioca online",
         "title": "Porta",
         "accent": "il tuo gruppo.",
         "body": "Apri una stanza privata per gli amici, trova un avversario a caso oppure fai un draft in gruppo e organizza un torneo.",

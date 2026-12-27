@@ -41,7 +41,6 @@
   },
   "hub": {
     "welcome": "Solo miembros · bienvenido de nuevo, {{name}}",
-    "playMagic": "Jugar a Magic",
     "chooseWorld": "Elige un mundo",
     "worldsStatus": "{{open}} disponibles · {{preview}} vistas previas",
     "openNow": "Abierto",
@@ -119,7 +118,7 @@
         "label": "Una carta de cada juego"
       },
       "table": {
-        "eyebrow": "01 / La mesa",
+        "eyebrow": "La mesa",
         "title": "Cuatro asientos.",
         "accent": "Tu turno.",
         "body": "Sigue cada hechizo y cada ataque en la mesa, conserva la prioridad cuando la necesites y responde desde la pila antes de que se resuelva.",
@@ -137,7 +136,7 @@
         "pass": "Pasar"
       },
       "rules": {
-        "eyebrow": "02 / Las reglas",
+        "eyebrow": "Las reglas",
         "title": "Cada regla,",
         "accent": "al pie de la letra.",
         "body": "Un motor de reglas escrito según las Comprehensive Rules decide qué es legal, para que juegues en vez de consultar.",
@@ -151,7 +150,7 @@
         "damage": "Daño de comandante"
       },
       "decks": {
-        "eyebrow": "03 / Mazos",
+        "eyebrow": "Mazos",
         "title": "Constrúyelo.",
         "accent": "Pruébalo.",
         "body": "Construye en pilas, en cuadrícula o en lista, consulta la comprobación de bracket del motor o genera un mazo de Commander al azar para cualquier bracket.",
@@ -167,20 +166,8 @@
         "list": "Lista",
         "bracket": "Bracket 3"
       },
-      "worlds": {
-        "eyebrow": "04 / Más juegos",
-        "title": "Una mesa,",
-        "accent": "muchos juegos.",
-        "body": "Magic, Digimon y Disney Lorcana, cada uno con su mesa y sus reglas. Hay más juegos en desarrollo.",
-        "bullets": [
-          "Magic y Digimon ya abiertos",
-          "Lorcana en vista previa",
-          "Una cuenta para todos los juegos"
-        ],
-        "picture": "Los emblemas de los juegos"
-      },
       "online": {
-        "eyebrow": "05 / Jugar en línea",
+        "eyebrow": "Jugar en línea",
         "title": "Trae",
         "accent": "a tu grupo.",
         "body": "Abre una sala privada para tus amigos, encuentra un rival al azar o haz un draft en grupo y organiza un torneo.",
