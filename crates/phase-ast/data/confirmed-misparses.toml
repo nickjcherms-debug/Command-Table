@@ -816,7 +816,6 @@ face = [
   { key = "goblin snowman", class = "target_wrong", clauses = ["Whenever this creature blocks, prevent all combat damage that would be dealt to and dealt by it this turn.", "{T}: This creature deals 1 damage to target creature it's blocking."] },
   { key = "goblin war cry", class = "wrong_player", clauses = ["Target opponent chooses a creature they control.", "Other creatures they control can't block this turn."] },
   { key = "godhunter octopus", class = "condition_wrong", clauses = ["This creature can't attack unless defending player controls an enchantment or an enchanted permanent."] },
-  { key = "godsend", class = "dropped_qualifier", clauses = ["Your opponents can't cast spells with the same name as a card exiled with Godsend."] },
   { key = "godsire", class = "missing_effect", clauses = ["{T}: Create an 8/8 Beast creature token that's red, green, and white."] },
   { key = "golbez, crystal collector", class = "wrong_player", clauses = ["Then if you control eight or more artifacts, each opponent loses life equal to that card's power."] },
   { key = "goldbug, scrappy scout", class = "dropped_qualifier", clauses = ["Whenever Goldbug and at least one Human attack, draw a card and convert Goldbug."] },

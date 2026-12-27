@@ -44141,6 +44141,11 @@ fn cant_cast_same_name_as_exiled_card_keeps_the_name_scope() {
             &["Enchantment"],
         ),
         (
+            "Godsend",
+            "Your opponents can't cast spells with the same name as a card exiled with Godsend.",
+            &["Artifact"],
+        ),
+        (
             "Circu, Dimir Lobotomist",
             "Your opponents can't cast spells with the same name as a card exiled with Circu.",
             &["Creature"],
