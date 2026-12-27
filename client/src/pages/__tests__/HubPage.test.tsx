@@ -50,7 +50,7 @@ describe("HubPage", () => {
       expect(screen.getByText("2 open · 5 in preview")).toBeInTheDocument();
       const links = gameRows().map((row) => {
         fireEvent.click(row);
-        return within(detail()).getByRole("link").getAttribute("href");
+        return within(detail()).getByRole("link", { name: /^(Open the table|Play the preview)/ }).getAttribute("href");
       });
       expect(links).toEqual(["/mtg", "/digimon", "/lorcana", "/onepiece", "/fab", "/swu", "/gundam"]);
       if (role === "visitor" || role === "player") {
@@ -89,6 +89,8 @@ describe("HubPage", () => {
       fireEvent.click(gameRows().find((r) => r.textContent?.startsWith(world.name))!);
       const shown = [...detail().querySelectorAll('[aria-hidden="true"] img')].map((img) => img.getAttribute("src"));
       expect(shown.sort()).toEqual([...world.cards].sort());
+      const buy = within(detail()).getByRole("link", { name: `Get the cards from ${world.shop.maker} — ${world.name} (opens in a new tab)` });
+      expect(buy.getAttribute("href")).toBe(world.shop.url);
     }
   });
 

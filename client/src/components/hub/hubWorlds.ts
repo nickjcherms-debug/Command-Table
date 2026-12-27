@@ -8,6 +8,8 @@ export interface World {
   accent: string;
   /** Three cards that stand for the game, the first leading: Magic's by name, the rest by the picture link its table uses. */
   cards: [string, string, string];
+  /** Where the game's own publisher sells its cards, lists them, or points to stores that do. */
+  shop: { maker: string; url: string };
   /** Not ready for visitors: only the owner and admins see its tile. Its page still opens by address. */
   hidden?: true;
 }
@@ -18,37 +20,37 @@ export const WORLDS: World[] = [
     "Atraxa, Praetors' Voice",
     "Serra Angel",
     "Lightning Bolt",
-  ] },
+  ], shop: { maker: "Wizards of the Coast", url: "https://magic.wizards.com/en/shop" } },
   { key: "lorcana", name: "Disney Lorcana", status: "preview", accent: "#f3d993", cards: [
     "https://cards.lorcast.io/card/digital/normal/crd_096f0a6be34a4134aaa682c768cceeec.avif",
     "https://cards.lorcast.io/card/digital/normal/crd_a0a1e1bb99794f04991929ced6001ae8.avif",
     "https://cards.lorcast.io/card/digital/normal/crd_331c3ce2f2a74490acc4b2bec16a0ad9.avif",
-  ] },
+  ], shop: { maker: "Ravensburger", url: "https://www.ravensburger.us/en-US/products/disney-lorcana" } },
   { key: "onepiece", name: "One Piece", status: "preview", accent: "#ffb59e", cards: [
     "https://tcgplayer-cdn.tcgplayer.com/product/602790_in_1000x1000.jpg",
     "https://tcgplayer-cdn.tcgplayer.com/product/602789_in_1000x1000.jpg",
     "https://tcgplayer-cdn.tcgplayer.com/product/602808_in_1000x1000.jpg",
-  ] },
+  ], shop: { maker: "Bandai", url: "https://en.onepiece-cardgame.com/products/" } },
   { key: "digimon", name: "DIGIMON_", status: "openNow", accent: "#39ff88", cards: [
     "https://world.digimoncard.com/images/cardlist/card/BT1-084.png",
     "https://world.digimoncard.com/images/cardlist/card/ST1-03.png",
     "https://world.digimoncard.com/images/cardlist/card/ST1-11.png",
-  ] },
+  ], shop: { maker: "Bandai", url: "https://world.digimoncard.com/products/" } },
   { key: "fab", name: "Flesh and Blood", status: "preview", accent: "#ff8a7f", cards: [
     "https://cdn.tcg.online/public/fab/assets/full/6acf8333022f7d2335605813b2de8898068f3c6b1ccc70d22443604670529a00.webp",
     "https://cdn.tcg.online/public/fab/assets/full/464f3e93e8a296ca95724ffc8bdc28e2152a7f1bc4a2cbd1a37d6b09dd570009.webp",
     "https://cdn.tcg.online/public/fab/assets/full/7f91091fdf0528e099f2b22bd6044a2de1b1abb2b0600709ec82c4e46b69d470.webp",
-  ] },
+  ], shop: { maker: "Legend Story Studios", url: "https://fabtcg.com/locator/" } },
   { key: "swu", name: "Star Wars: Unlimited", status: "preview", accent: "#8fd6ff", cards: [
     "https://cdn.svc.asmodee.net/production-payload-swu/card_medias/0087_SWH01_LGVUX_Darth%20Vader_EN-1-400x557.webp",
     "https://cdn.svc.asmodee.net/production-payload-swu/card_medias/0051_SWH01_LBHUX_Luke%20Skywalker_EN-1-400x557.webp",
     "https://cdn.svc.asmodee.net/production-payload-swu/card_medias/0196_SWH02_SYHUX_Grogu_EN-400x559.webp",
-  ] },
+  ], shop: { maker: "Asmodee", url: "https://store.asmodee.com/collections/star-wars-unlimited" } },
   { key: "gundam", name: "Gundam Card Game", status: "preview", accent: "#f5c518", cards: [
     "https://cdn.tcg.online/public/gundam/cards/eb01/EB01-041.webp",
     "https://cdn.tcg.online/public/gundam/cards/eb01/EB01-004.webp",
     "https://cdn.tcg.online/public/gundam/cards/gd01/GD01-024.webp",
-  ] },
+  ], shop: { maker: "Bandai", url: "https://www.gundam-gcg.com/en/products/" } },
 ];
 
 /** The games every visitor sees. */

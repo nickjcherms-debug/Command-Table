@@ -150,7 +150,7 @@ export function CommanderGlimpse() {
   const { t } = useTranslation("members");
   return (
     <Frame label={t("hub.landing.rules.picture")}>
-      <div className="grid grid-cols-[0.8fr_1.2fr] items-center gap-4">
+      <div className="grid grid-cols-[0.8fr_minmax(0,1.2fr)] items-center gap-4">
         <div>
           <Card name="Atraxa, Praetors' Voice" />
           <div className="mt-2 text-center"><Chip gold>{t("hub.landing.rules.tax")}</Chip></div>
@@ -161,7 +161,7 @@ export function CommanderGlimpse() {
             {[["Ashling", 6], ["Brannoc", 14], ["Corvina", 0]].map(([name, dmg]) => (
               <li key={name} className="flex items-center gap-3 rounded-md border border-rampart-edge bg-abyss/60 px-3 py-1.5 text-parchment">
                 <span className="flex-1">{name}</span>
-                <span className="h-1.5 w-20 overflow-hidden rounded bg-rampart-edge"><span className="block h-full bg-ember" style={{ width: `${(Number(dmg) / 21) * 100}%` }} /></span>
+                <span className="hidden h-1.5 w-20 overflow-hidden sm:block rounded bg-rampart-edge"><span className="block h-full bg-ember" style={{ width: `${(Number(dmg) / 21) * 100}%` }} /></span>
                 <span className="w-10 text-right font-book text-lg">{dmg}<span className="text-xs text-rune">/21</span></span>
               </li>
             ))}

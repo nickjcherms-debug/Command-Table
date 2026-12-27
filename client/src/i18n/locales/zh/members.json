@@ -49,6 +49,8 @@
     "planned": "计划中",
     "preview": "预览",
     "openPreview": "试玩预览",
+    "buyCards": "获取 {{maker}} 官方卡牌",
+    "newTab": "（在新标签页中打开）",
     "mtgBlurb": "指挥官多人局、1 对 1、AI 对手，以及你熟悉的组牌器。",
     "openTable": "打开牌桌",
     "lorcana": "墨化卡牌，探索传说，率先达到 20。",

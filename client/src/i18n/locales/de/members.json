@@ -49,6 +49,8 @@
     "planned": "Geplant",
     "preview": "Vorschau",
     "openPreview": "Vorschau spielen",
+    "buyCards": "Karten von {{maker}} holen",
+    "newTab": "(öffnet in neuem Tab)",
     "mtgBlurb": "Commander-Runden, 1 gegen 1, KI-Gegner und der Deckbauer, den du schon kennst.",
     "openTable": "Tisch öffnen",
     "lorcana": "Tinte deine Karten, sammle Legende, als Erster auf 20.",

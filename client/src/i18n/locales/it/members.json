@@ -49,6 +49,8 @@
     "planned": "Previsto",
     "preview": "Anteprima",
     "openPreview": "Gioca l'anteprima",
+    "buyCards": "Prendi le carte da {{maker}}",
+    "newTab": "(si apre in una nuova scheda)",
     "mtgBlurb": "Partite Commander, 1 contro 1, avversari IA e il costruttore di mazzi che già usi.",
     "openTable": "Apri il tavolo",
     "lorcana": "Inchiostra le carte, cerca la leggenda, primo a 20.",

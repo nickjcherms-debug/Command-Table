@@ -49,6 +49,8 @@
     "planned": "Prévu",
     "preview": "Aperçu",
     "openPreview": "Jouer l'aperçu",
+    "buyCards": "Obtenir les cartes chez {{maker}}",
+    "newTab": "(ouvre un nouvel onglet)",
     "mtgBlurb": "Parties Commander, 1 contre 1, adversaires IA et le constructeur de decks que vous utilisez déjà.",
     "openTable": "Ouvrir la table",
     "lorcana": "Encrez vos cartes, partez en quête de lore, premier à 20.",

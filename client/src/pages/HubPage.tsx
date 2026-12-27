@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router";
 
 import portalArt from "../assets/emblems/portal.webp";
 import { CollectorCrest } from "../components/brand/Emblems";
+import { CardShopLink } from "../components/hub/CardShopLink";
 import { SyncPrompt } from "../components/hub/SyncPrompt";
 import { GameShell } from "../components/chrome/GameShell";
 import { HubFeatures } from "../components/hub/HubFeatures";
@@ -57,6 +58,7 @@ function WorldDetail({ world, order, rows }: { world: World; order: number; rows
             {action}
           </Link>
         )}
+        <CardShopLink game={world.key} className="text-parchment decoration-ember/60" />
       </div>
       <WorldFan world={world} className="relative w-full max-w-72 self-center xl:w-[46%] xl:max-w-[34rem] xl:shrink-0" />
     </section>

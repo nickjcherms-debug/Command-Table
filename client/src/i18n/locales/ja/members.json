@@ -49,6 +49,8 @@
     "planned": "予定",
     "preview": "プレビュー",
     "openPreview": "プレビューで遊ぶ",
+    "buyCards": "{{maker}}公式のカード商品を見る",
+    "newTab": "（新しいタブで開きます）",
     "mtgBlurb": "統率者戦、1対1、AI対戦、いつものデッキビルダー。",
     "openTable": "テーブルを開く",
     "lorcana": "カードをインクに、ロアを集めて先に20へ。",
