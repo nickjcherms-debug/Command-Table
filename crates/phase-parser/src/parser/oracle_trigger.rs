@@ -23960,6 +23960,7 @@ fn try_parse_player_trigger(lower: &str) -> Option<(TriggerMode, TriggerDefiniti
         }
         let (payload, mana_source_gate) = peel_trailing_cast_mana_source(payload);
         attach_event_window(&mut def, mana_source_gate);
+        let (payload, of_chosen_color) = peel_trailing_chosen_color(payload);
 
         // CR 601.2a: pre-extract the "from <zone>" cast-origin tail BEFORE
         // running the type-phrase parser. `parse_type_phrase_folding`'s
@@ -24021,6 +24022,11 @@ fn try_parse_player_trigger(lower: &str) -> Option<(TriggerMode, TriggerDefiniti
             } else {
                 filter
             };
+            let filter = if of_chosen_color {
+                conjoin_filter_property(filter, FilterProp::IsChosenColor)
+            } else {
+                filter
+            };
             def.valid_card = Some(filter);
             return Some((TriggerMode::SpellCast, def));
         }
@@ -24044,7 +24050,9 @@ fn try_parse_player_trigger(lower: &str) -> Option<(TriggerMode, TriggerDefiniti
             TargetFilter::Or { .. } => true,
             _ => false,
         };
-        if is_meaningful || spell_not_owned_by_you {
+        if of_chosen_color {
+            def.valid_card = Some(conjoin_filter_property(filter, FilterProp::IsChosenColor));
+        } else if is_meaningful || spell_not_owned_by_you {
             def.valid_card = Some(filter);
         }
         return Some((TriggerMode::SpellCast, def));
@@ -24140,6 +24148,7 @@ fn try_parse_player_trigger(lower: &str) -> Option<(TriggerMode, TriggerDefiniti
             let (spell_clause, designation) = opt(parse_spell_designation_adjective)
                 .parse(spell_clause)
                 .unwrap_or((spell_clause, None));
+            let (spell_clause, of_chosen_color) = peel_trailing_chosen_color(spell_clause);
             // Handle "with mana value [, power, or toughness] equal to the chosen number"
             // (Talion, the Kindly Lord). CR 202.3 + CR 208.1: disjunctive match on
             // mana value, power, or toughness against the source's chosen number.
@@ -24192,7 +24201,10 @@ fn try_parse_player_trigger(lower: &str) -> Option<(TriggerMode, TriggerDefiniti
                 } else {
                     filter
                 };
-                if is_meaningful || spell_not_owned_by_caster {
+                if of_chosen_color {
+                    def.valid_card =
+                        Some(conjoin_filter_property(filter, FilterProp::IsChosenColor));
+                } else if is_meaningful || spell_not_owned_by_caster {
                     def.valid_card = Some(filter);
                 }
             }
@@ -27955,6 +27967,19 @@ fn cast_mana_source_condition() -> TriggerCondition {
 
 /// CR 603.2 + CR 603.4: peel a "using mana produced by ~" qualifier that ends a
 /// cast head's payload. It is part of the trigger event, not an intervening "if".
+/// CR 105.4 + CR 607.2d: peel a trailing "of the chosen color" off a cast
+/// trigger's spell payload ("a spell of the chosen color" — Diamond Knight,
+/// Diamond Mare, Curse of Wizardry). The color is the one this permanent
+/// chose as it entered; the spell matcher reads it as `IsChosenColor`.
+fn peel_trailing_chosen_color(input: &str) -> (&str, bool) {
+    match scan_preceded(input, |i| {
+        all_consuming(tag::<_, _, OracleError<'_>>("of the chosen color")).parse(i)
+    }) {
+        Some((before, _, _)) => (before.trim_end(), true),
+        None => (input, false),
+    }
+}
+
 fn peel_trailing_cast_mana_source(input: &str) -> (&str, Option<TriggerCondition>) {
     match scan_preceded(input, |i| {
         all_consuming(parse_using_mana_produced_by_self).parse(i)

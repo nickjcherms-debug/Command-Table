@@ -2602,6 +2602,39 @@ fn batched_damage_done_recipient_gates_on_blocking_creatures() {
             assert!(tf.properties.contains(&FilterProp::Blocking), "{tf:?}");
         }
         other => panic!("expected a blocking-creature valid_target, got {other:?}"),
+fn cast_trigger_keeps_spell_of_the_chosen_color() {
+    // CR 105.4 + CR 607.2d: verbatim Diamond Knight and Curse of Wizardry.
+    for (line, name) in [
+        (
+            "Whenever you cast a spell of the chosen color, put a +1/+1 counter on this creature.",
+            "Diamond Knight",
+        ),
+        (
+            "Whenever a player casts a spell of the chosen color, that player loses 1 life.",
+            "Curse of Wizardry",
+        ),
+        ("Whenever you cast a spell of the chosen color, you gain 1 life.", "Diamond Mare"),
+        ("Whenever you cast a spell of the chosen color, you gain 1 life.", "Prism Ring"),
+        (
+            "Whenever a player casts a spell of the chosen color, you may pay {2}. If you do, you gain 2 life.",
+            "Jeweled Torque",
+        ),
+        (
+            "Whenever a player casts a spell of the chosen color, you may gain 1 life.",
+            "Paradise Plume",
+        ),
+    ] {
+        let def = parse_trigger_line(line, name);
+        assert_eq!(def.mode, TriggerMode::SpellCast, "{name}");
+        match &def.valid_card {
+            Some(TargetFilter::Typed(tf)) => {
+                assert!(
+                    tf.properties.contains(&FilterProp::IsChosenColor),
+                    "{name}: {tf:?}"
+                )
+            }
+            other => panic!("{name}: expected a chosen-color spell filter, got {other:?}"),
+        }
     }
 }
 
