@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { CardImage } from "../card/CardImage";
 import { GameEmblem } from "../brand/Emblems";
-import { PUBLIC_WORLDS } from "./hubWorlds";
+import { PUBLIC_WORLDS, type World } from "./hubWorlds";
 
 /**
  * Small pictures of CommandTable's screens for the hub. They are built from
@@ -23,8 +23,9 @@ function Frame({ label, children, className = "" }: { label: string; children: R
 
 function Card({ name, className = "" }: { name: string; className?: string }) {
   return (
-    <div className={`aspect-[63/88] overflow-hidden rounded-[6%] bg-abyss shadow-[0_6px_14px_rgb(0_0_0/0.5)] ${className}`}>
-      <CardImage cardName={name} size="normal" />
+    // CardImage sizes itself for the match table; here it fills its frame.
+    <div className={`aspect-[63/88] overflow-hidden rounded-[6%] bg-abyss shadow-[0_6px_14px_rgb(0_0_0/0.5)] [&>div]:h-full [&>div]:w-full ${className}`}>
+      <CardImage cardName={name} size="normal" className="!h-full !w-full" />
     </div>
   );
 }
@@ -33,45 +34,42 @@ const Chip = ({ children, gold = false }: { children: ReactNode; gold?: boolean 
   <span className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${gold ? "border-ember bg-ember text-abyss" : "border-rampart-edge text-rune"}`}>{children}</span>
 );
 
-const HAND = ["Swords to Plowshares", "Sol Ring", "Counterspell", "Llanowar Elves", "Lightning Bolt"];
+/** One of a game's cards. A picture that fails to load leaves its blank frame, so the layout holds. */
+function WorldCard({ world, index, className = "" }: { world: World; index: number; className?: string }) {
+  const card = world.cards[index]!;
+  if (world.key === "mtg") return <Card name={card} className={className} />;
+  return (
+    <div className={`aspect-[63/88] overflow-hidden rounded-[6%] bg-abyss shadow-[0_6px_14px_rgb(0_0_0/0.5)] ${className}`}>
+      <img src={card} alt="" referrerPolicy="no-referrer" draggable={false} onError={(event) => { event.currentTarget.hidden = true; }} className="h-full w-full object-cover" />
+    </div>
+  );
+}
 
-/** A Magic match: three rivals, a battlefield, your hand and the gold prompt. */
-export function TableGlimpse() {
+/** One card from every game, laid out in two rows on the same table. */
+export function GamesGlimpse() {
   const { t } = useTranslation("members");
   return (
     <Frame label={t("hub.landing.glimpse.label")} className="w-full">
-      <div className="grid grid-cols-3 gap-2 text-[11px]">
-        {[["Ashling", 37], ["Brannoc", 31], ["Corvina", 40]].map(([name, life]) => (
-          <div key={name} className="flex items-center justify-between rounded-md border border-rampart-edge bg-abyss/60 px-2 py-1 text-rune">
-            <span className="truncate">{name}</span>
-            <span className="font-book text-base text-parchment">{life}</span>
+      <div className="flex flex-wrap justify-center gap-x-4 gap-y-3 py-1">
+        {PUBLIC_WORLDS.map((world, i) => (
+          <div key={world.key} className="w-[21%]">
+            <div style={{ borderColor: world.accent }} className={`rounded-[7%] border ${i % 2 ? "rotate-2" : "-rotate-2"}`}><WorldCard world={world} index={0} /></div>
+            <div style={{ color: world.accent }} className="mt-2.5 text-center text-xs font-semibold leading-tight">{world.name}</div>
           </div>
         ))}
       </div>
-      <div className="mx-auto mt-4 grid w-3/4 grid-cols-4 gap-2">
-        {["Command Tower", "Arcane Signet", "Llanowar Elves", "Counterspell"].map((name) => <Card key={name} name={name} />)}
-      </div>
-      <div className="mt-4 flex items-end gap-3">
-        <div className="frame-corners rounded-lg border border-rampart-edge bg-abyss/70 px-3 py-2">
-          <div className="text-[10px] uppercase tracking-[0.18em] text-rune">{t("hub.landing.glimpse.you")}</div>
-          <div className="font-book text-3xl text-parchment">40</div>
-        </div>
-        <div className="flex flex-1 justify-center">
-          {HAND.map((name, i) => (
-            <Card
-              key={name}
-              name={name}
-              className={`-mx-2 w-[17%] origin-bottom ${i === 0 ? "z-10 -translate-y-3 ring-2 ring-ember" : ""}`}
-            />
-          ))}
-        </div>
-        <div className="frame-corners hidden w-40 rounded-lg border border-ember/50 bg-abyss/80 p-2 text-[11px] sm:block">
-          <div className="font-semibold text-ember">{t("hub.landing.glimpse.yourTurn")}</div>
-          <div className="mt-1 text-parchment">{t("hub.landing.glimpse.canCast", { card: HAND[0] })}</div>
-          <div className="mt-2 rounded bg-ember px-2 py-1 text-center font-bold text-abyss">{t("hub.landing.glimpse.cast")}</div>
-        </div>
-      </div>
     </Frame>
+  );
+}
+
+/** The picked game's three cards, fanned with its lead card in front. */
+export function WorldFan({ world, className = "" }: { world: World; className?: string }) {
+  return (
+    <div aria-hidden="true" className={`flex items-center justify-center ${className}`}>
+      <WorldCard key={world.cards[1]} world={world} index={1} className="w-[36%] translate-y-[4%] -rotate-[9deg]" />
+      <WorldCard key={world.cards[0]} world={world} index={0} className="z-10 -mx-[8%] w-[42%]" />
+      <WorldCard key={world.cards[2]} world={world} index={2} className="w-[36%] translate-y-[4%] rotate-[9deg]" />
+    </div>
   );
 }
 
@@ -113,7 +111,6 @@ export function DecksGlimpse() {
     </Frame>
   );
 }
-
 
 export function WorldsGlimpse() {
   const { t } = useTranslation("members");

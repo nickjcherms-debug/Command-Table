@@ -102,7 +102,7 @@
       "eyebrow": "Kartenspiele · ein Tisch",
       "title": "Dein Tisch,",
       "accent": "jeden Abend.",
-      "lede": "Spiel Magic gegen bis zu drei KI-Gegner oder online mit Freunden, bau und teste deine Decks und probier weitere Kartenspiele aus, alles im Browser.",
+      "lede": "Spiel sieben Kartenspiele gegen KI-Gegner: Magic, Digimon, Disney Lorcana, One Piece, Flesh and Blood, Star Wars: Unlimited und Gundam. Oder spiel online mit Freunden, alles im Browser.",
       "playOnline": "Online spielen",
       "statsLabel": "Auf einen Blick",
       "stats": {
@@ -114,11 +114,7 @@
         "levels": "5 KI-Stufen"
       },
       "glimpse": {
-        "label": "Vorschau einer Magic-Partie",
-        "you": "Du",
-        "yourTurn": "Dein Zug · Hauptphase 1",
-        "canCast": "{{card}} kann gewirkt werden.",
-        "cast": "Wirken"
+        "label": "Eine Karte aus jedem Spiel"
       },
       "table": {
         "eyebrow": "01 / Der Tisch",

@@ -102,7 +102,7 @@
       "eyebrow": "Giochi di carte · un tavolo",
       "title": "Il tuo tavolo,",
       "accent": "ogni sera.",
-      "lede": "Gioca a Magic contro fino a tre avversari IA o online con gli amici, costruisci e prova i tuoi mazzi e scopri altri giochi di carte, tutto nel browser.",
+      "lede": "Gioca a sette giochi di carte contro avversari IA: Magic, Digimon, Disney Lorcana, One Piece, Flesh and Blood, Star Wars: Unlimited e Gundam. Oppure gioca online con gli amici, tutto nel browser.",
       "playOnline": "Gioca online",
       "statsLabel": "In breve",
       "stats": {
@@ -114,11 +114,7 @@
         "levels": "5 livelli di IA"
       },
       "glimpse": {
-        "label": "Anteprima di una partita di Magic",
-        "you": "Tu",
-        "yourTurn": "Il tuo turno · Principale 1",
-        "canCast": "Puoi lanciare {{card}}.",
-        "cast": "Lancia"
+        "label": "Una carta di ogni gioco"
       },
       "table": {
         "eyebrow": "01 / Il tavolo",

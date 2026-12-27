@@ -7,7 +7,7 @@ import { CollectorCrest } from "../components/brand/Emblems";
 import { SyncPrompt } from "../components/hub/SyncPrompt";
 import { GameShell } from "../components/chrome/GameShell";
 import { HubFeatures } from "../components/hub/HubFeatures";
-import { TableGlimpse } from "../components/hub/HubPreviews";
+import { GamesGlimpse, WorldFan } from "../components/hub/HubPreviews";
 import { PUBLIC_WORLDS, WORLDS, type World } from "../components/hub/hubWorlds";
 import { HubSocial } from "../components/members/HubSocial";
 import { SETUP_FORMATS } from "../data/formatRegistry";
@@ -32,7 +32,7 @@ const STATUS_RANK: Record<World["status"], number> = { openNow: 0, preview: 1, n
 
 const isLive = (world: World) => world.status === "openNow" || world.status === "preview";
 
-/** The picked game: its crest, status, blurb and the one way in. */
+/** The picked game: its cards, status, blurb and the one way in. */
 function WorldDetail({ world, order, rows }: { world: World; order: number; rows: number }) {
   const { t } = useTranslation("members");
   const action = t(world.status === "openNow" ? "hub.openTable" : "hub.openPreview");
@@ -44,8 +44,7 @@ function WorldDetail({ world, order, rows }: { world: World; order: number; rows
       className="stone-panel relative flex flex-col items-start gap-4 overflow-hidden border-t-[3px] p-5 sm:flex-row sm:items-center sm:gap-10 sm:p-10 lg:col-start-2"
     >
       <img src={portalArt} alt="" aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-20 hidden w-[440px] opacity-15 lg:block" />
-      <CollectorCrest game={world.key} size={240} className="relative w-28 shrink-0 drop-shadow-2xl sm:w-44 xl:w-60" />
-      <div className="relative flex min-w-0 flex-col items-start gap-3 sm:gap-4">
+      <div className="relative flex min-w-0 flex-1 flex-col items-start gap-3 sm:gap-4">
         <span className={`rounded border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${STATUS_CHIP[world.status]}`}>{t(`hub.${world.status}`)}</span>
         <h3 id="world-detail-h" style={{ color: world.accent }} className="font-display text-3xl font-bold leading-tight sm:text-[42px]">{world.name}</h3>
         <p className="max-w-[28rem] text-base leading-relaxed text-parchment/90 sm:text-lg">{t(world.key === "mtg" ? "hub.mtgBlurb" : `hub.${world.key}`)}</p>
@@ -59,6 +58,7 @@ function WorldDetail({ world, order, rows }: { world: World; order: number; rows
           </Link>
         )}
       </div>
+      <WorldFan world={world} className="relative w-full max-w-72 self-center sm:w-[46%] sm:max-w-[34rem] sm:shrink-0" />
     </section>
   );
 }
@@ -122,7 +122,7 @@ export function HubPage() {
                 ))}
               </ul>
             </div>
-            <div className="hidden min-w-0 lg:block"><TableGlimpse /></div>
+            <div className="hidden min-w-0 lg:block"><GamesGlimpse /></div>
           </section>
 
           <section aria-labelledby="worlds-h" className="flex flex-col gap-4">

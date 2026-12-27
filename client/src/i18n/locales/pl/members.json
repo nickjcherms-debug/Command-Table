@@ -102,7 +102,7 @@
       "eyebrow": "Gry karciane · jeden stół",
       "title": "Twój stół,",
       "accent": "każdego wieczoru.",
-      "lede": "Graj w Magic przeciw maksymalnie trzem przeciwnikom SI albo online ze znajomymi, buduj i testuj talie i wypróbuj inne gry karciane, wszystko w przeglądarce.",
+      "lede": "Graj w siedem gier karcianych przeciw SI: Magic, Digimon, Disney Lorcana, One Piece, Flesh and Blood, Star Wars: Unlimited i Gundam. Albo graj online ze znajomymi, wszystko w przeglądarce.",
       "playOnline": "Graj online",
       "statsLabel": "W skrócie",
       "stats": {
@@ -114,11 +114,7 @@
         "levels": "5 poziomów SI"
       },
       "glimpse": {
-        "label": "Podgląd partii Magic",
-        "you": "Ty",
-        "yourTurn": "Twoja tura · Główna 1",
-        "canCast": "Możesz rzucić {{card}}.",
-        "cast": "Rzuć"
+        "label": "Po jednej karcie z każdej gry"
       },
       "table": {
         "eyebrow": "01 / Stół",
