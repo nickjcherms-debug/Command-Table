@@ -36,11 +36,9 @@ const Chip = ({ children, gold = false }: { children: ReactNode; gold?: boolean 
 
 /** One of a game's cards. A picture that fails to load leaves its blank frame, so the layout holds. */
 function WorldCard({ world, index, className = "" }: { world: World; index: number; className?: string }) {
-  const card = world.cards[index]!;
-  if (world.key === "mtg") return <Card name={card} className={className} />;
   return (
     <div className={`aspect-[63/88] overflow-hidden rounded-[6%] bg-abyss shadow-[0_6px_14px_rgb(0_0_0/0.5)] ${className}`}>
-      <img src={card} alt="" referrerPolicy="no-referrer" draggable={false} onError={(event) => { event.currentTarget.hidden = true; }} className="h-full w-full object-cover" />
+      <img src={world.cards[index]} alt="" referrerPolicy="no-referrer" draggable={false} onError={(event) => { event.currentTarget.hidden = true; }} className="h-full w-full object-cover" />
     </div>
   );
 }

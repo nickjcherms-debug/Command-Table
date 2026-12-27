@@ -84,8 +84,8 @@ describe("HubPage", () => {
   it("shows a card from every game up top, and the picked game's own cards in its panel", () => {
     renderAs("player");
     const spread = screen.getByRole("figure", { name: "One card from each game" });
-    expect(spread.querySelectorAll("img, [data-card]")).toHaveLength(7);
-    for (const world of WORLDS.filter((w) => w.key !== "mtg")) {
+    expect(spread.querySelectorAll("img")).toHaveLength(7);
+    for (const world of WORLDS) {
       fireEvent.click(gameRows().find((r) => r.textContent?.startsWith(world.name))!);
       const shown = [...detail().querySelectorAll('[aria-hidden="true"] img')].map((img) => img.getAttribute("src"));
       expect(shown.sort()).toEqual([...world.cards].sort());

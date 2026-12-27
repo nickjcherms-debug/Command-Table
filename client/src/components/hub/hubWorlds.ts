@@ -6,7 +6,7 @@ export interface World {
   status: "openNow" | "preview" | "nextUp" | "planned";
   /** The game's own colour: the tile's top band and heading. */
   accent: string;
-  /** Three cards that stand for the game, the first leading: Magic's by name, the rest by the picture link its table uses. */
+  /** Picture links for three cards that stand for the game, the first leading. */
   cards: [string, string, string];
   /** Where the game's own publisher sells its cards, lists them, or points to stores that do. */
   shop: { maker: string; url: string };
@@ -17,9 +17,9 @@ export interface World {
 /** Ring order: Magic at the top, then clockwise. */
 export const WORLDS: World[] = [
   { key: "mtg", name: "Magic: The Gathering", status: "openNow", accent: "#e0c27a", cards: [
-    "Atraxa, Praetors' Voice",
-    "Serra Angel",
-    "Lightning Bolt",
+    "https://cards.scryfall.io/normal/front/d/0/d0d33d52-3d28-4635-b985-51e126289259.jpg",
+    "https://cards.scryfall.io/normal/front/b/8/b8c5e74c-96e7-4a1f-93b7-14d776fe4b2d.jpg",
+    "https://cards.scryfall.io/normal/front/7/6/7673784e-db4b-43a1-8d55-1bb9fc1e284f.jpg",
   ], shop: { maker: "Wizards of the Coast", url: "https://magic.wizards.com/en/shop" } },
   { key: "lorcana", name: "Disney Lorcana", status: "preview", accent: "#f3d993", cards: [
     "https://cards.lorcast.io/card/digital/normal/crd_096f0a6be34a4134aaa682c768cceeec.avif",
