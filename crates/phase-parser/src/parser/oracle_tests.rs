@@ -45366,3 +45366,89 @@ fn forecast_is_a_hand_upkeep_self_reveal_activation() {
     );
     assert!(json.contains(r#""type":"Pump""#), "{json}");
 }
+
+/// CR 205.1b + CR 608.2c: "Enchanted <land> becomes a … creature … It's still a
+/// land." — "it" is the animated permanent, so the retained type applies to the
+/// enchanted land, never to the Aura that grants the animation.
+#[test]
+fn still_a_land_binds_to_the_animated_permanent() {
+    let cases: &[(&str, &str)] = &[
+        (
+            r#"Genju of the Cedars"#,
+            "Enchant Forest\n{2}: Enchanted Forest becomes a 4/4 green Spirit creature until end of turn. It's still a land.\nWhen enchanted Forest is put into a graveyard, you may return this card from your graveyard to your hand.",
+        ),
+        (
+            r#"Genju of the Falls"#,
+            "Enchant Island\n{2}: Enchanted Island becomes a 3/2 blue Spirit creature with flying until end of turn. It's still a land.\nWhen enchanted Island is put into a graveyard, you may return this card from your graveyard to your hand.",
+        ),
+        (
+            r#"Genju of the Realm"#,
+            "Enchant land\n{2}: Enchanted land becomes a legendary 8/12 Spirit creature with trample until end of turn. It's still a land.\nWhen enchanted land is put into a graveyard, you may return Genju of the Realm from your graveyard to your hand.",
+        ),
+        (
+            r#"Genju of the Spires"#,
+            "Enchant Mountain\n{2}: Enchanted Mountain becomes a 6/1 red Spirit creature until end of turn. It's still a land.\nWhen enchanted Mountain is put into a graveyard, you may return this card from your graveyard to your hand.",
+        ),
+    ];
+    for (name, oracle) in cases {
+        let parsed = parse(oracle, name, &[], &["Enchantment"], &["Aura"]);
+        let json = serde_json::to_string(&parsed.abilities).unwrap();
+        let still = &json[json
+            .find(r#""description":"It's still a land""#)
+            .unwrap_or_else(|| panic!("{name}: no retained-type clause: {json}"))
+            .saturating_sub(400)..];
+        let affected = &still[still.rfind(r#""affected":"#).expect("affected")..];
+        assert!(
+            affected.starts_with(r#""affected":{"type":"Typed""#)
+                && affected[..200.min(affected.len())].contains(r#"{"type":"EnchantedBy"}"#),
+            "{name}: \"it\" is the enchanted land, not the Aura: {affected}"
+        );
+    }
+}
+
+/// CR 614.1a + CR 700.4: "If a creature dealt damage by <source> this turn
+/// would die, exile it instead." is a graveyard-move replacement gated on the
+/// named source having damaged the dying creature this turn; the replacement
+/// moves the dying creature (its event object), not the source. Runtime:
+/// `frostwielder_damaged_creature_exile`.
+#[test]
+fn dealt_damage_by_source_dies_exile_instead() {
+    let cases: &[(&str, &str, &[&str], &[&str], &str)] = &[
+        (
+            r#"Frostwielder"#,
+            "If a creature dealt damage by this creature this turn would die, exile it instead.\n{T}: This creature deals 1 damage to any target.",
+            &["Creature"],
+            &["Human", "Shaman"],
+            r#""source":{"type":"SelfRef"}"#,
+        ),
+        (
+            r#"Kumano's Pupils"#,
+            "If a creature dealt damage by this creature this turn would die, exile it instead.",
+            &["Creature"],
+            &["Human", "Shaman"],
+            r#""source":{"type":"SelfRef"}"#,
+        ),
+        (
+            r#"Kumano, Master Yamabushi"#,
+            "{1}{R}: Kumano deals 1 damage to any target.\nIf a creature dealt damage by Kumano this turn would die, exile it instead.",
+            &["Creature"],
+            &["Human", "Shaman"],
+            r#""source":{"type":"SelfRef"}"#,
+        ),
+    ];
+    for (name, oracle, types, subtypes, source) in cases {
+        let parsed = parse(oracle, name, &[], types, subtypes);
+        let json = serde_json::to_string(&parsed.replacements).unwrap();
+        assert!(json.contains(r#""event":"Moved""#), "{name}: {json}");
+        assert!(
+            json.contains(r#""condition":{"type":"DealtDamageThisTurnBySource","#)
+                && json.contains(source),
+            "{name}: gated on this source's damage: {json}"
+        );
+        assert!(
+            json.contains(r#""destination":"Exile""#)
+                && json.contains(r#""destination_zone":"Graveyard""#),
+            "{name}: dies → exile instead: {json}"
+        );
+    }
+}

@@ -18236,14 +18236,23 @@ fn try_parse_still_a_type(tp: TextPair) -> Option<ParsedEffectClause> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum RetainedTypeDurationBinding {
     Standalone,
-    GoverningAnimation(Duration),
+    /// The governing animation's duration and the permanent it animated
+    /// (CR 608.2c: "it" in "It's still a land" is that permanent).
+    GoverningAnimation(Duration, TargetFilter),
 }
 
 impl RetainedTypeDurationBinding {
-    fn duration(self) -> Duration {
+    fn duration(&self) -> Duration {
         match self {
             Self::Standalone => Duration::Permanent,
-            Self::GoverningAnimation(duration) => duration,
+            Self::GoverningAnimation(duration, _) => duration.clone(),
+        }
+    }
+
+    fn affected(&self) -> TargetFilter {
+        match self {
+            Self::Standalone => TargetFilter::SelfRef,
+            Self::GoverningAnimation(_, affected) => affected.clone(),
         }
     }
 }
@@ -18257,6 +18266,7 @@ struct ParsedRetainedTypeClause {
 impl ParsedRetainedTypeClause {
     fn lower(self, duration_binding: RetainedTypeDurationBinding) -> ParsedEffectClause {
         let duration = duration_binding.duration();
+        let affected = duration_binding.affected();
         ParsedEffectClause {
             history: Vec::new(),
             damage_source_subject: None,
@@ -18266,7 +18276,7 @@ impl ParsedRetainedTypeClause {
             linked_exile_return: None,
             effect: Effect::GenericEffect {
                 static_abilities: vec![StaticDefinition::continuous()
-                    .affected(TargetFilter::SelfRef)
+                    .affected(affected)
                     .modifications(self.modifications)
                     .description(self.description)],
                 duration: Some(duration.clone()),
@@ -18298,11 +18308,29 @@ fn retained_type_duration_binding(clauses: &[ClauseIr]) -> RetainedTypeDurationB
         .iter()
         .rev()
         .find(|clause| !matches!(clause.disposition, ClauseDisposition::Continue { .. }))
-        .and_then(type_changing_clause_duration)
+        .and_then(type_changing_clause_binding)
         .map_or(
             RetainedTypeDurationBinding::Standalone,
-            RetainedTypeDurationBinding::GoverningAnimation,
+            |(duration, affected)| {
+                RetainedTypeDurationBinding::GoverningAnimation(duration, affected)
+            },
         )
+}
+
+/// CR 205.1b + CR 608.2c: the duration of a type-changing clause and the
+/// permanent it changes — the referent of a following "it's still a <type>".
+fn type_changing_clause_binding(clause: &ClauseIr) -> Option<(Duration, TargetFilter)> {
+    let duration = type_changing_clause_duration(clause)?;
+    let affected = match &clause.parsed.effect {
+        Effect::GenericEffect {
+            static_abilities, ..
+        } => static_abilities
+            .iter()
+            .find_map(|definition| definition.affected.clone())
+            .unwrap_or(TargetFilter::SelfRef),
+        _ => TargetFilter::SelfRef,
+    };
+    Some((duration, affected))
 }
 
 fn type_changing_clause_duration(clause: &ClauseIr) -> Option<Duration> {
