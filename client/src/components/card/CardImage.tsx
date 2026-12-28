@@ -218,17 +218,13 @@ export function CardImage({
           style={tileFace.hidePicture ? { ...tileStyle, opacity: 0 } : tileStyle}
         />
       )}
-<<<<<<< ours
-      <UnimplementedMechanicsBadge sourceName={renderedAlt} mechanics={faceDown ? undefined : unimplementedMechanics} variant="overlay" />
-=======
       {heldPicture && !showArtFallback && (
         <HeldPicture picture={heldPicture} className="pointer-events-none absolute inset-0 h-full w-full rounded-lg object-cover" />
       )}
       {/* Card backs and markers have no name, and the text tile labels its own heading. */}
       {labelsName && src && !faceDown && (isRotated ? [NAME_PLACES.leftEdge] : isFlip ? [NAME_PLACES.top, NAME_PLACES.bottom] : [NAME_PLACES.top])
         .map((place) => <div key={place} data-card-label="name" aria-hidden className={`pointer-events-none absolute ${place}`} />)}
-      <UnimplementedMechanicsBadge mechanics={unimplementedMechanics} variant="overlay" />
->>>>>>> theirs
+      <UnimplementedMechanicsBadge sourceName={renderedAlt} mechanics={faceDown ? undefined : unimplementedMechanics} variant="overlay" />
       {tapIndicator && (
         <span
           className="absolute top-1 right-1 flex items-center justify-center rounded-full bg-black/70 p-1 shadow-md ring-1 ring-white/20"

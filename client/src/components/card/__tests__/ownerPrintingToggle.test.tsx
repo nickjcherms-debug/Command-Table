@@ -1157,15 +1157,10 @@ describe("owner printing remaining carrier surfaces (group 2)", () => {
     const excludedHooks: Record<string, number> = {
       "components/card/CardReportDialog.tsx": 2,
       "components/controls/CardCoverageDashboard.tsx": 1, "components/deck-builder/CardGrid.tsx": 1,
-<<<<<<< ours
       "components/deck-builder/CardDetailsModal.tsx": 1, "components/deck-builder/DeckBanner.tsx": 1,
       "components/deck-builder/DeckStack.tsx": 1,
       "components/deck-builder/PrintingPickerModal.tsx": 1,
-      "components/draft/LimitedDeckBuilder.tsx": 1, "components/menu/MyDecks.tsx": 1,
-=======
-      "components/deck-builder/DeckStack.tsx": 1, "components/deck-builder/PrintingPickerModal.tsx": 1,
       "components/menu/MyDecks.tsx": 1,
->>>>>>> theirs
       "components/menu/home/HomeDashboard.tsx": 1, "pages/GameSetupPage.tsx": 1,
       "hooks/usePlayerAvatarImage.ts": 1,
     };
@@ -1295,18 +1290,14 @@ describe("owner printing remaining carrier surfaces (group 2)", () => {
               // Booster packs, the hub's preview pictures and Deck Lab sample hands show card art,
               // not game objects: no owner printing exists.
               const excluded = file === "components/modal/BoosterPackModal.tsx"
-<<<<<<< ours
                 || file === "components/hub/HubPreviews.tsx"
                 || file === "pages/DeckLabPage.tsx"
-                || file === "pages/GamePage.tsx" && enclosing(node) === "CompanionRevealPrompt";
-=======
                 || file === "pages/GamePage.tsx" && enclosing(node) === "CompanionRevealPrompt"
                 // The pile publication contains only a card name, without an object or printing.
                 || file === "components/modal/SeparatePilesModal.tsx" && enclosing(node) === "renderPublicCard"
                 // A card outside the game is published as a card face, without an object or printing.
                 || file === "components/modal/CardChoiceModal.tsx" && enclosing(node) === "OutsideGameModal"
                   && attr("cardName")?.getText(source) === "cardName={entry.name}";
->>>>>>> theirs
               if (excluded) exclusions[file] = (exclusions[file] ?? 0) + 1;
               else {
                 images[file] = (images[file] ?? 0) + 1;
@@ -1335,31 +1326,20 @@ describe("owner printing remaining carrier surfaces (group 2)", () => {
     scan(src);
     expect(failures, failures.join("\n")).toEqual([]);
     expect(hooks).toEqual({ ...objectHooks, ...excludedHooks, ...draftHooks });
-<<<<<<< ours
-    expect(Object.values(hooks).reduce((sum, count) => sum + count, 0)).toBe(32);
-=======
-    expect(Object.values(hooks).reduce((sum, count) => sum + count, 0)).toBe(30);
->>>>>>> theirs
+    expect(Object.values(hooks).reduce((sum, count) => sum + count, 0)).toBe(33);
     expect(draftCarriers).toEqual(expectedDraftCarriers);
     expect(Object.values(objectHooks).reduce((sum, count) => sum + count, 0)).toBe(20);
     expect(images).toEqual(expectedImages);
     expect(Object.values(images).reduce((sum, count) => sum + count, 0)).toBe(54);
     expect(helpers).toEqual(expectedHelpers);
-<<<<<<< ours
-    expect(Object.values(helpers).reduce((sum, count) => sum + count, 0)).toBe(39);
-    expect(Object.keys(helpers)).toHaveLength(12);
-    expect(exclusions).toEqual({
-      "components/hub/HubPreviews.tsx": 1,
-      "components/modal/BoosterPackModal.tsx": 1,
-      "pages/DeckLabPage.tsx": 1,
-=======
     expect(Object.values(helpers).reduce((sum, count) => sum + count, 0)).toBe(42);
     expect(Object.keys(helpers)).toHaveLength(13);
     expect(exclusions).toEqual({
+      "components/hub/HubPreviews.tsx": 1,
+      "pages/DeckLabPage.tsx": 1,
       "components/modal/BoosterPackModal.tsx": 1,
       "components/modal/SeparatePilesModal.tsx": 1,
       "components/modal/CardChoiceModal.tsx": 1,
->>>>>>> theirs
       "pages/GamePage.tsx": 1,
     });
     expect(intermediates).toEqual({ HandCard: 1, ZoneFanCard: 2, DrawerCard: 1, CardTextboxPreview: 4 });

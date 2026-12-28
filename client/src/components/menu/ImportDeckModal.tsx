@@ -5,13 +5,9 @@ import { useTranslation } from "react-i18next";
 
 import { AiDeckPicker } from "./AiDeckPicker";
 import { menuButtonClass } from "./buttonStyles";
-<<<<<<< ours
 import { freeDeckName, listSavedDeckNames, setDeckSource, stampDeckMeta, writeSavedDeckData } from "../../constants/storage";
-=======
 import type { BuiltInGameFormat } from "../../adapter/types";
 import type { AIDifficulty } from "../../constants/ai";
-import { freeDeckName, listSavedDeckNames, stampDeckMeta, writeSavedDeckData } from "../../constants/storage";
->>>>>>> theirs
 import { withSavedDeckLibrary } from "../../services/savedDeckTransaction";
 import { attemptSavedDeckWrite } from "../../services/savedDeckWriteFailure";
 import {
@@ -184,12 +180,8 @@ export function ImportDeckModal({
   const [urlText, setUrlText] = useState("");
   const [urlError, setUrlError] = useState<string | null>(null);
   const [urlLoading, setUrlLoading] = useState(false);
-<<<<<<< ours
   const [keepSynced, setKeepSynced] = useState(false);
-  const [pasteError, setPasteError] = useState<string | null>(null);
-=======
   const [pasteError, setPasteError] = useState<string | null>(initialError ?? null);
->>>>>>> theirs
   const [pasteLoading, setPasteLoading] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
   const [deckName, setDeckName] = useState("");
@@ -213,19 +205,11 @@ export function ImportDeckModal({
   };
 
   const persistImport = async (
-<<<<<<< ours
-    started: number,
     baseName: string,
     deck: ParsedDeck,
     format?: "Oathbreaker",
     sourceUrl?: string,
-  ) => {
-=======
-    baseName: string,
-    deck: ParsedDeck,
-    format?: "Oathbreaker",
   ): Promise<string | null> => {
->>>>>>> theirs
     const saved = await attemptSavedDeckWrite("import", () =>
       withSavedDeckLibrary((txn) => {
         const name = freeDeckName(txn, baseName);
@@ -292,28 +276,19 @@ export function ImportDeckModal({
     });
   };
 
-<<<<<<< ours
   const stageImport = async (
     started: number,
     content: string,
     fallbackName?: string,
     sourceUrl?: string,
   ): Promise<boolean> => {
-    const deck = await resolveCommander(await canonicalizeDeckNames(detectAndParseDeck(content)));
-=======
-  const stageImport = async (started: number, content: string, fallbackName?: string): Promise<boolean> => {
     const deck = await parseImportedDeck(content);
->>>>>>> theirs
     if (!parsedDeckHasCards(deck)) return false;
 
     const name = resolveImportDeckName(deckName, content, deck, fallbackName);
     if (!importAsOathbreaker) {
-<<<<<<< ours
-      await persistImport(started, name, deck, undefined, sourceUrl);
-=======
-      const saved = await persistImport(name, deck);
+      const saved = await persistImport(name, deck, undefined, sourceUrl);
       if (saved !== null) finishImport(saved, started);
->>>>>>> theirs
       return true;
     }
 

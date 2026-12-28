@@ -11386,33 +11386,26 @@ fn parse_prevent_dealt_by_target_source<'a>(
     )
 }
 
-<<<<<<< ours
-/// CR 615.2 + CR 109.4: Source-scoped prevent phrasing without a "target"
-/// keyword — "prevent all combat damage that other creatures would deal this
-/// turn" (Haze Frog). The `<source>` descriptor sits between "that " and
-/// " would deal"; route through the shared target grammar so "other"/"another"
-/// map to `FilterProp::Another`.
-fn parse_prevent_that_would_deal_source_filter(text: &str, lower: &str) -> Option<TargetFilter> {
-    let (before_would_deal, _) = split_once_on_lower(text, lower, " would deal")?;
-    let before_lower = before_would_deal.to_lowercase();
+/// CR 615.2 + CR 609.7b: the descriptor before "would deal" supplies the source
+/// predicate checked when damage would happen. Only a fully parsed source
+/// exposes the remaining text for a possible recipient.
+fn parse_prevent_that_would_deal_source_filter(
+    clause: TextPair<'_>,
+) -> Option<(TargetFilter, TextPair<'_>)> {
+    let (before_would_deal, tail) = clause.split_around(" would deal")?;
     // CR 609.7a: "prevent all damage a [qualified] source of your choice would
     // deal" (Burrenton Forge-Tender, Auriok Replica) names a chosen source with
     // or without a relative "that".
-    let chosen = |descriptor: &str| {
-        crate::parser::oracle_replacement::parse_chosen_damage_source_subject(
-            descriptor.trim().to_lowercase().as_str(),
-        )
-    };
-    if let Some(filter) = split_once_on_lower(before_would_deal, &before_lower, "damage ").and_then(
-        |(_, descriptor)| {
-            let descriptor_lower = descriptor.to_lowercase();
-            let (_, after_that) = nom_on_lower(descriptor, &descriptor_lower, |i| {
-                value((), opt(tag("that "))).parse(i)
-            })?;
-            chosen(after_that)
-        },
-    ) {
-        return Some(filter);
+    if let Some(filter) = before_would_deal
+        .strip_after("damage ")
+        .map(|descriptor| descriptor.strip_prefix("that ").unwrap_or(descriptor))
+        .and_then(|descriptor| {
+            crate::parser::oracle_replacement::parse_chosen_damage_source_subject(
+                descriptor.lower.trim(),
+            )
+        })
+    {
+        return Some((filter, tail));
     }
     // CR 615.1a: an untargeted group of sources, with or without a relative
     // "that" ("prevent all combat damage non-Soldier creatures would deal" —
@@ -11421,21 +11414,11 @@ fn parse_prevent_that_would_deal_source_filter(text: &str, lower: &str) -> Optio
     // authority for these subjects; only a group filter is taken here, so
     // pronouns and declared targets keep their own routes.
     if let Some(filter @ (TargetFilter::Typed(_) | TargetFilter::Or { .. })) =
-        crate::parser::oracle_replacement::finish_damage_source_subject(&before_lower)
+        crate::parser::oracle_replacement::finish_damage_source_subject(before_would_deal.lower)
     {
-        return Some(filter);
+        return Some((filter, tail));
     }
-    let (_, source_descriptor) = split_once_on_lower(before_would_deal, &before_lower, "that ")?;
-=======
-/// CR 615.2 + CR 609.7b: the descriptor between "that" and "would deal"
-/// supplies the source predicate checked when damage would happen. Only a
-/// fully parsed source exposes the remaining text for a possible recipient.
-fn parse_prevent_that_would_deal_source_filter(
-    clause: TextPair<'_>,
-) -> Option<(TargetFilter, TextPair<'_>)> {
-    let (before_would_deal, tail) = clause.split_around(" would deal")?;
     let source_descriptor = before_would_deal.strip_after("that ")?;
->>>>>>> theirs
     let mut ctx = ParseContext::default();
     let (filter, rem) = parse_target_with_ctx(source_descriptor.original.trim(), &mut ctx);
     let rem = rem.trim().trim_end_matches('.');

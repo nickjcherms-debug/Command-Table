@@ -5049,14 +5049,6 @@ fn damage_done_applier(
             // Merge #5: route through the shared per-(shield,recipient)
             // accumulator (tuple key + parked-record write-back), not the
             // bare-key inline tally upstream's fork uses.
-<<<<<<< ours
-            let accumulated_in_batch = if !reflects_per_event {
-                accumulate_batch_prevention(state, applied_key, source_id, &target, dmg)
-            } else {
-                false
-            };
-            // CR 615.13 (review R15): inside a batch, the aggregate publisher
-=======
             // CR 615.13: a per-source-reflecting shield aggregates its public
             // amount too, as in the `Prevention` arms; only its rider is per event.
             let accumulated_in_batch = accumulate_batch_prevention(
@@ -5069,7 +5061,6 @@ fn damage_done_applier(
                 is_combat,
             );
             // CR 615.13 (review R15): inside a batch, the aggregate publisher
->>>>>>> theirs
             // owns the public event — one per (shield, recipient) — so a
             // per-portion emit here would fragment the application into one
             // trigger per portion. Emit per portion only outside a batch

@@ -785,22 +785,14 @@ export const PermanentCard = memo(function PermanentCard({
         setLunge(null);
         return;
       }
-<<<<<<< ours
-      if (seen?.attacking) return;
-      const prefs = usePreferencesStore.getState();
-      const multiplier = prefs.animationSpeedMultiplier;
-      // Attack animations off: the lunge is spent unplayed, like reduced motion.
-      const still = reduceMotion || !(multiplier > 0) || !prefs.attackAnimations;
-      const played = lungeRecord(objectId, sessionGeneration);
-=======
       const multiplier = attackPace;
-      const still = reduceMotion || !(multiplier > 0);
+      // Attack animations off: the lunge is spent unplayed, like reduced motion.
+      const still = reduceMotion || !(multiplier > 0) || !usePreferencesStore.getState().attackAnimations;
       if (seen?.attacking) {
         if (still) setLunge(null);
         return;
       }
       const played = lungeRecord(attackingMember ?? objectId, sessionGeneration);
->>>>>>> theirs
       if (played) {
         setLunge(still ? null : remainingLunge(played, performance.now()));
         return;
@@ -1365,18 +1357,6 @@ export const PermanentCard = memo(function PermanentCard({
         zIndex: attachmentsLifted ? HOVERED_ATTACHMENT_HOST_Z_INDEX : isHovered ? HOVERED_CARD_Z_INDEX : isAttacking ? 50 : isRotatedFull && tapAngle <= 45 ? TILTED_CARD_Z_INDEX : undefined,
         visibility: isVeiledByAnimation || flightHidden ? "hidden" : undefined,
         transformOrigin: "center center",
-<<<<<<< ours
-        // Reserve space below for exile ghost cards
-        marginBottom:
-          visibleExileLinks.length > 0
-            ? `${visibleExileLinks.length * EXILE_GHOST_OFFSET_PX}px`
-            : undefined,
-        // Reserve the first attachment's peek so the next permanent in the row
-        // doesn't cover it (the row gap is 8px, the peek 22px) and steal its
-        // clicks; reported with Mask of Griselbrand's re-equip. Further peeks
-        // lift above neighbours on hover (attachmentsLifted).
-        marginRight: obj.attachments.length > 0 && attachmentRenderPath.length === 0 ? `${attachmentPeekPx(0)}px` : undefined,
-=======
         // A tapped permanent on the board takes the room its tilt paints into on the inline axis (its own slot grows, untapped cards
         // keep theirs); the row reserves the block axis once for all its cards so tapped and untapped cards keep one baseline.
         // Attachments are positioned by their host.
@@ -1387,9 +1367,13 @@ export const PermanentCard = memo(function PermanentCard({
           ? {
             marginRight: `calc(${fanReserve}px * var(--deco-scale, var(--screen-scale)) + ${tiltInset ?? "0px"})`,
           }
-          : {}),
+          // Reserve the first attachment's peek so the next permanent in the row
+          // doesn't cover it and steal its clicks (Mask of Griselbrand's re-equip).
+          // Further peeks lift above neighbours on hover (attachmentsLifted).
+          : obj.attachments.length > 0 && attachmentRenderPath.length === 0
+            ? { marginRight: `calc(${attachmentPeekPx(0)}px * var(--deco-scale, var(--screen-scale)) + ${tiltInset ?? "0px"})` }
+            : {}),
         marginBottom: roomBelowPx > 0 ? `calc(${roomBelowPx}px * var(--deco-scale, var(--screen-scale)))` : undefined,
->>>>>>> theirs
       }}
       initial={replacesPileTile ? false : undefined}
       animate={{

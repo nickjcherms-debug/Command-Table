@@ -60,10 +60,11 @@ const CHOREOGRAPHIES: Partial<Record<AnimationEvent["type"], Choreography>> = {
   Melded: presentMelded,
   TokenCreated: presentTokenCreated,
   CardsRevealed: presentCardsRevealed,
-<<<<<<< ours
-  AbilityActivated: presentAbilityActivated,
-=======
-  AbilityActivated: presentActivationCopy,
+  // The source lights up and a copy of its picture travels to the stack.
+  AbilityActivated: (effect, context) => {
+    presentAbilityActivated(effect, context);
+    presentActivationCopy(effect, context);
+  },
   PlayerPerformedAction: ({ event }, { reduceMotion, vfxQuality, pace }) => {
     if (event.type !== "PlayerPerformedAction" || event.data.action !== "ShuffledLibrary"
         || reduceMotion || vfxQuality === "minimal" || pace <= 0) return;
@@ -79,7 +80,6 @@ const CHOREOGRAPHIES: Partial<Record<AnimationEvent["type"], Choreography>> = {
     if (!library || library.length < 2 || isLibraryCardRevealedToViewer(state, library[0], getPlayerId())) return;
     startLibraryRiffle(seat, 600 * Math.max(1, effectsPace));
   },
->>>>>>> theirs
 };
 
 function presentClassicEffect(effect: StepEffect, context: Parameters<Choreography>[1]): void {

@@ -28930,13 +28930,6 @@ one on the bottom of your library.";
                 && !state.objects[&ball].tapped,
             "reach: P0 holds priority in its own Upkeep on an empty stack with Crystal Ball untapped"
         );
-<<<<<<< ours
-        assert_eq!(tracked_trace, untracked_trace);
-    }
-
-    // ---- nickjcherms-debug/Command-Table#10334: root tactical weight by decision context ----
-=======
->>>>>>> theirs
 
         let cfg = hard_rung0_config();
         let pass = GameAction::PassPriority;
@@ -29438,47 +29431,6 @@ one on the bottom of your library.";
             control_deferral
         );
 
-<<<<<<< ours
-    /// nickjcherms-debug/Command-Table#10334: a root timing verdict in the AI's own Upkeep or
-    /// Draw step on an empty stack moves the root score at 0.35; main phase,
-    /// End step and the opponent's turn keep 0.1. Driven through
-    /// `score_candidates_with_session`.
-    #[test]
-    fn own_upkeep_and_draw_root_weights_a_timing_verdict_at_0_35_elsewhere_0_1() {
-        let cfg = hard_rung0_config();
-        let rows = [
-            (Phase::Upkeep, P0, 0.35),
-            (Phase::Draw, P0, 0.35),
-            (Phase::PreCombatMain, P0, 0.1),
-            (Phase::End, P0, 0.1),
-            (Phase::Upkeep, P1, 0.1),
-        ];
-        for (phase, active, expected_w) in rows {
-            let (state, pinger) = timing_window_board(phase, active);
-            let ping = ping_action(pinger);
-            let pass = GameAction::PassPriority;
-            let control = score_with(&state, vec![], &cfg);
-            // Any policy except `DEFERRAL_POLICY`, whose root verdict is unweighted.
-            let timed = score_with(
-                &state,
-                vec![Box::new(RootTimingStub {
-                    source: pinger,
-                    id: PolicyId::EffectTiming,
-                })],
-                &cfg,
-            );
-            for scored in [&control, &timed] {
-                assert!(
-                    scored.iter().any(|(action, _)| action == &ping)
-                        && scored.iter().any(|(action, _)| action == &pass),
-                    "{phase:?}/active {active:?}: reach-guard: ping and pass both reach search, got {scored:?}"
-                );
-            }
-            assert_eq!(
-                score_of(&control, &pass),
-                score_of(&timed, &pass),
-                "{phase:?}/active {active:?}: pairing control: the stub must not move Pass"
-=======
         // Reach.
         roots.assert_scored("Voltaic Key + Howling Mine upkeep", &[&untap, &pass]);
         assert!(
@@ -29490,7 +29442,6 @@ one on the bottom of your library.";
             assert!(
                 services.rung_stats.iter().all(|r| r.completed),
                 "every rung completed"
->>>>>>> theirs
             );
             let rung1 = &services.rung_stats[1];
             assert!(

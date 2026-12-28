@@ -6178,15 +6178,9 @@ pub(super) fn match_damage_prevented(
     if *amount == 0 {
         return false;
     }
-<<<<<<< ours
-    // CR 615.13 (review M5): qualifier-bearing defs never fire — the event
-    // carries no combat flag and names the shield host, not the damage
-    // source, so neither qualifier has a true reading. Shared authority
-=======
     // CR 615.13 (review M5): qualifier-bearing defs never fire — the event
     // carries no rules-readable combat flag and may name the shield host instead of
     // the damage source, so neither qualifier has a true reading. Shared authority
->>>>>>> theirs
     // with the three coverage gates (see `TriggerDefinition::
     // unsupported_damage_prevention_qualifiers`).
     if trigger.unsupported_damage_prevention_qualifiers() {
@@ -7949,15 +7943,9 @@ mod tests {
         );
     }
 
-<<<<<<< ours
-    /// CR 615.13 (review M5): qualifier-bearing `DamagePreventedOnce` defs never
-    /// fire — the event names the shield host (or sentinel), not the damage
-    /// source, and carries no combat flag, so neither a kind qualifier nor a
-=======
     /// CR 615.13 (review M5): qualifier-bearing `DamagePreventedOnce` defs never
     /// fire — the event may name the shield host (or sentinel) instead of the damage
     /// source, and carries no rules-readable combat flag, so neither a kind qualifier nor a
->>>>>>> theirs
     /// source filter can be honored. The source filter below deliberately
     /// MATCHES the aggregate id: pre-fix this fires on shield-host identity.
     #[test]

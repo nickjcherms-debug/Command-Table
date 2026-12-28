@@ -15,11 +15,8 @@ import { canExportAuthoritativeState, useGameStore } from "../../stores/gameStor
 import { useUiStore } from "../../stores/uiStore.ts";
 
 import { TroubleshootingDialog } from "./TroubleshootingDialog";
-<<<<<<< ours
 import { BuildInfoLine } from "../chrome/BuildInfoLine.tsx";
-=======
 import { pressesOverHelp } from "./helpPresses.ts";
->>>>>>> theirs
 
 type HelpSection = "Flow" | "Shortcuts" | "Recovery";
 

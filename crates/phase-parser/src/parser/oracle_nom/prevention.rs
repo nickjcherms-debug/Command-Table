@@ -96,6 +96,25 @@ pub fn scan_original_case_equal_to_damage_prevented_this_way(input: &str) -> boo
     .is_some()
 }
 
+/// CR 615.5: recognize the `"prevented this way"` back-reference anywhere in a
+/// clause fragment. The anaphor can only bind to a prevention printed earlier in
+/// the same effect chain, so its presence is the TEXTUAL half of "this clause is
+/// a rider on that prevention". The STRUCTURAL half — whether the clause carries
+/// a clause-level distributive quantifier over the prevented amount — is read
+/// from the lowered IR by the caller (`ClauseIr::repeat_for`), never re-parsed
+/// here: the parser already lowered it, and re-deriving it would put one truth
+/// in two representations that can drift.
+///
+/// Scanned at word boundaries rather than matched as an arbitrary substring, so
+/// only the complete phrase counts as Oracle grammar.
+pub fn scan_original_case_prevented_this_way_back_reference(input: &str) -> bool {
+    crate::parser::oracle_nom::primitives::scan_at_word_boundaries(
+        input,
+        tag::<_, _, crate::parser::oracle_nom::error::OracleError<'_>>("prevented this way"),
+    )
+    .is_some()
+}
+
 /// CR 615.5: a prevention rider printed as a plain sentence ("You gain life equal
 /// to the damage prevented this way"). A sentence that opens with its own condition
 /// is refused here: `oracle_replacement::prevented_this_way_rider_source_gate` owns

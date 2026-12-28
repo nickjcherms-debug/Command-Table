@@ -555,11 +555,7 @@ function ContestDice({
               >
                 {(handleSettle) =>
                   animate ? (
-<<<<<<< ours
-                    <Suspense fallback={<DiePlaceholder label="" />}>
-=======
-                    <Suspense fallback={<DiePlaceholder label={String(roll.value)} size={size} />}>
->>>>>>> theirs
+                    <Suspense fallback={<DiePlaceholder label="" size={size} />}>
                       <Dice3D
                         sides={payload.sides}
                         result={roll.value}
@@ -633,35 +629,6 @@ function InGameDice({
   }, [landed, onLanded]);
 
   return (
-<<<<<<< ours
-    <div className="relative flex items-end justify-center gap-10 select-none">
-      {payload.rolls.map((roll, i) => (
-        <DieFace
-          key={i}
-          animate={animate}
-          accent={roll.ignored ? IGNORED : NEUTRAL}
-          ignored={roll.ignored}
-          value={roll.value}
-          onSettle={onDieSettle}
-        >
-          {(handleSettle) =>
-            animate ? (
-              <Suspense fallback={<DiePlaceholder label="" />}>
-                <Dice3D
-                  sides={roll.sides ?? payload.sides}
-                  result={roll.value}
-                  speedMultiplier={speedMultiplier}
-                  size={DIE_SIZE}
-                  onSettle={handleSettle}
-                />
-              </Suspense>
-            ) : (
-              <DiePlaceholder label={String(roll.value)} />
-            )
-          }
-        </DieFace>
-      ))}
-=======
     <div ref={rowRef} className="flex w-full justify-center">
       <div
         data-testid="dice-row"
@@ -680,7 +647,7 @@ function InGameDice({
           >
             {(handleSettle) =>
               animate ? (
-                <Suspense fallback={<DiePlaceholder label={String(roll.value)} size={size} />}>
+                <Suspense fallback={<DiePlaceholder label="" size={size} />}>
                   <Dice3D
                     sides={roll.sides ?? payload.sides}
                     result={roll.value}
@@ -696,7 +663,6 @@ function InGameDice({
           </DieFace>
         ))}
       </div>
->>>>>>> theirs
     </div>
   );
 }

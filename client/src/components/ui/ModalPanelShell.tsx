@@ -117,25 +117,12 @@ export function ModalPanelShell({
                         )}
                       </div>
                     </div>
-<<<<<<< ours
-                    <button
-                      onClick={onClose}
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-ember/40 bg-transparent text-ember-text transition hover:border-ember hover:bg-white/[0.04] lg:h-11 lg:w-11"
-                      aria-label={t("actions.closeNamed", { name: title })}
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 20 20"
-                        fill="currentColor"
-                        className="h-4 w-4 lg:h-5 lg:w-5"
-=======
                     <div className="flex shrink-0 items-center gap-2">
                       {headerActions}
                       <button
                         onClick={onClose}
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border border-white/10 bg-slate-950/80 text-slate-400 transition hover:bg-slate-900 hover:text-white lg:h-11 lg:w-11"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-ember/40 bg-transparent text-ember-text transition hover:border-ember hover:bg-white/[0.04] lg:h-11 lg:w-11"
                         aria-label={t("actions.closeNamed", { name: title })}
->>>>>>> theirs
                       >
                         <svg
                           xmlns="http://www.w3.org/2000/svg"

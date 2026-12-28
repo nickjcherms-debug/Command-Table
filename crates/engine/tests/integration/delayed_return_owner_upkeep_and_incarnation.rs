@@ -998,9 +998,6 @@ fn broodmoth_returns_the_card_under_a_merged_token() {
         vec![token, gemrazer]
     );
 
-<<<<<<< ours
-    // The merged-component return is tracked upstream in nickjcherms-debug/Command-Table#11378.
-=======
     cast_and_resolve_all(&mut runner, murder, TargetRef::Object(token));
     assert!(matches!(
         runner.state().waiting_for,
@@ -1008,7 +1005,6 @@ fn broodmoth_returns_the_card_under_a_merged_token() {
     ));
     assert!(!runner.state().objects.contains_key(&token));
     assert_returned_with_one_flying_counter(&runner, gemrazer);
->>>>>>> theirs
 }
 
 #[test]

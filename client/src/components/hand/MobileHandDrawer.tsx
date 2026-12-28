@@ -118,7 +118,7 @@ function MobileHandDrawerSurface({
         data-hand-drawer-state={isPresent ? "open" : "closing"}
         tabIndex={-1}
         onKeyDown={onKeyDown}
-        className={`fixed inset-x-0 top-0 bottom-0 flex flex-col border-t border-white/10 bg-[#0b1020]/96 backdrop-blur-md ${isPresent ? "" : "pointer-events-none"}`}
+        className={`fixed inset-x-0 top-0 bottom-0 flex flex-col border-t border-white/10 bg-[#1b1229]/96 backdrop-blur-md ${isPresent ? "" : "pointer-events-none"}`}
         style={{
           zIndex: GAME_Z.mobileHandDrawer,
           paddingTop: "env(safe-area-inset-top)",
@@ -349,52 +349,12 @@ export function MobileHandDrawer({ interactionDisabled = false }: MobileHandDraw
       {({ onKeyDown }) => (
         <AnimatePresence>
           {isOpen && (
-<<<<<<< ours
-            <>
-              <motion.div
-                className="fixed inset-0 z-[90] bg-black/60"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                onPointerDown={() => setOpen(false)}
-              />
-
-              {/* Covers the board until closed, so it is a modal dialog; that also
-                  keeps Enter/Space on its controls instead of the game shortcuts. */}
-              <motion.div
-                ref={panelRef}
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby={titleId}
-                tabIndex={-1}
-                onKeyDown={onKeyDown}
-                className="fixed inset-x-0 top-0 bottom-0 z-[91] flex flex-col border-t border-white/10 bg-[#1b1229]/96 backdrop-blur-md"
-                style={{
-                  paddingTop: "env(safe-area-inset-top)",
-                  paddingBottom: "env(safe-area-inset-bottom)",
-                }}
-                initial={{ y: "100%" }}
-                animate={{ y: 0 }}
-                exit={{ y: "100%" }}
-                transition={{ type: "spring", damping: 28, stiffness: 300 }}
-                drag="y"
-                dragConstraints={{ top: 0, bottom: 0 }}
-                dragElastic={{ top: 0, bottom: 0.4 }}
-                onDragEnd={(_, info) => {
-                  if (info.offset.y > 120 || info.velocity.y > 600) {
-                    setOpen(false);
-                  }
-                }}
-              >
-=======
             <MobileHandDrawerSurface
               panelRef={panelRef}
               titleId={titleId}
               onKeyDown={onKeyDown}
               onBackdropDismiss={() => setOpen(false)}
             >
->>>>>>> theirs
                 <div className="flex shrink-0 flex-col gap-2 px-4 pt-3 pb-2">
                   <div className="flex items-center justify-between">
                     <span id={titleId} className="text-sm font-semibold text-white/80">

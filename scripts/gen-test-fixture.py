@@ -106,10 +106,6 @@ PARSER_BACKED_FIXTURE_CARDS = {
     "runescale stormbrood",
     "sakashima of a thousand faces",
     "sanctum lurker",
-<<<<<<< ours
-    "sphinx of foresight",
-    "spoils of the vault",
-=======
     "savage offensive",
     "sigil blessing",
     "sojourner's companion",
@@ -119,7 +115,6 @@ PARSER_BACKED_FIXTURE_CARDS = {
     "the dawning archaic",
     "tracker's instincts",
     "victor timely, wily tycoon",
->>>>>>> theirs
     "voltaic visionary",
     "wargling",
     "witherbloom apprentice",

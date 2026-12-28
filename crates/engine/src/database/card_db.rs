@@ -365,15 +365,8 @@ pub struct CardDatabase {
     /// explicitly with `with_bracket_lists` resets this to false, restoring
     /// the documented union for callers that control both sides.
     pub(crate) ignore_stamps: bool,
-<<<<<<< ours
-    /// CR 205.3m: creature subtype vocabulary — subtypes from every loaded
-    /// creature/kindred/tribal face, minus any subtype that also appears on a
-    /// non-creature face (land/artifact/enchantment/spell types that ride a
-    /// multi-type face's flat subtype array). Sorted and deduplicated. Seeds
-=======
     /// CR 205.3m: creature subtype vocabulary, as built by
     /// `collect_creature_type_vocabulary`. Sorted and deduplicated. Seeds
->>>>>>> theirs
     /// `GameState::all_creature_types` at game start so consumers like
     /// `ChoiceType::CreatureType` (Morophon) and `SharesQuality::CreatureType`
     /// (Coat of Arms, Changeling expansion) see every creature type, not just
@@ -592,12 +585,6 @@ impl CardDatabase {
             }
         }
         for keys in oracle_id_index.values_mut() {
-<<<<<<< ours
-            // Ties break on the key: the export maps iterate in random order.
-            keys.sort_by(|a, b| {
-                let order = |key: &String| face_order_index.get(key).copied().unwrap_or(usize::MAX);
-                order(a).cmp(&order(b)).then_with(|| a.cmp(b))
-=======
             // Equal face orders still need a total order: the export can hold one
             // printed face under two keys sharing an oracle id (Marang River Regent
             // and its hidden `[<oracle id>]` key, both face order 0), and the input
@@ -609,7 +596,6 @@ impl CardDatabase {
                 let face_order =
                     |key: &str| face_order_index.get(key).copied().unwrap_or(usize::MAX);
                 face_order(a).cmp(&face_order(b)).then_with(|| a.cmp(b))
->>>>>>> theirs
             });
         }
         stamp_split_off_stack_names(&mut face_index, &oracle_id_index, &layout_index);
@@ -1118,11 +1104,7 @@ impl CardDatabase {
     }
 
     /// Printed names to query the bundled lists under for a submitted name.
-<<<<<<< ours
-    /// WotC lists name the card by its front face (CR 712.8a: a double-faced
-=======
     /// WotC lists name the card by its front face (CR 712.6a: a double-faced
->>>>>>> theirs
     /// card outside the game has only its front face's characteristics), so a
     /// back-face spelling ("Tergrid's Lantern") must query as its front face
     /// ("Tergrid, God of Fright"). Uses the first face in oracle-index order,

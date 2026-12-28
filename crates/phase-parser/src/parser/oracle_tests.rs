@@ -19329,21 +19329,9 @@ fn mixed_anaphor_for_each_drawn_this_way_rider_is_not_folded_onto_a_prevention()
     );
 }
 
-<<<<<<< ours
 /// The link between a card's `PreventDamage` root and the instruction after it.
 fn prevention_rider_link(oracle: &str, name: &str) -> SubAbilityLink {
     let parsed = parse_oracle_text(oracle, name, &[], &["Instant".into()], &[]);
-=======
-/// CR 615.5 + CR 615.8: "The next time ..." makes a shield that one damage event
-/// spends, so Reverse Damage's bare "prevented this way" rider folds into it.
-#[test]
-fn scalar_prevented_this_way_rider_folds_into_a_next_time_shield() {
-    // Verbatim, matching printed_damage_prevention_survives_turn.rs's REVERSE_DAMAGE_TEXT.
-    let oracle = "The next time a source of your choice would deal damage to you this \
-                   turn, prevent that damage. You gain life equal to the damage \
-                   prevented this way.";
-    let parsed = parse_oracle_text(oracle, "Reverse Damage", &[], &["Instant".into()], &[]);
->>>>>>> theirs
     let root = parsed
         .abilities
         .iter()
@@ -19376,24 +19364,34 @@ fn scalar_prevented_this_way_rider_folds_onto_every_prevention_shape() {
     }
 }
 
-/// Shadowbane's rider depends on the source's color, which the parser does not
-/// represent yet: folding it would gain life from every source.
+/// Shadowbane's rider depends on the source's color: it folds into the shield
+/// with that color as its condition, never as a bare rider that would gain life
+/// from every source.
 #[test]
-fn color_conditional_prevented_this_way_rider_is_not_folded() {
+fn color_conditional_prevented_this_way_rider_folds_with_its_color() {
+    let parsed = parse_oracle_text(
+        "The next time a source of your choice would deal damage to you and/or creatures you control this turn, prevent that damage. If damage from a black source is prevented this way, you gain that much life.",
+        "Shadowbane",
+        &[],
+        &["Instant".into()],
+        &[],
+    );
+    let rider = parsed
+        .abilities
+        .iter()
+        .find(|a| matches!(a.effect.as_ref(), Effect::PreventDamage { .. }))
+        .and_then(|root| root.sub_ability.as_deref())
+        .expect("Shadowbane's prevention must carry its rider");
+    assert_eq!(rider.sub_link, SubAbilityLink::ContinuationStep);
     assert_eq!(
-<<<<<<< ours
-        prevention_rider_link(
-            "The next time a source of your choice would deal damage to you and/or creatures you control this turn, prevent that damage. If damage from a black source is prevented this way, you gain that much life.",
-            "Shadowbane",
-        ),
-        SubAbilityLink::SequentialSibling,
-=======
-        sub.sub_link,
-        SubAbilityLink::ContinuationStep,
-        "Reverse Damage: the bare rider belongs to the shield, which is spent by one \
-         damage event, got {:?}",
-        sub.sub_link
->>>>>>> theirs
+        rider.condition,
+        Some(AbilityCondition::PostReplacementDamageSourceMatchesFilter {
+            filter: TargetFilter::Typed(TypedFilter::default().properties(vec![
+                FilterProp::HasColor {
+                    color: ManaColor::Black,
+                },
+            ])),
+        })
     );
 }
 
@@ -46269,7 +46267,6 @@ fn player_scoped_combat_caps_preserve_printed_controls() {
     )), "{:?}", sivitri.abilities);
 }
 
-<<<<<<< ours
 // -----------------------------------------------------------------------
 // "<blockers> can't block this creature this turn" (CR 509.1b)
 // -----------------------------------------------------------------------
@@ -46398,241 +46395,10 @@ fn return_that_card_and_the_sacrificed_card_returns_both() {
                 } if *target == referent
             )),
             "{referent:?} must return to the battlefield under your control: {effects:?}"
-=======
-#[test]
-fn printed_self_source_damage_prevention_disabled_has_exact_scope() {
-    for (name, text) in [
-        ("Excruciator", "Damage that would be dealt by this creature can't be prevented."),
-        ("Malignus", "Malignus's power and toughness are each equal to half the highest life total among your opponents, rounded up.\nDamage that would be dealt by this creature can't be prevented."),
-    ] {
-        let parsed = parse_oracle_text(text, name, &[], &["Creature".into()], &[]);
-        assert!(parsed.abilities.is_empty(), "{name}");
-        assert!(parsed.statics.iter().any(|definition| matches!(
-            (&definition.mode, &definition.affected),
-            (
-                StaticMode::DamagePreventionDisabled { combat_scope: None },
-                Some(TargetFilter::SelfRef),
-            )
-        )), "{name}");
-    }
-}
-
-#[test]
-fn printed_static_damage_prevention_disabled_has_exact_scope() {
-    use crate::types::ability::{CombatDamageScope, GameRestriction};
-    use crate::types::statics::StaticMode;
-
-    for (name, card_type, text, expected_scope) in [
-        (
-            "Leyline of Punishment",
-            "Enchantment",
-            "If this card is in your opening hand, you may begin the game with it on the battlefield.\nPlayers can't gain life.\nDamage can't be prevented.",
-            None,
-        ),
-        (
-            "Sunspine Lynx",
-            "Creature",
-            "Players can't gain life.\nDamage can't be prevented.\nWhen this creature enters, it deals damage to each player equal to the number of nonbasic lands that player controls.",
-            None,
-        ),
-        (
-            "Everlasting Torment",
-            "Enchantment",
-            "Players can't gain life.\nDamage can't be prevented.\nAll damage is dealt as though its source had wither. (A source with wither deals damage to creatures in the form of -1/-1 counters.)",
-            None,
-        ),
-        (
-            "Spider-Punk",
-            "Creature",
-            "Riot (This creature enters with your choice of a +1/+1 counter or haste.)\nOther Spiders you control have riot.\nSpells and abilities can't be countered.\nDamage can't be prevented.",
-            None,
-        ),
-        (
-            "Kevin, Questing Dragon",
-            "Creature",
-            "Kevin can't be countered, devour 2\nFlying, mountainwalk, rampage 2, bushido 2, trample over planeswalkers\nDamage can't be prevented.\nPlayers can't gain life.\nWhenever Kevin deals combat damage to a player, gain control of target land that player controls. Untap it.",
-            None,
-        ),
-        (
-            "Frenzied Baloth",
-            "Creature",
-            "This spell can't be countered.\nTrample, haste\nCreature spells you control can't be countered.\nCombat damage can't be prevented.",
-            Some(CombatDamageScope::CombatOnly),
-        ),
-    ] {
-        let parsed = parse_oracle_text(text, name, &[], &[card_type.into()], &[]);
-        let suppression: Vec<_> = parsed
-            .statics
-            .iter()
-            .filter(|definition| matches!(definition.mode, StaticMode::DamagePreventionDisabled { .. }))
-            .collect();
-        let [definition] = suppression.as_slice() else {
-            panic!("{name} should have one suppression static, got {suppression:?}");
-        };
-        assert_eq!(
-            definition.mode,
-            StaticMode::DamagePreventionDisabled { combat_scope: expected_scope },
-            "{name}",
-        );
-        assert!(definition.affected.is_none(), "{name}");
-        assert!(definition.condition.is_none(), "{name}");
-        assert!(!parsed.abilities.iter().any(|ability| {
-            matches!(ability.effect.as_ref(), Effect::AddRestriction {
-                restriction: GameRestriction::DamagePreventionDisabled { .. }
-            })
-        }), "{name} emitted a floating restriction");
-    }
-}
-
-#[test]
-fn printed_damage_prevention_suppression_inside_resolving_abilities_stays_floating() {
-    use crate::types::ability::{GameRestriction, RestrictionScope};
-    use crate::types::statics::StaticMode;
-
-    let hellion = parse_oracle_text(
-        "This creature has echo {X}, where X is your life total. (At the beginning of your upkeep, if this came under your control since the beginning of your last upkeep, sacrifice it unless you pay its echo cost.)\nWhen this creature enters, it deals an amount of damage of your choice to you and target creature. The damage can't be prevented.",
-        "Volcano Hellion",
-        &["Echo".into()],
-        &["Creature".into()],
-        &["Hellion".into()],
-    );
-    let gambit = parse_oracle_text(
-        "Cleave {4}{U}{U}{R} (You may cast this spell for its cleave cost. If you do, remove the words in square brackets.)\nTake an extra turn after this one. During that turn, damage can't be prevented. [At the beginning of that turn's end step, you lose the game.]\nExile Alchemist's Gambit.",
-        "Alchemist's Gambit",
-        &["Cleave".into()],
-        &["Sorcery".into()],
-        &[],
-    );
-    for parsed in [&hellion, &gambit] {
-        assert!(!parsed.statics.iter().any(|definition| {
-            matches!(definition.mode, StaticMode::DamagePreventionDisabled { .. })
-        }));
-    }
-    assert!(
-        hellion.triggers.iter().any(|trigger| {
-            std::iter::successors(trigger.execute.as_deref(), |ability| {
-                ability.sub_ability.as_deref()
-            })
-            .any(|ability| {
-                matches!(
-                    ability.effect.as_ref(),
-                    Effect::AddRestriction {
-                        restriction: GameRestriction::DamagePreventionDisabled {
-                            scope: Some(RestrictionScope::SpecificSource(_)),
-                            ..
-                        }
-                    }
-                )
-            })
-        }),
-        "Volcano Hellion retains its source-scoped triggered rider"
-    );
-    assert!(
-        gambit.abilities.iter().any(|root| {
-            std::iter::successors(Some(root), |ability| ability.sub_ability.as_deref()).any(
-                |ability| {
-                    matches!(
-                        ability.effect.as_ref(),
-                        Effect::AddRestriction {
-                            restriction: GameRestriction::DamagePreventionDisabled {
-                                scope: None,
-                                ..
-                            }
-                        }
-                    )
-                },
-            )
-        }),
-        "Alchemist's Gambit retains its floating restriction"
-    );
-}
-
-#[test]
-fn opening_hand_delay_phrase_works_before_and_after_the_effect() {
-    let for_controller = |phase| DelayedTriggerCondition::AtNextPhaseForPlayer {
-        phase,
-        player: PlayerId(0),
-        gate: crate::types::ability::TurnGate::None,
-        binding: crate::types::ability::DelayedTriggerPlayerBinding::Controller,
-    };
-    for (phrase, expected) in [
-        (
-            "at the beginning of your first upkeep",
-            for_controller(Phase::Upkeep),
-        ),
-        (
-            "at the beginning of the first upkeep",
-            DelayedTriggerCondition::AtNextPhase {
-                phase: Phase::Upkeep,
-            },
-        ),
-        (
-            "at the beginning of your first main phase of the game",
-            for_controller(Phase::PreCombatMain),
-        ),
-    ] {
-        for clause in [
-            format!("{phrase}, scry 3."),
-            format!("scry 3 {phrase}."),
-            format!("scry 3 {phrase}"),
-        ] {
-            let line =
-                format!("You may reveal this card from your opening hand. If you do, {clause}");
-            let ability =
-                try_parse_opening_hand_reveal_delayed_trigger(&line, &line.to_ascii_lowercase())
-                    .unwrap_or_else(|| panic!("failed to parse {clause}"))
-                    .value;
-            assert_eq!(ability.kind, AbilityKind::BeginGame);
-            assert!(ability.optional);
-            assert!(matches!(
-                *ability.effect,
-                Effect::Reveal {
-                    target: TargetFilter::SelfRef
-                }
-            ));
-            let delayed = ability
-                .sub_ability
-                .expect("reveal must create a delayed trigger");
-            let Effect::CreateDelayedTrigger {
-                condition, effect, ..
-            } = *delayed.effect
-            else {
-                panic!("expected delayed trigger for {clause}");
-            };
-            assert_eq!(condition, expected, "{clause}");
-            assert!(
-                matches!(
-                    *effect.effect,
-                    Effect::Scry {
-                        count: QuantityExpr::Fixed { value: 3 },
-                        ..
-                    }
-                ),
-                "{clause}"
-            );
-        }
-    }
-}
-
-#[test]
-fn opening_hand_delay_phrase_requires_the_complete_terminal_rider() {
-    for clause in [
-        "scry 3 at the beginning of your first upkeep, then draw a card.",
-        "scry 3 at the beginning of your first upkeep of the game.",
-        "at the beginning of the first upkeep of the game, scry 3.",
-        "scry 3 at the beginning of your first main phase.",
-    ] {
-        let line = format!("You may reveal this card from your opening hand. If you do, {clause}");
-        assert!(
-            try_parse_opening_hand_reveal_delayed_trigger(&line, &line.to_ascii_lowercase())
-                .is_none(),
-            "{clause}"
->>>>>>> theirs
         );
     }
 }
 
-<<<<<<< ours
 /// The first `PreventDamage` in a card's abilities (descending into chains).
 fn first_prevent_damage(parsed: &ParsedAbilities) -> Option<Effect> {
     let mut effects = Vec::new();
@@ -47103,7 +46869,279 @@ fn stack_ability_target_keeps_its_source_kind() {
             .unwrap_or_else(|| panic!("{name}: source dropped"));
         if let Some(expected) = expected {
             assert_eq!(source, &expected, "{name}");
-=======
+        }
+    }
+}
+
+/// CR 609.7b + CR 105.2c: "by a source of your choice that shares a color with the
+/// exiled card" keeps the chosen-source qualifier, bound to the imprinted card.
+/// Verbatim Oracle text.
+#[test]
+fn chosen_source_shares_a_color_with_the_exiled_card() {
+    let text = "Imprint — When this artifact enters, you may exile target card from a graveyard.\n{2}, {T}: Prevent all damage that would be dealt this turn by a source of your choice that shares a color with the exiled card.";
+    let parsed = parse_oracle_text(
+        text,
+        "Mourner's Shield",
+        &[],
+        &["Artifact".to_string()],
+        &[],
+    );
+    let effect = parsed
+        .abilities
+        .iter()
+        .map(|a| &*a.effect)
+        .find(|e| matches!(e, Effect::PreventDamage { .. }))
+        .expect("prevention ability");
+    let Effect::PreventDamage {
+        damage_source_filter,
+        ..
+    } = effect
+    else {
+        unreachable!()
+    };
+    let expected = TargetFilter::ChosenDamageSource {
+        filter: Some(Box::new(TargetFilter::Typed(
+            TypedFilter::default().properties(vec![FilterProp::SharesQuality {
+                quality: crate::types::ability::SharedQuality::Color,
+                reference: Some(Box::new(TargetFilter::ExiledBySource)),
+                relation: crate::types::ability::SharedQualityRelation::Shares,
+            }]),
+        ))),
+    };
+    assert_eq!(damage_source_filter.as_ref(), Some(&expected));
+}
+#[test]
+fn printed_self_source_damage_prevention_disabled_has_exact_scope() {
+    for (name, text) in [
+        ("Excruciator", "Damage that would be dealt by this creature can't be prevented."),
+        ("Malignus", "Malignus's power and toughness are each equal to half the highest life total among your opponents, rounded up.\nDamage that would be dealt by this creature can't be prevented."),
+    ] {
+        let parsed = parse_oracle_text(text, name, &[], &["Creature".into()], &[]);
+        assert!(parsed.abilities.is_empty(), "{name}");
+        assert!(parsed.statics.iter().any(|definition| matches!(
+            (&definition.mode, &definition.affected),
+            (
+                StaticMode::DamagePreventionDisabled { combat_scope: None },
+                Some(TargetFilter::SelfRef),
+            )
+        )), "{name}");
+    }
+}
+
+#[test]
+fn printed_static_damage_prevention_disabled_has_exact_scope() {
+    use crate::types::ability::{CombatDamageScope, GameRestriction};
+    use crate::types::statics::StaticMode;
+
+    for (name, card_type, text, expected_scope) in [
+        (
+            "Leyline of Punishment",
+            "Enchantment",
+            "If this card is in your opening hand, you may begin the game with it on the battlefield.\nPlayers can't gain life.\nDamage can't be prevented.",
+            None,
+        ),
+        (
+            "Sunspine Lynx",
+            "Creature",
+            "Players can't gain life.\nDamage can't be prevented.\nWhen this creature enters, it deals damage to each player equal to the number of nonbasic lands that player controls.",
+            None,
+        ),
+        (
+            "Everlasting Torment",
+            "Enchantment",
+            "Players can't gain life.\nDamage can't be prevented.\nAll damage is dealt as though its source had wither. (A source with wither deals damage to creatures in the form of -1/-1 counters.)",
+            None,
+        ),
+        (
+            "Spider-Punk",
+            "Creature",
+            "Riot (This creature enters with your choice of a +1/+1 counter or haste.)\nOther Spiders you control have riot.\nSpells and abilities can't be countered.\nDamage can't be prevented.",
+            None,
+        ),
+        (
+            "Kevin, Questing Dragon",
+            "Creature",
+            "Kevin can't be countered, devour 2\nFlying, mountainwalk, rampage 2, bushido 2, trample over planeswalkers\nDamage can't be prevented.\nPlayers can't gain life.\nWhenever Kevin deals combat damage to a player, gain control of target land that player controls. Untap it.",
+            None,
+        ),
+        (
+            "Frenzied Baloth",
+            "Creature",
+            "This spell can't be countered.\nTrample, haste\nCreature spells you control can't be countered.\nCombat damage can't be prevented.",
+            Some(CombatDamageScope::CombatOnly),
+        ),
+    ] {
+        let parsed = parse_oracle_text(text, name, &[], &[card_type.into()], &[]);
+        let suppression: Vec<_> = parsed
+            .statics
+            .iter()
+            .filter(|definition| matches!(definition.mode, StaticMode::DamagePreventionDisabled { .. }))
+            .collect();
+        let [definition] = suppression.as_slice() else {
+            panic!("{name} should have one suppression static, got {suppression:?}");
+        };
+        assert_eq!(
+            definition.mode,
+            StaticMode::DamagePreventionDisabled { combat_scope: expected_scope },
+            "{name}",
+        );
+        assert!(definition.affected.is_none(), "{name}");
+        assert!(definition.condition.is_none(), "{name}");
+        assert!(!parsed.abilities.iter().any(|ability| {
+            matches!(ability.effect.as_ref(), Effect::AddRestriction {
+                restriction: GameRestriction::DamagePreventionDisabled { .. }
+            })
+        }), "{name} emitted a floating restriction");
+    }
+}
+
+#[test]
+fn printed_damage_prevention_suppression_inside_resolving_abilities_stays_floating() {
+    use crate::types::ability::{GameRestriction, RestrictionScope};
+    use crate::types::statics::StaticMode;
+
+    let hellion = parse_oracle_text(
+        "This creature has echo {X}, where X is your life total. (At the beginning of your upkeep, if this came under your control since the beginning of your last upkeep, sacrifice it unless you pay its echo cost.)\nWhen this creature enters, it deals an amount of damage of your choice to you and target creature. The damage can't be prevented.",
+        "Volcano Hellion",
+        &["Echo".into()],
+        &["Creature".into()],
+        &["Hellion".into()],
+    );
+    let gambit = parse_oracle_text(
+        "Cleave {4}{U}{U}{R} (You may cast this spell for its cleave cost. If you do, remove the words in square brackets.)\nTake an extra turn after this one. During that turn, damage can't be prevented. [At the beginning of that turn's end step, you lose the game.]\nExile Alchemist's Gambit.",
+        "Alchemist's Gambit",
+        &["Cleave".into()],
+        &["Sorcery".into()],
+        &[],
+    );
+    for parsed in [&hellion, &gambit] {
+        assert!(!parsed.statics.iter().any(|definition| {
+            matches!(definition.mode, StaticMode::DamagePreventionDisabled { .. })
+        }));
+    }
+    assert!(
+        hellion.triggers.iter().any(|trigger| {
+            std::iter::successors(trigger.execute.as_deref(), |ability| {
+                ability.sub_ability.as_deref()
+            })
+            .any(|ability| {
+                matches!(
+                    ability.effect.as_ref(),
+                    Effect::AddRestriction {
+                        restriction: GameRestriction::DamagePreventionDisabled {
+                            scope: Some(RestrictionScope::SpecificSource(_)),
+                            ..
+                        }
+                    }
+                )
+            })
+        }),
+        "Volcano Hellion retains its source-scoped triggered rider"
+    );
+    assert!(
+        gambit.abilities.iter().any(|root| {
+            std::iter::successors(Some(root), |ability| ability.sub_ability.as_deref()).any(
+                |ability| {
+                    matches!(
+                        ability.effect.as_ref(),
+                        Effect::AddRestriction {
+                            restriction: GameRestriction::DamagePreventionDisabled {
+                                scope: None,
+                                ..
+                            }
+                        }
+                    )
+                },
+            )
+        }),
+        "Alchemist's Gambit retains its floating restriction"
+    );
+}
+
+#[test]
+fn opening_hand_delay_phrase_works_before_and_after_the_effect() {
+    let for_controller = |phase| DelayedTriggerCondition::AtNextPhaseForPlayer {
+        phase,
+        player: PlayerId(0),
+        gate: crate::types::ability::TurnGate::None,
+        binding: crate::types::ability::DelayedTriggerPlayerBinding::Controller,
+    };
+    for (phrase, expected) in [
+        (
+            "at the beginning of your first upkeep",
+            for_controller(Phase::Upkeep),
+        ),
+        (
+            "at the beginning of the first upkeep",
+            DelayedTriggerCondition::AtNextPhase {
+                phase: Phase::Upkeep,
+            },
+        ),
+        (
+            "at the beginning of your first main phase of the game",
+            for_controller(Phase::PreCombatMain),
+        ),
+    ] {
+        for clause in [
+            format!("{phrase}, scry 3."),
+            format!("scry 3 {phrase}."),
+            format!("scry 3 {phrase}"),
+        ] {
+            let line =
+                format!("You may reveal this card from your opening hand. If you do, {clause}");
+            let ability =
+                try_parse_opening_hand_reveal_delayed_trigger(&line, &line.to_ascii_lowercase())
+                    .unwrap_or_else(|| panic!("failed to parse {clause}"))
+                    .value;
+            assert_eq!(ability.kind, AbilityKind::BeginGame);
+            assert!(ability.optional);
+            assert!(matches!(
+                *ability.effect,
+                Effect::Reveal {
+                    target: TargetFilter::SelfRef
+                }
+            ));
+            let delayed = ability
+                .sub_ability
+                .expect("reveal must create a delayed trigger");
+            let Effect::CreateDelayedTrigger {
+                condition, effect, ..
+            } = *delayed.effect
+            else {
+                panic!("expected delayed trigger for {clause}");
+            };
+            assert_eq!(condition, expected, "{clause}");
+            assert!(
+                matches!(
+                    *effect.effect,
+                    Effect::Scry {
+                        count: QuantityExpr::Fixed { value: 3 },
+                        ..
+                    }
+                ),
+                "{clause}"
+            );
+        }
+    }
+}
+
+#[test]
+fn opening_hand_delay_phrase_requires_the_complete_terminal_rider() {
+    for clause in [
+        "scry 3 at the beginning of your first upkeep, then draw a card.",
+        "scry 3 at the beginning of your first upkeep of the game.",
+        "at the beginning of the first upkeep of the game, scry 3.",
+        "scry 3 at the beginning of your first main phase.",
+    ] {
+        let line = format!("You may reveal this card from your opening hand. If you do, {clause}");
+        assert!(
+            try_parse_opening_hand_reveal_delayed_trigger(&line, &line.to_ascii_lowercase())
+                .is_none(),
+            "{clause}"
+        );
+    }
+}
+
 #[test]
 fn each_player_chooses_quality_lowers_the_printed_consumers() {
     const EXILE: &str = "Each player chooses a color. Then exile each permanent unless it's colorless or it's only the color its controller chose.";
@@ -48040,49 +48078,10 @@ fn printed_fragment_rejects_normalization_and_reminder_delimiters() {
                 valid,
                 "{sentence}"
             );
->>>>>>> theirs
         }
     }
 }
 
-<<<<<<< ours
-/// CR 609.7b + CR 105.2c: "by a source of your choice that shares a color with the
-/// exiled card" keeps the chosen-source qualifier, bound to the imprinted card.
-/// Verbatim Oracle text.
-#[test]
-fn chosen_source_shares_a_color_with_the_exiled_card() {
-    let text = "Imprint — When this artifact enters, you may exile target card from a graveyard.\n{2}, {T}: Prevent all damage that would be dealt this turn by a source of your choice that shares a color with the exiled card.";
-    let parsed = parse_oracle_text(
-        text,
-        "Mourner's Shield",
-        &[],
-        &["Artifact".to_string()],
-        &[],
-    );
-    let effect = parsed
-        .abilities
-        .iter()
-        .map(|a| &*a.effect)
-        .find(|e| matches!(e, Effect::PreventDamage { .. }))
-        .expect("prevention ability");
-    let Effect::PreventDamage {
-        damage_source_filter,
-        ..
-    } = effect
-    else {
-        unreachable!()
-    };
-    let expected = TargetFilter::ChosenDamageSource {
-        filter: Some(Box::new(TargetFilter::Typed(
-            TypedFilter::default().properties(vec![FilterProp::SharesQuality {
-                quality: crate::types::ability::SharedQuality::Color,
-                reference: Some(Box::new(TargetFilter::ExiledBySource)),
-                relation: crate::types::ability::SharedQualityRelation::Shares,
-            }]),
-        ))),
-    };
-    assert_eq!(damage_source_filter.as_ref(), Some(&expected));
-=======
 #[test]
 fn printed_draw_requires_the_pre_peel_clause_witness() {
     use crate::types::ability::PrintedProducer;
@@ -48330,5 +48329,4 @@ fn the_miniaturizer_parses_without_gaps() {
             },
         ]
     );
->>>>>>> theirs
 }

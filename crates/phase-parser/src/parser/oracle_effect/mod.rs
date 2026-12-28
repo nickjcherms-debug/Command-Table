@@ -114,22 +114,13 @@ use super::oracle_quantity::{
     parse_for_each_object_filter_clause_with_context,
 };
 use super::oracle_target::{
-<<<<<<< ours
-    exiled_caused_tracked_set, history_clause_subject, parse_anaphoric_target_ref,
-    parse_block_history_clause, parse_cost_paid_object_reference, parse_definite_anaphor,
-    parse_definite_parent_reference, parse_event_context_ref, parse_exiled_card_anaphor,
-    parse_fight_target, parse_parent_target_controller_population, parse_return_target_with_syntax,
-    parse_target, parse_target_with_ctx, parse_target_with_disjunctive_restriction,
-    parse_type_phrase_folding, parse_type_phrase_folding_with_ctx,
-=======
     exiled_caused_tracked_set, exiled_caused_tracked_set_matching, history_clause_subject,
     parse_anaphoric_target_ref, parse_block_history_clause, parse_chosen_target_with_ctx,
-    parse_definite_anaphor, parse_definite_parent_reference, parse_event_context_ref,
-    parse_exiled_card_anaphor, parse_fight_target, parse_parent_target_controller_population,
-    parse_return_target_with_syntax, parse_target, parse_target_with_ctx,
-    parse_target_with_disjunctive_restriction, parse_type_phrase_folding,
+    parse_cost_paid_object_reference, parse_definite_anaphor, parse_definite_parent_reference,
+    parse_event_context_ref, parse_exiled_card_anaphor, parse_fight_target,
+    parse_parent_target_controller_population, parse_return_target_with_syntax, parse_target,
+    parse_target_with_ctx, parse_target_with_disjunctive_restriction, parse_type_phrase_folding,
     parse_type_phrase_folding_with_ctx, parse_your_hand_or_graveyard_origin,
->>>>>>> theirs
     population_drops_block_history_clause, resolve_demonstrative_target,
     resolve_singular_exiled_card_target, strip_block_history_clauses, unique_slot_for_anaphor,
     AnaphorNoun, AnaphorZoneClass, DefiniteAnaphor, TargetSyntax,
@@ -36755,16 +36746,9 @@ fn preceding_damage_effect(clauses: &[ClauseIr]) -> Option<&Effect> {
 /// registry ([`resolve_declared_slot_anaphor`]); the rider then targets
 /// `TargetFilter::ParentTargetSlot { index }`.
 ///
-<<<<<<< ours
-/// CR 120.8 + CR 608.2c: "dealt damage this way" follows actual damage
-/// recipients for targeted and mass damage alike. Prevention can leave the
-/// set empty and redirection can change the recipient. Bind the published
-/// set before the declared-slot fallback for "that creature".
-=======
 /// CR 608.2c + CR 614.9: "a creature / a permanent dealt damage this way"
 /// reads the actual deliveries of the preceding damage instruction. Keep the
 /// existing lowering for compound damage chains (several damage nodes).
->>>>>>> theirs
 ///
 /// Unchanged (`Any`) when the preceding clause announces no target, its last
 /// declared slot is the antecedent, or it holds the chain's only declared slot
@@ -36781,18 +36765,6 @@ fn bind_die_exile_rider_antecedent(
     let subject = tag::<_, _, OracleError<'_>>("if ")
         .parse(rider_lower)
         .map_or(rider_lower, |(rest, _)| rest);
-<<<<<<< ours
-    if parse_dealt_damage_this_way_subject(subject).is_ok()
-        && matches!(
-            preceding_damage_effect(clauses),
-            Some(Effect::DealDamage { .. } | Effect::DamageAll { .. })
-        )
-    {
-        if let Effect::AddTargetReplacement { target, .. } = &mut *rider.effect {
-            *target = TargetFilter::TrackedSet {
-                id: TrackedSetId(0),
-            };
-=======
     if parse_dealt_damage_this_way_subject(subject).is_ok() {
         if let Some(producer) = preceding_damage_clause(clauses) {
             let exact = matches!(
@@ -36836,7 +36808,6 @@ fn bind_die_exile_rider_antecedent(
                     return rider;
                 }
             }
->>>>>>> theirs
         }
     }
     let Some((_, earlier)) = clauses.split_last() else {
@@ -61002,12 +60973,8 @@ fn parse_effect_chain_ir_body(
                         .then_some(ControllerRef::ScopedPlayer)
                 }),
             relative_opponent_scope: ctx.relative_opponent_scope,
-<<<<<<< ours
-            // CR 603.7a + CR 109.4 (review R7-F5): a chunk parsed as part of a
-=======
             plural_opponent_antecedent: ctx.plural_opponent_antecedent,
             // CR 603.7a + CR 109.4 (review R7-F5): a chunk parsed as part of a
->>>>>>> theirs
             // stamped delayed-trigger body inherits the stamp index, so a
             // leading "if" inside the body resolves against the same stamp
             // as a trailing guard. `None` for ordinary chunks (the temporal

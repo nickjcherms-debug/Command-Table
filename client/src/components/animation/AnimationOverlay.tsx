@@ -498,12 +498,8 @@ export function AnimationOverlay({ containerRef }: AnimationOverlayProps) {
       snapshotSeq: activeStep?.snapshotSeq ?? 0,
       pace: speedMultiplier,
       vfxQuality,
-<<<<<<< ours
-      reduceMotion,
-      attackAnimations,
-=======
       reduceMotion: reduceMotion || liveReducedMotion,
->>>>>>> theirs
+      attackAnimations,
       classic: classicPresenter,
       cardVfx: cardVfxPresenter,
     }),
@@ -512,11 +508,8 @@ export function AnimationOverlay({ containerRef }: AnimationOverlayProps) {
       speedMultiplier,
       vfxQuality,
       reduceMotion,
-<<<<<<< ours
       attackAnimations,
-=======
       liveReducedMotion,
->>>>>>> theirs
       classicPresenter,
       cardVfxPresenter,
     ],

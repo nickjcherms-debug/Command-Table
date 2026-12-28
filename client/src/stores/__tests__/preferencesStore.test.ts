@@ -22,11 +22,7 @@ describe("preferencesStore", () => {
       await store.persist.rehydrate();
       expect(store.getState()).toMatchObject({ defaultSleeve: { pattern: "Orbit", color: "#1b183e" }, showOpponentsSleeves: false });
 
-<<<<<<< ours
-      expect(saved.version).toBe(46);
-=======
-      expect(saved.version).toBe(43);
->>>>>>> theirs
+      expect(saved.version).toBe(47);
       localStorage.setItem(key, JSON.stringify({ version: 41, state: { defaultSleeve: "moss" } }));
       await store.persist.rehydrate();
       expect(store.getState().defaultSleeve).toEqual({ pattern: "Panel", color: "#213626" });

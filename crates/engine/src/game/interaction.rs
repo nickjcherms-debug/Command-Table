@@ -1915,17 +1915,8 @@ fn target_sequence_projection(
             legal_new_targets,
             ..
         } => {
-<<<<<<< ours
-            let keep = match scope {
-                crate::types::game_state::RetargetScope::All => current_targets.clone(),
-                _ => Vec::new(),
-            };
-            let (candidates, count) = match scope {
-                // CR 115.7a + INVARIANT SC (nickjcherms-debug/Command-Table#8355 round-8 review
-=======
             let (candidates, count, keep, action) = match scope {
                 // CR 115.7a + INVARIANT SC (nickjcherms-debug/Command-Table#8355 round-8 review
->>>>>>> theirs
                 // finding MED-2): admission for a `Single` submission is
                 // `slot_pools[0]` (`engine::apply_retarget`'s `pool_for(0)`),
                 // not the flat union — offering the union here can project a

@@ -1010,11 +1010,7 @@ pub(crate) fn eliminate_players(
         })
         .flatten();
 
-<<<<<<< ours
-    // CR 800.4a + CR 725.4 (review R7-F3): the designation holder AT DEPARTURE,
-=======
     // CR 800.4a + CR 726.4 (review R7-F3): the designation holder AT DEPARTURE,
->>>>>>> theirs
     // captured before any `do_eliminate` runs succession. The control-effect
     // prune below judges a designation-anchored transient by the recipient it
     // was actually giving control to — reading the live designation after
@@ -3708,11 +3704,7 @@ fn end_control_effects_for_leaving_players(
             && e.modifications
                 .iter()
                 .any(|m| matches!(m, ContinuousModification::ChangeController));
-<<<<<<< ours
-        // CR 800.4a + CR 611.2a + CR 725.5 (review R7-F3): a
-=======
         // CR 800.4a + CR 611.2a + CR 726.5 (review R7-F3): a
->>>>>>> theirs
         // designation-anchored TCE gives control to the LIVE holder (the layer
         // arm reads the designation, never `e.controller`), so departure
         // treatment keys on the holder AT DEPARTURE (captured before

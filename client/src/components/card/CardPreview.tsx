@@ -605,23 +605,14 @@ function CardPreviewInner({
   const ownerLookup = objectId !== undefined && obj ? cardImageLookup(obj) : undefined;
   const ownerPrinting = ownerLookup?.ownerPrinting;
   const ownerPrintedRef = ownerLookup ? ownerPrintedRefOf(ownerLookup) : undefined;
-<<<<<<< ours
   // In-game reports need a live, participating game (spectators don't report);
   // outside a game (`obj == null`: card viewer, deck builder) the report carries
   // only the card.
-  const gameId = useGameStore((s) => s.gameId);
-  const gameMode = useGameStore((s) => s.gameMode);
-=======
-  // `card_report` context needs a live, participating game: `obj == null` (deck
-  // builder) has no zone and a possibly-stale `gameMode`, `gameId == null` means
-  // no game at all, and spectators don't report — building no context in these
-  // cases keeps both the event and the button's wrapper elements out entirely.
   const gameReads = useRetainedWhileStale(
     useLivePreviewGameReads(obj, obj?.back_face?.mana_cost),
     inObjectsGame,
   );
   const { gameId, gameMode } = gameReads;
->>>>>>> theirs
 
   // Auto-derive back face name from " // " separator when not explicitly provided
   // (e.g., deck builder passes "Delver of Secrets // Insectile Aberration" as cardName)
@@ -1070,14 +1061,9 @@ function CardPreviewInner({
 
   // Identity + parse counts for the "report this card" button, carrying the
   // DISPLAYED face (back face under Ctrl) so the report matches what the player
-<<<<<<< ours
-  // sees. Outside a game it is a "viewer" report of the card alone. On mobile `showOtherFace` is
-=======
-  // sees. Undefined outside the current participating game (`obj == null`,
-  // `gameId == null`, spectate, or a closing preview whose game was replaced:
-  // its retained card would pair with the new game's turn and mode), so the
-  // button never renders in the deck builder. On mobile `showOtherFace` is
->>>>>>> theirs
+  // sees. Outside a game it is a "viewer" report of the card alone. A closing
+  // preview whose game was replaced carries no game context: its retained card
+  // would pair with the new game's turn and mode. On mobile `showOtherFace` is
   // always false, so this resolves to the front face there.
   // No front-face fallback for the counts: if the back face's parse details
   // haven't loaded, 0/0 ("no parse data") is honest — front-face counts under a
@@ -1768,17 +1754,11 @@ function MobilePreviewOverlay({
    *  preview's own art loaded; the full modal layout shows it as a pill. */
   reloadOtherSurfaces?: () => void;
   onDismiss: () => void;
-<<<<<<< ours
-  layout?: "modal" | "compact";
-  /** Report context (in game, or the card alone in the viewer). Only the full modal
-   *  layout hosts the button — the compact peek dismisses on any tap. */
-=======
   layout?: "modal" | "compact" | "passive";
   /** Turns the card over. Shown as a button beside the card, never over it. */
   onSwitchFace?: () => void;
-  /** In-game report context; absent in the deck builder. Only the full modal
-   *  layout hosts the button. */
->>>>>>> theirs
+  /** Report context (in game, or the card alone in the viewer). Only the full
+   *  modal layout hosts the button. */
   report?: CardReportContext;
 }) {
   const { t } = useTranslation("game");

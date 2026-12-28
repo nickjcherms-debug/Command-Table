@@ -122769,13 +122769,6 @@ fn die_exile_rider_carries_the_subjects_card_type_noun() {
     );
 }
 
-<<<<<<< ours
-/// #10965: the damage can target anything, but the rider needs actual damage.
-#[test]
-fn die_exile_rider_after_single_target_damage_tracks_damage() {
-    use crate::types::identifiers::TrackedSetId;
-
-=======
 #[test]
 fn single_target_die_exile_distinguishes_delivery_from_declared_target() {
     for (oracle, expected) in [
@@ -122802,37 +122795,10 @@ fn single_target_die_exile_distinguishes_delivery_from_declared_target() {
 // rider. Anger of the Gods is the nearest printed card (without the override).
 #[test]
 fn die_exile_rider_after_cast_variant_instead_keeps_tracked_set_binding() {
->>>>>>> theirs
     let def = parse_effect_chain(
         "~ deals 3 damage to each creature. If its surge cost was paid, instead ~ deals 4 damage to each creature. If a creature dealt damage this way would die this turn, exile it instead.",
         AbilityKind::Spell,
     );
-<<<<<<< ours
-    assert!(
-        matches!(
-            &*def.effect,
-            Effect::DealDamage {
-                target: TargetFilter::Any,
-                ..
-            }
-        ),
-        "head must be DealDamage, got {:?}",
-        def.effect
-    );
-    let rider = def.sub_ability.as_ref().expect("die-exile rider");
-    assert!(
-        matches!(
-            &*rider.effect,
-            Effect::AddTargetReplacement {
-                target: TargetFilter::TrackedSet {
-                    id: TrackedSetId(0)
-                },
-                ..
-            }
-        ),
-        "expected actual damage recipients, got {:?}",
-        rider.effect
-=======
     assert!(matches!(
         *def.effect,
         Effect::DamageAll {
@@ -122879,7 +122845,6 @@ fn compound_damage_keeps_its_binding_and_a_creature_source_reads_recipients() {
         &[],
         &["Creature".into()],
         &["Time Lord".into(), "Doctor".into()],
->>>>>>> theirs
     );
     let spike_damage = spike
         .abilities

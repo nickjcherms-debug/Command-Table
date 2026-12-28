@@ -495,6 +495,13 @@
       "coreVisuals": "Reverso de carta y símbolos de maná",
       "nativeEngine": "Motor nativo"
     },
+    "capabilityStates": {
+      "ready": "Listo",
+      "not-ready": "No listo",
+      "reload-required": "Debe recargarse",
+      "not-applicable": "No aplicable",
+      "not-installed": "No instalado"
+    },
     "nativeEngineFailures": {
       "download": "La descarga no terminó. Comprueba tu conexión y vuelve a preparar.",
       "manifest": "No se encontró un servidor para esta versión o no se pudo leer su información.",
@@ -503,13 +510,6 @@
       "spawn": "No se pudo iniciar el servidor local.",
       "health": "El servidor local no respondió o todavía se está ejecutando otra versión. Reinicia la aplicación y vuelve a preparar.",
       "other": "No se pudo preparar el motor nativo."
-    },
-    "capabilityStates": {
-      "ready": "Listo",
-      "not-ready": "No listo",
-      "reload-required": "Debe recargarse",
-      "not-applicable": "No aplicable",
-      "not-installed": "No instalado"
     }
   },
   "artChain": {
@@ -546,12 +546,6 @@
     "modelId": "ID del modelo",
     "customModel": "Personalizado…",
     "modelPlaceholder": "ID del modelo (p. ej. gpt-5, claude-sonnet-5)",
-    "maxOutputTokens": {
-      "label": "Máximo de tokens de salida",
-      "defaultHint": "Deja el campo en blanco para usar el valor predeterminado ({{limit}}).",
-      "hint": "El razonamiento consume tokens. Si el límite es demasiado bajo, el modelo puede quedarse sin tokens antes de responder y la IA integrada toma el relevo. Un límite más alto ayuda a los modelos que razonan más, pero las respuestas pueden tardar más, costar más y superar el tiempo de espera. Prueba con 8192. Recomendamos no superar los 16000.",
-      "invalid": "Introduce un número entero entre 1 y {{max}} o deja el campo en blanco."
-    },
     "endpoint": "Endpoint",
     "endpointPlaceholder": "https://tu-servidor/v1",
     "jevEndpointPlaceholder": "Por defecto, tu servidor multijugador",
@@ -596,15 +590,20 @@
       "timedOut": "El endpoint no respondió a tiempo.",
       "unreachable": "No se pudo contactar con el endpoint. Comprueba la URL y que el proveedor permita peticiones desde el navegador.",
       "oversized": "El endpoint devolvió muchos más datos de los que cabe esperar de una respuesta de chat."
+    },
+    "maxOutputTokens": {
+      "label": "Máximo de tokens de salida",
+      "defaultHint": "Deja el campo en blanco para usar el valor predeterminado ({{limit}}).",
+      "hint": "El razonamiento consume tokens. Si el límite es demasiado bajo, el modelo puede quedarse sin tokens antes de responder y la IA integrada toma el relevo. Un límite más alto ayuda a los modelos que razonan más, pero las respuestas pueden tardar más, costar más y superar el tiempo de espera. Prueba con 8192. Recomendamos no superar los 16000.",
+      "invalid": "Introduce un número entero entre 1 y {{max}} o deja el campo en blanco."
     }
   },
-<<<<<<< ours
   "groups": {
     "game": "Partida",
     "look": "Imagen y sonido",
     "ai": "IA",
     "account": "Cuenta y datos"
-=======
+  },
   "deckBuilder": {
     "saveFailed": "No se pudo guardar el diseño.",
     "title": "Constructor de mazos",
@@ -646,6 +645,5 @@
         "description": "La reserva como cuadrícula de cartas, con el mazo en un cajón inferior."
       }
     }
->>>>>>> theirs
   }
 }

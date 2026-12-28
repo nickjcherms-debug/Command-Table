@@ -2764,13 +2764,8 @@ mod tests {
         );
 
         let preview = preview_key("0123456789abcdef");
-<<<<<<< ours
-        let preview_fetch = |url: &str| match url {
-            "https://data.commandtable.win/desktop/preview-server.json" => {
-=======
         let preview_fetch = |url: &str, _: FetchKind| match url {
             "https://data.commandtable.win/desktop/preview-server.json" => {
->>>>>>> theirs
                 Ok(TEST_PREVIEW_MANIFEST.to_vec())
             }
             "https://data.commandtable.win/desktop/preview-server.json.minisig" => {

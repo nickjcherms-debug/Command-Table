@@ -495,6 +495,13 @@
       "coreVisuals": "Rewers karty i symbole many",
       "nativeEngine": "Silnik natywny"
     },
+    "capabilityStates": {
+      "ready": "Gotowe",
+      "not-ready": "Nie gotowe",
+      "reload-required": "Wymagane odświeżenie",
+      "not-applicable": "Nie dotyczy",
+      "not-installed": "Nie zainstalowano"
+    },
     "nativeEngineFailures": {
       "download": "Pobieranie nie zostało ukończone. Sprawdź połączenie i przygotuj ponownie.",
       "manifest": "Nie znaleziono serwera dla tej wersji lub nie można odczytać informacji o nim.",
@@ -503,13 +510,6 @@
       "spawn": "Nie można uruchomić lokalnego serwera.",
       "health": "Lokalny serwer nie odpowiedział lub nadal działa jego inna wersja. Uruchom ponownie aplikację, a następnie przygotuj ponownie.",
       "other": "Nie można przygotować silnika natywnego."
-    },
-    "capabilityStates": {
-      "ready": "Gotowe",
-      "not-ready": "Nie gotowe",
-      "reload-required": "Wymagane odświeżenie",
-      "not-applicable": "Nie dotyczy",
-      "not-installed": "Nie zainstalowano"
     }
   },
   "artChain": {
@@ -546,12 +546,6 @@
     "modelId": "Identyfikator modelu",
     "customModel": "Własny…",
     "modelPlaceholder": "Identyfikator modelu (np. gpt-5, claude-sonnet-5)",
-    "maxOutputTokens": {
-      "label": "Maksymalna liczba tokenów wyjściowych",
-      "defaultHint": "Zostaw pole puste, aby użyć wartości domyślnej ({{limit}}).",
-      "hint": "Rozumowanie zużywa tokeny. Jeśli limit jest zbyt niski, model może zużyć wszystkie tokeny przed udzieleniem odpowiedzi. Wtedy grę przejmuje wbudowana AI. Wyższy limit pomaga modelom, które długo rozumują, ale odpowiedzi mogą kosztować więcej i trwać dłużej, a nawet przekroczyć limit czasu. Wypróbuj 8192. Zalecamy nie przekraczać 16000.",
-      "invalid": "Wpisz liczbę całkowitą od 1 do {{max}} lub zostaw pole puste."
-    },
     "endpoint": "Endpoint",
     "endpointPlaceholder": "https://twoj-serwer/v1",
     "jevEndpointPlaceholder": "Domyślnie Twój serwer wieloosobowy",
@@ -596,15 +590,20 @@
       "timedOut": "Endpoint nie odpowiedział na czas.",
       "unreachable": "Nie udało się połączyć z endpointem. Sprawdź adres URL oraz to, czy dostawca zezwala na zapytania z przeglądarki.",
       "oversized": "Endpoint zwrócił znacznie więcej danych niż odpowiedź czatu."
+    },
+    "maxOutputTokens": {
+      "label": "Maksymalna liczba tokenów wyjściowych",
+      "defaultHint": "Zostaw pole puste, aby użyć wartości domyślnej ({{limit}}).",
+      "hint": "Rozumowanie zużywa tokeny. Jeśli limit jest zbyt niski, model może zużyć wszystkie tokeny przed udzieleniem odpowiedzi. Wtedy grę przejmuje wbudowana AI. Wyższy limit pomaga modelom, które długo rozumują, ale odpowiedzi mogą kosztować więcej i trwać dłużej, a nawet przekroczyć limit czasu. Wypróbuj 8192. Zalecamy nie przekraczać 16000.",
+      "invalid": "Wpisz liczbę całkowitą od 1 do {{max}} lub zostaw pole puste."
     }
   },
-<<<<<<< ours
   "groups": {
     "game": "Gra",
     "look": "Wygląd i dźwięk",
     "ai": "SI",
     "account": "Konto i dane"
-=======
+  },
   "deckBuilder": {
     "saveFailed": "Nie udało się zapisać układu.",
     "title": "Budowanie talii",
@@ -646,6 +645,5 @@
         "description": "Pula jako siatka kart, talia w szufladzie na dole."
       }
     }
->>>>>>> theirs
   }
 }

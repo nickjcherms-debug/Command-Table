@@ -461,11 +461,7 @@ export function PeekTab({
           ? undefined
           : { duration: 2.4, repeat: Infinity, ease: "easeInOut" }
       }
-<<<<<<< ours
-      className={`group absolute z-20 flex items-center justify-center rounded-[3px] border border-ember/50 bg-[#1b1229]/96 text-ember-text backdrop-blur-md transition-colors hover:border-ember hover:bg-ember/15 hover:text-white ${positionClass}`}
-=======
-      className={`${direction === "bottom" ? "phone-hit " : ""}group absolute z-20 flex items-center justify-center rounded-2xl border border-cyan-400/50 bg-[#0b1020]/96 text-cyan-200 backdrop-blur-md transition-colors hover:border-cyan-300 hover:bg-cyan-500/20 hover:text-white ${positionClass}${className ? ` ${className}` : ""}`}
->>>>>>> theirs
+      className={`${direction === "bottom" ? "phone-hit " : ""}group absolute z-20 flex items-center justify-center rounded-[3px] border border-ember/50 bg-[#1b1229]/96 text-ember-text backdrop-blur-md transition-colors hover:border-ember hover:bg-ember/15 hover:text-white ${positionClass}`}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

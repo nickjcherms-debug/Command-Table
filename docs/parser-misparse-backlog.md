@@ -41,11 +41,7 @@ The owner/phasing repairs in PR #10635 retain distinct binding authorities:
 - A target filter containing only properties is still constrained. Forge of Heroes retains both commander designation and entry-this-turn restrictions.
 - An untargeted Aura-host instruction remains a resolution-time attachment operand. Watery Grasp can shuffle its enchanted creature into that creature's owner's library after the host gains shroud; the activation does not announce the host as a target.
 
-<<<<<<< ours
-The full-Oracle controls establish these clauses, not complete support for every ability on those cards. Etrata's conditional game-loss clause remains a separate parser gap under [#10728](https://github.com/nickjcherms-debug/Command-Table/issues/10728); Forge of Heroes' conditional dual-counter tail remains unsupported under [#8112](https://github.com/nickjcherms-debug/Command-Table/issues/8112). Fblthp, Impossibly Lost is a gendered source-reference parsing control, not a claim that its trigger condition is supported.
-=======
 The full-Oracle controls establish these clauses, not complete support for every ability on those cards. Forge of Heroes' conditional dual-counter tail remains unsupported under [#8112](https://github.com/nickjcherms-debug/Command-Table/issues/8112). Fblthp, Impossibly Lost is a gendered source-reference parsing control, not a claim that its trigger condition is supported.
->>>>>>> theirs
 
 Mistcaller/Hallowed Moonlight entry-copy regressions additionally pin the selected copy across
 replacement-ordering pauses: Superior Spider-Man retains its selected graveyard card for the

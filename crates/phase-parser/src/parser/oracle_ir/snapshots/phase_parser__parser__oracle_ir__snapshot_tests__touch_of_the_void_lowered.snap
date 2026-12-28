@@ -75,12 +75,7 @@ expression: "&lowered"
             }
           },
           "target": {
-<<<<<<< ours
-            "type": "TrackedSet",
-            "id": 0
-=======
             "type": "PriorDamageRecipients"
->>>>>>> theirs
           }
         },
         "cost": null,

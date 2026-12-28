@@ -16,16 +16,9 @@
 //! into the graveyard at 0 loyalty rather than exiled. Underworld Fires' "a
 //! permanent dealt damage this way" has no such restriction.
 //!
-<<<<<<< ours
-//! The single-target sibling (Pillar of Flame, Demonfire, ...) installs its rider
-//! even when no damage was dealt: that is the separate nickjcherms-debug/Command-Table#10965 and is
-//! not covered here. Only its creature-noun gate is (Touch of the Void on a
-//! planeswalker).
-=======
 //! Targeted "dealt damage this way" riders likewise follow the actual recipients,
 //! not the announced target (nickjcherms-debug/Command-Table#10965). Prevention can leave no
 //! recipient, and redirection can change or split the recipients.
->>>>>>> theirs
 //!
 //! Flame Sweep covers mass damage that spares the caster's flyers.
 

@@ -5970,7 +5970,6 @@ impl GameObject {
     ///   prepared permanent's copy in exile as an explicit exception to
     ///   CR 704.5e; that copy is not a card and must not be counted, chosen or
     ///   moved as one.
-<<<<<<< ours
     /// - `Graveyard`: only objects represented by a card. A token sacrificed
     ///   or destroyed mid-resolution sits in the graveyard until the next
     ///   state-based-action check (CR 704.5d), and the rest of that resolution
@@ -5979,13 +5978,6 @@ impl GameObject {
     /// - `Library`, `Hand`: every object. CR 704.5d and CR 704.5e make a
     ///   transient non-card in these zones cease to exist at the next
     ///   state-based-action check.
-=======
-    /// - `Library`, `Hand`, `Graveyard`: every object. CR 704.5d and CR 704.5e
-    ///   make a token or a copy of a card in these zones cease to exist at the
-    ///   next state-based-action check; only exile holds a non-card across SBA
-    ///   checks (the CR 723.3c exception), so only exile is gated here, and a
-    ///   transient non-card in another zone stays in the population.
->>>>>>> theirs
     /// - `Battlefield`, `Stack`, `Command`: every object. These zones
     ///   legitimately hold non-card objects that their populations include —
     ///   tokens are permanents (CR 110.1, CR 111.1), copies of spells are
@@ -6471,20 +6463,12 @@ mod tests {
         assert!(!by_two_ogres.cast_payment_stamps_equivalent(&by_one_ogre));
     }
 
-<<<<<<< ours
-    /// CR 108.2 + CR 109.1 + CR 722.3c: `is_card_population_member` excludes
+    /// CR 108.2 + CR 109.1 + CR 723.3c: `is_card_population_member` excludes
     /// non-card objects (tokens, copies of cards) from the exile and graveyard
     /// card populations (CR 111.6: a token mid-resolution in a graveyard is no
     /// card); library and hand keep their full population (non-cards cease
     /// under CR 704.5d/704.5e; battlefield, stack and command legitimately hold
     /// tokens, spell copies and emblems).
-=======
-    /// CR 108.2 + CR 109.1 + CR 723.3c: `is_card_population_member` excludes
-    /// non-card objects (tokens, copies of cards) from the exile card
-    /// population only; every other zone keeps its full population (library,
-    /// hand and graveyard non-cards cease under CR 704.5d/704.5e; battlefield,
-    /// stack and command legitimately hold tokens, spell copies and emblems).
->>>>>>> theirs
     #[test]
     fn exile_card_population_member_truth_table() {
         let kinds: [(&str, bool, bool); 4] = [

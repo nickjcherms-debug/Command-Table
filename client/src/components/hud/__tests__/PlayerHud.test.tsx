@@ -159,15 +159,10 @@ describe("PlayerHud", () => {
     bar: { starting: 20, filled: 17, layer: 0, layer_filled: 0, surplus: 0 },
   };
 
-<<<<<<< ours
-  describe("life bar hide threshold (design note 2026-12-06)", () => {
-    // A desktop this short keeps the stacked plate, so no narrow width is needed.
-=======
   describe("life bar hide threshold (design note 2026-12-06)", () => {
     // The stacked plate draws the bar; a phone-width window keeps that plate,
     // and below desktop width the bar needs a tablet's height.
     const TABLET_HEIGHT = 700;
->>>>>>> theirs
     const originalHeight = window.innerHeight;
     const originalWidth = window.innerWidth;
     beforeEach(() => {
@@ -317,94 +312,8 @@ describe("PlayerHud", () => {
     // All eleven are there at once, each its own button: no mark or dialog to open first.
     const tiles = screen.getByTestId("bar-phase-tiles");
     expect(within(tiles).getAllByRole("button", { name: /^Phase stop:/ })).toHaveLength(11);
-<<<<<<< ours
-
-    const current = within(tiles).getByRole("button", { name: /First main phase/ });
-    expect(current).toHaveAttribute("data-phase-current", "true");
-    expect(current).toHaveTextContent("Main 1");
-    expect(current).toHaveClass("h-7");
-
-    // The turn-owner line is the bar's own block, and no step name lives on it.
-    // Whose turn it is lives in the turn status line, not on the bar.
-    expect(bar).not.toHaveTextContent("Your turn");
-    expect(bar).not.toHaveTextContent("Main 1 ·");
-    // The old floating row and its three groups are gone on the normal desktop.
-    expect(screen.queryByTestId("hud-phase-row")).toBeNull();
-  });
-
-  it("brings the badges back inline when a new board needs less room", () => {
-    const gameState = buildGameState();
-    gameState.players[0].speed = 3;
-    act(() => useGameStore.setState({ gameState }));
-    render(<PlayerHud />);
-    const bar = () => document.querySelector("[data-player-bar-layout]")!;
-    // Neither the tiles nor the trailing row fits until the badge is gone.
-    let crowded = true;
-    const scrollWidth = vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockImplementation(function (this: HTMLElement) {
-      return crowded && this.matches("[data-hud-bar-content], [data-hud-bar-trailing]") ? 300 : 0;
-    });
-    const clientWidth = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(200);
-    act(() => useGameStore.setState({ gameState: { ...gameState } }));
-    act(() => {
-      window.dispatchEvent(new Event("resize"));
-    });
-    expect(bar()).toHaveAttribute("data-player-bar-layout", "collapsed");
-
-    // A new board while the popover is open must not close it.
-    const more = screen.getByRole("button", { name: "Show more bar details" });
-    fireEvent.click(more);
-    act(() => useGameStore.setState({ gameState: { ...gameState } }));
-    expect(screen.getByLabelText("Speed 3")).toBeInTheDocument();
-    fireEvent.click(more);
-    expect(bar()).toHaveAttribute("data-player-bar-layout", "collapsed");
-
-    // The badge goes with no resize and no popover.
-    crowded = false;
-    const players = gameState.players.map((player, seat) => (seat === 0 ? { ...player, speed: 0 } : player));
-    act(() => useGameStore.setState({ gameState: { ...gameState, players } }));
-    expect(bar()).toHaveAttribute("data-player-bar-layout", "full");
-    scrollWidth.mockRestore();
-    clientWidth.mockRestore();
-  });
-
-  it("recovers after a resize takes the open details popover away", () => {
-    const gameState = buildGameState();
-    gameState.players[0].speed = 3;
-    act(() => useGameStore.setState({ gameState }));
-    render(<PlayerHud />);
-    const bar = () => document.querySelector("[data-player-bar-layout]")!;
-    let crowded = true;
-    const scrollWidth = vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockImplementation(function (this: HTMLElement) {
-      return crowded && this.matches("[data-hud-bar-content], [data-hud-bar-trailing]") ? 300 : 0;
-    });
-    const clientWidth = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(200);
-    const resize = () => act(() => {
-      window.dispatchEvent(new Event("resize"));
-    });
-    resize();
-    fireEvent.click(screen.getByRole("button", { name: "Show more bar details" }));
-    expect(screen.getByRole("menu")).toBeInTheDocument();
-
-    // Widened with the popover open: the panel goes with its trigger.
-    crowded = false;
-    resize();
-    expect(bar()).toHaveAttribute("data-player-bar-layout", "full");
-    expect(screen.queryByRole("menu")).toBeNull();
-
-    // Collapsed again, and the badge goes with no resize: the bar still widens.
-    crowded = true;
-    resize();
-    expect(bar()).toHaveAttribute("data-player-bar-layout", "collapsed");
-    crowded = false;
-    const players = gameState.players.map((player, seat) => (seat === 0 ? { ...player, speed: 0 } : player));
-    act(() => useGameStore.setState({ gameState: { ...gameState, players } }));
-    expect(bar()).toHaveAttribute("data-player-bar-layout", "full");
-    scrollWidth.mockRestore();
-    clientWidth.mockRestore();
-=======
     expect(document.querySelector('[data-hud-plate] [data-life-pop-host="0"]')).not.toBeNull();
     Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
->>>>>>> theirs
   });
 
   it("floats life changes from the docked bar's own number", () => {
@@ -412,73 +321,6 @@ describe("PlayerHud", () => {
     expect(document.querySelector('[data-hud-plate] [data-life-pop-host="0"]')).not.toBeNull();
   });
 
-<<<<<<< ours
-  it("gives the phase tiles' room back first, then moves the badges into the bar popover", () => {
-    const gameState = buildGameState();
-    gameState.players[0].speed = 3;
-    act(() => useGameStore.setState({ gameState }));
-    render(<PlayerHud />);
-    expect(screen.getByLabelText("Speed 3")).toBeInTheDocument();
-
-    // happy-dom lays nothing out, so stand in for a slot narrower than the row
-    // the bar can render. A resize is the input that resets the measured ladder,
-    // exactly as a window resize or a log toggle would. The row's overflow
-    // depends on the chosen arrangement, like the real one: the tiles do not
-    // fit, the current step alone does.
-    const content = document.querySelector<HTMLElement>("[data-hud-bar-content]");
-    expect(content).not.toBeNull();
-    Object.defineProperty(content!, "clientWidth", { configurable: true, value: 206 });
-    Object.defineProperty(content!, "scrollWidth", {
-      configurable: true,
-      get: () => (document.querySelector('[data-player-bar-layout="full"]') ? 300 : 180),
-    });
-    act(() => {
-      window.dispatchEvent(new Event("resize"));
-    });
-
-    // The tiles cannot all fit, but the row still can: the current step alone
-    // stays, and the badges stay inline.
-    expect(document.querySelector("[data-player-bar-layout]")).toHaveAttribute(
-      "data-player-bar-layout",
-      "compact",
-    );
-    expect(screen.getByLabelText("Speed 3")).toBeInTheDocument();
-
-    // Now the trailing row itself cannot fit either: it moves into the popover
-    // rather than being clipped away.
-    const trailing = document.querySelector<HTMLElement>("[data-hud-bar-trailing]");
-    expect(trailing).not.toBeNull();
-    Object.defineProperty(trailing!, "clientWidth", { configurable: true, value: 40 });
-    Object.defineProperty(trailing!, "scrollWidth", { configurable: true, value: 160 });
-    act(() => useGameStore.setState({ gameState: { ...gameState } }));
-
-    expect(document.querySelector("[data-player-bar-layout]")).toHaveAttribute(
-      "data-player-bar-layout",
-      "collapsed",
-    );
-    expect(screen.queryByLabelText("Speed 3")).toBeNull();
-
-    fireEvent.click(screen.getByRole("button", { name: "Show more bar details" }));
-    expect(screen.getByLabelText("Speed 3")).toBeInTheDocument();
-    // The phase stops travel with it, so no stop became unreachable.
-    expect(
-      within(screen.getByTestId("bar-phase-stops")).getAllByRole("button", {
-        name: /^Phase stop:/,
-      }),
-    ).toHaveLength(11);
-  });
-
-  it("fills the turn owner's identity block with the seat colour on their own turn", () => {
-    useGameStore.setState({ gameState: buildGameState({ active_player: 0, derived: { turn: { owner: { type: "Individual", data: 0 } } } }) });
-    render(<PlayerHud />);
-
-    const identity = document.querySelector<HTMLElement>("[data-hud-target]");
-    expect(identity).toHaveAttribute("data-turn-active", "true");
-    // The plate's own text is forced light so the seat colour never hides the life.
-    expect(identity?.style.color).not.toBe("");
-    // Whose turn it is is named once, in the turn status line, not on the bar.
-    expect(screen.queryByTestId("bar-turn-owner")).toBeNull();
-=======
   it("does not fold the row for where its items are drawn mid-movement", () => {
     Object.assign(HTMLElement.prototype, { getAnimations: () => [{ cancel: () => {} }] });
     const scrollWidth = vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(1000);
@@ -491,7 +333,6 @@ describe("PlayerHud", () => {
       clientWidth.mockRestore();
       Reflect.deleteProperty(HTMLElement.prototype, "getAnimations");
     }
->>>>>>> theirs
   });
 
   it("hides local zero poison counters", () => {

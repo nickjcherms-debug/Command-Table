@@ -11,14 +11,10 @@ import type { GameFormat } from "../../adapter/types";
 import { DeckCardContextMenu } from "./DeckCardContextMenu";
 import { PrintingPickerModal } from "./PrintingPickerModal";
 import { mouseHoverPreview, type CardHoverHandler } from "./hoverPreview";
-<<<<<<< ours
-import { boardSectionFor, boardSectionOrder, commanderRowKey, deckCardSelectionKey, isCurrentDeckCardTarget, type BoardGroupMode, type BoardSection, type CommanderTarget, groupAccent, printingLabel, repeatedEntryNames, useDeckCardMenuTrigger, useDeckEntryPrinting, useHasAlternatePrintings, type ChangeDeckCardPrinting, type DeckCardTarget, type DeckGroup, type GroupAccent } from "./deckGrouping";
+import { boardSectionFor, boardSectionOrder, commanderRowKey, deckCardSelectionKey, isCurrentDeckCardTarget, type BoardGroupMode, type BoardSection, type CommanderTarget, groupAccent, printingLabel, repeatedEntryNames, useCardOracleId, useDeckCardMenuTrigger, useDeckEntryPrinting, useHasAlternatePrintings, type ChangeDeckCardPrinting, type DeckCardTarget, type DeckGroup, type GroupAccent } from "./deckGrouping";
 import { EMPTY_ORGANIZER, type DeckCardMeta, type DeckOrganizer } from "../../services/deckOrganizer";
 import { hasDragPayload, readDragPayload, writeDragPayload, type DeckDragPayload, type DeckDropTarget } from "./deckDragData";
 import { CardMetaBadges } from "./CardMetaBadges";
-=======
-import { commanderRowKey, isCurrentDeckCardTarget, type CommanderTarget, groupAccent, groupKey, groupRank, printingLabel, repeatedEntryNames, useCardOracleId, useDeckCardMenuTrigger, useDeckEntryPrinting, useHasAlternatePrintings, type ChangeDeckCardPrinting, type DeckCardTarget, type DeckGroup, type GroupMode } from "./deckGrouping";
->>>>>>> theirs
 import { isMaybeboardPolicy, useSideboardPolicy } from "./useSideboardPolicy";
 import { useCollapsedSections } from "./deckBuilderPrefs";
 
