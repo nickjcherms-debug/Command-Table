@@ -9583,9 +9583,6 @@ fn parse_cant_block_object_predicate(input: &str) -> OracleResult<'_, TargetFilt
     .parse(input)
 }
 
-<<<<<<< ours
-/// Parse restriction predicates into one or more `StaticMode` variants.
-/// Handles simple ("can't block") and compound ("can't attack or block") patterns.
 /// "~ this turn" / "this creature this turn" — the object of a "can't block"
 /// restriction that names the source attacker for the rest of the turn.
 fn parse_this_creature_this_turn(input: &str) -> OracleResult<'_, Option<Duration>> {
@@ -9597,31 +9594,11 @@ fn parse_this_creature_this_turn(input: &str) -> OracleResult<'_, Option<Duratio
         .parse(input)
 }
 
-pub(crate) fn parse_restriction_modes(lower: &str) -> Option<Vec<StaticMode>> {
-    // Negation prefix × verb-phrase-list grammar (CLAUDE.md "Compose nom
-    // combinators, don't enumerate permutations"): "can't"/"cannot" applies
-    // once and distributes over a comma/or-separated list of
-    // [`parse_restriction_list_atom`]s, covering every compound wording
-    // without enumerating the cross-product. Parameterized forms that carry
-    // a trailing filter ("… except by <filter>", "… by <filter>") fail the
-    // all_consuming list and fall through to their dedicated arms below.
-    if let Ok((_, atom_modes)) = all_consuming(preceded(
-        (
-            alt((tag::<_, _, OracleError<'_>>("can't"), tag("cannot"))),
-            tag(" "),
-        ),
-        // A static line's terminal period can reach here (the predicate keeps it
-        // when no trailing duration strips it), so absorb an optional trailing
-        // "." in the combinator before `all_consuming`'s eof rather than trimming
-        // the input — mirroring the dedicated `can't be regenerated` arm below.
-        terminated(
-=======
 /// The negation applies to the entire comma/or-separated list.
 fn parse_bare_restriction_modes(input: &str) -> OracleResult<'_, Vec<StaticMode>> {
     map(
         preceded(
             alt((tag("can't "), tag("cannot "))),
->>>>>>> theirs
             separated_list1(
                 alt((tag(", or "), tag(", "), tag(" or "))),
                 parse_restriction_list_atom,

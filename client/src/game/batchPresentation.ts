@@ -1,5 +1,6 @@
 import type { GameEvent } from "../adapter/types";
 import { flashCompletedScry, flashInGameRolls } from "./diceContest";
+import { flashManaActivations } from "./manaFlash";
 import { flashUnActionEvents } from "./unActions";
 
 /** The engine batches already presented, by the object that carries each one. */
@@ -23,4 +24,5 @@ export function presentBatchOnce(batch: object, events: GameEvent[]): void {
   flashInGameRolls(events);
   flashCompletedScry(events);
   flashUnActionEvents(events);
+  flashManaActivations(events);
 }

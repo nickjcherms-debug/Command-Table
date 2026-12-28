@@ -701,11 +701,8 @@ mod planet_station_thresholds;
 mod play_card_during_resolution;
 mod play_with_fire_damage_scry;
 mod player_action_recording_after_choice;
-<<<<<<< ours
-mod player_copies_spell_trigger;
-=======
 mod player_cant_follow_up;
->>>>>>> theirs
+mod player_copies_spell_trigger;
 mod player_hexproof_shroud_grants;
 mod player_leaves_game_ltb_triggers;
 mod player_lost_reasons;
@@ -732,13 +729,10 @@ mod predators_hour_quoted_duration;
 mod prepared_effect_condition_exact_source;
 mod prepared_linked_copy_sba;
 mod prepared_state_serde;
-<<<<<<< ours
 mod prevent_damage_source_group;
-mod prevented_this_way_scalar_rider;
-=======
 mod prevented_damage_hits;
 mod prevented_source_color_riders;
->>>>>>> theirs
+mod prevented_this_way_scalar_rider;
 mod priest_of_forgotten_gods_each_target_player;
 mod priest_of_the_crossing_died_under_control;
 mod printed_ability_order;

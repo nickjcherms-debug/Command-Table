@@ -271,12 +271,8 @@ export function PreferencesModal({
   const setCollapseSupport = usePreferencesStore((s) => s.setCollapseSupport);
   const setMultiplayerBoardLayout = usePreferencesStore((s) => s.setMultiplayerBoardLayout);
   const setSpellPaymentMode = usePreferencesStore((s) => s.setSpellPaymentMode);
-<<<<<<< ours
-  const setPriorityPassingMode = usePreferencesStore((s) => s.setPriorityPassingMode);
   const phaseStopCount = usePreferencesStore((s) => s.phaseStops.length);
   const setPhaseStops = usePreferencesStore((s) => s.setPhaseStops);
-=======
->>>>>>> theirs
   const setExperimentalTournamentsEnabled = usePreferencesStore((s) => s.setExperimentalTournamentsEnabled);
   const setBoardBackground = usePreferencesStore((s) => s.setBoardBackground);
   const customBackgroundUrl = usePreferencesStore((s) => s.customBackgroundUrl);
@@ -982,11 +978,8 @@ export function PreferencesModal({
                 </SettingsSection>
               )}
 
-<<<<<<< ours
-              {showTab("combat") && (
-=======
               {/* Beside the draft preview settings: how the Limited deck builder lays out. */}
-              {activeTab === "visual" && (
+              {showTab("visual") && (
                 <div
                   ref={deckBuilderRef}
                   data-settings-section="deck-builder"
@@ -1000,8 +993,7 @@ export function PreferencesModal({
                 </div>
               )}
 
-              {activeTab === "combat" && (
->>>>>>> theirs
+              {showTab("combat") && (
                 <PacingSection
                   animationSpeedMultiplier={animationSpeedMultiplier}
                   setAnimationSpeedMultiplier={setAnimationSpeedMultiplier}

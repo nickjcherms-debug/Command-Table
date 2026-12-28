@@ -74,7 +74,6 @@
     "unavailable": "此版本不提供分级估算。",
     "axis": {
       "gameChangers": "改变局势牌",
-      "permanentFastMana": "永久物快速法术力",
       "massLandDenial": "大规模地牌破坏",
       "extraTurns": "额外回合",
       "efficientTutors": "高效搜寻",
@@ -432,7 +431,6 @@
     "undeclared": "未回答",
     "noneIntended": "无意使用",
     "intended": "有意使用"
-<<<<<<< ours
   },
   "organizer": {
     "add": "添加",
@@ -604,7 +602,5 @@
     },
     "clearRecent": "全部清除",
     "removeNamed": "移除 {{name}}"
-=======
->>>>>>> theirs
   }
 }

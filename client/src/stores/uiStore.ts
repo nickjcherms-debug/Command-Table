@@ -41,13 +41,10 @@ function selectAttackers(state: { attackTargetDraft: AttackTargetDraft | null },
   return { selectedAttackers, attackTargetDraft: { ...draft, assignments: new Map(kept) } };
 }
 export type PreviewPlacement = "cursor" | "side";
-<<<<<<< ours
 /** The game menu drawer's sections. */
 export type GameMenuTab = "view" | "tools" | "game";
 export const GAME_MENU_TABS: readonly GameMenuTab[] = ["view", "tools", "game"];
-=======
 type PreviewInput = "touch" | "other";
->>>>>>> theirs
 /** Where a preview was opened, for a surface that must close only its own. */
 export type PreviewSource = "playerHand" | "stack" | "pointerHover";
 export type DebugContextMenuSurface =

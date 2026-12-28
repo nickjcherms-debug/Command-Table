@@ -11,7 +11,6 @@ import type { CardSearchFilters } from "./CardSearch";
 import { hasSearchCriteria } from "./searchFilters";
 import { CardGrid } from "./CardGrid";
 import { DeckStack } from "./DeckStack";
-<<<<<<< ours
 import { deckEntryKey, type DeckEntry, type FinishIntent } from "../../services/deckParser";
 import {
   addCategory,
@@ -34,11 +33,7 @@ import { BracketEstimateChip, ManualBracketChip } from "./BracketEstimateChip";
 import { ACTIVE_DECK_KEY } from "../../constants/storage";
 import type { DeckDragPayload, DeckDropTarget } from "./deckDragData";
 import { isMaybeboardPolicy, useSideboardPolicy } from "./useSideboardPolicy";
-import { deckCardSelectionKey, useDeckEntryPrinting, useHasAlternatePrintings, type BoardGroupMode, type DeckCardTarget } from "./deckGrouping";
-=======
-import type { DeckEntry } from "../../services/deckParser";
-import { useCardOracleId, useDeckEntryPrinting, useHasAlternatePrintings, type DeckCardTarget } from "./deckGrouping";
->>>>>>> theirs
+import { deckCardSelectionKey, useCardOracleId, useDeckEntryPrinting, useHasAlternatePrintings, type BoardGroupMode, type DeckCardTarget } from "./deckGrouping";
 import { DeckList } from "./DeckList";
 import { ExportDeckControl } from "./ExportDeckControl";
 import { SupplementaryDeckEditor } from "./SupplementaryDeckEditor";
@@ -434,6 +429,7 @@ export function DeckBuilder({
   useEffect(() => {
     if (details && !detailsTarget) setDetails(null);
   }, [details, detailsTarget]);
+  const detailsOracleId = useCardOracleId(detailsTarget?.entry.name ?? null);
 
   const openDetails = useCallback((target: DeckCardTarget) => {
     setDetails(target.section === "commander"
@@ -1096,7 +1092,7 @@ export function DeckBuilder({
       {detailsTarget && !listPickerCard && (() => {
         const target = detailsTarget;
         const { entry } = target;
-        const oracleId = resolveOracleIdSync(entry.name);
+        const oracleId = detailsOracleId;
         return (
           <CardDetailsModal
             target={target}

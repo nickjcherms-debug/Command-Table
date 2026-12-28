@@ -1,10 +1,5 @@
-<<<<<<< ours
-//! Mass counter removal (`Effect::RemoveCounter { scope: EffectScope::All }`,
-//! nickjcherms-debug/Command-Table#9899): "remove all counters from all permanents" (Aether
-=======
 //! Mass counter removal (`Effect::RemoveCounter { scope: engine::types::ability::CounterRemovalScope::All }`,
 //! nickjcherms-debug/Command-Table#9899): "remove all counters from all permanents" (Aether
->>>>>>> theirs
 //! Snap), "remove all fate counters from all permanents" (Oblivion Stone),
 //! "remove all gold counters from all creatures" (Aurification), "remove two
 //! loyalty counters from each planeswalker" (Pestilent Haze) and "remove a

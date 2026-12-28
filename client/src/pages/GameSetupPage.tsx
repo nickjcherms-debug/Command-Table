@@ -310,12 +310,8 @@ export function GameSetupPage() {
     if (!activeDeckName && !suppliesDeck) return;
     if (!pile.legal) return;
     if (activeDeckName && !isRandomDeckSelection(activeDeckName)) void withSavedDeckLibraryOrSkip((txn) => touchDeckPlayed(txn, activeDeckName), "run-unguarded");
-<<<<<<< ours
     // Fixed-deck formats play a supplied deck, not the saved one.
     noteDeckLaunch(suppliesDeck ? null : activeDeckName);
-    const gameId = crypto.randomUUID();
-=======
->>>>>>> theirs
     // Snapshot the per-seat AI config from preferences into the active-game
     // record. `AiOpponentConfig`'s `ensureAiSeatCount` effect normally syncs
     // the seat list before the user can click Start, but we re-invoke it
@@ -761,54 +757,6 @@ export function GameSetupPage() {
                     </button>
                   </div>
 
-<<<<<<< ours
-=======
-                  {/* CR 733.2a: combo (infinite-loop) detector opt-in, immutable once
-                      the game starts. Offered at every player count (Commander infinites). */}
-                  <label className="flex flex-col gap-1">
-                    <span className="text-xs text-slate-400" title={t("common:comboDetector.title")}>
-                      {t("common:comboDetector.label")}
-                    </span>
-                    <div className="grid grid-cols-3 gap-1 rounded-[10px] border border-gray-700 bg-gray-950/70 p-1">
-                      <button
-                        type="button"
-                        onClick={() => setLoopDetection({ type: "Off" })}
-                        className={`rounded-[7px] px-3 py-1.5 text-xs font-medium transition-colors ${
-                          loopDetection.type === "Off"
-                            ? "bg-indigo-600 text-white"
-                            : "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-200"
-                        }`}
-                      >
-                        {t("common:comboDetector.off")}
-                      </button>
-                      <button
-                        type="button"
-                        title={t("common:comboDetector.interactiveTitle")}
-                        onClick={() => setLoopDetection({ type: "Interactive" })}
-                        className={`rounded-[7px] px-3 py-1.5 text-xs font-medium transition-colors ${
-                          loopDetection.type === "Interactive"
-                            ? "bg-indigo-600 text-white"
-                            : "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-200"
-                        }`}
-                      >
-                        {t("common:comboDetector.interactive")}
-                      </button>
-                      <button
-                        type="button"
-                        title={t("common:comboDetector.tournamentTitle")}
-                        onClick={() => setLoopDetection({ type: "Tournament" })}
-                        className={`rounded-[7px] px-3 py-1.5 text-xs font-medium transition-colors ${
-                          loopDetection.type === "Tournament"
-                            ? "bg-indigo-600 text-white"
-                            : "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-200"
-                        }`}
-                      >
-                        {t("common:comboDetector.tournament")}
-                      </button>
-                    </div>
-                  </label>
-
->>>>>>> theirs
                   <label className="flex flex-col gap-1">
                     <span className="text-xs text-slate-400">{t("gameSetup.config.whoGoesFirst")}</span>
                     <div className="grid grid-cols-3 gap-1 rounded-[10px] border border-gray-700 bg-gray-950/70 p-1">
@@ -864,7 +812,7 @@ export function GameSetupPage() {
                       <span className="text-xs text-slate-400" title={t("common:comboDetector.title")}>
                         {t("common:comboDetector.label")}
                       </span>
-                      <div className="grid grid-cols-2 gap-1 rounded-[10px] border border-gray-700 bg-gray-950/70 p-1">
+                      <div className="grid grid-cols-3 gap-1 rounded-[10px] border border-gray-700 bg-gray-950/70 p-1">
                         <button
                           type="button"
                           onClick={() => setLoopDetection({ type: "Off" })}
@@ -886,6 +834,18 @@ export function GameSetupPage() {
                           }`}
                         >
                           {t("common:comboDetector.interactive")}
+                        </button>
+                        <button
+                          type="button"
+                          title={t("common:comboDetector.tournamentTitle")}
+                          onClick={() => setLoopDetection({ type: "Tournament" })}
+                          className={`rounded-[7px] px-3 py-1.5 text-xs font-medium transition-colors ${
+                            loopDetection.type === "Tournament"
+                              ? "bg-indigo-600 text-white"
+                              : "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-200"
+                          }`}
+                        >
+                          {t("common:comboDetector.tournament")}
                         </button>
                       </div>
                     </label>

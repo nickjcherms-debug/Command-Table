@@ -29,7 +29,7 @@ export function CardContextMenu({
         icon={<LookIcon />}
         onClick={() => {
           onClose();
-          useUiStore.getState().inspectObjectSticky(objectId, 0, "cursor");
+          useUiStore.getState().inspectObjectSticky(objectId, undefined, "cursor");
         }}
       />
       <ContextMenuDivider />

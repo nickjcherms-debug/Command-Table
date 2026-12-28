@@ -75,6 +75,8 @@ export function AppShell() {
       settingsInitialTab={settingsTab ?? undefined}
       onSettingsOpenChange={(open) => setSettingsTab(open ? "gameplay" : null)}
       settingsReturnFocusRef={settingsReturnFocusRef}
+      onWhatsNew={openWhatsNew}
+      whatsNewUnread={changelog.hasUnread}
       hideVolume={phoneDraftChrome}
       hideLanguage={phoneDraftChrome}
       inDraftTopRow={phoneDraftChrome}
@@ -104,38 +106,22 @@ export function AppShell() {
 
         <CardDataLoadingBar />
 
-<<<<<<< ours
         {/* Top bar (≥820px, the `Rail` component) stacked over the body column.
             Both the top bar and the mobile top chrome row occupy real layout
             space (sticky), so page content can never slide under them — no
             pt reserves, no z-index races for in-flow chrome. */}
-        <div className={`relative z-10 flex flex-col ${responsiveDraftChrome ? "h-full min-h-0" : "min-h-screen"}`}>
-=======
-        {/* Rail (≥820px) + body column. Both the rail and the top chrome row
-            occupy real layout space (sticky), so page content can never slide
-            under them — no ml/pt reserves, no z-index races for in-flow chrome. */}
-        <div className={`relative z-10 flex ${scrollsInPage ? "min-h-0 flex-1" : responsiveDraftChrome ? "h-full min-h-0" : "min-h-screen"}`}>
->>>>>>> theirs
+        <div className={`relative z-10 flex flex-col ${scrollsInPage ? "min-h-0 flex-1" : responsiveDraftChrome ? "h-full min-h-0" : "min-h-screen"}`}>
           {!phoneDraftChrome && (
 <Rail />
           )}
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-<<<<<<< ours
-            {/* Sticky top chrome row: hosts the social strip and reserves the
-                vertical band the fixed top-right ChromeControls occupy (44px
-                mobile / 56px desktop), so page content clears both. On desktop
-                outside the responsive draft chrome the top bar already carries
-                the social strip and that band, so the row is hidden there. */}
-            <div className={phoneDraftChrome
-              ? "sticky top-0 z-30 flex min-h-[calc(env(safe-area-inset-top)+52px)] items-center gap-2 px-2 pb-1 pt-[calc(env(safe-area-inset-top)+1rem)]"
-              : `sticky top-0 z-30 flex min-h-[calc(env(safe-area-inset-top)+44px)] items-center px-2 pb-1 pt-[calc(env(safe-area-inset-top)+0.5rem)] min-[820px]:min-h-[calc(env(safe-area-inset-top)+56px)] min-[820px]:px-4 min-[820px]:pt-[calc(env(safe-area-inset-top)+0.75rem)]${responsiveDraftChrome ? "" : " min-[820px]:hidden"}`}
-=======
             {/* Phone draft actions and chrome share the sticky row and wrap
-                together. Other modes reserve room for the fixed controls. */}
+                together. Other modes reserve room for the fixed controls; on
+                desktop outside the responsive draft chrome the top bar carries
+                the social strip and that band, so the row is hidden there. */}
             <div data-shell-top-row className={phoneDraftChrome
               ? "pointer-events-none sticky top-0 z-30 flex min-h-[calc(env(safe-area-inset-top)+52px)] shrink-0 flex-wrap items-center gap-x-2 gap-y-1 px-2 pb-1 pt-[calc(env(safe-area-inset-top)+1rem)]"
-              : "pointer-events-none sticky top-0 z-30 flex min-h-[calc(env(safe-area-inset-top)+44px)] items-center px-2 pb-1 pt-[calc(env(safe-area-inset-top)+0.5rem)] min-[820px]:min-h-[calc(env(safe-area-inset-top)+56px)] min-[820px]:px-4 min-[820px]:pt-[calc(env(safe-area-inset-top)+0.75rem)]"}
->>>>>>> theirs
+              : `pointer-events-none sticky top-0 z-30 flex min-h-[calc(env(safe-area-inset-top)+44px)] items-center px-2 pb-1 pt-[calc(env(safe-area-inset-top)+0.5rem)] min-[820px]:min-h-[calc(env(safe-area-inset-top)+56px)] min-[820px]:px-4 min-[820px]:pt-[calc(env(safe-area-inset-top)+0.75rem)]${responsiveDraftChrome ? "" : " min-[820px]:hidden"}`}
             >
               {(draftTopRowChrome || desktopDeckbuilding) && (
                 <>
@@ -195,16 +181,12 @@ export function AppShell() {
                   />
                 </div>
               ) : !responsiveDraftChrome ? (
-<<<<<<< ours
-                <>
+                <div className="pointer-events-auto">
                   {/* Below 820px the top bar (and its logo) is hidden: same way back to the portal. */}
                   <Link to="/" aria-label={t("nav.allGames")} title={t("nav.allGames")} className="mr-2 shrink-0 rounded-[8px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember/60">
                     <img src="/logo_only.webp" alt="" aria-hidden="true" className="h-9 w-9" />
                   </Link>
-                </>
-=======
-                <div className="pointer-events-auto"><SocialBar /></div>
->>>>>>> theirs
+                </div>
               ) : null}
             </div>
             <OfflineModeBadge />
@@ -230,22 +212,8 @@ export function AppShell() {
           </div>
         </div>
 
-<<<<<<< ours
         {!phoneDraftChrome && <TabBar />}
-        <ChromeControls
-          settingsOpen={settingsTab !== null}
-          settingsInitialTab={settingsTab ?? undefined}
-          onSettingsOpenChange={(open) => setSettingsTab(open ? "gameplay" : null)}
-          settingsReturnFocusRef={settingsReturnFocusRef}
-          onWhatsNew={openWhatsNew}
-          whatsNewUnread={changelog.hasUnread}
-          hideVolume={phoneDraftChrome}
-          hideLanguage={phoneDraftChrome}
-        />
-=======
-        {!phoneDraftChrome && <TabBar onWhatsNew={openWhatsNew} hasUnread={changelog.hasUnread} />}
         {!phoneDraftChrome && chromeControls}
->>>>>>> theirs
 
         {whatsNewOpen && (
           <WhatsNewModal

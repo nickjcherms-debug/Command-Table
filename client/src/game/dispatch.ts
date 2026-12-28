@@ -23,13 +23,7 @@ import { isSpectatorModeNow } from "../hooks/useSpectatorMode";
 import { audioManager } from "../audio/AudioManager";
 import { UNDOABLE_ACTIONS } from "../constants/game";
 import { debugLog } from "./debugLog";
-<<<<<<< ours
-import { flashCompletedScry, flashInGameRolls } from "./diceContest";
-import { flashUnActionEvents } from "./unActions";
-import { flashManaActivations } from "./manaFlash";
-=======
 import { presentBatchOnce } from "./batchPresentation";
->>>>>>> theirs
 import i18n from "../i18n";
 import { useAnimationStore } from "../stores/animationStore";
 import { useAppNotificationStore } from "../stores/appToastStore";
@@ -1047,6 +1041,7 @@ async function runAction(
       ? null
       : normalizeEvents(events, {
           pacingMultipliers,
+          attackAnimations: usePreferencesStore.getState().attackAnimations,
           announcementState: newState,
           // `gameState` was read before the action was submitted: this is the pre-event state.
           preEventState: gameState,
@@ -1359,59 +1354,7 @@ async function runAction(
   }
   if (!isDispatchContextCurrent(generation, session)) return lost();
 
-<<<<<<< ours
-  // 5. Flash turn banner directly (bypasses animation queue for reliability)
-  if (turnEvent && "data" in turnEvent) {
-    const turnPlayerId = (turnEvent.data as { player_id: number }).player_id;
-    const isYourTurn = turnPlayerId === getPlayerId();
-    const bannerText = turnBannerText(turnPlayerId, isYourTurn);
-    // CR 500: per-player turn count (skipped turns excluded). Engine increments
-    // turns_taken before TurnStarted fires, so newState already has the value.
-    const turnNumber = newState.players[turnPlayerId]?.turns_taken ?? 1;
-    useUiStore.getState().flashTurnBanner(bannerText, turnNumber, isYourTurn, () => {
-      const gs = useGameStore.getState().gameState;
-      return gs?.turn_number === turnEvent.data.turn_number && gs.active_player === turnPlayerId;
-    });
-  }
-
-  // A hidden tab (e.g. a P2P host whose AI keeps acting in the background)
-  // skips presentation entirely: queued animation steps, notices and SFX would
-  // only pile up behind throttled timers and replay stale on return.
-  const skipPresentation = isDocumentHidden();
-
-  // 5b. Surface in-game dice/coin rolls out-of-band (DiceRollOverlay), the same
-  // way the turn banner bypasses the animation queue. These events are marked
-  // NON_VISUAL so normalizeEvents skips them below.
-  if (!skipPresentation) {
-    flashInGameRolls(events);
-    flashCompletedScry(events);
-    flashUnActionEvents(events);
-    flashManaActivations(events);
-  }
-
-  // 6. Normalize events into animation steps
-  const pacingMultipliers = usePreferencesStore.getState().pacingMultipliers;
-  const steps = skipPresentation
-    ? []
-    : normalizeEvents(events, {
-        pacingMultipliers,
-        attackAnimations: usePreferencesStore.getState().attackAnimations,
-        announcementState: announcementStateFor(newState),
-        // `gameState` was read before the action was submitted and the new
-        // snapshot (`newState`) is still uncommitted: this is the pre-event state.
-        preEventState: gameState,
-      });
-
-  // 7. Play animations through the Director, which owns the one clock. It
-  //    applies speed × stack pressure once (so the snapshot cannot commit
-  //    before the last beat of this action), plays each beat's SFX when that
-  //    beat starts, and handles speed 0 and a hidden tab by queueing nothing.
-  if (steps.length > 0) {
-    await director.play({ steps, snapshotSeq: snapshotResult.seq, state: newState });
-  }
-=======
   const pendingRegenerationRings = await presentOwnBoard(events, snapshotResult, false);
->>>>>>> theirs
 
   // 8. Commit the snapshot captured in step 3b — the pair, together.
   //
@@ -2020,16 +1963,7 @@ async function processRemoteUpdateInner(
   if (!stale && turnEvent?.type === "TurnStarted") flashTurnBanner(state, turnEvent.data);
 
   // A catch-up or stale batch queues no per-event notices; history is retained.
-<<<<<<< ours
-  if (!skipAnimation) {
-    flashInGameRolls(events);
-    flashCompletedScry(events);
-    flashUnActionEvents(events);
-    flashManaActivations(events);
-  }
-=======
   if (!skipAnimation) presentBatchOnce(events, events);
->>>>>>> theirs
 
   // 3. Normalize events into animation steps
   const pacingMultipliers = usePreferencesStore.getState().pacingMultipliers;
@@ -2040,12 +1974,8 @@ async function processRemoteUpdateInner(
     ? null
     : normalizeEvents(events, {
         pacingMultipliers,
-<<<<<<< ours
         attackAnimations: usePreferencesStore.getState().attackAnimations,
-        announcementState: announcementStateFor(state),
-=======
         announcementState: state,
->>>>>>> theirs
         preEventState,
         postEventState: state,
         skipDrawMotion: skipsDrawMotion(),

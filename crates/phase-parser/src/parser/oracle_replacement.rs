@@ -11649,29 +11649,35 @@ pub(crate) fn parse_chosen_damage_source_subject(subject: &str) -> Option<Target
 /// `TypeFilter::Land` — so any future color/type/supertype word `parse_type_phrase_folding`
 /// recognizes is covered for free, not just the 13 Circle/Rune of Protection cards.
 fn parse_qualified_chosen_damage_source(subject: &str) -> Option<TargetFilter> {
-<<<<<<< ours
-    parse_chosen_color_qualified_damage_source(subject)
-        .or_else(|| parse_shares_color_qualified_damage_source(subject))
-        .or_else(|| parse_color_disjunction_qualified_damage_source(subject))
-        .or_else(|| parse_type_qualified_damage_source(subject))
-        .map(|filter| TargetFilter::ChosenDamageSource {
+    if let Some(filter) = parse_shares_color_qualified_damage_source(subject) {
+        return Some(TargetFilter::ChosenDamageSource {
             filter: Some(Box::new(filter)),
-        })
-}
-
-/// CR 609.7b: the postfix qualifier "a source of your choice of the
-/// chosen color" (Story Circle, Prismatic Circle). `IsChosenColor` is resolved
-/// against the ability source's chosen color when the shield is created.
-fn parse_chosen_color_qualified_damage_source(subject: &str) -> Option<TargetFilter> {
-    all_consuming((
-        nom_primitives::parse_article,
-        tag::<_, _, OracleError<'_>>("source of your choice of the chosen color"),
+        });
+    }
+    let (_, (qualifier, chosen_color)) = all_consuming((
+        preceded(nom_primitives::parse_article, parse_chosen_source_qualifier),
+        preceded(
+            tag("source of your choice"),
+            opt(value(FilterProp::CHOSEN_COLOR, tag(" of the chosen color"))),
+        ),
     ))
     .parse(subject)
     .ok()?;
-    Some(TargetFilter::Typed(
-        TypedFilter::default().properties(vec![FilterProp::IsChosenColor]),
-    ))
+    let filter = match (qualifier, chosen_color) {
+        // CR 607.2d: the color chosen for the permanent this ability is printed on.
+        (Some(TargetFilter::Typed(mut typed)), Some(color)) => {
+            typed.properties.push(color);
+            TargetFilter::Typed(typed)
+        }
+        (None, Some(color)) => TargetFilter::Typed(TypedFilter::default().properties(vec![color])),
+        (Some(filter), None) => filter,
+        // Neither: the caller's bare branch handles "a source of your choice". A
+        // chosen color on a filter that is not `Typed` has no printed card.
+        (None, None) | (Some(_), Some(_)) => return None,
+    };
+    Some(TargetFilter::ChosenDamageSource {
+        filter: Some(Box::new(filter)),
+    })
 }
 
 /// CR 609.7b + CR 105.2c: the postfix qualifier "a source of your choice that
@@ -11698,78 +11704,6 @@ fn parse_shares_color_qualified_damage_source(subject: &str) -> Option<TargetFil
             relation: crate::types::ability::SharedQualityRelation::Shares,
         }],
     )))
-}
-
-/// CR 609.7b: a color disjunction qualifier, "a black or red source of your
-/// choice" (Penance, Greater Realm of Preservation): the chosen source must have
-/// at least one of the colors.
-fn parse_color_disjunction_qualified_damage_source(subject: &str) -> Option<TargetFilter> {
-    let (_, (_, colors, _)) = all_consuming((
-        nom_primitives::parse_article,
-        separated_list1(
-            tag::<_, _, OracleError<'_>>(" or "),
-            nom_primitives::parse_color,
-        ),
-        tag(" source of your choice"),
-    ))
-    .parse(subject)
-    .ok()?;
-    let mut legs: Vec<TargetFilter> = colors
-        .into_iter()
-        .map(|color| {
-            TargetFilter::Typed(
-                TypedFilter::default().properties(vec![FilterProp::HasColor { color }]),
-            )
-        })
-        .collect();
-    Some(if legs.len() == 1 {
-        legs.remove(0)
-    } else {
-        TargetFilter::Or { filters: legs }
-    })
-}
-
-/// CR 609.7b: a color/type/supertype qualifier ahead of the noun, "a red source
-/// of your choice" / "a land source of your choice", read with the shared
-/// `parse_type_phrase_folding`.
-fn parse_type_qualified_damage_source(subject: &str) -> Option<TargetFilter> {
-    let (rest, _) = nom_primitives::parse_article.parse(subject).ok()?;
-    let (filter, rest) = parse_type_phrase_folding(rest.trim_start());
-    if matches!(filter, TargetFilter::Any) {
-        // Bare "source" — not a qualifier; the caller's bare-anaphor branch
-        // handles "a source of your choice" directly.
-        return None;
-    }
-    let (rest, _) = tag::<_, _, OracleError<'_>>("source of your choice")
-        .parse(rest.trim_start())
-        .ok()?;
-    rest.trim().is_empty().then_some(filter)
-=======
-    let (_, (qualifier, chosen_color)) = all_consuming((
-        preceded(nom_primitives::parse_article, parse_chosen_source_qualifier),
-        preceded(
-            tag("source of your choice"),
-            opt(value(FilterProp::CHOSEN_COLOR, tag(" of the chosen color"))),
-        ),
-    ))
-    .parse(subject)
-    .ok()?;
-    let filter = match (qualifier, chosen_color) {
-        // CR 607.2d: the color chosen for the permanent this ability is printed on.
-        (Some(TargetFilter::Typed(mut typed)), Some(color)) => {
-            typed.properties.push(color);
-            TargetFilter::Typed(typed)
-        }
-        (None, Some(color)) => TargetFilter::Typed(TypedFilter::default().properties(vec![color])),
-        (Some(filter), None) => filter,
-        // Neither: the caller's bare branch handles "a source of your choice". A
-        // chosen color on a filter that is not `Typed` has no printed card.
-        (None, None) | (Some(_), Some(_)) => return None,
-    };
-    Some(TargetFilter::ChosenDamageSource {
-        filter: Some(Box::new(filter)),
-    })
->>>>>>> theirs
 }
 
 /// CR 105.2 + CR 609.7: the words between the article and "source of your
@@ -40999,8 +40933,6 @@ mod snapshot_tests {
         );
     }
 
-<<<<<<< ours
-=======
     /// CR 615.5 + CR 615.8, full verbatim texts: the bare "damage prevented this
     /// way" rider folds into a shield spent by one damage event, whether its source
     /// is a target (Awe Strike) or a choice (Reverse Damage). Honorable Passage's
@@ -41133,7 +41065,6 @@ mod snapshot_tests {
         }
     }
 
->>>>>>> theirs
     /// P7: Awe Strike's full verbatim text must NOT route through
     /// `parse_static_line` (it is an effect-creating one-shot, not a static
     /// replacement).

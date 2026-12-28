@@ -10,7 +10,6 @@ import { AccountControl } from "./AccountControl";
 import { FullscreenButton } from "./FullscreenButton";
 import { SettingsNavIcon } from "./navIcons";
 import { VolumeControl } from "./VolumeControl";
-import { SettingsIcon } from "../icons/SettingsIcon";
 
 interface ChromeControlsProps {
   /** Controlled settings-modal state (e.g. board context-menu deep-link). */
@@ -22,13 +21,10 @@ interface ChromeControlsProps {
   inDraftTopRow?: boolean;
   /** Shared launcher authority when settings state is owned by an ancestor. */
   settingsReturnFocusRef?: RefObject<HTMLButtonElement | null>;
-<<<<<<< ours
   /** Opens the release notes; Settings shows a What's New entry when given. */
   onWhatsNew?: () => void;
   /** Unread release notes: a dot rides the Settings medallion. */
   whatsNewUnread?: boolean;
-=======
->>>>>>> theirs
 }
 
 /**

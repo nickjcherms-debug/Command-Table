@@ -248,11 +248,8 @@ mod spell_resolution_child_boundary;
 mod spell_resolution_final_part_after_paused_instruction;
 mod spell_target_zone_gates;
 mod spellbook_draft_real_cards;
-<<<<<<< ours
-mod spells_you_cast_this_turn_cost_reduction;
-=======
 mod spellbook_view_disclosure;
->>>>>>> theirs
+mod spells_you_cast_this_turn_cost_reduction;
 mod spellstutter_sprite_counter_with_x;
 mod spelunking_shockland_order;
 mod spend_restriction_activate_abilities_of_type;
@@ -484,11 +481,8 @@ mod tricksters_stratagem_second_from_top;
 mod trigger_batch_after_sba;
 mod trigger_construction_cursor_release;
 mod trigger_construction_target_events;
-<<<<<<< ours
-mod trigger_doubling_player_action;
-=======
 mod trigger_doubling_firing_limits;
->>>>>>> theirs
+mod trigger_doubling_player_action;
 mod trigger_index_readiness;
 mod trigger_index_stale_entry_panics;
 mod trigger_that_creature_stat;

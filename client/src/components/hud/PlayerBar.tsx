@@ -514,55 +514,9 @@ export function PlayerBar({
           title={`${label} - ${step.turn}`}
           className={`relative flex min-w-9 shrink-0 items-center justify-center rounded-md px-0.5 ${tone === "lime" ? "cursor-pointer ring-2 ring-lime-300" : ""}`}
         >
-<<<<<<< ours
-          {/* Ultra-narrow: drop the avatar so the life block, the named current
-              step and the reach control still fit. The mock-up's 440px narrow
-              bar keeps it. */}
-          <span
-            className={`${tight ? "hidden" : "hidden @min-[420px]:flex"} items-center gap-[10px]`}
-          >
-            {avatar.src ? (
-              <HudAvatar
-                label={label}
-                avatarUrl={avatar.src}
-                seatColor={seatColor}
-                size="bar"
-                onAvatarError={avatar.advanceFailedSource}
-              />
-            ) : hasAvatarIdentity ? (
-              <HudAvatarFallback
-                label={label}
-                seatColor={seatColor}
-                size="bar"
-                isLoading={avatar.isLoading}
-              />
-            ) : null}
-            {!hasAvatarIdentity && seatColor ? (
-              <span
-                aria-hidden
-                className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/30"
-                style={{ backgroundColor: seatColor }}
-              />
-            ) : null}
-          </span>
-          {/* One life-block width at every name length. Only the final,
-              collapsed layout shortens it to reserve the persistent mode and
-              Manual chips; the turn owner's full name remains its tooltip. */}
-          <div className={`flex flex-col items-start ${tight ? "w-[76px] min-w-[76px]" : "w-[104px] min-w-[104px]"}`}>
-            {/* The mock-up's stack inside the bar: 25px life, 3px gap,
-                4-5px bar (whose turn it is lives in the turn status line). The shared life total carries its own
-                padding and line height, which would push past the bar. */}
-            <div data-testid="bar-life" className="flex leading-none [&_span]:!py-0 [&_span]:!leading-[25px]">
-              <LifeTotal playerId={playerId} size="lg" hideLabel pop />
-            </div>
-            <div className="mt-[3px] w-full leading-none">
-              <LifeBar playerId={playerId} />
-            </div>
-=======
           {<StripAvatar label={label} seatColor={seatColor} avatarIdentity={avatarIdentity} />}
           <div data-glide="life" data-testid="bar-life" className="two-mains-life flex leading-none [&_span]:!py-0">
             <LifeTotal playerId={playerId} size="lg" hideLabel pop />
->>>>>>> theirs
           </div>
         </TargetCluster>
         {/* Mana, then badges. Those that do not fit open from "+N". */}

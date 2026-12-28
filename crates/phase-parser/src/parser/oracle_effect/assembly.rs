@@ -1455,7 +1455,6 @@ fn damage_amount_reads_event_context(effect: &Effect) -> bool {
     reads
 }
 
-<<<<<<< ours
 /// CR 615.5: true when this clause is a SCALAR rider on a preceding prevention —
 /// one that names the prevented total: "You gain life equal to the damage
 /// prevented this way" (Reverse Damage, Awe Strike, Candles' Glow, Hallow, Chant
@@ -1476,7 +1475,8 @@ fn is_scalar_prevented_this_way_rider(clause_ir: &ClauseIr) -> bool {
         && crate::parser::oracle_nom::prevention::scan_original_case_equal_to_damage_prevented_this_way(
             clause_ir.source.fragment().unwrap_or_default(),
         )
-=======
+}
+
 /// CR 615.5 + CR 609.7a + CR 609.7b: true when the chain's most recent
 /// `PreventDamage` is spent by one damage event: its `lifetime` is
 /// `OneOpportunity` (CR 615.8 — Reverse Damage, Bone Mask), or its
@@ -1501,7 +1501,6 @@ fn is_one_opportunity_prevent_chain(defs: &[AbilityDefinition]) -> bool {
                     )
             )
         })
->>>>>>> theirs
 }
 
 /// CR 615.5 + CR 608.2c: true when this clause is a DISTRIBUTIVE rider on a
@@ -1561,16 +1560,10 @@ fn is_one_opportunity_prevent_chain(defs: &[AbilityDefinition]) -> bool {
 ///    `runtime_execute` slot implements both reads, and Awe Strike's SCALAR
 ///    rider folds and works (`tests/integration/awe_strike_prevention.rs`,
 ///    +3 through a real combat step). What this conjunct leaves out is the bare
-<<<<<<< ours
-///    scalar rider, which the adjacent `is_scalar_prevented_this_way_rider`
-///    owns. Deliberately NOT `damage_amount_reads_event_context`, which walks
-///    EFFECT quantities and would therefore admit those scalar riders here.
-=======
-///    scalar rider, which is already owned by the adjacent
-///    `is_one_opportunity_prevent_chain` arm (Awe Strike, Reverse Damage).
-///    Deliberately NOT `damage_amount_reads_event_context`, which
-///    walks EFFECT quantities and would therefore admit Reverse Damage.
->>>>>>> theirs
+///    scalar rider, which the adjacent `is_scalar_prevented_this_way_rider` and
+///    `is_one_opportunity_prevent_chain` arms own. Deliberately NOT
+///    `damage_amount_reads_event_context`, which walks EFFECT quantities and
+///    would therefore admit those scalar riders here.
 /// 2. TEXTUAL — the quantifier is BOUND to the prevention anaphor, not merely
 ///    co-located with it (#8849). Conjunct 1 reads a `repeat_for` that
 ///    `lower::strip_for_each_prefix_with_difference` produced from a
@@ -3958,18 +3951,12 @@ pub(crate) fn assemble_effect_chain_with_provenance(
         // immediate predecessor is the first rider, not the PreventDamage) so the
         // clause is folded into the prevention rather than dropped as a sibling.
         //
-<<<<<<< ours
         // CR 615.5: REVERSE DAMAGE / AWE STRIKE / CANDLES' GLOW / BONE MASK —
         // "… equal to the damage prevented this way" is a SCALAR rider with no
         // when/whenever/if prelude. It folds into the shield whatever the
-        // prevention's shape, via `is_scalar_prevented_this_way_rider`.
-=======
-        // CR 615.5: AWE STRIKE — "You gain life equal to the damage prevented
-        // this way." is a BARE rider (no when/whenever/if prelude; the "this
-        // way" binds to the preceding prevention sentence). It folds into the
-        // shield ONLY when the chain root's prevention is spent by one damage
-        // event (CR 615.8): Awe Strike, Reverse Damage, Bone Mask.
->>>>>>> theirs
+        // prevention's shape, via `is_scalar_prevented_this_way_rider`. Any other
+        // bare "prevented this way" rider folds ONLY when the chain root's
+        // prevention is spent by one damage event (CR 615.8).
         //
         // CR 615.5: INKSHIELD / BRACE FOR IMPACT / TEMPER / TEST OF FAITH — "For
         // each 1 damage prevented this way, <effect>" is a DISTRIBUTIVE rider
@@ -3983,44 +3970,18 @@ pub(crate) fn assemble_effect_chain_with_provenance(
             .any(|d| matches!(&*d.effect, Effect::PreventDamage { .. }));
         let explicit_prevention_gate = if has_prevention {
             let fragment = clause_ir.source.fragment().unwrap_or_default();
-<<<<<<< ours
-            let gate =
-                crate::parser::oracle_replacement::prevented_this_way_rider_source_gate(fragment);
-            if gate.is_some() {
-                // Arm 1, unchanged: explicit when/whenever/if prelude,
-                // shape-unrestricted.
-                gate
-            } else if is_scalar_prevented_this_way_rider(clause_ir) {
-                // Arm 2: the bare scalar rider, no source-type gate.
-                Some(None)
-            } else if is_distributive_prevented_this_way_rider(clause_ir) {
-                // CR 615.5: Arm 3 — the distributive rider printed as its
-                // own sentence (Inkshield, Brace for Impact, Temper, Test of
-                // Faith). The Sentence boundary marks it `SequentialSibling`,
-                // which the prevention resolver never installs as the shield's
-                // `runtime_execute`, so the payoff silently does nothing
-                // (#8777). No source-type gate applies, so the value is
-                // `Some(None)` — the bare unconditional rider, consumed below
-                // without adding a `PostReplacementDamageSourceMatchesFilter`.
-                Some(None)
-            } else {
-                None
-            }
-=======
             crate::parser::oracle_replacement::prevented_this_way_rider_source_gate(fragment)
->>>>>>> theirs
         } else {
             None
         };
         let is_prevented_this_way_rider = has_prevention
             && (explicit_prevention_gate.is_some()
-                || if is_one_opportunity_prevent_chain(&defs) {
-                    crate::parser::oracle_nom::prevention::is_bare_prevented_this_way_rider(
+                || is_scalar_prevented_this_way_rider(clause_ir)
+                || is_distributive_prevented_this_way_rider(clause_ir)
+                || (is_one_opportunity_prevent_chain(&defs)
+                    && crate::parser::oracle_nom::prevention::is_bare_prevented_this_way_rider(
                         clause_ir.source.fragment().unwrap_or_default(),
-                    )
-                } else {
-                    is_distributive_prevented_this_way_rider(clause_ir)
-                });
+                    )));
         // The Sentence boundary would mark the rider `SequentialSibling`, which the
         // prevention resolver never installs as the shield's `runtime_execute` (the
         // payoff silently does nothing — New Way Forward, Phyrexian Vindicator,

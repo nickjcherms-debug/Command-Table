@@ -50,19 +50,6 @@
       "sha256": "7388633417d795eb12d4e9bd6be03141c91be8ce2bc14e2040da2d472290802d",
       "anchor": "Bracket 3 no longer allows permanent fast mana on the Game Changers list or two-card combos.",
       "paraphrase": "Renames Brackets 2-5 (Battlecruiser, Clash, High-Power, Unlimited), merges the old Brackets 4 and 5 into Unlimited, sorts Game Changers into five categories, adds ten and removes four Game Changers (59 total), and limits Permanent Fast Mana to none in Bracket 3 and three in Bracket 4.",
-<<<<<<< ours
-      "implements": []
-    },
-    {
-      "slug": "commander-brackets-beta-update-december-14-2026",
-      "url": "https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026",
-      "published": "2026-12-14",
-      "retrieved": "2026-12-14",
-      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-      "anchor": "Commander Brackets Beta Update",
-      "paraphrase": "Game Changers become 59: Griselbrand, Sylvan Primordial, Entomb, Demonic Consultation, Tainted Pact, Displacer Kitten, Mana Drain, Mox Opal, Mox Amber and Gemstone Caverns added; Biorhythm, Coalition Victory, Consecrated Sphinx and Panoptic Mirror removed. Also merges Brackets 4 and 5 and caps Game Changers per bracket. The digest is a placeholder: this page could not be fetched where the list was updated, so the fetch script reports drift and prints the real digest.",
-=======
->>>>>>> theirs
       "implements": []
     }
   ]

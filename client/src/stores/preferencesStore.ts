@@ -1009,12 +1009,8 @@ export const usePreferencesStore = create<PreferencesState & PreferencesActions>
     }),
     {
       name: "phase-preferences",
-<<<<<<< ours
-      version: 46,
-=======
-      version: 43,
+      version: 47,
       partialize: ({ priorityPassingModePicks: _session, ...stored }) => stored,
->>>>>>> theirs
       // v0 → v1: flat aiDifficulty + aiDeckName become aiSeats[0].
       // v1 → v2: discrete animationSpeed/combatPacing enums become numeric
       //          animationSpeedMultiplier/combatPacingMultiplier.
@@ -1117,7 +1113,6 @@ export const usePreferencesStore = create<PreferencesState & PreferencesActions>
       // v40 → v41: Add showOwnerPrintings; absent fields default to true via
       //          the shallow merge, while a saved false remains authoritative.
       // v41 → v42: Convert gallery IDs and local images to public patterns with optional overlays.
-<<<<<<< ours
       // v42 → v43: Add hudStyle. Existing users get "classic" (the original
       //          HUD) through the shallow merge, the same as fresh stores, so
       //          no migrate block is needed.
@@ -1127,10 +1122,8 @@ export const usePreferencesStore = create<PreferencesState & PreferencesActions>
       //          shallow merge; "classic" brings back the original tables.
       // v45 → v46: Remove hudStyle with the grimoire ledger; every table shows
       //          the classic HUD, so the saved choice is dropped.
-=======
-      // v42 → v43: Add graveyardSort; legacy stores default to "none" (graveyard
+      // v46 → v47: Add graveyardSort; legacy stores default to "none" (graveyard
       //          order — the prior viewer behavior) via the shallow merge.
->>>>>>> theirs
       migrate: (persisted: unknown, version: number) => {
         if (!persisted || typeof persisted !== "object") return persisted;
         let migrated = persisted as Record<string, unknown>;

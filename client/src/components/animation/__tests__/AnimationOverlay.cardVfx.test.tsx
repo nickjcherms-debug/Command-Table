@@ -210,11 +210,8 @@ beforeEach(() => {
     vfxQuality: "full",
     stackDockSide: "right",
     animationSpeedMultiplier: 1,
-<<<<<<< ours
     attackAnimations: true,
-=======
     battlefieldCardDisplay: "art_crop",
->>>>>>> theirs
   });
 });
 

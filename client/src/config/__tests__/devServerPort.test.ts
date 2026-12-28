@@ -72,30 +72,6 @@ async function startVite(port: number, strictPort: boolean | undefined): Promise
 }
 
 describe("dev server port", () => {
-<<<<<<< ours
-  it("declares the pinned port and refuses to drift", async () => {
-    const server = await repoServerOptions();
-    // Reach guard, first: allowedHosts is a value this config owns, so it is
-    // what separates "read our config" from "read nothing". The port readings
-    // cannot do that job — 5173 is also vite's own default.
-    expect(server.allowedHosts).toContain("local.commandtable.win");
-    expect(server.port).toBe(DEV_PORT);
-    expect(server.strictPort).toBe(true);
-
-    // What `pnpm dev` actually runs on: every plugin config() hook applied,
-    // which loadConfigFromFile runs none of.
-    const resolved = await resolveConfig(
-      { root: CLIENT, cacheDir: CACHE, logLevel: "silent" },
-      "serve",
-      "development",
-    );
-    expect(resolved.server.allowedHosts).toContain("local.commandtable.win");
-    expect(resolved.server.strictPort).toBe(true);
-    // Catches a plugin config() hook moving the port out from under the pin,
-    // which the declared reading above is blind to.
-    expect(resolved.server.port).toBe(DEV_PORT);
-  });
-=======
   it(
     "declares the pinned port and refuses to drift",
     // The full suite can contend with both Vite config loads.
@@ -123,7 +99,6 @@ describe("dev server port", () => {
       expect(resolved.server.port).toBe(DEV_PORT);
     },
   );
->>>>>>> theirs
 
   it(
     "refuses the pinned port when taken, and would drift without strictPort",

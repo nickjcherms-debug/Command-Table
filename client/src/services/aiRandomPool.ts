@@ -92,18 +92,7 @@ export function restrictAiPoolByBracket<T extends BracketTaggedCandidate>(
   candidates: readonly T[],
   options: AiRandomPoolOptions,
 ): T[] {
-<<<<<<< ours
-  if (!isCommanderFamilyFormat(options.selectedFormat ?? undefined)) return [...candidates];
-  if (options.cedhMode) {
-    return candidates.filter((candidate) => candidate.declaredBracket === CEDH_BRACKET);
-  }
-  if (options.bracketFilter.length === 0) return [...candidates];
-  return candidates.filter(
-    (candidate) => candidate.bracket !== null && options.bracketFilter.includes(candidate.bracket),
-  );
-=======
   return candidates.filter((candidate) => candidateMatchesBracketConstraint(candidate, options));
->>>>>>> theirs
 }
 
 /**

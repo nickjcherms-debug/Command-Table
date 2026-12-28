@@ -260,7 +260,6 @@ vi.mock("../../stores/gameStore", async () => {
 // config for any format key satisfies every access this test reaches without
 // importing the real module.
 vi.mock("../../stores/multiplayerStore", () => ({
-  getOpponentDisplayName: (playerId: number) => `Opponent ${playerId}`,
   useMultiplayerStore: mockUseMultiplayerStore,
   getPlayerDisplayName: () => "Guest",
   getOpponentDisplayName: () => "Guest",

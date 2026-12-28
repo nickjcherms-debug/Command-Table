@@ -6578,11 +6578,7 @@ fn any_active_static_reads_monarch(state: &GameState) -> bool {
     if found {
         return true;
     }
-<<<<<<< ours
-    // CR 611.3a + CR 725.5 (review M3): live TRANSIENT modifications and their
-=======
     // CR 611.3a + CR 726.5 (review M3): live TRANSIENT modifications and their
->>>>>>> theirs
     // gates are readers too — a transient `ChangeControllerToDesignation` or
     // monarch-gated buff can be the sole reader, and after its initial
     // evaluation a crowning would otherwise leave layers Clean with the
@@ -35074,9 +35070,6 @@ mod tests {
         assert!(!static_definition_reads_monarch(&turn_gate));
     }
 
-<<<<<<< ours
-    /// CR 611.3a + CR 725.5 (review M3): a live TRANSIENT
-=======
     /// CR 611.3a + CR 613.5: committed counters invalidate a live reader in both directions.
     #[test]
     fn committed_poison_edits_invalidate_only_a_live_reader() {
@@ -35257,7 +35250,6 @@ mod tests {
     }
 
     /// CR 611.3a + CR 726.5 (review M3): a live TRANSIENT
->>>>>>> theirs
     /// designation-anchored effect is a monarch reader — the guard must
     /// escalate even though no static definition reads the monarch.
     /// Pre-fix this stays Clean: the predicate scans statics only.
@@ -35270,11 +35262,7 @@ mod tests {
         assert_full_escalation_on_monarch_guard(&mut state);
     }
 
-<<<<<<< ours
-    /// CR 611.3a + CR 725.5 (review M3): a transient whose monarch gate is
-=======
     /// CR 611.3a + CR 726.5 (review M3): a transient whose monarch gate is
->>>>>>> theirs
     /// currently OFF still counts — a crowning may be exactly what flips it
     /// (mirrors the characteristic-reads transient walk, which includes OFF
     /// gates for the same reason).
@@ -35326,11 +35314,7 @@ mod tests {
         );
     }
 
-<<<<<<< ours
-    /// CR 725.5 (review M3): production crowning invalidates transient monarch
-=======
     /// CR 726.5 (review M3): production crowning invalidates transient monarch
->>>>>>> theirs
     /// readers with NO manual dirty marking. Vacancy/later-crowning control:
     /// vacant → crown P1 (designation control + gated buff flip) → crown P0
     /// back (both revert). Pre-fix the first crowning leaves layers Clean and

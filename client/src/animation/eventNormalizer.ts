@@ -146,17 +146,14 @@ interface NormalizeEventsOptions {
    *  here, and carried on each effect. Omitted by callers that have none
    *  (tests, previews): every combat hit then keeps today's fixed slam. */
   preEventState?: GameState | null;
-<<<<<<< ours
   /** The player's attack-animation setting. `false` drops combat strike bands
    *  and paces combat steps at zero, so combat damage resolves without waiting
    *  on a strike. Absent reads as on. */
   attackAnimations?: boolean;
-=======
   skipBoardMotion?: boolean;
   postEventState?: GameState | null;
   skipDrawMotion?: boolean;
   quietRemovalPresentation?: CardAnimationStyle | "instant";
->>>>>>> theirs
 }
 
 type AnnouncementState = Pick<GameState, "stack" | "has_pending_cast"> & Partial<Pick<GameState, "derived">>;
@@ -1223,11 +1220,6 @@ export function normalizeEvents(
   reported: GameEvent[],
   options?: NormalizeEventsOptions,
 ): AnimationStep[] {
-<<<<<<< ours
-  const attackAnimations = options?.attackAnimations !== false;
-  const basePacing = options?.pacingMultipliers ?? defaultPacingMultipliers();
-  const pacingMultipliers = attackAnimations ? basePacing : { ...basePacing, combat: 0 };
-=======
   const { events: played, prevented } = withPreventedHits(reported, options?.preEventState?.combat);
   // A regeneration shield consumed (CR 701.19a) shows as a ring, which the
   // dispatcher reads from the reported batch. It never closes or splits a beat.
@@ -1308,10 +1300,11 @@ export function normalizeEvents(
     events = counted;
     pairDraws();
   }
-  const pacingMultipliers = options?.pacingMultipliers ?? defaultPacingMultipliers();
+  const attackAnimations = options?.attackAnimations !== false;
+  const basePacing = options?.pacingMultipliers ?? defaultPacingMultipliers();
+  const pacingMultipliers = attackAnimations ? basePacing : { ...basePacing, combat: 0 };
   const departurePairs = pairBattlefieldDepartures(events);
   const repeats = repeatDepartures(events);
->>>>>>> theirs
   // One band decision per combat hit, from the state before this batch.
   const strikeBands = new Map<GameEvent, CombatStrikeBand>();
   for (const event of attackAnimations ? events : []) {

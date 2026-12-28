@@ -5,28 +5,20 @@ import { useTranslation } from "react-i18next";
 import type { ObjectId } from "../../adapter/types";
 import { creatureHeightDemand, fitBattlefieldLines } from "./boardSizing.ts";
 import { useIsCompactHeight } from "../../hooks/useIsCompactHeight.ts";
-<<<<<<< ours
-import { useGameStore } from "../../stores/gameStore.ts";
-=======
 import { useIsPhoneScreen } from "../../hooks/useIsPhoneScreen.ts";
 import { DockedRailReserveContext, RAIL_CREATURE_EDGE_PX } from "../../hooks/useRailFootprintReserve.ts";
->>>>>>> theirs
 import { usePreferencesStore } from "../../stores/preferencesStore.ts";
 import { decorationScale, observeViewportSize, screenScale } from "../../utils/screenScale.ts";
 import { useUiStore } from "../../stores/uiStore.ts";
 import type { GroupedPermanent } from "../../viewmodel/battlefieldProps";
 import { useBoardInteractionState } from "./BoardInteractionContext.tsx";
 import { GroupedPermanentDisplay } from "./GroupedPermanent.tsx";
-<<<<<<< ours
-import { attachmentPeekPx } from "./tapGeometry.ts";
-=======
 import type { PermanentCount } from "./PermanentCountBadge.tsx";
-import { permanentTapAngle, tapInlineOvershootCss, tapRestOverhang, tapRestSpill, tapRestOverhangCss, tapRestOverhangFixedPx, tapSpillCss } from "./tapGeometry.ts";
+import { attachmentPeekPx, permanentTapAngle, tapInlineOvershootCss, tapRestOverhang, tapRestSpill, tapRestOverhangCss, tapRestOverhangFixedPx, tapSpillCss } from "./tapGeometry.ts";
 import { useTiltClearance } from "./useTiltClearance.ts";
 import { InstantMovesContext, TapRoomContext, useHeldTapIds } from "./useTiltHold.ts";
 import { KEEP_TAP_SIZE, REGROUP_RESERVE_PX } from "./useFitSeatZoom.ts";
 import { useGameStore } from "../../stores/gameStore.ts";
->>>>>>> theirs
 import {
   getGroupRenderMode,
   groupCardScale,
@@ -148,10 +140,6 @@ export function BattlefieldRow({
   const combatMode = useUiStore((s) => s.combatMode);
   const [viewportScale, setViewportScale] = useState(screenScale);
   useEffect(() => observeViewportSize(() => setViewportScale(screenScale())), []);
-<<<<<<< ours
-  const { blockableAttackerIds } = useBoardInteractionState();
-  const objects = useGameStore((s) => s.gameState?.objects);
-=======
   const { blockableAttackerIds, committedAttackerIds, committedBlockerIds, incomingAttackerCounts } = useBoardInteractionState();
   const selectedAttackers = useUiStore(s => s.selectedAttackers);
   const attackTargetAssignments = useUiStore(s => s.attackTargetAssignments);
@@ -170,7 +158,6 @@ export function BattlefieldRow({
   // whose planeswalker or battle left combat has no entry and must not fall
   // back to its stale declaration target.
   const derivedAttackTargets = useGameStore((s) => s.gameState?.derived?.attack_targets);
->>>>>>> theirs
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerSize, setContainerSize] = useState<{ width: number; height: number; besideRail: boolean } | null>(null);
   const [expandedGroupIds, setExpandedGroupIds] = useState<Set<number>>(() => new Set());
@@ -412,15 +399,6 @@ export function BattlefieldRow({
     0,
   );
   const tallestCardScale = Math.max(1, ...renderedGroups.map(({ group }) => groupCardScale(group)));
-<<<<<<< ours
-  // Equipped/enchanted permanents reserve their first attachment peek as a right
-  // margin (PermanentCard); count it with the stagger so the row still fits.
-  const attachmentReservePx = renderedGroups.reduce(
-    (total, { group }) => total + group.ids.filter((id) => (objects?.[id]?.attachments.length ?? 0) > 0).length * attachmentPeekPx(0),
-    0,
-  );
-  const totalVisibleStagger = attachmentReservePx + renderedGroups.reduce(
-=======
   // Height the size solve keeps above and below for a tilt, per unit of card height: a quarter turn's, or a melded card's small one.
   const needsTiltRoom = tiltedCardScale > 1 || fanPx > 0;
   const restSpill = tapRestSpill(isArtCrop ? ART_CROP_AR : FULL_CARD_AR, tapAngleNow);
@@ -433,8 +411,13 @@ export function BattlefieldRow({
   const lineSpillPerHeight = rowType === "creatures" && !fixedSize && tapAngleNow > 0 && tapAngleNow <= 45 ? restSpill * tallestCardScale : 0;
   // How many tilts can reach into one gap between wrapped lines: one tapped card has nothing tilting back at it.
   const facingTilts = Math.min(2, tappedFaces);
-  const totalVisibleStagger = renderedGroups.reduce(
->>>>>>> theirs
+  // Equipped/enchanted permanents reserve their first attachment peek as a right
+  // margin (PermanentCard); count it with the stagger so the row still fits.
+  const attachmentReservePx = renderedGroups.reduce(
+    (total, { group }) => total + group.ids.filter((id) => (gameObjects?.[id]?.attachments.length ?? 0) > 0).length * attachmentPeekPx(0),
+    0,
+  );
+  const totalVisibleStagger = attachmentReservePx + renderedGroups.reduce(
     (total, { group, renderMode }) => total + visibleStaggerCount(renderMode, group) * groupStaggerPx(rowType),
     0,
   );

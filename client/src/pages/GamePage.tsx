@@ -2568,7 +2568,6 @@ function GamePageContent({
         multiplayerBoardLayout={
           seatCount > 2 && !untapForcedSplit ? resolvedMultiplayerBoardLayout : undefined
         }
-        splitBoardActive={splitBoardActive}
         onToggleMultiplayerBoardLayout={
           seatCount > 2 && !untapForcedSplit ? handleToggleMultiplayerBoardLayout : undefined
         }
@@ -3338,17 +3337,11 @@ function MulliganPanel({
           animate={{ opacity: 1, scale: 1, ...slideTransform }}
           transition={{ duration: 0.24, ease: "easeOut" }}
         >
-<<<<<<< ours
-          <div className="flex w-full flex-col overflow-hidden rounded-[12px] border border-white/10 bg-[#1b1229] shadow-[0_18px_48px_rgba(0,0,0,0.48)]">
-            <div className="modal-header-compact border-b border-white/10">
-              <div className="modal-eyebrow uppercase tracking-[0.24em] text-slate-500">
-                {eyebrow}
-=======
           {/* The capped card faces scale with their chrome. Keep the peek
               transform outside the zoom (it moves in viewport coordinates),
               and don't zoom nested chrome such as the art fallback twice. */}
           <div className={`relative [zoom:var(--mulligan-panel-scale)] ${scale === "screen" ? "[--screen-scale:1]" : ""}`}>
-            <div className="flex w-full flex-col overflow-hidden rounded-[12px] border border-white/10 bg-[#0b1020] shadow-[0_18px_48px_rgba(0,0,0,0.48)]">
+            <div className="flex w-full flex-col overflow-hidden rounded-[12px] border border-white/10 bg-[#1b1229] shadow-[0_18px_48px_rgba(0,0,0,0.48)]">
               <div className="modal-header-compact mulligan-header border-b border-white/10">
                 <div className="modal-eyebrow uppercase tracking-[0.24em] text-slate-500">
                   {eyebrow}
@@ -3360,7 +3353,6 @@ function MulliganPanel({
                   {subtitle}
                 </p>
                 <OpeningTurnPosition />
->>>>>>> theirs
               </div>
 
               <div inert={dealing} className="flex flex-1 flex-col px-2 py-2 lg:px-5 lg:py-5 [@media(min-width:640px)]:pr-[1.75rem] [@media(min-width:640px)]:pointer-coarse:pr-[max(36px,1.75rem_+_8px)]">{children}</div>
@@ -4317,15 +4309,11 @@ export function GameOverScreen({
       <AnimatePresence>
         {buttonsVisible && (
           <motion.div
-<<<<<<< ours
-            className="relative z-10 mt-8 flex w-full max-w-[min(28rem,calc(100vw-2rem))] flex-col gap-3 rounded-[10px] border border-white/10 bg-[#1b1229] p-2 shadow-[0_12px_32px_rgba(0,0,0,0.38)] sm:w-auto sm:max-w-fit sm:flex-row sm:flex-wrap sm:items-center sm:justify-center"
-=======
-            className="game-over-actions relative z-10 mt-8 flex w-full max-w-[min(28rem,calc(100vw-2rem))] flex-col gap-3 rounded-[10px] border border-white/10 bg-[#0b1020] p-2 shadow-[0_12px_32px_rgba(0,0,0,0.38)] sm:w-auto sm:max-w-fit sm:flex-row sm:flex-wrap sm:items-center sm:justify-center"
+            className="game-over-actions relative z-10 mt-8 flex w-full max-w-[min(28rem,calc(100vw-2rem))] flex-col gap-3 rounded-[10px] border border-white/10 bg-[#1b1229] p-2 shadow-[0_12px_32px_rgba(0,0,0,0.38)] sm:w-auto sm:max-w-fit sm:flex-row sm:flex-wrap sm:items-center sm:justify-center"
             // A held Enter would press the button again and again, saving a file each time.
             onKeyDown={(event) => {
               if (event.repeat && event.key === "Enter") event.preventDefault();
             }}
->>>>>>> theirs
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.15, duration: 0.3 }}

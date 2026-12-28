@@ -66,12 +66,8 @@ function renderSegment(
   segment: LogSegment,
   index: number,
   seatOrder: PlayerId[] | undefined,
-<<<<<<< ours
   playerNames: Map<number, string>,
-  onInspectObjectSticky?: (objectId: ObjectId, fallbackCardName?: string) => void,
-=======
   onInspectObjectSticky?: InspectLogCard,
->>>>>>> theirs
 ) {
   switch (segment.type) {
     case "Text":

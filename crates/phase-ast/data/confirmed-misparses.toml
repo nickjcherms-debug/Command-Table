@@ -65,11 +65,6 @@ face = [
   { key = "animate artifact", class = "wrong_object", clauses = ["As long as enchanted artifact isn't a creature, it's an artifact creature with power and toughness each equal to its mana value."] },
   { key = "animus of night's reach", class = "wrong_player", clauses = ["Whenever this creature attacks, it gets +X/+0 until end of turn, where X is the number of creature cards in defending player's graveyard."] },
   { key = "animus of predation", class = "condition_wrong", clauses = ["Draft this card face up.", "As you draft a card, you may remove it from the draft face up.", "If you removed a creature card with flying from the draft with cards named Animus of Predation, this creature has flying.", "The same is true for first strike, double strike, deathtouch, haste, hexproof, indestructible, lifelink, menace, reach, and vigilance."] },
-<<<<<<< ours
-  { key = "anthousa, setessan hero", class = "extra_effect", clauses = ["They're still lands."] },
-=======
-  { key = "annihilating fire", class = "dropped_qualifier", clauses = ["If a creature dealt damage this way would die this turn, exile it instead."] },
->>>>>>> theirs
   { key = "aphetto dredging", class = "dropped_qualifier", clauses = ["Return up to three target creature cards of the creature type of your choice from your graveyard to your hand."] },
   { key = "apocalypse chime", class = "dropped_qualifier", clauses = ["Destroy all nontoken permanents with a name originally printed in the Homelands expansion."] },
   { key = "arachne, psionic weaver", class = "other", clauses = ["As Arachne enters, look at an opponent's hand, then choose a card type other than creature."] },
@@ -87,10 +82,6 @@ face = [
   { key = "argivian avenger", class = "missing_effect", clauses = ["{1}: Until end of turn, this creature gets -1/-1 and gains your choice of flying, vigilance, deathtouch, or haste."] },
   { key = "arm with aether", class = "trigger_wrong", clauses = ["Until end of turn, creatures you control gain \"Whenever this creature deals damage to an opponent, you may return target creature that player controls to its owner's hand.\""] },
   { key = "armor of thorns", class = "target_wrong", clauses = ["Enchant nonblack creature"] },
-<<<<<<< ours
-  { key = "armored skyhunter", class = "wrong_count", clauses = ["Put the rest of those cards on the bottom of your library in a random order."] },
-=======
->>>>>>> theirs
   { key = "arni metalbrow", class = "trigger_wrong", clauses = ["Whenever a creature you control attacks or enters attacking, you may pay {1}{R}.", "If you do, you may put a creature card with mana value less than that creature's mana value from your hand onto the battlefield tapped and attacking."] },
   { key = "arrow storm", class = "missing_effect", clauses = ["Raid — If you attacked this turn, instead Arrow Storm deals 5 damage to that permanent or player and the damage can't be prevented."] },
   { key = "artifact possession", class = "trigger_wrong", clauses = ["Whenever enchanted artifact becomes tapped or a player activates an ability of enchanted artifact without {T} in its activation cost, this Aura deals 2 damage to that artifact's controller."] },
@@ -116,10 +107,6 @@ face = [
   { key = "atreus, impulsive son", class = "dropped_qualifier", clauses = ["Partner—Father & son"] },
   { key = "aurelia's vindicator", class = "target_wrong", clauses = ["When this creature is turned face up, exile up to X other target creatures from the battlefield and/or creature cards from graveyards."] },
   { key = "aurelia, exemplar of justice", class = "missing_effect", clauses = ["Until end of turn, that creature gets +2/+0", "gains trample if it's red"] },
-<<<<<<< ours
-=======
-  { key = "auriok replica", class = "dropped_qualifier", clauses = ["{W}, Sacrifice this creature: Prevent all damage a source of your choice would deal to you this turn."] },
->>>>>>> theirs
   { key = "auriok steelshaper", class = "cost_wrong", clauses = ["Equip costs you pay cost {1} less."] },
   { key = "aurora shifter", class = "missing_effect", clauses = ["When you do, this creature becomes a copy of another target creature you control, except it has this ability and \"Whenever this creature deals combat damage to a player, you get that many {E}.\""] },
   { key = "autumn's veil", class = "missing_effect", clauses = ["Spells you control can't be countered by blue or black spells this turn", "and creatures you control can't be the targets of blue or black spells this turn."] },
@@ -220,23 +207,12 @@ face = [
   { key = "bringer of the last gift", class = "dropped_qualifier", clauses = ["Then each player returns all creature cards from their graveyard that weren't put there this way to the battlefield."] },
   { key = "brittle blast", class = "wrong_object", clauses = ["Creatures and planeswalkers your opponents control perpetually gain \"If this permanent would die, exile it instead.\"", "Brittle Blast deals 5 damage to target creature or planeswalker."] },
   { key = "broken visage", class = "missing_effect", clauses = ["Destroy target nonartifact attacking creature.", "It can't be regenerated.", "Create a black Spirit creature token.", "Its power is equal to that creature's power and its toughness is equal to that creature's toughness.", "Sacrifice the token at the beginning of the next end step."] },
-<<<<<<< ours
-  { key = "brood birthing", class = "missing_effect", clauses = ["If you control an Eldrazi Spawn, create three 0/1 colorless Eldrazi Spawn creature tokens.", "They have \"Sacrifice this token: Add {C}.\"", "Otherwise, create one of those tokens."] },
-  { key = "brotherhood scribe", class = "trigger_wrong", clauses = ["Whenever you get one or more {E} during your turn, creatures you control get +1/+1 until end of turn."] },
-  { key = "bruvac the grandiloquent", class = "wrong_player", clauses = ["If an opponent would mill one or more cards, they mill twice that many cards instead."] },
-=======
-  { key = "brown ouphe", class = "target_wrong", clauses = ["{1}{G}, {T}: Counter target activated ability from an artifact source."] },
->>>>>>> theirs
   { key = "bullseye, death dealer", class = "cost_wrong", clauses = ["{3}, {T}, Sacrifice an artifact or discard a nonland card: Bullseye deals 2 damage to any target."] },
   { key = "bumper cars", class = "missing_effect", clauses = ["Visit — Target creature must be blocked this turn if able."] },
   { key = "burn away", class = "wrong_object", clauses = ["When that creature dies this turn, exile its controller's graveyard."] },
   { key = "burn down the house", class = "missing_effect", clauses = ["They gain haste until end of turn."] },
-<<<<<<< ours
-=======
-  { key = "burrenton forge-tender", class = "dropped_qualifier", clauses = ["Sacrifice this creature: Prevent all damage a red source of your choice would deal this turn."] },
   # Manual #12602: the "wasn't chosen during your last combat" limit on the mode choice is dropped, so the same mode can be chosen in consecutive combats.
   { key = "by elspeth's command", class = "dropped_qualifier", clauses = ["At the beginning of combat on your turn, choose one that wasn't chosen during your last combat —"] },
->>>>>>> theirs
   { key = "bösium strip", class = "dropped_qualifier", clauses = ["{3}, {T}: Until end of turn, you may cast instant and sorcery spells from the top of your graveyard.", "If a spell cast this way would be put into a graveyard, exile it instead."] },
   { key = "cabal therapist", class = "missing_effect", clauses = ["When you do, choose a nonland card name,", "then target player reveals their hand and discards all cards with that name."] },
   { key = "cabal therapy", class = "missing_effect", clauses = ["Choose a nonland card name.", "Target player reveals their hand and discards all cards with that name."] },
@@ -463,10 +439,6 @@ face = [
   { key = "double negative", class = "wrong_count", clauses = ["Counter up to two target spells."] },
   { key = "doubling chant", class = "other", clauses = ["For each creature you control, you may search your library for a creature card with the same name as that creature.", "Put those cards onto the battlefield, then shuffle."] },
   { key = "dovin's dismissal", class = "condition_wrong", clauses = ["If you search your library this way, shuffle."] },
-<<<<<<< ours
-  { key = "dr. joseph m'benga", class = "dropped_qualifier", clauses = ["If you would put one or more counters on a creature you control, put twice that many of each of those kinds of counters on that creature instead."] },
-=======
->>>>>>> theirs
   { key = "drach'nyen", class = "wrong_object", clauses = ["Daemon Sword — Equipped creature has menace and gets +X/+0, where X is the exiled card's power."] },
   { key = "draconic destiny", class = "missing_effect", clauses = ["It's a Dragon in addition to its other types."] },
   { key = "dragon grip", class = "missing_effect", clauses = ["Ferocious — If you control a creature with power 4 or greater, you may cast this spell as though it had flash."] },
@@ -512,11 +484,6 @@ face = [
   { key = "eivor, wolf-kissed", class = "wrong_count", clauses = ["You may put a Saga card and/or a land card from among them onto the battlefield."] },
   { key = "ekthi, contaminator priest", class = "wrong_object", clauses = ["Each Equipment you control has living weapon."] },
   { key = "elder pine of jukai", class = "missing_effect", clauses = ["Put all land cards revealed this way into your hand and the rest on the bottom of your library in any order."] },
-<<<<<<< ours
-  { key = "elemental teachings", class = "wrong_zone", clauses = ["An opponent chooses two of those cards.", "Put the chosen cards into your graveyard and the rest onto the battlefield tapped, then shuffle."] },
-=======
-  { key = "eldest dragon highlander", class = "wrong_duration", clauses = ["Rampage 2"] },
->>>>>>> theirs
   { key = "elemental, my dear", class = "wrong_object", clauses = ["then create an 0/0 Blue Elemental creature token."] },
   { key = "elesh norn", class = "trigger_wrong", clauses = ["Whenever a source an opponent controls deals damage to you or a permanent you control, that source's controller loses 2 life unless they pay {1}.", "Exile Elesh Norn, then return it to the battlefield transformed under its owner's control."] },
   { key = "elim garak, simple tailor", class = "other", clauses = ["Whenever you face a dilemma, each opponent loses 2 life and you gain 2 life."] },
@@ -722,25 +689,11 @@ face = [
   { key = "goblin cadets", class = "wrong_player", clauses = ["target opponent gains control of it."] },
   { key = "goblin haberdasher", class = "dropped_qualifier", clauses = ["Other creatures you control wearing hats in their art have menace."] },
   { key = "goblin kites", class = "extra_effect", clauses = ["Flip a coin at the beginning of the next end step.", "If you lose the flip, sacrifice that creature."] },
-<<<<<<< ours
-  { key = "goblin researcher", class = "wrong_duration", clauses = ["During any turn you attacked with this creature, you may play that card."] },
-  { key = "goblin ringleader", class = "dropped_qualifier", clauses = ["and the rest on the bottom of your library in any order."] },
-  { key = "goblin secret agent", class = "wrong_count", clauses = ["At the beginning of your upkeep, reveal a card from your hand at random."] },
-  { key = "goblin ski patrol", class = "wrong_object", clauses = ["Its controller sacrifices it at the beginning of the next end step."] },
-=======
   # After a control change, the new controller still does not sacrifice it.
   { key = "goblin ski patrol", class = "wrong_player", clauses = ["Its controller sacrifices it at the beginning of the next end step."] },
->>>>>>> theirs
   { key = "goblin snowman", class = "target_wrong", clauses = ["Whenever this creature blocks, prevent all combat damage that would be dealt to and dealt by it this turn.", "{T}: This creature deals 1 damage to target creature it's blocking."] },
   { key = "goblin war cry", class = "wrong_player", clauses = ["Target opponent chooses a creature they control.", "Other creatures they control can't block this turn."] },
   { key = "godhunter octopus", class = "condition_wrong", clauses = ["This creature can't attack unless defending player controls an enchantment or an enchanted permanent."] },
-<<<<<<< ours
-  { key = "godsend", class = "dropped_qualifier", clauses = ["Your opponents can't cast spells with the same name as a card exiled with Godsend."] },
-  { key = "godsire", class = "missing_effect", clauses = ["{T}: Create an 8/8 Beast creature token that's red, green, and white."] },
-  { key = "golbez, crystal collector", class = "wrong_player", clauses = ["Then if you control eight or more artifacts, each opponent loses life equal to that card's power."] },
-=======
-  { key = "godo's irregulars", class = "target_wrong", clauses = ["{R}: This creature deals 1 damage to target creature blocking it."] },
->>>>>>> theirs
   { key = "goldbug, scrappy scout", class = "dropped_qualifier", clauses = ["Whenever Goldbug and at least one Human attack, draw a card and convert Goldbug."] },
   # The engine grants the city's blessing only from permanents with ascend, not from a resolving spell (CR 702.131a).
   { key = "golden demise", class = "missing_effect", clauses = ["Ascend (If you control ten or more permanents, you get the city's blessing for the rest of the game.)"] },
@@ -761,10 +714,6 @@ face = [
   { key = "gravegouger", class = "wrong_zone", clauses = ["When this creature leaves the battlefield, return the exiled cards to their owner's graveyard."] },
   { key = "gravitic herald", class = "wrong_object", clauses = ["That card gains warp {0} until end of turn."] },
   { key = "great fang chroniclers", class = "missing_effect", clauses = ["Double team", "then this creature loses this ability."] },
-<<<<<<< ours
-  { key = "green mana battery", class = "wrong_count", clauses = ["{T}, Remove any number of charge counters from this artifact: Add {G}, then add an additional {G} for each charge counter removed this way."] },
-=======
->>>>>>> theirs
   { key = "green slime", class = "dropped_qualifier", clauses = ["When this creature enters, counter target activated or triggered ability from an artifact or enchantment source."] },
   { key = "grenzo's ruffians", class = "trigger_wrong", clauses = ["Whenever this creature deals combat damage to an opponent, it deals that much damage to each other opponent."] },
   { key = "grime gorger", class = "dropped_qualifier", clauses = ["Whenever this creature attacks, exile up to one card of each card type from defending player's graveyard."] },
@@ -816,11 +765,6 @@ face = [
   { key = "higher level zone monster", class = "missing_effect", clauses = ["and it's the colors of your choice in addition to its other colors."] },
   { key = "hinata, dawn-crowned", class = "wrong_count", clauses = ["Spells you cast cost {1} less to cast for each target.", "Spells your opponents cast cost {1} more to cast for each target."] },
   { key = "hit", class = "wrong_player", clauses = ["Hit deals damage to that player equal to that permanent's mana value."] },
-<<<<<<< ours
-  { key = "hit it!", class = "wrong_count", clauses = ["Put a land card from among them onto the battlefield tapped and the rest into your graveyard."] },
-=======
-  { key = "hive mind", class = "target_wrong", clauses = ["Each of those players may choose new targets for their copy."] },
->>>>>>> theirs
   { key = "hive of the eye tyrant", class = "missing_effect", clauses = ["{3}{B}: Until end of turn, this land becomes a 3/3 black Beholder creature with menace", "Whenever this creature attacks, exile target card from defending player's graveyard."] },
   { key = "hivis of the scale", class = "wrong_duration", clauses = ["{T}: Gain control of target Dragon for as long as you control Hivis and Hivis remains tapped."] },
   { key = "hobble", class = "wrong_object", clauses = ["Enchanted creature can't block if it's black."] },
@@ -913,12 +857,6 @@ face = [
   { key = "invent", class = "wrong_count", clauses = ["Search your library for an instant card and/or a sorcery card, reveal them, put them into your hand, then shuffle."] },
   { key = "inverter of truth", class = "dropped_qualifier", clauses = ["When this creature enters, exile all cards from your library face down"] },
   { key = "invoke justice", class = "missing_effect", clauses = ["then distribute four +1/+1 counters among any number of creatures and/or Vehicles target player controls."] },
-<<<<<<< ours
-  { key = "ior ruin expedition", class = "cost_wrong", clauses = ["Remove three quest counters from this enchantment and sacrifice it: Draw two cards."] },
-  { key = "irenicus's vile duplication", class = "missing_effect", clauses = ["Create a token that's a copy of target creature you control, except the token has flying and it isn't legendary."] },
-=======
-  { key = "invulnerability", class = "dropped_qualifier", clauses = ["The next time a source of your choice would deal damage to you this turn, prevent that damage."] },
->>>>>>> theirs
   { key = "iridescent drake", class = "missing_effect", clauses = ["When this creature enters, put target Aura card from a graveyard onto the battlefield under your control attached to this creature."] },
   { key = "iron man armor", class = "missing_effect", clauses = ["When this Equipment enters, attach it to target creature you control.", "{2}: If this Equipment isn't a creature, it becomes a 0/0 Construct Hero artifact creature with flying and \"This creature gets +1/+1 for each artifact you control\" until end of turn."] },
   { key = "isamaru and yoshimaru", class = "trigger_wrong", clauses = ["Whenever another legendary creature or creature with mana value one enters the battlefield under your control, put a +1/+1 counter on Isamaru and Yoshimaru."] },
@@ -930,11 +868,6 @@ face = [
   { key = "ixidor, reality sculptor", class = "wrong_object", clauses = ["Face-down creatures get +1/+1."] },
   { key = "izzet chemister", class = "dropped_qualifier", clauses = ["{1}{R}, {T}, Sacrifice this creature: Cast any number of cards exiled with this creature without paying their mana costs."] },
   { key = "izzet polarizer", class = "wrong_object", clauses = ["When Izzet Polarizer dies, conjure a card named Ionize or a card named Electrolyze into your hand."] },
-<<<<<<< ours
-  { key = "izzet staticaster", class = "missing_effect", clauses = ["{T}: This creature deals 1 damage to target creature and each other creature with the same name as that creature."] },
-=======
-  { key = "izzet steam maze", class = "dropped_qualifier", clauses = ["Whenever a player casts an instant or sorcery spell, that player copies it.", "The player may choose new targets for the copy."] },
->>>>>>> theirs
   { key = "jabs, mistress of mockery", class = "dropped_qualifier", clauses = ["If a triggered ability of a permanent you control but don't own triggers, that ability triggers an additional time."] },
   { key = "jace's ruse", class = "extra_effect", clauses = ["You may search your library and/or graveyard for a card named Jace, Arcane Strategist, reveal it, and put it into your hand.", "If you search your library this way, shuffle."] },
   { key = "jace, the living guildpact", class = "wrong_player", clauses = ["Put one of them into your graveyard.", "You draw seven cards."] },
@@ -1023,11 +956,6 @@ face = [
   { key = "korvold, gleeful glutton", class = "cost_wrong", clauses = ["This spell costs {1} less to cast for each card type among permanents you've sacrificed this turn."] },
   { key = "koya, death from above", class = "wrong_duration", clauses = ["If you don't, return that card to the battlefield under its owner's control."] },
   { key = "krang, master mind", class = "wrong_count", clauses = ["When Krang enters, if you have fewer than four cards in hand, draw cards equal to the difference."] },
-<<<<<<< ours
-  { key = "krark's thumb", class = "missing_effect", clauses = ["If you would flip a coin, instead flip two coins and ignore one."] },
-=======
-  { key = "krang, the all-powerful", class = "dropped_qualifier", clauses = ["If a player drawing a card causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time."] },
->>>>>>> theirs
   { key = "kratos, stoic father", class = "dropped_qualifier", clauses = ["Partner—Father & son"] },
   { key = "kraven the hunter", class = "wrong_player", clauses = ["Whenever a creature an opponent controls with the greatest power among creatures that player controls dies, draw a card and put a +1/+1 counter on Kraven the Hunter."] },
   { key = "krazy kow", class = "condition_wrong", clauses = ["If you a roll a 1, sacrifice this creature and it deals 3 damage to each creature and each player."] },
@@ -1067,12 +995,6 @@ face = [
   { key = "lich's duel mastery", class = "missing_effect", clauses = ["When Lich's Duel Mastery enters the battlefield, exile the top five cards of your library face down as shields.", "If you would lose life, instead put one of your shields into your hand.", "If you can't, sacrifice Lich's Duel Mastery."] },
   { key = "lich's mastery", class = "wrong_zone", clauses = ["Whenever you lose life, for each 1 life you lost, exile a permanent you control or a card from your hand or graveyard."] },
   { key = "lich's mirror", class = "missing_effect", clauses = ["If you would lose the game, instead shuffle your hand, your graveyard, and all permanents you own into your library, then draw seven cards and your life total becomes 20."] },
-<<<<<<< ours
-  { key = "lich's tomb", class = "dropped_qualifier", clauses = ["You don't lose the game for having 0 or less life."] },
-  { key = "life", class = "extra_effect", clauses = ["They're still lands."] },
-=======
-  { key = "lich-knights' conquest", class = "wrong_object", clauses = ["Return that many creature cards from your graveyard to the battlefield."] },
->>>>>>> theirs
   { key = "life at stake", class = "condition_wrong", clauses = ["You and target creature's controller each secretly choose a number 0 or greater.", "If your number was highest or tied for the highest, exile that creature.", "Each player who chose the highest number loses that much life."] },
   { key = "life cloud", class = "wrong_count", clauses = ["returns X creatures from their graveyard to the battlefield", "then returns X lands from their graveyard to the battlefield."] },
   { key = "lifestream's blessing", class = "wrong_count", clauses = ["Draw X cards, where X is the greatest power among creatures you controlled as you cast this spell."] },
@@ -1212,11 +1134,6 @@ face = [
   { key = "molten disaster", class = "condition_wrong", clauses = ["If this spell was kicked, it has split second."] },
   { key = "moment of reckoning", class = "wrong_count", clauses = ["Choose up to four."] },
   { key = "moment of truth", class = "missing_effect", clauses = ["Put one of those cards into your hand, one into your graveyard, and one on the bottom of your library."] },
-<<<<<<< ours
-  { key = "monastery siege", class = "dropped_qualifier", clauses = ["Dragons — Spells your opponents cast that target you or a permanent you control cost {2} more to cast."] },
-=======
-  { key = "moment's peace", class = "wrong_object", clauses = ["Prevent all combat damage that would be dealt this turn."] },
->>>>>>> theirs
   { key = "monk class", class = "condition_wrong", clauses = ["For as long as it remains exiled, it has \"You may cast this card from exile as long as you've cast another spell this turn.\""] },
   { key = "monsoon", class = "wrong_player", clauses = ["and this enchantment deals X damage to the player, where X is the number of Islands tapped this way."] },
   { key = "moonlight bargain", class = "wrong_object", clauses = ["For each card, put that card into your graveyard unless you pay 2 life.", "Then put the rest into your hand."] },
@@ -1228,11 +1145,6 @@ face = [
   { key = "mossbridge troll", class = "cost_wrong", clauses = ["Tap any number of untapped creatures you control other than this creature with total power 10 or greater:"] },
   { key = "mothers yamazaki", class = "wrong_object", clauses = ["Partner with itself", "As long as you control exactly two permanents named Mothers Yamazaki, the \"legend rule\" doesn't apply to them", "and Samurai you control get +2/+2 and have vigilance and haste."] },
   { key = "mount keralia", class = "dropped_qualifier", clauses = ["Whenever chaos ensues, prevent all damage that planes named Mount Keralia would deal this game to permanents you control."] },
-<<<<<<< ours
-  { key = "mowu, loyal companion", class = "dropped_qualifier", clauses = ["If one or more +1/+1 counters would be put on Mowu, that many plus one +1/+1 counters are put on it instead."] },
-=======
-  { key = "mourner's shield", class = "dropped_qualifier", clauses = ["{2}, {T}: Prevent all damage that would be dealt this turn by a source of your choice that shares a color with the exiled card."] },
->>>>>>> theirs
   { key = "mr. foxglove", class = "condition_wrong", clauses = ["If you didn't draw cards this way, you may put a creature card from your hand onto the battlefield."] },
   { key = "munda, ambush leader", class = "missing_effect", clauses = ["If you do, reveal any number of Ally cards from among them", "then put those cards on top of your library in any order and the rest on the bottom in any order."] },
   { key = "mundungu", class = "cost_wrong", clauses = ["{T}: Counter target spell unless its controller pays {1} and 1 life."] },
@@ -1244,11 +1156,6 @@ face = [
   { key = "mystifying maze", class = "wrong_player", clauses = ["At the beginning of the next end step, return it to the battlefield tapped under its owner's control."] },
   { key = "mythos of illuna", class = "missing_effect", clauses = ["If {R}{G} was spent to cast this spell, instead create a token that's a copy of that permanent, except the token has \"When this token enters, if it's a creature, it fights up to one target creature you don't control.\""] },
   { key = "nacatl war-pride", class = "missing_effect", clauses = ["This creature must be blocked by exactly one creature if able.", "Whenever this creature attacks, create X tokens that are copies of it and that are tapped and attacking, where X is the number of creatures defending player controls."] },
-<<<<<<< ours
-  { key = "nael, avizoa aeronaut", class = "missing_effect", clauses = ["Put up to one of them on top of your library and the rest on the bottom in a random order."] },
-=======
-  { key = "nagao, bound by honor", class = "wrong_duration", clauses = ["Bushido 1"] },
->>>>>>> theirs
   { key = "nahiri's lithoforming", class = "missing_effect", clauses = ["You may play X additional lands this turn."] },
   { key = "nahiri, forged in fury", class = "missing_effect", clauses = ["You may cast Equipment spells this way without paying their mana costs."] },
   { key = "naked singularity", class = "missing_effect", clauses = ["If tapped for mana, Plains produce {R}, Islands produce {G}, Swamps produce {W}, Mountains produce {U}, and Forests produce {B} instead of any other type."] },
@@ -1375,10 +1282,6 @@ face = [
   { key = "peel from reality", class = "wrong_player", clauses = ["Return target creature you control and target creature you don't control to their owners' hands."] },
   { key = "peel out", class = "target_wrong", clauses = ["Prevent all combat damage that would be dealt this turn."] },
   { key = "peer through depths", class = "wrong_zone", clauses = ["Put the rest on the bottom of your library in any order."] },
-<<<<<<< ours
-  { key = "pelakka predation", class = "wrong_object", clauses = ["You choose a card from it with mana value 3 or greater."] },
-=======
->>>>>>> theirs
   { key = "pentarch paladin", class = "dropped_qualifier", clauses = ["{W}{W}, {T}: Destroy target permanent of the chosen color."] },
   { key = "penumbra umbra", class = "missing_effect", clauses = ["When Penumbra Umbra is put into a graveyard from the battlefield, create a token that's a copy of enchanted creature, except the token is black."] },
   { key = "perception bobblehead", class = "wrong_object", clauses = ["You may cast a spell with mana value 3 or less from among them without paying its mana cost.", "Put the rest on the bottom of your library in a random order."] },
@@ -1397,11 +1300,7 @@ face = [
   { key = "phyrexian furnace", class = "target_wrong", clauses = ["{T}: Exile the bottom card of target player's graveyard."] },
   { key = "phyrexian harvester", class = "wrong_count", clauses = ["Whenever Phyrexian Harvester is dealt damage, seek that many nonland cards."] },
   { key = "phyrexian revoker", class = "dropped_qualifier", clauses = ["As this creature enters, choose a nonland card name."] },
-<<<<<<< ours
-  { key = "phyrexian unlife", class = "dropped_qualifier", clauses = ["You don't lose the game for having 0 or less life.", "As long as you have 0 or less life, all damage is dealt to you as though its source had infect."] },
-=======
   { key = "phyrexian unlife", class = "dropped_qualifier", clauses = ["As long as you have 0 or less life, all damage is dealt to you as though its source had infect."] },
->>>>>>> theirs
   { key = "pin collection", class = "missing_effect", clauses = ["When this Equipment enters, you may put an ability sticker with ticket cost X or less on it without paying that sticker's ticket cost.", "and has all abilities of ability stickers on this Equipment."] },
   { key = "pinchy mcstingbutt", class = "wrong_object", clauses = ["Whenever Pinchy McStingbutt deals combat damage to a player, conjure a card named Death of a Thousand Stings, Lethal Sting, or Stinging Shot at random into your hand", "and reveal it."] },
   { key = "pizza face, gastromancer", class = "wrong_object", clauses = ["If it isn't a creature, it becomes a 0/0 Mutant creature in addition to its other types."] },
@@ -1441,10 +1340,6 @@ face = [
   { key = "primal surge", class = "missing_effect", clauses = ["If you do, repeat this process."] },
   { key = "prime minister's cabinet room", class = "wrong_player", clauses = ["Will of the council — Whenever chaos ensues, starting with you, each player votes for a creature you don't control."] },
   { key = "primordial ooze", class = "cost_wrong", clauses = ["Then you may pay {X}, where X is the number of +1/+1 counters on it."] },
-<<<<<<< ours
-  { key = "prism ring", class = "dropped_qualifier", clauses = ["Whenever you cast a spell of the chosen color, you gain 1 life."] },
-=======
->>>>>>> theirs
   { key = "prismatic lace", class = "wrong_count", clauses = ["Target permanent becomes the color or colors of your choice."] },
   { key = "prismatic wardrobe", class = "dropped_qualifier", clauses = ["Destroy target nonartifact, nonland permanent that doesn't share a color with clothing worn by its controller."] },
   { key = "prismwake merrow", class = "wrong_count", clauses = ["When this creature enters, target permanent becomes the color or colors of your choice until end of turn."] },
@@ -1613,11 +1508,6 @@ face = [
   { key = "scent of nightshade", class = "dropped_qualifier", clauses = ["Reveal any number of black cards in your hand."] },
   { key = "scholar of new horizons", class = "extra_effect", clauses = ["If an opponent controls more lands than you, you may put that card onto the battlefield tapped.", "If you don't put the card onto the battlefield, put it into your hand."] },
   { key = "scholar of the lost trove", class = "condition_wrong", clauses = ["If an instant or sorcery spell cast this way would be put into your graveyard, exile it instead."] },
-<<<<<<< ours
-  { key = "scintillating encore", class = "wrong_duration", clauses = ["When that creature dies this turn, return it to the battlefield tapped under its owner's control."] },
-=======
-  { key = "scientist supreme of a.i.m.", class = "dropped_qualifier", clauses = ["Pay 2 life: Copy target activated or triggered ability you control from an artifact source."] },
->>>>>>> theirs
   { key = "scion of darkness", class = "dropped_qualifier", clauses = ["Whenever this creature deals combat damage to a player, you may put target creature card from that player's graveyard onto the battlefield under your control."] },
   { key = "scion of shiv", class = "wrong_object", clauses = ["{2}{R}: Scion of Shiv perpetually gets +1/+0."] },
   { key = "scion of the ur-dragon", class = "wrong_object", clauses = ["{2}: Search your library for a Dragon permanent card and put it into your graveyard.", "If you do, Scion of the Ur-Dragon becomes a copy of that card until end of turn."] },
@@ -1680,10 +1570,6 @@ face = [
   { key = "shorecrasher elemental", class = "extra_effect", clauses = ["{U}: Exile this creature, then return it to the battlefield face down under its owner's control."] },
   { key = "shoreline scout", class = "condition_wrong", clauses = ["As long as another Merfolk or an Island entered the battlefield under your control this turn, Shoreline Scout gets +1/+0."] },
   { key = "shove aside", class = "missing_effect", clauses = ["If you aren't the starting player, you may cast Shove Aside as though it had flash."] },
-<<<<<<< ours
-  { key = "showdown of the skalds", class = "wrong_duration", clauses = ["II, III — Whenever you cast a spell this turn, put a +1/+1 counter on target creature you control."] },
-=======
->>>>>>> theirs
   { key = "shy town", class = "target_wrong", clauses = ["Whenever you planeswalk here and whenever chaos ensues, for each opponent, put a shy counter on up to one target creature they control."] },
   { key = "sidisi, regent of the mire", class = "wrong_count", clauses = ["Return target creature card with mana value X plus 1 from your graveyard to the battlefield."] },
   { key = "siege modification", class = "wrong_object", clauses = ["As long as enchanted permanent is a Vehicle, it's a creature in addition to its other types."] },
@@ -2053,11 +1939,6 @@ face = [
   { key = "urza's avenger", class = "missing_effect", clauses = ["{0}: This creature gets -1/-1 and gains your choice of banding, flying, first strike, or trample until end of turn."] },
   { key = "urza's rage", class = "missing_effect", clauses = ["If this spell was kicked, instead it deals 10 damage to that permanent or player and the damage can't be prevented."] },
   { key = "urza's sylex", class = "wrong_object", clauses = ["{2}{W}{W}, {T}, Exile Urza's Sylex: Each player chooses six lands they control.", "Destroy all other permanents."] },
-<<<<<<< ours
-  { key = "urza, planeswalker [c396db03-bf11-4e20-b630-4f9aa8fd78da]", class = "dropped_qualifier", clauses = ["[+2]: Artifact, instant, and sorcery spells you cast this turn cost {2} less to cast."] },
-  { key = "urza, planeswalker [df2af646-3e5b-43a3-8f3e-50565889f456]", class = "dropped_qualifier", clauses = ["[+2]: Artifact, instant, and sorcery spells you cast this turn cost {2} less to cast."] },
-=======
->>>>>>> theirs
   { key = "v.a.t.s.", class = "dropped_qualifier", clauses = ["Choose any number of target creatures with equal toughness."] },
   { key = "valgavoth, terror eater", class = "dropped_qualifier", clauses = ["If a card you didn't control would be put into an opponent's graveyard from anywhere, exile it instead."] },
   { key = "valiant changeling", class = "wrong_count", clauses = ["This spell costs {1} less to cast for each creature type among creatures you control.", "This effect can't reduce the amount of mana this spell costs by more than {5}."] },
@@ -2126,11 +2007,6 @@ face = [
   { key = "wall of souls", class = "target_wrong", clauses = ["Whenever this creature is dealt combat damage, it deals that much damage to target opponent or planeswalker."] },
   { key = "wall of stolen identity", class = "wrong_object", clauses = ["When you do, tap the copied creature", "and it doesn't untap during its controller's untap step for as long as you control this creature."] },
   { key = "wall of vipers", class = "target_wrong", clauses = ["{3}: Destroy this creature and target creature it's blocking."] },
-<<<<<<< ours
-  { key = "war cadence", class = "wrong_player", clauses = ["{X}{R}: This turn, creatures can't block unless their controller pays {X} for each blocking creature they control."] },
-=======
-  { key = "wallop", class = "dropped_qualifier", clauses = ["Destroy target blue or black creature with flying."] },
->>>>>>> theirs
   { key = "war of the spark", class = "dropped_qualifier", clauses = ["I — Each player may put a planeswalker or Zombie card from War of the Spark from their hand or graveyard onto the battlefield."] },
   { key = "warbriar blessing", class = "target_wrong", clauses = ["When this Aura enters, enchanted creature fights up to one target creature you don't control."] },
   { key = "warbringer", class = "cost_wrong", clauses = ["Dash costs you pay cost {2} less"] },
@@ -2176,14 +2052,6 @@ face = [
   { key = "winds of qal sisma", class = "condition_wrong", clauses = ["Ferocious — If you control a creature with power 4 or greater, instead prevent all combat damage that would be dealt this turn by creatures your opponents control."] },
   { key = "wine of blood and iron", class = "wrong_object", clauses = ["{4}: Target creature gets +X/+0 until end of turn, where X is its power."] },
   { key = "wingbright thief", class = "wrong_zone", clauses = ["When Wingbright Thief enters, target opponent reveals each nonland card in their hand.", "You choose one of them."] },
-<<<<<<< ours
-  { key = "winged temple of orazca", class = "wrong_object", clauses = ["{1}{G}{U}, {T}: Target creature you control gains flying and gets +X/+X until end of turn, where X is its power."] },
-  { key = "wings of velis vel", class = "missing_effect", clauses = ["Until end of turn, target creature has base power and toughness 4/4, gains all creature types, and gains flying."] },
-  { key = "winota, joiner of forces", class = "wrong_object", clauses = ["It gains indestructible until end of turn.", "Put the rest of the cards on the bottom of your library in a random order."] },
-  { key = "winter, cursed rider", class = "cost_wrong", clauses = ["Exhaust — {2}{U}{B}, {T}, Exile X artifact cards from your graveyard: Each other nonartifact creature gets -X/-X until end of turn."] },
-=======
-  { key = "wings of the guard", class = "wrong_duration", clauses = ["Melee"] },
->>>>>>> theirs
   { key = "winter, cynical opportunist", class = "condition_wrong", clauses = ["At the beginning of your end step, you may exile any number of cards from your graveyard with four or more card types among them.", "If you do, put a permanent card from among them onto the battlefield with a finality counter on it."] },
   { key = "winter, misanthropic guide", class = "wrong_count", clauses = ["As long as there are four or more card types among cards in your graveyard, each opponent's maximum hand size is equal to seven minus the number of those card types."] },
   { key = "wish", class = "missing_effect", clauses = ["You may play a card you own from outside the game this turn."] },
@@ -2201,10 +2069,6 @@ face = [
   { key = "wulfgar of icewind dale", class = "dropped_qualifier", clauses = ["Melee", "If a creature you control attacking causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time."] },
   { key = "wyll's reversal", class = "target_wrong", clauses = ["Choose target spell or ability with one or more targets.", "1—14 | You may choose new targets for that spell or ability.", "15+ | You may choose new targets for that spell or ability."] },
   { key = "xathrid gorgon", class = "missing_effect", clauses = ["and becomes a colorless artifact in addition to its other types."] },
-<<<<<<< ours
-  { key = "xira, the golden sting", class = "trigger_wrong", clauses = ["When that creature dies, if it has an egg counter on it, draw a card", "and create a 1/1 black Insect creature token with flying."] },
-=======
->>>>>>> theirs
   { key = "yanling's harbinger", class = "extra_effect", clauses = ["When this creature enters, you may search your library and/or graveyard for a card named Mu Yanling, Celestial Wind, reveal it, and put it into your hand.", "If you search your library this way, shuffle."] },
   { key = "yannik, scavenging sentinel", class = "wrong_object", clauses = ["When you do, distribute X +1/+1 counters among any number of target creatures, where X is the exiled creature's power."] },
   { key = "yennett, cryptic sovereign", class = "condition_wrong", clauses = ["You may cast it without paying its mana cost if its mana value is odd."] },

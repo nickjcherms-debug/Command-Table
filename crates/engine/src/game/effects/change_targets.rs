@@ -139,45 +139,6 @@ pub fn resolve(
     Ok(())
 }
 
-<<<<<<< ours
-    // CR 115.7d vs CR 115.7a/CR 115.7b: only "choose new targets" (`All`) is an
-    // operation over the WHOLE target set, and only its submission
-    // (`GameAction::RetargetSpell.new_targets`) is index-aligned with that set,
-    // so only it can address a slot below the root. "Change the target(s)" /
-    // "change a target" (`Single`) submits ONE bare `TargetRef` through
-    // `GameAction::ChooseTarget` with no slot index, and its projection asks
-    // for exactly one pick — there is no way for the player to say WHICH
-    // target is being changed. Widening its offer would hand it candidates the
-    // submission provably cannot write, which is the unanswerable-prompt shape
-    // `retarget_prompt_softlock.rs` exists to prevent. `Single`/`ForcedTo`
-    // therefore keep BASE's exposure exactly: the BASE-exposed prefix, which
-    // `chain_retarget_slots` guarantees equals the declared positions of
-    // `stack_ability.targets` (equal in VALUE under `AdditionalCostPaidInstead`
-    // delegation, where the root mirrors the delegated sub). CR 115.10a: a value
-    // the base holds without having received it as a choice is not exposed;
-    // when the base declares nothing, the prefix is the first node that does,
-    // one group the bare `ChooseTarget` still addresses unambiguously.
-    //
-    // SCOPE SELECTS THE EXPOSED PREFIX, NOT A POOL AUTHORITY. Every exposed
-    // position — under every scope — gets its pool from the same one
-    // computation (`slot_pool`, INVARIANT SC). Round 5 gave `Single` a
-    // different pool authority from its enforcement and they went disjoint on
-    // a printed card (Hallow: BASE offers 4 targets none of which is CR-legal
-    // for a "target spell" slot, and refuses both that are —
-    // nickjcherms-debug/Command-Table#8355 round-5 defect B9).
-    //
-    // Scope also decides ANSWERABILITY, which is a different question from
-    // authority and is asked separately, after the pools exist
-    // (`retarget_prompt_is_dischargeable`). Narrowing `Single`'s admit set to
-    // `slot_pools[0]` without moving the dischargeability guard out of the
-    // flat index space parks a prompt nothing can discharge — measured on
-    // Hallow with its declared target spell removed from the stack
-    // (nickjcherms-debug/Command-Table#8355 round-6 defect B10).
-    let bindings = ability_utils::chain_retarget_slots(&stack_ability);
-    let exposed: &[RetargetSlotBinding] = match scope {
-        RetargetScope::All => &bindings[..],
-        RetargetScope::Single | RetargetScope::ForcedTo(_) => base_exposed_prefix(&bindings),
-=======
 /// Write `picks`, one per position, to the stack entry when the retarget
 /// validator accepts them. Reports whether it did.
 fn write_retarget(state: &mut GameState, stack_entry_index: usize, picks: &[RetargetPick]) -> bool {
@@ -185,7 +146,6 @@ fn write_retarget(state: &mut GameState, stack_entry_index: usize, picks: &[Reta
         .and_then(|search| search.validate(picks).ok())
     else {
         return false;
->>>>>>> theirs
     };
     let entry_id = state.stack[stack_entry_index].id;
     crate::game::stack::edit_stack_entry(state, entry_id, |entry| post.write_to(entry))
@@ -362,16 +322,9 @@ pub(crate) fn retarget_prompt(
     // SC admission is per position, and a `Single` prompt whose position 0 has
     // an empty pool is unanswerable even though the UNION is not empty —
     // measured on Hallow whose declared target spell left the stack
-<<<<<<< ours
-    // (nickjcherms-debug/Command-Table#8355 round-6 defect B10). For a `Legacy` position this
-    // predicate degenerates to `!base.is_empty()`, i.e. to BASE's test
-    // exactly; for `All` it IS BASE's test, because `All` always admits
-    // the no-change submission (CR 115.7d).
-=======
     // (nickjcherms-debug/Command-Table#8355 round-6 defect B10). `All` always admits the
     // no-change submission (CR 115.7d), so there the union is the whole
     // question.
->>>>>>> theirs
     if !retarget_prompt_is_dischargeable(scope, &slot_pools, &legal_new_targets)
         // CR 115.7d: park only when the reducer accepts at least one response
         // (`ai_support::retarget_response_exists`, through

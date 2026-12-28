@@ -171,15 +171,8 @@ export function LifeTotal({ playerId, size = "default", hideLabel = false, pop: 
     >
       {!hideLabel && <span className="text-xs text-slate-400">{t("lifeTotal.playerLabel", { seat: playerId + 1 })}</span>}
       <motion.span
-<<<<<<< ours
-        // Prefixed: a bare `life` key collides with the pop's counter key (both
-        // "16"), and React then leaves stale duplicate numbers in the plate.
-        key={`life-${life}`}
-        initial={{ scale: 1.3 }}
-=======
         key={`life-total-${life}`}
         initial={popDuration > 0 ? { scale: 1.3 } : false}
->>>>>>> theirs
         animate={{ scale: 1 }}
         transition={{ duration: popDuration }}
         title={surplusLabel ?? title}
@@ -199,11 +192,7 @@ export function LifeTotal({ playerId, size = "default", hideLabel = false, pop: 
           plate's text: the number's text stays the one displayed total. */}
       {pop ? (
         <span
-<<<<<<< ours
-          key={`pop-${pop.key}`}
-=======
           key={`life-pop-${pop.key}`}
->>>>>>> theirs
           aria-hidden
           data-testid="life-pop"
           data-pop={pop.amount > 0 ? `+${pop.amount}` : String(pop.amount)}

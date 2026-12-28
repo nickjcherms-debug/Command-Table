@@ -3776,17 +3776,10 @@ pub(super) fn rewrite_two_target_counter_chain(def: &mut AbilityDefinition) {
     // rekey fire on any future >= 2-target chain that happens to route an unscoped
     // buff here. Requiring the `Fight` node makes the guard encode the two-target
     // FIGHT class the function is named for, so the rekey is safe by construction
-<<<<<<< ours
-    // rather than by the current pool happening not to trip it (reviewer
-    // review, #4751). All six class cards (Malamet Battle Glyph, Longstalk Brawl,
-    // Duel for Dominance, Tail Swipe, Joust, Blizzard Brawl) carry "those
-    // creatures fight each other" as a later node in the same chain.
-=======
     // rather than by the current pool happening not to trip it (reviewer
     // review, #4751). Every card in the class (for example Malamet Battle Glyph,
     // Duel for Dominance, Hog-Monkey Rampage) carries its "fight each other"
     // instruction as a later node in the same chain.
->>>>>>> theirs
     if count_typed_target_only_slots(def) >= 2 && chain_contains_fight(def) {
         rekey_counter_slot_in_chain(def);
     }
@@ -12183,7 +12176,6 @@ pub(super) fn strip_leading_quantifier(after_verb: &str) -> (&str, Option<MultiT
     (after_verb, None)
 }
 
-<<<<<<< ours
 /// CR 608.2c + CR 609.3: the count of an untargeted "return N
 /// [type] cards" choice. "Any number of" and the bounded "up to N" come from
 /// `strip_leading_quantifier`; an exact count is "that many" (Lich-Knights'
@@ -12236,43 +12228,27 @@ pub(super) fn strip_return_count_quantifier(after_verb: &str) -> (&str, Option<M
     }
 }
 
-/// CR 115.1d: Strip "any number of" or "up to N" quantifier from imperative text.
-/// Only applies to verbs where the quantifier modifies target selection.
-=======
 /// CR 601.2c + CR 608.2d: Strip an "any number of" / "up to N" quantifier that
 /// counts a `MULTI_TARGET_VERBS` verb's object set, from imperative text or from
 /// a clause whose subject is the controller ("You untap up to six lands"; see
 /// `parse_multi_target_verb_head`, CR 109.5). The count bounds a targeted
 /// selection announced while casting (CR 601.2c) or an untargeted selection made
 /// while the effect is applied (CR 608.2d).
->>>>>>> theirs
 pub(super) fn strip_any_number_quantifier(text: &str) -> (String, Option<MultiTargetSpec>) {
     let lower = text.to_lowercase();
     let tp = TextPair::new(text, &lower);
     let Ok((after_head, ())) = parse_multi_target_verb_head(&lower) else {
         return (text.to_string(), None);
-<<<<<<< ours
-    }
-
-    let verb_end = lower.find(' ').map(|i| i + 1).unwrap_or(0);
-    let (verb_tp, after_verb_tp) = tp.split_at(verb_end);
-
-    let (rest, spec) = if verb == "return" {
-        strip_return_count_quantifier(after_verb_tp.original)
-    } else {
-        strip_leading_quantifier(after_verb_tp.original)
-    };
-=======
     };
     let verb_end = lower.len() - after_head.len();
     let (_, after_verb_tp) = tp.split_at(verb_end);
-    let quantity_head = if (
+    let is_return = (
         opt(tag::<_, _, OracleError<'_>>("you ")),
         tag::<_, _, OracleError<'_>>("return "),
     )
         .parse(lower.as_str())
-        .is_ok()
-    {
+        .is_ok();
+    let quantity_head = if is_return {
         strip_leading_return_destination_ext(after_verb_tp.original).0
     } else {
         after_verb_tp.original
@@ -12282,8 +12258,11 @@ pub(super) fn strip_any_number_quantifier(text: &str) -> (String, Option<MultiTa
     } else {
         text.trim_end().len() - quantity_head.len()
     };
-    let (rest, spec) = strip_leading_quantifier(quantity_head);
->>>>>>> theirs
+    let (rest, spec) = if is_return {
+        strip_return_count_quantifier(quantity_head)
+    } else {
+        strip_leading_quantifier(quantity_head)
+    };
     match spec {
         Some(spec) => (format!("{}{rest}", &text[..prefix_len]), Some(spec)),
         None => (text.to_string(), None),

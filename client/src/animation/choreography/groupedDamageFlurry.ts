@@ -13,13 +13,8 @@ export const presentGroupedDamageFlurry: Choreography = (effect, context) => {
   const { classic, cardVfx, landings, pace, stepEffects, vfxQuality } = context;
 
   const { player_id, source_ids, total_damage, hit_count } = event.data;
-<<<<<<< ours
-  const to = classic.playerHudPosition(player_id);
-  const fromPoints = source_ids
-    .slice(0, DAMAGE_FLURRY_SOURCE_SAMPLE_LIMIT)
-    .map((sourceId) => classic.objectPosition(sourceId))
-    .filter((position): position is Point => position != null);
-  const origins = fromPoints.length > 0 ? fromPoints : [to];
+  const to = classic.damageTargetPosition({ Player: player_id }, false) ?? classic.playerHudPosition(player_id);
+  const still = context.reduceMotion === true;
   // Attack animations off: the grouped combat hit lands now, sound and number only.
   if (context.attackAnimations === false) {
     landings.registerHit(effect, () => {
@@ -28,10 +23,6 @@ export const presentGroupedDamageFlurry: Choreography = (effect, context) => {
     })();
     return;
   }
-=======
-  const to = classic.damageTargetPosition({ Player: player_id }, false) ?? classic.playerHudPosition(player_id);
-  const still = context.reduceMotion === true;
->>>>>>> theirs
   const impactDelay = GROUPED_DAMAGE_FLURRY_IMPACT_DELAY_MS * pace;
   // The card layer draws its own burst; Classic's is drawn as the hit lands.
   let drawnByLayer = false;

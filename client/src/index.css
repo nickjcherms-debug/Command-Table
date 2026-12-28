@@ -587,18 +587,12 @@ html body [data-flex-zone="actionRail"]:has([data-commander-rail-tab] .commander
 
 /* Background tokens. Tabular numerals use Tailwind's built-in `tabular-nums`. */
 :root {
-<<<<<<< ours
-  --surface-card: #1c1130;
-  --bg-app: #120a1f;
-=======
   /* Readable from script, which cannot read env() itself. */
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
-  --surface-card: linear-gradient(180deg, rgba(13, 18, 29, 0.88), rgba(9, 13, 24, 0.92));
-  --bg-app: radial-gradient(circle at top, rgba(251, 146, 60, 0.12), transparent 30%),
-    linear-gradient(180deg, #040816 0%, #050b1d 36%, #02050f 100%);
->>>>>>> theirs
+  --surface-card: #1c1130;
+  --bg-app: #120a1f;
   --measure: 66ch;
   --measure-tight: 48ch;
 }
@@ -3429,7 +3423,6 @@ button.permanent-count-badge:hover {
   }
 }
 
-<<<<<<< ours
 /* ---- Tome: ribbon-bookmark tabs on a book spine, page-framed windows ---- */
 /* The nav is the spine: a double gold rule on its inner edge (wide screens). */
 .tome-spine {
@@ -3509,8 +3502,6 @@ body[data-card-report-picking] [data-object-id]:hover {
   input[type="radio"] {
     accent-color: var(--color-ember);
   }
-}
-=======
 /* Drag feedback never changes the play decision or blocks a click target. */
 [data-play-drag-over]:not([data-play-surface]) {
   filter: drop-shadow(0 0 8px rgb(34 211 238 / 0.7));
@@ -4236,4 +4227,3 @@ html:root [data-density="5"] [data-testid="bar-folded-mana"]::after { content: "
   transform: translate(calc(var(--riffle-x) * var(--travel)), calc(var(--riffle-y) * var(--travel)))
     rotate(calc(var(--riffle-angle) * var(--travel)));
 }
->>>>>>> theirs

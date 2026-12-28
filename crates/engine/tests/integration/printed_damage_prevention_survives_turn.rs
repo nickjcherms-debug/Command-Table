@@ -879,13 +879,8 @@ fn reverse_damage_shield_expires_at_cleanup_with_no_duration_on_either_carrier()
     assert_eq!(
         runner.state().players[0].life,
         life_before + 3,
-<<<<<<< ours
-        "CR 615.5: the shield must prevent the chosen source's damage in its own turn \
-         and its controller gains that much life"
-=======
         "the shield must prevent the chosen source's damage in its own turn, and P0 \
          gains the amount prevented (CR 615.5)"
->>>>>>> theirs
     );
 
     // Cross two boundaries back to P1's next turn.
