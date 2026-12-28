@@ -9238,7 +9238,14 @@ pub(super) fn parse_dig_from_among(
             value((None, DigKeepVerb::Put), tag("puts ")),
         ))
         .parse(before_from)
-        .map_or((before_from, None), |(rest, (_, verb))| (rest, Some(verb)));
+        .map_or((before_from, None), |(rest, (may, verb))| {
+            (rest, Some((may.is_some(), verb)))
+        });
+        // CR 608.2d: only a printed "you may" makes the keep optional; a bare
+        // "put a <filter> card from among them" is mandatory when a matching
+        // card was revealed (the resolver clamps to the matches present).
+        let keep_optional = verb.is_none_or(|(may, _)| may);
+        let verb = verb.map(|(_, verb)| verb);
         let reveal_verb = verb == Some(DigKeepVerb::Reveal);
         // CR 701.13a + CR 608.2c: "exile <n> from among them" is the Dig's kept
         // selection; the kept cards go to exile.
@@ -9271,8 +9278,16 @@ pub(super) fn parse_dig_from_among(
         {
             (PutCount::AnyNumber, rest)
         } else if let Ok((rest, _)) = nom_primitives::parse_article.parse(after_put) {
-            // "a creature card" / "an artifact card" — up_to 1 (player may choose none)
-            (PutCount::up(1), rest)
+            // "a creature card" / "an artifact card" — one card; optional only
+            // under a printed "you may".
+            (
+                if keep_optional {
+                    PutCount::up(1)
+                } else {
+                    PutCount::exactly(1)
+                },
+                rest,
+            )
         } else if let Some((expr, remainder)) = parse_count_expr(after_put).ok()? {
             // CR 701.20e: explicit count — literal ("two creature cards" → exactly
             // 2, `Fixed`, identical lowering) or dynamic ("X cards from among them"
@@ -17147,17 +17162,18 @@ mod tests {
     /// fails honestly.
     #[test]
     fn dig_from_among_keep_lead_vocabulary() {
-        for (lead, reveal_verb, destination) in [
-            ("you may reveal ", true, Zone::Hand),
-            ("you may put ", false, Zone::Hand),
-            ("you may return ", false, Zone::Hand),
-            ("you may exile ", false, Zone::Exile),
-            ("reveal ", true, Zone::Hand),
-            ("put ", false, Zone::Hand),
-            ("puts ", false, Zone::Hand),
-            ("return ", false, Zone::Hand),
-            ("exile ", false, Zone::Exile),
-            ("", false, Zone::Hand),
+        // CR 608.2d: only a printed "you may" makes the one-card keep optional.
+        for (lead, reveal_verb, destination, optional) in [
+            ("you may reveal ", true, Zone::Hand, true),
+            ("you may put ", false, Zone::Hand, true),
+            ("you may return ", false, Zone::Hand, true),
+            ("you may exile ", false, Zone::Exile, true),
+            ("reveal ", true, Zone::Hand, false),
+            ("put ", false, Zone::Hand, false),
+            ("puts ", false, Zone::Hand, false),
+            ("return ", false, Zone::Hand, false),
+            ("exile ", false, Zone::Exile, false),
+            ("", false, Zone::Hand, true),
         ] {
             let fragment = format!("{lead}a creature card from among them into your hand");
             let mut ctx = ParseContext::default();
@@ -17170,7 +17186,12 @@ mod tests {
                 }) => {
                     assert_eq!(parsed_reveal, reveal_verb, "{fragment:?}");
                     assert_eq!(parsed_destination, Some(destination), "{fragment:?}");
-                    assert_eq!(quantity, PutCount::up(1), "{fragment:?}");
+                    let expected = if optional {
+                        PutCount::up(1)
+                    } else {
+                        PutCount::exactly(1)
+                    };
+                    assert_eq!(quantity, expected, "{fragment:?}");
                 }
                 other => panic!("{fragment:?} must parse as a keep, got {other:?}"),
             }

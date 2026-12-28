@@ -45001,3 +45001,45 @@ fn prevent_the_next_x_damage_carries_the_announced_x() {
         assert!(!json.contains("Unimplemented"), "{name}: {json}");
     }
 }
+
+/// CR 608.2c + CR 608.2d: "Put a <filter> card from among them …" with no
+/// "you may" is a mandatory keep — the player must take a matching card when
+/// one was revealed (`keep_count: 1, up_to: false`; the resolver clamps the
+/// requirement to the matching cards actually there).
+#[test]
+fn unqualified_from_among_keep_is_mandatory() {
+    let cases: &[(&str, &str, &[&str])] = &[
+        (
+            r#"Hit It!"#,
+            "Creatures you control have haste.\nWhen this enchantment enters, reveal the top five cards of your library. Put a land card from among them onto the battlefield tapped and the rest into your graveyard.",
+            &["Enchantment"],
+        ),
+        (
+            r#"Tracker's Instincts"#,
+            "Reveal the top four cards of your library. Put a creature card from among them into your hand and the rest into your graveyard.\nFlashback {2}{U} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+            &["Sorcery"],
+        ),
+        (
+            r#"Cavalier of Thorns"#,
+            "Reach\nWhen this creature enters, reveal the top five cards of your library. Put a land card from among them onto the battlefield and the rest into your graveyard.\nWhen this creature dies, you may exile it. If you do, put another target card from your graveyard on top of your library.",
+            &["Creature"],
+        ),
+        (
+            r#"Adéwalé, Breaker of Chains"#,
+            "When Adéwalé enters, reveal the top six cards of your library. Put an Assassin, Pirate, or Vehicle card from among them into your hand and the rest on the bottom of your library in a random order.\nWhenever a Vehicle you control deals combat damage to a player, you may return this card from your graveyard to your hand.",
+            &["Creature"],
+        ),
+    ];
+    for (name, oracle, types) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json = serde_json::to_string(&(&parsed.abilities, &parsed.triggers)).unwrap();
+        let dig = &json[json
+            .find(r#""type":"Dig""#)
+            .unwrap_or_else(|| panic!("{name}: no Dig: {json}"))..];
+        assert!(dig.contains(r#""keep_count":1"#), "{name}: {dig}");
+        assert!(
+            dig.contains(r#""up_to":false"#),
+            "{name}: an unqualified keep is mandatory: {dig}"
+        );
+    }
+}

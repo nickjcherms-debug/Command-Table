@@ -301,10 +301,13 @@ fn patient_naturalist_creates_no_treasure_when_a_land_is_put_into_hand() {
     let mut scenario = GameScenario::new();
     let source = scenario.add_creature(P0, "Patient Naturalist", 1, 1).id();
     let forest = scenario.add_card_to_library_top(P0, "Forest");
-    scenario.add_card_to_library_top(P0, "Filler A");
+    // CR 608.2d: the keep is mandatory, so a lone land would be put without a
+    // pick; a second land keeps the interactive path under test.
+    let swamp = scenario.add_card_to_library_top(P0, "Swamp");
     scenario.add_card_to_library_top(P0, "Filler B");
     let mut runner = scenario.build();
     make_land(&mut runner, forest, &["Forest"]);
+    make_land(&mut runner, swamp, &["Swamp"]);
 
     resolve_body(&mut runner, PATIENT_NATURALIST, source);
     expect_selection(&runner);

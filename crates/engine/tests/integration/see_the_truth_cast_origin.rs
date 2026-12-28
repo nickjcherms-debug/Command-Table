@@ -113,9 +113,19 @@ fn casts_offered(r: &GameRunner, card: ObjectId) -> usize {
         .count()
 }
 
-/// The Priority-empty halt: no second DigChoice, no DigBottomOrder, and the
-/// stack is empty — the spell fully resolved.
-fn assert_priority_empty(runner: &GameRunner) {
+/// The Priority-empty halt: no second DigChoice, and the stack is empty — the
+/// spell fully resolved. CR 401.4: the controller first announces the order of
+/// a 2+ card pile going to the bottom "in any order".
+fn assert_priority_empty(runner: &mut GameRunner) {
+    if let WaitingFor::DigRestSplitChoice {
+        cards, top_count, ..
+    } = runner.state().waiting_for.clone()
+    {
+        assert_eq!(top_count, 0, "the rest all go to the bottom");
+        runner
+            .act(GameAction::SelectCards { cards })
+            .expect("announce the bottom order");
+    }
     assert!(
         matches!(runner.state().waiting_for, WaitingFor::Priority { .. }),
         "expected a Priority halt (no second DigChoice, no DigBottomOrder), got {:?}",
@@ -181,7 +191,7 @@ fn see_the_truth_hand_cast_keeps_one_and_bottoms_two() {
         .act(GameAction::SelectCards { cards: vec![kept] })
         .expect("keeping one of three must be accepted");
 
-    assert_priority_empty(&runner);
+    assert_priority_empty(&mut runner);
     runner.advance_until_stack_empty();
 
     let st = runner.state();
@@ -280,7 +290,7 @@ fn see_the_truth_graveyard_flashback_cast_keeps_all_three() {
         "expected direct resolution to a Priority halt (no DigChoice when keep-all covers the pile), got {:?}",
         outcome.final_waiting_for()
     );
-    assert_priority_empty(&runner);
+    assert_priority_empty(&mut runner);
     outcome.assert_hand_drawn(P0, 3);
     runner.advance_until_stack_empty();
 
@@ -369,13 +379,13 @@ fn see_the_truth_keeps_all_three_after_lier_leaves() {
     murder_commit.resolve();
     runner.advance_until_stack_empty();
 
+    assert_priority_empty(&mut runner);
     let st = runner.state();
     assert_eq!(
         st.objects[&lier_id].zone,
         Zone::Graveyard,
         "Murder destroyed Lier"
     );
-    assert_priority_empty(&runner);
     let hand: Vec<ObjectId> = st.players[0].hand.iter().copied().collect();
     assert_eq!(hand.len(), 3, "all three looked-at cards are in hand");
     assert!(
@@ -551,6 +561,12 @@ fn see_the_truth_copy_resolves_base_keep_per_resolution() {
                 dig_prompts += 1;
                 hand_sizes.push(runner.state().players[0].hand.len());
             }
+            // CR 401.4: "in any order" — announce the offered bottom order.
+            WaitingFor::DigRestSplitChoice { cards, .. } => {
+                runner
+                    .act(GameAction::SelectCards { cards })
+                    .expect("announce the bottom order");
+            }
             other => panic!("unexpected prompt while resolving the copy: {other:?}"),
         }
     }
@@ -569,5 +585,5 @@ fn see_the_truth_copy_resolves_base_keep_per_resolution() {
         1,
         "the original kept 1 more (branch independence)"
     );
-    assert_priority_empty(&runner);
+    assert_priority_empty(&mut runner);
 }
