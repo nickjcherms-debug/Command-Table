@@ -45297,3 +45297,41 @@ fn whenever_this_turn_delayed_trigger_from_any_host() {
         );
     }
 }
+
+/// CR 606.4 + CR 107.3: a "[−X]:" loyalty ability removes the announced X
+/// loyalty counters as its cost and reads X in its effect. Runtime:
+/// `planeswalker_minus_x_loyalty` (Ugin: pays X, exiles by X, uses the turn's
+/// loyalty activation).
+#[test]
+fn minus_x_loyalty_cost_reads_the_announced_x() {
+    let cases: &[(&str, &str)] = &[
+        (
+            r#"Ugin, the Spirit Dragon"#,
+            "[+2]: Ugin deals 3 damage to any target.\n[−X]: Exile each permanent with mana value X or less that's one or more colors.\n[−10]: You gain 7 life, draw seven cards, then put up to seven permanent cards from your hand onto the battlefield.",
+        ),
+        (
+            r#"Tezzeret the Seeker"#,
+            "[+1]: Untap up to two target artifacts.\n[−X]: Search your library for an artifact card with mana value X or less, put it onto the battlefield, then shuffle.\n[−5]: Artifacts you control become artifact creatures with base power and toughness 5/5 until end of turn.",
+        ),
+    ];
+    for (name, oracle) in cases {
+        let parsed = parse(oracle, name, &[], &["Planeswalker"], &[]);
+        let minus_x = parsed
+            .abilities
+            .iter()
+            .map(|a| serde_json::to_string(a).unwrap())
+            .find(|json| json.contains(r#""counter_type":{"type":"OfType","data":"loyalty"}"#))
+            .unwrap_or_else(|| panic!("{name}: no −X ability"));
+        assert!(
+            minus_x.contains(r#""type":"RemoveCounter","count":4294967295"#),
+            "{name}: X loyalty as the cost: {minus_x}"
+        );
+        assert!(
+            minus_x.contains(
+                r#""comparator":"LE","value":{"type":"Ref","qty":{"type":"Variable","name":"X"}}"#
+            ),
+            "{name}: the effect reads X: {minus_x}"
+        );
+        assert!(!minus_x.contains("Unimplemented"), "{name}: {minus_x}");
+    }
+}

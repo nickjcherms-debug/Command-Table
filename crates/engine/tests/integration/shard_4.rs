@@ -612,6 +612,7 @@ mod plaguecrafter_etb_class;
 mod planar_birth_owners_control_1126;
 mod planar_genesis_conditional_hand_keep;
 mod planechase_commander;
+mod planeswalker_minus_x_loyalty;
 mod planeswalker_token;
 mod planet_station_thresholds;
 mod play_card_during_resolution;
