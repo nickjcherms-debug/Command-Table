@@ -867,8 +867,9 @@ fn apply_choice_attributes(
 
 /// CR 201.4a: whether `name` satisfies the characteristic a card-name prompt
 /// prints ("choose a nonland card name"), judged on the named card's own
-/// Oracle characteristics. A prompt without one accepts any name; a name with
-/// no known card face can't be shown to have the characteristic, so it fails.
+/// Oracle characteristics. A prompt without one accepts any name; once card
+/// faces are loaded, a name with no known face can't be shown to have the
+/// characteristic, so it fails.
 pub(crate) fn card_name_has_choice_characteristic(
     state: &GameState,
     choice_type: &ChoiceType,
@@ -881,6 +882,11 @@ pub(crate) fn card_name_has_choice_characteristic(
     else {
         return true;
     };
+    // No card database loaded (a bare scenario): the characteristic can't be
+    // read, so it can't be refused. With faces loaded, an unknown name fails.
+    if state.card_face_registry.is_empty() {
+        return true;
+    }
     state
         .card_face_registry
         .get(&name.to_lowercase())

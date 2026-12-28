@@ -313,7 +313,7 @@ fn an_open_card_name_choice_keeps_its_empty_domain() {
         matches!(
             &*a.effect,
             Effect::Choose {
-                choice_type: ChoiceType::CardName { options, distinctness },
+                choice_type: ChoiceType::CardName { options, distinctness, .. },
                 ..
             } if options.is_empty() && *distinctness == NameDistinctness::Repeatable
         )
