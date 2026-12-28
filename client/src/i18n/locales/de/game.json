@@ -1179,6 +1179,7 @@
     "categoryDebug": "Debug"
   },
   "coverage": {
+    "updated": "Aktualisiert: {{date}}",
     "engineTools": "Engine-Werkzeuge",
     "title": "Kartenabdeckung",
     "subtitle": "Untersuche die Implementierungsabdeckung und unterstützte Engine-Handler.",

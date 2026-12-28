@@ -1218,6 +1218,7 @@
     "genericEvent": "Event: {{type}}"
   },
   "coverage": {
+    "updated": "Updated {{date}}",
     "engineTools": "Engine Tools",
     "title": "Card Coverage",
     "subtitle": "Inspect implementation coverage and supported engine handlers.",

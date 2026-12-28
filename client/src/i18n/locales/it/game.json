@@ -1179,6 +1179,7 @@
     "categoryDebug": "Debug"
   },
   "coverage": {
+    "updated": "Aggiornato: {{date}}",
     "engineTools": "Strumenti del motore",
     "title": "Copertura carte",
     "subtitle": "Ispeziona la copertura dell'implementazione e i gestori del motore supportati.",
