@@ -18321,14 +18321,18 @@ fn retained_type_duration_binding(clauses: &[ClauseIr]) -> RetainedTypeDurationB
 /// permanent it changes — the referent of a following "it's still a <type>".
 fn type_changing_clause_binding(clause: &ClauseIr) -> Option<(Duration, TargetFilter)> {
     let duration = type_changing_clause_duration(clause)?;
-    let affected = match &clause.parsed.effect {
+    // An animation that names no affected object animates its own source.
+    let animated = match &clause.parsed.effect {
         Effect::GenericEffect {
             static_abilities, ..
         } => static_abilities
             .iter()
-            .find_map(|definition| definition.affected.clone())
-            .unwrap_or(TargetFilter::SelfRef),
-        _ => TargetFilter::SelfRef,
+            .find_map(|definition| definition.affected.clone()),
+        _ => None,
+    };
+    let affected = match animated {
+        Some(affected) => affected,
+        None => TargetFilter::SelfRef,
     };
     Some((duration, affected))
 }
