@@ -45335,3 +45335,34 @@ fn minus_x_loyalty_cost_reads_the_announced_x() {
         assert!(!minus_x.contains("Unimplemented"), "{name}: {minus_x}");
     }
 }
+
+/// CR 702.57a + CR 702.57b + CR 701.20a: "Forecast — {cost}, Reveal this card
+/// from your hand: {effect}" is a hand-zone activated ability whose cost is the
+/// mana plus a self-reveal, usable only during your upkeep and once each turn.
+/// Runtime: `self_reveal_hand_activation_cost` (Pride of the Clouds).
+#[test]
+fn forecast_is_a_hand_upkeep_self_reveal_activation() {
+    let parsed = parse(
+        "Creatures you control get +1/+1 until end of turn.\nForecast — {W}, Reveal this card from your hand: Target creature gets +1/+1 until end of turn. (Activate only during your upkeep and only once each turn.)",
+        "Steeling Stance",
+        &[],
+        &["Instant"],
+        &[],
+    );
+    let forecast = parsed
+        .abilities
+        .iter()
+        .find(|a| a.kind == AbilityKind::Activated)
+        .expect("forecast ability");
+    let json = serde_json::to_string(forecast).unwrap();
+    assert!(
+        json.contains(r#"{"type":"Mana","cost":{"type":"Cost","shards":["White"],"generic":0}},{"type":"Reveal","count":{"type":"Fixed","value":1}}"#),
+        "{json}"
+    );
+    assert!(json.contains(r#""activation_zone":"Hand""#), "{json}");
+    assert!(
+        json.contains(r#"[{"type":"DuringYourUpkeep"},{"type":"OnlyOnceEachTurn"}]"#),
+        "{json}"
+    );
+    assert!(json.contains(r#""type":"Pump""#), "{json}");
+}
