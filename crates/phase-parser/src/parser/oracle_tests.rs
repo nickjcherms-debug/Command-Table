@@ -44206,3 +44206,51 @@ fn printed_creature_type_choice_on_mass_effects() {
         );
     }
 }
+
+/// Listed as dropping a qualifier, these parse it today (verbatim ability
+/// lines; keyword-only lines come from MTGJSON keywords and are left out):
+/// CR 506.2 (Bloodthirster's already-attacked player), CR 701.20a (the colour
+/// of the revealed cards), CR 115.2 + CR 506.2 (the defending player's
+/// graveyard).
+#[test]
+fn listed_qualifiers_that_parse_today_batch_a() {
+    let cases: &[(&str, &str, &[&str], &[&str], &[&str])] = &[
+        (
+            "Bloodthirster",
+            "Whenever this creature deals combat damage to a player, untap it. After this phase, there is an additional combat phase.\nThis creature can't attack a player it has already attacked this turn.",
+            &["Creature"],
+            &["Demon"],
+            &[r#""attack_defended":"PlayerAttackedBySourceThisTurn""#],
+        ),
+        (
+            "Brine Seer",
+            "{2}{U}, {T}: Reveal any number of blue cards in your hand. Counter target spell unless its controller pays {1} for each card revealed this way.",
+            &["Creature"],
+            &["Human", "Wizard"],
+            &[r#""color":"Blue""#, r#""cardinality":"AnyNumber""#],
+        ),
+        (
+            "Cinder Seer",
+            "{2}{R}, {T}: Reveal any number of red cards in your hand. This creature deals X damage to any target, where X is the number of cards revealed this way.",
+            &["Creature"],
+            &["Human", "Wizard"],
+            &[r#""color":"Red""#, r#""cardinality":"AnyNumber""#],
+        ),
+        (
+            "Chorale of the Void",
+            "Enchant creature you control\nWhenever enchanted creature attacks, put target creature card from defending player's graveyard onto the battlefield under your control tapped and attacking.",
+            &["Enchantment"],
+            &["Aura"],
+            &[r#"{"type":"Owned","controller":"DefendingPlayer"}"#, r#""enters_attacking":true"#],
+        ),
+    ];
+    for (name, oracle, types, subtypes, needles) in cases {
+        let parsed = parse(oracle, name, &[], types, subtypes);
+        let json =
+            serde_json::to_string(&(&parsed.abilities, &parsed.triggers, &parsed.statics)).unwrap();
+        for needle in *needles {
+            assert!(json.contains(needle), "{name}: missing {needle} in {json}");
+        }
+        assert!(!json.contains("Unimplemented"), "{name}: {json}");
+    }
+}
