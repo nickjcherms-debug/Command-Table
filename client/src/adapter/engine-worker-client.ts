@@ -10,6 +10,7 @@ import type {
   AiLlmProposalResult,
   AiProposalSubmission,
   ContestDriveResult,
+  DeckPrinting,
   FormatConfig,
   GameAction,
   GameEvent,
@@ -59,6 +60,17 @@ import {
 import { debugLog } from "../game/debugLog";
 import { notifyEngineSlow } from "../game/engineRecovery";
 import type { AiPodGameRequest } from "../types/deckLab";
+
+type AcceptedLimitedCopy = { name: string; printing?: DeckPrinting["printing"] };
+
+export interface AcceptedLimitedRegistration {
+  main_slots: Array<({ kind: "physical" } & AcceptedLimitedCopy) | { kind: "virtual" }>;
+  sideboard: AcceptedLimitedCopy[];
+  companion_index?: number;
+}
+
+/** Registrations in deck seat order, with null for a names-only seat. */
+export type AcceptedLimitedRegistrations = Array<AcceptedLimitedRegistration | null>;
 
 type EngineResponse =
   | { type: "result"; id: number; data: unknown }
@@ -341,6 +353,7 @@ export class EngineWorkerClient {
     playerCount?: number,
     firstPlayer?: number,
     draftSessionMinDeckSize?: number,
+    acceptedRegistrations?: AcceptedLimitedRegistrations,
   ): Promise<SubmitResult> {
     return this.request<SubmitResult>({
       type: "initializeGame",
@@ -351,6 +364,7 @@ export class EngineWorkerClient {
       playerCount,
       firstPlayer,
       draftSessionMinDeckSize,
+      acceptedRegistrations,
     });
   }
 
@@ -370,6 +384,7 @@ export class EngineWorkerClient {
     firstPlayer?: number,
     draftSessionMinDeckSize?: number,
     retainedDeckPrintings?: true,
+    acceptedRegistrations?: AcceptedLimitedRegistrations,
   ): Promise<SubmitResult> {
     return this.request<SubmitResult>({
       type: "initializeMultiplayerHostGame",
@@ -381,6 +396,7 @@ export class EngineWorkerClient {
       firstPlayer,
       draftSessionMinDeckSize,
       retainedDeckPrintings,
+      acceptedRegistrations,
     });
   }
 
@@ -446,9 +462,9 @@ export class EngineWorkerClient {
     );
   }
 
-  async submitInteraction(actor: number, submission: InteractionSubmission): Promise<SubmitResult> {
+  async submitInteraction(actor: number, submission: InteractionSubmission, atMs?: number): Promise<SubmitResult> {
     return this.request<SubmitResult>(
-      { type: "submitInteraction", actor, submission },
+      { type: "submitInteraction", actor, submission, atMs },
       ENGINE_REQUEST_TIMEOUT_MS,
     );
   }
@@ -546,6 +562,14 @@ export class EngineWorkerClient {
     return this.request(
       { type: "getAiActionProposalWithDiagnostics", difficulty, playerId },
       ENGINE_AI_TIMEOUT_MS,
+    );
+  }
+
+  /** Proposal for the loop-recording key one of `seats` (AI seats) is due to report. */
+  async getAiLoopKeyProposal(seats: readonly number[]): Promise<AiActionProposal | null> {
+    return this.request<AiActionProposal | null>(
+      { type: "getAiLoopKeyProposal", seats: [...seats] },
+      ENGINE_REQUEST_TIMEOUT_MS,
     );
   }
 

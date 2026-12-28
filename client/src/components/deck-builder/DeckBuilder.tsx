@@ -3,7 +3,6 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { useIsMobile } from "../../hooks/useIsMobile";
-import { resolveOracleIdSync } from "../../services/scryfall";
 import { DeckCardContextMenu } from "./DeckCardContextMenu";
 import { PrintingPickerModal } from "./PrintingPickerModal";
 import { CardSearch } from "./CardSearch";
@@ -12,6 +11,7 @@ import type { CardSearchFilters } from "./CardSearch";
 import { hasSearchCriteria } from "./searchFilters";
 import { CardGrid } from "./CardGrid";
 import { DeckStack } from "./DeckStack";
+<<<<<<< ours
 import { deckEntryKey, type DeckEntry, type FinishIntent } from "../../services/deckParser";
 import {
   addCategory,
@@ -35,6 +35,10 @@ import { ACTIVE_DECK_KEY } from "../../constants/storage";
 import type { DeckDragPayload, DeckDropTarget } from "./deckDragData";
 import { isMaybeboardPolicy, useSideboardPolicy } from "./useSideboardPolicy";
 import { deckCardSelectionKey, useDeckEntryPrinting, useHasAlternatePrintings, type BoardGroupMode, type DeckCardTarget } from "./deckGrouping";
+=======
+import type { DeckEntry } from "../../services/deckParser";
+import { useCardOracleId, useDeckEntryPrinting, useHasAlternatePrintings, type DeckCardTarget } from "./deckGrouping";
+>>>>>>> theirs
 import { DeckList } from "./DeckList";
 import { ExportDeckControl } from "./ExportDeckControl";
 import { SupplementaryDeckEditor } from "./SupplementaryDeckEditor";
@@ -192,7 +196,8 @@ export function DeckBuilder({
     count: 1,
     sourcePrinting: listHover?.sourcePrinting,
   });
-  const listContextOracleId = listContextMenu ? resolveOracleIdSync(listContextMenu.cardName) : null;
+  // Refreshes the open menu when the card-data request it joined succeeds.
+  const listContextOracleId = useCardOracleId(listContextMenu?.cardName ?? null);
   const listContextHasAlternates = useHasAlternatePrintings(listContextOracleId);
   useEffect(() => {
     if (listHover) onCardHover?.({ ...listHover, scryfallId: listHoverPrintingId });

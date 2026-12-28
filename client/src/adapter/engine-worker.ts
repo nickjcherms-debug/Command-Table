@@ -1,3 +1,4 @@
+import type { AcceptedLimitedRegistrations } from "./engine-worker-client";
 /**
  * Engine Web Worker — owns a dedicated WASM instance and handles all engine operations.
  *
@@ -24,6 +25,7 @@ import init, {
   get_ai_action_proposal,
   get_ai_action_proposal_with_diagnostics,
   get_ai_tactical_action_proposal,
+  get_ai_loop_key_proposal,
   get_ai_tactical_action_proposal_with_diagnostics,
   get_ai_action_proposal_from_scores,
   get_ai_action_proposal_from_scores_with_diagnostics,
@@ -84,6 +86,7 @@ import * as engineWasm from "@wasm/engine";
 import {
   appliedSubmitResult,
   clearLocalInstallationInline,
+  decodeTrustedCheckpoint,
   isActionOutcome,
   type ActionRejection,
   type AiActionProposal,
@@ -138,6 +141,7 @@ type EngineRequest =
       firstPlayer?: number;
       /** Present only for an accepted draft's match: selects the draft-match initializer. */
       draftSessionMinDeckSize?: number;
+      acceptedRegistrations?: AcceptedLimitedRegistrations;
     }
   | {
       type: "initializeMultiplayerHostGame";
@@ -149,6 +153,7 @@ type EngineRequest =
       playerCount?: number;
       firstPlayer?: number;
       draftSessionMinDeckSize?: number;
+      acceptedRegistrations?: AcceptedLimitedRegistrations;
       retainedDeckPrintings?: true;
     }
   | { type: "submitAction"; id: number; actor: number; action: GameAction }
@@ -164,7 +169,7 @@ type EngineRequest =
   | { type: "respondTakeback"; id: number; actor: number; approve: boolean; aiPlayers: number[] }
   | { type: "cancelTakeback"; id: number; actor: number }
   | { type: "pendingTakeback"; id: number }
-  | { type: "submitInteraction"; id: number; actor: number; submission: InteractionSubmission }
+  | { type: "submitInteraction"; id: number; actor: number; submission: InteractionSubmission; atMs?: number }
   | { type: "previewManaPayment"; id: number; actor: number; action: GameAction }
   | { type: "previewInteraction"; id: number; actor: number; request: InteractionPreviewRequest }
   | { type: "getState"; id: number }
@@ -178,6 +183,7 @@ type EngineRequest =
   | { type: "getAiActionProposal"; id: number; difficulty: string; playerId: number }
   | { type: "getAiActionProposalWithDiagnostics"; id: number; difficulty: string; playerId: number }
   | { type: "getAiTacticalActionProposal"; id: number; difficulty: string; playerId: number }
+  | { type: "getAiLoopKeyProposal"; id: number; seats: number[] }
   | { type: "getAiTacticalActionProposalWithDiagnostics"; id: number; difficulty: string; playerId: number }
   | { type: "getAiScoredCandidates"; id: number; difficulty: string; playerId: number; seed: number }
   | { type: "getAiActionProposalFromScores"; id: number; scoresJson: string; difficulty: string; playerId: number; seed: number }
@@ -503,7 +509,7 @@ self.onmessage = async (e: MessageEvent<EngineRequest>) => {
         await ensureComboTable();
         // The draft session's minimum selects the distinct draft-match
         // initializer; the generic one takes no minimum at all.
-        const gameResult = msg.draftSessionMinDeckSize === undefined
+        const gameResult = msg.draftSessionMinDeckSize === undefined && msg.acceptedRegistrations === undefined
           ? initialize_game(
             msg.deckData ?? null,
             msg.seed,
@@ -519,7 +525,10 @@ self.onmessage = async (e: MessageEvent<EngineRequest>) => {
             msg.matchConfig ?? null,
             msg.playerCount ?? undefined,
             msg.firstPlayer ?? undefined,
-            msg.draftSessionMinDeckSize,
+            {
+              session_min_deck_size: msg.draftSessionMinDeckSize,
+              accepted_registrations: msg.acceptedRegistrations,
+            },
           );
         const failure = classifyInitFailure(gameResult);
         if (failure) {
@@ -548,7 +557,7 @@ self.onmessage = async (e: MessageEvent<EngineRequest>) => {
         // one synchronous handler, so no other posted message can interleave.
         // The draft session's minimum selects the distinct draft-match
         // initializer; the generic one takes no minimum at all.
-        const gameResult = msg.draftSessionMinDeckSize === undefined
+        const gameResult = msg.draftSessionMinDeckSize === undefined && msg.acceptedRegistrations === undefined
           ? initialize_multiplayer_host_game(
             msg.deckData ?? null,
             msg.seed,
@@ -565,7 +574,10 @@ self.onmessage = async (e: MessageEvent<EngineRequest>) => {
             msg.matchConfig ?? null,
             msg.playerCount ?? undefined,
             msg.firstPlayer ?? undefined,
-            msg.draftSessionMinDeckSize,
+            {
+              session_min_deck_size: msg.draftSessionMinDeckSize,
+              accepted_registrations: msg.acceptedRegistrations,
+            },
           );
         const failure = classifyInitFailure(gameResult);
         if (failure) {
@@ -639,7 +651,7 @@ self.onmessage = async (e: MessageEvent<EngineRequest>) => {
       }
 
       case "submitInteraction": {
-        const outcome = submit_interaction_js(msg.actor, msg.submission);
+        const outcome = submit_interaction_js(msg.actor, msg.submission, msg.atMs);
         if (typeof outcome === "string") {
           error(msg.id, outcome);
           break;
@@ -652,11 +664,10 @@ self.onmessage = async (e: MessageEvent<EngineRequest>) => {
           rejectionError(msg.id, outcome.rejection);
           break;
         }
-        const actionResult = outcome.result as { events?: unknown[]; log_entries?: unknown[] };
-        result(msg.id, {
-          events: actionResult.events ?? [],
-          log_entries: actionResult.log_entries ?? [],
-        });
+        // The same unwrap the main-thread fallback uses, so both browser routes
+        // publish one contract: the choice's events and the engine's saying
+        // classification.
+        result(msg.id, appliedSubmitResult(outcome));
         break;
       }
 
@@ -800,6 +811,11 @@ self.onmessage = async (e: MessageEvent<EngineRequest>) => {
         break;
       }
 
+      case "getAiLoopKeyProposal": {
+        result(msg.id, get_ai_loop_key_proposal(Uint8Array.from(msg.seats)) ?? null);
+        break;
+      }
+
       case "getAiTacticalActionProposalWithDiagnostics": {
         result(msg.id, get_ai_tactical_action_proposal_with_diagnostics(msg.difficulty, msg.playerId) ?? null);
         break;
@@ -884,7 +900,10 @@ self.onmessage = async (e: MessageEvent<EngineRequest>) => {
       }
 
       case "captureLocalCheckpoint": {
-        result(msg.id, capture_local_checkpoint(msg.expectedPosition));
+        const capture = capture_local_checkpoint(msg.expectedPosition) as LocalCaptureWire;
+        // Recovery can use the capture before (or without) an authorized write.
+        if (capture.kind === "captured") decodeTrustedCheckpoint(capture.json);
+        result(msg.id, capture);
         break;
       }
 
