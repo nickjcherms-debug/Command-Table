@@ -138,6 +138,7 @@ mod empower_jace;
 mod emptiness_mana_spent_evoke_5943;
 mod empty_shrine_kannushi_pledge;
 mod emrakul_control_turn_crash;
+mod en_kor_redirect_shield_expiry;
 mod end_blaze_epiphany_choose_exiled_this_way;
 mod end_combat_phase;
 mod energy_keyed_per_seat;
