@@ -2681,6 +2681,27 @@ fn becomes_target_of_a_spell_keeps_the_spell_controller() {
     }
 }
 
+#[test]
+fn cast_trigger_keeps_spell_thats_both_colors() {
+    // CR 105.2 + CR 603.2: verbatim Nightsky Mimic, Riverfall Mimic, Shorecrasher Mimic.
+    for (line, name, a, b) in [
+        ("Whenever you cast a spell that's both white and black, this creature has base power and toughness 4/4 until end of turn and gains flying until end of turn.", "Nightsky Mimic", ManaColor::White, ManaColor::Black),
+        ("Whenever you cast a spell that's both blue and red, this creature has base power and toughness 3/3 until end of turn and can't be blocked this turn.", "Riverfall Mimic", ManaColor::Blue, ManaColor::Red),
+        ("Whenever you cast a spell that's both green and blue, this creature has base power and toughness 5/3 until end of turn and gains trample until end of turn.", "Shorecrasher Mimic", ManaColor::Green, ManaColor::Blue),
+    ] {
+        let def = parse_trigger_line(line, name);
+        assert_eq!(def.mode, TriggerMode::SpellCast, "{name}");
+        assert_eq!(
+            def.valid_card,
+            Some(TargetFilter::Typed(TypedFilter::default().properties(vec![
+                FilterProp::HasColor { color: a },
+                FilterProp::HasColor { color: b },
+            ]))),
+            "{name}: colour pair dropped"
+        );
+    }
+}
+
 fn blocking_source_beyond_first_expr() -> QuantityExpr {
     let count_minus_one = QuantityExpr::Offset {
         inner: Box::new(QuantityExpr::Ref {

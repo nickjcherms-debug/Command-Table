@@ -213,6 +213,7 @@ mod spell_of_the_chosen_color_triggers;
 mod spell_queller_ltb_owner_cast;
 mod spell_resolution_child_boundary;
 mod spell_resolution_final_part_after_paused_instruction;
+mod spell_thats_both_colors_trigger;
 mod spellbook_draft_real_cards;
 mod spells_you_cast_this_turn_cost_reduction;
 mod spellstutter_sprite_counter_with_x;

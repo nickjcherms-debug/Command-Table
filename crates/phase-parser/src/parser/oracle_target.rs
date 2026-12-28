@@ -5,7 +5,7 @@ use nom::combinator::{
     all_consuming, cut, eof, map, map_opt, not, opt, peek, success, value, verify,
 };
 use nom::multi::{many0, many_till};
-use nom::sequence::{delimited, preceded, terminated};
+use nom::sequence::{delimited, preceded, separated_pair, terminated};
 use nom::Parser;
 
 use crate::types::ability::AttackRelationReading;
@@ -12019,6 +12019,33 @@ fn parse_color_relative_clause_suffix(
                     ));
                 }
             }
+        }
+    }
+
+    // CR 105.2: "that's both white and black" — the object has each colour.
+    if let Ok((rest, (first, second))) = preceded(
+        tag::<_, _, OracleError<'_>>("both "),
+        separated_pair(
+            nom_primitives::parse_color,
+            tag(" and "),
+            nom_primitives::parse_color,
+        ),
+    )
+    .parse(after_intro)
+    {
+        if rest
+            .chars()
+            .next()
+            .is_none_or(|c| !c.is_alphanumeric() && c != '_')
+        {
+            let consumed = leading_ws + intro_len + after_intro.len() - rest.len();
+            return Some((
+                vec![
+                    FilterProp::HasColor { color: first },
+                    FilterProp::HasColor { color: second },
+                ],
+                consumed,
+            ));
         }
     }
 
