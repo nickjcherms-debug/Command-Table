@@ -107,6 +107,7 @@ function clickLogged(name: string) {
       presentation: { importance: "Essential", tone: "Informational", boundary: "None", visibility: "Public" },
     }],
   });
+  usePreferencesStore.setState({ logPanelLastChoice: "open" });
   render(<><GameLogPanel /><GameCardPreview /></>);
   fireEvent.click(screen.getByRole("button", { name }));
 }

@@ -1985,7 +1985,7 @@ describe("MyDecks", () => {
 
       await screen.findByText("Set Precon (SET)");
       await userEvent.click(screen.getByRole("button", { name: "Deck source" }));
-      await userEvent.click(screen.getByRole("option", { name: "Precons" }));
+      await userEvent.click(screen.getByRole("option", { name: "Available" }));
       await userEvent.click(screen.getByRole("button", { name: "Precon set" }));
       await userEvent.click(screen.getByRole("option", { name: "SET" }));
 

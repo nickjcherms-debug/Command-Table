@@ -180,7 +180,7 @@ describe("processRemoteUpdate queue coalescing", () => {
     originalCommit = useGameStore.getState().commitEngineSnapshot;
     const preferences = usePreferencesStore.getState();
     restorePreferences = () => { usePreferencesStore.setState(preferences); };
-    usePreferencesStore.setState({ animationSpeedMultiplier: 1 });
+    usePreferencesStore.setState({ animationSpeedMultiplier: 1, attackAnimations: true });
     setDocumentHidden(false);
     vi.useFakeTimers();
   });

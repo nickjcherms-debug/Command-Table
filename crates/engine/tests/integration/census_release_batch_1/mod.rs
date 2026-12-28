@@ -784,7 +784,10 @@ fn combat_keyword_bonuses_last_until_cleanup() {
         r.advance_until_stack_empty();
         let stats = |r: &GameRunner, id: ObjectId| {
             let obj = &r.state().objects[&id];
-            (obj.power.unwrap(), obj.toughness.unwrap())
+            (
+                obj.power(Reader::Outside).unwrap(),
+                obj.toughness(Reader::Outside).unwrap(),
+            )
         };
         let check = |r: &GameRunner| {
             let (body, other) = if keyword == "Battle cry" {
@@ -846,7 +849,7 @@ fn exile_requires_damage_received_this_way() {
             }
             r.cast(burn).target_object(victim).resolve();
             r.advance_until_stack_empty();
-            let marked = r.state().objects[&victim].damage_marked;
+            let marked = r.state().objects[&victim].damage_marked(Reader::Outside);
             assert_eq!(marked, if shielded { 0 } else { amount }, "{name}");
             r.cast(kill).target_object(victim).resolve();
             r.advance_until_stack_empty();
@@ -884,7 +887,10 @@ fn rampage_scales_with_extra_blockers_until_cleanup() {
             r.advance_until_stack_empty();
             let stats = |r: &GameRunner| {
                 let obj = &r.state().objects[&attacker];
-                (obj.power.unwrap(), obj.toughness.unwrap())
+                (
+                    obj.power(Reader::Outside).unwrap(),
+                    obj.toughness(Reader::Outside).unwrap(),
+                )
             };
             let size = 2 + if extra { n } else { 0 };
             assert_eq!(stats(&r), (size, size), "{name}: after blocks");

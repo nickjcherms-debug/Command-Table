@@ -26,13 +26,14 @@ const P0: PlayerId = PlayerId(0);
 const P1: PlayerId = PlayerId(1);
 
 /// Every AI difficulty, each named by `every_difficulty_is_listed`'s wildcard-free match.
-const EVERY_DIFFICULTY: [AiDifficulty; 6] = [
+const EVERY_DIFFICULTY: [AiDifficulty; 7] = [
     AiDifficulty::VeryEasy,
     AiDifficulty::Easy,
     AiDifficulty::Medium,
     AiDifficulty::Hard,
     AiDifficulty::VeryHard,
     AiDifficulty::CEDH,
+    AiDifficulty::Intense,
 ];
 
 #[test]
@@ -45,6 +46,7 @@ fn every_difficulty_is_listed() {
             AiDifficulty::Hard => 3,
             AiDifficulty::VeryHard => 4,
             AiDifficulty::CEDH => 5,
+            AiDifficulty::Intense => 6,
         };
         assert_eq!(at, rank, "{difficulty:?}");
     }

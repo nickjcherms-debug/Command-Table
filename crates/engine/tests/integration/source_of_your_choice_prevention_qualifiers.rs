@@ -7,6 +7,7 @@
 //! from every source. Every assertion drives the printed ability through the
 //! action pipeline: activation, resolution, source choice, then real damage.
 
+use engine::game::object_reads::Reader;
 use engine::game::scenario::{GameRunner, GameScenario, P0, P1};
 use engine::types::ability::{AbilityKind, ChosenAttribute, Effect, TargetRef};
 use engine::types::actions::GameAction;
@@ -233,10 +234,13 @@ fn recipientless_source_choice_prevents_damage_to_creatures_too() {
     shield_from(&mut runner, tender, &[red], &[green], red);
 
     ping(&mut runner, green, TargetRef::Object(ally));
-    assert_eq!(runner.state().objects[&ally].damage_marked, 1);
+    assert_eq!(
+        runner.state().objects[&ally].damage_marked(Reader::Outside),
+        1
+    );
     ping(&mut runner, red, TargetRef::Object(ally));
     assert_eq!(
-        runner.state().objects[&ally].damage_marked,
+        runner.state().objects[&ally].damage_marked(Reader::Outside),
         1,
         "the chosen red source's damage to a creature is prevented"
     );

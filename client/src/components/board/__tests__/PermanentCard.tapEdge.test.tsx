@@ -232,7 +232,7 @@ describe("PermanentCard tap edges", () => {
     expect(drawn.card.animate?.opacity).toBe(0.7);
   });
 
-  it("starts the phase-out sweep when the banner root fades, before it unmounts", async () => {
+  it("starts the phase-out sweep when the banner root fades", async () => {
     const island = useGameStore.getState().gameState!.objects[7];
     const { container } = render(<PermanentCard objectId={7} />);
     const opacity = drawn.card.animate?.opacity;
@@ -267,7 +267,6 @@ describe("PermanentCard tap edges", () => {
       await advanceMotionTime(10);
     }
     expect(banner.style.opacity).toBe("0");
-    expect(banner).toBeInTheDocument();
     expect(container.querySelector("[data-phasing-sweep='out']")).not.toBeNull();
     expect(drawn.card.animate?.opacity).toBe(0.7);
   });

@@ -154,6 +154,7 @@ describe("mobile hand drawer draw cancel", () => {
     vi.useFakeTimers({ toFake: ["Date", "performance", "setTimeout", "clearTimeout"] });
     const detach = director.attachPresenter();
     try {
+      usePreferencesStore.setState({ animationSpeedMultiplier: 1, pacingMultipliers: { effects: 1, combat: 1, banners: 1 } });
       useUiStore.getState().setMobileHandOpen(before);
       render(<MobileHandDrawer />);
       const { step: draw, post } = forestDraw();
@@ -189,6 +190,7 @@ describe("mobile hand drawer draw cancel", () => {
     vi.useFakeTimers({ toFake: ["Date", "performance", "setTimeout", "clearTimeout"] });
     const detach = director.attachPresenter();
     try {
+      usePreferencesStore.setState({ animationSpeedMultiplier: 1, pacingMultipliers: { effects: 1, combat: 1, banners: 1 } });
       useUiStore.getState().setMobileHandOpen(before);
       render(<MobileHandDrawer />);
       const { step: draw, post } = forestDraw();
