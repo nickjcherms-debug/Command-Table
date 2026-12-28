@@ -72,6 +72,7 @@ mod dies_journal_threshold;
 mod dig_announced_target_preservation;
 mod dig_impossible_keep_count;
 mod dig_private_prompt_redaction;
+mod dig_rest_bottom_any_order;
 mod dig_rest_pile_stranding_on_etb_pause;
 mod dihada_graveyard_treasure_count_8159;
 mod dilemma_history_readers;
