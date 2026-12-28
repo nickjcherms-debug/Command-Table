@@ -289,6 +289,7 @@ describe("LifeTotal effects pacing", () => {
     });
 
     it("holds a three-seat toxic flurry's life loss until contact through Vorinclex's replacement", async () => {
+      usePreferencesStore.setState({ attackAnimations: true });
       // Secure the Wastes creates 1/1 Warrior tokens. Skulldweller hits last,
       // with its Toxic 1 placement doubled by the attacker's Vorinclex.
       const warriors = Array.from({ length: 11 }, (_, i) =>

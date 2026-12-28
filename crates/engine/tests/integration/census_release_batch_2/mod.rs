@@ -527,7 +527,11 @@ fn combat_prevention_spells_and_sacrifices() {
             r.combat_damage();
             assert_eq!(r.life(P1), 20, "{name} player");
             for id in [a, b] {
-                assert_eq!(r.state().objects[&id].damage_marked, 0, "{name} creature");
+                assert_eq!(
+                    r.state().objects[&id].damage_marked(Reader::Outside),
+                    0,
+                    "{name} creature"
+                );
             }
         }
     }

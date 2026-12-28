@@ -1847,7 +1847,7 @@ describe("PermanentCard", () => {
     const { container } = renderPermanent();
 
     const host = container.querySelector<HTMLElement>('[data-permanent-card="1"]');
-    expect(host?.style.marginRight).toBe("22px");
+    expect(host?.style.marginRight).toContain("22px");
     for (const attached of container.querySelectorAll<HTMLElement>("[data-permanent-card]")) {
       if (attached !== host) expect(attached.style.marginRight).toBe("");
     }

@@ -3502,6 +3502,8 @@ body[data-card-report-picking] [data-object-id]:hover {
   input[type="radio"] {
     accent-color: var(--color-ember);
   }
+}
+
 /* Drag feedback never changes the play decision or blocks a click target. */
 [data-play-drag-over]:not([data-play-surface]) {
   filter: drop-shadow(0 0 8px rgb(34 211 238 / 0.7));

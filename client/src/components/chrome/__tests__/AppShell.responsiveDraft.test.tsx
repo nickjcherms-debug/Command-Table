@@ -209,7 +209,7 @@ describe("AppShell responsive draft chrome", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sealed opening mode" }));
     await waitFor(() => expect(document.querySelector(".menu-scene")).toHaveClass("h-dvh", "overflow-y-hidden"));
     expect(document.querySelector("main.shell-content")).toHaveClass("overflow-hidden", "max-[820px]:pb-[76px]");
-    expect(screen.getByTestId("social-bar")).toBeInTheDocument();
+    expect(document.querySelector("[data-shell-top-row]")).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Mobile navigation" })).toBeInTheDocument();
   });
 });
