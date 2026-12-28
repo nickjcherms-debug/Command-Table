@@ -45089,3 +45089,43 @@ fn next_time_prevention_carries_this_turn() {
         );
     }
 }
+
+/// CR 502.3 + CR 611.2a: a class lock "<permanents> target player controls
+/// don't untap during that player's next untap step" lowers to a CantUntap
+/// grant over the class that lasts until the next untap step of each affected
+/// permanent's controller (`UntilNextStepOf { Untap, Controller }`, pruned per
+/// affected object). Runtime: `mass_next_untap_lock`.
+#[test]
+fn class_untap_lock_lasts_one_untap_step() {
+    let cases: &[(&str, &str, &[&str])] = &[
+        (
+            r#"Misstep"#,
+            "Creatures target player controls don't untap during that player's next untap step.",
+            &["Sorcery"],
+        ),
+        (
+            r#"Exhaustion"#,
+            "Creatures and lands target opponent controls don't untap during their next untap step.",
+            &["Sorcery"],
+        ),
+        (
+            r#"Icebreaker Kraken"#,
+            "Affinity for snow lands (This spell costs {1} less to cast for each snow land you control.)\nWhen this creature enters, artifacts and creatures target opponent controls don't untap during that player's next untap step.\nReturn three snow lands you control to their owner's hand: Return this creature to its owner's hand.",
+            &["Creature"],
+        ),
+    ];
+    for (name, oracle, types) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json = serde_json::to_string(&(&parsed.abilities, &parsed.triggers)).unwrap();
+        let lock = &json[json
+            .find(r#""mode":"CantUntap""#)
+            .unwrap_or_else(|| panic!("{name}: no CantUntap: {json}"))..];
+        assert!(lock.contains(r#""controller":"Target"#), "{name}: {lock}");
+        assert!(
+            json.contains(
+                r#""duration":{"UntilNextStepOf":{"step":"Untap","player":{"type":"Controller"}}}"#
+            ),
+            "{name}: one untap step: {json}"
+        );
+    }
+}
