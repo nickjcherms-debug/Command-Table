@@ -1,6 +1,6 @@
 {
   "$comment": "The Aegis commit the Digimon engine is built from. Bump `commit` to take upstream changes (see games/digimon/README.md).",
   "repository": "https://github.com/vinicius3333/aegis-digimon-tcg",
-  "commit": "4f62eb14ab86e4a024d17abc53d49bb39eebf6ea",
+  "commit": "cf7eb42aa20acc346912e9a3e4c30424f7153f63",
   "license": "MIT"
 }
