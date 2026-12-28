@@ -78,6 +78,8 @@ interface CoverageSummary {
   cards: CardCoverageResult[];
   top_gaps?: GapFrequency[];
   gap_bundles?: GapBundle[];
+  /** When the export was published (`Last-Modified`), if the host says. */
+  updatedAt?: string | null;
 }
 
 interface FormatCoverageSummary {
@@ -106,9 +108,9 @@ let cachedCoverage: CoverageSummary | null = null;
 function loadCoverageData(): Promise<CoverageSummary> {
   if (!coveragePromise) {
     coveragePromise = fetch(__COVERAGE_DATA_URL__)
-      .then((res) => {
+      .then(async (res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<CoverageSummary>;
+        return { ...((await res.json()) as CoverageSummary), updatedAt: res.headers.get("Last-Modified") };
       })
       .then((data: CoverageSummary) => {
         cachedCoverage = data;
@@ -172,8 +174,9 @@ type StatusFilter = "all" | "supported" | "unsupported";
 type SortMode = "name" | "gaps-desc" | "gaps-asc";
 type FormatFilter = string;
 
+// Reversed so the first format to use a legality list names it: Commander, not Planechase Commander.
 const FORMAT_METADATA_BY_LEGALITY_KEY = new Map(
-  FORMAT_REGISTRY.flatMap((metadata) => {
+  [...FORMAT_REGISTRY].reverse().flatMap((metadata) => {
     const key = scryfallLegalityKey(metadata.format);
     return key ? [[key, metadata] as const] : [];
   }),
@@ -259,7 +262,7 @@ export function CardCoverageDashboard() {
 // --- Card Coverage View ---
 
 function CardCoverageView() {
-  const { t } = useTranslation("game");
+  const { t, i18n } = useTranslation("game");
   const { coverage, loading, error } = useCoverageData();
   const [selectedCard, setSelectedCard] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -393,6 +396,13 @@ function CardCoverageView() {
           </span>
         </div>
         {/* Format breakdown shown in bar chart below — no inline duplication */}
+        {coverage.updatedAt && (
+          <span className="text-xs text-slate-400 sm:ml-auto">
+            {t("coverage.updated", {
+              date: new Date(coverage.updatedAt).toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" }),
+            })}
+          </span>
+        )}
       </div>
 
       {/* Master-detail split */}
@@ -515,7 +525,7 @@ function DetailEmptyState({ coverage }: { coverage: CoverageSummary }) {
   );
 
   return (
-    <div className="flex h-full flex-col items-center justify-center px-8 py-12">
+    <div className="flex min-h-full flex-col items-center justify-center px-8 py-6">
       <div className="mb-6 text-center">
         <div className="text-sm text-slate-400">{t("coverage.selectCardPrompt")}</div>
         <div className="mt-1 text-xs text-slate-600">

@@ -1150,6 +1150,7 @@
     "genericEvent": "イベント：{{type}}"
   },
   "coverage": {
+    "updated": "更新日時: {{date}}",
     "engineTools": "エンジンツール",
     "title": "カード対応範囲",
     "subtitle": "実装の対応範囲と対応済みエンジンハンドラーを確認します。",

@@ -1114,6 +1114,7 @@
     "categoryDebug": "Debug"
   },
   "coverage": {
+    "updated": "Mis à jour : {{date}}",
     "engineTools": "Outils du moteur",
     "title": "Couverture des cartes",
     "subtitle": "Inspectez la couverture d'implémentation et les gestionnaires de moteur pris en charge.",
