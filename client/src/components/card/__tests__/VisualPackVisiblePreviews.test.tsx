@@ -149,6 +149,7 @@ describe("visual-pack visible previews", () => {
     vi.stubGlobal("__COVERAGE_DATA_URL__", "/coverage.json");
     vi.stubGlobal("fetch", vi.fn(async () => ({
       ok: true,
+      headers: new Headers(),
       json: async () => ({
         total_cards: 1,
         supported_cards: 1,

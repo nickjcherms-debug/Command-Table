@@ -1114,6 +1114,7 @@
     "categoryDebug": "Debug"
   },
   "coverage": {
+    "updated": "Zaktualizowano: {{date}}",
     "engineTools": "Narzędzia silnika",
     "title": "Pokrycie kart",
     "subtitle": "Sprawdź pokrycie implementacji i obsługiwane handlery silnika.",
