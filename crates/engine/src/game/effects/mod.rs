@@ -14302,6 +14302,7 @@ fn static_mode_reads_filter_population(
         | StaticMode::NoMaximumHandSize
         | StaticMode::MayPlayAdditionalLand
         | StaticMode::CantWinTheGame
+        | StaticMode::DamageCantBePrevented { .. }
         | StaticMode::CantLoseTheGame
         | StaticMode::LegendRuleDoesntApply
         | StaticMode::SpeedCanIncreaseBeyondFour

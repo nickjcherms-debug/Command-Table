@@ -4760,6 +4760,7 @@ fn hand_size_effect(mode: &StaticMode) -> Option<HandSizeEffect<'_>> {
         | StaticMode::MayPlayAdditionalLand
         | StaticMode::CantHaveKeyword { .. }
         | StaticMode::CantWinTheGame
+        | StaticMode::DamageCantBePrevented { .. }
         | StaticMode::CantLoseTheGame
         | StaticMode::LegendRuleDoesntApply
         | StaticMode::SpeedCanIncreaseBeyondFour

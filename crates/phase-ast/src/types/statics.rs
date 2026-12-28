@@ -7,7 +7,7 @@ use strum::EnumCount;
 
 use super::ability::{
     AbilityCost, AbilityTag, CardPlayMode, CastTimingPermission, ControllerRef, CostCategory,
-    ManaSpendPermission, PlayerFilter, QuantityExpr, QuantityRef, TargetFilter,
+    ManaSpendPermission, PlayerFilter, PreventionScope, QuantityExpr, QuantityRef, TargetFilter,
 };
 use super::event_kinds::ActivatedAbilityKind;
 use super::identifiers::ObjectIncarnationRef;
@@ -2429,6 +2429,12 @@ pub enum StaticMode {
 
     /// CR 104.3a: This player can't win the game (Platinum Angel effect).
     CantWinTheGame,
+    /// CR 615.12: Damage dealt by sources matching `affected` (`None` = every
+    /// source) can't be prevented — Leyline of Punishment, Questing Beast.
+    /// `scope` narrows it to combat damage ("Combat damage can't be prevented").
+    DamageCantBePrevented {
+        scope: PreventionScope,
+    },
     /// CR 104.3b: This player can't lose the game (Platinum Angel effect).
     CantLoseTheGame,
     /// CR 704.5j: The "legend rule" doesn't apply to the affected permanents, so
@@ -2806,6 +2812,7 @@ pub enum StaticModeKind {
     MayPlayAdditionalLand,
     CantHaveKeyword,
     CantWinTheGame,
+    DamageCantBePrevented,
     CantLoseTheGame,
     LegendRuleDoesntApply,
     SpeedCanIncreaseBeyondFour,
@@ -2982,6 +2989,7 @@ impl StaticMode {
             StaticMode::MayPlayAdditionalLand => StaticModeKind::MayPlayAdditionalLand,
             StaticMode::CantHaveKeyword { .. } => StaticModeKind::CantHaveKeyword,
             StaticMode::CantWinTheGame => StaticModeKind::CantWinTheGame,
+            StaticMode::DamageCantBePrevented { .. } => StaticModeKind::DamageCantBePrevented,
             StaticMode::CantLoseTheGame => StaticModeKind::CantLoseTheGame,
             StaticMode::LegendRuleDoesntApply => StaticModeKind::LegendRuleDoesntApply,
             StaticMode::SpeedCanIncreaseBeyondFour => StaticModeKind::SpeedCanIncreaseBeyondFour,
@@ -3142,6 +3150,7 @@ impl StaticMode {
             | StaticMode::MayPlayAdditionalLand
             | StaticMode::CantHaveKeyword { .. }
             | StaticMode::CantWinTheGame
+            | StaticMode::DamageCantBePrevented { .. }
             | StaticMode::CantLoseTheGame
             | StaticMode::LegendRuleDoesntApply
             | StaticMode::SpeedCanIncreaseBeyondFour
@@ -3532,6 +3541,7 @@ impl StaticMode {
             | StaticMode::MayPlayAdditionalLand
             | StaticMode::CantHaveKeyword { .. }
             | StaticMode::CantWinTheGame
+            | StaticMode::DamageCantBePrevented { .. }
             | StaticMode::CantLoseTheGame
             | StaticMode::LegendRuleDoesntApply
             | StaticMode::SpeedCanIncreaseBeyondFour
@@ -4014,6 +4024,9 @@ impl fmt::Display for StaticMode {
                 write!(f, "CantHaveKeyword({keyword:?})")
             }
             StaticMode::CantWinTheGame => write!(f, "CantWinTheGame"),
+            StaticMode::DamageCantBePrevented { scope } => {
+                write!(f, "DamageCantBePrevented({scope:?})")
+            }
             StaticMode::CantLoseTheGame => write!(f, "CantLoseTheGame"),
             StaticMode::LegendRuleDoesntApply => write!(f, "LegendRuleDoesntApply"),
             StaticMode::SpeedCanIncreaseBeyondFour => write!(f, "SpeedCanIncreaseBeyondFour"),

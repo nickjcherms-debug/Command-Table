@@ -9409,6 +9409,7 @@ fn static_mode_axes(static_mode: &StaticMode, mode: ScanMode) -> Axes<'_> {
         | StaticMode::NoMaximumHandSize
         | StaticMode::MayPlayAdditionalLand
         | StaticMode::CantWinTheGame
+        | StaticMode::DamageCantBePrevented { .. }
         | StaticMode::CantLoseTheGame
         | StaticMode::LegendRuleDoesntApply
         | StaticMode::SpeedCanIncreaseBeyondFour

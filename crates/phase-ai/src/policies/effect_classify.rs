@@ -2741,6 +2741,7 @@ fn quoted_static_rides_a_trick(definition: &StaticDefinition) -> bool {
         | StaticMode::MayPlayAdditionalLand
         | StaticMode::CantHaveKeyword { .. }
         | StaticMode::CantWinTheGame
+        | StaticMode::DamageCantBePrevented { .. }
         | StaticMode::CantLoseTheGame
         | StaticMode::LegendRuleDoesntApply
         | StaticMode::SpeedCanIncreaseBeyondFour

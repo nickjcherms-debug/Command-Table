@@ -12059,12 +12059,12 @@ fn questing_beast_mixed() {
             &["Creature"],
             &["Beast"],
         );
-    // "can't be prevented" now parses as an ability (Effect::AddRestriction) rather than replacement
-    assert_eq!(r.abilities.len(), 1);
-    assert!(matches!(
-        *r.abilities[0].effect,
-        Effect::AddRestriction { .. }
-    ));
+    // CR 615.12: "can't be prevented" on a permanent is a static ability.
+    assert!(r.abilities.is_empty());
+    assert!(r
+        .statics
+        .iter()
+        .any(|s| matches!(s.mode, StaticMode::DamageCantBePrevented { .. })));
     // Should have static and trigger
     assert!(!r.statics.is_empty());
     assert!(!r.triggers.is_empty());
@@ -44469,5 +44469,24 @@ fn creature_type_choice_other_than_wall() {
             "{name}: {json}"
         );
         assert!(!json.contains("Unimplemented"), "{name}: {json}");
+    }
+}
+
+/// CR 615.12: a permanent's "damage can't be prevented" is a static ability,
+/// not a one-turn restriction.
+#[test]
+fn damage_cant_be_prevented_is_a_static() {
+    let cases: &[(&str, &str, &[&str], &[Keyword], &str)] = &[
+        ("Leyline of Punishment", "If this card is in your opening hand, you may begin the game with it on the battlefield.\nPlayers can't gain life.\nDamage can't be prevented.", &["Enchantment"], &[], r#""mode":{"DamageCantBePrevented":{"scope":"AllDamage"}},"affected":null"#),
+        ("Frenzied Baloth", "This spell can't be countered.\nTrample, haste\nCreature spells you control can't be countered.\nCombat damage can't be prevented.", &["Creature"], &[Keyword::Trample, Keyword::Haste], r#""mode":{"DamageCantBePrevented":{"scope":"CombatDamage"}},"affected":null"#),
+        ("Excruciator", "Damage that would be dealt by this creature can't be prevented.", &["Creature"], &[], r#""mode":{"DamageCantBePrevented":{"scope":"AllDamage"}},"affected":{"type":"SelfRef"}"#),
+        ("Malignus", "Malignus's power and toughness are each equal to half the highest life total among your opponents, rounded up.\nDamage that would be dealt by this creature can't be prevented.", &["Creature"], &[], r#""mode":{"DamageCantBePrevented":{"scope":"AllDamage"}},"affected":{"type":"SelfRef"}"#),
+        ("Questing Beast", "Vigilance, deathtouch, haste\nQuesting Beast can't be blocked by creatures with power 2 or less.\nCombat damage that would be dealt by creatures you control can't be prevented.\nWhenever Questing Beast deals combat damage to an opponent, it deals that much damage to target planeswalker that player controls.", &["Creature"], &[Keyword::Vigilance, Keyword::Deathtouch, Keyword::Haste], r#""mode":{"DamageCantBePrevented":{"scope":"CombatDamage"}},"affected":{"type":"Typed","type_filters":["Creature"],"controller":"You""#),
+    ];
+    for (name, oracle, types, keywords, needle) in cases {
+        let parsed = parse(oracle, name, keywords, types, &[]);
+        let json = serde_json::to_string(&(&parsed.abilities, &parsed.statics)).unwrap();
+        assert!(json.contains(needle), "{name}: {json}");
+        assert!(!json.contains("DamagePreventionDisabled"), "{name}: {json}");
     }
 }

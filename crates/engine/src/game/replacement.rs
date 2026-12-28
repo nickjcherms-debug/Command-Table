@@ -8666,7 +8666,10 @@ fn has_damage_prevention_restriction(
 
 fn is_prevention_disabled(state: &GameState, proposed: &ProposedEvent) -> bool {
     let ProposedEvent::Damage {
-        source_id, target, ..
+        source_id,
+        target,
+        is_combat,
+        ..
     } = proposed
     else {
         return false;
@@ -8676,6 +8679,35 @@ fn is_prevention_disabled(state: &GameState, proposed: &ProposedEvent) -> bool {
         TargetRef::Player(_) => None,
     };
     has_damage_prevention_restriction(state, *source_id, recipient)
+        || has_damage_cant_be_prevented_static(state, *source_id, *is_combat)
+}
+
+/// CR 615.12: a static "damage [dealt by <sources>] can't be prevented"
+/// (Leyline of Punishment, Questing Beast). `affected` names the sources;
+/// `None` is every source. A combat-scoped static ignores noncombat damage.
+fn has_damage_cant_be_prevented_static(
+    state: &GameState,
+    source: ObjectId,
+    is_combat: bool,
+) -> bool {
+    use crate::types::ability::PreventionScope;
+
+    super::functioning_abilities::game_active_statics(state).any(|(obj, def)| {
+        let crate::types::statics::StaticMode::DamageCantBePrevented { scope } = &def.mode else {
+            return false;
+        };
+        if matches!(scope, PreventionScope::CombatDamage) && !is_combat {
+            return false;
+        }
+        def.affected.as_ref().is_none_or(|filter| {
+            super::filter::matches_target_filter(
+                state,
+                source,
+                filter,
+                &super::filter::FilterContext::from_source(state, obj.id),
+            )
+        })
+    })
 }
 
 /// CR 615.12: the proportional, mandatory self-removal class reads the damage

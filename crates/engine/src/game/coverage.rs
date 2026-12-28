@@ -90,6 +90,10 @@ pub(crate) fn is_data_carrying_static(mode: &StaticMode) -> bool {
             // carrying this static. The `affected` filter scopes the protected
             // permanents. Not registry-keyed (mirrors the marker cluster).
             | StaticMode::CantBecomeSuspected
+            // CR 615.12: runtime enforcement is
+            // `replacement::has_damage_cant_be_prevented_static`, consulted by the
+            // prevention gate. `affected` names the sources; not registry-keyed.
+            | StaticMode::DamageCantBePrevented { .. }
             | StaticMode::CantBeAttacked
             | StaticMode::ReduceAbilityCost { .. }
             // CR 118.9 + CR 602.2b: runtime enforcement is
@@ -14896,6 +14900,10 @@ pub fn audit_card_lines(oracle_text: &str, face: &CardFace) -> Vec<SemanticFindi
                     || effective_lower.contains("can't lose the game")
             }
             StaticMode::CantWinTheGame => effective_lower.contains("can't win the game"),
+            // CR 615.12: "damage … can't be prevented".
+            StaticMode::DamageCantBePrevented { .. } => {
+                effective_lower.contains("can't be prevented")
+            }
             // CR 704.5j: Mirror Gallery / Sakashima class — legend-rule exemption.
             StaticMode::LegendRuleDoesntApply => {
                 effective_lower.contains("legend rule") && effective_lower.contains("doesn't apply")

@@ -9,7 +9,7 @@ use super::{
     mana_transform::*, restriction::*, same_is_true::*, type_change::*,
 };
 use crate::parser::oracle_nom::target::{controller_phrase_among, ControllerPhrase};
-use crate::types::ability::Designation;
+use crate::types::ability::{Designation, PreventionScope};
 use crate::types::statics::ProhibitionScope;
 use nom::combinator::peek;
 
@@ -1044,6 +1044,51 @@ fn cant_be_targeted_gap(subject: Option<TargetFilter>, original: &str) -> Static
     }
 }
 
+/// CR 615.12: "[Combat] damage [that would be dealt by <sources>] can't be
+/// prevented." printed on a permanent (Leyline of Punishment, Frenzied Baloth,
+/// Excruciator, Questing Beast). The sources ride on `affected` (`None` = every
+/// source). A trailing duration ("this turn") is a one-shot effect and is
+/// declined here.
+fn parse_damage_cant_be_prevented_static(text: &str, lower: &str) -> Option<StaticDefinition> {
+    let (rest, combat) = opt(tag::<_, _, OracleError<'_>>("combat "))
+        .parse(lower)
+        .ok()?;
+    let (rest, _) = tag::<_, _, OracleError<'_>>("damage").parse(rest).ok()?;
+    let (_, subject) = terminated(
+        opt(preceded(
+            tag::<_, _, OracleError<'_>>(" that would be dealt by "),
+            take_until(" can't be prevented"),
+        )),
+        (tag(" can't be prevented"), opt(tag(".")), eof),
+    )
+    .parse(rest)
+    .ok()?;
+    let affected = match subject {
+        None => None,
+        // CR 201.5: "this creature" / the card's name, normalized to `~`.
+        Some("~") => Some(TargetFilter::SelfRef),
+        Some(phrase) => {
+            // `lower` is `text` lowercased, so the byte offset carries over.
+            let start = phrase.as_ptr() as usize - lower.as_ptr() as usize;
+            let original = text.get(start..start + phrase.len())?;
+            let (filter, remainder) = parse_type_phrase_folding(original);
+            if !remainder.trim().is_empty() || matches!(filter, TargetFilter::Any) {
+                return None;
+            }
+            Some(filter)
+        }
+    };
+    let scope = if combat.is_some() {
+        PreventionScope::CombatDamage
+    } else {
+        PreventionScope::AllDamage
+    };
+    let mut def = StaticDefinition::new(StaticMode::DamageCantBePrevented { scope })
+        .description(text.to_string());
+    def.affected = affected;
+    Some(def)
+}
+
 pub(crate) fn parse_static_line_inner(
     text: &str,
     inverted: InvertedAsLongAs,
@@ -1068,6 +1113,9 @@ pub(crate) fn parse_static_line_inner(
     let lower = text.to_lowercase();
     let tp = TextPair::new(&text, &lower);
 
+    if let Some(def) = parse_damage_cant_be_prevented_static(&text, &lower) {
+        return Some(def);
+    }
     if let Some(def) = parse_same_is_true_type_static(&text, &lower) {
         return Some(def);
     }

@@ -485,6 +485,7 @@ mod curse_static_effects;
 mod curse_upkeep_triggers;
 mod custom_format_schema;
 mod cut_a_deal_draw_this_way_count;
+mod damage_cant_be_prevented_static;
 mod damage_compound_optional_second_target;
 mod damage_done_once_by_controller_player_recipients;
 mod damage_each_player_source;
