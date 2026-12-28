@@ -865,6 +865,30 @@ fn apply_choice_attributes(
     destination.extend(attrs);
 }
 
+/// CR 201.4a: whether `name` satisfies the characteristic a card-name prompt
+/// prints ("choose a nonland card name"), judged on the named card's own
+/// Oracle characteristics. A prompt without one accepts any name; a name with
+/// no known card face can't be shown to have the characteristic, so it fails.
+pub(crate) fn card_name_has_choice_characteristic(
+    state: &GameState,
+    choice_type: &ChoiceType,
+    name: &str,
+) -> bool {
+    let ChoiceType::CardName {
+        characteristic: Some(characteristic),
+        ..
+    } = choice_type
+    else {
+        return true;
+    };
+    state
+        .card_face_registry
+        .get(&name.to_lowercase())
+        .is_some_and(|face| {
+            crate::game::filter::matches_type_filter_against_face(face, characteristic)
+        })
+}
+
 /// CR 608.2d + CR 400.7: the card names this choice's source has already
 /// committed ("a card name that hasn't been chosen"), read from the source
 /// incarnation the ability was made for — never from a later object that merely
@@ -1077,6 +1101,7 @@ fn compute_options(
         ChoiceType::CardName {
             options,
             distinctness,
+            ..
         } => match distinctness {
             crate::types::ability::NameDistinctness::Repeatable => options.clone(),
             crate::types::ability::NameDistinctness::DistinctFromSourceHistory => {

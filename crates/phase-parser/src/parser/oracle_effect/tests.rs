@@ -58677,7 +58677,9 @@ fn parse_next_spell_has_improvise() {
 fn named_choice_accepts_land_card_name() {
     assert_eq!(
         super::try_parse_named_choice("choose a land card name"),
-        Some(ChoiceType::card_name())
+        Some(ChoiceType::card_name_with_characteristic(Some(
+            TypeFilter::Land
+        )))
     );
     assert_eq!(
         super::try_parse_named_choice("choose a card name"),
@@ -58685,11 +58687,15 @@ fn named_choice_accepts_land_card_name() {
     );
     assert_eq!(
         super::try_parse_named_choice("choose a nonland card name"),
-        Some(ChoiceType::card_name())
+        Some(ChoiceType::card_name_with_characteristic(Some(
+            TypeFilter::Non(Box::new(TypeFilter::Land))
+        )))
     );
     assert_eq!(
         super::try_parse_named_choice("choose a creature card name"),
-        Some(ChoiceType::card_name())
+        Some(ChoiceType::card_name_with_characteristic(Some(
+            TypeFilter::Creature
+        )))
     );
 }
 
@@ -74868,7 +74874,9 @@ fn named_choice_accepts_any_card_name() {
     );
     assert_eq!(
         super::try_parse_named_choice("choose a nonland card name"),
-        Some(ChoiceType::card_name())
+        Some(ChoiceType::card_name_with_characteristic(Some(
+            TypeFilter::Non(Box::new(TypeFilter::Land))
+        )))
     );
     // Negatives: no "name" head → not a CardName choice.
     assert_ne!(
@@ -112382,25 +112390,13 @@ fn discard_all_matching_cards_lowers_to_a_filtered_census_discard() {
     }
 }
 
-/// True when THIS node is the "with that name" discard fence's explicit gap
-/// (CR 201.4a), carrying the printed discard clause.
-fn is_chosen_name_characteristic_gap(def: &AbilityDefinition) -> bool {
-    matches!(
-        &*def.effect,
-        Effect::Unimplemented { name, .. }
-            if name == imperative::DISCARD_CHOSEN_NAME_CHARACTERISTIC_GAP
-    ) && def.effect.unimplemented_description() == Some("discard all cards with that name")
-}
-
-/// F1 (SHAPE, fail closed). CR 201.4a + CR 608.2c: a "choose a nonland card name"
-/// instruction prints a characteristic `ChoiceType::CardName` cannot carry, so a
-/// later "discards all cards with that name" would discard every copy of an
-/// out-of-characteristic name (a land). Both printed class cards (verbatim Oracle
-/// text) keep the name choice and the reveal executable and lower the discard to
-/// the explicit `discard_chosen_name_characteristic` gap. For Cabal Therapist the
-/// choice and reveal stay inside the "When you do, …" reflexive body (CR 603.12).
+/// CR 201.4a + CR 608.2c: a "choose a nonland card name" instruction keeps its
+/// characteristic on the choice, so the later "discards all cards with that
+/// name" executes. Both printed class cards (verbatim Oracle text); for Cabal
+/// Therapist the choice, reveal and discard stay inside the "When you do, …"
+/// reflexive body (CR 603.12).
 #[test]
-fn discard_all_after_a_characteristic_card_name_choice_is_fenced() {
+fn discard_all_after_a_characteristic_card_name_choice_executes() {
     let cases: &[(&str, &str, &str, &str)] = &[
         (
             "Cabal Therapy",
@@ -112424,8 +112420,6 @@ fn discard_all_after_a_characteristic_card_name_choice_is_fenced() {
             &[],
         );
         let nodes = all_card_defs(&parsed);
-        // REACH-GUARD: the name choice and the reveal parsed, so the discard clause
-        // reached the discard grammar rather than failing upstream.
         let choose = nodes
             .iter()
             .find(|d| {
@@ -112438,6 +112432,17 @@ fn discard_all_after_a_characteristic_card_name_choice_is_fenced() {
                 )
             })
             .unwrap_or_else(|| panic!("{name}: the name choice parses: {nodes:#?}"));
+        assert!(
+            matches!(
+                &*choose.effect,
+                Effect::Choose { choice_type, .. }
+                    if *choice_type == ChoiceType::card_name_with_characteristic(Some(
+                        TypeFilter::Non(Box::new(TypeFilter::Land))
+                    ))
+            ),
+            "{name}: the choice keeps \"nonland\": {:?}",
+            choose.effect
+        );
         let reveals: Vec<&&AbilityDefinition> = nodes
             .iter()
             .filter(|d| matches!(&*d.effect, Effect::RevealHand { .. }))
@@ -112449,20 +112454,26 @@ fn discard_all_after_a_characteristic_card_name_choice_is_fenced() {
             .as_deref()
             .unwrap_or_else(|| panic!("{name}: reveal must have a next node"));
         assert!(
-            is_chosen_name_characteristic_gap(next),
-            "{name}: the reveal's next node is the fence gap: {:?}",
+            matches!(
+                &*next.effect,
+                Effect::Discard {
+                    filter: Some(TargetFilter::HasChosenName),
+                    ..
+                }
+            ),
+            "{name}: the reveal is followed by the chosen-name discard: {:?}",
             next.effect
         );
         assert!(
             !nodes
                 .iter()
-                .any(|d| matches!(&*d.effect, Effect::Discard { .. })),
-            "{name}: no discard executes: {nodes:#?}"
+                .any(|d| matches!(&*d.effect, Effect::Unimplemented { .. })),
+            "{name}: {nodes:#?}"
         );
         if *name == "Cabal Therapist" {
             // CR 603.12: the reflexive body keeps its gate on the choice and the
             // reveal; the reveal follows the name choice and declares its target
-            // player. No gate assertion on the gap: it has no runtime meaning.
+            // player.
             assert!(
                 choose
                     .sub_ability
@@ -112488,16 +112499,11 @@ fn discard_all_after_a_characteristic_card_name_choice_is_fenced() {
     }
 }
 
-/// F1 building block. CR 201.4 + CR 201.4a: the open card-name combinator records
-/// the characteristic the shared `ChoiceType::CardName` drops, the choose
-/// dispatch threads it, and the "all … with that name" discard keys its fence on
-/// that record AND on the filter binding the chosen name.
+/// CR 201.4 + CR 201.4a: the open card-name combinator reads the printed
+/// characteristic and the choice carries it; the "all … with that name"
+/// discard lowers to the filtered census whatever the choice printed.
 #[test]
-fn card_name_characteristic_record_gates_the_all_discard() {
-    // (i) The combinator reads the characteristic; the serialized choice shape is
-    // unchanged for all five phrases. This invariant is only behavior-neutrality
-    // for card data: the qualifier is still lost on `ChoiceType::CardName`
-    // (CR 201.4a), which is the out-of-scope follow-up, not a correct reading.
+fn card_name_characteristic_is_carried_by_the_choice() {
     let phrases: &[(&str, Option<TypeFilter>)] = &[
         ("a card name", None),
         ("any card name", None),
@@ -112514,39 +112520,13 @@ fn card_name_characteristic_record_gates_the_all_discard() {
         assert_eq!(characteristic, *expected, "{phrase}");
         assert_eq!(
             parse_named_choice_object(phrase),
-            Some(ChoiceType::card_name()),
+            Some(ChoiceType::card_name_with_characteristic(expected.clone())),
             "{phrase}"
-        );
-        assert_eq!(
-            parse_card_name_choice_characteristic(&format!("choose {phrase}")),
-            *expected,
-            "choose {phrase}"
         );
     }
     assert!(parse_open_card_name_choice("a landfall card name").is_err());
-    assert_eq!(
-        parse_card_name_choice_characteristic("choose a color"),
-        None
-    );
 
-    // (ii) The fence keys on the recorded characteristic.
     let discard = "discard all cards with that name";
-    for characteristic in [TypeFilter::Creature, TypeFilter::Land] {
-        let mut ctx = ParseContext {
-            pending_card_name_characteristic: Some(characteristic.clone()),
-            ..Default::default()
-        };
-        assert_eq!(
-            imperative::parse_targeted_action_ast(discard, discard, &mut ctx),
-            Some(TargetedImperativeAst::Unimplemented {
-                gap: imperative::DISCARD_CHOSEN_NAME_CHARACTERISTIC_GAP,
-                fragment: discard.to_string(),
-            }),
-            "{characteristic:?}"
-        );
-    }
-    // POSITIVE: with no recorded characteristic the building block still lowers to
-    // the filtered census discard.
     let chosen_name_census = |filter: TargetFilter| TargetedImperativeAst::Discard {
         count: QuantityExpr::Ref {
             qty: QuantityRef::ZoneCardCount {
@@ -112565,28 +112545,10 @@ fn card_name_characteristic_record_gates_the_all_discard() {
         imperative::parse_targeted_action_ast(discard, discard, &mut ParseContext::default()),
         Some(chosen_name_census(TargetFilter::HasChosenName))
     );
-    // Not over-broad: a characteristic is recorded but the noun does not bind the
-    // chosen name, so the discard still lowers.
-    let nonland = "discard all nonland cards";
-    let mut ctx = ParseContext {
-        pending_card_name_characteristic: Some(TypeFilter::Non(Box::new(TypeFilter::Land))),
-        ..Default::default()
-    };
-    let Some(TargetedImperativeAst::Discard {
-        filter: Some(filter),
-        ..
-    }) = imperative::parse_targeted_action_ast(nonland, nonland, &mut ctx)
-    else {
-        panic!("{nonland}: still a discard");
-    };
-    let (types, props) = hand_card_filter_parts(&filter);
-    assert_eq!(types, vec![&TypeFilter::Non(Box::new(TypeFilter::Land))]);
-    assert!(props.is_empty(), "{props:?}");
 
-    // Full-text threading. SYNTHETIC shapes (no printed card has them; the nearest
-    // printed cards are Cabal Therapy and Nebuchadnezzar): an unqualified name choice
-    // followed by an all-discard still lowers, and a later non-name choice does not
-    // clear a recorded characteristic.
+    // SYNTHETIC shapes (no printed card has them; the nearest printed card is
+    // Cabal Therapy): an open name choice, and a restricted one with a non-name
+    // choice in between, both lower the all-discard.
     let effects_of = |text: &str| {
         let parsed = parse_oracle_text(text, "Test Card", &[], &["Sorcery".to_string()], &[]);
         all_card_defs(&parsed)
@@ -112594,55 +112556,28 @@ fn card_name_characteristic_record_gates_the_all_discard() {
             .map(|d| (*d.effect).clone())
             .collect::<Vec<Effect>>()
     };
-    let open = effects_of(
+    for text in [
         "Choose a card name. Target player reveals their hand and discards all cards with that name.",
-    );
-    assert!(
-        open.iter().any(|e| matches!(
-            e,
-            Effect::Discard {
-                filter: Some(TargetFilter::HasChosenName),
-                ..
-            }
-        )),
-        "{open:#?}"
-    );
-    assert!(
-        !open
-            .iter()
-            .any(|e| matches!(e, Effect::Unimplemented { .. })),
-        "{open:#?}"
-    );
-    let interleaved = effects_of(
         "Choose a nonland card name. Choose a color. Target player reveals their hand and discards all cards with that name.",
-    );
-    // REACH-GUARD: both choices and the reveal parsed.
-    assert!(
-        interleaved.iter().any(|e| matches!(
-            e,
-            Effect::Choose {
-                choice_type: ChoiceType::Color { .. },
-                ..
-            }
-        )) && interleaved
-            .iter()
-            .any(|e| matches!(e, Effect::RevealHand { .. })),
-        "{interleaved:#?}"
-    );
-    assert!(
-        interleaved.iter().any(|e| matches!(
-            e,
-            Effect::Unimplemented { name, .. }
-                if name == imperative::DISCARD_CHOSEN_NAME_CHARACTERISTIC_GAP
-        )),
-        "{interleaved:#?}"
-    );
-    assert!(
-        !interleaved
-            .iter()
-            .any(|e| matches!(e, Effect::Discard { .. })),
-        "{interleaved:#?}"
-    );
+    ] {
+        let effects = effects_of(text);
+        assert!(
+            effects.iter().any(|e| matches!(
+                e,
+                Effect::Discard {
+                    filter: Some(TargetFilter::HasChosenName),
+                    ..
+                }
+            )),
+            "{text}: {effects:#?}"
+        );
+        assert!(
+            !effects
+                .iter()
+                .any(|e| matches!(e, Effect::Unimplemented { .. })),
+            "{text}: {effects:#?}"
+        );
+    }
 }
 
 /// P2 (SHAPE). CR 701.9a + CR 608.2c: "all <noun>" discards whose noun this unit

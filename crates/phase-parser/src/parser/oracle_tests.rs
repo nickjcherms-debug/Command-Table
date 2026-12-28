@@ -44254,3 +44254,51 @@ fn listed_qualifiers_that_parse_today_batch_a() {
         assert!(!json.contains("Unimplemented"), "{name}: {json}");
     }
 }
+
+/// CR 201.4a: "choose a <characteristic> card name" keeps the characteristic
+/// on the choice, so a land name can't answer "a nonland card name".
+#[test]
+fn card_name_choice_keeps_its_printed_characteristic() {
+    let cases: &[(&str, &str, &[&str], &str)] = &[
+        ("Meddling Mage", "As this creature enters, choose a nonland card name.\nSpells with the chosen name can't be cast.", &["Creature"], r#""characteristic":{"Non":"Land"}"#),
+        ("Nevermore", "As this enchantment enters, choose a nonland card name.\nSpells with the chosen name can't be cast.", &["Enchantment"], r#""characteristic":{"Non":"Land"}"#),
+        ("Phyrexian Revoker", "As this creature enters, choose a nonland card name.\nActivated abilities of sources with the chosen name can't be activated.", &["Artifact", "Creature"], r#""characteristic":{"Non":"Land"}"#),
+        ("Voidstone Gargoyle", "Flying\nAs this creature enters, choose a nonland card name.\nThe chosen card can't be cast.\nActivated abilities of sources with the chosen name can't be activated.", &["Creature"], r#""characteristic":{"Non":"Land"}"#),
+        ("Silverquill Silencer", "As this creature enters, choose a nonland card name.\nWhenever an opponent casts a spell with the chosen name, they lose 3 life and you draw a card.", &["Creature"], r#""characteristic":{"Non":"Land"}"#),
+        ("Memoricide", "Choose a nonland card name. Search target player's graveyard, hand, and library for any number of cards with that name and exile them. Then that player shuffles.", &["Sorcery"], r#""characteristic":{"Non":"Land"}"#),
+        ("Cranial Extraction", "Choose a nonland card name. Search target player's graveyard, hand, and library for all cards with that name and exile them. Then that player shuffles.", &["Sorcery"], r#""characteristic":{"Non":"Land"}"#),
+        ("Slaughter Games", "This spell can't be countered.\nChoose a nonland card name. Search target opponent's graveyard, hand, and library for any number of cards with that name and exile them. Then that player shuffles.", &["Sorcery"], r#""characteristic":{"Non":"Land"}"#),
+        ("Stain the Mind", "Choose a nonland card name. Search target player's graveyard, hand, and library for any number of cards with that name and exile them. Then that player shuffles.", &["Sorcery"], r#""characteristic":{"Non":"Land"}"#),
+        ("Infinite Obliteration", "Choose a creature card name. Search target opponent's graveyard, hand, and library for any number of cards with that name and exile them. Then that player shuffles.", &["Sorcery"], r#""characteristic":"Creature""#),
+        ("Wood Sage", "{T}: Choose a creature card name. Reveal the top four cards of your library and put all of them with that name into your hand. Put the rest into your graveyard.", &["Creature"], r#""characteristic":"Creature""#),
+        ("Petrified Hamlet", "When this land enters, choose a land card name.\nActivated abilities of sources with the chosen name can't be activated unless they're mana abilities.\nLands with the chosen name have \"{T}: Add {C}.\"\n{T}: Add {C}.", &["Land"], r#""characteristic":"Land""#),
+        ("Tamiyo, Collector of Tales", "Spells and abilities your opponents control can't cause you to discard cards or sacrifice permanents.\n[+1]: Choose a nonland card name, then reveal the top four cards of your library. Put all cards with the chosen name from among them into your hand and the rest into your graveyard.\n[−3]: Return target card from your graveyard to your hand.", &["Planeswalker"], r#""characteristic":{"Non":"Land"}"#),
+    ];
+    for (name, oracle, types, needle) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json = serde_json::to_string(&(
+            &parsed.abilities,
+            &parsed.triggers,
+            &parsed.statics,
+            &parsed.replacements,
+        ))
+        .unwrap();
+        assert!(json.contains(needle), "{name}: characteristic lost: {json}");
+    }
+    // The open form keeps the legacy unit wire shape.
+    let parsed = parse(
+        "As this artifact enters, choose a card name.\nActivated abilities of sources with the chosen name can't be activated unless they're mana abilities.",
+        "Pithing Needle",
+        &[],
+        &["Artifact"],
+        &[],
+    );
+    let json = serde_json::to_string(&(
+        &parsed.abilities,
+        &parsed.triggers,
+        &parsed.statics,
+        &parsed.replacements,
+    ))
+    .unwrap();
+    assert!(json.contains(r#""choice_type":"CardName""#), "{json}");
+}

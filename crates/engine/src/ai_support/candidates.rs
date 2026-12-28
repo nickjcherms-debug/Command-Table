@@ -6117,7 +6117,29 @@ fn named_choice_actions(
     }
 
     if options.is_empty() && matches!(choice_type, ChoiceType::CardName { .. }) {
-        return card_name_choice_candidates(state, player, source_display_name)
+        // CR 201.4a: only names whose card has the printed characteristic.
+        let legal = |name: &String| {
+            crate::game::effects::choose::card_name_has_choice_characteristic(
+                state,
+                choice_type,
+                name,
+            )
+        };
+        let mut names: Vec<String> =
+            card_name_choice_candidates(state, player, source_display_name)
+                .into_iter()
+                .filter(legal)
+                .collect();
+        if names.is_empty() {
+            names.extend(
+                state
+                    .all_card_names
+                    .iter()
+                    .find(|name| legal(name))
+                    .cloned(),
+            );
+        }
+        return names
             .into_iter()
             .map(|choice| {
                 candidate(

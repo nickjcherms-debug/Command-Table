@@ -10495,6 +10495,18 @@ pub(super) fn handle_resolution_choice(
                             choice
                         )));
                     }
+                    // CR 201.4a: "a nonland card name" — the named card must
+                    // have the printed characteristic.
+                    if !effects::choose::card_name_has_choice_characteristic(
+                        state,
+                        &choice_type,
+                        &choice,
+                    ) {
+                        return Err(EngineError::InvalidAction(format!(
+                            "'{}' doesn't have the characteristic this name choice requires",
+                            choice
+                        )));
+                    }
                 } else if !options.contains(&choice) {
                     return Err(EngineError::InvalidAction(format!(
                         "Invalid card name '{}', must be one of: {:?}",

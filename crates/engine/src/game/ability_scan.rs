@@ -3212,6 +3212,7 @@ fn scan_choice_type(choice: &ChoiceType, mode: ScanMode) -> Axes<'_> {
         | ChoiceType::CardName {
             options: _,
             distinctness: _,
+            characteristic: _,
         }
         | ChoiceType::NumberRange { .. }
         | ChoiceType::Labeled { options: _ }
