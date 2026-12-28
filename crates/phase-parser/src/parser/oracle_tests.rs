@@ -44821,3 +44821,32 @@ When this creature enters, pay any amount of life. Target opponent reveals that 
         );
     }
 }
+
+/// CR 701.20e + CR 608.2c: the bare "put one into your hand and the rest …"
+/// keep also closes a draw-replacement look (Underrealm Lich).
+#[test]
+fn bare_one_keep_in_replacement_and_with_exiled_rest() {
+    let cases: &[(&str, &str, &[&str], &str)] = &[(
+        r#"Underrealm Lich"#,
+        r#"If you would draw a card, instead look at the top three cards of your library, then put one into your hand and the rest into your graveyard.
+Pay 4 life: This creature gains indestructible until end of turn. Tap it."#,
+        &["Creature"],
+        "Graveyard",
+    )];
+    for (name, oracle, types, rest) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json =
+            serde_json::to_string(&(&parsed.abilities, &parsed.triggers, &parsed.replacements))
+                .unwrap();
+        let dig = &json[json
+            .find(r#""type":"Dig""#)
+            .unwrap_or_else(|| panic!("{name}: no Dig: {json}"))..];
+        assert!(dig.contains(r#""destination":"Hand""#), "{name}: {dig}");
+        assert!(dig.contains(r#""keep_count":1"#), "{name}: {dig}");
+        assert!(
+            dig.contains(&format!(r#""rest_destination":"{rest}""#)),
+            "{name}: {dig}"
+        );
+        assert!(!json.contains("Unimplemented"), "{name}: {json}");
+    }
+}

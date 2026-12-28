@@ -2180,7 +2180,6 @@ face = [
   { key = "undercover operative", class = "missing_effect", clauses = ["except it enters with a shield counter on it if you control that creature."] },
   { key = "undercover skrull", class = "missing_effect", clauses = ["As long as there are two or more creature cards in your graveyard, this creature gets +2/+2 and is all creature types."] },
   { key = "undergrowth champion", class = "condition_wrong", clauses = ["If damage would be dealt to this creature while it has a +1/+1 counter on it, prevent that damage and remove a +1/+1 counter from this creature."] },
-  { key = "underrealm lich", class = "missing_effect", clauses = ["If you would draw a card, instead look at the top three cards of your library, then put one into your hand and the rest into your graveyard."] },
   { key = "underworld cerberus", class = "wrong_zone", clauses = ["Cards in graveyards can't be the targets of spells or abilities.", "When this creature dies, exile it and each player returns all creature cards from their graveyard to their hand."] },
   { key = "unholy annex", class = "wrong_player", clauses = ["If you control a Demon, each opponent loses 2 life and you gain 2 life.", "Otherwise, you lose 2 life."] },
   { key = "unlucky cabbage merchant", class = "missing_effect", clauses = ["then shuffle."] },
