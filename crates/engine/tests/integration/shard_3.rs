@@ -402,6 +402,7 @@ mod house_rule_poison_threshold;
 mod howlsquad_max_speed_reads_controller;
 mod human_torch_combat_damage_redirect;
 mod hundred_battle_veteran_counter_kind_gate;
+mod hurkyls_recall_and_mageta;
 mod huskburster_swarm_zone_disjunction;
 mod hyena_umbra_nested_destruction_reports_once;
 mod i_call_for_slaughter;

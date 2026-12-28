@@ -10286,8 +10286,12 @@ fn parse_ownership_or_controller_suffix(
     // Actions are matched longest-first ("own and control" before "owns" before
     // "own"); the trailing "and control" maps to `true` and additionally pins
     // the resolved player as the `*controller` of the filtered objects.
+    // "target player owns" / "target opponent owns" declare the owner as a
+    // target (Hurkyl's Recall, CR 115.1).
     let subject = alt((
         tag("that player").map(|_| ControllerRef::TargetPlayer),
+        tag("target player").map(|_| ControllerRef::TargetPlayer),
+        tag("target opponent").map(|_| ControllerRef::TargetOpponent),
         tag("they").map(|_| ControllerRef::ScopedPlayer),
     ));
     let action = alt((
@@ -12296,6 +12300,21 @@ fn parse_except_for_type_list_suffix(
         let trimmed = rest.trim_start();
         consumed += rest.len() - trimmed.len();
         rest = trimmed;
+
+        // CR 201.5: "except for ~" excludes this object itself (Mageta the Lion).
+        if let Ok((after_self, _)) = tag::<_, _, OracleError<'_>>("~").parse(rest) {
+            props.push(FilterProp::Another);
+            consumed += rest.len() - after_self.len();
+            rest = after_self;
+            match match_mass_union_separator(rest) {
+                Some(sep_len) => {
+                    consumed += sep_len;
+                    rest = &rest[sep_len..];
+                    continue;
+                }
+                None => break,
+            }
+        }
 
         let (after_word, word) =
             take_till1::<_, _, OracleError<'_>>(|c: char| !c.is_ascii_alphabetic())

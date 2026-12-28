@@ -3920,9 +3920,6 @@ pub(super) fn lower_targeted_action_ast(ast: TargetedImperativeAst) -> Effect {
             grantee: crate::types::ability::PermissionGrantee::ObjectOwner,
         },
         TargetedImperativeAst::ZoneCounterProxy(ast) => lower_zone_counter_ast(*ast),
-        TargetedImperativeAst::Unimplemented { gap, fragment } => {
-            Effect::unimplemented(gap, fragment)
-        }
     }
 }
 

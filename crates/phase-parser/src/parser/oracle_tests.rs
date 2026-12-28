@@ -44364,3 +44364,55 @@ fn listed_qualifiers_that_parse_today_batch_c() {
         assert!(json.contains(needle), "{name}: {json}");
     }
 }
+
+/// CR 108.3 + CR 115.1: "all artifacts target player owns" keeps the declared
+/// owner (Hurkyl's Recall).
+#[test]
+fn mass_filter_keeps_target_player_ownership() {
+    let parsed = parse(
+        "Return all artifacts target player owns to their hand.",
+        "Hurkyl's Recall",
+        &[],
+        &["Instant"],
+        &[],
+    );
+    let json = serde_json::to_string(&parsed.abilities).unwrap();
+    assert!(
+        json.contains(r#"{"type":"Owned","controller":"TargetPlayer"}"#),
+        "{json}"
+    );
+    assert!(!json.contains("Unimplemented"), "{json}");
+}
+
+/// CR 201.5: "except for Mageta" spares the source itself.
+#[test]
+fn except_for_self_spares_the_source() {
+    let parsed = parse(
+        "{2}{W}{W}, {T}, Discard two cards: Destroy all creatures except for Mageta. Those creatures can't be regenerated.",
+        "Mageta the Lion",
+        &[],
+        &["Creature"],
+        &["Human", "Soldier"],
+    );
+    let json = serde_json::to_string(&parsed.abilities).unwrap();
+    assert!(json.contains(r#""type":"DestroyAll""#), "{json}");
+    assert!(json.contains(r#"{"type":"Another"}"#), "{json}");
+    assert!(json.contains(r#""cant_regenerate":true"#), "{json}");
+}
+
+/// CR 301.5 + CR 109.4: "Equipped creatures you control" keeps the controller.
+#[test]
+fn equipped_creatures_you_control_keeps_the_controller() {
+    let parsed = parse(
+        "Target creature gets +2/+2 until end of turn.\nEquipped creatures you control gain indestructible until end of turn. (Damage and effects that say \"destroy\" don't destroy them.)",
+        "Resistance Reunited",
+        &[],
+        &["Instant"],
+        &[],
+    );
+    let json = serde_json::to_string(&parsed.abilities).unwrap();
+    assert!(
+        json.contains(r#""affected":{"type":"Typed","type_filters":["Creature"],"controller":"You","properties":[{"type":"EquippedBy"}]}"#),
+        "{json}"
+    );
+}
