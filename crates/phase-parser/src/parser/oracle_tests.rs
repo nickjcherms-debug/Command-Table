@@ -44641,10 +44641,8 @@ When this creature enters, target player reveals X cards from their hand, where 
 /// CR 401.4 + CR 701.20a: "look at the top N … put one into your hand and the
 /// rest on the bottom of your library in any order" is a dig whose kept card
 /// goes to hand and whose remainder goes to the library bottom in the
-/// controller's order (`rest_destination: Library` is the bottom). Parser
-/// shape only: the runtime does not yet offer the "in any order" bottom-order
-/// prompt after an ordinary keep, so the registry rows for the "in any order"
-/// cards stay until it does.
+/// controller's order (`rest_destination: Library` is the bottom; runtime:
+/// `dig_rest_bottom_any_order`).
 #[test]
 fn dig_keep_to_hand_rest_to_library_bottom() {
     let cases: &[(&str, &str, &[&str], u64, bool)] = &[

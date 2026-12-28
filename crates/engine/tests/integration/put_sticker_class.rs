@@ -293,6 +293,8 @@ fn drive(
                     .find(|target| selection.current_legal_targets.contains(target));
                 GameAction::ChooseTarget { target }
             }
+            // CR 401.4: "in any order" — announce the offered order.
+            WaitingFor::DigRestSplitChoice { cards, .. } => GameAction::SelectCards { cards },
             other => panic!("unexpected prompt while resolving the enters trigger: {other:?}"),
         };
         runner.act(action).expect("prompt answer must be legal");

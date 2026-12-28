@@ -683,6 +683,8 @@ fn answer_and_drain(runner: &mut GameRunner) {
             }
             WaitingFor::Priority { .. } if runner.state().stack.is_empty() => return,
             WaitingFor::Priority { .. } => GameAction::PassPriority,
+            // CR 401.4: "in any order" — announce the offered order.
+            WaitingFor::DigRestSplitChoice { cards, .. } => GameAction::SelectCards { cards },
             other => panic!("unexpected prompt while answering: {other:?}"),
         };
         runner.act(action).expect("answer");

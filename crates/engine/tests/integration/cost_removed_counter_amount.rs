@@ -355,6 +355,10 @@ fn drive(runner: &mut GameRunner, stop: impl Fn(&GameState) -> bool, answers: &m
                     .pop_front()
                     .expect("a replacement choice for this row"),
             },
+            // CR 401.4: "in any order" — announce the offered order.
+            WaitingFor::DigRestSplitChoice { cards, .. } => GameAction::SelectCards {
+                cards: cards.clone(),
+            },
             other => panic!("unexpected prompt: {}", other.variant_name()),
         };
         runner

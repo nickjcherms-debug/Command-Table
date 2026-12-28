@@ -84,7 +84,18 @@ fn accept_look(runner: &mut GameRunner) -> WaitingFor {
     runner.state().waiting_for.clone()
 }
 
-fn assert_resolved(runner: &GameRunner) {
+fn assert_resolved(runner: &mut GameRunner) {
+    // CR 401.4: the rest go to the bottom "in any order", so the controller
+    // first announces that order (any permutation of the offered pile).
+    if let WaitingFor::DigRestSplitChoice {
+        cards, top_count, ..
+    } = runner.state().waiting_for.clone()
+    {
+        assert_eq!(top_count, 0, "every unkept card goes to the bottom");
+        runner
+            .act(GameAction::SelectCards { cards })
+            .expect("announce the bottom order");
+    }
     assert!(
         matches!(runner.state().waiting_for, WaitingFor::Priority { .. }),
         "resolution completes, got {:?}",
@@ -138,7 +149,7 @@ fn accepted_look_puts_one_sharing_creature_and_bottoms_the_rest() {
         })
         .expect("put Llanowar Elves");
 
-    assert_resolved(&runner);
+    assert_resolved(&mut runner);
     assert_eq!(runner.state().objects[&llanowar].zone, Zone::Battlefield);
     assert_eq!(runner.state().objects[&mystic].zone, Zone::Library);
     let after = library_of(&runner, P1);
@@ -167,7 +178,7 @@ fn accepted_look_with_no_creature_put_bottoms_all_five() {
         .act(GameAction::SelectCards { cards: vec![] })
         .expect("put nothing");
 
-    assert_resolved(&runner);
+    assert_resolved(&mut runner);
     let after = library_of(&runner, P1);
     assert_eq!(after[..3], lib[5..]);
     assert_eq!(set(&after[3..]), set(&lib[..5]));
@@ -204,7 +215,7 @@ fn accepted_look_with_no_sharing_creature_bottoms_all_five() {
         .act(GameAction::SelectCards { cards: vec![] })
         .expect("put nothing");
 
-    assert_resolved(&runner);
+    assert_resolved(&mut runner);
     let after = library_of(&runner, P1);
     assert_eq!(after[..2], lib[5..]);
     assert_eq!(set(&after[2..]), set(&lib[..5]));
@@ -223,7 +234,7 @@ fn declined_look_leaves_the_library_untouched() {
         .act(GameAction::DecideOptionalEffect { accept: false })
         .expect("decline the look");
 
-    assert_resolved(&runner);
+    assert_resolved(&mut runner);
     assert_eq!(library_of(&runner, P1), lib);
 }
 
@@ -288,7 +299,7 @@ fn tibalt_discard_accepted_draws_a_card() {
             cards: vec![fodder],
         })
         .expect("discard the Forest");
-    assert_resolved(&runner);
+    assert_resolved(&mut runner);
     assert_eq!(runner.state().objects[&fodder].zone, Zone::Graveyard);
     assert_eq!(runner.state().objects[&kept].zone, Zone::Hand);
     assert_eq!(runner.state().objects[&draw].zone, Zone::Hand);
@@ -301,7 +312,7 @@ fn tibalt_discard_declined_draws_nothing() {
     runner
         .act(GameAction::DecideOptionalEffect { accept: false })
         .expect("keep the hand");
-    assert_resolved(&runner);
+    assert_resolved(&mut runner);
     assert_eq!(runner.state().objects[&fodder].zone, Zone::Hand);
     assert_eq!(runner.state().objects[&kept].zone, Zone::Hand);
     assert_eq!(runner.state().objects[&draw].zone, Zone::Library);
