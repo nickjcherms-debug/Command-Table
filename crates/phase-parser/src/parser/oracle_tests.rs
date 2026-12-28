@@ -44333,3 +44333,34 @@ fn listed_qualifiers_that_parse_today_batch_b() {
         assert!(!json.contains("Unimplemented"), "{name}: {json}");
     }
 }
+
+/// CR 105.2: negated colour counts keep their comparison.
+#[test]
+fn negated_color_count_relative_clause() {
+    let cases: &[(&str, &str, &[&str], &str)] = &[
+        ("Iridian Maelstrom", "Destroy each creature that isn't all colors.", &["Sorcery"], r#"{"type":"ColorCount","comparator":"NE","count":5}"#),
+        ("Invasion of Ravnica", "(As a Siege enters, choose an opponent to protect it. You and others can attack it. When it's defeated, exile it, then cast it transformed.)\nWhen this Siege enters, exile target nonland permanent an opponent controls that isn't exactly two colors.", &["Battle"], r#"{"type":"ColorCount","comparator":"NE","count":2}"#),
+    ];
+    for (name, oracle, types, needle) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json = serde_json::to_string(&(&parsed.abilities, &parsed.triggers)).unwrap();
+        assert!(json.contains(needle), "{name}: {json}");
+    }
+}
+
+/// Listed as dropping a qualifier, these parse it today (verbatim Oracle text):
+/// CR 302.6 / CR 502.3 (Thelon's Curse's blue creatures), CR 903.3 (Slash the
+/// Ranks' commanders), CR 508.1c (Storm, Windrider's "can't attack you").
+#[test]
+fn listed_qualifiers_that_parse_today_batch_c() {
+    let cases: &[(&str, &str, &[&str], &[Keyword], &str)] = &[
+        ("Thelon's Curse", "Blue creatures don't untap during their controllers' untap steps.\nAt the beginning of each player's upkeep, that player may choose any number of tapped blue creatures they control and pay {U} for each creature chosen this way. If the player does, untap those creatures.", &["Enchantment"], &[], r#""mode":"CantUntap","affected":{"type":"Typed","type_filters":["Creature"],"controller":null,"properties":[{"type":"HasColor","color":"Blue"}]}"#),
+        ("Slash the Ranks", "Destroy all creatures and planeswalkers except for commanders.", &["Sorcery"], &[], r#"{"type":"Not","prop":{"type":"IsCommander"}}"#),
+        ("Storm, Windrider", "Flying\nCreatures with flying can't attack you or block creatures you control.\nWhenever you cast a spell that targets one or more creatures, those creatures gain flying until end of turn.", &["Creature"], &[Keyword::Flying], r#""attack_defended":"Player""#),
+    ];
+    for (name, oracle, types, keywords, needle) in cases {
+        let parsed = parse(oracle, name, keywords, types, &[]);
+        let json = serde_json::to_string(&(&parsed.abilities, &parsed.statics)).unwrap();
+        assert!(json.contains(needle), "{name}: {json}");
+    }
+}

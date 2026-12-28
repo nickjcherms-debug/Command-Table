@@ -11968,10 +11968,57 @@ fn parse_cast_from_zone_suffix(input: &str) -> Option<(FilterProp, usize)> {
     Some((FilterProp::CastFromZone { zone }, consumed))
 }
 
+/// CR 105.2: "that isn't exactly N colors" → `ColorCount { NE, N }`;
+/// "that isn't all colors" → `ColorCount { NE, 5 }` (CR 105.1: five colours).
+fn parse_negated_color_count_clause(
+    trimmed: &str,
+    leading_ws: usize,
+) -> Option<(Vec<FilterProp>, usize)> {
+    let (rest, count) = preceded(
+        alt((
+            tag::<_, _, OracleError<'_>>("that isn't "),
+            tag("that is not "),
+            tag("that aren't "),
+            tag("that are not "),
+        )),
+        alt((
+            value(5u8, tag("all colors")),
+            delimited(
+                tag("exactly "),
+                nom_primitives::parse_number,
+                tag(" colors"),
+            )
+            .map(|n| u8::try_from(n).unwrap_or(u8::MAX)),
+        )),
+    )
+    .parse(trimmed)
+    .ok()?;
+    if rest
+        .chars()
+        .next()
+        .is_some_and(|c| c.is_alphanumeric() || c == '_')
+    {
+        return None;
+    }
+    Some((
+        vec![FilterProp::ColorCount {
+            comparator: Comparator::NE,
+            count,
+        }],
+        leading_ws + trimmed.len() - rest.len(),
+    ))
+}
+
 fn parse_color_relative_clause_suffix(
     trimmed: &str,
     leading_ws: usize,
 ) -> Option<(Vec<FilterProp>, usize)> {
+    // CR 105.2: the colour-count forms also read negated ("that isn't exactly
+    // two colors" — Invasion of Ravnica; "that isn't all colors" — Iridian
+    // Maelstrom).
+    if let Some(parsed) = parse_negated_color_count_clause(trimmed, leading_ws) {
+        return Some(parsed);
+    }
     let (after_intro, intro_len) =
         if let Ok((rest, _)) = tag::<_, _, OracleError<'_>>("that's ").parse(trimmed) {
             (rest, "that's ".len())
