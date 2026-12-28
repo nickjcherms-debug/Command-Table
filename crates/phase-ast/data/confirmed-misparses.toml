@@ -1321,7 +1321,6 @@ face = [
   { key = "monk class", class = "condition_wrong", clauses = ["For as long as it remains exiled, it has \"You may cast this card from exile as long as you've cast another spell this turn.\""] },
   { key = "monsoon", class = "wrong_player", clauses = ["and this enchantment deals X damage to the player, where X is the number of Islands tapped this way."] },
   { key = "moonlight bargain", class = "wrong_object", clauses = ["For each card, put that card into your graveyard unless you pay 2 life.", "Then put the rest into your hand."] },
-  { key = "moonmist", class = "dropped_qualifier", clauses = ["Prevent all combat damage that would be dealt this turn by creatures other than Werewolves and Wolves."] },
   { key = "moonring mirror", class = "dropped_qualifier", clauses = ["At the beginning of your upkeep, you may exile all cards from your hand face down.", "If you do, put all other cards you own exiled with this artifact into your hand."] },
   { key = "moradin's disciples", class = "extra_effect", clauses = ["Double team"] },
   { key = "morbid bloom", class = "wrong_object", clauses = ["then create X 1/1 green Saproling creature tokens, where X is the exiled card's toughness."] },

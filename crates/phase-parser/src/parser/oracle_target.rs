@@ -12284,7 +12284,14 @@ fn parse_except_for_type_list_head(input: &str) -> OracleResult<'_, ()> {
 fn parse_except_for_type_list_suffix(
     text: &str,
 ) -> Option<(Vec<TypeFilter>, Vec<FilterProp>, usize)> {
-    let (mut rest, ()) = parse_except_for_type_list_head(text).ok()?;
+    // CR 608.2c: "other than <type list>" is the same exclusion ("creatures
+    // other than Werewolves and Wolves" — Moonmist).
+    let (mut rest, ()) = alt((
+        parse_except_for_type_list_head,
+        value((), tag("other than ")),
+    ))
+    .parse(text)
+    .ok()?;
     let mut consumed = text.len() - rest.len();
     let mut neg_types = Vec::new();
     let mut props = Vec::new();

@@ -44434,3 +44434,20 @@ fn relative_token_or_subtype_list_reads_and_or() {
     assert!(json.contains(r#""affected":{"type":"Or""#), "{json}");
     assert!(json.contains("AddPower"), "{json}");
 }
+
+/// CR 615.1a + CR 608.2c: Moonmist's prevention keeps "by creatures other than
+/// Werewolves and Wolves".
+#[test]
+fn prevention_source_keeps_other_than_subtype_list() {
+    let parsed = parse(
+        "Transform all Humans. Prevent all combat damage that would be dealt this turn by creatures other than Werewolves and Wolves. (Only double-faced cards can be transformed.)",
+        "Moonmist",
+        &[],
+        &["Instant"],
+        &[],
+    );
+    let json = serde_json::to_string(&parsed.abilities).unwrap();
+    assert!(json.contains(r#""damage_source_filter""#), "{json}");
+    assert!(json.contains(r#"{"Non":{"Subtype":"Werewolf"}}"#), "{json}");
+    assert!(json.contains(r#"{"Non":{"Subtype":"Wolf"}}"#), "{json}");
+}

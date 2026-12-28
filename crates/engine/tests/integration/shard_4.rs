@@ -440,6 +440,7 @@ mod momir_pool_excludes_transform_back_faces;
 mod momir_token_firebreathing_duration;
 mod monsoon_the_player_damage_recipient;
 mod moon_girl_second_draw_base_pt;
+mod moonmist_prevention_source;
 mod moraug_extra_combat_usable_7197;
 mod morbid_curiosity_cost_paid_mana_value_draw;
 mod mornsong_aria_scoped_player_search;
