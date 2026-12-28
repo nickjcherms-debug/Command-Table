@@ -44961,3 +44961,43 @@ fn opponent_choice_partitions_that_card_and_the_rest() {
         }
     }
 }
+
+/// CR 107.3a + CR 615.7: "Prevent the next X damage …" carries the announced
+/// X in `amount_dynamic` (the shield is sized by X at resolution, not the
+/// placeholder `Next(1)`). Runtime: `x_prevention_amount` (Alabaster Potion,
+/// Panacea, and Vengeful Archon's prevent-to-you shield, the same shape as
+/// Festival of the Guildpact).
+#[test]
+fn prevent_the_next_x_damage_carries_the_announced_x() {
+    let cases: &[(&str, &str, &[&str])] = &[
+        (
+            r#"Alabaster Potion"#,
+            "Choose one —\n• Target player gains X life.\n• Prevent the next X damage that would be dealt to any target this turn.",
+            &["Instant"],
+        ),
+        (
+            r#"Panacea"#,
+            r#"{X}{X}, {T}: Prevent the next X damage that would be dealt to any target this turn."#,
+            &["Artifact"],
+        ),
+        (
+            r#"Festival of the Guildpact"#,
+            "Prevent the next X damage that would be dealt to you this turn.\nDraw a card.",
+            &["Instant"],
+        ),
+    ];
+    for (name, oracle, types) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json = serde_json::to_string(&parsed.abilities).unwrap();
+        let prevent = &json[json
+            .find(r#""type":"PreventDamage""#)
+            .unwrap_or_else(|| panic!("{name}: no PreventDamage: {json}"))..];
+        assert!(
+            prevent.contains(
+                r#""amount_dynamic":{"type":"Ref","qty":{"type":"Variable","name":"X"}}"#
+            ),
+            "{name}: the shield must be sized by X: {prevent}"
+        );
+        assert!(!json.contains("Unimplemented"), "{name}: {json}");
+    }
+}
