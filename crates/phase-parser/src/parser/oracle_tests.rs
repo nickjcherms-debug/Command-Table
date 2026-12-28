@@ -45238,3 +45238,62 @@ fn whenever_this_turn_delayed_trigger_ends_with_the_turn() {
         );
     }
 }
+
+/// CR 603.7b + CR 514.2 + CR 714.2b: "Whenever <event> this turn" created by an
+/// ETB trigger, a Saga chapter or an activated ability is the same end-of-turn
+/// `WheneverEvent` delayed trigger (one per printed chapter number).
+#[test]
+fn whenever_this_turn_delayed_trigger_from_any_host() {
+    let cases: &[(&str, &str, &[&str], &[&str], usize)] = &[
+        (
+            r#"Massacre Girl"#,
+            "Menace\nWhen Massacre Girl enters, each other creature gets -1/-1 until end of turn. Whenever a creature dies this turn, each creature other than Massacre Girl gets -1/-1 until end of turn.",
+            &["Creature"],
+            &["Human", "Assassin"],
+            1,
+        ),
+        (
+            r#"Origin of the Hidden Ones"#,
+            "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — This Saga deals 4 damage to any target.\nII — Create two 1/1 black Assassin creature tokens with menace.\nIII — Whenever an Assassin you control attacks this turn, create a 1/1 black Assassin creature token with menace that's tapped and attacking.",
+            &["Enchantment"],
+            &["Saga"],
+            1,
+        ),
+        (
+            r#"Showdown of the Skalds"#,
+            "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — Exile the top four cards of your library. Until the end of your next turn, you may play those cards.\nII, III — Whenever you cast a spell this turn, put a +1/+1 counter on target creature you control.",
+            &["Enchantment"],
+            &["Saga"],
+            2,
+        ),
+        (
+            r#"Summon: Good King Mog XII"#,
+            "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after IV.)\nI — Create two 1/2 white Moogle creature tokens with lifelink.\nII, III — Whenever you cast a noncreature spell this turn, create a token that's a copy of a non-Saga token you control.\nIV — Put two +1/+1 counters on each other Moogle you control.\nFlying, lifelink",
+            &["Enchantment", "Creature"],
+            &["Saga", "Moogle"],
+            2,
+        ),
+        (
+            r#"Flitterwing Nuisance"#,
+            "Flying\nThis creature enters with a -1/-1 counter on it.\n{2}{U}, Remove a counter from this creature: Whenever a creature you control deals combat damage to a player or planeswalker this turn, draw a card.",
+            &["Creature"],
+            &["Faerie", "Rogue"],
+            1,
+        ),
+    ];
+    for (name, oracle, types, subtypes, count) in cases {
+        let parsed = parse(oracle, name, &[], types, subtypes);
+        let json = serde_json::to_string(&(&parsed.abilities, &parsed.triggers)).unwrap();
+        assert_eq!(
+            json.matches(r#""condition":{"type":"WheneverEvent""#)
+                .count(),
+            *count,
+            "{name}: this-turn delayed triggers: {json}"
+        );
+        // The default end-of-turn expiry is the only one omitted when serialized.
+        assert!(
+            !json.contains(r#""expiry":"#),
+            "{name}: no non-default expiry: {json}"
+        );
+    }
+}
