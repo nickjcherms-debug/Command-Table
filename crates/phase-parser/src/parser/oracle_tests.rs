@@ -44851,3 +44851,113 @@ Pay 4 life: This creature gains indestructible until end of turn. Tap it."#,
         assert!(!json.contains("Unimplemented"), "{name}: {json}");
     }
 }
+
+/// CR 401.4 + CR 608.2d: "… and the rest on the bottom of your library in any
+/// order" lowers to a dig whose remainder goes to the library bottom in the
+/// controller's announced order (`rest_order: player_choice`), in an
+/// activated ability, a draw replacement and an upkeep trigger alike.
+#[test]
+fn dig_rest_bottom_in_any_order_is_player_ordered() {
+    let cases: &[(&str, &str, &[&str], &str)] = &[
+        (
+            r#"Jar of Eyeballs"#,
+            r#"Whenever a creature you control dies, put two eyeball counters on this artifact.
+{3}, {T}, Remove all eyeball counters from this artifact: Look at the top X cards of your library, where X is the number of eyeball counters removed this way. Put one of them into your hand and the rest on the bottom of your library in any order."#,
+            &["Artifact"],
+            "Hand",
+        ),
+        (
+            r#"Tomorrow, Azami's Familiar"#,
+            r#"If you would draw a card, look at the top three cards of your library instead. Put one of those cards into your hand and the rest on the bottom of your library in any order."#,
+            &["Creature"],
+            "Hand",
+        ),
+        (
+            r#"Call to the Kindred"#,
+            r#"Enchant creature
+At the beginning of your upkeep, you may look at the top five cards of your library. If you do, you may put a creature card that shares a creature type with enchanted creature from among them onto the battlefield, then you put the rest of those cards on the bottom of your library in any order."#,
+            &["Enchantment"],
+            "Battlefield",
+        ),
+    ];
+    for (name, oracle, types, kept) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json =
+            serde_json::to_string(&(&parsed.abilities, &parsed.triggers, &parsed.replacements))
+                .unwrap();
+        let dig = &json[json
+            .find(r#""type":"Dig""#)
+            .unwrap_or_else(|| panic!("{name}: no Dig: {json}"))..];
+        assert!(
+            dig.contains(&format!(r#""destination":"{kept}""#)),
+            "{name}: {dig}"
+        );
+        assert!(dig.contains(r#""keep_count":1"#), "{name}: {dig}");
+        assert!(
+            dig.contains(r#""rest_destination":"Library""#)
+                && dig.contains(r#""rest_order":"player_choice""#),
+            "{name}: {dig}"
+        );
+    }
+}
+
+/// CR 608.2c + CR 608.2d: "<opponent> chooses one [of them]. Put that card into
+/// <zone> and the rest into <zone>." partitions the found/revealed cards by the
+/// opponent's choice — the same chosen/rest split as Gifts Ungiven's "the
+/// chosen cards". Nothing moves before the choice.
+#[test]
+fn opponent_choice_partitions_that_card_and_the_rest() {
+    let cases: &[(&str, &str, &str, &str)] = &[
+        (
+            r#"Intuition"#,
+            r#"Search your library for three cards and reveal them. Target opponent chooses one. Put that card into your hand and the rest into your graveyard. Then shuffle."#,
+            "Hand",
+            "Graveyard",
+        ),
+        (
+            r#"Murmurs from Beyond"#,
+            r#"Reveal the top three cards of your library. An opponent chooses one of them. Put that card into your graveyard and the rest into your hand."#,
+            "Graveyard",
+            "Hand",
+        ),
+    ];
+    for (name, oracle, chosen, rest) in cases {
+        let parsed = parse(oracle, name, &[], &["Instant"], &[]);
+        let mut node = parsed
+            .abilities
+            .first()
+            .map(|a| a as &crate::types::ability::AbilityDefinition);
+        let mut moves = Vec::new();
+        let mut seen_choice = false;
+        while let Some(def) = node {
+            match def.effect.as_ref() {
+                crate::types::ability::Effect::ChooseFromZone { chooser, .. } => {
+                    assert_ne!(
+                        serde_json::to_string(chooser).unwrap(),
+                        r#""Controller""#,
+                        "{name}: the opponent chooses"
+                    );
+                    seen_choice = true;
+                }
+                crate::types::ability::Effect::ChangeZone { destination, .. } => {
+                    assert!(seen_choice, "{name}: a card moved before the choice");
+                    moves.push(*destination);
+                }
+                _ => {}
+            }
+            node = def.sub_ability.as_deref();
+        }
+        assert_eq!(
+            moves,
+            vec![zone_of(chosen), zone_of(rest)],
+            "{name}: chosen → {chosen}, rest → {rest}"
+        );
+    }
+
+    fn zone_of(z: &str) -> crate::types::zones::Zone {
+        match z {
+            "Hand" => crate::types::zones::Zone::Hand,
+            _ => crate::types::zones::Zone::Graveyard,
+        }
+    }
+}
