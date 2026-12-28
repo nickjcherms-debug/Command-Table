@@ -4,7 +4,7 @@
 //! costs are paid in the announcement. CR 603.2 + CR 603.2c: an ability triggers
 //! once per occurrence of its event; a simultaneous group is one occurrence.
 //! CR 603.3b: every ability that triggered since a player last received priority
-//! is put on the stack in one APNAP batch, ordered once per controller. CR 733.1:
+//! is put on the stack in one APNAP batch, ordered once per controller. CR 734.1:
 //! an undone action triggers nothing.
 //!
 //! An activation whose announcement crosses two event-producing prompts (a
@@ -16,12 +16,14 @@
 //! is a cost shape, not a printed card.
 
 use engine::game::engine::EngineError;
+use engine::game::object_reads::Reader;
 use engine::game::scenario::{GameRunner, GameScenario, P0, P1};
 use engine::game::scenario_db::GameScenarioDbExt;
 use engine::types::ability::{
-    AbilityCost, AbilityDefinition, AbilityKind, ControllerRef, DelayedTriggerCondition, Effect,
-    QuantityExpr, ReplacementDefinition, ResolvedAbility, SacrificeCost, TargetFilter, TargetRef,
-    TriggerDefinition, TypeFilter, TypedFilter, WheneverEventExpiry,
+    AbilityCost, AbilityDefinition, AbilityKind, ControllerRef, DelayedTriggerCondition,
+    DelayedTriggerLifetime, Effect, QuantityExpr, ReplacementDefinition, ResolvedAbility,
+    SacrificeCost, TargetFilter, TargetRef, TriggerDefinition, TypeFilter, TypedFilter,
+    WheneverEventExpiry,
 };
 use engine::types::actions::GameAction;
 use engine::types::events::GameEvent;
@@ -697,6 +699,7 @@ fn v21b_case(targeted: bool) {
     r.state_mut().delayed_triggers.push(DelayedTrigger::new(
         DelayedTriggerCondition::WhenDiesOrExiled {
             filter: TargetFilter::SpecificObject { id: first },
+            lifetime: DelayedTriggerLifetime::Persistent,
         },
         Box::new(ResolvedAbility::new(
             Effect::GainLife {
@@ -1157,6 +1160,7 @@ fn api_one_shot_delayed_filters_keep_retained_current_and_unmatched_authority() 
                             scenario,
                             DelayedTriggerCondition::WhenDiesOrExiled {
                                 filter: TargetFilter::SpecificObject { id },
+                                lifetime: DelayedTriggerLifetime::Persistent,
                             },
                             0,
                         )
@@ -1166,6 +1170,7 @@ fn api_one_shot_delayed_filters_keep_retained_current_and_unmatched_authority() 
                     scenario,
                     DelayedTriggerCondition::WhenDiesOrExiled {
                         filter: controlled_creatures(),
+                        lifetime: DelayedTriggerLifetime::Persistent,
                     },
                     0,
                 ));
@@ -1470,7 +1475,7 @@ fn thrill_board(swiftspear: bool) -> (GameRunner, ObjectId, ObjectId, ObjectId, 
 }
 
 /// V25 — Thrill of Possibility ("As an additional cost to cast this spell,
-/// discard a card") with Drake Haven and Monastery Swiftspear. CR 733.1: a
+/// discard a card") with Drake Haven and Monastery Swiftspear. CR 734.1: a
 /// spell's `CancelCast` reverses the whole unfinished cast, so the paid discard
 /// returns to hand and Haven does not trigger ("No abilities trigger and no
 /// effects apply as a result of an undone action").
@@ -1600,7 +1605,7 @@ fn guard_mana_ability_sacrifice_is_not_an_announcement() {
 // be activated before costs are paid", so the window comes BEFORE every non-mana
 // cost of a Manual activation — a sacrifice, a discard, a tap of the source —
 // and nothing is paid at it: a cancel there is accepted and leaves nothing
-// behind (CR 733.1). The non-mana costs are paid after the window (CR 601.2h).
+// behind (CR 734.1). The non-mana costs are paid after the window (CR 601.2h).
 
 fn real_activate(r: &mut GameRunner, source: ObjectId, mode: CastPaymentMode) -> WaitingFor {
     let (_, _, grouped) = engine::ai_support::legal_actions_full(r.state());
@@ -1630,11 +1635,17 @@ fn tap_land(r: &mut GameRunner, land: ObjectId) {
         .into_iter()
         .flatten()
         .find_map(|action| match action {
-            GameAction::TapLandForMana { selection } => Some(selection.clone()),
+            GameAction::TapLandForMana { selection, .. } => Some(selection.clone()),
             _ => None,
         })
         .expect("the land's mana ability is offered while paying");
-    act(r, GameAction::TapLandForMana { selection });
+    act(
+        r,
+        GameAction::TapLandForMana {
+            selection,
+            payment_mode: CastPaymentMode::Auto,
+        },
+    );
 }
 
 fn is_tapped(r: &GameRunner, id: ObjectId) -> bool {
@@ -1660,7 +1671,7 @@ fn add_card(scenario: &mut GameScenario, owner: PlayerId, name: &str, zone: Zone
 
 fn valiant_counters(r: &GameRunner, id: ObjectId) -> u32 {
     r.state().objects[&id]
-        .counters
+        .counters(Reader::Outside)
         .get(&engine::types::counter::CounterType::Plus1Plus1)
         .copied()
         .unwrap_or(0)
@@ -1780,7 +1791,7 @@ fn m_v5_manual_targeted_sacrifice_window_precedes_the_removal() {
 }
 
 /// M-V5c: nothing is paid at the window, so the cancel is accepted and the
-/// activation, its staged valiant trigger and its triggers vanish (CR 733.1);
+/// activation, its staged valiant trigger and its triggers vanish (CR 734.1);
 /// doing it again fires valiant once, not twice.
 #[test]
 fn m_v5_manual_cancel_at_the_window_is_accepted_and_triggers_nothing() {
@@ -2046,7 +2057,7 @@ fn m_d1_manual_untargeted_discard_window_comes_first() {
     assert!(!is_tapped(&b.r, b.islands[0]) && is_tapped(&b.r, b.islands[1]));
 }
 
-/// M-D1c (CR 733.1): nothing was paid at the window, so the cancel is accepted:
+/// M-D1c (CR 734.1): nothing was paid at the window, so the cancel is accepted:
 /// the card stays in hand, nothing is on the stack and no trigger is left
 /// behind. Doing it again fires each observer once.
 #[test]
@@ -2198,7 +2209,7 @@ fn m_d2_manual_targeted_discard_window_comes_first() {
     );
 }
 
-/// M-D2c (CR 733.1): the cancel at the window is accepted — the card stays in
+/// M-D2c (CR 734.1): the cancel at the window is accepted — the card stays in
 /// hand, Drummer stays untapped, and the staged valiant trigger goes with the
 /// activation. The redone activation fires valiant once.
 #[test]

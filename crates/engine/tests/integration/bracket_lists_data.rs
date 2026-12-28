@@ -296,6 +296,7 @@ fn game_changers_list_is_the_verified_59() {
         "panoptic mirror",
     ] {
         assert!(!names.contains(removed), "{removed} came off on 2026-12-14");
+<<<<<<< ours
     }
     for removed in [
         "biorhythm",
@@ -304,6 +305,8 @@ fn game_changers_list_is_the_verified_59() {
         "panoptic mirror",
     ] {
         assert!(!names.contains(removed));
+=======
+>>>>>>> theirs
     }
     assert!(!names.contains("tergrid, god of fright // tergrid's lantern"));
 }

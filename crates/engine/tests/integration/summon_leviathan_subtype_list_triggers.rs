@@ -17,6 +17,7 @@
 //! Oracle text is verbatim from Scryfall.
 
 use engine::game::combat::AttackTarget;
+use engine::game::object_reads::Reader;
 use engine::game::scenario::{GameRunner, GameScenario, P0, P1};
 use engine::game::triggers::drain_order_triggers_with_identity;
 use engine::parser::oracle_effect::parse_effect_chain;
@@ -69,7 +70,7 @@ fn add_typed(scenario: &mut GameScenario, player: PlayerId, name: &str, subtype:
 
 fn lore(runner: &GameRunner, saga: ObjectId) -> u32 {
     runner.state().objects[&saga]
-        .counters
+        .counters(Reader::Outside)
         .get(&CounterType::Lore)
         .copied()
         .unwrap_or(0)
@@ -101,7 +102,7 @@ fn resolve_stack(runner: &mut GameRunner) {
 }
 
 /// Start P0's turn 2 at its upkeep and advance into its precombat main, where
-/// CR 714.3c adds a lore counter and the next chapter triggers; resolve it.
+/// CR 715.3c adds a lore counter and the next chapter triggers; resolve it.
 fn fire_next_chapter(runner: &mut GameRunner) {
     {
         let state = runner.state_mut();
@@ -123,7 +124,7 @@ fn fire_next_chapter(runner: &mut GameRunner) {
 /// Declare `attackers` at P0's declare-attackers step and resolve the attack
 /// triggers. The step is reached by passing priority from the main phase:
 /// `advance_to_combat` would first re-run the precombat main phase's turn-based
-/// actions in place, putting a second lore counter on the Saga (CR 714.3c).
+/// actions in place, putting a second lore counter on the Saga (CR 715.3c).
 fn attack(runner: &mut GameRunner, attackers: &[ObjectId]) {
     drive_until(runner, |r| {
         matches!(r.state().waiting_for, WaitingFor::DeclareAttackers { .. })
@@ -248,7 +249,7 @@ fn chapter_two_draws_once_per_listed_attacker() {
     );
 }
 
-/// CR 603.7e + CR 113.7a + CR 714.4: chapter III's delayed trigger is independent of its
+/// CR 603.7e + CR 113.7a + CR 715.4: chapter III's delayed trigger is independent of its
 /// source. The Saga is sacrificed as soon as chapter III leaves the stack, and a
 /// Kraken attacking later that turn still draws its controller a card.
 #[test]
@@ -264,7 +265,7 @@ fn chapter_three_trigger_outlives_the_sacrificed_saga() {
     assert_eq!(
         zone(&runner, saga),
         Zone::Graveyard,
-        "CR 714.4: the Saga is sacrificed after chapter III resolves"
+        "CR 715.4: the Saga is sacrificed after chapter III resolves"
     );
     assert_eq!(runner.state().delayed_triggers.len(), 1);
 
@@ -408,14 +409,17 @@ fn swarmyard_massacre_reads_both_lists_whole() {
 
     let giant_obj = &runner.state().objects[&giant];
     assert_eq!(
-        (giant_obj.power, giant_obj.toughness),
+        (
+            giant_obj.power(Reader::Outside),
+            giant_obj.toughness(Reader::Outside)
+        ),
         (Some(2), Some(2)),
         "Giant gets -3/-3 (Rat + two Squirrels)"
     );
     for (id, name) in [(rat, "Rat"), (spider, "Spider"), (insect, "Insect")] {
         let obj = &runner.state().objects[&id];
         assert_eq!(
-            (obj.power, obj.toughness),
+            (obj.power(Reader::Outside), obj.toughness(Reader::Outside)),
             (Some(2), Some(2)),
             "{name} is a listed type and is unaffected"
         );
@@ -483,7 +487,7 @@ fn bare_becomes_blocked_pumps_the_attacker_on_a_printed_trigger() {
     engine::game::layers::evaluate_layers(runner.state_mut());
     let pt = |id: ObjectId| {
         let o = &runner.state().objects[&id];
-        (o.power, o.toughness)
+        (o.power(Reader::Outside), o.toughness(Reader::Outside))
     };
     assert_eq!(
         pt(attacker),
@@ -883,7 +887,7 @@ fn roalesk_proliferates_twice() {
     // Positive reach guard: Roalesk died.
     assert_eq!(zone(&runner, roalesk), Zone::Graveyard);
     assert_eq!(
-        runner.state().objects[&grower].counters[&CounterType::Plus1Plus1],
+        runner.state().objects[&grower].counters(Reader::Outside)[&CounterType::Plus1Plus1],
         3,
         "1 counter + two proliferates"
     );

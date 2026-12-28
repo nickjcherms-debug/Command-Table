@@ -17,9 +17,9 @@ use crate::types::counter::CounterType;
 use crate::types::events::GameEvent;
 use crate::types::game_state::{
     CastOfferKind, CollectEvidenceResume, CostResume, DeferredLifeCostResume, GameState,
-    ManaAbilityCostCursor, ManaAbilityResume, ManaChoiceContext, PendingCast, PendingCastOwner,
-    PendingCostMoveCompletion, PendingCostMoveResume, PendingManaAbility, StackEntryKind,
-    WaitingFor,
+    ManaAbilityCostCursor, ManaAbilityResume, ManaChoiceContext, NamedChoiceSource, PendingCast,
+    PendingCastOwner, PendingCostMoveCompletion, PendingCostMoveResume, PendingManaAbility,
+    StackEntryKind, WaitingFor,
 };
 use crate::types::identifiers::{CardId, ObjectId, ObjectIncarnationRef};
 use crate::types::player::PlayerId;
@@ -186,7 +186,17 @@ pub fn classify_payment_continuation(state: &GameState) -> PaymentContinuationSt
             ),
             Err(reason) => PaymentContinuationState::UnsupportedAffiliated(reason),
         },
-        WaitingFor::PayCost {
+        // CR 605.3b + CR 608.2d: the mana recipient decision still belongs
+        // to the inline activation and retains its enclosing payment root.
+        WaitingFor::NamedChoice {
+            source:
+                Some(NamedChoiceSource {
+                    pending_mana_ability: Some(mana_ability),
+                    ..
+                }),
+            ..
+        }
+        | WaitingFor::PayCost {
             resume: CostResume::ManaAbility { mana_ability },
             ..
         }
@@ -343,6 +353,7 @@ fn step_is_information_safe(
                 } | GameEvent::CardDrawn { .. }
                     | GameEvent::CardsDrawn { .. }
                     | GameEvent::Milled { .. }
+                    | GameEvent::LibraryPileDisclosed(_)
                     | GameEvent::HiddenSearchViewed { .. }
                     | GameEvent::Clash { .. }
                     | GameEvent::DieRolled { .. }
@@ -407,7 +418,7 @@ pub fn witness_targeted_cast_offer(
     }
 }
 
-/// CR 601.2a + CR 709.3 + CR 712.11b + CR 715.3 + CR 720.3: the spell whose
+/// CR 601.2a + CR 709.3 + CR 712.8b + CR 716.3 + CR 721.3: the spell whose
 /// announcement a `CastSpell`, or a face or casting-variant election, starts or
 /// resumes. A `CastSpell` names it; an election names the object of the prompt
 /// it answers and re-enters that object's announcement. A keyword
@@ -513,6 +524,7 @@ fn announced_spell_id(state: &GameState, action: &GameAction) -> Option<ObjectId
         | GameAction::RespondToSpliceOffer { .. }
         | GameAction::DecideOptionalEffectAndRemember { .. }
         | GameAction::PayUnlessCost { .. }
+        | GameAction::SayPhrase { .. }
         | GameAction::ChooseUnlessCostBranch { .. }
         | GameAction::ChooseActivationCostBranch { .. }
         | GameAction::PayCombatTax { .. }
@@ -546,6 +558,7 @@ fn announced_spell_id(state: &GameState, action: &GameAction) -> Option<ObjectId
         | GameAction::SetMayTriggerAutoChoice { .. }
         | GameAction::UnAction { .. }
         | GameAction::SetTriggerOrderTemplate { .. }
+        | GameAction::SetLoopRecordingKey { .. }
         | GameAction::AssignCombatDamage { .. }
         | GameAction::AssignBlockerDamage { .. }
         | GameAction::DistributeAmong { .. }
@@ -1322,11 +1335,14 @@ fn classify_parked_cost_move_root(state: &GameState) -> PaymentContinuationState
             destination: Zone::Exile, chosen, ..
         } if chosen.as_slice() == [pending.object_id] && pending_suspend(pending, *player).is_some() =>
             PaymentContinuationState::Affiliated(root_from_pending_cast(pending, *player)),
-        // CR 601.2h: a Delve commit parked mid-exile still owns the cast's payment root.
+        // CR 601.2h: a Delve or deferred exile-cost commit parked mid-exile still
+        // owns the cast's payment root.
         PendingCostMoveResume::Cast {
             pending: Some(pending),
             player,
-            completion: PendingCostMoveCompletion::FinalizeDelvedCast { .. },
+            completion:
+                PendingCostMoveCompletion::FinalizeDelvedCast { .. }
+                | PendingCostMoveCompletion::FinalizeDeferredExileCast { .. },
             ..
         } => PaymentContinuationState::Affiliated(root_from_pending_cast(pending, *player)),
         // CR 602.2b: The parked mill leg retains the announced activation's
@@ -1577,7 +1593,15 @@ fn root_present(state: &GameState, root: &PaymentContinuationRoot) -> bool {
 
 fn waiting_for_contains_root(waiting_for: &WaitingFor, root: &PaymentContinuationRoot) -> bool {
     match waiting_for {
-        WaitingFor::PayCost {
+        WaitingFor::NamedChoice {
+            source:
+                Some(NamedChoiceSource {
+                    pending_mana_ability: Some(mana_ability),
+                    ..
+                }),
+            ..
+        }
+        | WaitingFor::PayCost {
             resume: CostResume::ManaAbility { mana_ability },
             ..
         }
@@ -1906,6 +1930,7 @@ mod tests {
             paused_at_index: 0,
             completion: PendingSacrificeCostCompletion::ResolutionOptionalPayment {
                 frame: Box::new(OptionalEffectFrame {
+                    completed_look: Default::default(),
                     parked_poll: None,
                     ability: Box::new(ResolvedAbility::new(
                         Effect::NoOp,
@@ -1925,6 +1950,8 @@ mod tests {
             },
             deferred_cost_events: Vec::new(),
             departure_record_indices: Vec::new(),
+            completed_action: None,
+            departure_snapshots: Vec::new(),
         });
 
         assert_eq!(
