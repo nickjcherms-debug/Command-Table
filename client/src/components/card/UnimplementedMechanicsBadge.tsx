@@ -53,7 +53,7 @@ export function UnimplementedMechanicsBadge({
   const label = sourceName ? `${sourceName} — ${warning}` : warning;
   return (
     <span
-      className={`${VARIANT_CLASSES[variant]} bg-amber-500 font-bold text-black`}
+      className={`game-scaled-chrome ${VARIANT_CLASSES[variant]} bg-amber-500 font-bold text-black`}
       title={label}
       aria-label={label}
       data-testid="unimplemented-mechanics-badge"

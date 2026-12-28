@@ -1,5 +1,7 @@
-import type { GameEvent, GameState } from "../adapter/types";
+import type { GameEvent, GameState, Zone } from "../adapter/types";
+import type { CardDrawFlight } from "./cardDrawFlights.ts";
 import type { CombatStrikeBand } from "./combatStrike";
+import type { QuietRemovalTiming } from "./quietRemoval.ts";
 import { damageCauseOf } from "./damageCause";
 
 /** Visual effects tier.
@@ -82,6 +84,23 @@ export interface StepEffect {
   event: AnimationEvent;
   duration: number;
   displayOnly?: true;
+  drawFlight?: CardDrawFlight;
+  /** Batch-classified departure; null means this move has no quiet cue. */
+  quietRemoval?: QuietRemovalTiming | null;
+  /** The paired move's destination, including across step boundaries. */
+  reportedBattlefieldExit?: Zone | null;
+  /** This departure is of a card that had already left and returned in the batch. */
+  repeatDeparture?: true;
+  /** Category pacing for an uncovered departure; zero means commit without motion. */
+  quietRemovalPacing?: number;
+  /** Presentation-only pace of a cast, cancelled return, stack exit or board landing. */
+  boardFlightPacing?: number;
+  /** Presentation-only pace of an all-targets-illegal report; it never changes the step's wait. */
+  targetsIllegalPacing?: number;
+  /** Presentation-only pace of an activated permanent's copy to the stack. */
+  activationCopyPacing?: number;
+  /** Cue a reported draw/deal. */
+  drawSound?: true;
   /** Index of the engine LifeChanged in its batch, retained through regrouping.
    *  Presentation metadata only; never part of the event payload. */
   sourceEventOrder?: number;
@@ -89,6 +108,13 @@ export interface StepEffect {
    *  the pre-event state. Absent for non-combat damage and for calls with no
    *  pre-event state (today's fixed slam). */
   strikeBand?: CombatStrikeBand;
+  /** The amount of each shield this hit shows, in order. The hit's own amount is what was dealt: 0 when
+   *  all of it was prevented, and then it swings but hurts nothing (`withPreventedHits`). */
+  prevented?: readonly number[];
+  /** How long each of its shields has before the next one on the same target, before pace; absent when none follows in its batch (`shareShieldTime`). */
+  shieldMs?: number;
+  /** Shields with the same number land together, so they take turns; a later hit's take the place of an earlier one's once those could be read (`shareShieldTime`). */
+  shieldHit?: number;
 }
 
 export interface AnimationStep {
@@ -134,7 +160,6 @@ export const EVENT_DURATIONS: Record<string, number> = {
   ZoneChanged: 400,
   DamageDealt: COMBAT_ENGAGEMENT_DURATION_MS,
   LifeChanged: 300,
-  SpellCast: 500,
   CreatureDestroyed: 400,
   TokenCreated: 400,
   CounterAdded: 200,
@@ -169,13 +194,31 @@ export function isPlayerDamageAnimationEvent(event: AnimationEvent, playerId: nu
 
 /** CR 120.3a: whether `hit` is the damage whose life loss `life` reports. The
  *  engine names that damage's source on the loss (`damage_source`); a change it
- *  does not name is no hit's. */
+ *  does not name is no hit's. A named change with `amount > 0` is a lifelink
+ *  gain (`isGainOfSource`), never a loss; every other named change is a loss,
+ *  including an amount-0 loss a replacement reduced to nothing. */
 export function isLossOfHit(life: AnimationEvent, hit: AnimationEvent): boolean {
   if (life.type !== "LifeChanged") return false;
-  const { player_id, damage_source } = life.data;
-  if (damage_source === undefined || !isPlayerDamageAnimationEvent(hit, player_id)) return false;
+  const { player_id, amount, damage_source } = life.data;
+  if (damage_source === undefined || amount > 0 || !isPlayerDamageAnimationEvent(hit, player_id)) return false;
   if (hit.type === "GroupedDamageFlurry") return hit.data.source_ids.includes(damage_source);
   return hit.type === "DamageDealt" && hit.data.source_id === damage_source;
+}
+
+/** CR 120.3f + CR 702.15b: whether `life` is a lifelink gain (`amount > 0` with a
+ *  named `damage_source`) and `hit` is damage that source dealt, to ANY recipient:
+ *  the engine reports one source's gain after that source's hits, whatever they hit. */
+export function isGainOfSource(life: AnimationEvent, hit: AnimationEvent): boolean {
+  if (life.type !== "LifeChanged") return false;
+  const { amount, damage_source } = life.data;
+  if (damage_source === undefined || amount <= 0) return false;
+  if (hit.type === "GroupedDamageFlurry") return hit.data.source_ids.includes(damage_source);
+  return hit.type === "DamageDealt" && hit.data.source_id === damage_source;
+}
+
+/** The step effects that are damage of the source a named gain `life` follows. */
+export function hitsOfSource(life: AnimationEvent, effects: readonly StepEffect[]): StepEffect[] {
+  return effects.filter((effect) => isGainOfSource(life, effect.event));
 }
 
 /** How long a card VFX damage cause (a thrown fireball, a lightning strike)
@@ -223,9 +266,16 @@ export function lifeChangeImpactDelayMs(
   playerId: number,
   causeState: GameState | null = null,
 ): number {
+  // A named gain waits for every hit of its own source, whoever they hit.
+  const sourceHits = hitsOfSource(lifeEffect.event, effects);
+  if (sourceHits.length > 0) return latestOf(sourceHits, (effect) => damageLandingMs(effect, causeState));
+  // A named gain with no hit of its source in the step (a resumed gain) is not
+  // timed by an unrelated hit on the same seat: it takes the all-hits wait.
+  const namedGain = lifeEffect.event.type === "LifeChanged"
+    && lifeEffect.event.data.damage_source !== undefined && lifeEffect.event.data.amount > 0;
   const playerDamageEffect =
     effects.find((effect) => isLossOfHit(lifeEffect.event, effect.event))
-    ?? effects.find((effect) => isPlayerDamageAnimationEvent(effect.event, playerId));
+    ?? (namedGain ? undefined : effects.find((effect) => isPlayerDamageAnimationEvent(effect.event, playerId)));
   if (playerDamageEffect) {
     return impactDelayMsForAnimationEvent(
       playerDamageEffect.event, causeState, playerDamageEffect.strikeBand,
@@ -243,7 +293,7 @@ function latestOf(effects: readonly StepEffect[], ms: (effect: StepEffect) => nu
 
 /** When `effect`'s damage visibly lands, or 0 for an effect that is not damage.
  *  A struck permanent takes as long to reach as a struck player. */
-function damageLandingMs(effect: StepEffect, causeState: GameState | null): number {
+export function damageLandingMs(effect: StepEffect, causeState: GameState | null): number {
   const { event, strikeBand } = effect;
   if (event.type === "DamageDealt" && !("Player" in event.data.target)) {
     return damageFlightMs(event, causeState, strikeBand);
@@ -254,6 +304,8 @@ function damageLandingMs(effect: StepEffect, causeState: GameState | null): numb
 /** Base "your turn / opponent's turn" banner display duration, before any
  *  pacing multipliers apply. */
 export const TURN_BANNER_DURATION_MS = 1500;
+/** The normal-motion banner's root fades to transparent in this time. */
+export const TURN_BANNER_FADE_MS = 250;
 
 /** Base time an ability roll's result stays on screen after its dice or coin
  *  land, before the animation speed multiplier. The overlay's close countdown

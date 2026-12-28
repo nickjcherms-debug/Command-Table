@@ -393,7 +393,7 @@ export interface HostResult {
    * responsible for wrapping it in a `PeerSession` (with its own
    * transport-closed and drained session-end callbacks) and tracking its lifecycle.
    */
-  onGuestConnected: (handler: (conn: TransportConnection) => void) => () => void;
+  onGuestConnected: (handler: GuestConnectionHandler) => () => void;
   /**
    * Tear down the shared `Peer`. Sole authoritative cleanup site for the
    * underlying signaling-server connection. Per-session disconnects must NOT
@@ -442,6 +442,18 @@ function normalizeRoomIdentifier(input: string): string | null {
   return parseRoomCode(identifier) ?? identifier;
 }
 
+export function peerIdForRoom(roomId: string): string {
+  return PEER_ID_PREFIX + roomId;
+}
+
+/** A first frame received before the host installed its admission handler. */
+export interface BufferedGuestFrame {
+  data: unknown;
+  receivedAtMonotonic: number;
+}
+
+export type GuestConnectionHandler = (conn: TransportConnection, firstFrame?: BufferedGuestFrame) => void;
+
 export interface HostRoomOptions {
   /**
    * Reuse a specific room code instead of generating a random one. Used
@@ -457,6 +469,8 @@ export interface HostRoomOptions {
    * token.
    */
   preferredRoomCode?: string;
+  /** Retain the reserved-room guest's first proof challenge until subscription. */
+  bufferGuestFirstFrame?: boolean;
   /** Transport construction dependency for this host session. */
   transportFactory?: PeerTransportFactory;
 }
@@ -580,7 +594,7 @@ export async function hostRoom(
     throw new Error("Invalid room code");
   }
   const roomCode = preferredRoomCode ?? generateRoomCode();
-  const peerId = PEER_ID_PREFIX + roomCode;
+  const peerId = peerIdForRoom(roomCode);
   const isResume = preferredRoomCode !== undefined;
   const transportFactory = selectPeerTransportFactory(
     { role: "host", hostPeerId: peerId },
@@ -588,7 +602,7 @@ export async function hostRoom(
   );
 
   let destroyed = false;
-  const guestHandlers = new Set<(conn: TransportConnection) => void>();
+  const guestHandlers = new Set<GuestConnectionHandler>();
   // Connections that arrived after `peer.open` but before the adapter
   // subscribed via `onGuestConnected`. The adapter's construction is
   // interleaved with `await broker.registerHost()` + `await wasm.initialize()`
@@ -596,7 +610,7 @@ export async function hostRoom(
   // or a broker-lobby click) can open its `DataConnection` before any
   // handler exists. We hold those opened conns here and flush them on the
   // first subscribe so no inbound guest is silently dropped.
-  const pendingConns: TransportConnection[] = [];
+  const pendingConns = new Map<TransportConnection, (handler?: GuestConnectionHandler) => void>();
 
   // Open the Peer, retrying on `unavailable-id` when resuming: the PeerJS
   // signaling server may still hold the previous registration for a few
@@ -628,7 +642,16 @@ export async function hostRoom(
         return;
       }
       if (guestHandlers.size === 0) {
-        pendingConns.push(conn);
+        let firstFrame: BufferedGuestFrame | undefined;
+        const capture = (data: unknown) => {
+          firstFrame = { data, receivedAtMonotonic: performance.now() };
+          conn.off("data", capture);
+        };
+        if (options.bufferGuestFirstFrame) conn.on("data", capture);
+        pendingConns.set(conn, (handler) => {
+          if (options.bufferGuestFirstFrame) conn.off("data", capture);
+          if (conn.open) handler?.(conn, firstFrame);
+        });
         return;
       }
       for (const handler of guestHandlers) {
@@ -637,6 +660,8 @@ export async function hostRoom(
     });
     conn.on("close", () => {
       traceP2P("Host", "conn-close", { peerId });
+      pendingConns.get(conn)?.();
+      pendingConns.delete(conn);
     });
     // Per-conn open errors are non-fatal: the parent Peer survives so other
     // guests remain connected. The PeerSession's own error handler will fire
@@ -662,9 +687,11 @@ export async function hostRoom(
     onGuestConnected(handler) {
       const wasEmpty = guestHandlers.size === 0;
       guestHandlers.add(handler);
-      if (wasEmpty && pendingConns.length > 0) {
-        const flush = pendingConns.splice(0);
-        for (const conn of flush) handler(conn);
+      if (wasEmpty) {
+        for (const [conn, deliver] of pendingConns) {
+          pendingConns.delete(conn);
+          deliver(handler);
+        }
       }
       return () => {
         guestHandlers.delete(handler);
@@ -673,6 +700,8 @@ export async function hostRoom(
     destroy() {
       destroyed = true;
       guestHandlers.clear();
+      for (const discard of pendingConns.values()) discard();
+      pendingConns.clear();
       try { peer.destroy(); } catch { /* best-effort */ }
     },
   };
@@ -693,7 +722,7 @@ export async function joinRoom(
   if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
   const roomCode = normalizeRoomIdentifier(code);
   if (roomCode === null) throw new Error("Invalid room code");
-  const peerId = PEER_ID_PREFIX + roomCode;
+  const peerId = peerIdForRoom(roomCode);
   const selectedFactory = selectPeerTransportFactory(
     { role: "guest", hostPeerId: peerId },
     transportFactory,

@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import type { PlayerId } from "../../adapter/types.ts";
+import { useGameDispatch } from "../../hooks/useGameDispatch.ts";
 import { useCanActForWaitingState, usePerspectivePlayerId } from "../../hooks/usePlayerId.ts";
 import { usePlayerAvatarImage } from "../../hooks/usePlayerAvatarImage.ts";
 import { usePlayerDesignations } from "../../hooks/usePlayerDesignations.ts";
@@ -47,7 +48,7 @@ export function OpponentSeatHeader({ playerId, compact = false, onKickPlayer }: 
   const [kickOpen, setKickOpen] = useState(false);
   const gameState = useGameStore((s) => s.gameState);
   const waitingFor = useGameStore((s) => s.waitingFor);
-  const dispatch = useGameStore((s) => s.dispatch);
+  const dispatch = useGameDispatch();
   const seatColor = getSeatColor(playerId, gameState?.seat_order);
   const avatarIdentity = useMultiplayerStore((s) => s.playerAvatars.get(playerId) ?? null);
   const avatar = usePlayerAvatarImage(avatarIdentity);
@@ -288,7 +289,7 @@ export function OpponentSeatHeader({ playerId, compact = false, onKickPlayer }: 
               />
             ))}
             {designations.unboundedFamilies.map(
-              (u) => <UnboundedBadge key={u.family} family={u.family} state={u.state} touch="toggle" />,
+              (u) => <UnboundedBadge key={u.family} family={u.family} published touch="toggle" />,
             )}
             {isPhasedOut ? <StatusBadge label={t("player.phasedOut")} tone="neutral" /> : null}
             {player.companion ? <StatusBadge label={t("badges.companion")} /> : null}
@@ -299,7 +300,7 @@ export function OpponentSeatHeader({ playerId, compact = false, onKickPlayer }: 
       {onKickPlayer && (
         <button
           type="button"
-          className="relative z-20 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full bg-red-950/70 text-[12px] font-bold text-red-200 ring-1 ring-red-400/30 hover:bg-red-800"
+          className={`${isValidPlayerTarget ? "" : "touch-hit "}relative z-20 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full bg-red-950/70 text-[12px] font-bold text-red-200 ring-1 ring-red-400/30 hover:bg-red-800`}
           aria-label={t("opponentHud.kickPlayer", { seat: playerId + 1 })}
           title={t("opponentHud.kickPlayerTooltip")}
           onClick={(event) => {

@@ -2,7 +2,8 @@ import { useCallback, useId, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useSpectatorMode } from "../../hooks/useSpectatorMode.ts";
-import { PRIORITY_PASSING_MODES, usePreferencesStore } from "../../stores/preferencesStore.ts";
+import { selectPriorityMode, useEffectivePriorityPassingMode } from "../../stores/effectivePriorityPassingMode.ts";
+import { PRIORITY_PASSING_MODES } from "../../stores/preferencesStore.ts";
 import { useUiStore } from "../../stores/uiStore.ts";
 import { PopoverMenu } from "../menu/PopoverMenu.tsx";
 import { GameplayTooltip } from "../ui/GameplayTooltip.tsx";
@@ -47,19 +48,21 @@ function focusReplacementTrigger(): void {
   requestAnimationFrame(() => visibleModeTrigger()?.focus());
 }
 
-/** The local client's standing preference, using PriorityControl's existing
- * preference-sync authority (not the rendered/perspective seat). Manual mana
+/** The local client's effective priority mode (see `effectivePriorityPassingMode.ts`):
+ * the saved base mode, or Auto-pass while it is live in the engine or on its way
+ * there; not the rendered/perspective seat. Manual mana
  * remains a per-game override, never a change to the saved payment preference. */
 export function PriorityModeChip() {
   const { t } = useTranslation("game");
   const spectating = useSpectatorMode();
-  const mode = usePreferencesStore((s) => s.priorityPassingMode);
-  const setMode = usePreferencesStore((s) => s.setPriorityPassingMode);
+  const mode = useEffectivePriorityPassingMode();
   const manual = useUiStore((s) => s.manualManaOverride);
   const toggleManual = useUiStore((s) => s.toggleManualManaOverride);
   const descriptionId = useId();
   const manualDescriptionId = useId();
   const focusSelected = useCallback((node: HTMLButtonElement | null) => {
+    // Not in the copy a closing menu shows while it fades (it is inert, and must not take the keyboard back).
+    if (node?.closest("[data-state='closing']")) return;
     node?.focus({ preventScroll: true });
   }, []);
 
@@ -76,6 +79,7 @@ export function PriorityModeChip() {
         menuWidthPx={304}
         matchTriggerScale
         ownsActivationKeys
+        fadeOnClose
         focusWhenTriggerHidden={visibleModeTrigger}
         returnFocus={focusReplacementTrigger}
         renderTrigger={({ ref, open, toggle }) => (
@@ -137,7 +141,7 @@ export function PriorityModeChip() {
                   aria-checked={selected}
                   tabIndex={selected ? 0 : -1}
                   onClick={() => {
-                    setMode(option);
+                    selectPriorityMode(option);
                     close();
                     focusTrigger();
                   }}

@@ -296,6 +296,12 @@ fn singular_controller_subject(input: &str) -> OracleResult<'_, ControllerSubjec
             ControllerSubject::Direct(ControllerRef::Opponent),
             tag("an opponent"),
         ),
+        // CR 102.2 / CR 102.3: Opponents exclude the ability controller
+        // and, in team games, that player's teammates.
+        value(
+            ControllerSubject::Direct(ControllerRef::Opponent),
+            tag("each opponent"),
+        ),
         // CR 109.4 + CR 115.1: "target player controls" names the player chosen
         // as a target of the enclosing ability; the consumer surfaces a
         // companion `TargetFilter::Player` slot (`collect_target_slots` in
@@ -646,6 +652,9 @@ pub fn parse_cost_self_reference(input: &str) -> OracleResult<'_, TargetFilter> 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum CostChannel {
     /// Everything before the colon of an activated ability (CR 602.1a).
+    /// A variable "Exile X <type> cards from your graveyard" leg is the
+    /// announced-X marker `EXILE_COST_X` (CR 107.3a + CR 601.2b), here and on
+    /// [`Self::SpellAdditionalCost`].
     ActivatedAbility,
     /// The source's additional, alternative, and keyword costs.
     /// This and `ActivatedAbility` share the source-relative reading of bare
@@ -664,9 +673,9 @@ pub(crate) enum CostChannel {
     /// A cost the source's own text imposes as an *additional cost to cast a
     /// spell* (CR 118.8): the body of an "As an additional cost to cast this
     /// spell, …" line, read by `oracle_casting::parse_additional_cost_line`.
-    /// A variable "Exile X <type> cards from your graveyard" leg is the
-    /// announced-X marker `EXILE_COST_X` (CR 107.3a + CR 601.2b). Sacrifice
-    /// costs on this channel can carry a positive minimum (CR 118.8).
+    /// Its "Exile X <type> cards from your graveyard" leg announces X as an
+    /// activation's does. Sacrifice costs on this channel can carry a positive
+    /// minimum (CR 118.8).
     /// Every pronoun rule is identical to `SourceCost` and `ActivatedAbility`.
     SpellAdditionalCost,
     /// An optional payment a resolving ability's own instruction offers
@@ -1879,6 +1888,10 @@ mod tests {
         let (rest2, c2) = parse_controller_suffix("an opponent controls").unwrap();
         assert_eq!(c2, ControllerRef::Opponent);
         assert_eq!(rest2, "");
+
+        let (rest3, c3) = parse_controller_suffix("each opponent controls").unwrap();
+        assert_eq!(c3, ControllerRef::Opponent);
+        assert_eq!(rest3, "");
     }
 
     /// The type-phrase suffix is the direct, present-tense projection of
@@ -1983,6 +1996,10 @@ mod tests {
             ),
             (
                 "an opponent controls",
+                direct(ControllerRef::Opponent, Singular, Present),
+            ),
+            (
+                "each opponent controls",
                 direct(ControllerRef::Opponent, Singular, Present),
             ),
             (
