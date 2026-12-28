@@ -493,6 +493,25 @@ fn parse_choose_count_from_text(lower: &str) -> u32 {
         .unwrap_or(1)
 }
 
+/// CR 608.2d: "<chooser> chooses one." — a bare count closing the sentence
+/// names the just-revealed/found group (Intuition: "Target opponent chooses
+/// one.").
+fn is_bare_count_choose_sentence(lower: &str) -> bool {
+    (
+        alt((
+            tag::<_, _, OracleError<'_>>("an opponent chooses "),
+            tag("target opponent chooses "),
+            tag("you choose "),
+            tag("choose "),
+        )),
+        nom_primitives::parse_number,
+        opt(tag(".")),
+        eof,
+    )
+        .parse(lower.trim())
+        .is_ok()
+}
+
 fn parse_choice_partition_destinations(lower: &str) -> Option<(Zone, Zone)> {
     parse_put_choice_partition_destinations(lower)
         .or_else(|| parse_shuffle_choice_partition_destinations(lower))
@@ -575,6 +594,9 @@ fn parse_chosen_cards_reference(input: &str) -> Result<(&str, ()), nom::Err<Orac
         alt((
             tag::<_, _, OracleError<'_>>("the chosen cards"),
             tag("the chosen card"),
+            // CR 608.2c: "that card" names the single chosen card when the
+            // clause pairs it with "the rest" (Intuition, Murmurs from Beyond).
+            tag("that card"),
         )),
     )
     .parse(input)
@@ -11401,7 +11423,8 @@ pub(super) fn parse_followup_continuation_ast_with_search_destination(
         | Effect::RevealHand { .. }
         | Effect::SearchLibrary { .. }
             if (nom_primitives::scan_contains(&lower, "of them")
-                || nom_primitives::scan_contains(&lower, "of those"))
+                || nom_primitives::scan_contains(&lower, "of those")
+                || is_bare_count_choose_sentence(&lower))
                 && alt((
                     tag::<_, _, OracleError<'_>>("choose "),
                     tag("you choose "),
