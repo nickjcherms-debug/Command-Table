@@ -23977,6 +23977,7 @@ fn try_parse_player_trigger(lower: &str) -> Option<(TriggerMode, TriggerDefiniti
         let (payload, mana_source_gate) = peel_trailing_cast_mana_source(payload);
         attach_event_window(&mut def, mana_source_gate);
         let (payload, of_chosen_color) = peel_trailing_chosen_color(payload);
+        let (payload, of_chosen_name) = peel_trailing_chosen_name(payload);
 
         // CR 601.2a: pre-extract the "from <zone>" cast-origin tail BEFORE
         // running the type-phrase parser. `parse_type_phrase_folding`'s
@@ -24044,6 +24045,7 @@ fn try_parse_player_trigger(lower: &str) -> Option<(TriggerMode, TriggerDefiniti
                 filter
             };
             def.valid_card = Some(filter);
+            apply_chosen_name_qualifier(&mut def, of_chosen_name);
             return Some((TriggerMode::SpellCast, def));
         }
 
@@ -24071,6 +24073,7 @@ fn try_parse_player_trigger(lower: &str) -> Option<(TriggerMode, TriggerDefiniti
         } else if is_meaningful || spell_not_owned_by_you {
             def.valid_card = Some(filter);
         }
+        apply_chosen_name_qualifier(&mut def, of_chosen_name);
         return Some((TriggerMode::SpellCast, def));
     }
 
@@ -24165,6 +24168,7 @@ fn try_parse_player_trigger(lower: &str) -> Option<(TriggerMode, TriggerDefiniti
                 .parse(spell_clause)
                 .unwrap_or((spell_clause, None));
             let (spell_clause, of_chosen_color) = peel_trailing_chosen_color(spell_clause);
+            let (spell_clause, of_chosen_name) = peel_trailing_chosen_name(spell_clause);
             // Handle "with mana value [, power, or toughness] equal to the chosen number"
             // (Talion, the Kindly Lord). CR 202.3 + CR 208.1: disjunctive match on
             // mana value, power, or toughness against the source's chosen number.
@@ -24179,6 +24183,7 @@ fn try_parse_player_trigger(lower: &str) -> Option<(TriggerMode, TriggerDefiniti
                     filter
                 };
                 def.valid_card = Some(filter);
+                apply_chosen_name_qualifier(&mut def, of_chosen_name);
                 return Some((TriggerMode::SpellCast, def));
             }
             // Handle "multicolored" as a spell property (not a type phrase)
@@ -24225,6 +24230,7 @@ fn try_parse_player_trigger(lower: &str) -> Option<(TriggerMode, TriggerDefiniti
                 }
             }
 
+            apply_chosen_name_qualifier(&mut def, of_chosen_name);
             return Some((TriggerMode::SpellCast, def));
         }
     }
@@ -27994,6 +28000,31 @@ fn peel_trailing_chosen_color(input: &str) -> (&str, bool) {
         Some((before, _, _)) => (before.trim_end(), true),
         None => (input, false),
     }
+}
+
+/// CR 201.2 + CR 607.2d: peel a trailing "with the chosen name" off a cast
+/// trigger's spell payload ("a spell with the chosen name" — Silverquill
+/// Silencer, Curse of Silence). The name is the one this permanent chose.
+fn peel_trailing_chosen_name(input: &str) -> (&str, bool) {
+    match scan_preceded(input, |i| {
+        all_consuming(tag::<_, _, OracleError<'_>>("with the chosen name")).parse(i)
+    }) {
+        Some((before, _, _)) => (before.trim_end(), true),
+        None => (input, false),
+    }
+}
+
+/// CR 201.2: narrow a cast trigger's spell to the source's chosen name.
+fn apply_chosen_name_qualifier(def: &mut TriggerDefinition, of_chosen_name: bool) {
+    if !of_chosen_name {
+        return;
+    }
+    def.valid_card = Some(match def.valid_card.take() {
+        Some(filter) => TargetFilter::And {
+            filters: vec![filter, TargetFilter::HasChosenName],
+        },
+        None => TargetFilter::HasChosenName,
+    });
 }
 
 fn peel_trailing_cast_mana_source(input: &str) -> (&str, Option<TriggerCondition>) {

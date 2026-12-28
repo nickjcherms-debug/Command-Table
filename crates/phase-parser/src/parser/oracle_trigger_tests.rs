@@ -2702,6 +2702,23 @@ fn cast_trigger_keeps_spell_thats_both_colors() {
     }
 }
 
+#[test]
+fn cast_trigger_keeps_spell_with_the_chosen_name() {
+    // CR 201.2 + CR 607.2d: verbatim Silverquill Silencer, Curse of Silence.
+    for (line, name) in [
+        ("Whenever an opponent casts a spell with the chosen name, they lose 3 life and you draw a card.", "Silverquill Silencer"),
+        ("Whenever enchanted player casts a spell with the chosen name, you may sacrifice this Aura. If you do, draw a card.", "Curse of Silence"),
+    ] {
+        let def = parse_trigger_line(line, name);
+        assert_eq!(def.mode, TriggerMode::SpellCast, "{name}");
+        assert_eq!(
+            def.valid_card,
+            Some(TargetFilter::HasChosenName),
+            "{name}: chosen name dropped"
+        );
+    }
+}
+
 fn blocking_source_beyond_first_expr() -> QuantityExpr {
     let count_minus_one = QuantityExpr::Offset {
         inner: Box::new(QuantityExpr::Ref {

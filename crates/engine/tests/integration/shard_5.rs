@@ -173,6 +173,7 @@ mod siege_behemoth_unblocked_grant;
 mod sift_through_sands;
 mod sigarda_tajuru_tamiyo_forced_action_protection;
 mod silumgar_scavenger_exploit_haste;
+mod silverquill_silencer_chosen_name;
 mod sin_spiras_punishment_repeat;
 mod single_graveyard_cast_grant_9334;
 mod siona_attached_aura_trigger;
