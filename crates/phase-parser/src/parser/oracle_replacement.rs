@@ -10482,7 +10482,10 @@ fn parse_other_oneshot_damage_replacement(norm_lower: &str) -> Option<Effect> {
                 .map(|_| crate::types::ability::PreventionScope::CombatDamage)
                 .unwrap_or(crate::types::ability::PreventionScope::AllDamage),
             damage_source_filter: source_filter,
-            prevention_duration: None,
+            // CR 514.2 + CR 615.1a: the gate above proved the "this turn"
+            // window; carry it as the shield's own lifetime.
+            prevention_duration: nom_primitives::scan_preceded(body, parse_duration)
+                .map(|(_, duration, _)| duration),
         });
     }
 

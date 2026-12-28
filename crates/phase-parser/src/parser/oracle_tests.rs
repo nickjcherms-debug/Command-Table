@@ -45043,3 +45043,49 @@ fn unqualified_from_among_keep_is_mandatory() {
         );
     }
 }
+
+/// CR 615.1a + CR 514.2: "The next time <source> would deal damage to <who>
+/// this turn, prevent that damage." states its own window — the shield carries
+/// `prevention_duration: UntilEndOfTurn` instead of leaning on the resolver's
+/// unstated-duration fallback.
+#[test]
+fn next_time_prevention_carries_this_turn() {
+    let cases: &[(&str, &str, &[&str])] = &[
+        (
+            r#"Deflecting Palm"#,
+            "The next time a source of your choice would deal damage to you this turn, prevent that damage. If damage is prevented this way, Deflecting Palm deals that much damage to that source's controller.",
+            &["Instant"],
+        ),
+        (
+            r#"New Way Forward"#,
+            "The next time a source of your choice would deal damage to you this turn, prevent that damage. When damage is prevented this way, New Way Forward deals that much damage to that source's controller and you draw that many cards.",
+            &["Instant"],
+        ),
+        (
+            r#"Intervention Pact"#,
+            "The next time a source of your choice would deal damage to you this turn, prevent that damage. You gain life equal to the damage prevented this way.\nAt the beginning of your next upkeep, pay {1}{W}{W}. If you don't, you lose the game.",
+            &["Instant"],
+        ),
+        (
+            r#"Martyr's Cause"#,
+            "Sacrifice a creature: The next time a source of your choice would deal damage to any target this turn, prevent that damage.",
+            &["Enchantment"],
+        ),
+        (
+            r#"Circle of Solace"#,
+            "As this enchantment enters, choose a creature type.\n{1}{W}: The next time a creature of the chosen type would deal damage to you this turn, prevent that damage.",
+            &["Enchantment"],
+        ),
+    ];
+    for (name, oracle, types) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json = serde_json::to_string(&parsed.abilities).unwrap();
+        let prevent = &json[json
+            .find(r#""type":"PreventDamage""#)
+            .unwrap_or_else(|| panic!("{name}: no PreventDamage: {json}"))..];
+        assert!(
+            prevent.contains(r#""prevention_duration":"UntilEndOfTurn""#),
+            "{name}: \"this turn\" must be the shield's window: {prevent}"
+        );
+    }
+}
