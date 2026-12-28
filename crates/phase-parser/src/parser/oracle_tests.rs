@@ -44416,3 +44416,21 @@ fn equipped_creatures_you_control_keeps_the_controller() {
         "{json}"
     );
 }
+
+/// CR 111.1 + CR 205.3: "that are Zombies and/or tokens" keeps both legs
+/// (On Wings of Gold).
+#[test]
+fn relative_token_or_subtype_list_reads_and_or() {
+    let parsed = parse(
+        "Creatures you control that are Zombies and/or tokens get +1/+1 and have flying.\nWhenever one or more cards leave your graveyard, create a 1/1 white Zombie creature token.",
+        "On Wings of Gold",
+        &[],
+        &["Enchantment"],
+        &[],
+    );
+    let json = serde_json::to_string(&parsed.statics).unwrap();
+    assert!(json.contains("Zombie"), "{json}");
+    assert!(json.contains("Token"), "{json}");
+    assert!(json.contains(r#""affected":{"type":"Or""#), "{json}");
+    assert!(json.contains("AddPower"), "{json}");
+}

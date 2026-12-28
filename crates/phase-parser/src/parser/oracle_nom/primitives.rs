@@ -1453,7 +1453,13 @@ where
         while let Ok((after_separator, closes)) = alt((
             value(
                 true,
-                alt((tag::<_, _, OracleError<'_>>(", or "), tag(" or "))),
+                // "and/or" is the same union as "or" (either or both).
+                alt((
+                    tag::<_, _, OracleError<'_>>(", or "),
+                    tag(" or "),
+                    tag(", and/or "),
+                    tag(" and/or "),
+                )),
             ),
             value(false, tag(", ")),
         ))

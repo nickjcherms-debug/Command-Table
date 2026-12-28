@@ -2175,6 +2175,18 @@ pub(crate) fn parse_static_line_inner(
                     ),
                     color_rest_original.trim_start(),
                 )
+            } else if let Some((filter, rest)) = {
+                // CR 111.1 + CR 205.3: "that are Zombies and/or tokens" (On Wings
+                // of Gold) — the shared type-phrase grammar reads the relative
+                // token/subtype list; take it rather than dropping the clause.
+                let phrase = format!("creatures you control {}", rest_tp.lower);
+                let (filter, rest) = parse_type_phrase_folding(&phrase);
+                let consumed = phrase.len() - rest.len();
+                (matches!(filter, TargetFilter::Or { .. })
+                    && consumed > "creatures you control ".len())
+                .then(|| (filter, &after_prefix[after_prefix.len() - rest.len()..]))
+            } {
+                (filter, rest.trim_start())
             } else {
                 (
                     TargetFilter::Typed(TypedFilter::creature().controller(ControllerRef::You)),

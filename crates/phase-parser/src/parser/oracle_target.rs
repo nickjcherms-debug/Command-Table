@@ -2442,16 +2442,9 @@ fn parse_target_with_referent<'a>(
             return (enchanted, rest, syntax);
         }
     }
-    // "equipped creature" → creature with EquippedBy
-    if let Some((filter, rest)) = nom_on_lower(text, &lower, |input| {
-        value(
-            TargetFilter::Typed(TypedFilter::creature().properties(vec![FilterProp::EquippedBy])),
-            tag::<_, _, OracleError<'_>>("equipped creature"),
-        )
-        .parse(input)
-    }) {
-        return (filter, rest, syntax);
-    }
+    // "equipped creature(s) …" is read by the type phrase's "equipped "
+    // adjective prefix (CR 301.5), which keeps a trailing controller suffix
+    // ("Equipped creatures you control" — Resistance Reunited).
 
     // "exiled cards with [counter] counters on them" — linked only by the
     // counter marker, not by source. Keep the target narrowed to exile plus
