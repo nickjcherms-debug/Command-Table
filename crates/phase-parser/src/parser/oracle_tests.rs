@@ -45129,3 +45129,112 @@ fn class_untap_lock_lasts_one_untap_step() {
         );
     }
 }
+
+/// CR 602.5b + CR 602.2b + CR 601.2f: "Power-up — {cost}: {effect}" keeps the
+/// printed activation cost, the activate-only-once restriction, and the
+/// entered-this-turn reduction by the source's mana value. Runtime:
+/// `power_up_keyword`.
+#[test]
+fn power_up_keeps_its_cost_and_restrictions() {
+    let cases: &[(&str, &str, &[&str], &str)] = &[
+        (
+            r#"Aerial Doombot"#,
+            "Flying\nPower-up — {5}{U}: Put three +1/+1 counters on this creature. (Activate each power-up ability only once. Reduce the cost by its mana cost if it entered this turn.)",
+            &["Artifact", "Creature"],
+            r#"{"type":"Mana","cost":{"type":"Cost","shards":["Blue"],"generic":5}}"#,
+        ),
+        (
+            r#"Volcanic Villain"#,
+            "Haste\nPower-up — {5}{R}: Put two +1/+1 counters on this creature. (Activate each power-up ability only once. Reduce the cost by its mana cost if it entered this turn.)",
+            &["Creature"],
+            r#"{"type":"Mana","cost":{"type":"Cost","shards":["Red"],"generic":5}}"#,
+        ),
+        (
+            r#"Captain Marvel, Earth's Protector"#,
+            "Flash\nFlying, lifelink\nPower-up — {5}{W}{W}: Put a +1/+1 counter and an indestructible counter on Captain Marvel. (Activate each power-up ability only once. Reduce the cost by her mana cost if she entered this turn.)",
+            &["Creature"],
+            r#"{"type":"Mana","cost":{"type":"Cost","shards":["White","White"],"generic":5}}"#,
+        ),
+        (
+            r#"Jack of Hearts, Volatile Hero"#,
+            "Flying, haste\nWhen Jack of Hearts dies, he deals damage equal to his power to each creature.\nPower-up — {4}{R}{R}: Discard your hand, then draw three cards. Put two +1/+1 counters on Jack of Hearts. (Activate each power-up ability only once. Reduce the cost by his mana cost if he entered this turn.)",
+            &["Creature"],
+            r#"{"type":"Mana","cost":{"type":"Cost","shards":["Red","Red"],"generic":4}}"#,
+        ),
+    ];
+    for (name, oracle, types, cost) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let power_up = parsed
+            .abilities
+            .iter()
+            .find(|a| a.kind == AbilityKind::Activated && a.cost.is_some())
+            .unwrap_or_else(|| panic!("{name}: no activated ability"));
+        let json = serde_json::to_string(power_up).unwrap();
+        assert!(json.contains(cost), "{name}: printed cost: {json}");
+        assert!(
+            json.contains(r#""activation_restrictions":[{"type":"OnlyOnce"}]"#),
+            "{name}: only once: {json}"
+        );
+        assert!(
+            json.contains(r#""qty":{"type":"SelfManaValue"}"#)
+                && json.contains(r#""condition":{"type":"SourceEnteredThisTurn"}"#),
+            "{name}: entered-this-turn reduction: {json}"
+        );
+        assert!(!json.contains("Unimplemented"), "{name}: {json}");
+    }
+}
+
+/// CR 603.7b + CR 514.2: "Whenever <event> this turn, <effect>" creates a
+/// delayed `WheneverEvent` trigger with the default end-of-turn expiry (the
+/// serialized form omits it), so "this turn" is the trigger's window.
+/// Runtime: `delayed_whenever_this_turn_expiry` (Vizkopa Guildmage).
+#[test]
+fn whenever_this_turn_delayed_trigger_ends_with_the_turn() {
+    let cases: &[(&str, &str, &[&str])] = &[
+        (
+            r#"Vizkopa Guildmage"#,
+            "{1}{W}{B}: Target creature gains lifelink until end of turn.\n{1}{W}{B}: Whenever you gain life this turn, each opponent loses that much life.",
+            &["Creature"],
+        ),
+        (
+            r#"Touch of the Horned God"#,
+            "Whenever a Minotaur attacks this turn, it gains deathtouch until end of turn.",
+            &["Sorcery"],
+        ),
+        (
+            r#"Indulge"#,
+            "Whenever a creature you control attacks this turn, create a 1/1 green and white Citizen creature token that's tapped and attacking.",
+            &["Sorcery"],
+        ),
+        (
+            r#"Theoretical Duplication"#,
+            "Whenever a nontoken creature an opponent controls enters this turn, create a token that's a copy of that creature.",
+            &["Instant"],
+        ),
+    ];
+    for (name, oracle, types) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let delayed: Vec<_> = parsed
+            .abilities
+            .iter()
+            .filter_map(|a| match a.effect.as_ref() {
+                crate::types::ability::Effect::CreateDelayedTrigger { condition, .. } => {
+                    Some(condition.clone())
+                }
+                _ => None,
+            })
+            .collect();
+        assert!(
+            matches!(
+                delayed.as_slice(),
+                [
+                    crate::types::ability::DelayedTriggerCondition::WheneverEvent {
+                        expiry: crate::types::ability::WheneverEventExpiry::EndOfTurn,
+                        ..
+                    }
+                ]
+            ),
+            "{name}: one this-turn delayed trigger: {delayed:?}"
+        );
+    }
+}
