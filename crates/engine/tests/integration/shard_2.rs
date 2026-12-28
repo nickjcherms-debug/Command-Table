@@ -148,6 +148,7 @@ mod baldurs_gate_wilderness;
 mod balduvian_horde_random_discard;
 mod baleful_mastery_regression;
 mod balthier_and_fran_crew_history;
+mod bamboozle_reveal_top_choose_two;
 mod banon_kagha_graveyard_pool_permission;
 mod barbarian_class_die_roll_replacement;
 mod bards_company_recruit;

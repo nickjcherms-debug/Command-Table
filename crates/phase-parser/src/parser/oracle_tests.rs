@@ -44766,3 +44766,58 @@ When this creature is turned face up, look at the top two cards of your library.
         );
     }
 }
+
+/// CR 701.20a + CR 608.2c: "reveals … You choose one/two of those cards and
+/// <put/exile> it/them …" keeps the reveal → choose → move chain, so only the
+/// chosen revealed cards move (to exile or to that player's graveyard).
+#[test]
+fn reveal_then_choose_and_move_the_chosen() {
+    let cases: &[(&str, &str, &[&str], &str, &str)] = &[
+        (
+            r#"Cackling Observer"#,
+            r#"Flying
+When this creature enters, target opponent reveals each nonland card in their hand. You choose one of those cards and exile it.
+When this creature leaves the battlefield, the exiled card's owner seeks a nonland card with lesser mana value than the exiled card."#,
+            &["Creature"],
+            r#""type":"RevealHand""#,
+            r#""destination":"Exile""#,
+        ),
+        (
+            r#"Vizkopa Confessor"#,
+            r#"Extort (Whenever you cast a spell, you may pay {W/B}. If you do, each opponent loses 1 life and you gain that much life.)
+When this creature enters, pay any amount of life. Target opponent reveals that many cards from their hand. You choose one of them and exile it."#,
+            &["Creature"],
+            r#""type":"RevealHand""#,
+            r#""destination":"Exile""#,
+        ),
+        (
+            r#"Balshan Beguiler"#,
+            r#"Whenever this creature deals combat damage to a player, that player reveals the top two cards of their library. You choose one of those cards and put it into their graveyard."#,
+            &["Creature"],
+            r#""type":"RevealTop""#,
+            r#""destination":"Graveyard""#,
+        ),
+        (
+            r#"Bamboozle"#,
+            r#"Target player reveals the top four cards of their library. You choose two of those cards and put them into that player's graveyard. Put the rest on top of their library in any order."#,
+            &["Sorcery"],
+            r#""type":"RevealTop""#,
+            r#""destination":"Graveyard""#,
+        ),
+    ];
+    for (name, oracle, types, reveal, dest) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json = serde_json::to_string(&(&parsed.abilities, &parsed.triggers)).unwrap();
+        let r = json.find(reveal);
+        let c = json.find(r#""type":"ChooseFromZone""#);
+        let m = c.and_then(|c| json[c..].find(dest).map(|d| c + d));
+        assert!(
+            matches!((r, c, m), (Some(r), Some(c), Some(m)) if r < c && c < m),
+            "{name}: reveal → choose → move lost: {json}"
+        );
+        assert!(
+            json[c.unwrap()..].contains(r#""target":{"type":"ParentTarget"}"#),
+            "{name}: the move must act on the chosen cards: {json}"
+        );
+    }
+}
