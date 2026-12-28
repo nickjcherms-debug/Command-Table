@@ -8773,6 +8773,9 @@ fn proportional_counter_removal(def: &ReplacementDefinition) -> Option<&AbilityD
 /// still consults the live source, recipient and normal replacement guards.
 pub(crate) fn damage_may_have_unpreventable_rider(state: &GameState, source: ObjectId) -> bool {
     use crate::types::ability::GameRestriction;
+    // shortcut: only reads one-shot restrictions, not a printed
+    // `StaticMode::DamageCantBePrevented`; upgrade when a card pairs that static
+    // with a proportional counter-removal rider.
 
     state.restrictions.iter().any(|restriction| {
         matches!(
