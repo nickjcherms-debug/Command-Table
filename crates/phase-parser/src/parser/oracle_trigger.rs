@@ -18565,7 +18565,17 @@ fn try_parse_event(
         let mut def = make_base();
         def.mode = TriggerMode::BlocksOrBecomesBlocked;
         def.valid_card = Some(subject.clone());
-        def.valid_target = parse_becomes_blocked_by_filter(after_compound);
+        // CR 509.1h + CR 603.2c: on the fused "blocks or becomes blocked" mode,
+        // "by one or more <blockers>" names the blocker filter in plural
+        // (Amphibious Kavu, Dwarven Soldier). Only here: on a bare "becomes
+        // blocked" it is the CR 509.3e count threshold (Hedron Blade).
+        def.valid_target = parse_becomes_blocked_by_filter(after_compound).or_else(|| {
+            let (type_phrase, _) = tag::<_, _, OracleError<'_>>(" by one or more ")
+                .parse(after_compound)
+                .ok()?;
+            let (filter, rest) = parse_type_phrase_folding(type_phrase);
+            rest.trim().is_empty().then_some(filter)
+        });
         return Some((TriggerMode::BlocksOrBecomesBlocked, def));
     }
 
@@ -19444,15 +19454,9 @@ fn try_parse_event(
         }))
     }
     fn parse_becomes_blocked_by_filter(input: &str) -> Option<TargetFilter> {
-        // CR 509.1h + CR 603.2c: "by one or more <blockers>" names the same
-        // blocker filter in plural (Amphibious Kavu, Dwarven Soldier).
-        let (type_phrase, _) = alt((
-            tag::<_, _, OracleError<'_>>(" by a "),
-            tag(" by an "),
-            tag(" by one or more "),
-        ))
-        .parse(input)
-        .ok()?;
+        let (type_phrase, _) = alt((tag::<_, _, OracleError<'_>>(" by a "), tag(" by an ")))
+            .parse(input)
+            .ok()?;
         let (filter, rest) = parse_type_phrase_folding(type_phrase);
         if rest.trim().is_empty() {
             return Some(filter);
