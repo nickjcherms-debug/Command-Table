@@ -5212,6 +5212,24 @@ fn parse_type_phrase_folding_unbound<'a>(
     // When the gate is closed the qualifier is LEFT IN THE REMAINDER — exactly
     // today's behaviour — so the existing `target-fallback:` diagnostic stays
     // honest.
+    // CR 205.3m + CR 608.2c: "of the creature type of your choice" (Extinction,
+    // Selective Snare) — the creature-type sibling of the printed colour choice
+    // below, gated the same way (the chain context supplies the chooser).
+    let remaining = lower[pos..].trim_start();
+    let remaining_offset = lower[pos..].len() - remaining.len();
+    if let Ok((rest, _)) =
+        tag::<_, _, OracleError<'_>>("of the creature type of your choice").parse(remaining)
+    {
+        if matches!(
+            ctx.chosen_color_qualifier,
+            ChosenColorQualifierScope::ChainBound
+        ) {
+            properties.push(FilterProp::IsChosenCreatureType);
+            pos += remaining_offset + (remaining.len() - rest.len());
+            ctx.pending_printed_color_choice = Some(ChoiceType::creature_type());
+        }
+    }
+
     let remaining = lower[pos..].trim_start();
     let remaining_offset = lower[pos..].len() - remaining.len();
     if let Ok((rest, prop)) = nom_filter::parse_printed_color_choice_qualifier(remaining) {

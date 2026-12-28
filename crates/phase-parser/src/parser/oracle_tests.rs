@@ -44168,3 +44168,41 @@ fn cant_cast_same_name_as_exiled_card_keeps_the_name_scope() {
         );
     }
 }
+
+/// CR 205.3m + CR 608.2d: a printed "of the creature type of your choice" on a
+/// mass effect becomes a persisted creature-type choice ahead of the effect,
+/// with the filter reading it. On TARGETS it is refused (CR 601.2c: targets are
+/// announced before the spell resolves). Verbatim lines.
+#[test]
+fn printed_creature_type_choice_on_mass_effects() {
+    let mass: &[(&str, &str, &[&str])] = &[
+        ("Extinction", "Destroy all creatures of the creature type of your choice.", &["Sorcery"]),
+        ("Witch's Vengeance", "Creatures of the creature type of your choice get -3/-3 until end of turn.", &["Sorcery"]),
+        ("Defensive Maneuvers", "Creatures of the creature type of your choice get +0/+4 until end of turn.", &["Instant"]),
+        ("Riptide Chronologist", "{U}, Sacrifice this creature: Untap all creatures of the creature type of your choice.", &["Creature"]),
+    ];
+    for (name, oracle, types) in mass {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json = serde_json::to_string(&(&parsed.abilities, &parsed.statics)).unwrap();
+        assert!(
+            json.contains(r#""choice_type":"CreatureType""#),
+            "{name}: no choice: {json}"
+        );
+        assert!(
+            json.contains("IsChosenCreatureType"),
+            "{name}: filter lost: {json}"
+        );
+        assert!(!json.contains("Unimplemented"), "{name}: {json}");
+    }
+    for (name, oracle) in [
+        ("Aphetto Dredging", "Return up to three target creature cards of the creature type of your choice from your graveyard to your hand."),
+        ("Selective Snare", "Return X target creatures of the creature type of your choice to their owner's hand."),
+    ] {
+        let parsed = parse(oracle, name, &[], &["Sorcery"], &[]);
+        let json = serde_json::to_string(&parsed.abilities).unwrap();
+        assert!(
+            json.contains("printed_creature_type_choice_on_targets"),
+            "{name}: a choice that would narrow targets must stay unimplemented: {json}"
+        );
+    }
+}

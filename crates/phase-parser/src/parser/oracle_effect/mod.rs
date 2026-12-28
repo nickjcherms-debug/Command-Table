@@ -50181,11 +50181,18 @@ fn choose_on_activation_as_any_one_color(effect: &mut Effect) {
 /// head onto the carrying clause's OWN node, which removes the decorated-head
 /// case rather than patching around it.
 fn wrap_in_color_choice(def: &mut AbilityDefinition) {
+    wrap_in_printed_choice(def, ChoiceType::color());
+}
+
+/// CR 608.2c + CR 607.2d: put a persisted `Choose(choice)` ahead of the chain
+/// head, so the printed qualifier's `IsChosen*` filter reads a value the
+/// source carries. Shared by the colour and creature-type printed choices.
+fn wrap_in_printed_choice(def: &mut AbilityDefinition, choice: ChoiceType) {
     let displaced_effect = std::mem::replace(
         &mut def.effect,
         Box::new(Effect::Choose {
             chooser: crate::types::ability::ControllerRef::You,
-            choice_type: ChoiceType::color(),
+            choice_type: choice,
             // CR 607.2d + CR 613.1: `persist: true` so the choice resolver
             // carries exact source authority into `WaitingFor::NamedChoice`;
             // answering it then routes through `bind_named_choice`, which writes
@@ -50413,9 +50420,14 @@ pub(crate) fn inject_printed_color_choice_filter(
     //
     // Two carriers is all the arity that has to be distinguished, so the count
     // is taken lazily off the iterator rather than materialized.
-    let mut color_carriers = carriers
-        .iter()
-        .filter(|carrier| matches!(carrier.choice, ChoiceType::Color { .. }));
+    // CR 205.3m: "of the creature type of your choice" (Extinction, Selective
+    // Snare) is the same printed-choice shape on the creature-type axis.
+    let mut color_carriers = carriers.iter().filter(|carrier| {
+        matches!(
+            carrier.choice,
+            ChoiceType::Color { .. } | ChoiceType::CreatureType { .. }
+        )
+    });
     match (color_carriers.next(), color_carriers.next()) {
         // No clause declared a COLOUR provenance. Covers the empty slice (no
         // clause declared any provenance at all — this function, not its caller,
@@ -50445,11 +50457,20 @@ pub(crate) fn inject_printed_color_choice_filter(
             // CR 105.4 + CR 607.2d: a colour chooser already stands at the head.
             PrintedColorCarrierScope::SoleClause
                 if matches!(
-                    &*def.effect,
-                    Effect::Choose {
-                        choice_type: ChoiceType::Color { .. },
-                        ..
-                    }
+                    (&*def.effect, &carrier.choice),
+                    (
+                        Effect::Choose {
+                            choice_type: ChoiceType::Color { .. },
+                            ..
+                        },
+                        ChoiceType::Color { .. }
+                    ) | (
+                        Effect::Choose {
+                            choice_type: ChoiceType::CreatureType { .. },
+                            ..
+                        },
+                        ChoiceType::CreatureType { .. }
+                    )
                 ) =>
             {
                 refuse_printed_color_choice(
@@ -50459,7 +50480,27 @@ pub(crate) fn inject_printed_color_choice_filter(
                 )
             }
             // THE LIVE CASE: Wash Out, Root Greevil, Prismatic Strands.
-            PrintedColorCarrierScope::SoleClause => wrap_in_color_choice(def),
+            // CR 601.2c + CR 608.2d: targets are announced as the spell is cast,
+            // so a creature type chosen while it resolves cannot narrow them
+            // ("target creature cards of the creature type of your choice" —
+            // Aphetto Dredging, Selective Snare). Refuse rather than check the
+            // announced targets against a later choice.
+            PrintedColorCarrierScope::SoleClause
+                if matches!(carrier.choice, ChoiceType::CreatureType { .. })
+                    && nom_primitives::scan_at_word_boundaries(&fragment.to_lowercase(), |i| {
+                        tag::<_, _, OracleError<'_>>("target ").parse(i)
+                    })
+                    .is_some() =>
+            {
+                refuse_printed_color_choice(
+                    def,
+                    "printed_creature_type_choice_on_targets",
+                    fragment,
+                )
+            }
+            PrintedColorCarrierScope::SoleClause => {
+                wrap_in_printed_choice(def, carrier.choice.clone())
+            }
         },
     }
 }
