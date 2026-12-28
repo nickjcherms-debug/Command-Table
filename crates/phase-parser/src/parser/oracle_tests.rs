@@ -44583,3 +44583,186 @@ Cycling {2} ({2}, Discard this card: Draw a card.)"#,
         );
     }
 }
+
+/// CR 701.20a + CR 701.9a: "reveals N cards from their hand. You choose one of
+/// them. That player discards that card." keeps the reveal → choose → discard
+/// chain, so the discard reads the cards you chose from the revealed set.
+#[test]
+fn reveal_from_hand_choose_then_discard_chain() {
+    let cases: &[(&str, &str, &[&str])] = &[
+        (
+            r#"Mire's Toll"#,
+            r#"Target player reveals a number of cards from their hand equal to the number of Swamps you control. You choose one of them. That player discards that card."#,
+            &["Sorcery"],
+        ),
+        (
+            r#"Noggin Whack"#,
+            r#"Prowl {1}{B} (You may cast this for its prowl cost if you dealt combat damage to a player this turn with a Rogue.)
+Target player reveals three cards from their hand. You choose two of them. That player discards those cards."#,
+            &["Kindred", "Sorcery"],
+        ),
+        (
+            r#"Bala Ged Thief"#,
+            r#"Whenever this creature or another Ally you control enters, target player reveals a number of cards from their hand equal to the number of Allies you control. You choose one of them. That player discards that card."#,
+            &["Creature"],
+        ),
+        (
+            r#"Thieving Sprite"#,
+            r#"Flying
+When this creature enters, target player reveals X cards from their hand, where X is the number of Faeries you control. You choose one of those cards. That player discards that card."#,
+            &["Creature"],
+        ),
+        (
+            r#"Klaw, Sonic Subjugator"#,
+            r#"Sonic Attack — When Klaw enters, target player reveals a number of cards from their hand equal to one plus the number of creature cards in your graveyard. You choose one of them. That player discards that card."#,
+            &["Creature"],
+        ),
+        (
+            r#"Disciple of Phenax"#,
+            r#"When this creature enters, target player reveals a number of cards from their hand equal to your devotion to black. You choose one of them. That player discards that card. (Each {B} in the mana costs of permanents you control counts toward your devotion to black.)"#,
+            &["Creature"],
+        ),
+    ];
+    for (name, oracle, types) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json = serde_json::to_string(&(&parsed.abilities, &parsed.triggers)).unwrap();
+        let reveal = json.find(r#""type":"RevealHand""#);
+        let choose = json.find(r#""type":"ChooseFromZone""#);
+        let discard = json.find(r#""type":"DiscardCard""#);
+        assert!(
+            matches!((reveal, choose, discard), (Some(r), Some(c), Some(d)) if r < c && c < d),
+            "{name}: reveal → choose → discard chain lost: {json}"
+        );
+        let chain = &json[reveal.unwrap()..];
+        assert!(!chain.contains("Unimplemented"), "{name}: {json}");
+    }
+}
+
+/// CR 401.4 + CR 701.20a: "look at the top N … put one into your hand and the
+/// rest on the bottom of your library in any order" is a dig whose kept card
+/// goes to hand and whose remainder goes to the library bottom in the
+/// controller's order (`rest_destination: Library` is the bottom).
+#[test]
+fn dig_keep_to_hand_rest_to_library_bottom() {
+    let cases: &[(&str, &str, &[&str], u64, bool)] = &[
+        (
+            r#"Nessian Game Warden"#,
+            r#"When this creature enters, look at the top X cards of your library, where X is the number of Forests you control. You may reveal a creature card from among them and put it into your hand. Put the rest on the bottom of your library in any order."#,
+            &["Creature"],
+            1,
+            true,
+        ),
+        (
+            r#"Peer Through Depths"#,
+            r#"Look at the top five cards of your library. You may reveal an instant or sorcery card from among them and put it into your hand. Put the rest on the bottom of your library in any order."#,
+            &["Instant"],
+            1,
+            true,
+        ),
+        (
+            r#"Spock, Always Your Friend"#,
+            r#"When Spock enters, look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order."#,
+            &["Creature"],
+            1,
+            true,
+        ),
+        (
+            r#"Uncovered Clues"#,
+            r#"Look at the top four cards of your library. You may reveal up to two instant and/or sorcery cards from among them and put the revealed cards into your hand. Put the rest on the bottom of your library in any order."#,
+            &["Sorcery"],
+            2,
+            true,
+        ),
+        (
+            r#"Machinate"#,
+            r#"Look at the top X cards of your library, where X is the number of artifacts you control. Put one of those cards into your hand and the rest on the bottom of your library in any order."#,
+            &["Instant"],
+            1,
+            false,
+        ),
+        (
+            r#"Prophetic Bolt"#,
+            r#"Prophetic Bolt deals 4 damage to any target. Look at the top four cards of your library. Put one of those cards into your hand and the rest on the bottom of your library in any order."#,
+            &["Instant"],
+            1,
+            false,
+        ),
+        (
+            r#"Raven Familiar"#,
+            r#"Flying
+Echo {2}{U} (At the beginning of your upkeep, if this came under your control since the beginning of your last upkeep, sacrifice it unless you pay its echo cost.)
+When this creature enters, look at the top three cards of your library. Put one of them into your hand and the rest on the bottom of your library in any order."#,
+            &["Creature"],
+            1,
+            false,
+        ),
+        (
+            r#"Stress Dream"#,
+            r#"Stress Dream deals 5 damage to up to one target creature. Look at the top two cards of your library. Put one of those cards into your hand and the other on the bottom of your library."#,
+            &["Instant"],
+            1,
+            false,
+        ),
+    ];
+    for (name, oracle, types, keep, up_to) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json = serde_json::to_string(&(&parsed.abilities, &parsed.triggers)).unwrap();
+        let dig = &json[json
+            .find(r#""type":"Dig""#)
+            .unwrap_or_else(|| panic!("{name}: no Dig: {json}"))..];
+        assert!(dig.contains(r#""destination":"Hand""#), "{name}: {dig}");
+        assert!(
+            dig.contains(&format!(r#""keep_count":{keep}"#)),
+            "{name}: {dig}"
+        );
+        assert!(
+            dig.contains(&format!(r#""up_to":{up_to}"#)),
+            "{name}: {dig}"
+        );
+        assert!(
+            dig.contains(r#""rest_destination":"Library""#),
+            "{name}: rest must go to the library bottom: {dig}"
+        );
+    }
+}
+
+/// CR 401.4 + CR 701.20e + CR 608.2c: the bare "put one into your hand and
+/// the other into your graveyard" after a look keeps exactly one looked-at card
+/// and moves the remainder to the graveyard — the looked-at cards never pass
+/// through the graveyard first.
+#[test]
+fn dig_bare_one_keep_routes_the_other_to_graveyard() {
+    let cases: &[(&str, &str, &[&str])] = &[
+        (
+            r#"Codecracker Hound"#,
+            r#"When this creature enters, look at the top two cards of your library. Put one into your hand and the other into your graveyard.
+Warp {2}{U} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)"#,
+            &["Creature"],
+        ),
+        (
+            r#"Faerie Snoop"#,
+            r#"Flying
+Disguise {1}{U/B}{U/B} (You may cast this card face down for {3} as a 2/2 creature with ward {2}. Turn it face up any time for its disguise cost.)
+When this creature is turned face up, look at the top two cards of your library. Put one into your hand and the other into your graveyard."#,
+            &["Creature"],
+        ),
+    ];
+    for (name, oracle, types) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json = serde_json::to_string(&parsed.triggers).unwrap();
+        let dig = &json[json
+            .find(r#""type":"Dig""#)
+            .unwrap_or_else(|| panic!("{name}: no Dig: {json}"))..];
+        assert!(dig.contains(r#""destination":"Hand""#), "{name}: {dig}");
+        assert!(dig.contains(r#""keep_count":1"#), "{name}: {dig}");
+        assert!(dig.contains(r#""up_to":false"#), "{name}: {dig}");
+        assert!(
+            dig.contains(r#""rest_destination":"Graveyard""#),
+            "{name}: {dig}"
+        );
+        assert!(
+            !json.contains(r#""origin":"Graveyard""#),
+            "{name}: the kept card must not round-trip through the graveyard: {json}"
+        );
+    }
+}

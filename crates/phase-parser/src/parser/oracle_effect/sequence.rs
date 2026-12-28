@@ -8970,6 +8970,19 @@ enum DigKeepVerb {
 
 /// "[you may] put/return/reveal/exile " heading a dig keep clause. The
 /// optional "you may " is returned so each keep form decides what it means.
+/// CR 608.2c + CR 701.20e: the bare "put one into …" / "put one onto …" keep
+/// ("Put one into your hand and the other into your graveyard" — Codecracker
+/// Hound) — "one" with no "of them" anaphor still names one looked-at card.
+/// Returns the verb-and-count head ("put one") without consuming the
+/// destination, so the shared "N of them" keep lowering reads it unchanged.
+fn parse_bare_one_dig_keep_head(input: &str) -> OracleResult<'_, &str> {
+    terminated(
+        recognize((parse_dig_keep_lead, tag("one"))),
+        peek(alt((tag(" into "), tag(" onto ")))),
+    )
+    .parse(input)
+}
+
 fn parse_dig_keep_lead(input: &str) -> OracleResult<'_, (Option<&str>, DigKeepVerb)> {
     (
         opt(tag("you may ")),
@@ -9318,6 +9331,7 @@ pub(super) fn parse_dig_from_among(
         take_until::<_, _, OracleError<'_>>(" of those cards"),
         take_until(" of those"),
         take_until(" of them"),
+        parse_bare_one_dig_keep_head,
     ))
     .parse(lower)
     {
@@ -11037,6 +11051,20 @@ pub(super) fn parse_followup_continuation_ast_with_search_destination(
         // Dig's keep so the picked card is the only one exiled and the following
         // "the exiled card" anaphor binds to it.
         Effect::Dig { .. } if parse_exile_from_among_keep_clause(lower.trim()).is_ok() => {
+            parse_dig_from_among(&lower, text, ctx)
+        }
+        // CR 608.2c + CR 701.20e: "put one into your hand and the other into
+        // your graveyard" — the bare "one" keep of a look, paired with its
+        // remainder anaphor (a face-down entry is a manifest, not this keep).
+        Effect::Dig { .. }
+            if parse_bare_one_dig_keep_head(lower.trim()).is_ok()
+                && nom_primitives::scan_at_word_boundaries_with_offset(
+                    &lower,
+                    parse_rest_anaphor,
+                )
+                .is_some()
+                && !nom_primitives::scan_contains(&lower, "face down") =>
+        {
             parse_dig_from_among(&lower, text, ctx)
         }
         // "put the rest on the bottom" / "put them back" after Dig — sets

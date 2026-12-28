@@ -320,6 +320,7 @@ mod coalition_relic_integration;
 mod coalition_victory_win_condition;
 mod coastal_wizard_bounce_self_and_another;
 mod code_of_constraint_addendum;
+mod codecracker_hound_one_and_the_other;
 mod codie_prepared_spell_trigger;
 mod codie_turn14_effect_zone_wedge;
 mod coerced_attack_punisher;
