@@ -489,9 +489,7 @@ fn choice_boundary_leaves_post_entry_dynamic_work_unfrozen() {
     let choose = AbilityDefinition::new(
         AbilityKind::Spell,
         Effect::Choose {
-            choice_type: ChoiceType::CreatureType {
-                options: vec!["Dog".into(), "Wolf".into()],
-            },
+            choice_type: ChoiceType::creature_type_from(vec!["Dog".into(), "Wolf".into()]),
             // Merge collision: the branch's `chooser` field postdates this
             // upstream test. `You` is the historic controller-choice default.
             chooser: ControllerRef::You,

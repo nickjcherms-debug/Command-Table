@@ -44451,3 +44451,23 @@ fn prevention_source_keeps_other_than_subtype_list() {
     assert!(json.contains(r#"{"Non":{"Subtype":"Werewolf"}}"#), "{json}");
     assert!(json.contains(r#"{"Non":{"Subtype":"Wolf"}}"#), "{json}");
 }
+
+/// CR 205.3m: "Choose a creature type other than Wall." keeps the exclusion.
+#[test]
+fn creature_type_choice_other_than_wall() {
+    let cases: &[(&str, &str, &[&str])] = &[
+        ("Imagecrafter", "{T}: Choose a creature type other than Wall. Target creature becomes that type until end of turn.", &["Creature"]),
+        ("Mistform Mutant", "{1}{U}: Choose a creature type other than Wall. Target creature becomes that type until end of turn.", &["Creature"]),
+        ("Standardize", "Choose a creature type other than Wall. Each creature becomes that type until end of turn.", &["Instant"]),
+        ("Unnatural Selection", "{1}: Choose a creature type other than Wall. Target creature becomes that type until end of turn.", &["Enchantment"]),
+    ];
+    for (name, oracle, types) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json = serde_json::to_string(&parsed.abilities).unwrap();
+        assert!(
+            json.contains(r#""choice_type":{"CreatureType":{"options":[],"excluded":["Wall"]}}"#),
+            "{name}: {json}"
+        );
+        assert!(!json.contains("Unimplemented"), "{name}: {json}");
+    }
+}

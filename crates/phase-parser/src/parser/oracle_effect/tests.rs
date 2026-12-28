@@ -81646,9 +81646,7 @@ fn printed_color_choice_over_an_existing_color_chooser_is_refused() {
 
     // SIBLING: the guard is COLOUR-scoped. A head that is a chooser of some
     // other value is wrapped normally.
-    let mut over_creature_type = chooser_head(ChoiceType::CreatureType {
-        options: Vec::new(),
-    });
+    let mut over_creature_type = chooser_head(ChoiceType::creature_type());
     inject_printed_color_choice_filter(
         &mut over_creature_type,
         &sole_color_carrier(),

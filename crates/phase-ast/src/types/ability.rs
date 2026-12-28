@@ -1398,6 +1398,9 @@ pub enum ChoiceType {
     /// (Morophon / Changeling), which keeps existing card-data JSON byte-stable.
     CreatureType {
         options: Vec<String>,
+        /// CR 205.3m: creature types the prompt forbids ("choose a creature
+        /// type other than Wall"). Empty for every unrestricted choice.
+        excluded: Vec<String>,
     },
     Color {
         /// Colors that cannot be chosen by this prompt.
@@ -1586,13 +1589,25 @@ impl ChoiceType {
     pub fn creature_type() -> Self {
         Self::CreatureType {
             options: Vec::new(),
+            excluded: Vec::new(),
+        }
+    }
+
+    /// Creature-type choice that forbids the listed types ("other than Wall").
+    pub fn creature_type_excluding(excluded: Vec<String>) -> Self {
+        Self::CreatureType {
+            options: Vec::new(),
+            excluded,
         }
     }
 
     /// Creature-type choice restricted to an explicit Oracle-listed candidate
     /// set (CR 205.3m), e.g. "secretly choose Human, Merfolk, or Goblin".
     pub fn creature_type_from(options: Vec<String>) -> Self {
-        Self::CreatureType { options }
+        Self::CreatureType {
+            options,
+            excluded: Vec::new(),
+        }
     }
 
     pub fn color() -> Self {
@@ -1841,13 +1856,20 @@ impl Serialize for ChoiceType {
             // "CreatureType" so existing Morophon/Changeling card-data JSON
             // stays byte-stable; only emit the struct form when a candidate
             // restriction is present.
-            Self::CreatureType { options } => {
-                if options.is_empty() {
+            Self::CreatureType { options, excluded } => {
+                if options.is_empty() && excluded.is_empty() {
                     serializer.serialize_unit_variant("ChoiceType", 0, "CreatureType")
                 } else {
-                    let mut variant =
-                        serializer.serialize_struct_variant("ChoiceType", 0, "CreatureType", 1)?;
+                    let mut variant = serializer.serialize_struct_variant(
+                        "ChoiceType",
+                        0,
+                        "CreatureType",
+                        1 + usize::from(!excluded.is_empty()),
+                    )?;
                     variant.serialize_field("options", options)?;
+                    if !excluded.is_empty() {
+                        variant.serialize_field("excluded", excluded)?;
+                    }
                     variant.end()
                 }
             }
@@ -2053,6 +2075,8 @@ impl<'de> Deserialize<'de> for ChoiceType {
             CreatureType {
                 #[serde(default)]
                 options: Vec<String>,
+                #[serde(default)]
+                excluded: Vec<String>,
             },
             Color {
                 #[serde(default)]
@@ -2153,7 +2177,9 @@ impl<'de> Deserialize<'de> for ChoiceType {
                 )),
             },
             ChoiceTypeRepr::Data(data) => match data {
-                ChoiceTypeData::CreatureType { options } => Ok(Self::CreatureType { options }),
+                ChoiceTypeData::CreatureType { options, excluded } => {
+                    Ok(Self::CreatureType { options, excluded })
+                }
                 ChoiceTypeData::CardName {
                     options,
                     distinctness,

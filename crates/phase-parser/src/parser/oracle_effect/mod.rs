@@ -45669,7 +45669,13 @@ pub(crate) fn parse_named_choice_object_with_text(
     has_number_choice: bool,
 ) -> Option<ChoiceType> {
     type E<'a> = OracleError<'a>;
-    if tag::<_, _, E>("a creature type").parse(rest).is_ok() {
+    if let Ok((excluded, _)) = tag::<_, _, E>("a creature type other than ").parse(rest) {
+        // CR 205.3m: "a creature type other than Wall" — the named type is not
+        // a legal answer. Do not fall through: an unread exclusion is not a
+        // generic choice.
+        crate::types::text_grammar::parse_subtype(excluded)
+            .map(|(subtype, _)| ChoiceType::creature_type_excluding(vec![subtype]))
+    } else if tag::<_, _, E>("a creature type").parse(rest).is_ok() {
         Some(ChoiceType::creature_type())
     } else if let Some(options) = parse_creature_type_enumeration(rest) {
         // CR 205.3m + CR 607.2d: "secretly choose Human, Merfolk, or Goblin"

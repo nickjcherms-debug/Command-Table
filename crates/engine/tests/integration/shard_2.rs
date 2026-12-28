@@ -455,6 +455,7 @@ mod craterhoof_behemoth_dynamic_pump_2875;
 mod created_token_counter_sequence;
 mod creature_type_choice_suggestions;
 mod creature_type_of_your_choice_mass_effects;
+mod creature_type_other_than_wall;
 mod crime_tracking;
 mod crippling_fear_chosen_type_exclusion;
 mod cross_line_instead_override_branch;

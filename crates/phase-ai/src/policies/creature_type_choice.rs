@@ -178,12 +178,7 @@ mod tests {
     const OPPONENT: PlayerId = PlayerId(1);
 
     fn creature_type_decision() -> AiDecisionContext {
-        decision_for(
-            AI,
-            ChoiceType::CreatureType {
-                options: Vec::new(),
-            },
-        )
+        decision_for(AI, ChoiceType::creature_type())
     }
 
     fn decision_for(player: PlayerId, choice_type: ChoiceType) -> AiDecisionContext {
@@ -468,12 +463,7 @@ mod tests {
             &["Faerie"],
         );
 
-        let decision = decision_for(
-            OPPONENT,
-            ChoiceType::CreatureType {
-                options: Vec::new(),
-            },
-        );
+        let decision = decision_for(OPPONENT, ChoiceType::creature_type());
         let (context, config) = context_with_dominant_tribe(Some("Faerie"));
         assert_eq!(score(&state, &decision, &context, &config, "Faerie"), 0.0);
     }
@@ -492,9 +482,7 @@ mod tests {
         state.waiting_for = WaitingFor::NamedChoice {
             decision_subject_id: None,
             player: AI,
-            choice_type: ChoiceType::CreatureType {
-                options: Vec::new(),
-            },
+            choice_type: ChoiceType::creature_type(),
             options: Vec::new(),
             source: None,
             persist_player: None,

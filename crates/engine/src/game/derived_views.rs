@@ -2826,7 +2826,7 @@ pub fn derive_filtered_views(
         (
             WaitingFor::NamedChoice {
                 player,
-                choice_type: crate::types::ability::ChoiceType::CreatureType { options },
+                choice_type: crate::types::ability::ChoiceType::CreatureType { options, .. },
                 options: legal_options,
                 ..
             },

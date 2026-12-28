@@ -32210,7 +32210,7 @@ mod entry_projection_tests {
         AbilityDefinition::new(
             AbilityKind::Spell,
             Effect::Choose {
-                choice_type: ChoiceType::CreatureType { options: vec![] },
+                choice_type: ChoiceType::creature_type(),
                 chooser: ControllerRef::You,
                 persist,
                 selection,

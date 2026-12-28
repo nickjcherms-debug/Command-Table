@@ -7936,9 +7936,7 @@ fn choose_then_flip(case: &ChooseThenFlip, thumb: bool, won: bool) {
 fn choose_then_flip_outcome_reads_the_published_choice() {
     // Synthetic: a non-card-name choice (CR 608.2c) published before the flip.
     let case = ChooseThenFlip {
-        choice_type: ChoiceType::CreatureType {
-            options: vec!["Dog".into(), "Wolf".into()],
-        },
+        choice_type: ChoiceType::creature_type_from(vec!["Dog".into(), "Wolf".into()]),
         persist: true,
         counted: TargetFilter::Typed(
             TypedFilter::creature()

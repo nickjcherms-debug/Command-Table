@@ -176,7 +176,9 @@ fn cavern_prompt() -> (GameRunner, ObjectId) {
     assert!(!raw.to_string().contains("named_choice_suggestions"));
     let WaitingFor::NamedChoice {
         player,
-        choice_type: ChoiceType::CreatureType { options: explicit },
+        choice_type: ChoiceType::CreatureType {
+            options: explicit, ..
+        },
         options,
         ..
     } = &runner.state().waiting_for
@@ -358,7 +360,9 @@ fn explicit_killer_options_keep_oracle_order_and_no_suggestion() {
     runner.cast(killer).resolve();
     let WaitingFor::NamedChoice {
         options,
-        choice_type: ChoiceType::CreatureType { options: explicit },
+        choice_type: ChoiceType::CreatureType {
+            options: explicit, ..
+        },
         ..
     } = &runner.state().waiting_for
     else {

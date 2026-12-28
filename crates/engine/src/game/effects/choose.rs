@@ -1050,8 +1050,8 @@ fn compute_options(
         // Oracle-listed candidate list (A Killer Among Us' "secretly choose
         // Human, Merfolk, or Goblin"), preserving source order; empty ⇒ all
         // creature types (Morophon / Changeling).
-        ChoiceType::CreatureType { options } => {
-            if !options.is_empty() {
+        ChoiceType::CreatureType { options, excluded } => {
+            let mut types = if !options.is_empty() {
                 options.clone()
             } else if state.all_creature_types.is_empty() {
                 to_strings(FALLBACK_CREATURE_TYPES)
@@ -1060,7 +1060,10 @@ fn compute_options(
                 types.sort();
                 types.dedup();
                 types
-            }
+            };
+            // CR 205.3m: "a creature type other than Wall" forbids the listed types.
+            types.retain(|t| !excluded.iter().any(|x| x.eq_ignore_ascii_case(t)));
+            types
         }
         // CR 105.1 + CR 105.4: A color choice is one of white, blue, black, red, or green.
         ChoiceType::Color { excluded } => ManaColor::ALL
