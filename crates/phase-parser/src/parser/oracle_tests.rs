@@ -44491,3 +44491,95 @@ fn damage_cant_be_prevented_is_a_static() {
         assert!(!json.contains("DamagePreventionDisabled"), "{name}: {json}");
     }
 }
+
+/// CR 118.3 + CR 602.2b: "Remove N <kind> counters from this <permanent> and
+/// sacrifice it:" pays the counters from and sacrifices the source itself
+/// (the Quests, the Expeditions, Goblin Bomb, Ominous Seas, Hellion Crucible).
+#[test]
+fn remove_counters_and_sacrifice_it_cost_binds_the_source() {
+    let cases: &[(&str, &str, &[&str])] = &[
+        (
+            r#"Quest for Ancient Secrets"#,
+            r#"Whenever a card is put into your graveyard from anywhere, you may put a quest counter on this enchantment.
+Remove five quest counters from this enchantment and sacrifice it: Target player shuffles their graveyard into their library."#,
+            &["Enchantment"],
+        ),
+        (
+            r#"Quest for Pure Flame"#,
+            r#"Whenever a source you control deals damage to an opponent, you may put a quest counter on this enchantment.
+Remove four quest counters from this enchantment and sacrifice it: If any source you control would deal damage to a permanent or player this turn, it deals double that damage to that permanent or player instead."#,
+            &["Enchantment"],
+        ),
+        (
+            r#"Quest for the Gemblades"#,
+            r#"Whenever a creature you control deals combat damage to a creature, you may put a quest counter on this enchantment.
+Remove a quest counter from this enchantment and sacrifice it: Put four +1/+1 counters on target creature."#,
+            &["Enchantment"],
+        ),
+        (
+            r#"Quest for the Gravelord"#,
+            r#"Whenever a creature dies, you may put a quest counter on this enchantment.
+Remove three quest counters from this enchantment and sacrifice it: Create a 5/5 black Zombie Giant creature token."#,
+            &["Enchantment"],
+        ),
+        (
+            r#"Quest for the Holy Relic"#,
+            r#"Whenever you cast a creature spell, you may put a quest counter on this enchantment.
+Remove five quest counters from this enchantment and sacrifice it: Search your library for an Equipment card, put it onto the battlefield, attach it to a creature you control, then shuffle."#,
+            &["Enchantment"],
+        ),
+        (
+            r#"Soul Stair Expedition"#,
+            r#"Landfall — Whenever a land you control enters, you may put a quest counter on this enchantment.
+Remove three quest counters from this enchantment and sacrifice it: Return up to two target creature cards from your graveyard to your hand."#,
+            &["Enchantment"],
+        ),
+        (
+            r#"Sunspring Expedition"#,
+            r#"Landfall — Whenever a land you control enters, you may put a quest counter on this enchantment.
+Remove three quest counters from this enchantment and sacrifice it: You gain 8 life."#,
+            &["Enchantment"],
+        ),
+        (
+            r#"Ior Ruin Expedition"#,
+            r#"Landfall — Whenever a land you control enters, you may put a quest counter on this enchantment.
+Remove three quest counters from this enchantment and sacrifice it: Draw two cards."#,
+            &["Enchantment"],
+        ),
+        (
+            r#"Goblin Bomb"#,
+            r#"At the beginning of your upkeep, you may flip a coin. If you win the flip, put a fuse counter on this enchantment. If you lose the flip, remove a fuse counter from this enchantment.
+Remove five fuse counters from this enchantment and sacrifice it: It deals 20 damage to target player or planeswalker."#,
+            &["Enchantment"],
+        ),
+        (
+            r#"Ominous Seas"#,
+            r#"Whenever you draw a card, put a foreshadow counter on this enchantment.
+Remove eight foreshadow counters from this enchantment: Create an 8/8 blue Kraken creature token.
+Cycling {2} ({2}, Discard this card: Draw a card.)"#,
+            &["Enchantment"],
+        ),
+        (
+            r#"Hellion Crucible"#,
+            r#"{T}: Add {C}.
+{1}{R}, {T}: Put a pressure counter on this land.
+{1}{R}, {T}, Remove two pressure counters from this land and sacrifice it: Create a 4/4 red Hellion creature token with haste. (It can attack and {T} as soon as it comes under your control.)"#,
+            &["Land"],
+        ),
+    ];
+    for (name, oracle, types) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let costs: Vec<String> = parsed
+            .abilities
+            .iter()
+            .filter(|a| a.kind == AbilityKind::Activated)
+            .map(|a| serde_json::to_string(&a.cost).unwrap())
+            .collect();
+        assert!(
+            costs.iter().any(|c| c.contains(r#""type":"RemoveCounter""#)
+                && (!c.contains(r#""type":"Sacrifice""#)
+                    || c.contains(r#""type":"Sacrifice","target":{"type":"SelfRef"}"#))),
+            "{name}: {costs:?}"
+        );
+    }
+}
