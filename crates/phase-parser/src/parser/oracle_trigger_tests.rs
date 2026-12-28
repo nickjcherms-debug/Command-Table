@@ -2656,6 +2656,31 @@ fn blocks_or_becomes_blocked_by_one_or_more_keeps_the_blocker_filter() {
     }
 }
 
+#[test]
+fn becomes_target_of_a_spell_keeps_the_spell_controller() {
+    // CR 115.1 + CR 603.2: verbatim Stormchaser Drake, Illuminator Virtuoso,
+    // Reality Smasher, Swarm Shambler, Tectonic Giant.
+    for (line, name, controller) in [
+        ("Whenever this creature becomes the target of a spell you control, draw a card.", "Stormchaser Drake", ControllerRef::You),
+        ("Whenever this creature becomes the target of a spell you control, it connives.", "Illuminator Virtuoso", ControllerRef::You),
+        ("Whenever this creature becomes the target of a spell an opponent controls, counter that spell unless its controller discards a card.", "Reality Smasher", ControllerRef::Opponent),
+        ("Whenever a creature you control with a +1/+1 counter on it becomes the target of a spell an opponent controls, create a 1/1 green Insect creature token.", "Swarm Shambler", ControllerRef::Opponent),
+    ] {
+        let def = parse_trigger_line(line, name);
+        assert_eq!(def.mode, TriggerMode::BecomesTarget, "{name}");
+        assert_eq!(
+            def.valid_source,
+            Some(TargetFilter::And {
+                filters: vec![
+                    TargetFilter::StackSpell,
+                    TargetFilter::Typed(TypedFilter::default().controller(controller)),
+                ],
+            }),
+            "{name}: spell controller dropped"
+        );
+    }
+}
+
 fn blocking_source_beyond_first_expr() -> QuantityExpr {
     let count_minus_one = QuantityExpr::Offset {
         inner: Box::new(QuantityExpr::Ref {

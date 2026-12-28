@@ -19525,12 +19525,18 @@ fn try_parse_event(
             SimpleEvent::BecomesTargetSpell { qualifier } => {
                 def.mode = TriggerMode::BecomesTarget;
                 set_trigger_subject(&mut def, subject);
-                def.valid_source = Some(if let Some(extra_filter) = qualifier {
-                    TargetFilter::And {
-                        filters: vec![TargetFilter::StackSpell, extra_filter],
-                    }
-                } else {
+                // CR 115.1: "a spell you control" / "a spell an opponent controls"
+                // restricts the targeting spell's controller.
+                let controller = parse_target_source_controller(remaining).map(|controller| {
+                    TargetFilter::Typed(TypedFilter::default().controller(controller))
+                });
+                let mut filters = vec![TargetFilter::StackSpell];
+                filters.extend(qualifier);
+                filters.extend(controller);
+                def.valid_source = Some(if filters.len() == 1 {
                     TargetFilter::StackSpell
+                } else {
+                    TargetFilter::And { filters }
                 });
             }
             // CR 702.165a + CR 115.1: the targeting source must be a Backup

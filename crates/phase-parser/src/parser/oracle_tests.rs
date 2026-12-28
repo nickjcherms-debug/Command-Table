@@ -44302,3 +44302,34 @@ fn card_name_choice_keeps_its_printed_characteristic() {
     .unwrap();
     assert!(json.contains(r#""choice_type":"CardName""#), "{json}");
 }
+
+/// Listed as dropping a qualifier, these parse it today (verbatim Oracle text):
+/// CR 701.20a — the revealed cards keep their colour or card type, and the
+/// follow-up counts the cards revealed this way.
+#[test]
+fn listed_qualifiers_that_parse_today_batch_b() {
+    let cases: &[(&str, &str, &[&str], &str)] = &[
+        ("Scent of Brine", "Reveal any number of blue cards in your hand. Counter target spell unless its controller pays {1} for each card revealed this way.", &["Instant"], r#""color":"Blue""#),
+        ("Scent of Cinder", "Reveal any number of red cards in your hand. Scent of Cinder deals X damage to any target, where X is the number of cards revealed this way.", &["Sorcery"], r#""color":"Red""#),
+        ("Scent of Ivy", "Reveal any number of green cards in your hand. Target creature gets +X/+X until end of turn, where X is the number of cards revealed this way.", &["Instant"], r#""color":"Green""#),
+        ("Scent of Jasmine", "Reveal any number of white cards in your hand. You gain 2 life for each card revealed this way.", &["Instant"], r#""color":"White""#),
+        ("Scent of Nightshade", "Reveal any number of black cards in your hand. Target creature gets -X/-X until end of turn, where X is the number of cards revealed this way.", &["Instant"], r#""color":"Black""#),
+        ("Jasmine Seer", "{2}{W}, {T}: Reveal any number of white cards in your hand. You gain 2 life for each card revealed this way.", &["Creature"], r#""color":"White""#),
+        ("Nightshade Seer", "{2}{B}, {T}: Reveal any number of black cards in your hand. Target creature gets -X/-X until end of turn, where X is the number of cards revealed this way.", &["Creature"], r#""color":"Black""#),
+        ("Metalworker", "{T}: Reveal any number of artifact cards in your hand. Add {C}{C} for each card revealed this way.", &["Artifact", "Creature"], r#""card_filter":{"type":"Typed","type_filters":["Artifact"]"#),
+    ];
+    for (name, oracle, types, needle) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json = serde_json::to_string(&parsed.abilities).unwrap();
+        assert!(json.contains(needle), "{name}: {json}");
+        assert!(
+            json.contains(r#""cardinality":"AnyNumber""#),
+            "{name}: {json}"
+        );
+        assert!(
+            json.contains("FilteredTrackedSetSize"),
+            "{name}: count lost: {json}"
+        );
+        assert!(!json.contains("Unimplemented"), "{name}: {json}");
+    }
+}
