@@ -31,6 +31,21 @@ create table if not exists public.members (
 );
 alter table public.members enable row level security;
 
+-- Profile: how a member shows on their own player bar. The avatar is card art
+-- (by card name: a curated pick or any card) or an image the member uploaded
+-- to the avatars bucket, at a path under their own user id. Written only
+-- through set_profile(), which validates the combination.
+alter table public.members add column if not exists avatar_kind text
+  check (avatar_kind in ('card', 'upload'));
+alter table public.members add column if not exists avatar_card_name text
+  check (char_length(avatar_card_name) between 1 and 200);
+alter table public.members add column if not exists avatar_path text
+  check (char_length(avatar_path) between 1 and 200);
+alter table public.members add column if not exists seat_color text
+  check (seat_color ~ '^#[0-9a-f]{6}$');
+alter table public.members add column if not exists region text
+  check (char_length(region) between 1 and 60);
+
 create table if not exists public.invites (
   email       text        primary key check (email = lower(email)),
   role        text        not null default 'player' check (role in ('owner', 'admin', 'player')),
@@ -214,6 +229,48 @@ begin
 end;
 $$;
 
+-- The caller's own profile, replaced as a whole. A null avatar kind means
+-- "no avatar of my own" (the game assigns one); a null colour or region clears it.
+create or replace function public.set_profile(
+  p_display_name text,
+  p_avatar_kind text,
+  p_avatar_card_name text,
+  p_avatar_path text,
+  p_seat_color text,
+  p_region text
+)
+returns void language plpgsql security definer set search_path = '' as $$
+declare
+  v_card  text := nullif(trim(coalesce(p_avatar_card_name, '')), '');
+  v_path  text := nullif(trim(coalesce(p_avatar_path, '')), '');
+  v_color text := nullif(lower(trim(coalesce(p_seat_color, ''))), '');
+begin
+  if not public.is_active_member() then raise exception 'forbidden'; end if;
+  if char_length(trim(coalesce(p_display_name, ''))) = 0 then raise exception 'invalid_name'; end if;
+  if p_avatar_kind is not null and p_avatar_kind not in ('card', 'upload') then
+    raise exception 'invalid_avatar';
+  end if;
+  if p_avatar_kind = 'card' and (v_card is null or char_length(v_card) > 200) then
+    raise exception 'invalid_avatar';
+  end if;
+  -- An uploaded avatar must be one of the caller's own files.
+  if p_avatar_kind = 'upload' and (
+    v_path is null or char_length(v_path) > 200 or split_part(v_path, '/', 1) <> auth.uid()::text
+  ) then
+    raise exception 'invalid_avatar';
+  end if;
+  if v_color is not null and v_color !~ '^#[0-9a-f]{6}$' then raise exception 'invalid_color'; end if;
+  update public.members set
+    display_name     = left(trim(p_display_name), 40),
+    avatar_kind      = p_avatar_kind,
+    avatar_card_name = case when p_avatar_kind = 'card' then v_card end,
+    avatar_path      = case when p_avatar_kind = 'upload' then v_path end,
+    seat_color       = v_color,
+    region           = nullif(left(trim(coalesce(p_region, '')), 60), '')
+  where user_id = auth.uid();
+end;
+$$;
+
 create or replace function public.touch_last_seen()
 returns void language sql security definer set search_path = '' as $$
   update public.members set last_seen_at = now()
@@ -335,6 +392,42 @@ begin
   end if;
 end $$;
 
+-- ----------------------------------------------------------------- avatars --
+
+-- Uploaded avatars: public-read images (the bar loads them by URL), at most
+-- 512 KB, PNG/JPEG/WebP. A member writes only inside a folder named for
+-- their own user id. Skipped where there is no Storage schema (plain Postgres
+-- in CI).
+do $$
+begin
+  if to_regclass('storage.buckets') is not null then
+    insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+    values ('avatars', 'avatars', true, 524288, array['image/png', 'image/jpeg', 'image/webp'])
+    on conflict (id) do update set
+      public = excluded.public,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+    execute 'drop policy if exists avatars_own_read on storage.objects';
+    execute $p$create policy avatars_own_read on storage.objects
+      for select to authenticated
+      using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text)$p$;
+    execute 'drop policy if exists avatars_own_insert on storage.objects';
+    execute $p$create policy avatars_own_insert on storage.objects
+      for insert to authenticated
+      with check (bucket_id = 'avatars' and public.is_active_member()
+        and (storage.foldername(name))[1] = auth.uid()::text)$p$;
+    execute 'drop policy if exists avatars_own_update on storage.objects';
+    execute $p$create policy avatars_own_update on storage.objects
+      for update to authenticated
+      using (bucket_id = 'avatars' and public.is_active_member()
+        and (storage.foldername(name))[1] = auth.uid()::text)$p$;
+    execute 'drop policy if exists avatars_own_delete on storage.objects';
+    execute $p$create policy avatars_own_delete on storage.objects
+      for delete to authenticated
+      using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text)$p$;
+  end if;
+end $$;
+
 -- --------------------------------------------------- existing sync tables --
 
 -- Cloud backups also require an active membership.
@@ -361,6 +454,7 @@ begin
     'public.admin_invite(text, text)', 'public.admin_cancel_invite(text)',
     'public.admin_set_status(uuid, text)', 'public.admin_set_role(uuid, text)',
     'public.admin_revoke(uuid)', 'public.set_display_name(text)', 'public.touch_last_seen()',
+    'public.set_profile(text, text, text, text, text, text)',
     'public.friend_request(uuid)', 'public.friend_accept(uuid)', 'public.friend_remove(uuid)',
     'public.record_match(text, text, text, text[], text, timestamptz)', 'public.member_directory()'
   ] loop

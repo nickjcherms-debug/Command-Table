@@ -645,5 +645,34 @@
         "description": "Pula jako siatka kart, talia w szufladzie na dole."
       }
     }
+  },
+  "profile": {
+    "edit": "Edytuj profil",
+    "title": "Twój profil",
+    "subtitle": "Jak wyglądasz na własnym pasku gracza.",
+    "displayName": "Wyświetlana nazwa",
+    "avatar": "Awatar",
+    "avatarDefault": "Domyślny gry",
+    "avatarCurated": "Grafika karty",
+    "avatarSearch": "Dowolna karta",
+    "avatarUpload": "Prześlij",
+    "avatarDefaultHint": "Gra wybiera dla ciebie awatar w każdej partii.",
+    "searchPlaceholder": "Szukaj nazw kart",
+    "searchNoResults": "Brak pasujących kart.",
+    "chosenCard": "Wybrano: {{name}}",
+    "uploadChoose": "Wybierz obraz",
+    "uploadHint": "PNG, JPEG lub WebP, do 512 KB.",
+    "uploadErrorType": "Ten plik nie jest obrazem PNG, JPEG ani WebP.",
+    "uploadErrorSize": "Ten obraz przekracza 512 KB.",
+    "seatColor": "Kolor miejsca",
+    "seatColorDefault": "Domyślny miejsca",
+    "seatColorCustom": "Własny",
+    "region": "Region",
+    "regionPlaceholder": "Miasto lub okolica",
+    "regionHint": "Opcjonalnie. Do szukania gier papierowych w pobliżu.",
+    "save": "Zapisz",
+    "saving": "Zapisywanie…",
+    "cancel": "Anuluj",
+    "saveError": "Nie udało się zapisać profilu: {{message}}"
   }
 }

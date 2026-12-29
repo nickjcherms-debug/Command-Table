@@ -645,5 +645,34 @@
         "description": "La reserva como cuadrícula de cartas, con el mazo en un cajón inferior."
       }
     }
+  },
+  "profile": {
+    "edit": "Editar perfil",
+    "title": "Tu perfil",
+    "subtitle": "Cómo apareces en tu propia barra de jugador.",
+    "displayName": "Nombre visible",
+    "avatar": "Avatar",
+    "avatarDefault": "Predeterminado del juego",
+    "avatarCurated": "Arte de carta",
+    "avatarSearch": "Cualquier carta",
+    "avatarUpload": "Subir",
+    "avatarDefaultHint": "El juego elige un avatar para ti en cada partida.",
+    "searchPlaceholder": "Buscar nombres de cartas",
+    "searchNoResults": "Ninguna carta coincide.",
+    "chosenCard": "Elegida: {{name}}",
+    "uploadChoose": "Elegir imagen",
+    "uploadHint": "PNG, JPEG o WebP, hasta 512 KB.",
+    "uploadErrorType": "Ese archivo no es una imagen PNG, JPEG o WebP.",
+    "uploadErrorSize": "Esa imagen supera los 512 KB.",
+    "seatColor": "Color del asiento",
+    "seatColorDefault": "Predeterminado del asiento",
+    "seatColorCustom": "Personalizado",
+    "region": "Región",
+    "regionPlaceholder": "Ciudad o zona",
+    "regionHint": "Opcional. Para encontrar partidas en papel cerca de ti.",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "cancel": "Cancelar",
+    "saveError": "No se pudo guardar tu perfil: {{message}}"
   }
 }

@@ -645,5 +645,34 @@
         "description": "The Pool as a card grid, with the Deck in a drawer along the bottom."
       }
     }
+  },
+  "profile": {
+    "edit": "Edit profile",
+    "title": "Your profile",
+    "subtitle": "How you show on your own player bar.",
+    "displayName": "Display name",
+    "avatar": "Avatar",
+    "avatarDefault": "Game default",
+    "avatarCurated": "Card art",
+    "avatarSearch": "Any card",
+    "avatarUpload": "Upload",
+    "avatarDefaultHint": "The game picks an avatar for you each match.",
+    "searchPlaceholder": "Search card names",
+    "searchNoResults": "No cards match.",
+    "chosenCard": "Chosen: {{name}}",
+    "uploadChoose": "Choose image",
+    "uploadHint": "PNG, JPEG or WebP, up to 512 KB.",
+    "uploadErrorType": "That file isn't a PNG, JPEG or WebP image.",
+    "uploadErrorSize": "That image is larger than 512 KB.",
+    "seatColor": "Seat color",
+    "seatColorDefault": "Seat default",
+    "seatColorCustom": "Custom",
+    "region": "Region",
+    "regionPlaceholder": "City or area",
+    "regionHint": "Optional. For finding paper games near you.",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "saveError": "Couldn't save your profile: {{message}}"
   }
 }

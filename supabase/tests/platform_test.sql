@@ -79,4 +79,29 @@ do $$ begin
   assert (select count(*) from public.friendships) + (select count(*) from public.match_history) = 0, 'revoke cascades';
   assert not exists (select 1 from public.invites where email = 'friend@x.com'), 'revoke clears the invite';
 end $$;
+-- Profiles: the stranger (…9) is an active player.
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000009';
+select public.set_profile('  Stranger  ', 'card', ' Llanowar Elves ', 'ignored', '#22D3EE', ' Ohio ');
+do $$ begin
+  assert (select display_name || '|' || avatar_kind || '|' || avatar_card_name || '|' || coalesce(avatar_path, '-') || '|' || seat_color || '|' || region
+          from public.members) = 'Stranger|card|Llanowar Elves|-|#22d3ee|Ohio', 'card profile saved, trimmed and lowercased';
+end $$;
+select public.set_profile('Stranger', 'upload', null, '00000000-0000-0000-0000-000000000009/a.png', null, '');
+do $$ begin
+  assert (select avatar_kind || '|' || avatar_path || '|' || coalesce(avatar_card_name, '-') || '|' || coalesce(seat_color, '-') || '|' || coalesce(region, '-')
+          from public.members) = 'upload|00000000-0000-0000-0000-000000000009/a.png|-|-|-', 'upload profile saved; colour and region cleared';
+  assert pg_temp.fails($q$select public.set_profile('Stranger', 'upload', null, '00000000-0000-0000-0000-000000000001/a.png', null, null)$q$), 'cannot use another member''s upload';
+  assert pg_temp.fails($q$select public.set_profile('Stranger', 'card', '  ', null, null, null)$q$), 'card avatar needs a name';
+  assert pg_temp.fails($q$select public.set_profile('Stranger', 'gif', null, null, null, null)$q$), 'unknown avatar kind';
+  assert pg_temp.fails($q$select public.set_profile('Stranger', null, null, null, 'red', null)$q$), 'colour must be #rrggbb';
+  assert pg_temp.fails($q$select public.set_profile('   ', null, null, null, null, null)$q$), 'name required';
+  assert pg_temp.fails($q$update public.members set seat_color = '#000000'$q$), 'no direct writes';
+end $$;
+select public.set_profile('Stranger', null, null, null, null, null);
+do $$ begin
+  assert (select avatar_kind is null and avatar_path is null from public.members), 'avatar cleared';
+end $$;
+reset role;
+
 \echo platform tests passed

@@ -645,5 +645,34 @@
         "description": "Der Kartenpool als Kartenraster, das Deck in einer Schublade unten."
       }
     }
+  },
+  "profile": {
+    "edit": "Profil bearbeiten",
+    "title": "Dein Profil",
+    "subtitle": "So erscheinst du in deiner eigenen Spielerleiste.",
+    "displayName": "Anzeigename",
+    "avatar": "Avatar",
+    "avatarDefault": "Spielstandard",
+    "avatarCurated": "Kartenbild",
+    "avatarSearch": "Beliebige Karte",
+    "avatarUpload": "Hochladen",
+    "avatarDefaultHint": "Das Spiel wählt in jeder Partie einen Avatar für dich.",
+    "searchPlaceholder": "Kartennamen suchen",
+    "searchNoResults": "Keine passenden Karten.",
+    "chosenCard": "Gewählt: {{name}}",
+    "uploadChoose": "Bild wählen",
+    "uploadHint": "PNG, JPEG oder WebP, bis 512 KB.",
+    "uploadErrorType": "Diese Datei ist kein PNG-, JPEG- oder WebP-Bild.",
+    "uploadErrorSize": "Dieses Bild ist größer als 512 KB.",
+    "seatColor": "Platzfarbe",
+    "seatColorDefault": "Platzstandard",
+    "seatColorCustom": "Eigene",
+    "region": "Region",
+    "regionPlaceholder": "Stadt oder Gegend",
+    "regionHint": "Optional. Um Papierspiele in deiner Nähe zu finden.",
+    "save": "Speichern",
+    "saving": "Speichern…",
+    "cancel": "Abbrechen",
+    "saveError": "Profil konnte nicht gespeichert werden: {{message}}"
   }
 }

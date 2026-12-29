@@ -39,6 +39,13 @@ export const TURTLE_TEAMUP_SURVIVOR_IDENTITIES: readonly AvatarIdentity[] = [
   { name: "Michelangelo", cardName: "Michelangelo, Improviser" },
 ];
 
+/** Card art a member can pick as their avatar without searching: the
+ *  planeswalker roster the game assigns from, then the Turtle survivors. */
+export const CURATED_AVATAR_CARDS: readonly string[] = [
+  ...PLANESWALKER_IDENTITIES.map((id) => id.cardName),
+  ...TURTLE_TEAMUP_SURVIVOR_IDENTITIES.map((id) => id.cardName),
+];
+
 export interface PlayerAvatar {
   name: string;
   cardName: string;
