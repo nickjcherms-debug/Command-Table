@@ -46606,11 +46606,12 @@ fn return_n_cards_count_prefix_boundaries() {
 }
 
 /// The exact-count helper must keep the unbounded "any number of" count it
-/// shares with `strip_leading_quantifier` (Eerie Ultimatum).
+/// shares with `strip_leading_quantifier`. ("With different names" is a chosen
+/// set of its own: `chosen_set_revision_eerie`.)
 #[test]
 fn return_any_number_of_cards_keeps_its_unbounded_count() {
     let def = crate::parser::oracle_effect::parse_effect_chain(
-        "return any number of permanent cards with different names from your graveyard to the battlefield",
+        "return any number of permanent cards from your graveyard to the battlefield",
         crate::types::ability::AbilityKind::Spell,
     );
     assert_eq!(

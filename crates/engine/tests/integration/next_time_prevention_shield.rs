@@ -487,7 +487,7 @@ fn damage_from_another_source_leaves_the_shield() {
     assert_eq!(lives(&runner), [17, 18, 18]);
 }
 
-/// CR 611.2a: "all damage ... this turn" is not used up.
+/// CR 611.2a: "all damage ... this turn" from the chosen source is not used up.
 #[test]
 fn pay_no_heed_prevents_every_hit() {
     let mut scenario = board();
@@ -496,8 +496,8 @@ fn pay_no_heed_prevents_every_hit() {
         .id();
     let source = pyrohemia(&mut scenario, P1);
     let mut runner = scenario.build();
-    runner.cast(spell).commit();
-    resolve_top(&mut runner);
+    // CR 609.7a: the source is chosen as the spell resolves.
+    cast_shield(&mut runner, spell, source);
     assert_quiet(&runner);
 
     for _ in 0..2 {

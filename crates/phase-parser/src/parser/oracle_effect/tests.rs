@@ -20065,8 +20065,6 @@ fn parser_turn_face_up_targeted_forms_are_stack_timed() {
 /// CR 115.1a + CR 115.1d + CR 115.10a + CR 608.2d: described untargeted
 /// turn-face-up clauses are Resolution-timed (Bustle spell, Ugin's Mastery
 /// emitted triggered body, Zimone).
-/// Ugin's attack trigger head remains unsupported (`TriggerMode::Unknown`);
-/// only its emitted body's timing/filter is asserted here.
 #[test]
 fn parser_turn_face_up_described_forms_are_resolution_timed() {
     let bustle = parse_oracle_text(BUSTLE_ORACLE, "Bustle", &[], &["Sorcery".to_string()], &[]);
@@ -20123,10 +20121,15 @@ fn parser_turn_face_up_described_forms_are_resolution_timed() {
             })
         })
         .expect("reach: the emitted TurnFaceUp body lives on a parsed trigger");
+    // CR 508.1a + CR 603.2c: the total-power threshold is part of the event.
+    assert_eq!(ugin_turn_trigger.mode, TriggerMode::YouAttack);
     assert!(
-        matches!(ugin_turn_trigger.mode, TriggerMode::Unknown(_)),
-        "Ugin's Mastery attack trigger head remains an honest unsupported parse disposition, got {:?}",
-        ugin_turn_trigger.mode
+        matches!(
+            ugin_turn_trigger.condition,
+            Some(TriggerCondition::EventTime { .. })
+        ),
+        "the total-power threshold must gate the trigger, got {:?}",
+        ugin_turn_trigger.condition
     );
 
     let zimone = parse_oracle_text(
