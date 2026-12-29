@@ -135,8 +135,12 @@ pub fn resolve(
                     // (CR 609.7a) — fall through with no source filter rather
                     // than wedging on an empty prompt.
                     if !options.is_empty() {
+                        // CR 608.2c: the chain walker queues the later instructions
+                        // behind this prompt itself.
+                        let mut parked = ability.clone();
+                        parked.sub_ability = None;
                         state.park_ability_continuation(PendingContinuation::new(
-                            Box::new(ability.clone()),
+                            Box::new(parked),
                             state,
                         ));
                         state.set_waiting_for(WaitingFor::DamageSourceChoice {

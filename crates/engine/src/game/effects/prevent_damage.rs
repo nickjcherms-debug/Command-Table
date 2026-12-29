@@ -636,8 +636,19 @@ pub fn resolve(
                 let options =
                     choose_damage_source::damage_source_options(state, ability, &prompt_filter);
                 if !options.is_empty() {
+                    let mut parked = ability.clone();
+                    // CR 608.2c: the chain walker queues a later instruction behind
+                    // this prompt itself ("You gain 3 life", Healing Grace), so the
+                    // parked shield keeps only a rider it installs.
+                    if parked
+                        .sub_ability
+                        .as_ref()
+                        .is_some_and(|sub| sub.sub_link != SubAbilityLink::ContinuationStep)
+                    {
+                        parked.sub_ability = None;
+                    }
                     state.park_ability_continuation(PendingContinuation::new(
-                        Box::new(ability.clone()),
+                        Box::new(parked),
                         state,
                     ));
                     state.set_waiting_for(WaitingFor::DamageSourceChoice {
