@@ -45484,3 +45484,23 @@ fn ordeal_counter_threshold_reads_the_triggering_creature() {
         );
     }
 }
+
+/// CR 608.2k: in "Whenever you cast a spell that targets this creature, …", a
+/// bare "it" in the body names this creature — the condition's own object —
+/// never the cast spell (Heroic: Fabled Hero, Sage of Hours, Favored Hoplite).
+#[test]
+fn heroic_it_names_the_targeted_creature_not_the_spell() {
+    for (name, text) in [
+        ("Fabled Hero", "Double strike\nHeroic — Whenever you cast a spell that targets this creature, put a +1/+1 counter on it."),
+        ("Sage of Hours", "Heroic — Whenever you cast a spell that targets this creature, put a +1/+1 counter on it."),
+        ("Favored Hoplite", "Heroic — Whenever you cast a spell that targets this creature, put a +1/+1 counter on this creature and prevent all damage that would be dealt to it this turn."),
+    ] {
+        let parsed = parse(text, name, &[], &["Creature"], &["Human"]);
+        let json = serde_json::to_string(&parsed.triggers).unwrap();
+        assert!(
+            !json.contains("TriggeringSource"),
+            "{name}: \"it\" must not name the cast spell: {json}"
+        );
+        assert!(json.contains(r#""type":"SelfRef""#), "{name}: {json}");
+    }
+}

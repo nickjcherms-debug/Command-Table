@@ -16025,6 +16025,14 @@ fn trigger_object_pronoun_ref_for_condition(
     .parse(after_keyword)
     .is_ok();
     if is_spell_cast_trigger {
+        // CR 608.2k: "a spell that targets this creature" ends on the source,
+        // so a bare "it" in the body names this creature (Heroic: "put a
+        // +1/+1 counter on it"), not the cast spell.
+        if nom_primitives::scan_at_word_boundaries(after_keyword, parse_spell_targets_self_tail)
+            .is_some()
+        {
+            return Some((TargetFilter::SelfRef, ObjectPronounRole::SubjectAndObject));
+        }
         return Some((
             TargetFilter::TriggeringSource,
             ObjectPronounRole::SubjectAndObject,
@@ -16099,6 +16107,22 @@ fn trigger_object_pronoun_ref_for_condition(
     }
 
     None
+}
+
+/// CR 115.1 + CR 608.2k: a cast spell's terminal "that targets [only] this
+/// creature/permanent" clause — the condition's last object is the source.
+fn parse_spell_targets_self_tail(input: &str) -> OracleResult<'_, ()> {
+    value(
+        (),
+        (
+            tag("that targets "),
+            opt(tag("only ")),
+            alt((tag("~"), tag("this creature"), tag("this permanent"))),
+            opt(tag(",")),
+            eof,
+        ),
+    )
+    .parse(input)
 }
 
 /// CR 509.3a: a terminal intransitive "blocks" ("~ blocks", "~ attacks or
