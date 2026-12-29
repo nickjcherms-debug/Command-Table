@@ -749,7 +749,6 @@ face = [
   { key = "gilt-leaf winnower", class = "dropped_qualifier", clauses = ["When this creature enters, you may destroy target non-Elf creature whose power and toughness aren't equal."] },
   { key = "gimli's reckless might", class = "wrong_player", clauses = ["Formidable — Whenever you attack, if creatures you control have total power 8 or greater, target attacking creature you control fights up to one target creature you don't control."] },
   { key = "glamer spinners", class = "target_wrong", clauses = ["When this creature enters, attach all Auras enchanting target permanent to another permanent with the same controller."] },
-  { key = "gleam of authority", class = "wrong_object", clauses = ["Enchanted creature gets +1/+1 for each +1/+1 counter on other creatures you control."] },
   { key = "gleemax", class = "missing_effect", clauses = ["You choose all targets for all spells and abilities."] },
   { key = "gliding licid", class = "missing_effect", clauses = ["{U}, {T}: This creature loses this ability and becomes an Aura enchantment with enchant creature."] },
   { key = "glimpse of tomorrow", class = "wrong_count", clauses = ["then put the rest on the bottom of your library in a random order."] },
