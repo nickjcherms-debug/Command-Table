@@ -645,5 +645,34 @@
         "description": "Il pool come griglia di carte, il mazzo in un cassetto in basso."
       }
     }
+  },
+  "profile": {
+    "edit": "Modifica profilo",
+    "title": "Il tuo profilo",
+    "subtitle": "Come appari nella tua barra del giocatore.",
+    "displayName": "Nome visualizzato",
+    "avatar": "Avatar",
+    "avatarDefault": "Predefinito del gioco",
+    "avatarCurated": "Illustrazione",
+    "avatarSearch": "Qualsiasi carta",
+    "avatarUpload": "Carica",
+    "avatarDefaultHint": "Il gioco sceglie un avatar per te a ogni partita.",
+    "searchPlaceholder": "Cerca nomi di carte",
+    "searchNoResults": "Nessuna carta corrisponde.",
+    "chosenCard": "Scelta: {{name}}",
+    "uploadChoose": "Scegli immagine",
+    "uploadHint": "PNG, JPEG o WebP, fino a 512 KB.",
+    "uploadErrorType": "Il file non è un'immagine PNG, JPEG o WebP.",
+    "uploadErrorSize": "L'immagine supera i 512 KB.",
+    "seatColor": "Colore del posto",
+    "seatColorDefault": "Predefinito del posto",
+    "seatColorCustom": "Personalizzato",
+    "region": "Regione",
+    "regionPlaceholder": "Città o zona",
+    "regionHint": "Facoltativo. Per trovare partite cartacee vicino a te.",
+    "save": "Salva",
+    "saving": "Salvataggio…",
+    "cancel": "Annulla",
+    "saveError": "Impossibile salvare il profilo: {{message}}"
   }
 }

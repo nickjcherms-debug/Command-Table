@@ -645,5 +645,34 @@
         "description": "Le pool en grille de cartes, le deck dans un tiroir en bas."
       }
     }
+  },
+  "profile": {
+    "edit": "Modifier le profil",
+    "title": "Votre profil",
+    "subtitle": "Votre apparence sur votre propre barre de joueur.",
+    "displayName": "Nom affiché",
+    "avatar": "Avatar",
+    "avatarDefault": "Par défaut du jeu",
+    "avatarCurated": "Illustration de carte",
+    "avatarSearch": "N'importe quelle carte",
+    "avatarUpload": "Importer",
+    "avatarDefaultHint": "Le jeu vous attribue un avatar à chaque partie.",
+    "searchPlaceholder": "Rechercher un nom de carte",
+    "searchNoResults": "Aucune carte ne correspond.",
+    "chosenCard": "Choisie : {{name}}",
+    "uploadChoose": "Choisir une image",
+    "uploadHint": "PNG, JPEG ou WebP, 512 Ko maximum.",
+    "uploadErrorType": "Ce fichier n'est pas une image PNG, JPEG ou WebP.",
+    "uploadErrorSize": "Cette image dépasse 512 Ko.",
+    "seatColor": "Couleur de siège",
+    "seatColorDefault": "Par défaut du siège",
+    "seatColorCustom": "Personnalisée",
+    "region": "Région",
+    "regionPlaceholder": "Ville ou secteur",
+    "regionHint": "Facultatif. Pour trouver des parties papier près de chez vous.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "cancel": "Annuler",
+    "saveError": "Impossible d'enregistrer votre profil : {{message}}"
   }
 }

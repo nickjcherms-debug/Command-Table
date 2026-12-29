@@ -645,5 +645,34 @@
         "description": "プールをカードのグリッドで表示し、デッキは下部のドロワーに表示します。"
       }
     }
+  },
+  "profile": {
+    "edit": "プロフィールを編集",
+    "title": "プロフィール",
+    "subtitle": "自分のプレイヤーバーでの表示。",
+    "displayName": "表示名",
+    "avatar": "アバター",
+    "avatarDefault": "ゲームの既定",
+    "avatarCurated": "カードアート",
+    "avatarSearch": "任意のカード",
+    "avatarUpload": "アップロード",
+    "avatarDefaultHint": "対戦ごとにゲームがアバターを選びます。",
+    "searchPlaceholder": "カード名を検索",
+    "searchNoResults": "一致するカードはありません。",
+    "chosenCard": "選択中: {{name}}",
+    "uploadChoose": "画像を選択",
+    "uploadHint": "PNG、JPEG、WebP（512 KBまで）。",
+    "uploadErrorType": "PNG、JPEG、WebP画像ではありません。",
+    "uploadErrorSize": "画像が512 KBを超えています。",
+    "seatColor": "席の色",
+    "seatColorDefault": "席の既定",
+    "seatColorCustom": "カスタム",
+    "region": "地域",
+    "regionPlaceholder": "市区町村や地域",
+    "regionHint": "任意。近くの紙のゲームを探すために使います。",
+    "save": "保存",
+    "saving": "保存中…",
+    "cancel": "キャンセル",
+    "saveError": "プロフィールを保存できませんでした: {{message}}"
   }
 }

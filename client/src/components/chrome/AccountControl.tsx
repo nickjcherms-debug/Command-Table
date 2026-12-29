@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 import { menuButtonClass } from "../menu/buttonStyles";
 import { GoogleIcon } from "../ui/ProviderIcons";
 import { useCloudSyncStore } from "../../stores/cloudSyncStore";
+import { useMemberStore } from "../../stores/memberStore";
+import { ProfileDialog } from "./ProfileDialog";
 import { isSupabaseConfigured } from "../../services/cloudSync/supabaseClient";
 
 // Heroicons-solid cloud path — visually centered in the 24-unit viewBox (Y
@@ -120,7 +122,10 @@ export function AccountControl() {
   const syncNow = useCloudSyncStore((s) => s.syncNow);
   const resolveConflict = useCloudSyncStore((s) => s.resolveConflict);
   const [open, setOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const member = useMemberStore((s) => (s.status === "member" ? s.member : null));
   const ref = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -206,6 +211,7 @@ export function AccountControl() {
   return (
     <div ref={ref} className="relative">
       <motion.button
+        ref={buttonRef}
         className={menuButtonClass({
           tone: "neutral",
           size: "chrome",
@@ -282,6 +288,18 @@ export function AccountControl() {
                   {t("sync.signedInAs", { name: identity.label })}
                 </span>
               </div>
+
+              {member && (
+                <button
+                  className={POPOVER_BTN}
+                  onClick={() => {
+                    setOpen(false);
+                    setProfileOpen(true);
+                  }}
+                >
+                  {t("profile.edit")}
+                </button>
+              )}
 
               {conflict ? (
                 <div className="flex flex-col gap-2 rounded-[12px] border border-amber-400/30 bg-amber-400/10 p-2.5">
@@ -367,6 +385,9 @@ export function AccountControl() {
             </div>
           )}
         </div>
+      )}
+      {profileOpen && member && (
+        <ProfileDialog member={member} onClose={() => setProfileOpen(false)} returnFocusRef={buttonRef} />
       )}
     </div>
   );

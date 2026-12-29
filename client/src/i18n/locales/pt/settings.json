@@ -645,5 +645,34 @@
         "description": "A reserva como grade de cartas, com o deck numa gaveta embaixo."
       }
     }
+  },
+  "profile": {
+    "edit": "Editar perfil",
+    "title": "Seu perfil",
+    "subtitle": "Como você aparece na sua própria barra de jogador.",
+    "displayName": "Nome de exibição",
+    "avatar": "Avatar",
+    "avatarDefault": "Padrão do jogo",
+    "avatarCurated": "Arte de carta",
+    "avatarSearch": "Qualquer carta",
+    "avatarUpload": "Enviar",
+    "avatarDefaultHint": "O jogo escolhe um avatar para você em cada partida.",
+    "searchPlaceholder": "Buscar nomes de cartas",
+    "searchNoResults": "Nenhuma carta corresponde.",
+    "chosenCard": "Escolhida: {{name}}",
+    "uploadChoose": "Escolher imagem",
+    "uploadHint": "PNG, JPEG ou WebP, até 512 KB.",
+    "uploadErrorType": "Esse arquivo não é uma imagem PNG, JPEG ou WebP.",
+    "uploadErrorSize": "Essa imagem tem mais de 512 KB.",
+    "seatColor": "Cor do assento",
+    "seatColorDefault": "Padrão do assento",
+    "seatColorCustom": "Personalizada",
+    "region": "Região",
+    "regionPlaceholder": "Cidade ou área",
+    "regionHint": "Opcional. Para encontrar partidas de papel perto de você.",
+    "save": "Salvar",
+    "saving": "Salvando…",
+    "cancel": "Cancelar",
+    "saveError": "Não foi possível salvar seu perfil: {{message}}"
   }
 }

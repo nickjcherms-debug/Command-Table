@@ -645,5 +645,34 @@
         "description": "牌池以卡牌网格显示，套牌位于底部抽屉中。"
       }
     }
+  },
+  "profile": {
+    "edit": "编辑个人资料",
+    "title": "你的个人资料",
+    "subtitle": "你在自己的玩家栏上的显示方式。",
+    "displayName": "显示名称",
+    "avatar": "头像",
+    "avatarDefault": "游戏默认",
+    "avatarCurated": "卡牌插画",
+    "avatarSearch": "任意卡牌",
+    "avatarUpload": "上传",
+    "avatarDefaultHint": "游戏会在每局为你选择一个头像。",
+    "searchPlaceholder": "搜索卡牌名称",
+    "searchNoResults": "没有匹配的卡牌。",
+    "chosenCard": "已选择：{{name}}",
+    "uploadChoose": "选择图片",
+    "uploadHint": "PNG、JPEG 或 WebP，最大 512 KB。",
+    "uploadErrorType": "该文件不是 PNG、JPEG 或 WebP 图片。",
+    "uploadErrorSize": "该图片超过 512 KB。",
+    "seatColor": "座位颜色",
+    "seatColorDefault": "座位默认",
+    "seatColorCustom": "自定义",
+    "region": "地区",
+    "regionPlaceholder": "城市或地区",
+    "regionHint": "可选。用于寻找附近的实体卡牌对局。",
+    "save": "保存",
+    "saving": "正在保存…",
+    "cancel": "取消",
+    "saveError": "无法保存个人资料：{{message}}"
   }
 }

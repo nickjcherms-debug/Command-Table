@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import { useGameDispatch } from "../../hooks/useGameDispatch.ts";
+import { useOwnProfile } from "../../hooks/useOwnProfile.ts";
 import { useOwnSeat } from "../../hooks/useOwnSeat.ts";
 import { useCanActForWaitingState, usePerspectivePlayerId } from "../../hooks/usePlayerId.ts";
 import { usePlayerDesignations } from "../../hooks/usePlayerDesignations.ts";
@@ -171,8 +172,14 @@ export function PlayerHud({ ref, sideControlsHost, railMaxScale = Infinity }: Pl
   // target, and a tap on a badge inside it is then a tap on that button.
   // Otherwise the badges only explain, so a tap shows their explanation.
   const badgeTouch = isValidTarget ? "ignore" : "toggle";
-  const seatColor = useSeatColor(playerId);
-  const avatarIdentity = useMultiplayerStore((s) => s.playerAvatars.get(playerId) ?? null);
+  // The signed-in member's own bar shows the avatar and colour from their profile;
+  // a seat they only watch or pilot keeps the game's.
+  const ownProfile = useOwnProfile();
+  const isOwnBar = ownSeat !== undefined && ownSeat === playerId;
+  const gameSeatColor = useSeatColor(playerId);
+  const gameAvatarIdentity = useMultiplayerStore((s) => s.playerAvatars.get(playerId) ?? null);
+  const seatColor = (isOwnBar ? ownProfile.seatColor : null) ?? gameSeatColor;
+  const avatarIdentity = (isOwnBar ? ownProfile.avatarIdentity : null) ?? gameAvatarIdentity;
   const stepText = useTurnStepText();
   // Phones and screens under 1024px wide keep the stacked HUD; the rest get the docked slim bar.
   const slimBar = useIsSlimBar();
