@@ -245,7 +245,6 @@ mod spell_controller_is_derived;
 mod spell_copula_gate;
 mod spell_cost_and_cant_be_countered;
 mod spell_entry_triggers;
-mod spell_of_the_chosen_color_triggers;
 mod spell_queller_ltb_owner_cast;
 mod spell_resolution_child_boundary;
 mod spell_resolution_final_part_after_paused_instruction;

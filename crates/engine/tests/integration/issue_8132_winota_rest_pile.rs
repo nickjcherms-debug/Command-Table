@@ -363,6 +363,11 @@ fn finish_ordering_the_pile(runner: &mut GameRunner) {
                     cards: cards.into_iter().collect(),
                 })
                 .expect("order the bottom pile"),
+            WaitingFor::DigRestSplitChoice { cards, .. } => runner
+                .act(GameAction::SelectCards {
+                    cards: cards.into_iter().collect(),
+                })
+                .expect("order the bottom pile"),
             other => panic!("unexpected prompt: {other:?}"),
         };
     }
