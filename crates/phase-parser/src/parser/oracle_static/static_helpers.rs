@@ -223,7 +223,7 @@ fn parse_cost_mod_spell_type_prefix(type_desc: &str) -> Option<TargetFilter> {
         .is_ok()
     {
         return Some(TargetFilter::Typed(
-            TypedFilter::default().properties(vec![FilterProp::FaceDown]),
+            TypedFilter::card().properties(vec![FilterProp::FaceDown]),
         ));
     }
 
