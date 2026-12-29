@@ -10,6 +10,7 @@
 //! - Lifecraft Engine: "Vehicle creatures you control are the chosen creature
 //!   type in addition to their other types."
 
+use engine::game::object_reads::Reader;
 use engine::game::scenario::{GameRunner, GameScenario, P0};
 use engine::types::ability::ChosenAttribute;
 use engine::types::actions::GameAction;
@@ -71,12 +72,12 @@ fn vehicle_creatures_anthem_skips_an_uncrewed_vehicle() {
     assert!(!is_creature(&r, parked), "reach: the parked Vehicle is not");
 
     assert_eq!(
-        r.state().objects[&crewed].power,
+        r.state().objects[&crewed].power(Reader::Outside),
         Some(4),
         "crewed Vehicle gets +1/+1"
     );
     assert_eq!(
-        r.state().objects[&parked].power,
+        r.state().objects[&parked].power(Reader::Outside),
         Some(3),
         "an uncrewed Vehicle is not a Vehicle creature"
     );
@@ -156,7 +157,7 @@ fn brenard_pumps_food_creatures_but_not_a_plain_food() {
         "reach: the plain Food is not a creature"
     );
 
-    let power = |id: ObjectId| r.state().objects[&id].power;
+    let power = |id: ObjectId| r.state().objects[&id].power(Reader::Outside);
     assert_eq!(power(food_creature), Some(3), "a Food creature gets +2/+2");
     assert_eq!(power(golem), Some(3), "a Golem creature gets +2/+2");
     assert_eq!(

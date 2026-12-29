@@ -10,6 +10,7 @@
 use engine::game::combat::AttackTarget;
 use engine::game::effects::attach::attach_to;
 use engine::game::layers::evaluate_layers;
+use engine::game::object_reads::Reader;
 use engine::game::scenario::{GameScenario, P0, P1};
 use engine::game::trigger_index::reindex_object_triggers;
 use engine::types::actions::GameAction;
@@ -40,7 +41,7 @@ fn attack_with(counters: u32) -> (Zone, i32, u32) {
             .objects
             .get_mut(&bear)
             .unwrap()
-            .counters
+            .counters_mut(Reader::Outside)
             .insert(CounterType::Plus1Plus1, counters);
     }
     let life = r.state().players[0].life;
@@ -58,7 +59,7 @@ fn attack_with(counters: u32) -> (Zone, i32, u32) {
         r.state().waiting_for
     );
     let on_bear = r.state().objects[&bear]
-        .counters
+        .counters(Reader::Outside)
         .get(&CounterType::Plus1Plus1)
         .copied()
         .unwrap_or(0);

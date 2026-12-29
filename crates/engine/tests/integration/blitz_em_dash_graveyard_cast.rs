@@ -15,6 +15,7 @@
 //! These tests drive the real parser output into a scenario, so they exercise
 //! parser -> keyword extraction -> casting-variant selection -> cost payment.
 
+use engine::game::object_reads::Reader;
 use engine::game::scenario::{GameRunner, GameScenario, P0};
 use engine::parser::oracle::parse_oracle_text;
 use engine::types::ability::TargetRef;
@@ -567,11 +568,14 @@ fn blitz_from_graveyard_keeps_the_permissions_enters_with_counter_rider() {
     let entered = &runner.state().objects[&blitzer];
     assert_eq!(entered.zone, Zone::Battlefield);
     assert_eq!(
-        entered.counters.get(&CounterType::Finality).copied(),
+        entered
+            .counters(Reader::Outside)
+            .get(&CounterType::Finality)
+            .copied(),
         Some(1),
         "Leonardo's finality-counter rider must apply to a blitz cast it admits, \
          counters: {:?}",
-        entered.counters
+        entered.counters(Reader::Outside)
     );
 }
 
@@ -775,7 +779,7 @@ const EXPLORATION_BROODSHIP: &str = "Station (Tap another creature you control: 
 pub(crate) const ENCROACHING_MYCOSYNTH: &str = "Nonland permanents you control are artifacts in addition to their other types. The same is true for permanent spells you control and nonland permanent cards you own that aren't on the battlefield.";
 
 /// Put Exploration Broodship on P0's battlefield as the Spacecraft it is, with
-/// `charge` charge counters. CR 721.2a: its graveyard permission is printed in
+/// `charge` charge counters. CR 722.2a: its graveyard permission is printed in
 /// the 8+ striation, so it functions only with 8 or more charge counters. The
 /// subtype must be set before the Oracle text is parsed, so the parser sees a
 /// Spacecraft and gates the striation. Flush layers after `build()`.
@@ -1598,7 +1602,7 @@ fn counters_after_casting_under_a_transient_permission(
             runner.resolve_top();
             let entered = &runner.state().objects[&bears];
             assert_eq!(entered.zone, Zone::Battlefield, "the creature must resolve");
-            entered.counters.clone()
+            entered.counters(Reader::Outside).clone()
         })
         .expect("spawn 256MB test thread")
         .join()
@@ -2024,7 +2028,7 @@ fn graveyard_printed_cost_is_admitted_by_an_unconstrained_permission() {
     assert_eq!(runner.state().objects[&brokkos].zone, Zone::Stack);
     assert_eq!(runner.state().players[0].mana_pool.total(), 0);
 }
-/// CR 721.2a: Exploration Broodship's graveyard permission is printed in its 8+
+/// CR 722.2a: Exploration Broodship's graveyard permission is printed in its 8+
 /// striation, so with seven charge counters it grants nothing, and Caldaia
 /// Guardian (no permission of its own) can't be cast from the graveyard.
 #[test]
@@ -2347,6 +2351,9 @@ fn a_printed_option_through_a_blitz_only_permission_is_refused() {
         additional_cost: None,
         authority: None,
         library_permission: None,
+        casting_permission_index: None,
+        casting_permission_source: None,
+        casting_permission_source_name: None,
     });
     let stale = options.len() - 1;
     runner.state_mut().waiting_for = WaitingFor::CastingVariantChoice {
@@ -2595,7 +2602,7 @@ fn bestow_onto_terror_with_a_defiler_is_not_offered_when_its_total_life_is_unpay
 /// Targeting Terror instead commits its 3-life tax. CR 119.4: the Defiler's 2
 /// can't be paid alongside it from 4, so the Defiler isn't offered, and the {R}
 /// can't be paid without it: CR 601.2h refuses the payment, and cancelling
-/// returns the game to before the cast was proposed (CR 601.2 + CR 733), with
+/// returns the game to before the cast was proposed (CR 601.2 + CR 734), with
 /// no life paid and no evidence exiled.
 #[test]
 fn bestow_with_a_tax_free_target_is_offered_and_enchanting_terror_is_refused_at_payment() {

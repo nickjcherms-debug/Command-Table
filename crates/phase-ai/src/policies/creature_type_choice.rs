@@ -184,6 +184,9 @@ mod tests {
     fn decision_for(player: PlayerId, choice_type: ChoiceType) -> AiDecisionContext {
         AiDecisionContext {
             waiting_for: WaitingFor::NamedChoice {
+                substituted_quality: None,
+                purpose: None,
+                prior_quality_choices: vec![],
                 decision_subject_id: None,
                 player,
                 choice_type,
@@ -480,6 +483,9 @@ mod tests {
         );
 
         state.waiting_for = WaitingFor::NamedChoice {
+            substituted_quality: None,
+            purpose: None,
+            prior_quality_choices: vec![],
             decision_subject_id: None,
             player: AI,
             choice_type: ChoiceType::creature_type(),

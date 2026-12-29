@@ -117,8 +117,8 @@ expression: "&lowered"
     },
     {
       "mode": {
-        "DamageCantBePrevented": {
-          "scope": "CombatDamage"
+        "DamagePreventionDisabled": {
+          "combat_scope": "CombatOnly"
         }
       },
       "affected": {

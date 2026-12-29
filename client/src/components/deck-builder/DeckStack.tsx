@@ -11,7 +11,7 @@ import type { GameFormat } from "../../adapter/types";
 import { DeckCardContextMenu } from "./DeckCardContextMenu";
 import { PrintingPickerModal } from "./PrintingPickerModal";
 import { mouseHoverPreview, type CardHoverHandler } from "./hoverPreview";
-import { boardSectionFor, boardSectionOrder, commanderRowKey, deckCardSelectionKey, isCurrentDeckCardTarget, type BoardGroupMode, type BoardSection, type CommanderTarget, groupAccent, printingLabel, repeatedEntryNames, useDeckCardMenuTrigger, useDeckEntryPrinting, useHasAlternatePrintings, type ChangeDeckCardPrinting, type DeckCardTarget, type DeckGroup, type GroupAccent } from "./deckGrouping";
+import { boardSectionFor, boardSectionOrder, commanderRowKey, deckCardSelectionKey, isCurrentDeckCardTarget, type BoardGroupMode, type BoardSection, type CommanderTarget, groupAccent, printingLabel, repeatedEntryNames, useCardOracleId, useDeckCardMenuTrigger, useDeckEntryPrinting, useHasAlternatePrintings, type ChangeDeckCardPrinting, type DeckCardTarget, type DeckGroup, type GroupAccent } from "./deckGrouping";
 import { EMPTY_ORGANIZER, type DeckCardMeta, type DeckOrganizer } from "../../services/deckOrganizer";
 import { hasDragPayload, readDragPayload, writeDragPayload, type DeckDragPayload, type DeckDropTarget } from "./deckDragData";
 import { CardMetaBadges } from "./CardMetaBadges";
@@ -766,8 +766,9 @@ export function DeckStack({
   }, []);
 
   const contextItem = contextMenu?.item;
-  const contextOracleId = contextItem && resolveOracleIdSync(contextItem.name);
-  const contextHasAlternates = useHasAlternatePrintings(contextOracleId ?? null);
+  // Refreshes the open menu when the card-data request it joined succeeds.
+  const contextOracleId = useCardOracleId(contextItem?.name ?? null);
+  const contextHasAlternates = useHasAlternatePrintings(contextOracleId);
   const contextTarget = contextItem && contextItem.section !== "commander"
     ? { entry: contextItem, section: contextItem.section } satisfies DeckCardTarget
     : contextItem?.commanderTarget;

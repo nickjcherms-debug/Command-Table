@@ -3,7 +3,6 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { useIsMobile } from "../../hooks/useIsMobile";
-import { resolveOracleIdSync } from "../../services/scryfall";
 import { DeckCardContextMenu } from "./DeckCardContextMenu";
 import { PrintingPickerModal } from "./PrintingPickerModal";
 import { CardSearch } from "./CardSearch";
@@ -34,7 +33,7 @@ import { BracketEstimateChip, ManualBracketChip } from "./BracketEstimateChip";
 import { ACTIVE_DECK_KEY } from "../../constants/storage";
 import type { DeckDragPayload, DeckDropTarget } from "./deckDragData";
 import { isMaybeboardPolicy, useSideboardPolicy } from "./useSideboardPolicy";
-import { deckCardSelectionKey, useDeckEntryPrinting, useHasAlternatePrintings, type BoardGroupMode, type DeckCardTarget } from "./deckGrouping";
+import { deckCardSelectionKey, useCardOracleId, useDeckEntryPrinting, useHasAlternatePrintings, type BoardGroupMode, type DeckCardTarget } from "./deckGrouping";
 import { DeckList } from "./DeckList";
 import { ExportDeckControl } from "./ExportDeckControl";
 import { SupplementaryDeckEditor } from "./SupplementaryDeckEditor";
@@ -192,7 +191,8 @@ export function DeckBuilder({
     count: 1,
     sourcePrinting: listHover?.sourcePrinting,
   });
-  const listContextOracleId = listContextMenu ? resolveOracleIdSync(listContextMenu.cardName) : null;
+  // Refreshes the open menu when the card-data request it joined succeeds.
+  const listContextOracleId = useCardOracleId(listContextMenu?.cardName ?? null);
   const listContextHasAlternates = useHasAlternatePrintings(listContextOracleId);
   useEffect(() => {
     if (listHover) onCardHover?.({ ...listHover, scryfallId: listHoverPrintingId });
@@ -429,6 +429,7 @@ export function DeckBuilder({
   useEffect(() => {
     if (details && !detailsTarget) setDetails(null);
   }, [details, detailsTarget]);
+  const detailsOracleId = useCardOracleId(detailsTarget?.entry.name ?? null);
 
   const openDetails = useCallback((target: DeckCardTarget) => {
     setDetails(target.section === "commander"
@@ -1091,7 +1092,7 @@ export function DeckBuilder({
       {detailsTarget && !listPickerCard && (() => {
         const target = detailsTarget;
         const { entry } = target;
-        const oracleId = resolveOracleIdSync(entry.name);
+        const oracleId = detailsOracleId;
         return (
           <CardDetailsModal
             target={target}

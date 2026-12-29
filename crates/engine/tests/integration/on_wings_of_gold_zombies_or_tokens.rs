@@ -3,6 +3,7 @@
 //!
 //! Before the fix every creature you control got the bonus.
 
+use engine::game::object_reads::Reader;
 use engine::game::scenario::{GameScenario, P0};
 use engine::types::phase::Phase;
 
@@ -24,7 +25,7 @@ fn on_wings_of_gold_pumps_only_zombies_and_tokens() {
     let mut r = s.build();
     r.state_mut().objects.get_mut(&token).unwrap().is_token = true;
     engine::game::layers::evaluate_layers(r.state_mut());
-    let power = |id| r.state().objects[&id].power;
+    let power = |id| r.state().objects[&id].power(Reader::Outside);
     assert_eq!(power(zombie), Some(3));
     assert_eq!(power(token), Some(2));
     assert_eq!(power(plain), Some(2));

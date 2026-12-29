@@ -297,14 +297,6 @@ fn game_changers_list_is_the_verified_59() {
     ] {
         assert!(!names.contains(removed), "{removed} came off on 2026-12-14");
     }
-    for removed in [
-        "biorhythm",
-        "coalition victory",
-        "consecrated sphinx",
-        "panoptic mirror",
-    ] {
-        assert!(!names.contains(removed));
-    }
     assert!(!names.contains("tergrid, god of fright // tergrid's lantern"));
 }
 

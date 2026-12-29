@@ -5,6 +5,7 @@
 //! counters as the cost; CR 606.3: it is a loyalty ability, so after it no
 //! other loyalty ability of Ugin may be activated that turn.
 
+use engine::game::object_reads::Reader;
 use engine::game::scenario::{GameScenario, P0, P1};
 use engine::types::actions::GameAction;
 use engine::types::counter::CounterType;
@@ -63,7 +64,7 @@ fn ugin_minus_x_pays_x_loyalty_and_is_the_turns_loyalty_activation() {
         r.act(GameAction::PassPriority).expect("pass");
     }
     let loyalty = r.state().objects[&ugin]
-        .counters
+        .counters(Reader::Outside)
         .get(&CounterType::Loyalty)
         .copied()
         .unwrap_or(0);

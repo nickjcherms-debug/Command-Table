@@ -5,6 +5,7 @@
 //!
 //! Before the fix any spell triggered it.
 
+use engine::game::object_reads::Reader;
 use engine::game::scenario::{GameScenario, P0};
 use engine::types::mana::ManaColor;
 use engine::types::phase::Phase;
@@ -26,7 +27,9 @@ fn mimic_power_after_casting(colors: Vec<ManaColor>) -> i32 {
     let mut r = s.build();
     let _ = r.cast(spell).resolve();
     r.advance_until_stack_empty();
-    r.state().objects[&mimic].power.unwrap_or_default()
+    r.state().objects[&mimic]
+        .power(Reader::Outside)
+        .unwrap_or_default()
 }
 
 #[test]

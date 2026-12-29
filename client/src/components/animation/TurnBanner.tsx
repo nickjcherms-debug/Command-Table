@@ -1,6 +1,8 @@
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { useCallback, useLayoutEffect, useRef } from "react";
+import { motion, AnimatePresence, useReducedMotion, type AnimationDefinition } from "framer-motion";
 import { useTranslation } from "react-i18next";
 
+import { turnBannerPaint } from "../../animation/phasingCues";
 import { usePlayerId } from "../../hooks/usePlayerId";
 import { useGameStore } from "../../stores/gameStore";
 import { useUiStore } from "../../stores/uiStore";
@@ -8,6 +10,7 @@ import { BANNER_TITLE_GUTTERS, useBannerTitleFit } from "./bannerTitle";
 
 /** The smallest the 48px (`text-5xl`) title shrinks to before it wraps instead. */
 const TITLE_MINIMUM_REM = 1.75;
+
 
 /**
  * Turn banner: a compact grimoire plaque (turn number over the title) that
@@ -31,8 +34,35 @@ export function TurnBanner() {
   const shouldReduceMotion = useReducedMotion();
   const titleRef = useBannerTitleFit(turnBannerText, TITLE_MINIMUM_REM);
 
+  // Reserve on show; release when the root fades, even if descendants are
+  // still exiting. Unmount also releases if the fade never completes.
+  const suppressed = startingRoll || choosingHand;
+  const bannerRoot = useRef<HTMLDivElement | null>(null);
+  const bannerRef = useCallback((node: HTMLDivElement | null) => {
+    bannerRoot.current = node;
+    turnBannerPaint.setState(node !== null, true);
+  }, []);
+  const onBannerAnimationComplete = (played: AnimationDefinition) => {
+    if (typeof played === "object" && "opacity" in played && played.opacity === 0
+        && !useUiStore.getState().showTurnBanner) {
+      turnBannerPaint.setState(false, true);
+    }
+  };
+  useLayoutEffect(() => {
+    if (suppressed) return;
+    const unsubscribe = useUiStore.subscribe((state, previous) => {
+      if (state.showTurnBanner !== previous.showTurnBanner) {
+        turnBannerPaint.setState(state.showTurnBanner || bannerRoot.current !== null, true);
+      }
+    });
+    return () => {
+      unsubscribe();
+      turnBannerPaint.setState(false, true);
+    };
+  }, [suppressed]);
+
   // Opening screens own the centre, including while an old banner would exit.
-  if (startingRoll || choosingHand) return null;
+  if (suppressed) return null;
 
   // Your turn reads in gold leaf; an opponent's in arcane violet.
   const colors = isYourTurn
@@ -82,12 +112,14 @@ export function TurnBanner() {
       <AnimatePresence>
         {showTurnBanner && (
           <motion.div
-            className="fixed inset-0 z-50 flex items-start justify-center pt-[22vh] pointer-events-none select-none"
+            className="fixed inset-0 z-50 flex items-start justify-center pt-[22vh] pointer-events-none select-none pl-[var(--game-board-left,0px)] pr-[var(--game-board-right,0px)]"
+            ref={bannerRef}
             role="status"
             aria-live="polite"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            onAnimationComplete={onBannerAnimationComplete}
             transition={{ duration: 0.15 }}
           >
             {band}
@@ -101,13 +133,15 @@ export function TurnBanner() {
     <AnimatePresence>
       {showTurnBanner && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-start justify-center pt-[22vh] pointer-events-none select-none"
+          className="fixed inset-0 z-50 flex items-start justify-center pt-[22vh] pointer-events-none select-none pl-[var(--game-board-left,0px)] pr-[var(--game-board-right,0px)]"
+          ref={bannerRef}
           role="status"
           aria-live="polite"
           initial={{ opacity: 0, y: -14, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          onAnimationComplete={onBannerAnimationComplete}
         >
           {band}
         </motion.div>

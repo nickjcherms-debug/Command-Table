@@ -5,6 +5,7 @@
 //! block.
 
 use engine::game::combat::AttackTarget;
+use engine::game::object_reads::Reader;
 use engine::game::scenario::{GameRunner, GameScenario, P0, P1};
 use engine::types::actions::GameAction;
 use engine::types::game_state::WaitingFor;
@@ -49,7 +50,7 @@ fn kavu_power_after_blocks(blocker_color: ManaColor) -> i32 {
     r.declare_blockers(&[(blockers[0], kavu), (blockers[1], kavu)])
         .expect("double block");
     r.advance_until_stack_empty();
-    r.state().objects[&kavu].power.unwrap()
+    r.state().objects[&kavu].power(Reader::Outside).unwrap()
 }
 
 #[test]

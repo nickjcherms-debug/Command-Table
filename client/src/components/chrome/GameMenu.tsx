@@ -17,7 +17,7 @@ import { clearGame } from "../../stores/gameStore.ts";
 import { useDraftStore } from "../../stores/draftStore.ts";
 import { useMultiplayerDraftStore } from "../../stores/multiplayerDraftStore.ts";
 import { type GameMenuTab, useUiStore } from "../../stores/uiStore.ts";
-import { useConcedeHandler } from "../../hooks/useConcedeHandler.ts";
+import { useExitAfterConcede, useConcedeHandler } from "../../hooks/useConcedeHandler.ts";
 import type { ResolvedMultiplayerBoardLayout } from "../../stores/preferencesStore.ts";
 
 /**
@@ -31,6 +31,8 @@ export type TakebackAudience = "table" | "solo";
 
 interface GameMenuProps {
   gameId: string;
+  /** This client only watches the game: it has no seat to concede. */
+  watching?: boolean;
   /** Offers the "Show AI Hand" toggle: an AI game whose transport can honor it. */
   isAiMode: boolean;
   isOnlineMode: boolean;
@@ -83,6 +85,7 @@ interface GameMenuProps {
 
 export function GameMenu({
   gameId,
+  watching = false,
   isAiMode,
   isOnlineMode,
   showAiHand,
@@ -205,7 +208,8 @@ export function GameMenu({
     document.getElementById(`${tabIdBase}-tab-${tabs[next]}`)?.focus();
   };
 
-  const offerConcede = !gameOver;
+  const offerConcede = !gameOver && !watching;
+  const exitAfterConcede = useExitAfterConcede(gameId);
   // A finished draft game leaves through the results screen, whose exit waits
   // for the real result to be recorded.
   const offerExit = !(gameOver && (isDraft || isDraftPodMatch));
@@ -237,7 +241,7 @@ export function GameMenu({
         .endCommanderSession()
         .finally(() => navigate("/draft-pod"));
     } else {
-      navigate("/");
+      exitAfterConcede(() => navigate("/"));
     }
   };
 
@@ -297,6 +301,8 @@ export function GameMenu({
           />
           <nav
             aria-label={t("gameMenu.menu")}
+            // A moved-aside dialog's restore tab yields while this is open (`PEEK_RESTORE_TAB`).
+            data-peek-yields=""
             className="tome-page fixed inset-y-0 left-0 flex w-[21rem] max-w-[calc(100vw-2.75rem)] flex-col border-r border-ember/60"
             style={{
               paddingTop: "env(safe-area-inset-top)",

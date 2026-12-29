@@ -4,6 +4,7 @@
 //!
 //! Before the fix the color was dropped and the trigger fired on every spell.
 
+use engine::game::object_reads::Reader;
 use engine::game::scenario::{GameRunner, GameScenario, P0, P1};
 use engine::game::scenario_db::GameScenarioDbExt;
 use engine::types::ability::ChosenAttribute;
@@ -49,7 +50,7 @@ fn diamond_knight_grows_only_on_spells_of_the_chosen_color() {
     choose_red(&mut runner, knight);
     let counters = |r: &GameRunner| {
         r.state().objects[&knight]
-            .counters
+            .counters(Reader::Outside)
             .get(&CounterType::Plus1Plus1)
             .copied()
             .unwrap_or(0)

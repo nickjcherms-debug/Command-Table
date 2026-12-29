@@ -75,8 +75,7 @@ expression: "&lowered"
             }
           },
           "target": {
-            "type": "TrackedSet",
-            "id": 0
+            "type": "PriorDamageRecipients"
           }
         },
         "cost": null,
