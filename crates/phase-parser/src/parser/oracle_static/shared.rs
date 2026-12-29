@@ -4120,7 +4120,14 @@ pub(crate) fn parse_static_condition(text: &str) -> Option<StaticCondition> {
 }
 
 pub(crate) fn parse_attached_static_condition(text: &str) -> Option<StaticCondition> {
-    parse_static_condition(text).map(rebind_source_object_quantities_to_recipient)
+    let condition = parse_static_condition(text)?;
+    // CR 201.5 + CR 122.1: "as long as this Equipment has four or more counters
+    // on it" names the attachment itself; only a pronoun subject rebinds to the
+    // host creature.
+    if crate::parser::oracle_nom::condition::opens_on_explicit_self_subject(text) {
+        return Some(condition);
+    }
+    Some(rebind_source_object_quantities_to_recipient(condition))
 }
 
 /// CR 611.3a + CR 702.16: Parse a multi-clause conditional protection grant —

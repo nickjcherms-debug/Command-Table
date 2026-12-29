@@ -45504,3 +45504,37 @@ fn heroic_it_names_the_targeted_creature_not_the_spell() {
         assert!(json.contains(r#""type":"SelfRef""#), "{name}: {json}");
     }
 }
+
+/// CR 122.1 + CR 201.5: "this Equipment/Aura/Vehicle has N counters on it"
+/// counts the source's own counters, never the equipped/enchanted creature's.
+#[test]
+fn attachment_self_counter_condition_reads_the_source() {
+    for (name, text, types, subtypes) in [
+        (
+            "Gavel of the Righteous",
+            "At the beginning of combat on your turn, put a charge counter on this Equipment.\nEquipped creature gets +1/+1 for each counter on this Equipment.\nAs long as this Equipment has four or more counters on it, equipped creature has double strike.\nEquip—Pay {3} or remove a counter from this Equipment.",
+            "Artifact",
+            "Equipment",
+        ),
+        (
+            "Merseine",
+            "Enchant creature\nThis Aura enters with three net counters on it.\nEnchanted creature doesn't untap during its controller's untap step if this Aura has a net counter on it.\nPay enchanted creature's mana cost: Remove a net counter from this Aura. Only the controller of the enchanted creature may activate this ability.",
+            "Enchantment",
+            "Aura",
+        ),
+        (
+            "War Balloon",
+            "Flying\n{1}: Put a fire counter on this Vehicle.\nAs long as this Vehicle has three or more fire counters on it, it's an artifact creature.\nCrew 3",
+            "Artifact",
+            "Vehicle",
+        ),
+    ] {
+        let parsed = parse(text, name, &[], &[types], &[subtypes]);
+        let json = serde_json::to_string(&parsed.statics).unwrap();
+        assert!(
+            !json.contains("RecipientHasCounters") && !json.contains("Unrecognized"),
+            "{name}: the counters are on the source: {json}"
+        );
+        assert!(json.contains("HasCounters"), "{name}: {json}");
+    }
+}

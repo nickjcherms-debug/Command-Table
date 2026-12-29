@@ -2587,6 +2587,12 @@ fn parse_explicit_self_source_subject(input: &str) -> OracleResult<'_, &str> {
     .parse(input)
 }
 
+/// CR 201.5: whether a condition opens on an explicit self-reference ("~",
+/// "this creature", …) rather than a pronoun whose referent the caller binds.
+pub(crate) fn opens_on_explicit_self_subject(text: &str) -> bool {
+    parse_explicit_self_source_subject(&text.to_lowercase()).is_ok()
+}
+
 /// Shared subject dispatcher for source-referential predicates.
 ///
 /// Consumes `"<subject> "` — the trailing `"is"` / `"isn't"` is dispatched by the
