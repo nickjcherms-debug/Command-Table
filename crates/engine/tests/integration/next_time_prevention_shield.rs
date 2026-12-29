@@ -530,6 +530,8 @@ fn only_the_chosen_of_two_different_shields_is_spent() {
         give_priority(&mut runner, P0);
         runner.cast(grace).target_player(P0).commit();
         resolve_top(&mut runner);
+        // CR 609.7a: Healing Grace's source is chosen as it resolves.
+        choose_source(&mut runner, bolt);
         assert_eq!(runner.life(P0), 23);
         shield_against(&mut runner, circle, 1, bolt);
         assert_eq!(runner.state().stack.len(), 1, "Lightning Bolt is waiting");
