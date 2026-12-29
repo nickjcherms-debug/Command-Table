@@ -32,7 +32,7 @@
         "page": "https://en.onepiece-cardgame.com/rules/",
         "watch": "links",
         "pattern": "rule_comprehensive\\.pdf\\?\\d+",
-        "signature": "rule_comprehensive.pdf?20260828"
+        "signature": "rule_comprehensive.pdf?20261224"
       },
       "cards": "TCGCSV, a public daily mirror of TCGplayer's catalog (scripts/game-data/gen-onepiece-cards.mjs)",
       "engine": "games/onepiece"

@@ -113,6 +113,7 @@ async function bundle() {
     inject: [join(here, "shims", "globals.mjs")],
     define: { __AEGIS_COMMIT__: JSON.stringify(pin.commit) },
     nodePaths: [join(here, "node_modules")],
+    external: ["@sentry/node"], // Loaded only when SENTRY_DSN is set, never in the browser.
     plugins: [
       {
         name: "commandtable-digimon",
