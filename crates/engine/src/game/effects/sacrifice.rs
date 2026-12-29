@@ -939,6 +939,13 @@ pub fn resolve(
         // CR 702.26b: Phased-out members are treated as though they don't exist.
         members.retain(|id| crate::game::targeting::is_phased_in_battlefield_permanent(state, *id));
         members
+    } else if matches!(filter, TargetFilter::SelfRef) {
+        // CR 201.5 + CR 701.21a: "sacrifice this [permanent]" names the
+        // ability's source and nothing else. It is not a target, so it must
+        // never widen to the parent instruction's inherited targets (Ordeal
+        // of Heliod: "put a +1/+1 counter on it. Then ... sacrifice this
+        // Aura" must not sacrifice the enchanted creature).
+        vec![ability.source_id]
     } else if let Some(referent) = cost_paid_referent {
         // CR 608.2k: the resolved back-reference IS the whole subject set;
         // never widen it with inherited targets.
@@ -1044,6 +1051,7 @@ pub fn resolve(
         TargetFilter::ParentTarget
             | TargetFilter::ParentTargetSlot { .. }
             | TargetFilter::CostPaidObject
+            | TargetFilter::SelfRef
     ) {
         targeted_objects.retain(|id| {
             state

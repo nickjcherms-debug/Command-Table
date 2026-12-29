@@ -45452,3 +45452,35 @@ fn dealt_damage_by_source_dies_exile_instead() {
         );
     }
 }
+
+/// CR 608.2k + CR 122.1: in "Whenever enchanted creature attacks, put a +1/+1
+/// counter on it. Then if it has three or more +1/+1 counters on it, sacrifice
+/// this Aura." the pronoun "it" is the triggering creature, so the threshold
+/// counts counters on the event object, not on the Aura.
+#[test]
+fn ordeal_counter_threshold_reads_the_triggering_creature() {
+    for (name, last) in [
+        ("Ordeal of Heliod", "When you sacrifice this Aura, you gain 10 life."),
+        ("Ordeal of Thassa", "When you sacrifice this Aura, draw two cards."),
+        (
+            "Ordeal of Erebos",
+            "When you sacrifice this Aura, target player discards two cards.",
+        ),
+        (
+            "Ordeal of Nylea",
+            "When you sacrifice this Aura, search your library for up to two basic land cards, put them onto the battlefield tapped, then shuffle.",
+        ),
+        (
+            "Ordeal of Purphoros",
+            "When you sacrifice this Aura, it deals 3 damage to any target.",
+        ),
+    ] {
+        let oracle = format!("Enchant creature\nWhenever enchanted creature attacks, put a +1/+1 counter on it. Then if it has three or more +1/+1 counters on it, sacrifice this Aura.\n{last}");
+        let parsed = parse(&oracle, name, &[], &["Enchantment"], &["Aura"]);
+        let json = serde_json::to_string(&parsed.triggers).unwrap();
+        assert!(
+            json.contains(r#""qty":{"type":"CountersOn","scope":{"type":"EventSource"},"counter_type":"P1P1"}"#),
+            "{name}: counters are counted on the attacking creature: {json}"
+        );
+    }
+}
