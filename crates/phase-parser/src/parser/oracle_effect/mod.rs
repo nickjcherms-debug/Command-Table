@@ -18238,7 +18238,7 @@ enum RetainedTypeDurationBinding {
     Standalone,
     /// The governing animation's duration and the permanent it animated
     /// (CR 608.2c: "it" in "It's still a land" is that permanent).
-    GoverningAnimation(Duration, TargetFilter),
+    GoverningAnimation(Duration, Box<TargetFilter>),
 }
 
 impl RetainedTypeDurationBinding {
@@ -18252,7 +18252,7 @@ impl RetainedTypeDurationBinding {
     fn affected(&self) -> TargetFilter {
         match self {
             Self::Standalone => TargetFilter::SelfRef,
-            Self::GoverningAnimation(_, affected) => affected.clone(),
+            Self::GoverningAnimation(_, affected) => (**affected).clone(),
         }
     }
 }
@@ -18312,7 +18312,7 @@ fn retained_type_duration_binding(clauses: &[ClauseIr]) -> RetainedTypeDurationB
         .map_or(
             RetainedTypeDurationBinding::Standalone,
             |(duration, affected)| {
-                RetainedTypeDurationBinding::GoverningAnimation(duration, affected)
+                RetainedTypeDurationBinding::GoverningAnimation(duration, Box::new(affected))
             },
         )
 }

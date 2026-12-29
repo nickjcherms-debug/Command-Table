@@ -44093,6 +44093,7 @@ fn rest_on_the_bottom_keeps_destination_and_order() {
             _ => {}
         }
     }
+    #[allow(clippy::type_complexity)]
     let cases: &[(&str, &str, &[&str], &[&str], &str)] = &[
         ("Azcanta, the Sunken Ruin", "{2}{U}, {T}: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order.", &["Land"][..], &[][..], "player_choice"),
         ("Beastrider Vanguard", "{4}{G}: Look at the top three cards of your library. You may reveal a permanent card from among them and put it into your hand. Put the rest on the bottom of your library in any order.", &["Creature"][..], &["Human", "Knight"][..], "player_choice"),
@@ -44214,6 +44215,7 @@ fn printed_creature_type_choice_on_mass_effects() {
 /// graveyard).
 #[test]
 fn listed_qualifiers_that_parse_today_batch_a() {
+    #[allow(clippy::type_complexity)]
     let cases: &[(&str, &str, &[&str], &[&str], &[&str])] = &[
         (
             "Bloodthirster",
@@ -44353,6 +44355,7 @@ fn negated_color_count_relative_clause() {
 /// Ranks' commanders), CR 508.1c (Storm, Windrider's "can't attack you").
 #[test]
 fn listed_qualifiers_that_parse_today_batch_c() {
+    #[allow(clippy::type_complexity)]
     let cases: &[(&str, &str, &[&str], &[Keyword], &str)] = &[
         ("Thelon's Curse", "Blue creatures don't untap during their controllers' untap steps.\nAt the beginning of each player's upkeep, that player may choose any number of tapped blue creatures they control and pay {U} for each creature chosen this way. If the player does, untap those creatures.", &["Enchantment"], &[], r#""mode":"CantUntap","affected":{"type":"Typed","type_filters":["Creature"],"controller":null,"properties":[{"type":"HasColor","color":"Blue"}]}"#),
         ("Slash the Ranks", "Destroy all creatures and planeswalkers except for commanders.", &["Sorcery"], &[], r#"{"type":"Not","prop":{"type":"IsCommander"}}"#),
@@ -44476,6 +44479,7 @@ fn creature_type_choice_other_than_wall() {
 /// not a one-turn restriction.
 #[test]
 fn damage_cant_be_prevented_is_a_static() {
+    #[allow(clippy::type_complexity)]
     let cases: &[(&str, &str, &[&str], &[Keyword], &str)] = &[
         ("Leyline of Punishment", "If this card is in your opening hand, you may begin the game with it on the battlefield.\nPlayers can't gain life.\nDamage can't be prevented.", &["Enchantment"], &[], r#""mode":{"DamageCantBePrevented":{"scope":"AllDamage"}},"affected":null"#),
         ("Frenzied Baloth", "This spell can't be countered.\nTrample, haste\nCreature spells you control can't be countered.\nCombat damage can't be prevented.", &["Creature"], &[Keyword::Trample, Keyword::Haste], r#""mode":{"DamageCantBePrevented":{"scope":"CombatDamage"}},"affected":null"#),
@@ -45244,6 +45248,7 @@ fn whenever_this_turn_delayed_trigger_ends_with_the_turn() {
 /// `WheneverEvent` delayed trigger (one per printed chapter number).
 #[test]
 fn whenever_this_turn_delayed_trigger_from_any_host() {
+    #[allow(clippy::type_complexity)]
     let cases: &[(&str, &str, &[&str], &[&str], usize)] = &[
         (
             r#"Massacre Girl"#,
@@ -45413,6 +45418,7 @@ fn still_a_land_binds_to_the_animated_permanent() {
 /// `frostwielder_damaged_creature_exile`.
 #[test]
 fn dealt_damage_by_source_dies_exile_instead() {
+    #[allow(clippy::type_complexity)]
     let cases: &[(&str, &str, &[&str], &[&str], &str)] = &[
         (
             r#"Frostwielder"#,
