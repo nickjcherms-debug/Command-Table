@@ -292,15 +292,15 @@ describe("PlayerHud", () => {
     });
   });
 
-  it("draws the life number alone on the row, with no health line", () => {
+  it("draws the slim bar's life bar only when the engine published a starting total", () => {
     const players = buildPlayers([{ id: 0, life: 17 }, { id: 1, life: 20 }]);
     useGameStore.setState({
       gameState: buildGameState({ players, derived: { life_projections: { "0": SEVENTEEN_OF_20 } } }),
     });
     render(<PlayerHud />);
-    const row = document.querySelector<HTMLElement>("[data-player-bar-layout]")!;
-    expect(within(row).getByText("17")).toBeInTheDocument();
-    expect(row.querySelector("[data-life-bar]")).toBeNull();
+    expect(document.querySelector("[data-player-bar-layout] [data-life-bar]")).not.toBeNull();
+    act(() => useGameStore.setState({ gameState: buildGameState({ players, derived: {} }) }));
+    expect(document.querySelector("[data-life-bar]")).toBeNull();
   });
 
   it("reaches all eleven steps from the two-mains row", () => {
@@ -321,18 +321,59 @@ describe("PlayerHud", () => {
     expect(document.querySelector('[data-hud-plate] [data-life-pop-host="0"]')).not.toBeNull();
   });
 
-  it("does not fold the row for where its items are drawn mid-movement", () => {
-    Object.assign(HTMLElement.prototype, { getAnimations: () => [{ cancel: () => {} }] });
-    const scrollWidth = vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(1000);
-    const clientWidth = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(200);
-    try {
-      render(<PlayerHud />);
-      expect(document.querySelector("[data-player-bar-layout]")).toHaveAttribute("data-player-bar-layout", "full");
-    } finally {
-      scrollWidth.mockRestore();
-      clientWidth.mockRestore();
-      Reflect.deleteProperty(HTMLElement.prototype, "getAnimations");
-    }
+  it("gives the phase tiles' room back first, then moves the badges into the bar popover", () => {
+    const gameState = buildGameState();
+    gameState.players[0].speed = 3;
+    act(() => useGameStore.setState({ gameState }));
+    render(<PlayerHud />);
+    expect(screen.getByLabelText("Speed 3")).toBeInTheDocument();
+
+    // happy-dom lays nothing out, so stand in for a slot narrower than the row
+    // the bar can render. A resize is the input that resets the measured ladder,
+    // exactly as a window resize or a log toggle would. The row's overflow
+    // depends on the chosen arrangement, like the real one: the tiles do not
+    // fit, the current step alone does.
+    const content = document.querySelector<HTMLElement>("[data-hud-bar-content]");
+    expect(content).not.toBeNull();
+    Object.defineProperty(content!, "clientWidth", { configurable: true, value: 206 });
+    Object.defineProperty(content!, "scrollWidth", {
+      configurable: true,
+      get: () => (document.querySelector('[data-player-bar-layout="full"]') ? 300 : 180),
+    });
+    act(() => {
+      window.dispatchEvent(new Event("resize"));
+    });
+
+    // The tiles cannot all fit, but the row still can: the current step alone
+    // stays, and the badges stay inline.
+    expect(document.querySelector("[data-player-bar-layout]")).toHaveAttribute(
+      "data-player-bar-layout",
+      "compact",
+    );
+    expect(screen.getByLabelText("Speed 3")).toBeInTheDocument();
+
+    // Now the trailing row itself cannot fit either: it moves into the popover
+    // rather than being clipped away.
+    const trailing = document.querySelector<HTMLElement>("[data-hud-bar-trailing]");
+    expect(trailing).not.toBeNull();
+    Object.defineProperty(trailing!, "clientWidth", { configurable: true, value: 40 });
+    Object.defineProperty(trailing!, "scrollWidth", { configurable: true, value: 160 });
+    act(() => useGameStore.setState({ gameState: { ...gameState } }));
+
+    expect(document.querySelector("[data-player-bar-layout]")).toHaveAttribute(
+      "data-player-bar-layout",
+      "collapsed",
+    );
+    expect(screen.queryByLabelText("Speed 3")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Show more bar details" }));
+    expect(screen.getByLabelText("Speed 3")).toBeInTheDocument();
+    // The phase stops travel with it, so no stop became unreachable.
+    expect(
+      within(screen.getByTestId("bar-phase-stops")).getAllByRole("button", {
+        name: /^Phase stop:/,
+      }),
+    ).toHaveLength(11);
   });
 
   it("hides local zero poison counters", () => {
