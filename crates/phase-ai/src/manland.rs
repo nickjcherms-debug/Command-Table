@@ -446,6 +446,10 @@ fn left_only_its_effects(
     activated.player_actions_this_way = without.player_actions_this_way.clone();
     activated.last_effect_amount = without.last_effect_amount;
     activated.last_zone_changed_ids = without.last_zone_changed_ids.clone();
+    // CR 608.2c: the chain tracked-set pointer is resolution-scoped (see
+    // `GameState::normalize_for_loop`); between resolutions it still names the
+    // last resolution's set.
+    activated.chain_tracked_set_id = without.chain_tracked_set_id;
     // CR 608.2c: advanced by the instruction boundaries of the repeat's own
     // resolution.
     activated.instruction_boundary_marks = without.instruction_boundary_marks.clone();

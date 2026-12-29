@@ -11571,6 +11571,18 @@ pub(super) fn handle_resolution_choice(
                             choice
                         )));
                     }
+                    // CR 201.4a: "a nonland card name" — the named card must
+                    // have the printed characteristic.
+                    if !effects::choose::card_name_has_choice_characteristic(
+                        state,
+                        &choice_type,
+                        &choice,
+                    ) {
+                        return Err(EngineError::InvalidAction(format!(
+                            "'{}' doesn't have the characteristic this name choice requires",
+                            choice
+                        )));
+                    }
                 } else if !options.contains(&choice) {
                     return Err(EngineError::InvalidAction(format!(
                         "Invalid card name '{}', must be one of: {:?}",
@@ -14355,8 +14367,17 @@ pub(crate) fn run_batch_completion(
                 // deserialized state that violates that pairing on the
                 // unchanged uniform route rather than silently relocating the
                 // pile into a library it was not sent to.
-                if let Some(top_count) =
-                    rest_split_top_count.filter(|_| rest_destination == Zone::Library)
+                //
+                // CR 401.4 + CR 608.2d: "on the bottom of your library in any
+                // order" is the zero-on-top case of the same arrangement: the
+                // controller announces the bottom order of a 2+ card pile.
+                let any_order_bottom = (rest_destination == Zone::Library
+                    && rest_order == DigRestOrder::PlayerChoice
+                    && ordered_rest_cards.len() >= 2)
+                    .then_some(0);
+                if let Some(top_count) = rest_split_top_count
+                    .filter(|_| rest_destination == Zone::Library)
+                    .or(any_order_bottom)
                 {
                     return split_rest_pile_or_park(
                         state,

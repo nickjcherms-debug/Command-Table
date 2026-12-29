@@ -16917,6 +16917,14 @@ fn trigger_object_pronoun_ref_for_condition(
     .parse(after_keyword)
     .is_ok();
     if is_spell_cast_trigger {
+        // CR 608.2k: "a spell that targets this creature" ends on the source,
+        // so a bare "it" in the body names this creature (Heroic: "put a
+        // +1/+1 counter on it"), not the cast spell.
+        if nom_primitives::scan_at_word_boundaries(after_keyword, parse_spell_targets_self_tail)
+            .is_some()
+        {
+            return Some((TargetFilter::SelfRef, ObjectPronounRole::SubjectAndObject));
+        }
         return Some((
             TargetFilter::TriggeringSource,
             ObjectPronounRole::SubjectAndObject,
@@ -16991,6 +16999,22 @@ fn trigger_object_pronoun_ref_for_condition(
     }
 
     None
+}
+
+/// CR 115.1 + CR 608.2k: a cast spell's terminal "that targets [only] this
+/// creature/permanent" clause — the condition's last object is the source.
+fn parse_spell_targets_self_tail(input: &str) -> OracleResult<'_, ()> {
+    value(
+        (),
+        (
+            tag("that targets "),
+            opt(tag("only ")),
+            alt((tag("~"), tag("this creature"), tag("this permanent"))),
+            opt(tag(",")),
+            eof,
+        ),
+    )
+    .parse(input)
 }
 
 /// CR 509.3a: a terminal intransitive "blocks" ("~ blocks", "~ attacks or
@@ -19578,7 +19602,19 @@ fn try_parse_event(
         let mut def = make_base();
         def.mode = TriggerMode::BlocksOrBecomesBlocked;
         def.valid_card = Some(subject.clone());
-        def.valid_target = parse_becomes_blocked_by_filter(after_compound);
+        // CR 509.1h + CR 603.2c: on the fused "blocks or becomes blocked" mode,
+        // "by one or more <blockers>" names the blocker filter in plural
+        // (Amphibious Kavu, Dwarven Soldier). Only here: on a bare "becomes
+        // blocked" it is the CR 509.3e count threshold (Hedron Blade).
+        def.valid_target = parse_becomes_blocked_by_filter(after_compound).or_else(|| {
+            let (type_phrase, _) = tag::<_, _, OracleError<'_>>(" by one or more ")
+                .parse(after_compound)
+                .ok()?;
+            let (filter, rest) = parse_type_phrase_folding(type_phrase);
+            // CR 509.1a: every blocker is a creature, so bare "creatures"
+            // (Godsend) names no filter.
+            (rest.trim().is_empty() && filter_narrows_beyond_creature(&filter)).then_some(filter)
+        });
         return Some((TriggerMode::BlocksOrBecomesBlocked, def));
     }
 
@@ -20562,12 +20598,18 @@ fn try_parse_event(
             SimpleEvent::BecomesTargetSpell { qualifier } => {
                 def.mode = TriggerMode::BecomesTarget;
                 set_trigger_subject(&mut def, subject);
-                def.valid_source = Some(if let Some(extra_filter) = qualifier {
-                    TargetFilter::And {
-                        filters: vec![TargetFilter::StackSpell, extra_filter],
-                    }
-                } else {
+                // CR 115.1: "a spell you control" / "a spell an opponent controls"
+                // restricts the targeting spell's controller.
+                let controller = parse_target_source_controller(remaining).map(|controller| {
+                    TargetFilter::Typed(TypedFilter::default().controller(controller))
+                });
+                let mut filters = vec![TargetFilter::StackSpell];
+                filters.extend(qualifier);
+                filters.extend(controller);
+                def.valid_source = Some(if filters.len() == 1 {
                     TargetFilter::StackSpell
+                } else {
+                    TargetFilter::And { filters }
                 });
             }
             // CR 702.165a + CR 115.1: the targeting source must be a Backup
@@ -25023,6 +25065,7 @@ fn try_parse_player_trigger(lower: &str) -> Option<(TriggerMode, TriggerDefiniti
         attach_event_window(&mut def, window);
         let (payload, mana_source_gate) = peel_trailing_cast_mana_source(payload);
         attach_event_window(&mut def, mana_source_gate);
+        let (payload, of_chosen_name) = peel_trailing_chosen_name(payload);
 
         // CR 601.2a: pre-extract the "from <zone>" cast-origin tail BEFORE
         // running the type-phrase parser. `parse_type_phrase_folding`'s
@@ -25091,6 +25134,7 @@ fn try_parse_player_trigger(lower: &str) -> Option<(TriggerMode, TriggerDefiniti
                 filter
             };
             def.valid_card = Some(filter);
+            apply_chosen_name_qualifier(&mut def, of_chosen_name);
             return Some((TriggerMode::SpellCast, def));
         }
 
@@ -25133,6 +25177,7 @@ fn try_parse_player_trigger(lower: &str) -> Option<(TriggerMode, TriggerDefiniti
         if is_meaningful || spell_not_owned_by_you {
             def.valid_card = Some(filter);
         }
+        apply_chosen_name_qualifier(&mut def, of_chosen_name);
         return Some((TriggerMode::SpellCast, def));
     }
 
@@ -25228,6 +25273,7 @@ fn try_parse_player_trigger(lower: &str) -> Option<(TriggerMode, TriggerDefiniti
             let (spell_clause, designation) = opt(parse_spell_designation_adjective)
                 .parse(spell_clause)
                 .unwrap_or((spell_clause, None));
+            let (spell_clause, of_chosen_name) = peel_trailing_chosen_name(spell_clause);
             // Handle "with mana value [, power, or toughness] equal to the chosen number"
             // (Talion, the Kindly Lord). CR 202.3 + CR 208.1: disjunctive match on
             // mana value, power, or toughness against the source's chosen number.
@@ -25242,6 +25288,7 @@ fn try_parse_player_trigger(lower: &str) -> Option<(TriggerMode, TriggerDefiniti
                     filter
                 };
                 def.valid_card = Some(filter);
+                apply_chosen_name_qualifier(&mut def, of_chosen_name);
                 return Some((TriggerMode::SpellCast, def));
             }
             // Handle "multicolored" as a spell property (not a type phrase)
@@ -25293,6 +25340,7 @@ fn try_parse_player_trigger(lower: &str) -> Option<(TriggerMode, TriggerDefiniti
                 }
             }
 
+            apply_chosen_name_qualifier(&mut def, of_chosen_name);
             return Some((TriggerMode::SpellCast, def));
         }
     }
@@ -29352,6 +29400,31 @@ fn cast_mana_source_condition() -> TriggerCondition {
         comparator: Comparator::GT,
         rhs: QuantityExpr::Fixed { value: 0 },
     }
+}
+
+/// CR 201.2 + CR 607.2d: peel a trailing "with the chosen name" off a cast
+/// trigger's spell payload ("a spell with the chosen name" — Silverquill
+/// Silencer, Curse of Silence). The name is the one this permanent chose.
+fn peel_trailing_chosen_name(input: &str) -> (&str, bool) {
+    match scan_preceded(input, |i| {
+        all_consuming(tag::<_, _, OracleError<'_>>("with the chosen name")).parse(i)
+    }) {
+        Some((before, _, _)) => (before.trim_end(), true),
+        None => (input, false),
+    }
+}
+
+/// CR 201.2: narrow a cast trigger's spell to the source's chosen name.
+fn apply_chosen_name_qualifier(def: &mut TriggerDefinition, of_chosen_name: bool) {
+    if !of_chosen_name {
+        return;
+    }
+    def.valid_card = Some(match def.valid_card.take() {
+        Some(filter) => TargetFilter::And {
+            filters: vec![filter, TargetFilter::HasChosenName],
+        },
+        None => TargetFilter::HasChosenName,
+    });
 }
 
 /// CR 603.2 + CR 603.4: peel a "using mana produced by ~" qualifier that ends a

@@ -98,10 +98,12 @@ fn garth_parses_a_closed_distinct_name_domain_and_a_card_copy() {
     // names here would mean the parser read them off its own lowercased copy of
     // the text — and the prompt would then offer "black lotus".
     let Effect::Choose {
-        choice_type: ChoiceType::CardName {
-            options,
-            distinctness,
-        },
+        choice_type:
+            ChoiceType::CardName {
+                options,
+                distinctness,
+                ..
+            },
         persist,
         ..
     } = &*ability.effect
@@ -188,10 +190,12 @@ fn the_rest_of_the_closed_domain_class_parses_the_same_way() {
     );
     let ability = ersta.abilities.first().expect("the minus ability parsed");
     let Effect::Choose {
-        choice_type: ChoiceType::CardName {
-            options,
-            distinctness,
-        },
+        choice_type:
+            ChoiceType::CardName {
+                options,
+                distinctness,
+                ..
+            },
         ..
     } = &*ability.effect
     else {
@@ -223,10 +227,12 @@ fn the_rest_of_the_closed_domain_class_parses_the_same_way() {
     );
     let ability = robot.abilities.first().expect("the tap ability parsed");
     let Effect::Choose {
-        choice_type: ChoiceType::CardName {
-            options,
-            distinctness,
-        },
+        choice_type:
+            ChoiceType::CardName {
+                options,
+                distinctness,
+                ..
+            },
         ..
     } = &*ability.effect
     else {
@@ -308,7 +314,7 @@ fn an_open_card_name_choice_keeps_its_empty_domain() {
         matches!(
             &*a.effect,
             Effect::Choose {
-                choice_type: ChoiceType::CardName { options, distinctness },
+                choice_type: ChoiceType::CardName { options, distinctness, .. },
                 ..
             } if options.is_empty() && *distinctness == NameDistinctness::Repeatable
         )

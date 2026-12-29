@@ -11,8 +11,8 @@
 //! same count binding for an existing whole-hand discard by a triggering player.
 //!
 //! **Cabal Therapy** and **Cabal Therapist** discard "all cards with that name" after
-//! a "nonland card name" choice. The name choice cannot enforce that characteristic
-//! (CR 201.4a), so their discard is fenced: it moves no card, whatever name is chosen.
+//! a "nonland card name" choice. The choice enforces that characteristic (CR 201.4a):
+//! a land name is refused, and a nonland name discards every copy of it.
 //! The Cabal Therapist rows also pin the CR 603.12 reflexive-trigger boundaries: the
 //! trigger-target prompt, its own stack entry, and the priority window before it
 //! resolves.
@@ -23,11 +23,16 @@
 //! `assert_resolved` rejects) or moves the wrong cards.
 
 use engine::game::combat::AttackTarget;
+use std::collections::HashMap;
+use std::sync::Arc;
+
 use engine::game::scenario::{GameRunner, GameScenario, P0, P1};
 use engine::types::ability::{
-    AbilityDefinition, ChoiceType, Effect, EffectKind, ResolvedAbility, TargetRef,
+    AbilityDefinition, ChoiceType, Effect, EffectKind, ResolvedAbility, TargetFilter, TargetRef,
 };
 use engine::types::actions::GameAction;
+use engine::types::card::CardFace;
+use engine::types::card_type::{CardType, CoreType};
 use engine::types::events::GameEvent;
 use engine::types::game_state::{StackEntryKind, WaitingFor};
 use engine::types::identifiers::ObjectId;
@@ -133,9 +138,30 @@ fn add_sorcery(scenario: &mut GameScenario, name: &str, text: &str) -> ObjectId 
 }
 
 fn with_card_names(runner: &mut GameRunner) {
-    runner.state_mut().all_card_names = ["Lightning Bolt", "Shock", "Opt", "Forest"]
-        .map(String::from)
-        .into();
+    let faces = [
+        ("Lightning Bolt", CoreType::Instant),
+        ("Shock", CoreType::Instant),
+        ("Opt", CoreType::Instant),
+        ("Forest", CoreType::Land),
+    ];
+    let state = runner.state_mut();
+    state.all_card_names = faces.map(|(name, _)| name.to_string()).into();
+    // CR 201.4a: the name choice reads each named card's own characteristics.
+    let registry: HashMap<String, CardFace> = faces
+        .into_iter()
+        .map(|(name, core)| {
+            let face = CardFace {
+                name: name.to_string(),
+                card_type: CardType {
+                    core_types: vec![core],
+                    ..CardType::default()
+                },
+                ..CardFace::default()
+            };
+            (name.to_lowercase(), face)
+        })
+        .collect();
+    state.card_face_registry = Arc::new(registry);
 }
 
 /// R1. CR 701.9a + CR 608.2c: Amnesia's target discards every nonland card in their
@@ -386,9 +412,6 @@ fn add_cabal_therapy(scenario: &mut GameScenario) -> ObjectId {
         .id()
 }
 
-/// The gap the "with that name" discard after a characteristic name choice lowers to.
-const CHOSEN_NAME_CHARACTERISTIC_GAP: &str = "discard_chosen_name_characteristic";
-
 /// Every node of a definition chain (head, sub chain, else branch, modes).
 fn definition_chain(def: &AbilityDefinition) -> Vec<&AbilityDefinition> {
     let mut out = vec![def];
@@ -404,8 +427,8 @@ fn definition_chain(def: &AbilityDefinition) -> Vec<&AbilityDefinition> {
     out
 }
 
-/// True when some reveal's next node in `defs` is the fence gap.
-fn reveal_is_followed_by_the_fence<'a>(
+/// True when some reveal's next node in `defs` is the chosen-name discard.
+fn reveal_is_followed_by_the_named_discard<'a>(
     defs: impl IntoIterator<Item = &'a AbilityDefinition>,
 ) -> bool {
     defs.into_iter().any(|def| {
@@ -413,82 +436,97 @@ fn reveal_is_followed_by_the_fence<'a>(
             && def.sub_ability.as_deref().is_some_and(|next| {
                 matches!(
                     &*next.effect,
-                    Effect::Unimplemented { name, .. } if name == CHOSEN_NAME_CHARACTERISTIC_GAP
+                    Effect::Discard {
+                        filter: Some(TargetFilter::HasChosenName),
+                        ..
+                    }
                 )
             })
     })
 }
 
-/// R6. CR 201.4a + CR 608.2c: Cabal Therapy's "discards all cards with that name"
-/// follows a "nonland card name" choice whose characteristic the name choice cannot
-/// enforce, so the discard is fenced and moves no card, for a land name (naming
-/// Forest must not discard Forests) and for a legal nonland name alike. Fails at the
-/// unfenced parse: the named copies are discarded. Reach-guards: the name was chosen
-/// (the unrestricted choice accepts a land name, the premise of the fence), the target
-/// revealed their hand before the fenced discard, and the live spell's reveal is
-/// followed by the fence gap, so an upstream short-circuit cannot make this vacuous.
+/// R6. CR 201.4a + CR 608.2c: Cabal Therapy's "nonland card name" choice refuses a
+/// land name, and a nonland name makes the target discard every copy of it from
+/// their hand while the caster's copy and other cards stay. Reach-guards: the
+/// target revealed their hand, and the live spell's reveal is followed by the
+/// chosen-name discard.
 #[test]
-fn cabal_therapy_fenced_discard_moves_no_card_for_any_name() {
-    for name in ["Forest", "Lightning Bolt"] {
-        let mut scenario = GameScenario::new();
-        scenario.at_phase(Phase::PreCombatMain);
+fn cabal_therapy_discards_every_copy_of_a_nonland_name_and_refuses_a_land_name() {
+    let mut scenario = GameScenario::new();
+    scenario.at_phase(Phase::PreCombatMain);
 
-        let bolt_a = scenario.add_bolt_to_hand(P1);
-        let bolt_b = scenario.add_bolt_to_hand(P1);
-        let shock = scenario.add_spell_to_hand(P1, "Shock", true).id();
-        let forest = scenario.add_land_to_hand(P1, "Forest").id();
-        let casters_bolt = scenario.add_bolt_to_hand(P0);
-        let spell = add_cabal_therapy(&mut scenario);
-        let mut runner = scenario.build();
-        with_card_names(&mut runner);
-        assert!(
-            reveal_is_followed_by_the_fence(
-                runner.state().objects[&spell]
-                    .abilities
-                    .iter()
-                    .flat_map(definition_chain)
-            ),
-            "reach-guard: Cabal Therapy's discard is the fence gap: {:?}",
-            runner.state().objects[&spell].abilities
-        );
+    let bolt_a = scenario.add_bolt_to_hand(P1);
+    let bolt_b = scenario.add_bolt_to_hand(P1);
+    let shock = scenario.add_spell_to_hand(P1, "Shock", true).id();
+    let forest = scenario.add_land_to_hand(P1, "Forest").id();
+    let casters_bolt = scenario.add_bolt_to_hand(P0);
+    let spell = add_cabal_therapy(&mut scenario);
+    let mut runner = scenario.build();
+    with_card_names(&mut runner);
+    assert!(
+        reveal_is_followed_by_the_named_discard(
+            runner.state().objects[&spell]
+                .abilities
+                .iter()
+                .flat_map(definition_chain)
+        ),
+        "reach-guard: Cabal Therapy's reveal is followed by its discard: {:?}",
+        runner.state().objects[&spell].abilities
+    );
 
-        let outcome = runner
-            .cast(spell)
-            .target_player(P1)
-            .choose_option(name)
-            .resolve();
-
-        assert_resolved(&runner);
-        assert!(
-            outcome.events().iter().any(|event| matches!(
-                event,
-                GameEvent::CardNamed { player_id, name: named, .. }
-                    if *player_id == P0 && named == name
-            )),
-            "{name}: reach-guard: the name was chosen"
-        );
-        assert!(
-            outcome.events().iter().any(|event| matches!(
-                event,
-                GameEvent::CardsRevealed { player, .. } if *player == P1
-            )),
-            "{name}: reach-guard: P1 revealed their hand"
-        );
-        assert!(
-            discarded(outcome.events()).is_empty(),
-            "{name}: the fenced discard moves no card"
-        );
-        assert_zones(
-            &runner,
-            &[
-                ("P1 first Lightning Bolt", bolt_a, Zone::Hand),
-                ("P1 second Lightning Bolt", bolt_b, Zone::Hand),
-                ("P1 Shock", shock, Zone::Hand),
-                ("P1 Forest", forest, Zone::Hand),
-                ("caster's Lightning Bolt", casters_bolt, Zone::Hand),
-            ],
-        );
+    let _ = runner.cast(spell).target_player(P1).resolve();
+    let mut events = Vec::new();
+    for _ in 0..10 {
+        if matches!(runner.state().waiting_for, WaitingFor::NamedChoice { .. }) {
+            break;
+        }
+        events.extend(runner.act(GameAction::PassPriority).expect("pass").events);
     }
+    assert!(
+        matches!(
+            runner.state().waiting_for,
+            WaitingFor::NamedChoice { player, .. } if player == P0
+        ),
+        "P0 names a card: {:?}",
+        runner.state().waiting_for
+    );
+    assert!(
+        runner
+            .act(GameAction::ChooseOption {
+                choice: "Forest".to_string(),
+            })
+            .is_err(),
+        "CR 201.4a: Forest is not a nonland card name"
+    );
+    events.extend(
+        runner
+            .act(GameAction::ChooseOption {
+                choice: "Lightning Bolt".to_string(),
+            })
+            .expect("Lightning Bolt is a nonland card name")
+            .events,
+    );
+    runner.advance_until_stack_empty();
+
+    assert_resolved(&runner);
+    assert!(
+        events.iter().any(|event| matches!(
+            event,
+            GameEvent::CardsRevealed { player, .. } if *player == P1
+        )),
+        "reach-guard: P1 revealed their hand"
+    );
+    assert_eq!(sorted(discarded(&events)), sorted(vec![bolt_a, bolt_b]));
+    assert_zones(
+        &runner,
+        &[
+            ("P1 first Lightning Bolt", bolt_a, Zone::Graveyard),
+            ("P1 second Lightning Bolt", bolt_b, Zone::Graveyard),
+            ("P1 Shock", shock, Zone::Hand),
+            ("P1 Forest", forest, Zone::Hand),
+            ("caster's Lightning Bolt", casters_bolt, Zone::Hand),
+        ],
+    );
 }
 
 /// CR 608.2d: the card name chosen for Cabal Therapy is public, so the Timeline shows it.
@@ -634,10 +672,10 @@ fn resolved_chain(ability: &ResolvedAbility) -> Vec<&ResolvedAbility> {
 /// the parent trigger has left the stack, and players get priority before it resolves;
 /// the name is chosen only as it resolves (Cabal Therapist ruling). An inline
 /// continuation of the parent fails at the trigger-target prompt or at the priority
-/// window. CR 201.4a: the "with that name" discard after the "nonland card name" choice
-/// is fenced, so the reflexive resolves fully and the named cards stay in hand.
+/// window. CR 201.4a + CR 608.2c: the reflexive ability then discards every copy of
+/// the named nonland card from the target's hand.
 #[test]
-fn cabal_therapist_reflexive_trigger_targets_on_the_stack_and_its_fenced_discard_moves_nothing() {
+fn cabal_therapist_reflexive_trigger_targets_on_the_stack_and_discards_the_named_cards() {
     let mut board = therapist_board();
     let runner = &mut board.runner;
     let mut events = Vec::new();
@@ -793,26 +831,27 @@ fn cabal_therapist_reflexive_trigger_targets_on_the_stack_and_its_fenced_discard
     );
     let therapist = &runner.state().objects[&board.therapist];
     assert!(
-        reveal_is_followed_by_the_fence(
+        reveal_is_followed_by_the_named_discard(
             therapist
                 .trigger_definitions
                 .iter_unchecked()
                 .filter_map(|entry| entry.definition().execute.as_deref())
                 .flat_map(definition_chain)
         ),
-        "reach-guard: the Therapist's discard is the fence gap"
+        "reach-guard: the Therapist's reveal is followed by its discard"
     );
-    assert!(
-        discarded(&events).is_empty(),
-        "the fenced discard moves no card"
+    assert_eq!(
+        sorted(discarded(&events)),
+        sorted(board.bolts.to_vec()),
+        "both of P1's Lightning Bolts are discarded"
     );
     assert_zones(
         runner,
         &[
             ("sacrificed fodder", board.fodder, Zone::Graveyard),
             ("Cabal Therapist", board.therapist, Zone::Battlefield),
-            ("P1 first Lightning Bolt", board.bolts[0], Zone::Hand),
-            ("P1 second Lightning Bolt", board.bolts[1], Zone::Hand),
+            ("P1 first Lightning Bolt", board.bolts[0], Zone::Graveyard),
+            ("P1 second Lightning Bolt", board.bolts[1], Zone::Graveyard),
             ("P1 Shock", board.shock, Zone::Hand),
             ("caster's Lightning Bolt", board.casters_bolt, Zone::Hand),
         ],

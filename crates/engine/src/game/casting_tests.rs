@@ -28609,9 +28609,7 @@ fn cost_type_auto_cast_remains_offered_and_reaches_cost_type_choice() {
                     .properties(vec![FilterProp::CHOSEN_CREATURE_TYPE]),
             ),
             action: crate::types::ability::BeholdCostAction::ChooseOrReveal,
-            type_choice: Some(crate::types::ability::ChoiceType::CreatureType {
-                options: Vec::new(),
-            }),
+            type_choice: Some(crate::types::ability::ChoiceType::creature_type()),
         }))
         .id();
     let mut runner = scenario.build();

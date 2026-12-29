@@ -713,13 +713,7 @@ fn choose_named(runner: &mut GameRunner, expected: &ChoiceType, choice: &str) ->
 }
 
 fn choose_construct(runner: &mut GameRunner) {
-    choose_named(
-        runner,
-        &ChoiceType::CreatureType {
-            options: Vec::new(),
-        },
-        "Construct",
-    );
+    choose_named(runner, &ChoiceType::creature_type(), "Construct");
 }
 
 fn choose_card_name(runner: &mut GameRunner, name: &str) -> Vec<GameEvent> {
@@ -984,13 +978,7 @@ fn spellbook_entry_restores_copy_target_choice_before_the_new_copied_choice() {
     } if source.prompt.identity.reference.object_id == entry_ref)
     );
     assert!(!runner.state().objects.contains_key(&entry_ref));
-    let events = choose_named(
-        &mut runner,
-        &ChoiceType::CreatureType {
-            options: Vec::new(),
-        },
-        "Elf",
-    );
+    let events = choose_named(&mut runner, &ChoiceType::creature_type(), "Elf");
     outside_game_entry_receipts(&events, entry_ref, Zone::Battlefield);
     let state = runner.state();
     assert_eq!(state.objects[&entry_ref].name, AUTOMATON);

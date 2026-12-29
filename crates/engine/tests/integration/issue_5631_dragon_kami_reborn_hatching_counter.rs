@@ -194,6 +194,12 @@ fn hatching_counter_lands_on_chosen_exiled_card_not_the_saga() {
             cards: vec![chosen],
         })
         .expect("SelectCards (dig keep) accepted");
+    // CR 401.4: the other two go to the bottom "in any order" — announce it.
+    if let WaitingFor::DigRestSplitChoice { cards, .. } = runner.state().waiting_for.clone() {
+        runner
+            .act(GameAction::SelectCards { cards })
+            .expect("announce the bottom order");
+    }
 
     let state = runner.state();
     let chosen_obj = &state.objects[&chosen];

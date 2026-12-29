@@ -536,6 +536,25 @@ fn parse_choose_count_from_text(lower: &str) -> u32 {
         .unwrap_or(1)
 }
 
+/// CR 608.2d: "<chooser> chooses one." — a bare count closing the sentence
+/// names the just-revealed/found group (Intuition: "Target opponent chooses
+/// one.").
+fn is_bare_count_choose_sentence(lower: &str) -> bool {
+    (
+        alt((
+            tag::<_, _, OracleError<'_>>("an opponent chooses "),
+            tag("target opponent chooses "),
+            tag("you choose "),
+            tag("choose "),
+        )),
+        nom_primitives::parse_number,
+        opt(tag(".")),
+        eof,
+    )
+        .parse(lower.trim())
+        .is_ok()
+}
+
 fn parse_choice_partition_destinations(
     lower: &str,
 ) -> Option<(Zone, Zone, crate::types::zones::EtbTapState)> {
@@ -9370,6 +9389,19 @@ enum DigKeepVerb {
     Exile,
 }
 
+/// CR 608.2c + CR 701.20e: the bare "put one into …" / "put one onto …" keep
+/// ("Put one into your hand and the other into your graveyard" — Codecracker
+/// Hound) — "one" with no "of them" anaphor still names one looked-at card.
+/// Returns the verb-and-count head ("put one") without consuming the
+/// destination, so the shared "N of them" keep lowering reads it unchanged.
+fn parse_bare_one_dig_keep_head(input: &str) -> OracleResult<'_, &str> {
+    terminated(
+        recognize((parse_dig_keep_lead, tag("one"))),
+        peek(alt((tag(" into "), tag(" onto ")))),
+    )
+    .parse(input)
+}
+
 /// "[you may] put/return/reveal/exile " heading a dig keep clause. The
 /// optional "you may " is returned so each keep form decides what it means.
 fn parse_dig_keep_lead(input: &str) -> OracleResult<'_, (Option<&str>, DigKeepVerb)> {
@@ -9773,6 +9805,7 @@ pub(super) fn parse_dig_from_among(
         take_until::<_, _, OracleError<'_>>(" of those cards"),
         take_until(" of those"),
         take_until(" of them"),
+        parse_bare_one_dig_keep_head,
     ))
     .parse(lower)
     {
@@ -11576,6 +11609,20 @@ pub(super) fn parse_followup_continuation_ast_with_search_destination(
         Effect::Dig { .. } if parse_exile_from_among_keep_clause(lower.trim()).is_ok() => {
             parse_dig_from_among(&lower, text, ctx)
         }
+        // CR 608.2c + CR 701.20e: "put one into your hand and the other into
+        // your graveyard" — the bare "one" keep of a look, paired with its
+        // remainder anaphor (a face-down entry is a manifest, not this keep).
+        Effect::Dig { .. }
+            if parse_bare_one_dig_keep_head(lower.trim()).is_ok()
+                && nom_primitives::scan_at_word_boundaries_with_offset(
+                    &lower,
+                    parse_rest_anaphor,
+                )
+                .is_some()
+                && !nom_primitives::scan_contains(&lower, "face down") =>
+        {
+            parse_dig_from_among(&lower, text, ctx)
+        }
         // CR 701.17c + CR 608.2c: the same pick from the cards a `Mill` milled.
         Effect::Mill { .. } if parse_exile_milled_keep_clause(lower.trim()).is_ok() => {
             parse_dig_from_among(&lower, text, ctx)
@@ -11918,7 +11965,8 @@ pub(super) fn parse_followup_continuation_ast_with_search_destination(
         | Effect::RevealHand { .. }
         | Effect::SearchLibrary { .. }
             if (nom_primitives::scan_contains(&lower, "of them")
-                || nom_primitives::scan_contains(&lower, "of those"))
+                || nom_primitives::scan_contains(&lower, "of those")
+                || is_bare_count_choose_sentence(&lower))
                 && alt((
                     tag::<_, _, OracleError<'_>>("choose "),
                     tag("you choose "),

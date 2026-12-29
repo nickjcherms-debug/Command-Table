@@ -1421,6 +1421,9 @@ pub enum ChoiceType {
     /// (Morophon / Changeling), which keeps existing card-data JSON byte-stable.
     CreatureType {
         options: Vec<String>,
+        /// CR 205.3m: creature types the prompt forbids ("choose a creature
+        /// type other than Wall"). Empty for every unrestricted choice.
+        excluded: Vec<String>,
     },
     Color {
         /// Colors that cannot be chosen by this prompt.
@@ -1452,6 +1455,10 @@ pub enum ChoiceType {
         /// CR 608.2d: distinctness requirement, parse-detected from "that hasn't
         /// been chosen". Default `Repeatable` for every pre-existing card.
         distinctness: NameDistinctness,
+        /// CR 201.4a: the characteristic a printed "choose a <characteristic>
+        /// card name" requires of the named card ("a nonland card name"), checked
+        /// against the named card's Oracle characteristics. `None` = any name.
+        characteristic: Option<TypeFilter>,
     },
     /// "Choose a number between X and Y" — generates string options "0", "1", ..., "Y".
     /// CR 107.1a/b + CR 608.2d: choose a number from `min` up to `max`.
@@ -1605,13 +1612,25 @@ impl ChoiceType {
     pub fn creature_type() -> Self {
         Self::CreatureType {
             options: Vec::new(),
+            excluded: Vec::new(),
+        }
+    }
+
+    /// Creature-type choice that forbids the listed types ("other than Wall").
+    pub fn creature_type_excluding(excluded: Vec<String>) -> Self {
+        Self::CreatureType {
+            options: Vec::new(),
+            excluded,
         }
     }
 
     /// Creature-type choice restricted to an explicit Oracle-listed candidate
     /// set (CR 205.3m), e.g. "secretly choose Human, Merfolk, or Goblin".
     pub fn creature_type_from(options: Vec<String>) -> Self {
-        Self::CreatureType { options }
+        Self::CreatureType {
+            options,
+            excluded: Vec::new(),
+        }
     }
 
     pub fn color() -> Self {
@@ -1638,9 +1657,16 @@ impl ChoiceType {
     /// The open "choose a card name" prompt (CR 201.4) — any card name in the
     /// Oracle card reference, with the domain supplied by the client.
     pub fn card_name() -> Self {
+        Self::card_name_with_characteristic(None)
+    }
+
+    /// CR 201.4a: the open card-name prompt restricted to names whose card has
+    /// `characteristic` ("choose a nonland card name"). `None` = [`Self::card_name`].
+    pub fn card_name_with_characteristic(characteristic: Option<TypeFilter>) -> Self {
         Self::CardName {
             options: Vec::new(),
             distinctness: NameDistinctness::Repeatable,
+            characteristic,
         }
     }
 
@@ -1650,6 +1676,7 @@ impl ChoiceType {
         Self::CardName {
             options,
             distinctness,
+            characteristic: None,
         }
     }
 
@@ -1852,13 +1879,20 @@ impl Serialize for ChoiceType {
             // "CreatureType" so existing Morophon/Changeling card-data JSON
             // stays byte-stable; only emit the struct form when a candidate
             // restriction is present.
-            Self::CreatureType { options } => {
-                if options.is_empty() {
+            Self::CreatureType { options, excluded } => {
+                if options.is_empty() && excluded.is_empty() {
                     serializer.serialize_unit_variant("ChoiceType", 0, "CreatureType")
                 } else {
-                    let mut variant =
-                        serializer.serialize_struct_variant("ChoiceType", 0, "CreatureType", 1)?;
+                    let mut variant = serializer.serialize_struct_variant(
+                        "ChoiceType",
+                        0,
+                        "CreatureType",
+                        1 + usize::from(!excluded.is_empty()),
+                    )?;
                     variant.serialize_field("options", options)?;
+                    if !excluded.is_empty() {
+                        variant.serialize_field("excluded", excluded)?;
+                    }
                     variant.end()
                 }
             }
@@ -1893,12 +1927,15 @@ impl Serialize for ChoiceType {
             Self::CardName {
                 options,
                 distinctness,
+                characteristic,
             } => {
                 let non_default_distinctness = *distinctness != NameDistinctness::Repeatable;
-                if options.is_empty() && !non_default_distinctness {
+                if options.is_empty() && !non_default_distinctness && characteristic.is_none() {
                     serializer.serialize_unit_variant("ChoiceType", 5, "CardName")
                 } else {
-                    let field_count = 1 + usize::from(non_default_distinctness);
+                    let field_count = 1
+                        + usize::from(non_default_distinctness)
+                        + usize::from(characteristic.is_some());
                     let mut variant = serializer.serialize_struct_variant(
                         "ChoiceType",
                         5,
@@ -1908,6 +1945,9 @@ impl Serialize for ChoiceType {
                     variant.serialize_field("options", options)?;
                     if non_default_distinctness {
                         variant.serialize_field("distinctness", distinctness)?;
+                    }
+                    if let Some(characteristic) = characteristic {
+                        variant.serialize_field("characteristic", characteristic)?;
                     }
                     variant.end()
                 }
@@ -2058,6 +2098,8 @@ impl<'de> Deserialize<'de> for ChoiceType {
             CreatureType {
                 #[serde(default)]
                 options: Vec<String>,
+                #[serde(default)]
+                excluded: Vec<String>,
             },
             Color {
                 #[serde(default)]
@@ -2076,6 +2118,8 @@ impl<'de> Deserialize<'de> for ChoiceType {
                 options: Vec<String>,
                 #[serde(default)]
                 distinctness: NameDistinctness,
+                #[serde(default)]
+                characteristic: Option<TypeFilter>,
             },
             NumberRange {
                 min: u32,
@@ -2156,11 +2200,18 @@ impl<'de> Deserialize<'de> for ChoiceType {
                 )),
             },
             ChoiceTypeRepr::Data(data) => match data {
-                ChoiceTypeData::CreatureType { options } => Ok(Self::CreatureType { options }),
+                ChoiceTypeData::CreatureType { options, excluded } => {
+                    Ok(Self::CreatureType { options, excluded })
+                }
                 ChoiceTypeData::CardName {
                     options,
                     distinctness,
-                } => Ok(Self::card_name_from(options, distinctness)),
+                    characteristic,
+                } => Ok(Self::CardName {
+                    options,
+                    distinctness,
+                    characteristic,
+                }),
                 ChoiceTypeData::Color { excluded } => Ok(Self::Color { excluded }),
                 ChoiceTypeData::CardType { options, excluded } => {
                     if !options.is_empty() && !excluded.is_empty() {

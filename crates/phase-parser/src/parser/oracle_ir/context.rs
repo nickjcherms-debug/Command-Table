@@ -1191,14 +1191,6 @@ pub struct ParseContext {
     pub chosen_number_antecedent: Option<QuantityRef>,
     /// CR 101.4b + CR 608.2c: domain of the immediately preceding table-wide choice.
     pub preceding_table_choice: Option<crate::types::ability::ChoiceType>,
-    /// CR 201.4a + CR 608.2c: the characteristic printed on the most recent
-    /// "choose a <characteristic> card name" instruction of this effect chain
-    /// ("nonland" → `TypeFilter::Non(Land)`), which `ChoiceType::CardName`
-    /// cannot carry. A later "… with that name" consumer that would let an
-    /// answer outside the characteristic act fails closed while this is
-    /// `Some`. Threaded across chunks beside `pending_choice_type`; parse-time
-    /// accumulator, never serialized.
-    pub pending_card_name_characteristic: Option<crate::types::ability::TypeFilter>,
     /// CR 105.4: gate for the printed chosen-colour object-filter qualifier.
     /// See `ChosenColorQualifierScope`, including its clone-inheritance rule.
     pub chosen_color_qualifier: ChosenColorQualifierScope,

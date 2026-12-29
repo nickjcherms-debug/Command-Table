@@ -2650,6 +2650,83 @@ fn batched_damage_done_recipient_gates_on_blocking_creatures() {
     }
 }
 
+#[test]
+fn blocks_or_becomes_blocked_by_one_or_more_keeps_the_blocker_filter() {
+    // CR 509.1h + CR 603.2c: verbatim Amphibious Kavu, Dwarven Soldier, Serra Inquisitors.
+    for (line, name) in [
+        ("Whenever this creature blocks or becomes blocked by one or more blue and/or black creatures, this creature gets +3/+3 until end of turn.", "Amphibious Kavu"),
+        ("Whenever this creature blocks or becomes blocked by one or more Orcs, this creature gets +0/+2 until end of turn.", "Dwarven Soldier"),
+        ("Whenever this creature blocks or becomes blocked by one or more black creatures, this creature gets +2/+0 until end of turn.", "Serra Inquisitors"),
+    ] {
+        let def = parse_trigger_line(line, name);
+        assert_eq!(def.mode, TriggerMode::BlocksOrBecomesBlocked, "{name}");
+        assert!(def.valid_target.is_some(), "{name}: blocker filter dropped");
+    }
+}
+
+#[test]
+fn becomes_target_of_a_spell_keeps_the_spell_controller() {
+    // CR 115.1 + CR 603.2: verbatim Stormchaser Drake, Illuminator Virtuoso,
+    // Reality Smasher, Swarm Shambler, Tectonic Giant.
+    for (line, name, controller) in [
+        ("Whenever this creature becomes the target of a spell you control, draw a card.", "Stormchaser Drake", ControllerRef::You),
+        ("Whenever this creature becomes the target of a spell you control, it connives.", "Illuminator Virtuoso", ControllerRef::You),
+        ("Whenever this creature becomes the target of a spell an opponent controls, counter that spell unless its controller discards a card.", "Reality Smasher", ControllerRef::Opponent),
+        ("Whenever a creature you control with a +1/+1 counter on it becomes the target of a spell an opponent controls, create a 1/1 green Insect creature token.", "Swarm Shambler", ControllerRef::Opponent),
+    ] {
+        let def = parse_trigger_line(line, name);
+        assert_eq!(def.mode, TriggerMode::BecomesTarget, "{name}");
+        assert_eq!(
+            def.valid_source,
+            Some(TargetFilter::And {
+                filters: vec![
+                    TargetFilter::StackSpell,
+                    TargetFilter::Typed(TypedFilter::default().controller(controller)),
+                ],
+            }),
+            "{name}: spell controller dropped"
+        );
+    }
+}
+
+#[test]
+fn cast_trigger_keeps_spell_thats_both_colors() {
+    // CR 105.2 + CR 603.2: verbatim Nightsky Mimic, Riverfall Mimic, Shorecrasher Mimic.
+    for (line, name, a, b) in [
+        ("Whenever you cast a spell that's both white and black, this creature has base power and toughness 4/4 until end of turn and gains flying until end of turn.", "Nightsky Mimic", ManaColor::White, ManaColor::Black),
+        ("Whenever you cast a spell that's both blue and red, this creature has base power and toughness 3/3 until end of turn and can't be blocked this turn.", "Riverfall Mimic", ManaColor::Blue, ManaColor::Red),
+        ("Whenever you cast a spell that's both green and blue, this creature has base power and toughness 5/3 until end of turn and gains trample until end of turn.", "Shorecrasher Mimic", ManaColor::Green, ManaColor::Blue),
+    ] {
+        let def = parse_trigger_line(line, name);
+        assert_eq!(def.mode, TriggerMode::SpellCast, "{name}");
+        assert_eq!(
+            def.valid_card,
+            Some(TargetFilter::Typed(TypedFilter::default().properties(vec![
+                FilterProp::HasColor { color: a },
+                FilterProp::HasColor { color: b },
+            ]))),
+            "{name}: colour pair dropped"
+        );
+    }
+}
+
+#[test]
+fn cast_trigger_keeps_spell_with_the_chosen_name() {
+    // CR 201.2 + CR 607.2d: verbatim Silverquill Silencer, Curse of Silence.
+    for (line, name) in [
+        ("Whenever an opponent casts a spell with the chosen name, they lose 3 life and you draw a card.", "Silverquill Silencer"),
+        ("Whenever enchanted player casts a spell with the chosen name, you may sacrifice this Aura. If you do, draw a card.", "Curse of Silence"),
+    ] {
+        let def = parse_trigger_line(line, name);
+        assert_eq!(def.mode, TriggerMode::SpellCast, "{name}");
+        assert_eq!(
+            def.valid_card,
+            Some(TargetFilter::HasChosenName),
+            "{name}: chosen name dropped"
+        );
+    }
+}
+
 fn blocking_source_beyond_first_expr() -> QuantityExpr {
     let count_minus_one = QuantityExpr::Offset {
         inner: Box::new(QuantityExpr::Ref {

@@ -2569,16 +2569,9 @@ fn parse_target_with_referent<'a>(
             return (enchanted, rest, syntax);
         }
     }
-    // "equipped creature" → creature with EquippedBy
-    if let Some((filter, rest)) = nom_on_lower(text, &lower, |input| {
-        value(
-            TargetFilter::Typed(TypedFilter::creature().properties(vec![FilterProp::EquippedBy])),
-            tag::<_, _, OracleError<'_>>("equipped creature"),
-        )
-        .parse(input)
-    }) {
-        return (filter, rest, syntax);
-    }
+    // "equipped creature(s) …" is read by the type phrase's "equipped "
+    // adjective prefix (CR 301.5), which keeps a trailing controller suffix
+    // ("Equipped creatures you control" — Resistance Reunited).
 
     // "exiled cards with [counter] counters on them" — linked only by the
     // counter marker, not by source. Keep the target narrowed to exile plus
@@ -5563,6 +5556,26 @@ fn parse_type_phrase_folding_unbound<'a>(
     // When the gate is closed the qualifier is LEFT IN THE REMAINDER — exactly
     // today's behaviour — so the existing `target-fallback:` diagnostic stays
     // honest.
+    // CR 205.3m + CR 608.2c: "of the creature type of your choice" (Extinction,
+    // Selective Snare) — the creature-type sibling of the printed colour choice
+    // below, gated the same way (the chain context supplies the chooser).
+    let remaining = lower[pos..].trim_start();
+    let remaining_offset = lower[pos..].len() - remaining.len();
+    if let Ok((rest, _)) =
+        tag::<_, _, OracleError<'_>>("of the creature type of your choice").parse(remaining)
+    {
+        if matches!(
+            ctx.chosen_color_qualifier,
+            ChosenColorQualifierScope::ChainBound
+        ) {
+            properties.push(FilterProp::IsChosenCreatureType {
+                chosen_by: crate::types::ability::ChosenCreatureTypeBy::Source,
+            });
+            pos += remaining_offset + (remaining.len() - rest.len());
+            ctx.pending_printed_color_choice = Some(ChoiceType::creature_type());
+        }
+    }
+
     let remaining = lower[pos..].trim_start();
     let remaining_offset = lower[pos..].len() - remaining.len();
     if let Ok((rest, prop)) = nom_filter::parse_printed_color_choice_qualifier(remaining) {
@@ -10772,8 +10785,12 @@ fn parse_ownership_or_controller_suffix(
     // Actions are matched longest-first ("own and control" before "owns" before
     // "own"); the trailing "and control" maps to `true` and additionally pins
     // the resolved player as the `*controller` of the filtered objects.
+    // "target player owns" / "target opponent owns" declare the owner as a
+    // target (Hurkyl's Recall, CR 115.1).
     let subject = alt((
         tag("that player").map(|_| ControllerRef::TargetPlayer),
+        tag("target player").map(|_| ControllerRef::TargetPlayer),
+        tag("target opponent").map(|_| ControllerRef::TargetOpponent),
         tag("they").map(|_| ControllerRef::ScopedPlayer),
     ));
     let action = alt((
@@ -12770,6 +12787,21 @@ fn parse_except_for_type_list_suffix(
         let trimmed = rest.trim_start();
         consumed += rest.len() - trimmed.len();
         rest = trimmed;
+
+        // CR 201.5: "except for ~" excludes this object itself (Mageta the Lion).
+        if let Ok((after_self, _)) = tag::<_, _, OracleError<'_>>("~").parse(rest) {
+            props.push(FilterProp::Another);
+            consumed += rest.len() - after_self.len();
+            rest = after_self;
+            match match_mass_union_separator(rest) {
+                Some(sep_len) => {
+                    consumed += sep_len;
+                    rest = &rest[sep_len..];
+                    continue;
+                }
+                None => break,
+            }
+        }
 
         let (after_word, word) =
             take_till1::<_, _, OracleError<'_>>(|c: char| !c.is_ascii_alphabetic())

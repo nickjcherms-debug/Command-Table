@@ -8962,8 +8962,25 @@ pub(crate) fn static_condition_to_ability_condition(
             // enters payload), bare "it" reads the trigger event's object,
             // not the source (Xira's "if it has an egg counter on it" reads
             // the dying creature). Everywhere else the source reading stands.
-            let scope = if ctx.spell_anaphor_binding == SpellAnaphorBinding::EventSource
-                && ctx.subject.is_some()
+            // CR 608.2k + CR 303.4: an Aura/Equipment trigger whose subject is
+            // the object it's attached to ("Whenever enchanted creature
+            // attacks, … if it has three or more +1/+1 counters on it" — Ordeal
+            // cycle) binds "it" to that event object. A trigger about some
+            // other object keeps the source reading ("put a quest counter on
+            // this enchantment. Then if it has …").
+            let event_subject = ctx.in_trigger
+                && match &ctx.subject {
+                    Some(TargetFilter::AttachedTo) => true,
+                    Some(TargetFilter::Typed(TypedFilter { properties, .. })) => {
+                        properties.iter().any(|prop| {
+                            matches!(prop, FilterProp::EnchantedBy | FilterProp::EquippedBy)
+                        })
+                    }
+                    _ => false,
+                };
+            let scope = if (ctx.spell_anaphor_binding == SpellAnaphorBinding::EventSource
+                && ctx.subject.is_some())
+                || event_subject
             {
                 ObjectScope::EventSource
             } else {

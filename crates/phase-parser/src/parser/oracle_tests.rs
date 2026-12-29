@@ -46911,6 +46911,1481 @@ fn chosen_source_shares_a_color_with_the_exiled_card() {
     };
     assert_eq!(damage_source_filter.as_ref(), Some(&expected));
 }
+
+/// CR 401.4: "put the rest on the bottom of your library in <order>" keeps
+/// the bottom destination and the order on the look/reveal effect. These
+/// verbatim cards were listed as dropping it; they all parse it today.
+#[test]
+fn rest_on_the_bottom_keeps_destination_and_order() {
+    fn rests(value: &serde_json::Value, out: &mut Vec<(String, String)>) {
+        match value {
+            serde_json::Value::Object(map) => {
+                if let Some(dest) = map.get("rest_destination").and_then(|d| d.as_str()) {
+                    let order = map.get("rest_order").and_then(|o| o.as_str()).unwrap_or("");
+                    out.push((dest.to_string(), order.to_string()));
+                }
+                map.values().for_each(|v| rests(v, out));
+            }
+            serde_json::Value::Array(items) => items.iter().for_each(|v| rests(v, out)),
+            _ => {}
+        }
+    }
+    #[allow(clippy::type_complexity)]
+    let cases: &[(&str, &str, &[&str], &[&str], &str)] = &[
+        ("Azcanta, the Sunken Ruin", "{2}{U}, {T}: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order.", &["Land"][..], &[][..], "player_choice"),
+        ("Beastrider Vanguard", "{4}{G}: Look at the top three cards of your library. You may reveal a permanent card from among them and put it into your hand. Put the rest on the bottom of your library in any order.", &["Creature"][..], &["Human", "Knight"][..], "player_choice"),
+        ("Experimental Augury", "Look at the top three cards of your library. Put one of them into your hand and the rest on the bottom of your library in any order. Proliferate. (Choose any number of permanents and/or players, then give each another counter of each kind already there.)", &["Instant"][..], &[][..], "player_choice"),
+        ("Follow the Lumarets", "Infusion — Look at the top four cards of your library. You may reveal a creature or land card from among them and put it into your hand. If you gained life this turn, you may instead reveal two creature and/or land cards from among them and put them into your hand. Put the rest on the bottom of your library in a random order.", &["Sorcery"][..], &[][..], "random"),
+        ("Inscribed Tablet", "{1}, {T}, Sacrifice this artifact: Reveal the top five cards of your library. Put a land card from among them into your hand and the rest on the bottom of your library in a random order. If you didn't put a card into your hand this way, draw a card.", &["Artifact"][..], &[][..], "random"),
+        ("Meletis Astronomer", "Heroic — Whenever you cast a spell that targets this creature, look at the top three cards of your library. You may reveal an enchantment card from among them and put it into your hand. Put the rest on the bottom of your library in any order.", &["Creature"][..], &["Human", "Wizard"][..], "player_choice"),
+        ("New Argive", "Whenever chaos ensues, reveal cards from the top of your library until you reveal a historic card. Put that card into your hand and the rest on the bottom of your library in a random order.", &["Plane"][..], &["Dominaria"][..], "random"),
+        ("Zurgo and Ojutai", "Whenever one or more Dragons you control deal combat damage to a player or battle, look at the top three cards of your library. Put one of them into your hand and the rest on the bottom of your library in any order. You may return one of those Dragons to its owner's hand.", &["Creature"][..], &["Orc", "Dragon"][..], "player_choice"),
+    ];
+    for (name, oracle, types, subtypes, order) in cases {
+        let parsed = parse(oracle, name, &[], types, subtypes);
+        let mut found = Vec::new();
+        rests(
+            &serde_json::to_value(&parsed.abilities).unwrap(),
+            &mut found,
+        );
+        rests(&serde_json::to_value(&parsed.triggers).unwrap(), &mut found);
+        assert!(
+            found
+                .iter()
+                .any(|(dest, o)| dest == "Library" && o == order),
+            "{name}: expected rest on the bottom ({order}), got {found:?}"
+        );
+    }
+}
+
+/// CR 101.2 + CR 201.2: "can't cast spells with the same name as the exiled
+/// card" scopes the prohibition to that name (verbatim lines).
+#[test]
+fn cant_cast_same_name_as_exiled_card_keeps_the_name_scope() {
+    let cases: &[(&str, &str, &[&str])] = &[
+        (
+            "Ashiok's Erasure",
+            "Your opponents can't cast spells with the same name as the exiled card.",
+            &["Enchantment"],
+        ),
+        (
+            "Ixalan's Binding",
+            "Your opponents can't cast spells with the same name as the exiled card.",
+            &["Enchantment"],
+        ),
+        (
+            "Exclusion Ritual",
+            "Players can't cast spells with the same name as the exiled card.",
+            &["Enchantment"],
+        ),
+        (
+            "Godsend",
+            "Your opponents can't cast spells with the same name as a card exiled with Godsend.",
+            &["Artifact"],
+        ),
+        (
+            "Circu, Dimir Lobotomist",
+            "Your opponents can't cast spells with the same name as a card exiled with Circu.",
+            &["Creature"],
+        ),
+    ];
+    for (name, oracle, types) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let def = parsed
+            .statics
+            .iter()
+            .find(|d| matches!(d.mode, StaticMode::CantBeCast { .. }))
+            .unwrap_or_else(|| panic!("{name}: no CantBeCast static: {parsed:?}"));
+        let Some(TargetFilter::Typed(tf)) = &def.affected else {
+            panic!("{name}: prohibition must be scoped, got {:?}", def.affected);
+        };
+        assert_eq!(
+            tf.properties,
+            vec![FilterProp::SameNameAsExiledBySource],
+            "{name}"
+        );
+    }
+}
+
+/// CR 205.3m + CR 608.2d: a printed "of the creature type of your choice" on a
+/// mass effect becomes a persisted creature-type choice ahead of the effect,
+/// with the filter reading it. On TARGETS it is refused (CR 601.2c: targets are
+/// announced before the spell resolves). Verbatim lines.
+#[test]
+fn printed_creature_type_choice_on_mass_effects() {
+    let mass: &[(&str, &str, &[&str])] = &[
+        ("Extinction", "Destroy all creatures of the creature type of your choice.", &["Sorcery"]),
+        ("Witch's Vengeance", "Creatures of the creature type of your choice get -3/-3 until end of turn.", &["Sorcery"]),
+        ("Defensive Maneuvers", "Creatures of the creature type of your choice get +0/+4 until end of turn.", &["Instant"]),
+        ("Riptide Chronologist", "{U}, Sacrifice this creature: Untap all creatures of the creature type of your choice.", &["Creature"]),
+    ];
+    for (name, oracle, types) in mass {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json = serde_json::to_string(&(&parsed.abilities, &parsed.statics)).unwrap();
+        assert!(
+            json.contains(r#""choice_type":"CreatureType""#),
+            "{name}: no choice: {json}"
+        );
+        assert!(
+            json.contains("IsChosenCreatureType"),
+            "{name}: filter lost: {json}"
+        );
+        assert!(!json.contains("Unimplemented"), "{name}: {json}");
+    }
+    for (name, oracle) in [
+        ("Aphetto Dredging", "Return up to three target creature cards of the creature type of your choice from your graveyard to your hand."),
+        ("Selective Snare", "Return X target creatures of the creature type of your choice to their owner's hand."),
+    ] {
+        let parsed = parse(oracle, name, &[], &["Sorcery"], &[]);
+        let json = serde_json::to_string(&parsed.abilities).unwrap();
+        assert!(
+            json.contains("printed_creature_type_choice_on_targets"),
+            "{name}: a choice that would narrow targets must stay unimplemented: {json}"
+        );
+    }
+}
+
+/// Listed as dropping a qualifier, these parse it today (verbatim ability
+/// lines; keyword-only lines come from MTGJSON keywords and are left out):
+/// CR 506.2 (Bloodthirster's already-attacked player), CR 701.20a (the colour
+/// of the revealed cards), CR 115.2 + CR 506.2 (the defending player's
+/// graveyard).
+#[test]
+fn listed_qualifiers_that_parse_today_batch_a() {
+    #[allow(clippy::type_complexity)]
+    let cases: &[(&str, &str, &[&str], &[&str], &[&str])] = &[
+        (
+            "Bloodthirster",
+            "Whenever this creature deals combat damage to a player, untap it. After this phase, there is an additional combat phase.\nThis creature can't attack a player it has already attacked this turn.",
+            &["Creature"],
+            &["Demon"],
+            &[r#""attack_defended":"PlayerAttackedBySourceThisTurn""#],
+        ),
+        (
+            "Brine Seer",
+            "{2}{U}, {T}: Reveal any number of blue cards in your hand. Counter target spell unless its controller pays {1} for each card revealed this way.",
+            &["Creature"],
+            &["Human", "Wizard"],
+            &[r#""color":"Blue""#, r#""cardinality":"AnyNumber""#],
+        ),
+        (
+            "Cinder Seer",
+            "{2}{R}, {T}: Reveal any number of red cards in your hand. This creature deals X damage to any target, where X is the number of cards revealed this way.",
+            &["Creature"],
+            &["Human", "Wizard"],
+            &[r#""color":"Red""#, r#""cardinality":"AnyNumber""#],
+        ),
+        (
+            "Chorale of the Void",
+            "Enchant creature you control\nWhenever enchanted creature attacks, put target creature card from defending player's graveyard onto the battlefield under your control tapped and attacking.",
+            &["Enchantment"],
+            &["Aura"],
+            &[r#"{"type":"Owned","controller":"DefendingPlayer"}"#, r#""enters_attacking":true"#],
+        ),
+    ];
+    for (name, oracle, types, subtypes, needles) in cases {
+        let parsed = parse(oracle, name, &[], types, subtypes);
+        let json =
+            serde_json::to_string(&(&parsed.abilities, &parsed.triggers, &parsed.statics)).unwrap();
+        for needle in *needles {
+            assert!(json.contains(needle), "{name}: missing {needle} in {json}");
+        }
+        assert!(!json.contains("Unimplemented"), "{name}: {json}");
+    }
+}
+
+/// CR 201.4a: "choose a <characteristic> card name" keeps the characteristic
+/// on the choice, so a land name can't answer "a nonland card name".
+#[test]
+fn card_name_choice_keeps_its_printed_characteristic() {
+    let cases: &[(&str, &str, &[&str], &str)] = &[
+        ("Meddling Mage", "As this creature enters, choose a nonland card name.\nSpells with the chosen name can't be cast.", &["Creature"], r#""characteristic":{"Non":"Land"}"#),
+        ("Nevermore", "As this enchantment enters, choose a nonland card name.\nSpells with the chosen name can't be cast.", &["Enchantment"], r#""characteristic":{"Non":"Land"}"#),
+        ("Phyrexian Revoker", "As this creature enters, choose a nonland card name.\nActivated abilities of sources with the chosen name can't be activated.", &["Artifact", "Creature"], r#""characteristic":{"Non":"Land"}"#),
+        ("Voidstone Gargoyle", "Flying\nAs this creature enters, choose a nonland card name.\nThe chosen card can't be cast.\nActivated abilities of sources with the chosen name can't be activated.", &["Creature"], r#""characteristic":{"Non":"Land"}"#),
+        ("Silverquill Silencer", "As this creature enters, choose a nonland card name.\nWhenever an opponent casts a spell with the chosen name, they lose 3 life and you draw a card.", &["Creature"], r#""characteristic":{"Non":"Land"}"#),
+        ("Memoricide", "Choose a nonland card name. Search target player's graveyard, hand, and library for any number of cards with that name and exile them. Then that player shuffles.", &["Sorcery"], r#""characteristic":{"Non":"Land"}"#),
+        ("Cranial Extraction", "Choose a nonland card name. Search target player's graveyard, hand, and library for all cards with that name and exile them. Then that player shuffles.", &["Sorcery"], r#""characteristic":{"Non":"Land"}"#),
+        ("Slaughter Games", "This spell can't be countered.\nChoose a nonland card name. Search target opponent's graveyard, hand, and library for any number of cards with that name and exile them. Then that player shuffles.", &["Sorcery"], r#""characteristic":{"Non":"Land"}"#),
+        ("Stain the Mind", "Choose a nonland card name. Search target player's graveyard, hand, and library for any number of cards with that name and exile them. Then that player shuffles.", &["Sorcery"], r#""characteristic":{"Non":"Land"}"#),
+        ("Infinite Obliteration", "Choose a creature card name. Search target opponent's graveyard, hand, and library for any number of cards with that name and exile them. Then that player shuffles.", &["Sorcery"], r#""characteristic":"Creature""#),
+        ("Wood Sage", "{T}: Choose a creature card name. Reveal the top four cards of your library and put all of them with that name into your hand. Put the rest into your graveyard.", &["Creature"], r#""characteristic":"Creature""#),
+        ("Petrified Hamlet", "When this land enters, choose a land card name.\nActivated abilities of sources with the chosen name can't be activated unless they're mana abilities.\nLands with the chosen name have \"{T}: Add {C}.\"\n{T}: Add {C}.", &["Land"], r#""characteristic":"Land""#),
+        ("Tamiyo, Collector of Tales", "Spells and abilities your opponents control can't cause you to discard cards or sacrifice permanents.\n[+1]: Choose a nonland card name, then reveal the top four cards of your library. Put all cards with the chosen name from among them into your hand and the rest into your graveyard.\n[−3]: Return target card from your graveyard to your hand.", &["Planeswalker"], r#""characteristic":{"Non":"Land"}"#),
+    ];
+    for (name, oracle, types, needle) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json = serde_json::to_string(&(
+            &parsed.abilities,
+            &parsed.triggers,
+            &parsed.statics,
+            &parsed.replacements,
+        ))
+        .unwrap();
+        assert!(json.contains(needle), "{name}: characteristic lost: {json}");
+    }
+    // The open form keeps the legacy unit wire shape.
+    let parsed = parse(
+        "As this artifact enters, choose a card name.\nActivated abilities of sources with the chosen name can't be activated unless they're mana abilities.",
+        "Pithing Needle",
+        &[],
+        &["Artifact"],
+        &[],
+    );
+    let json = serde_json::to_string(&(
+        &parsed.abilities,
+        &parsed.triggers,
+        &parsed.statics,
+        &parsed.replacements,
+    ))
+    .unwrap();
+    assert!(json.contains(r#""choice_type":"CardName""#), "{json}");
+}
+
+/// Listed as dropping a qualifier, these parse it today (verbatim Oracle text):
+/// CR 701.20a — the revealed cards keep their colour or card type, and the
+/// follow-up counts the cards revealed this way.
+#[test]
+fn listed_qualifiers_that_parse_today_batch_b() {
+    let cases: &[(&str, &str, &[&str], &str)] = &[
+        ("Scent of Brine", "Reveal any number of blue cards in your hand. Counter target spell unless its controller pays {1} for each card revealed this way.", &["Instant"], r#""color":"Blue""#),
+        ("Scent of Cinder", "Reveal any number of red cards in your hand. Scent of Cinder deals X damage to any target, where X is the number of cards revealed this way.", &["Sorcery"], r#""color":"Red""#),
+        ("Scent of Ivy", "Reveal any number of green cards in your hand. Target creature gets +X/+X until end of turn, where X is the number of cards revealed this way.", &["Instant"], r#""color":"Green""#),
+        ("Scent of Jasmine", "Reveal any number of white cards in your hand. You gain 2 life for each card revealed this way.", &["Instant"], r#""color":"White""#),
+        ("Scent of Nightshade", "Reveal any number of black cards in your hand. Target creature gets -X/-X until end of turn, where X is the number of cards revealed this way.", &["Instant"], r#""color":"Black""#),
+        ("Jasmine Seer", "{2}{W}, {T}: Reveal any number of white cards in your hand. You gain 2 life for each card revealed this way.", &["Creature"], r#""color":"White""#),
+        ("Nightshade Seer", "{2}{B}, {T}: Reveal any number of black cards in your hand. Target creature gets -X/-X until end of turn, where X is the number of cards revealed this way.", &["Creature"], r#""color":"Black""#),
+        ("Metalworker", "{T}: Reveal any number of artifact cards in your hand. Add {C}{C} for each card revealed this way.", &["Artifact", "Creature"], r#""card_filter":{"type":"Typed","type_filters":["Artifact"]"#),
+    ];
+    for (name, oracle, types, needle) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json = serde_json::to_string(&parsed.abilities).unwrap();
+        assert!(json.contains(needle), "{name}: {json}");
+        assert!(
+            json.contains(r#""cardinality":"AnyNumber""#),
+            "{name}: {json}"
+        );
+        assert!(
+            json.contains("FilteredTrackedSetSize"),
+            "{name}: count lost: {json}"
+        );
+        assert!(!json.contains("Unimplemented"), "{name}: {json}");
+    }
+}
+
+/// CR 105.2: negated colour counts keep their comparison.
+#[test]
+fn negated_color_count_relative_clause() {
+    let cases: &[(&str, &str, &[&str], &str)] = &[
+        ("Iridian Maelstrom", "Destroy each creature that isn't all colors.", &["Sorcery"], r#"{"type":"Not","prop":{"type":"ColorCount","comparator":"EQ","count":5}}"#),
+        ("Invasion of Ravnica", "(As a Siege enters, choose an opponent to protect it. You and others can attack it. When it's defeated, exile it, then cast it transformed.)\nWhen this Siege enters, exile target nonland permanent an opponent controls that isn't exactly two colors.", &["Battle"], r#"{"type":"Not","prop":{"type":"ColorCount","comparator":"EQ","count":2}}"#),
+    ];
+    for (name, oracle, types, needle) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json = serde_json::to_string(&(&parsed.abilities, &parsed.triggers)).unwrap();
+        assert!(json.contains(needle), "{name}: {json}");
+    }
+}
+
+/// Listed as dropping a qualifier, these parse it today (verbatim Oracle text):
+/// CR 302.6 / CR 502.3 (Thelon's Curse's blue creatures), CR 903.3 (Slash the
+/// Ranks' commanders), CR 508.1c (Storm, Windrider's "can't attack you").
+#[test]
+fn listed_qualifiers_that_parse_today_batch_c() {
+    #[allow(clippy::type_complexity)]
+    let cases: &[(&str, &str, &[&str], &[Keyword], &str)] = &[
+        ("Thelon's Curse", "Blue creatures don't untap during their controllers' untap steps.\nAt the beginning of each player's upkeep, that player may choose any number of tapped blue creatures they control and pay {U} for each creature chosen this way. If the player does, untap those creatures.", &["Enchantment"], &[], r#""mode":"CantUntap","affected":{"type":"Typed","type_filters":["Creature"],"controller":null,"properties":[{"type":"HasColor","color":"Blue"}]}"#),
+        ("Slash the Ranks", "Destroy all creatures and planeswalkers except for commanders.", &["Sorcery"], &[], r#"{"type":"Not","prop":{"type":"IsCommander"}}"#),
+        ("Storm, Windrider", "Flying\nCreatures with flying can't attack you or block creatures you control.\nWhenever you cast a spell that targets one or more creatures, those creatures gain flying until end of turn.", &["Creature"], &[Keyword::Flying], r#""attack_defended":"Player""#),
+    ];
+    for (name, oracle, types, keywords, needle) in cases {
+        let parsed = parse(oracle, name, keywords, types, &[]);
+        let json = serde_json::to_string(&(&parsed.abilities, &parsed.statics)).unwrap();
+        assert!(json.contains(needle), "{name}: {json}");
+    }
+}
+
+/// CR 108.3 + CR 115.1: "all artifacts target player owns" keeps the declared
+/// owner (Hurkyl's Recall).
+#[test]
+fn mass_filter_keeps_target_player_ownership() {
+    let parsed = parse(
+        "Return all artifacts target player owns to their hand.",
+        "Hurkyl's Recall",
+        &[],
+        &["Instant"],
+        &[],
+    );
+    let json = serde_json::to_string(&parsed.abilities).unwrap();
+    assert!(
+        json.contains(r#"{"type":"Owned","controller":"TargetPlayer"}"#),
+        "{json}"
+    );
+    assert!(!json.contains("Unimplemented"), "{json}");
+}
+
+/// CR 201.5: "except for Mageta" spares the source itself.
+#[test]
+fn except_for_self_spares_the_source() {
+    let parsed = parse(
+        "{2}{W}{W}, {T}, Discard two cards: Destroy all creatures except for Mageta. Those creatures can't be regenerated.",
+        "Mageta the Lion",
+        &[],
+        &["Creature"],
+        &["Human", "Soldier"],
+    );
+    let json = serde_json::to_string(&parsed.abilities).unwrap();
+    assert!(json.contains(r#""type":"DestroyAll""#), "{json}");
+    assert!(json.contains(r#"{"type":"Another"}"#), "{json}");
+    assert!(json.contains(r#""cant_regenerate":true"#), "{json}");
+}
+
+/// CR 301.5 + CR 109.4: "Equipped creatures you control" keeps the controller.
+#[test]
+fn equipped_creatures_you_control_keeps_the_controller() {
+    let parsed = parse(
+        "Target creature gets +2/+2 until end of turn.\nEquipped creatures you control gain indestructible until end of turn. (Damage and effects that say \"destroy\" don't destroy them.)",
+        "Resistance Reunited",
+        &[],
+        &["Instant"],
+        &[],
+    );
+    let json = serde_json::to_string(&parsed.abilities).unwrap();
+    assert!(
+        json.contains(r#""affected":{"type":"Typed","type_filters":["Creature"],"controller":"You","properties":[{"type":"EquippedBy"}]}"#),
+        "{json}"
+    );
+}
+
+/// CR 111.1 + CR 205.3: "that are Zombies and/or tokens" keeps both legs
+/// (On Wings of Gold).
+#[test]
+fn relative_token_or_subtype_list_reads_and_or() {
+    let parsed = parse(
+        "Creatures you control that are Zombies and/or tokens get +1/+1 and have flying.\nWhenever one or more cards leave your graveyard, create a 1/1 white Zombie creature token.",
+        "On Wings of Gold",
+        &[],
+        &["Enchantment"],
+        &[],
+    );
+    let json = serde_json::to_string(&parsed.statics).unwrap();
+    assert!(json.contains("Zombie"), "{json}");
+    assert!(json.contains("Token"), "{json}");
+    assert!(json.contains(r#""affected":{"type":"Or""#), "{json}");
+    assert!(json.contains("AddPower"), "{json}");
+}
+
+/// CR 615.1a + CR 608.2c: Moonmist's prevention keeps "by creatures other than
+/// Werewolves and Wolves".
+#[test]
+fn prevention_source_keeps_other_than_subtype_list() {
+    let parsed = parse(
+        "Transform all Humans. Prevent all combat damage that would be dealt this turn by creatures other than Werewolves and Wolves. (Only double-faced cards can be transformed.)",
+        "Moonmist",
+        &[],
+        &["Instant"],
+        &[],
+    );
+    let json = serde_json::to_string(&parsed.abilities).unwrap();
+    assert!(json.contains(r#""damage_source_filter""#), "{json}");
+    assert!(json.contains(r#"{"Non":{"Subtype":"Werewolf"}}"#), "{json}");
+    assert!(json.contains(r#"{"Non":{"Subtype":"Wolf"}}"#), "{json}");
+}
+
+/// CR 205.3m: "Choose a creature type other than Wall." keeps the exclusion.
+#[test]
+fn creature_type_choice_other_than_wall() {
+    let cases: &[(&str, &str, &[&str])] = &[
+        ("Imagecrafter", "{T}: Choose a creature type other than Wall. Target creature becomes that type until end of turn.", &["Creature"]),
+        ("Mistform Mutant", "{1}{U}: Choose a creature type other than Wall. Target creature becomes that type until end of turn.", &["Creature"]),
+        ("Standardize", "Choose a creature type other than Wall. Each creature becomes that type until end of turn.", &["Instant"]),
+        ("Unnatural Selection", "{1}: Choose a creature type other than Wall. Target creature becomes that type until end of turn.", &["Enchantment"]),
+    ];
+    for (name, oracle, types) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json = serde_json::to_string(&parsed.abilities).unwrap();
+        assert!(
+            json.contains(r#""choice_type":{"CreatureType":{"options":[],"excluded":["Wall"]}}"#),
+            "{name}: {json}"
+        );
+        assert!(!json.contains("Unimplemented"), "{name}: {json}");
+    }
+}
+
+/// CR 615.12: a permanent's "damage can't be prevented" is a static ability,
+/// not a one-turn restriction.
+#[test]
+fn damage_cant_be_prevented_is_a_static() {
+    #[allow(clippy::type_complexity)]
+    let cases: &[(&str, &str, &[&str], &[Keyword], &str)] = &[
+        ("Leyline of Punishment", "If this card is in your opening hand, you may begin the game with it on the battlefield.\nPlayers can't gain life.\nDamage can't be prevented.", &["Enchantment"], &[], r#""mode":{"DamagePreventionDisabled":{}},"affected":null"#),
+        ("Frenzied Baloth", "This spell can't be countered.\nTrample, haste\nCreature spells you control can't be countered.\nCombat damage can't be prevented.", &["Creature"], &[Keyword::Trample, Keyword::Haste], r#""mode":{"DamagePreventionDisabled":{"combat_scope":"CombatOnly"}},"affected":null"#),
+        ("Excruciator", "Damage that would be dealt by this creature can't be prevented.", &["Creature"], &[], r#""mode":{"DamagePreventionDisabled":{}},"affected":{"type":"SelfRef"}"#),
+        ("Sunspine Lynx", "Players can't gain life.\nDamage can't be prevented.\nWhen this creature enters, it deals damage to each player equal to the number of nonbasic lands that player controls.", &["Creature"], &[], r#""mode":{"DamagePreventionDisabled":{}},"affected":null"#),
+        ("Malignus", "Malignus's power and toughness are each equal to half the highest life total among your opponents, rounded up.\nDamage that would be dealt by this creature can't be prevented.", &["Creature"], &[], r#""mode":{"DamagePreventionDisabled":{}},"affected":{"type":"SelfRef"}"#),
+        ("Questing Beast", "Vigilance, deathtouch, haste\nQuesting Beast can't be blocked by creatures with power 2 or less.\nCombat damage that would be dealt by creatures you control can't be prevented.\nWhenever Questing Beast deals combat damage to an opponent, it deals that much damage to target planeswalker that player controls.", &["Creature"], &[Keyword::Vigilance, Keyword::Deathtouch, Keyword::Haste], r#""mode":{"DamagePreventionDisabled":{"combat_scope":"CombatOnly"}},"affected":{"type":"Typed","type_filters":["Creature"],"controller":"You""#),
+    ];
+    for (name, oracle, types, keywords, needle) in cases {
+        let parsed = parse(oracle, name, keywords, types, &[]);
+        let json = serde_json::to_string(&(&parsed.abilities, &parsed.statics)).unwrap();
+        assert!(json.contains(needle), "{name}: {json}");
+        assert!(!json.contains("AddRestriction"), "{name}: {json}");
+    }
+}
+
+/// CR 118.3 + CR 602.2b: "Remove N <kind> counters from this <permanent> and
+/// sacrifice it:" pays the counters from and sacrifices the source itself
+/// (the Quests, the Expeditions, Goblin Bomb, Ominous Seas, Hellion Crucible).
+#[test]
+fn remove_counters_and_sacrifice_it_cost_binds_the_source() {
+    let cases: &[(&str, &str, &[&str])] = &[
+        (
+            r#"Quest for Ancient Secrets"#,
+            r#"Whenever a card is put into your graveyard from anywhere, you may put a quest counter on this enchantment.
+Remove five quest counters from this enchantment and sacrifice it: Target player shuffles their graveyard into their library."#,
+            &["Enchantment"],
+        ),
+        (
+            r#"Quest for Pure Flame"#,
+            r#"Whenever a source you control deals damage to an opponent, you may put a quest counter on this enchantment.
+Remove four quest counters from this enchantment and sacrifice it: If any source you control would deal damage to a permanent or player this turn, it deals double that damage to that permanent or player instead."#,
+            &["Enchantment"],
+        ),
+        (
+            r#"Quest for the Gemblades"#,
+            r#"Whenever a creature you control deals combat damage to a creature, you may put a quest counter on this enchantment.
+Remove a quest counter from this enchantment and sacrifice it: Put four +1/+1 counters on target creature."#,
+            &["Enchantment"],
+        ),
+        (
+            r#"Quest for the Gravelord"#,
+            r#"Whenever a creature dies, you may put a quest counter on this enchantment.
+Remove three quest counters from this enchantment and sacrifice it: Create a 5/5 black Zombie Giant creature token."#,
+            &["Enchantment"],
+        ),
+        (
+            r#"Quest for the Holy Relic"#,
+            r#"Whenever you cast a creature spell, you may put a quest counter on this enchantment.
+Remove five quest counters from this enchantment and sacrifice it: Search your library for an Equipment card, put it onto the battlefield, attach it to a creature you control, then shuffle."#,
+            &["Enchantment"],
+        ),
+        (
+            r#"Soul Stair Expedition"#,
+            r#"Landfall — Whenever a land you control enters, you may put a quest counter on this enchantment.
+Remove three quest counters from this enchantment and sacrifice it: Return up to two target creature cards from your graveyard to your hand."#,
+            &["Enchantment"],
+        ),
+        (
+            r#"Sunspring Expedition"#,
+            r#"Landfall — Whenever a land you control enters, you may put a quest counter on this enchantment.
+Remove three quest counters from this enchantment and sacrifice it: You gain 8 life."#,
+            &["Enchantment"],
+        ),
+        (
+            r#"Ior Ruin Expedition"#,
+            r#"Landfall — Whenever a land you control enters, you may put a quest counter on this enchantment.
+Remove three quest counters from this enchantment and sacrifice it: Draw two cards."#,
+            &["Enchantment"],
+        ),
+        (
+            r#"Goblin Bomb"#,
+            r#"At the beginning of your upkeep, you may flip a coin. If you win the flip, put a fuse counter on this enchantment. If you lose the flip, remove a fuse counter from this enchantment.
+Remove five fuse counters from this enchantment and sacrifice it: It deals 20 damage to target player or planeswalker."#,
+            &["Enchantment"],
+        ),
+        (
+            r#"Ominous Seas"#,
+            r#"Whenever you draw a card, put a foreshadow counter on this enchantment.
+Remove eight foreshadow counters from this enchantment: Create an 8/8 blue Kraken creature token.
+Cycling {2} ({2}, Discard this card: Draw a card.)"#,
+            &["Enchantment"],
+        ),
+        (
+            r#"Hellion Crucible"#,
+            r#"{T}: Add {C}.
+{1}{R}, {T}: Put a pressure counter on this land.
+{1}{R}, {T}, Remove two pressure counters from this land and sacrifice it: Create a 4/4 red Hellion creature token with haste. (It can attack and {T} as soon as it comes under your control.)"#,
+            &["Land"],
+        ),
+    ];
+    for (name, oracle, types) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let costs: Vec<String> = parsed
+            .abilities
+            .iter()
+            .filter(|a| a.kind == AbilityKind::Activated)
+            .map(|a| serde_json::to_string(&a.cost).unwrap())
+            .collect();
+        assert!(
+            costs.iter().any(|c| c.contains(r#""type":"RemoveCounter""#)
+                && (!c.contains(r#""type":"Sacrifice""#)
+                    || c.contains(r#""type":"Sacrifice","target":{"type":"SelfRef"}"#))),
+            "{name}: {costs:?}"
+        );
+    }
+}
+
+/// CR 701.20a + CR 701.9a: "reveals N cards from their hand. You choose one of
+/// them. That player discards that card." keeps the reveal → choose → discard
+/// chain, so the discard reads the cards you chose from the revealed set.
+#[test]
+fn reveal_from_hand_choose_then_discard_chain() {
+    let cases: &[(&str, &str, &[&str])] = &[
+        (
+            r#"Mire's Toll"#,
+            r#"Target player reveals a number of cards from their hand equal to the number of Swamps you control. You choose one of them. That player discards that card."#,
+            &["Sorcery"],
+        ),
+        (
+            r#"Noggin Whack"#,
+            r#"Prowl {1}{B} (You may cast this for its prowl cost if you dealt combat damage to a player this turn with a Rogue.)
+Target player reveals three cards from their hand. You choose two of them. That player discards those cards."#,
+            &["Kindred", "Sorcery"],
+        ),
+        (
+            r#"Bala Ged Thief"#,
+            r#"Whenever this creature or another Ally you control enters, target player reveals a number of cards from their hand equal to the number of Allies you control. You choose one of them. That player discards that card."#,
+            &["Creature"],
+        ),
+        (
+            r#"Thieving Sprite"#,
+            r#"Flying
+When this creature enters, target player reveals X cards from their hand, where X is the number of Faeries you control. You choose one of those cards. That player discards that card."#,
+            &["Creature"],
+        ),
+        (
+            r#"Klaw, Sonic Subjugator"#,
+            r#"Sonic Attack — When Klaw enters, target player reveals a number of cards from their hand equal to one plus the number of creature cards in your graveyard. You choose one of them. That player discards that card."#,
+            &["Creature"],
+        ),
+        (
+            r#"Disciple of Phenax"#,
+            r#"When this creature enters, target player reveals a number of cards from their hand equal to your devotion to black. You choose one of them. That player discards that card. (Each {B} in the mana costs of permanents you control counts toward your devotion to black.)"#,
+            &["Creature"],
+        ),
+    ];
+    for (name, oracle, types) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json = serde_json::to_string(&(&parsed.abilities, &parsed.triggers)).unwrap();
+        let reveal = json.find(r#""type":"RevealHand""#);
+        let choose = json.find(r#""type":"ChooseFromZone""#);
+        let discard = json.find(r#""type":"DiscardCard""#);
+        assert!(
+            matches!((reveal, choose, discard), (Some(r), Some(c), Some(d)) if r < c && c < d),
+            "{name}: reveal → choose → discard chain lost: {json}"
+        );
+        let chain = &json[reveal.unwrap()..];
+        assert!(!chain.contains("Unimplemented"), "{name}: {json}");
+    }
+}
+
+/// CR 401.4 + CR 701.20a: "look at the top N … put one into your hand and the
+/// rest on the bottom of your library in any order" is a dig whose kept card
+/// goes to hand and whose remainder goes to the library bottom in the
+/// controller's order (`rest_destination: Library` is the bottom; runtime:
+/// `dig_rest_bottom_any_order`).
+#[test]
+fn dig_keep_to_hand_rest_to_library_bottom() {
+    let cases: &[(&str, &str, &[&str], u64, bool)] = &[
+        (
+            r#"Nessian Game Warden"#,
+            r#"When this creature enters, look at the top X cards of your library, where X is the number of Forests you control. You may reveal a creature card from among them and put it into your hand. Put the rest on the bottom of your library in any order."#,
+            &["Creature"],
+            1,
+            true,
+        ),
+        (
+            r#"Peer Through Depths"#,
+            r#"Look at the top five cards of your library. You may reveal an instant or sorcery card from among them and put it into your hand. Put the rest on the bottom of your library in any order."#,
+            &["Instant"],
+            1,
+            true,
+        ),
+        (
+            r#"Spock, Always Your Friend"#,
+            r#"When Spock enters, look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order."#,
+            &["Creature"],
+            1,
+            true,
+        ),
+        (
+            r#"Uncovered Clues"#,
+            r#"Look at the top four cards of your library. You may reveal up to two instant and/or sorcery cards from among them and put the revealed cards into your hand. Put the rest on the bottom of your library in any order."#,
+            &["Sorcery"],
+            2,
+            true,
+        ),
+        (
+            r#"Machinate"#,
+            r#"Look at the top X cards of your library, where X is the number of artifacts you control. Put one of those cards into your hand and the rest on the bottom of your library in any order."#,
+            &["Instant"],
+            1,
+            false,
+        ),
+        (
+            r#"Prophetic Bolt"#,
+            r#"Prophetic Bolt deals 4 damage to any target. Look at the top four cards of your library. Put one of those cards into your hand and the rest on the bottom of your library in any order."#,
+            &["Instant"],
+            1,
+            false,
+        ),
+        (
+            r#"Raven Familiar"#,
+            r#"Flying
+Echo {2}{U} (At the beginning of your upkeep, if this came under your control since the beginning of your last upkeep, sacrifice it unless you pay its echo cost.)
+When this creature enters, look at the top three cards of your library. Put one of them into your hand and the rest on the bottom of your library in any order."#,
+            &["Creature"],
+            1,
+            false,
+        ),
+        (
+            r#"Stress Dream"#,
+            r#"Stress Dream deals 5 damage to up to one target creature. Look at the top two cards of your library. Put one of those cards into your hand and the other on the bottom of your library."#,
+            &["Instant"],
+            1,
+            false,
+        ),
+    ];
+    for (name, oracle, types, keep, up_to) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json = serde_json::to_string(&(&parsed.abilities, &parsed.triggers)).unwrap();
+        let dig = &json[json
+            .find(r#""type":"Dig""#)
+            .unwrap_or_else(|| panic!("{name}: no Dig: {json}"))..];
+        assert!(dig.contains(r#""destination":"Hand""#), "{name}: {dig}");
+        assert!(
+            dig.contains(&format!(r#""keep_count":{keep}"#)),
+            "{name}: {dig}"
+        );
+        assert!(
+            dig.contains(&format!(r#""up_to":{up_to}"#)),
+            "{name}: {dig}"
+        );
+        assert!(
+            dig.contains(r#""rest_destination":"Library""#),
+            "{name}: rest must go to the library bottom: {dig}"
+        );
+    }
+}
+
+/// CR 401.4 + CR 701.20e + CR 608.2c: the bare "put one into your hand and
+/// the other into your graveyard" after a look keeps exactly one looked-at card
+/// and moves the remainder to the graveyard — the looked-at cards never pass
+/// through the graveyard first.
+#[test]
+fn dig_bare_one_keep_routes_the_other_to_graveyard() {
+    let cases: &[(&str, &str, &[&str])] = &[
+        (
+            r#"Codecracker Hound"#,
+            r#"When this creature enters, look at the top two cards of your library. Put one into your hand and the other into your graveyard.
+Warp {2}{U} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)"#,
+            &["Creature"],
+        ),
+        (
+            r#"Faerie Snoop"#,
+            r#"Flying
+Disguise {1}{U/B}{U/B} (You may cast this card face down for {3} as a 2/2 creature with ward {2}. Turn it face up any time for its disguise cost.)
+When this creature is turned face up, look at the top two cards of your library. Put one into your hand and the other into your graveyard."#,
+            &["Creature"],
+        ),
+    ];
+    for (name, oracle, types) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json = serde_json::to_string(&parsed.triggers).unwrap();
+        let dig = &json[json
+            .find(r#""type":"Dig""#)
+            .unwrap_or_else(|| panic!("{name}: no Dig: {json}"))..];
+        assert!(dig.contains(r#""destination":"Hand""#), "{name}: {dig}");
+        assert!(dig.contains(r#""keep_count":1"#), "{name}: {dig}");
+        assert!(dig.contains(r#""up_to":false"#), "{name}: {dig}");
+        assert!(
+            dig.contains(r#""rest_destination":"Graveyard""#),
+            "{name}: {dig}"
+        );
+        assert!(
+            !json.contains(r#""origin":"Graveyard""#),
+            "{name}: the kept card must not round-trip through the graveyard: {json}"
+        );
+    }
+}
+
+/// CR 701.20a + CR 608.2c: "reveals … You choose one/two of those cards and
+/// <put/exile> it/them …" keeps the reveal → choose → move chain, so only the
+/// chosen revealed cards move (to exile or to that player's graveyard).
+#[test]
+fn reveal_then_choose_and_move_the_chosen() {
+    let cases: &[(&str, &str, &[&str], &str, &str)] = &[
+        (
+            r#"Cackling Observer"#,
+            r#"Flying
+When this creature enters, target opponent reveals each nonland card in their hand. You choose one of those cards and exile it.
+When this creature leaves the battlefield, the exiled card's owner seeks a nonland card with lesser mana value than the exiled card."#,
+            &["Creature"],
+            r#""type":"RevealHand""#,
+            r#""destination":"Exile""#,
+        ),
+        (
+            r#"Vizkopa Confessor"#,
+            r#"Extort (Whenever you cast a spell, you may pay {W/B}. If you do, each opponent loses 1 life and you gain that much life.)
+When this creature enters, pay any amount of life. Target opponent reveals that many cards from their hand. You choose one of them and exile it."#,
+            &["Creature"],
+            r#""type":"RevealHand""#,
+            r#""destination":"Exile""#,
+        ),
+        (
+            r#"Balshan Beguiler"#,
+            r#"Whenever this creature deals combat damage to a player, that player reveals the top two cards of their library. You choose one of those cards and put it into their graveyard."#,
+            &["Creature"],
+            r#""type":"RevealTop""#,
+            r#""destination":"Graveyard""#,
+        ),
+        (
+            r#"Bamboozle"#,
+            r#"Target player reveals the top four cards of their library. You choose two of those cards and put them into that player's graveyard. Put the rest on top of their library in any order."#,
+            &["Sorcery"],
+            r#""type":"RevealTop""#,
+            r#""destination":"Graveyard""#,
+        ),
+    ];
+    for (name, oracle, types, reveal, dest) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json = serde_json::to_string(&(&parsed.abilities, &parsed.triggers)).unwrap();
+        let r = json.find(reveal);
+        let c = json.find(r#""type":"ChooseFromZone""#);
+        let m = c.and_then(|c| json[c..].find(dest).map(|d| c + d));
+        assert!(
+            matches!((r, c, m), (Some(r), Some(c), Some(m)) if r < c && c < m),
+            "{name}: reveal → choose → move lost: {json}"
+        );
+        assert!(
+            json[c.unwrap()..].contains(r#""target":{"type":"ParentTarget"}"#),
+            "{name}: the move must act on the chosen cards: {json}"
+        );
+    }
+}
+
+/// CR 701.20e + CR 608.2c: the bare "put one into your hand and the rest …"
+/// keep also closes a draw-replacement look (Underrealm Lich).
+#[test]
+fn bare_one_keep_in_replacement_and_with_exiled_rest() {
+    let cases: &[(&str, &str, &[&str], &str)] = &[(
+        r#"Underrealm Lich"#,
+        r#"If you would draw a card, instead look at the top three cards of your library, then put one into your hand and the rest into your graveyard.
+Pay 4 life: This creature gains indestructible until end of turn. Tap it."#,
+        &["Creature"],
+        "Graveyard",
+    )];
+    for (name, oracle, types, rest) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json =
+            serde_json::to_string(&(&parsed.abilities, &parsed.triggers, &parsed.replacements))
+                .unwrap();
+        let dig = &json[json
+            .find(r#""type":"Dig""#)
+            .unwrap_or_else(|| panic!("{name}: no Dig: {json}"))..];
+        assert!(dig.contains(r#""destination":"Hand""#), "{name}: {dig}");
+        assert!(dig.contains(r#""keep_count":1"#), "{name}: {dig}");
+        assert!(
+            dig.contains(&format!(r#""rest_destination":"{rest}""#)),
+            "{name}: {dig}"
+        );
+        assert!(!json.contains("Unimplemented"), "{name}: {json}");
+    }
+}
+
+/// CR 401.4 + CR 608.2d: "… and the rest on the bottom of your library in any
+/// order" lowers to a dig whose remainder goes to the library bottom in the
+/// controller's announced order (`rest_order: player_choice`), in an
+/// activated ability, a draw replacement and an upkeep trigger alike.
+#[test]
+fn dig_rest_bottom_in_any_order_is_player_ordered() {
+    let cases: &[(&str, &str, &[&str], &str)] = &[
+        (
+            r#"Jar of Eyeballs"#,
+            r#"Whenever a creature you control dies, put two eyeball counters on this artifact.
+{3}, {T}, Remove all eyeball counters from this artifact: Look at the top X cards of your library, where X is the number of eyeball counters removed this way. Put one of them into your hand and the rest on the bottom of your library in any order."#,
+            &["Artifact"],
+            "Hand",
+        ),
+        (
+            r#"Tomorrow, Azami's Familiar"#,
+            r#"If you would draw a card, look at the top three cards of your library instead. Put one of those cards into your hand and the rest on the bottom of your library in any order."#,
+            &["Creature"],
+            "Hand",
+        ),
+        (
+            r#"Call to the Kindred"#,
+            r#"Enchant creature
+At the beginning of your upkeep, you may look at the top five cards of your library. If you do, you may put a creature card that shares a creature type with enchanted creature from among them onto the battlefield, then you put the rest of those cards on the bottom of your library in any order."#,
+            &["Enchantment"],
+            "Battlefield",
+        ),
+    ];
+    for (name, oracle, types, kept) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json =
+            serde_json::to_string(&(&parsed.abilities, &parsed.triggers, &parsed.replacements))
+                .unwrap();
+        let dig = &json[json
+            .find(r#""type":"Dig""#)
+            .unwrap_or_else(|| panic!("{name}: no Dig: {json}"))..];
+        assert!(
+            dig.contains(&format!(r#""destination":"{kept}""#)),
+            "{name}: {dig}"
+        );
+        assert!(dig.contains(r#""keep_count":1"#), "{name}: {dig}");
+        assert!(
+            dig.contains(r#""rest_destination":"Library""#)
+                && dig.contains(r#""rest_order":"player_choice""#),
+            "{name}: {dig}"
+        );
+    }
+}
+
+/// CR 608.2c + CR 608.2d: "<opponent> chooses one [of them]. Put that card into
+/// <zone> and the rest into <zone>." partitions the found/revealed cards by the
+/// opponent's choice — the same chosen/rest split as Gifts Ungiven's "the
+/// chosen cards". Nothing moves before the choice.
+#[test]
+fn opponent_choice_partitions_that_card_and_the_rest() {
+    let cases: &[(&str, &str, &str, &str)] = &[
+        (
+            r#"Intuition"#,
+            r#"Search your library for three cards and reveal them. Target opponent chooses one. Put that card into your hand and the rest into your graveyard. Then shuffle."#,
+            "Hand",
+            "Graveyard",
+        ),
+        (
+            r#"Murmurs from Beyond"#,
+            r#"Reveal the top three cards of your library. An opponent chooses one of them. Put that card into your graveyard and the rest into your hand."#,
+            "Graveyard",
+            "Hand",
+        ),
+    ];
+    for (name, oracle, chosen, rest) in cases {
+        let parsed = parse(oracle, name, &[], &["Instant"], &[]);
+        let mut node = parsed
+            .abilities
+            .first()
+            .map(|a| a as &crate::types::ability::AbilityDefinition);
+        let mut moves = Vec::new();
+        let mut seen_choice = false;
+        while let Some(def) = node {
+            match def.effect.as_ref() {
+                crate::types::ability::Effect::ChooseFromZone { chooser, .. } => {
+                    assert_ne!(
+                        serde_json::to_string(chooser).unwrap(),
+                        r#""Controller""#,
+                        "{name}: the opponent chooses"
+                    );
+                    seen_choice = true;
+                }
+                crate::types::ability::Effect::ChangeZone { destination, .. } => {
+                    assert!(seen_choice, "{name}: a card moved before the choice");
+                    moves.push(*destination);
+                }
+                _ => {}
+            }
+            node = def.sub_ability.as_deref();
+        }
+        assert_eq!(
+            moves,
+            vec![zone_of(chosen), zone_of(rest)],
+            "{name}: chosen → {chosen}, rest → {rest}"
+        );
+    }
+
+    fn zone_of(z: &str) -> crate::types::zones::Zone {
+        match z {
+            "Hand" => crate::types::zones::Zone::Hand,
+            _ => crate::types::zones::Zone::Graveyard,
+        }
+    }
+}
+
+/// CR 107.3a + CR 615.7: "Prevent the next X damage …" carries the announced
+/// X in `amount_dynamic` (the shield is sized by X at resolution, not the
+/// placeholder `Next(1)`). Runtime: `x_prevention_amount` (Alabaster Potion,
+/// Panacea, and Vengeful Archon's prevent-to-you shield, the same shape as
+/// Festival of the Guildpact).
+#[test]
+fn prevent_the_next_x_damage_carries_the_announced_x() {
+    let cases: &[(&str, &str, &[&str])] = &[
+        (
+            r#"Alabaster Potion"#,
+            "Choose one —\n• Target player gains X life.\n• Prevent the next X damage that would be dealt to any target this turn.",
+            &["Instant"],
+        ),
+        (
+            r#"Panacea"#,
+            r#"{X}{X}, {T}: Prevent the next X damage that would be dealt to any target this turn."#,
+            &["Artifact"],
+        ),
+        (
+            r#"Festival of the Guildpact"#,
+            "Prevent the next X damage that would be dealt to you this turn.\nDraw a card.",
+            &["Instant"],
+        ),
+    ];
+    for (name, oracle, types) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json = serde_json::to_string(&parsed.abilities).unwrap();
+        let prevent = &json[json
+            .find(r#""type":"PreventDamage""#)
+            .unwrap_or_else(|| panic!("{name}: no PreventDamage: {json}"))..];
+        assert!(
+            prevent.contains(
+                r#""amount_dynamic":{"type":"Ref","qty":{"type":"Variable","name":"X"}}"#
+            ),
+            "{name}: the shield must be sized by X: {prevent}"
+        );
+        assert!(!json.contains("Unimplemented"), "{name}: {json}");
+    }
+}
+
+/// CR 608.2c + CR 608.2d: "Put a <filter> card from among them …" with no
+/// "you may" is a mandatory keep — the player must take a matching card when
+/// one was revealed (`keep_count: 1, up_to: false`; the resolver clamps the
+/// requirement to the matching cards actually there).
+#[test]
+fn unqualified_from_among_keep_is_mandatory() {
+    let cases: &[(&str, &str, &[&str])] = &[
+        (
+            r#"Hit It!"#,
+            "Creatures you control have haste.\nWhen this enchantment enters, reveal the top five cards of your library. Put a land card from among them onto the battlefield tapped and the rest into your graveyard.",
+            &["Enchantment"],
+        ),
+        (
+            r#"Tracker's Instincts"#,
+            "Reveal the top four cards of your library. Put a creature card from among them into your hand and the rest into your graveyard.\nFlashback {2}{U} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+            &["Sorcery"],
+        ),
+        (
+            r#"Cavalier of Thorns"#,
+            "Reach\nWhen this creature enters, reveal the top five cards of your library. Put a land card from among them onto the battlefield and the rest into your graveyard.\nWhen this creature dies, you may exile it. If you do, put another target card from your graveyard on top of your library.",
+            &["Creature"],
+        ),
+        (
+            r#"Adéwalé, Breaker of Chains"#,
+            "When Adéwalé enters, reveal the top six cards of your library. Put an Assassin, Pirate, or Vehicle card from among them into your hand and the rest on the bottom of your library in a random order.\nWhenever a Vehicle you control deals combat damage to a player, you may return this card from your graveyard to your hand.",
+            &["Creature"],
+        ),
+    ];
+    for (name, oracle, types) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json = serde_json::to_string(&(&parsed.abilities, &parsed.triggers)).unwrap();
+        let dig = &json[json
+            .find(r#""type":"Dig""#)
+            .unwrap_or_else(|| panic!("{name}: no Dig: {json}"))..];
+        assert!(dig.contains(r#""keep_count":1"#), "{name}: {dig}");
+        assert!(
+            dig.contains(r#""up_to":false"#),
+            "{name}: an unqualified keep is mandatory: {dig}"
+        );
+    }
+}
+
+/// CR 615.8 + CR 514.2: "The next time <source> would deal damage to <who> this
+/// turn, prevent that damage." is a shield with one opportunity to apply
+/// (`lifetime: OneOpportunity`); the resolver ends an unused one with the turn.
+#[test]
+fn next_time_prevention_has_one_opportunity() {
+    let cases: &[(&str, &str, &[&str])] = &[
+        (
+            r#"Deflecting Palm"#,
+            "The next time a source of your choice would deal damage to you this turn, prevent that damage. If damage is prevented this way, Deflecting Palm deals that much damage to that source's controller.",
+            &["Instant"],
+        ),
+        (
+            r#"New Way Forward"#,
+            "The next time a source of your choice would deal damage to you this turn, prevent that damage. When damage is prevented this way, New Way Forward deals that much damage to that source's controller and you draw that many cards.",
+            &["Instant"],
+        ),
+        (
+            r#"Intervention Pact"#,
+            "The next time a source of your choice would deal damage to you this turn, prevent that damage. You gain life equal to the damage prevented this way.\nAt the beginning of your next upkeep, pay {1}{W}{W}. If you don't, you lose the game.",
+            &["Instant"],
+        ),
+        (
+            r#"Martyr's Cause"#,
+            "Sacrifice a creature: The next time a source of your choice would deal damage to any target this turn, prevent that damage.",
+            &["Enchantment"],
+        ),
+        (
+            r#"Circle of Solace"#,
+            "As this enchantment enters, choose a creature type.\n{1}{W}: The next time a creature of the chosen type would deal damage to you this turn, prevent that damage.",
+            &["Enchantment"],
+        ),
+    ];
+    for (name, oracle, types) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json = serde_json::to_string(&parsed.abilities).unwrap();
+        let prevent = &json[json
+            .find(r#""type":"PreventDamage""#)
+            .unwrap_or_else(|| panic!("{name}: no PreventDamage: {json}"))..];
+        assert!(
+            prevent.contains(r#""lifetime":{"type":"OneOpportunity"}"#),
+            "{name}: the shield applies to the next time only: {prevent}"
+        );
+    }
+}
+
+/// CR 502.3 + CR 611.2a: a class lock "<permanents> target player controls
+/// don't untap during that player's next untap step" lowers to a CantUntap
+/// grant over the class that lasts until the targeted player's next untap step
+/// (`UntilNextStepOf { Untap, Target }`). Runtime: `mass_next_untap_lock`.
+#[test]
+fn class_untap_lock_lasts_one_untap_step() {
+    let cases: &[(&str, &str, &[&str])] = &[
+        (
+            r#"Misstep"#,
+            "Creatures target player controls don't untap during that player's next untap step.",
+            &["Sorcery"],
+        ),
+        (
+            r#"Exhaustion"#,
+            "Creatures and lands target opponent controls don't untap during their next untap step.",
+            &["Sorcery"],
+        ),
+        (
+            r#"Icebreaker Kraken"#,
+            "Affinity for snow lands (This spell costs {1} less to cast for each snow land you control.)\nWhen this creature enters, artifacts and creatures target opponent controls don't untap during that player's next untap step.\nReturn three snow lands you control to their owner's hand: Return this creature to its owner's hand.",
+            &["Creature"],
+        ),
+    ];
+    for (name, oracle, types) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let json = serde_json::to_string(&(&parsed.abilities, &parsed.triggers)).unwrap();
+        let lock = &json[json
+            .find(r#""mode":"CantUntap""#)
+            .unwrap_or_else(|| panic!("{name}: no CantUntap: {json}"))..];
+        assert!(lock.contains(r#""controller":"Target"#), "{name}: {lock}");
+        assert!(
+            json.contains(
+                r#""duration":{"UntilNextStepOf":{"step":"Untap","player":{"type":"Target"}}}"#
+            ),
+            "{name}: one untap step: {json}"
+        );
+    }
+}
+
+/// CR 602.5b + CR 602.2b + CR 601.2f: "Power-up — {cost}: {effect}" keeps the
+/// printed activation cost, the activate-only-once restriction, and the
+/// entered-this-turn reduction by the source's mana value. Runtime:
+/// `power_up_keyword`.
+#[test]
+fn power_up_keeps_its_cost_and_restrictions() {
+    let cases: &[(&str, &str, &[&str], &str)] = &[
+        (
+            r#"Aerial Doombot"#,
+            "Flying\nPower-up — {5}{U}: Put three +1/+1 counters on this creature. (Activate each power-up ability only once. Reduce the cost by its mana cost if it entered this turn.)",
+            &["Artifact", "Creature"],
+            r#"{"type":"Mana","cost":{"type":"Cost","shards":["Blue"],"generic":5}}"#,
+        ),
+        (
+            r#"Volcanic Villain"#,
+            "Haste\nPower-up — {5}{R}: Put two +1/+1 counters on this creature. (Activate each power-up ability only once. Reduce the cost by its mana cost if it entered this turn.)",
+            &["Creature"],
+            r#"{"type":"Mana","cost":{"type":"Cost","shards":["Red"],"generic":5}}"#,
+        ),
+        (
+            r#"Captain Marvel, Earth's Protector"#,
+            "Flash\nFlying, lifelink\nPower-up — {5}{W}{W}: Put a +1/+1 counter and an indestructible counter on Captain Marvel. (Activate each power-up ability only once. Reduce the cost by her mana cost if she entered this turn.)",
+            &["Creature"],
+            r#"{"type":"Mana","cost":{"type":"Cost","shards":["White","White"],"generic":5}}"#,
+        ),
+        (
+            r#"Jack of Hearts, Volatile Hero"#,
+            "Flying, haste\nWhen Jack of Hearts dies, he deals damage equal to his power to each creature.\nPower-up — {4}{R}{R}: Discard your hand, then draw three cards. Put two +1/+1 counters on Jack of Hearts. (Activate each power-up ability only once. Reduce the cost by his mana cost if he entered this turn.)",
+            &["Creature"],
+            r#"{"type":"Mana","cost":{"type":"Cost","shards":["Red","Red"],"generic":4}}"#,
+        ),
+    ];
+    for (name, oracle, types, cost) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let power_up = parsed
+            .abilities
+            .iter()
+            .find(|a| a.kind == AbilityKind::Activated && a.cost.is_some())
+            .unwrap_or_else(|| panic!("{name}: no activated ability"));
+        let json = serde_json::to_string(power_up).unwrap();
+        assert!(json.contains(cost), "{name}: printed cost: {json}");
+        assert!(
+            json.contains(r#""activation_restrictions":[{"type":"OnlyOnce"}]"#),
+            "{name}: only once: {json}"
+        );
+        assert!(
+            json.contains(r#""qty":{"type":"SelfManaValue"}"#)
+                && json.contains(r#""condition":{"type":"SourceEnteredThisTurn"}"#),
+            "{name}: entered-this-turn reduction: {json}"
+        );
+        assert!(!json.contains("Unimplemented"), "{name}: {json}");
+    }
+}
+
+/// CR 603.7b + CR 514.2: "Whenever <event> this turn, <effect>" creates a
+/// delayed `WheneverEvent` trigger with the default end-of-turn expiry (the
+/// serialized form omits it), so "this turn" is the trigger's window.
+/// Runtime: `delayed_whenever_this_turn_expiry` (Vizkopa Guildmage).
+#[test]
+fn whenever_this_turn_delayed_trigger_ends_with_the_turn() {
+    let cases: &[(&str, &str, &[&str])] = &[
+        (
+            r#"Vizkopa Guildmage"#,
+            "{1}{W}{B}: Target creature gains lifelink until end of turn.\n{1}{W}{B}: Whenever you gain life this turn, each opponent loses that much life.",
+            &["Creature"],
+        ),
+        (
+            r#"Touch of the Horned God"#,
+            "Whenever a Minotaur attacks this turn, it gains deathtouch until end of turn.",
+            &["Sorcery"],
+        ),
+        (
+            r#"Indulge"#,
+            "Whenever a creature you control attacks this turn, create a 1/1 green and white Citizen creature token that's tapped and attacking.",
+            &["Sorcery"],
+        ),
+        (
+            r#"Theoretical Duplication"#,
+            "Whenever a nontoken creature an opponent controls enters this turn, create a token that's a copy of that creature.",
+            &["Instant"],
+        ),
+    ];
+    for (name, oracle, types) in cases {
+        let parsed = parse(oracle, name, &[], types, &[]);
+        let delayed: Vec<_> = parsed
+            .abilities
+            .iter()
+            .filter_map(|a| match a.effect.as_ref() {
+                crate::types::ability::Effect::CreateDelayedTrigger { condition, .. } => {
+                    Some(condition.clone())
+                }
+                _ => None,
+            })
+            .collect();
+        assert!(
+            matches!(
+                delayed.as_slice(),
+                [
+                    crate::types::ability::DelayedTriggerCondition::WheneverEvent {
+                        expiry: crate::types::ability::WheneverEventExpiry::EndOfTurn,
+                        ..
+                    }
+                ]
+            ),
+            "{name}: one this-turn delayed trigger: {delayed:?}"
+        );
+    }
+}
+
+/// CR 603.7b + CR 514.2 + CR 714.2b: "Whenever <event> this turn" created by an
+/// ETB trigger, a Saga chapter or an activated ability is the same end-of-turn
+/// `WheneverEvent` delayed trigger (one per printed chapter number).
+#[test]
+fn whenever_this_turn_delayed_trigger_from_any_host() {
+    #[allow(clippy::type_complexity)]
+    let cases: &[(&str, &str, &[&str], &[&str], usize)] = &[
+        (
+            r#"Massacre Girl"#,
+            "Menace\nWhen Massacre Girl enters, each other creature gets -1/-1 until end of turn. Whenever a creature dies this turn, each creature other than Massacre Girl gets -1/-1 until end of turn.",
+            &["Creature"],
+            &["Human", "Assassin"],
+            1,
+        ),
+        (
+            r#"Origin of the Hidden Ones"#,
+            "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — This Saga deals 4 damage to any target.\nII — Create two 1/1 black Assassin creature tokens with menace.\nIII — Whenever an Assassin you control attacks this turn, create a 1/1 black Assassin creature token with menace that's tapped and attacking.",
+            &["Enchantment"],
+            &["Saga"],
+            1,
+        ),
+        (
+            r#"Showdown of the Skalds"#,
+            "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — Exile the top four cards of your library. Until the end of your next turn, you may play those cards.\nII, III — Whenever you cast a spell this turn, put a +1/+1 counter on target creature you control.",
+            &["Enchantment"],
+            &["Saga"],
+            2,
+        ),
+        (
+            r#"Summon: Good King Mog XII"#,
+            "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after IV.)\nI — Create two 1/2 white Moogle creature tokens with lifelink.\nII, III — Whenever you cast a noncreature spell this turn, create a token that's a copy of a non-Saga token you control.\nIV — Put two +1/+1 counters on each other Moogle you control.\nFlying, lifelink",
+            &["Enchantment", "Creature"],
+            &["Saga", "Moogle"],
+            2,
+        ),
+        (
+            r#"Flitterwing Nuisance"#,
+            "Flying\nThis creature enters with a -1/-1 counter on it.\n{2}{U}, Remove a counter from this creature: Whenever a creature you control deals combat damage to a player or planeswalker this turn, draw a card.",
+            &["Creature"],
+            &["Faerie", "Rogue"],
+            1,
+        ),
+    ];
+    for (name, oracle, types, subtypes, count) in cases {
+        let parsed = parse(oracle, name, &[], types, subtypes);
+        let json = serde_json::to_string(&(&parsed.abilities, &parsed.triggers)).unwrap();
+        assert_eq!(
+            json.matches(r#""condition":{"type":"WheneverEvent""#)
+                .count(),
+            *count,
+            "{name}: this-turn delayed triggers: {json}"
+        );
+        // The default end-of-turn expiry is the only one omitted when serialized.
+        assert!(
+            !json.contains(r#""expiry":"#),
+            "{name}: no non-default expiry: {json}"
+        );
+    }
+}
+
+/// CR 606.4 + CR 107.3: a "[−X]:" loyalty ability removes the announced X
+/// loyalty counters as its cost and reads X in its effect. Runtime:
+/// `planeswalker_minus_x_loyalty` (Ugin: pays X, exiles by X, uses the turn's
+/// loyalty activation).
+#[test]
+fn minus_x_loyalty_cost_reads_the_announced_x() {
+    let cases: &[(&str, &str)] = &[
+        (
+            r#"Ugin, the Spirit Dragon"#,
+            "[+2]: Ugin deals 3 damage to any target.\n[−X]: Exile each permanent with mana value X or less that's one or more colors.\n[−10]: You gain 7 life, draw seven cards, then put up to seven permanent cards from your hand onto the battlefield.",
+        ),
+        (
+            r#"Tezzeret the Seeker"#,
+            "[+1]: Untap up to two target artifacts.\n[−X]: Search your library for an artifact card with mana value X or less, put it onto the battlefield, then shuffle.\n[−5]: Artifacts you control become artifact creatures with base power and toughness 5/5 until end of turn.",
+        ),
+    ];
+    for (name, oracle) in cases {
+        let parsed = parse(oracle, name, &[], &["Planeswalker"], &[]);
+        let minus_x = parsed
+            .abilities
+            .iter()
+            .map(|a| serde_json::to_string(a).unwrap())
+            .find(|json| json.contains(r#""counter_type":{"type":"OfType","data":"loyalty"}"#))
+            .unwrap_or_else(|| panic!("{name}: no −X ability"));
+        assert!(
+            minus_x.contains(r#""type":"RemoveCounter","count":4294967295"#),
+            "{name}: X loyalty as the cost: {minus_x}"
+        );
+        assert!(
+            minus_x.contains(
+                r#""comparator":"LE","value":{"type":"Ref","qty":{"type":"Variable","name":"X"}}"#
+            ),
+            "{name}: the effect reads X: {minus_x}"
+        );
+        assert!(!minus_x.contains("Unimplemented"), "{name}: {minus_x}");
+    }
+}
+
+/// CR 702.57a + CR 702.57b + CR 701.20a: "Forecast — {cost}, Reveal this card
+/// from your hand: {effect}" is a hand-zone activated ability whose cost is the
+/// mana plus a self-reveal, usable only during your upkeep and once each turn.
+/// Runtime: `self_reveal_hand_activation_cost` (Pride of the Clouds).
+#[test]
+fn forecast_is_a_hand_upkeep_self_reveal_activation() {
+    let parsed = parse(
+        "Creatures you control get +1/+1 until end of turn.\nForecast — {W}, Reveal this card from your hand: Target creature gets +1/+1 until end of turn. (Activate only during your upkeep and only once each turn.)",
+        "Steeling Stance",
+        &[],
+        &["Instant"],
+        &[],
+    );
+    let forecast = parsed
+        .abilities
+        .iter()
+        .find(|a| a.kind == AbilityKind::Activated)
+        .expect("forecast ability");
+    let json = serde_json::to_string(forecast).unwrap();
+    assert!(
+        json.contains(r#"{"type":"Mana","cost":{"type":"Cost","shards":["White"],"generic":0}},{"type":"Reveal","count":{"type":"Fixed","value":1}}"#),
+        "{json}"
+    );
+    assert!(json.contains(r#""activation_zone":"Hand""#), "{json}");
+    assert!(
+        json.contains(r#"[{"type":"DuringYourUpkeep"},{"type":"OnlyOnceEachTurn"}]"#),
+        "{json}"
+    );
+    assert!(json.contains(r#""type":"Pump""#), "{json}");
+}
+
+/// CR 205.1b + CR 608.2c: "Enchanted <land> becomes a … creature … It's still a
+/// land." — "it" is the animated permanent, so the retained type applies to the
+/// enchanted land, never to the Aura that grants the animation.
+#[test]
+fn still_a_land_binds_to_the_animated_permanent() {
+    let cases: &[(&str, &str)] = &[
+        (
+            r#"Genju of the Cedars"#,
+            "Enchant Forest\n{2}: Enchanted Forest becomes a 4/4 green Spirit creature until end of turn. It's still a land.\nWhen enchanted Forest is put into a graveyard, you may return this card from your graveyard to your hand.",
+        ),
+        (
+            r#"Genju of the Falls"#,
+            "Enchant Island\n{2}: Enchanted Island becomes a 3/2 blue Spirit creature with flying until end of turn. It's still a land.\nWhen enchanted Island is put into a graveyard, you may return this card from your graveyard to your hand.",
+        ),
+        (
+            r#"Genju of the Realm"#,
+            "Enchant land\n{2}: Enchanted land becomes a legendary 8/12 Spirit creature with trample until end of turn. It's still a land.\nWhen enchanted land is put into a graveyard, you may return Genju of the Realm from your graveyard to your hand.",
+        ),
+        (
+            r#"Genju of the Spires"#,
+            "Enchant Mountain\n{2}: Enchanted Mountain becomes a 6/1 red Spirit creature until end of turn. It's still a land.\nWhen enchanted Mountain is put into a graveyard, you may return this card from your graveyard to your hand.",
+        ),
+    ];
+    for (name, oracle) in cases {
+        let parsed = parse(oracle, name, &[], &["Enchantment"], &["Aura"]);
+        let json = serde_json::to_string(&parsed.abilities).unwrap();
+        let animation = &json[json
+            .find(r#""mode":"Continuous""#)
+            .unwrap_or_else(|| panic!("{name}: no animation: {json}"))..];
+        let affected = &animation[..animation.find(r#""modifications""#).expect("modifications")];
+        assert!(
+            affected.contains(r#"{"type":"EnchantedBy"}"#),
+            "{name}: the animation affects the enchanted land: {affected}"
+        );
+        assert!(
+            animation.contains(r#"{"type":"AddType","core_type":"Land"}"#),
+            "{name}: the animated land stays a land: {animation}"
+        );
+        assert!(
+            !json.contains(r#""affected":{"type":"SelfRef"}"#),
+            "{name}: \"it\" is never the Aura: {json}"
+        );
+    }
+}
+
+/// CR 614.1a + CR 700.4: "If a creature dealt damage by <source> this turn
+/// would die, exile it instead." is a graveyard-move replacement gated on the
+/// named source having damaged the dying creature this turn; the replacement
+/// moves the dying creature (its event object), not the source. Runtime:
+/// `frostwielder_damaged_creature_exile`.
+#[test]
+fn dealt_damage_by_source_dies_exile_instead() {
+    #[allow(clippy::type_complexity)]
+    let cases: &[(&str, &str, &[&str], &[&str], &str)] = &[
+        (
+            r#"Frostwielder"#,
+            "If a creature dealt damage by this creature this turn would die, exile it instead.\n{T}: This creature deals 1 damage to any target.",
+            &["Creature"],
+            &["Human", "Shaman"],
+            r#""source":{"type":"SelfRef"}"#,
+        ),
+        (
+            r#"Kumano's Pupils"#,
+            "If a creature dealt damage by this creature this turn would die, exile it instead.",
+            &["Creature"],
+            &["Human", "Shaman"],
+            r#""source":{"type":"SelfRef"}"#,
+        ),
+        (
+            r#"Kumano, Master Yamabushi"#,
+            "{1}{R}: Kumano deals 1 damage to any target.\nIf a creature dealt damage by Kumano this turn would die, exile it instead.",
+            &["Creature"],
+            &["Human", "Shaman"],
+            r#""source":{"type":"SelfRef"}"#,
+        ),
+    ];
+    for (name, oracle, types, subtypes, source) in cases {
+        let parsed = parse(oracle, name, &[], types, subtypes);
+        let json = serde_json::to_string(&parsed.replacements).unwrap();
+        assert!(json.contains(r#""event":"Moved""#), "{name}: {json}");
+        assert!(
+            json.contains(r#""condition":{"type":"DealtDamageThisTurnBySource","#)
+                && json.contains(source),
+            "{name}: gated on this source's damage: {json}"
+        );
+        assert!(
+            json.contains(r#""destination":"Exile""#)
+                && json.contains(r#""destination_zone":"Graveyard""#),
+            "{name}: dies → exile instead: {json}"
+        );
+    }
+}
+
+/// CR 608.2k + CR 122.1: in "Whenever enchanted creature attacks, put a +1/+1
+/// counter on it. Then if it has three or more +1/+1 counters on it, sacrifice
+/// this Aura." the pronoun "it" is the triggering creature, so the threshold
+/// counts counters on the event object, not on the Aura.
+#[test]
+fn ordeal_counter_threshold_reads_the_triggering_creature() {
+    for (name, last) in [
+        ("Ordeal of Heliod", "When you sacrifice this Aura, you gain 10 life."),
+        ("Ordeal of Thassa", "When you sacrifice this Aura, draw two cards."),
+        (
+            "Ordeal of Erebos",
+            "When you sacrifice this Aura, target player discards two cards.",
+        ),
+        (
+            "Ordeal of Nylea",
+            "When you sacrifice this Aura, search your library for up to two basic land cards, put them onto the battlefield tapped, then shuffle.",
+        ),
+        (
+            "Ordeal of Purphoros",
+            "When you sacrifice this Aura, it deals 3 damage to any target.",
+        ),
+    ] {
+        let oracle = format!("Enchant creature\nWhenever enchanted creature attacks, put a +1/+1 counter on it. Then if it has three or more +1/+1 counters on it, sacrifice this Aura.\n{last}");
+        let parsed = parse(&oracle, name, &[], &["Enchantment"], &["Aura"]);
+        let json = serde_json::to_string(&parsed.triggers).unwrap();
+        assert!(
+            json.contains(r#""qty":{"type":"CountersOn","scope":{"type":"EventSource"},"counter_type":"P1P1"}"#),
+            "{name}: counters are counted on the attacking creature: {json}"
+        );
+    }
+}
+
+/// CR 608.2k: in "Whenever you cast a spell that targets this creature, …", a
+/// bare "it" in the body names this creature — the condition's own object —
+/// never the cast spell (Heroic: Fabled Hero, Sage of Hours, Favored Hoplite).
+#[test]
+fn heroic_it_names_the_targeted_creature_not_the_spell() {
+    for (name, text) in [
+        ("Fabled Hero", "Double strike\nHeroic — Whenever you cast a spell that targets this creature, put a +1/+1 counter on it."),
+        ("Sage of Hours", "Heroic — Whenever you cast a spell that targets this creature, put a +1/+1 counter on it."),
+        ("Favored Hoplite", "Heroic — Whenever you cast a spell that targets this creature, put a +1/+1 counter on this creature and prevent all damage that would be dealt to it this turn."),
+    ] {
+        let parsed = parse(text, name, &[], &["Creature"], &["Human"]);
+        let json = serde_json::to_string(&parsed.triggers).unwrap();
+        assert!(
+            !json.contains("TriggeringSource"),
+            "{name}: \"it\" must not name the cast spell: {json}"
+        );
+        assert!(json.contains(r#""type":"SelfRef""#), "{name}: {json}");
+    }
+}
+
+/// CR 122.1 + CR 201.5: "this Equipment/Aura/Vehicle has N counters on it"
+/// counts the source's own counters, never the equipped/enchanted creature's.
+#[test]
+fn attachment_self_counter_condition_reads_the_source() {
+    for (name, text, types, subtypes) in [
+        (
+            "Gavel of the Righteous",
+            "At the beginning of combat on your turn, put a charge counter on this Equipment.\nEquipped creature gets +1/+1 for each counter on this Equipment.\nAs long as this Equipment has four or more counters on it, equipped creature has double strike.\nEquip—Pay {3} or remove a counter from this Equipment.",
+            "Artifact",
+            "Equipment",
+        ),
+        (
+            "Merseine",
+            "Enchant creature\nThis Aura enters with three net counters on it.\nEnchanted creature doesn't untap during its controller's untap step if this Aura has a net counter on it.\nPay enchanted creature's mana cost: Remove a net counter from this Aura. Only the controller of the enchanted creature may activate this ability.",
+            "Enchantment",
+            "Aura",
+        ),
+        (
+            "War Balloon",
+            "Flying\n{1}: Put a fire counter on this Vehicle.\nAs long as this Vehicle has three or more fire counters on it, it's an artifact creature.\nCrew 3",
+            "Artifact",
+            "Vehicle",
+        ),
+    ] {
+        let parsed = parse(text, name, &[], &[types], &[subtypes]);
+        let json = serde_json::to_string(&parsed.statics).unwrap();
+        assert!(
+            !json.contains("RecipientHasCounters") && !json.contains("Unrecognized"),
+            "{name}: the counters are on the source: {json}"
+        );
+        assert!(json.contains("HasCounters"), "{name}: {json}");
+    }
+}
+
 #[test]
 fn printed_self_source_damage_prevention_disabled_has_exact_scope() {
     for (name, text) in [

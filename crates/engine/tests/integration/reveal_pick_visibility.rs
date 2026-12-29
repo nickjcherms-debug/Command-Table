@@ -135,6 +135,13 @@ fn finish_resolution(runner: &mut GameRunner) {
         {
             return;
         }
+        // CR 401.4: "on the bottom in any order" — announce the bottom order.
+        if let WaitingFor::DigRestSplitChoice { cards, .. } = runner.state().waiting_for.clone() {
+            runner
+                .act(GameAction::SelectCards { cards })
+                .expect("announce the bottom order");
+            continue;
+        }
         runner
             .act(GameAction::PassPriority)
             .expect("pass priority to finish the spell");

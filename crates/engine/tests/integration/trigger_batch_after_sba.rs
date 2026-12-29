@@ -205,6 +205,10 @@ fn run(
                 GameAction::OrderTriggers { order }
             }
             WaitingFor::DigChoice { .. } => GameAction::SelectCards { cards: vec![card] },
+            // CR 401.4: "in any order" — announce the offered bottom order.
+            WaitingFor::DigRestSplitChoice { cards, .. } => GameAction::SelectCards {
+                cards: cards.clone(),
+            },
             WaitingFor::TriggerTargetSelection { .. } => {
                 target_prompted = true;
                 GameAction::SelectTargets {

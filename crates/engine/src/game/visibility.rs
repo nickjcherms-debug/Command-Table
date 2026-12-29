@@ -10925,9 +10925,7 @@ mod tests {
                 2,
                 prompt(WaitingFor::CostTypeChoice {
                     player: owner,
-                    choice_type: crate::types::ability::ChoiceType::CreatureType {
-                        options: Vec::new(),
-                    },
+                    choice_type: crate::types::ability::ChoiceType::creature_type(),
                     options: vec!["Goblin".to_string()],
                     pending_cast: cast(),
                 }),

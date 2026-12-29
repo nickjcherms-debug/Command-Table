@@ -3505,7 +3505,10 @@ fn scan_choice_type(choice: &ChoiceType, mode: ScanMode) -> Axes<'_> {
                 acc.or(scan_keyword(keyword, mode))
             })
         }
-        ChoiceType::CreatureType { options: _ }
+        ChoiceType::CreatureType {
+            options: _,
+            excluded: _,
+        }
         | ChoiceType::Color { excluded: _ }
         | ChoiceType::OddOrEven
         | ChoiceType::BasicLandType
@@ -3513,6 +3516,7 @@ fn scan_choice_type(choice: &ChoiceType, mode: ScanMode) -> Axes<'_> {
         | ChoiceType::CardName {
             options: _,
             distinctness: _,
+            characteristic: _,
         }
         | ChoiceType::NumberRange { .. }
         | ChoiceType::Labeled { options: _ }
