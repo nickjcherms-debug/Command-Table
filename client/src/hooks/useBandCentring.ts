@@ -67,7 +67,8 @@ export function useBandCentring(active: boolean): void {
     function measure() {
       const slot = document.querySelector<HTMLElement>("[data-player-bar-slot]");
       const hand = document.querySelector<HTMLElement>("[data-slim-player-hand]");
-      const frame = document.querySelector<HTMLElement>("[data-two-mains]");
+      const frame = document.querySelector<HTMLElement>("[data-two-mains]")
+        ?? document.querySelector<HTMLElement>("[data-player-bar-slot] [data-hud-plate]");
       const piles = document.querySelector<HTMLElement>('[data-flex-zone="playerPiles"]');
       const rail = document.querySelector<HTMLElement>('[data-flex-zone="actionRail"]');
       const board = document.querySelector<HTMLElement>("[data-game-board-column]");

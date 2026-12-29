@@ -6,13 +6,13 @@ import { useMultiplayerStore } from "../../../stores/multiplayerStore.ts";
 import { buildGameState, buildPlayers } from "../../../test/factories/gameStateFactory.ts";
 import { PlayerHud } from "../PlayerHud.tsx";
 
-/** The folded mana chip and the pips it opens count the same units: the
+/** The pips the collapsed bar's details popover shows leave out the
  *  ConvokePayment marker a convoked tap leaves in the pool (CR 702.51a: it pays
- *  a cost, it makes no mana) is in neither. */
-describe("PlayerBar folded mana total", () => {
+ *  a cost, it makes no mana). */
+describe("PlayerBar collapsed mana pips", () => {
   beforeEach(() => {
-    // A row wider than its box walks the fit ladder to its tightest rung (density 5),
-    // where two or more pips fold behind the count chip.
+    // A row wider than its box walks the fit ladder to `collapsed`, where the
+    // mana moves into the details popover.
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(100);
     vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(1000);
     useMultiplayerStore.setState({ activePlayerId: 0, isSpectator: false });
@@ -43,19 +43,15 @@ describe("PlayerBar folded mana total", () => {
     vi.restoreAllMocks();
   });
 
-  it("counts two mana and shows two pips when the pool holds a ConvokePayment marker plus two real mana", async () => {
+  it("shows two mana of pips when the pool holds a ConvokePayment marker plus two real mana", async () => {
     render(<PlayerHud />);
-    const chip = await screen.findByTestId("bar-folded-mana");
-    expect(chip).toHaveTextContent("2");
-    expect(chip).toHaveAccessibleName("2 mana");
+    expect(document.querySelector("[data-player-bar-layout]")).toHaveAttribute("data-player-bar-layout", "collapsed");
 
-    fireEvent.click(chip);
-    const dialog = await screen.findByRole("dialog", { name: "Bar details" });
-    const summary = dialog.querySelector<HTMLElement>("[data-mana-pool-summary]");
+    fireEvent.click(await screen.findByRole("button", { name: "Show more bar details" }));
+    const summary = document.querySelector<HTMLElement>("[data-mana-pool-summary]");
     expect(summary).not.toBeNull();
     const pips = Array.from(summary!.children);
     const pipTotal = pips.reduce((total, pip) => total + Number(pip.textContent), 0);
     expect(pipTotal).toBe(2);
-    expect(Number(chip.textContent)).toBe(pipTotal);
   });
 });
