@@ -673,6 +673,7 @@
     "save": "Guardar",
     "saving": "Guardando…",
     "cancel": "Cancelar",
-    "saveError": "No se pudo guardar tu perfil: {{message}}"
+    "saveError": "No se pudo guardar tu perfil: {{message}}",
+    "notSetUp": "Los perfiles aún no están configurados en el servidor. Pide al dueño del sitio que aplique la última actualización de la base de datos."
   }
 }

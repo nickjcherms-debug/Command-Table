@@ -9,6 +9,7 @@ import {
   avatarFileProblem,
   AVATAR_MIME_TYPES,
   profileAvatarIdentity,
+  PROFILES_NOT_SET_UP,
   removeAvatarUpload,
   saveProfile,
   uploadAvatar,
@@ -171,7 +172,8 @@ export function ProfileDialog({
       applyProfile(name, profile);
       onClose();
     } catch (error) {
-      setSaveError(t("profile.saveError", { message: error instanceof Error ? error.message : String(error) }));
+      const message = error instanceof Error ? error.message : String(error);
+      setSaveError(message === PROFILES_NOT_SET_UP ? t("profile.notSetUp") : t("profile.saveError", { message }));
     } finally {
       setSaving(false);
     }

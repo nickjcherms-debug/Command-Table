@@ -673,6 +673,7 @@
     "save": "保存",
     "saving": "正在保存…",
     "cancel": "取消",
-    "saveError": "无法保存个人资料：{{message}}"
+    "saveError": "无法保存个人资料：{{message}}",
+    "notSetUp": "服务器尚未设置个人资料功能。请让网站管理员运行最新的数据库更新。"
   }
 }

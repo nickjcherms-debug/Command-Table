@@ -673,6 +673,7 @@
     "save": "Speichern",
     "saving": "Speichern…",
     "cancel": "Abbrechen",
-    "saveError": "Profil konnte nicht gespeichert werden: {{message}}"
+    "saveError": "Profil konnte nicht gespeichert werden: {{message}}",
+    "notSetUp": "Profile sind auf dem Server noch nicht eingerichtet. Bitte den Betreiber der Seite, das neueste Datenbank-Update auszuführen."
   }
 }

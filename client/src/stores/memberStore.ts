@@ -91,6 +91,38 @@ function cache(member: Member | null): void {
   }
 }
 
+const BASE_COLUMNS = "user_id, email, display_name, role, status";
+const PROFILE_COLUMNS = "avatar_kind, avatar_card_name, avatar_path, seat_color, region";
+/** Postgres' undefined_column, which PostgREST passes through. */
+const UNDEFINED_COLUMN = "42703";
+
+interface BaseMemberRow {
+  user_id: string;
+  email: string;
+  display_name: string;
+  role: string;
+  status: string;
+}
+
+/**
+ * The signed-in member's row, with the profile columns when the database has
+ * them. A database that has not had the profile migration (platform.sql) yet
+ * answers undefined_column for those: membership must not depend on them, so
+ * the row is read again without them.
+ */
+async function selectMemberRow(
+  client: ReturnType<typeof getSupabaseClient>,
+  userId: string,
+): Promise<{ data: (BaseMemberRow & Partial<MemberRow>) | null; error: { message: string } | null }> {
+  const full = await client
+    .from("members")
+    .select(`${BASE_COLUMNS}, ${PROFILE_COLUMNS}`)
+    .eq("user_id", userId)
+    .maybeSingle<BaseMemberRow & MemberRow>();
+  if (full.error?.code !== UNDEFINED_COLUMN) return full;
+  return client.from("members").select(BASE_COLUMNS).eq("user_id", userId).maybeSingle<BaseMemberRow>();
+}
+
 let listening = false;
 
 export const useMemberStore = create<MemberState>()((set, get) => ({
@@ -115,11 +147,7 @@ export const useMemberStore = create<MemberState>()((set, get) => ({
       set({ status: "signed_out", member: null, error: null });
       return;
     }
-    const { data: row, error } = await client
-      .from("members")
-      .select("user_id, email, display_name, role, status, avatar_kind, avatar_card_name, avatar_path, seat_color, region")
-      .eq("user_id", user.id)
-      .maybeSingle();
+    const { data: row, error } = await selectMemberRow(client, user.id);
     if (error) {
       // Offline or Supabase down: a member confirmed earlier on this device keeps playing.
       const known = cachedMember();
@@ -140,7 +168,7 @@ export const useMemberStore = create<MemberState>()((set, get) => ({
       email: row.email,
       displayName: row.display_name,
       role: row.role as MemberRole,
-      profile: profileFromRow(row),
+      profile: "avatar_kind" in row ? profileFromRow(row as MemberRow) : undefined,
     };
     cache(member);
     set({ status: "member", member, error: null });

@@ -673,6 +673,7 @@
     "save": "Enregistrer",
     "saving": "Enregistrement…",
     "cancel": "Annuler",
-    "saveError": "Impossible d'enregistrer votre profil : {{message}}"
+    "saveError": "Impossible d'enregistrer votre profil : {{message}}",
+    "notSetUp": "Les profils ne sont pas encore configurés sur le serveur. Demandez au propriétaire du site d'appliquer la dernière mise à jour de la base de données."
   }
 }

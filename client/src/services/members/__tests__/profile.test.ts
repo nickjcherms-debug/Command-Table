@@ -9,7 +9,7 @@ vi.mock("../../cloudSync/supabaseClient", () => ({
 }));
 
 import { profileFromRow } from "../../../stores/memberStore";
-import { avatarFileProblem, AVATAR_MAX_BYTES, profileAvatarIdentity, saveProfile, uploadAvatar } from "../profile";
+import { avatarFileProblem, AVATAR_MAX_BYTES, profileAvatarIdentity, PROFILES_NOT_SET_UP, saveProfile, uploadAvatar } from "../profile";
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -59,6 +59,11 @@ describe("saveProfile", () => {
       p_seat_color: "#22d3ee",
       p_region: null,
     });
+  });
+
+  it("says the server is not set up when set_profile does not exist yet", async () => {
+    rpc.mockResolvedValueOnce({ error: { code: "PGRST202", message: "Could not find the function" } as { message: string } });
+    await expect(saveProfile("Nick", { avatar: null, seatColor: null, region: null })).rejects.toThrow(PROFILES_NOT_SET_UP);
   });
 
   it("throws the database's error", async () => {

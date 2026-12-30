@@ -9,6 +9,9 @@ import { getSupabaseClient } from "../cloudSync/supabaseClient";
 
 const AVATAR_BUCKET = "avatars";
 
+/** The error saveProfile throws when the server has no profile support yet. */
+export const PROFILES_NOT_SET_UP = "profiles_not_set_up";
+
 /** The bucket's limits (platform.sql), checked here first for a clear message. */
 export const AVATAR_MAX_BYTES = 512 * 1024;
 export const AVATAR_MIME_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
@@ -77,5 +80,10 @@ export async function saveProfile(displayName: string, profile: MemberProfile): 
     p_seat_color: profile.seatColor,
     p_region: profile.region,
   });
-  if (error) throw error;
+  if (error) {
+    // PostgREST's "no such function" (PGRST202) or Postgres' undefined_function (42883):
+    // the database has not had the profile migration (supabase/platform.sql) yet.
+    if (error.code === "PGRST202" || error.code === "42883") throw new Error(PROFILES_NOT_SET_UP);
+    throw error;
+  }
 }
