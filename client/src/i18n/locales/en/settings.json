@@ -673,6 +673,7 @@
     "save": "Save",
     "saving": "Saving…",
     "cancel": "Cancel",
-    "saveError": "Couldn't save your profile: {{message}}"
+    "saveError": "Couldn't save your profile: {{message}}",
+    "notSetUp": "Profiles aren't set up on the server yet. Ask the site owner to run the latest database update."
   }
 }

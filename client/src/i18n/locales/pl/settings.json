@@ -673,6 +673,7 @@
     "save": "Zapisz",
     "saving": "Zapisywanie…",
     "cancel": "Anuluj",
-    "saveError": "Nie udało się zapisać profilu: {{message}}"
+    "saveError": "Nie udało się zapisać profilu: {{message}}",
+    "notSetUp": "Profile nie są jeszcze skonfigurowane na serwerze. Poproś właściciela strony o wykonanie najnowszej aktualizacji bazy danych."
   }
 }

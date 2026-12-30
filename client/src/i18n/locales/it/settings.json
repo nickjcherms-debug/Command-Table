@@ -673,6 +673,7 @@
     "save": "Salva",
     "saving": "Salvataggio…",
     "cancel": "Annulla",
-    "saveError": "Impossibile salvare il profilo: {{message}}"
+    "saveError": "Impossibile salvare il profilo: {{message}}",
+    "notSetUp": "I profili non sono ancora configurati sul server. Chiedi al gestore del sito di applicare l'ultimo aggiornamento del database."
   }
 }

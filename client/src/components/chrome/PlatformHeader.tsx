@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -6,6 +6,7 @@ import { useCloudSyncStore } from "../../stores/cloudSyncStore";
 import { useMemberStore } from "../../stores/memberStore";
 import { CommandTableLogo, CommandTableMark } from "../brand/Emblems";
 import { AccountControl } from "./AccountControl";
+import { ProfileDialog } from "./ProfileDialog";
 import { HomeIcon, OnlineNavIcon } from "./navIcons";
 
 // No platform-wide decks link: each game's decks are reached only inside that game.
@@ -23,7 +24,10 @@ const SECTIONS = [
  */
 export function PlatformHeader({ current }: { current?: PlatformSection }) {
   const { t } = useTranslation("platform");
+  const { t: tSettings } = useTranslation("settings");
   const member = useMemberStore((s) => s.member);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const summaryRef = useRef<HTMLElement>(null);
   const isManager = member?.role === "owner" || member?.role === "admin";
   const menuRef = useRef<HTMLDetailsElement>(null);
 
@@ -69,6 +73,7 @@ export function PlatformHeader({ current }: { current?: PlatformSection }) {
       {member && (
         <details ref={menuRef} className="relative flex-none">
           <summary
+            ref={summaryRef}
             aria-label={`${member.displayName}, ${t("profile.menu")}`}
             className="flex min-h-11 max-w-[6.5rem] cursor-pointer sm:max-w-[11rem] list-none items-center [&::-webkit-details-marker]:hidden gap-2 rounded-md border border-rampart-edge px-3 text-sm hover:border-ember/60"
           >
@@ -76,6 +81,16 @@ export function PlatformHeader({ current }: { current?: PlatformSection }) {
             <span aria-hidden="true" className="text-ember">▾</span>
           </summary>
           <div className="stone-panel absolute right-0 mt-2 flex w-48 flex-col gap-1 p-2">
+            <button
+              type="button"
+              onClick={() => {
+                if (menuRef.current) menuRef.current.open = false;
+                setProfileOpen(true);
+              }}
+              className="flex min-h-11 items-center rounded px-3 text-left text-sm text-parchment hover:bg-white/5"
+            >
+              {tSettings("profile.edit")}
+            </button>
             {isManager && (
               <Link to="/admin" className="flex min-h-11 items-center rounded px-3 text-sm text-parchment no-underline hover:bg-white/5">
                 {t("profile.admin")}
@@ -90,6 +105,9 @@ export function PlatformHeader({ current }: { current?: PlatformSection }) {
             </button>
           </div>
         </details>
+      )}
+      {profileOpen && member && (
+        <ProfileDialog member={member} onClose={() => setProfileOpen(false)} returnFocusRef={summaryRef} />
       )}
     </header>
   );

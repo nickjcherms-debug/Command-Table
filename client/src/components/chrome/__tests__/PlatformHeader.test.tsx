@@ -33,6 +33,12 @@ describe("PlatformHeader", () => {
     expect(within(nav).getByRole("link", { name: "Games" }).getAttribute("aria-current")).toBeNull();
   });
 
+  it("opens the profile editor from the account menu", () => {
+    renderAs("player");
+    fireEvent.click(screen.getByRole("button", { name: "Edit profile" }));
+    expect(screen.getByRole("heading", { name: "Your profile" })).toBeInTheDocument();
+  });
+
   it("offers Members to owners and admins only", () => {
     renderAs("owner");
     expect(screen.getByRole("link", { name: "Members" }).getAttribute("href")).toBe("/admin");
