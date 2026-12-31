@@ -50,6 +50,12 @@
     "versionMismatchTooltip": "原生引擎版本不匹配 — 本局游戏正运行在浏览器内。",
     "notAttemptedTooltip": "本局游戏正运行在浏览器内 — 未使用原生引擎。"
   },
+  "notFound": {
+    "title": "此页面不存在",
+    "body": "链接可能已过期或输入有误。你的套牌和对局不受影响。",
+    "home": "查看所有游戏",
+    "play": "与 AI 对战万智牌"
+  },
   "buildBadge": {
     "downloading": "正在下载… {{progress}}%",
     "checking": "正在检查…",

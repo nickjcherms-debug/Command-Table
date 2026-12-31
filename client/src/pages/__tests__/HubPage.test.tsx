@@ -7,7 +7,7 @@ import { WORLDS } from "../../components/hub/hubWorlds";
 import { HubPage } from "../HubPage";
 import { useMemberStore, type MemberRole } from "../../stores/memberStore";
 
-vi.mock("../../components/members/HubSocial", () => ({ HubSocial: () => null }));
+vi.mock("../../components/members/HubSocial", () => ({ HubSocial: () => <div data-testid="hub-social" /> }));
 // Card art loads from Scryfall at runtime; the hub previews only need a frame here.
 vi.mock("../../components/card/CardImage", () => ({ CardImage: ({ cardName }: { cardName: string }) => <span data-card={cardName} /> }));
 const resumables = vi.hoisted(() => ({ current: { match: null as unknown, matchSummary: null as unknown, resumeMatch: () => {} } }));
@@ -84,6 +84,14 @@ describe("HubPage", () => {
       const buy = within(tile).getByRole("link", { name: `Get the cards from ${world.shop.maker} — ${world.name} (opens in a new tab)` });
       expect(buy.getAttribute("href")).toBe(world.shop.url);
     }
+  });
+
+  it("shows friends and match history to members only", () => {
+    const visitor = render(<MemoryRouter><HubPage /></MemoryRouter>);
+    expect(screen.queryByTestId("hub-social")).toBeNull();
+    visitor.unmount();
+    renderAs("player");
+    expect(screen.getByTestId("hub-social")).toBeInTheDocument();
   });
 
   it("shows owner tools only to the owner and admins", () => {

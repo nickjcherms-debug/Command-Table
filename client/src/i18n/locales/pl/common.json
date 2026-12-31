@@ -50,6 +50,12 @@
     "versionMismatchTooltip": "Niezgodna wersja silnika natywnego — ta gra działa w przeglądarce.",
     "notAttemptedTooltip": "Ta gra działa w przeglądarce — silnik natywny nie został użyty."
   },
+  "notFound": {
+    "title": "Ta strona nie istnieje",
+    "body": "Link może być nieaktualny lub błędnie wpisany. Twoje talie i gry są bezpieczne.",
+    "home": "Zobacz wszystkie gry",
+    "play": "Zagraj w Magic z SI"
+  },
   "buildBadge": {
     "downloading": "pobieranie… {{progress}}%",
     "checking": "sprawdzanie…",

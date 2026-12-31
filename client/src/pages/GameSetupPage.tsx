@@ -42,6 +42,7 @@ import {
   ACTIVE_DECK_KEY,
   getDeckMeta,
   isRandomDeckSelection,
+  RANDOM_DECK_SELECTION,
   loadSavedDeckBracket,
   touchDeckPlayed,
 } from "../constants/storage";
@@ -264,6 +265,8 @@ export function GameSetupPage() {
     const count = Math.min(defaults.max_players, Math.max(defaults.min_players, preset.players));
     setPlayerCount(count);
     setLastPlayerCount(count);
+    // A preset is a one-click table: with no deck chosen yet, play a random one.
+    if (!activeDeckName && !formatSuppliesDeck(format)) handleSelectDeck(RANDOM_DECK_SELECTION);
     if (count !== 2) {
       setMatchType("Bo1");
       setLastMatchType("Bo1");
@@ -453,7 +456,7 @@ export function GameSetupPage() {
     : null;
 
   return (
-    <div className="menu-scene relative flex min-h-screen flex-col overflow-hidden">
+    <div className="menu-scene relative flex min-h-screen flex-col overflow-clip">
       <MenuParticles />
       <ScreenChrome onBack={() => navigate("/")} />
       <div className="menu-scene__vignette" />
@@ -886,19 +889,20 @@ export function GameSetupPage() {
             />
           </div>
 
-          {/* Begin bar: one sentence of what will happen, and the one action. */}
-          <MenuPanel className="flex flex-col gap-3 px-5 py-4">
-            <div className="flex flex-wrap items-center justify-between gap-4">
+          {/* Begin bar: one sentence of what will happen, and the one action. Pinned
+              to the window's foot (above the phone tab bar) so it is always in reach. */}
+          <MenuPanel className="sticky bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] z-20 flex flex-col gap-3 px-4 py-3 sm:px-5 min-[820px]:bottom-3">
+            <div className="flex items-center justify-between gap-3 sm:gap-4">
               <div className="flex min-w-0 items-center gap-4">
                 {deckArtSrc && !randomDeckSelected && (
                   <img
                     src={deckArtSrc}
                     alt=""
-                    className="h-14 w-24 shrink-0 rounded-[8px] object-cover ring-1 ring-ember/40"
+                    className="hidden h-14 w-24 shrink-0 rounded-[8px] object-cover ring-1 ring-ember/40 sm:block"
                     onError={() => advanceFailedDeckArtSource?.(deckArtSrc)}
                   />
                 )}
-                <p className="min-w-0 text-base text-ember-text">{beginSummary}</p>
+                <p className="min-w-0 text-sm leading-snug text-ember-text sm:text-base">{beginSummary}</p>
               </div>
               <button
                 onClick={handleStartAI}
@@ -907,7 +911,7 @@ export function GameSetupPage() {
                   tone: "emerald",
                   size: "lg",
                   disabled: cannotStartAi,
-                  className: "px-8 text-center",
+                  className: "shrink-0 text-center max-sm:px-4 max-sm:py-2.5 max-sm:text-base sm:px-8",
                 })}
               >
                 {playerCount > 2

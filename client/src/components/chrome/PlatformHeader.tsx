@@ -59,12 +59,12 @@ export function PlatformHeader({ current }: { current?: PlatformSection }) {
             key={key}
             to={path}
             aria-current={current === key ? "page" : undefined}
-            className={`flex min-h-11 items-center gap-2 rounded-md px-2.5 text-sm font-semibold no-underline sm:px-3 ${
+            className={`flex min-h-11 min-w-0 items-center gap-2 rounded-md px-2.5 text-sm font-semibold no-underline max-[479px]:flex-col max-[479px]:justify-center max-[479px]:gap-0.5 max-[479px]:px-1.5 max-[479px]:text-[11px] max-[479px]:leading-tight sm:px-3 ${
               current === key ? "bg-ember/15 text-ember" : "text-parchment hover:bg-white/5 hover:text-ember-text"
             }`}
           >
             <Icon className="h-5 w-5 flex-none" />
-            <span className="max-[479px]:sr-only">{t(labelKey)}</span>
+            <span className="max-w-full truncate">{t(labelKey)}</span>
           </Link>
         ))}
       </nav>

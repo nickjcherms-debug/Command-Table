@@ -21,9 +21,11 @@ interface BuildBadgeProps {
   inline?: boolean;
   /** Narrow vertical layout (version + update affordance only) for the rail. */
   compact?: boolean;
+  /** Render nothing unless an update is under way or has just finished. */
+  onlyWhileUpdating?: boolean;
 }
 
-export function BuildBadge({ className = "", inline = false, compact = false }: BuildBadgeProps = {}) {
+export function BuildBadge({ className = "", inline = false, compact = false, onlyWhileUpdating = false }: BuildBadgeProps = {}) {
   const { t } = useTranslation();
   const [showUpdatedLabel, setShowUpdatedLabel] = useState(() => consumeRecentAutoUpdateMarker());
   const [shellVersion, setShellVersion] = useState<string | null>(null);
@@ -79,6 +81,8 @@ export function BuildBadge({ className = "", inline = false, compact = false }: 
     const report = getUpdateDebugReport();
     window.alert(report);
   };
+
+  if (onlyWhileUpdating && !isActive && !showUpdatedLabel) return null;
 
   const buildHash = displayedBuildHash();
   // Link to the exact commit only when its hash is shown; otherwise the commit URL would expose the hash.

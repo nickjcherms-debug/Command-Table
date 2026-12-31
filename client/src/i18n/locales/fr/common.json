@@ -50,6 +50,12 @@
     "versionMismatchTooltip": "Version du moteur natif incompatible — cette partie s'exécute dans le navigateur.",
     "notAttemptedTooltip": "Cette partie s'exécute dans le navigateur — le moteur natif n'a pas été utilisé."
   },
+  "notFound": {
+    "title": "Cette page n'existe pas",
+    "body": "Le lien est peut-être ancien ou mal saisi. Tes decks et tes parties ne sont pas affectés.",
+    "home": "Voir tous les jeux",
+    "play": "Jouer à Magic contre l'IA"
+  },
   "buildBadge": {
     "downloading": "téléchargement… {{progress}} %",
     "checking": "vérification…",
