@@ -50,6 +50,12 @@
     "versionMismatchTooltip": "Versão do motor nativo incompatível — esta partida está sendo executada no navegador.",
     "notAttemptedTooltip": "Esta partida está sendo executada no navegador — o motor nativo não foi usado."
   },
+  "notFound": {
+    "title": "Esta página não existe",
+    "body": "O link pode ser antigo ou estar errado. Seus decks e partidas não foram afetados.",
+    "home": "Ver todos os jogos",
+    "play": "Jogar Magic contra a IA"
+  },
   "buildBadge": {
     "downloading": "baixando… {{progress}}%",
     "checking": "verificando…",

@@ -78,8 +78,6 @@ export function HubPage() {
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[1100px] bg-[radial-gradient(ellipse_at_65%_30%,rgb(109_63_192/0.28),transparent_60%)]" />
 
         <div className="relative flex flex-col gap-6 px-4 pb-20 pt-4 sm:gap-10 sm:px-[3vw] sm:pt-8">
-          <SyncPrompt />
-
           {match && (
             <section aria-labelledby="hub-continue" className="stone-panel frame-corners flex flex-wrap items-center gap-4 px-5 py-4">
               <CollectorCrest game="mtg" size={52} />
@@ -134,8 +132,12 @@ export function HubPage() {
             </ul>
           </section>
 
+          {/* After the games: a new visitor sees what the site is before being asked to sign in. */}
+          <SyncPrompt />
+
           <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-3 min-[1800px]:grid-cols-4">
-            <HubSocial />
+            {/* Friends and match history belong to an account. */}
+            {member && <HubSocial />}
             {isManager && (
               <section aria-labelledby="owner-h" className="rounded-xl border-2 border-dashed border-ember/40 p-5">
                 <h2 id="owner-h" className="mb-1 text-xs uppercase tracking-[0.15em] text-rune">{t("hub.ownerTools")}</h2>

@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Route, Routes } from "react-router";
 
-import { ACTIVE_DECK_KEY, getDeckMeta } from "../../constants/storage";
+import { ACTIVE_DECK_KEY, getDeckMeta, RANDOM_DECK_SELECTION } from "../../constants/storage";
 import { GameSetupPage } from "../GameSetupPage";
 
 vi.mock("../../components/menu/MenuParticles", () => ({ MenuParticles: () => null }));
@@ -85,5 +85,23 @@ describe("GameSetupPage — Roll a deck", () => {
     renderSetup(`/game-setup?format=${format}`);
     expect(await screen.findByLabelText("Starting Life")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Roll a deck" })).toBeNull();
+  });
+});
+
+describe("GameSetupPage — presets", () => {
+  it("picks a random deck when none is chosen, so the match can start", async () => {
+    renderSetup("/game-setup?format=Commander");
+    const start = await screen.findByRole("button", { name: /^Start Match/ });
+    expect(start).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Practice vs Easy" }));
+    await waitFor(() => expect(start).toBeEnabled());
+    expect(localStorage.getItem(ACTIVE_DECK_KEY)).toBe(RANDOM_DECK_SELECTION);
+  });
+
+  it("keeps the deck the player already chose", async () => {
+    localStorage.setItem(ACTIVE_DECK_KEY, "My deck");
+    renderSetup("/game-setup?format=Commander");
+    fireEvent.click(await screen.findByRole("button", { name: "Practice vs Easy" }));
+    expect(localStorage.getItem(ACTIVE_DECK_KEY)).toBe("My deck");
   });
 });

@@ -50,6 +50,12 @@
     "versionMismatchTooltip": "ネイティブエンジンのバージョンが一致しないため、ブラウザ内で実行中です。",
     "notAttemptedTooltip": "このゲームはブラウザ内で実行中です — ネイティブエンジンは使用されませんでした。"
   },
+  "notFound": {
+    "title": "このページは存在しません",
+    "body": "リンクが古いか、入力に誤りがある可能性があります。デッキや対戦には影響ありません。",
+    "home": "すべてのゲームを見る",
+    "play": "AIとマジックをプレイ"
+  },
   "buildBadge": {
     "downloading": "ダウンロード中… {{progress}}%",
     "checking": "確認中…",
