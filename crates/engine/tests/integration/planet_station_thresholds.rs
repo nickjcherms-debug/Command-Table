@@ -154,13 +154,14 @@ fn uthros_pays_for_djinn_after_stationing_and_explicit_activation() {
     runner
         .act(GameAction::ActivateStation {
             spacecraft_id: land,
-            creature_id: None,
+            creature_ids: vec![],
         })
         .unwrap();
     let WaitingFor::StationTarget {
         player,
         spacecraft_id,
         eligible_creatures,
+        ..
     } = &runner.state().waiting_for
     else {
         panic!("expected station selection");
@@ -170,7 +171,7 @@ fn uthros_pays_for_djinn_after_stationing_and_explicit_activation() {
     runner
         .act(GameAction::ActivateStation {
             spacecraft_id: land,
-            creature_id: Some(contributor),
+            creature_ids: vec![contributor],
         })
         .unwrap();
     runner.advance_until_stack_empty();
@@ -477,13 +478,14 @@ fn seriema_continuation_grants_indestructible_only_to_other_tapped_legendary_cre
         runner
             .act(GameAction::ActivateStation {
                 spacecraft_id: ship,
-                creature_id: None,
+                creature_ids: vec![],
             })
             .unwrap();
         let WaitingFor::StationTarget {
             player,
             spacecraft_id,
             eligible_creatures,
+            ..
         } = &runner.state().waiting_for
         else {
             panic!("expected station selection");
@@ -493,7 +495,7 @@ fn seriema_continuation_grants_indestructible_only_to_other_tapped_legendary_cre
         runner
             .act(GameAction::ActivateStation {
                 spacecraft_id: ship,
-                creature_id: Some(tapped),
+                creature_ids: vec![tapped],
             })
             .unwrap();
         runner.advance_until_stack_empty();

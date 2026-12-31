@@ -412,11 +412,11 @@ fn cmp_payload(a: &GameAction, b: &GameAction) -> Ordering {
         }
         GameAction::ActivateStation {
             spacecraft_id: a0,
-            creature_id: a1,
+            creature_ids: a1,
         } => {
             let GameAction::ActivateStation {
                 spacecraft_id: b0,
-                creature_id: b1,
+                creature_ids: b1,
             } = b
             else {
                 unreachable!("cmp_payload: same-variant invariant");

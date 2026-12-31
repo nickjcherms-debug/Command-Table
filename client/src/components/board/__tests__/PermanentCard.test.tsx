@@ -2944,7 +2944,7 @@ describe("PermanentCard", () => {
 
     expect(dispatchAction).toHaveBeenCalledWith({
       type: "ActivateStation",
-      data: { spacecraft_id: 9, creature_id: 1 },
+      data: { spacecraft_id: 9, creature_ids: [1] },
     });
   });
 

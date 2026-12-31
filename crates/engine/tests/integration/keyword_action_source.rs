@@ -60,7 +60,7 @@ impl Activation {
             },
             Self::Station => GameAction::ActivateStation {
                 spacecraft_id: source,
-                creature_id: payer,
+                creature_ids: payer.into_iter().collect(),
             },
         }
     }
@@ -145,6 +145,7 @@ impl Activation {
                     player: P0,
                     spacecraft_id,
                     eligible_creatures,
+                    ..
                 },
             ) => (spacecraft_id, eligible_creatures),
             (_, prompt) => panic!("unexpected {self:?} prompt: {prompt:?}"),

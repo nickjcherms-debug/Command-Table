@@ -277,9 +277,13 @@ fn crew_or_saddle_score(ctx: &PolicyContext<'_>) -> Option<f64> {
 fn station_activation_score(ctx: &PolicyContext<'_>) -> Option<f64> {
     let GameAction::ActivateStation {
         spacecraft_id,
-        creature_id: Some(creature_id),
+        creature_ids,
     } = &ctx.candidate.action
     else {
+        return None;
+    };
+    // A10: the AI scores single picks only.
+    let [creature_id] = creature_ids.as_slice() else {
         return None;
     };
     let WaitingFor::StationTarget {
@@ -580,6 +584,17 @@ mod tests {
     }
 
     fn score_for_action(state: &GameState, waiting_for: WaitingFor, action: GameAction) -> f64 {
+        with_policy_ctx(state, waiting_for, action, |ctx| {
+            PaymentSelectionPolicy.score(ctx)
+        })
+    }
+
+    fn with_policy_ctx<R>(
+        state: &GameState,
+        waiting_for: WaitingFor,
+        action: GameAction,
+        f: impl FnOnce(&PolicyContext<'_>) -> R,
+    ) -> R {
         let decision = AiDecisionContext {
             waiting_for,
             candidates: Vec::new(),
@@ -600,11 +615,29 @@ mod tests {
             cast_facts: None,
             search_depth: crate::policies::context::SearchDepth::Root,
         };
-        PaymentSelectionPolicy.score(&ctx)
+        f(&ctx)
     }
 
     fn score_for(state: &GameState, waiting_for: WaitingFor, cards: Vec<ObjectId>) -> f64 {
         score_for_action(state, waiting_for, GameAction::SelectCards { cards })
+    }
+
+    fn station_prompt(
+        state: &GameState,
+        spacecraft_id: ObjectId,
+        eligible_creatures: Vec<ObjectId>,
+    ) -> WaitingFor {
+        let contributions = eligible_creatures
+            .iter()
+            .map(|&id| object_crew_power_contribution(state, id, CrewAction::Station))
+            .collect();
+        WaitingFor::StationTarget {
+            player: AI,
+            spacecraft_id,
+            eligible_creatures,
+            contributions,
+            max_selected: 1,
+        }
     }
 
     fn station_score_for(
@@ -615,14 +648,10 @@ mod tests {
     ) -> f64 {
         score_for_action(
             state,
-            WaitingFor::StationTarget {
-                player: AI,
-                spacecraft_id,
-                eligible_creatures,
-            },
+            station_prompt(state, spacecraft_id, eligible_creatures),
             GameAction::ActivateStation {
                 spacecraft_id,
-                creature_id: Some(creature_id),
+                creature_ids: vec![creature_id],
             },
         )
     }
@@ -1371,6 +1400,31 @@ mod tests {
             station_score_for(&state, spacecraft, vec![exact, oversized], oversized);
 
         assert!(exact_score > oversized_score);
+    }
+
+    /// A10: the station score reads only one-creature answers; an empty or
+    /// longer list is not a station pick the AI scores.
+    #[test]
+    fn station_score_ignores_lists_other_than_one() {
+        let mut state = GameState::new_two_player(42);
+        let spacecraft = make_spacecraft_with_threshold(&mut state, 0, 8);
+        let exact = make_creature(&mut state, "Eight Power", Zone::Battlefield, 8);
+        let oversized = make_creature(&mut state, "Twenty Two Power", Zone::Battlefield, 22);
+        let score = |creature_ids: Vec<ObjectId>| {
+            with_policy_ctx(
+                &state,
+                station_prompt(&state, spacecraft, vec![exact, oversized]),
+                GameAction::ActivateStation {
+                    spacecraft_id: spacecraft,
+                    creature_ids,
+                },
+                station_activation_score,
+            )
+        };
+
+        assert!(score(vec![exact]).is_some());
+        assert_eq!(score(vec![]), None);
+        assert_eq!(score(vec![exact, oversized]), None);
     }
 
     #[test]

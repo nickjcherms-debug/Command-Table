@@ -183,7 +183,7 @@ describe("confirmActivations preference", () => {
   // The opening actions as the engine publishes them: no creature is chosen yet.
   it.each<[string, GameAction]>([
     ["Calamity, Galloping Inferno", { type: "SaddleMount", data: { mount_id: 1, creature_ids: [] } }],
-    ["Exploration Broodship", { type: "ActivateStation", data: { spacecraft_id: 1, creature_id: null } }],
+    ["Exploration Broodship", { type: "ActivateStation", data: { spacecraft_id: 1, creature_ids: [] } }],
   ])("on: a %s action keeps its own creature-choice prompt", (name, action) => {
     usePreferencesStore.setState({ confirmActivations: true });
     // A printed name with none of the synthetic pinger's body or ability: these

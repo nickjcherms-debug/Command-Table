@@ -1013,9 +1013,9 @@ fn samut_split_second_refuses_equip_station_and_saddle() {
         equipment_id: bonesplitter,
         target_id: bears,
     };
-    let station = |creature_id| GameAction::ActivateStation {
+    let station = |creature_ids| GameAction::ActivateStation {
         spacecraft_id: seedship,
-        creature_id,
+        creature_ids,
     };
     let saddle = |creature_ids| GameAction::SaddleMount {
         mount_id: possum,
@@ -1026,9 +1026,9 @@ fn samut_split_second_refuses_equip_station_and_saddle() {
         ("Bonesplitter", equip.clone(), "EquipTarget", equip),
         (
             "Sledge-Class Seedship",
-            station(None),
+            station(vec![]),
             "StationTarget",
-            station(Some(bears)),
+            station(vec![bears]),
         ),
         (
             "Rambling Possum",
@@ -1423,9 +1423,9 @@ fn samut_split_second_leaves_only_cancel_on_a_saved_activation_prompt() {
         mount_id: possum,
         creature_ids,
     };
-    let station = |creature_id| GameAction::ActivateStation {
+    let station = |creature_ids| GameAction::ActivateStation {
         spacecraft_id: seedship,
-        creature_id,
+        creature_ids,
     };
     let equip = GameAction::Equip {
         equipment_id: bonesplitter,
@@ -1471,7 +1471,7 @@ fn samut_split_second_leaves_only_cancel_on_a_saved_activation_prompt() {
     for (prompt_kind, activate, answer) in [
         ("CrewVehicle", crew(vec![]), crew(vec![bears])),
         ("SaddleMount", saddle(vec![]), saddle(vec![bears])),
-        ("StationTarget", station(None), station(Some(bears))),
+        ("StationTarget", station(vec![]), station(vec![bears])),
         ("EquipTarget", equip.clone(), equip),
     ] {
         let mut opener = GameRunner::from_state(main_phase.clone());
@@ -1731,7 +1731,7 @@ fn split_second_station_prompt_restores_to_cancel_on_the_typed_surface() {
         "StationTarget",
         |spacecraft_id, _| GameAction::ActivateStation {
             spacecraft_id,
-            creature_id: None,
+            creature_ids: vec![],
         },
     );
 }

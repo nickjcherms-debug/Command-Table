@@ -55,7 +55,7 @@ const TAP_ACTIVATIONS: [TapActivation; 3] = [
         card: "Uthros Research Craft",
         action: |spacecraft_id, creature_id| GameAction::ActivateStation {
             spacecraft_id,
-            creature_id,
+            creature_ids: creature_id.into_iter().collect(),
         },
         announced: |counts| counts.station,
     },
@@ -161,7 +161,7 @@ fn assert_paid_by(runner: &mut GameRunner, action: GameAction, payer: ObjectId, 
     assert_eq!(runner.state().stack.len(), 1, "{label}");
 }
 
-/// The creatures the open prompt lists and, for crew and saddle, the power each contributes.
+/// The creatures the open prompt lists and the power each contributes.
 fn listed(runner: &GameRunner) -> (Vec<ObjectId>, Option<Vec<i32>>) {
     match &runner.state().waiting_for {
         WaitingFor::CrewVehicle {
@@ -173,10 +173,12 @@ fn listed(runner: &GameRunner) -> (Vec<ObjectId>, Option<Vec<i32>>) {
             eligible_creatures,
             contributions,
             ..
+        }
+        | WaitingFor::StationTarget {
+            eligible_creatures,
+            contributions,
+            ..
         } => (eligible_creatures.clone(), Some(contributions.clone())),
-        WaitingFor::StationTarget {
-            eligible_creatures, ..
-        } => (eligible_creatures.clone(), None),
         other => panic!("expected a crew, saddle or station prompt, got {other:?}"),
     }
 }

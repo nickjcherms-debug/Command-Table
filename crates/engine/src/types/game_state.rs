@@ -31786,6 +31786,15 @@ pub enum WaitingFor {
         spacecraft_id: ObjectId,
         /// Other untapped creatures the player controls (excluding the Spacecraft itself).
         eligible_creatures: Vec<ObjectId>,
+        /// CR 702.184a + CR 702.184c: each eligible creature's station contribution
+        /// (`object_crew_power_contribution` with `CrewAction::Station`), aligned
+        /// index-for-index with `eligible_creatures`. A prediction for display: the
+        /// count is read again when the creature is announced.
+        #[serde(default)]
+        contributions: Vec<i32>,
+        /// How many creatures one answer may list, in proposal order (CR 733.2a).
+        #[serde(default = "default_one_u32")]
+        max_selected: u32,
     },
     /// CR 702.171a: Player must tap creatures with total power >= saddle_power
     /// to saddle this Mount (sorcery speed).
@@ -85854,6 +85863,8 @@ Go for the Goal! — {3}, {T}: Until end of turn, target creature gains \"Whenev
                 player,
                 spacecraft_id: object_id,
                 eligible_creatures: Vec::new(),
+                contributions: Vec::new(),
+                max_selected: 1,
             },
             WaitingFor::SaddleMount {
                 player,
@@ -85923,6 +85934,8 @@ Go for the Goal! — {3}, {T}: Until end of turn, target creature gains \"Whenev
             player: PlayerId(0),
             spacecraft_id: ObjectId(1),
             eligible_creatures: vec![ObjectId(2)],
+            contributions: vec![3],
+            max_selected: 1,
         };
         let saddle = WaitingFor::SaddleMount {
             player: PlayerId(0),

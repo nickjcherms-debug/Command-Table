@@ -916,7 +916,7 @@ export function buildBoardChoiceAction(
     case "ActivateStation":
       return {
         type: "ActivateStation",
-        data: { spacecraft_id: choice.response.spacecraftId, creature_id: selectedIds[0] },
+        data: { spacecraft_id: choice.response.spacecraftId, creature_ids: selectedIds },
       };
     case "SaddleMount":
       return {

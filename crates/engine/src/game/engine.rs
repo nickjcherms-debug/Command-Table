@@ -444,7 +444,7 @@ fn priority_announcement_to_action(announcement: PriorityAnnouncement) -> GameAc
         },
         PriorityAnnouncement::ActivateStation(announcement) => GameAction::ActivateStation {
             spacecraft_id: announcement.spacecraft_id(&_access),
-            creature_id: None,
+            creature_ids: Vec::new(),
         },
         PriorityAnnouncement::SaddleMount(announcement) => GameAction::SaddleMount {
             mount_id: announcement.mount_id(&_access),
@@ -20172,29 +20172,30 @@ fn apply_non_priority_pass_action(
             WaitingFor::Priority { player: _ },
             GameAction::ActivateStation {
                 spacecraft_id,
-                creature_id: None,
+                creature_ids,
             },
-        ) => {
+        ) if creature_ids.is_empty() => {
             let p = team_priority_acting;
             handle_station_activation(state, p, spacecraft_id, &mut events)?
         }
-        // CR 702.184a: Station creature selection — resolves the ability.
+        // CR 702.184a: Station creature selection — announces the ability.
         (
             WaitingFor::StationTarget {
                 player,
                 spacecraft_id,
                 eligible_creatures,
+                ..
             },
             GameAction::ActivateStation {
                 spacecraft_id: _sid,
-                creature_id: Some(cid),
+                creature_ids,
             },
-        ) => handle_station_announcement(
+        ) if !creature_ids.is_empty() => handle_station_selection(
             state,
             *player,
             *spacecraft_id,
             eligible_creatures,
-            cid,
+            &creature_ids,
             &mut events,
         )?,
         // CR 602.2b + CR 601.2c/601.2h: the station tap cost is not paid until
@@ -24661,13 +24662,15 @@ pub(super) fn withdraw_prohibited_tap_payment_offer(state: &mut GameState) {
             eligible_creatures,
             contributions,
             ..
+        }
+        | WaitingFor::StationTarget {
+            eligible_creatures,
+            contributions,
+            ..
         } => {
             eligible_creatures.clear();
             contributions.clear();
         }
-        WaitingFor::StationTarget {
-            eligible_creatures, ..
-        } => eligible_creatures.clear(),
         _ => {}
     });
 }
@@ -25134,15 +25137,15 @@ fn handle_crew_announcement(
 // CR 702.184a: Station — keyword action with per-card dispatch (mirrors Crew)
 // ---------------------------------------------------------------------------
 
-/// CR 702.184a: Activate a Spacecraft's station ability from Priority.
-/// Per CR 702.184a: "Activate only as a sorcery." — the activation is rejected
-/// outside the active player's main phase, empty stack, own priority.
-fn handle_station_activation(
-    state: &mut GameState,
+/// CR 702.184a + CR 307.5: whether `player` may activate this permanent's station
+/// ability now, and which other creatures could pay. Read-only; the single
+/// legality authority for Station. "Activate only as a sorcery" means the player
+/// has priority, it is the main phase of their turn, and the stack is empty.
+pub(super) fn station_activation_offer(
+    state: &GameState,
     player: PlayerId,
     spacecraft_id: ObjectId,
-    events: &mut Vec<GameEvent>,
-) -> Result<WaitingFor, EngineError> {
+) -> Result<Vec<ObjectId>, EngineError> {
     let obj = state
         .objects
         .get(&spacecraft_id)
@@ -25196,13 +25199,75 @@ fn handle_station_activation(
         ));
     }
 
+    Ok(eligible_creatures)
+}
+
+/// CR 702.184a: Activate a Spacecraft's station ability from Priority.
+/// Legality and the eligible list come from [`station_activation_offer`].
+fn handle_station_activation(
+    state: &mut GameState,
+    player: PlayerId,
+    spacecraft_id: ObjectId,
+    events: &mut Vec<GameEvent>,
+) -> Result<WaitingFor, EngineError> {
+    let eligible_creatures = station_activation_offer(state, player, spacecraft_id)?;
+
+    // CR 702.184a + CR 702.184c: each creature's station contribution travels
+    // with the prompt, from the same authority the announcement reads.
+    let contributions: Vec<i32> = eligible_creatures
+        .iter()
+        .map(|&id| {
+            super::static_abilities::object_crew_power_contribution(
+                state,
+                id,
+                crate::types::statics::CrewAction::Station,
+            )
+        })
+        .collect();
+
     let _ = events; // No events emitted during activation (cost payment happens at resolution).
     priority::clear_priority_passes(state);
+    // CR 702.184a: each activation taps one creature, so one answer lists one.
     Ok(WaitingFor::StationTarget {
         player,
         spacecraft_id,
         eligible_creatures,
+        contributions,
+        max_selected: 1,
     })
+}
+
+/// CR 702.184a: Answer a `StationTarget` prompt. The first listed creature is
+/// announced; the prompt is built with `max_selected = 1`, so exactly one is
+/// accepted.
+fn handle_station_selection(
+    state: &mut GameState,
+    player: PlayerId,
+    spacecraft_id: ObjectId,
+    eligible_creatures: &[ObjectId],
+    creature_ids: &[ObjectId],
+    events: &mut Vec<GameEvent>,
+) -> Result<WaitingFor, EngineError> {
+    let Some((&creature_id, rest)) = creature_ids.split_first() else {
+        return Err(EngineError::InvalidAction(
+            "Must select a creature to station".to_string(),
+        ));
+    };
+    // CR 702.184a: nothing consumes a remainder, so a longer list is refused
+    // rather than truncated.
+    if !rest.is_empty() {
+        return Err(EngineError::ActionNotAllowed(
+            "Station taps one creature per activation".to_string(),
+        ));
+    }
+    handle_station_announcement(
+        state,
+        player,
+        spacecraft_id,
+        eligible_creatures,
+        creature_id,
+        events,
+    )
 }
 
 /// CR 702.184a + CR 113.3b: Announce Station by tapping the chosen creature

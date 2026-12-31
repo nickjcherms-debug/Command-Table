@@ -909,7 +909,7 @@ describe("getBoardChoiceView", () => {
     expect(station?.selection).toEqual({ type: "single", immediate: true });
     expect(station && buildBoardChoiceAction(station, [7])).toEqual({
       type: "ActivateStation",
-      data: { spacecraft_id: 20, creature_id: 7 },
+      data: { spacecraft_id: 20, creature_ids: [7] },
     });
     expect(ringBearer && buildBoardChoiceAction(ringBearer, [12])).toEqual({
       type: "ChooseRingBearer",

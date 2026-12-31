@@ -637,6 +637,9 @@ pub fn guard_game_action_payload(action: &GameAction) -> Result<(), String> {
         GameAction::CrewVehicle { creature_ids, .. } => {
             bound_list("CrewVehicle.creature_ids", creature_ids.len())?;
         }
+        GameAction::ActivateStation { creature_ids, .. } => {
+            bound_list("ActivateStation.creature_ids", creature_ids.len())?;
+        }
         GameAction::SaddleMount { creature_ids, .. } => {
             bound_list("SaddleMount.creature_ids", creature_ids.len())?;
         }
@@ -764,7 +767,6 @@ pub fn guard_game_action_payload(action: &GameAction) -> Result<(), String> {
         | GameAction::ChooseEntryController { .. }
         | GameAction::CancelCast
         | GameAction::Equip { .. }
-        | GameAction::ActivateStation { .. }
         | GameAction::Transform { .. }
         | GameAction::PlayFaceDown { .. }
         | GameAction::TurnFaceUp { .. }
@@ -931,5 +933,19 @@ mod tests {
             },
         };
         assert!(guard_game_action_payload(&oversized_cost).is_err());
+    }
+
+    #[test]
+    fn station_creature_ids_are_bounded() {
+        let station = |len: usize| GameAction::ActivateStation {
+            spacecraft_id: ObjectId(1),
+            creature_ids: vec![ObjectId(2); len],
+        };
+        assert_eq!(guard_game_action_payload(&station(0)), Ok(()));
+        assert_eq!(
+            guard_game_action_payload(&station(MAX_ACTION_LIST_LEN)),
+            Ok(())
+        );
+        assert!(guard_game_action_payload(&station(MAX_ACTION_LIST_LEN + 1)).is_err());
     }
 }

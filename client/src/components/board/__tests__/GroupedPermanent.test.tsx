@@ -754,7 +754,7 @@ describe("GroupedPermanentDisplay collapsed creature groups", () => {
 
     expect(dispatchAction).toHaveBeenCalledWith({
       type: "ActivateStation",
-      data: { spacecraft_id: 42, creature_id: 1 },
+      data: { spacecraft_id: 42, creature_ids: [1] },
     });
   });
 

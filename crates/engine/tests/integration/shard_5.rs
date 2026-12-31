@@ -295,6 +295,7 @@ mod statecraft_damage_prevention;
 mod static_control_source_controller;
 mod static_damage_prevention_disabled;
 mod static_provider_layer_reference;
+mod station_prompt_contract;
 mod station_threshold_teardown_1134;
 mod std_bend_saddle_exchange_batch;
 mod std_longtail_b_parse;

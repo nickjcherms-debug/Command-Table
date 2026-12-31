@@ -151,7 +151,7 @@ describe("abilityChoiceLabel per-variant formatting", () => {
     });
     const action: GameAction = {
       type: "ActivateStation",
-      data: { spacecraft_id: 1, creature_id: null },
+      data: { spacecraft_id: 1, creature_ids: [] },
     };
     const result = abilityChoiceLabel(action, object);
     expect(result.label).toBe("Station");
