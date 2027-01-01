@@ -245,7 +245,9 @@ fn deck_signals_sorts_real_cards_into_their_roles() {
             let reading = &signals.readings[&kind];
             let wanted = expected.contains(&kind);
             if reading.count != u16::from(wanted) || reading.contributing.is_empty() == wanted {
-                wrong.push(format!("{name}: {kind:?} should be {wanted}, got {reading:?}"));
+                wrong.push(format!(
+                    "{name}: {kind:?} should be {wanted}, got {reading:?}"
+                ));
             }
         }
     }
