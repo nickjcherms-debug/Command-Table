@@ -550,6 +550,9 @@ pub fn apply_resolved_stack_push(
         .priority_passing_interrupted
         .extend(command.interrupted_actors.iter().copied());
     state.stack.push_back(command.entry.as_ref().clone());
+    // CR 733.2a: a replayed stack push ends a held Station queue exactly as the
+    // performed push (`push_to_stack_with_firing`) did.
+    super::station_queue::note_stack_push(state);
     if let Some(firing) = command.trigger_firing {
         state.stack_trigger_firings.insert(command.entry.id, firing);
     }

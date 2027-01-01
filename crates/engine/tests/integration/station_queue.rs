@@ -2,9 +2,12 @@
 //! creatures activates the first (CR 702.184a) and proposes the rest as a
 //! shortcut, one activation per sorcery-timed window (CR 307.5). The queue is
 //! public engine state (`GameState::station_queue`). This suite covers its
-//! install, manual follow-through, completion, every retirement, and the
-//! owner's withdrawal (`GameAction::CancelStationQueue`). Nothing drives the
-//! queue yet, so every step here is submitted by hand.
+//! install, the drive, completion, every retirement, and the owner's
+//! withdrawal (`GameAction::CancelStationQueue`). After the outermost boundary
+//! of each submitted action the engine drives the queue (CR 733.2c): it passes
+//! for the owner while the in-flight activation waits, and takes the next
+//! proposed activation once it resolved; every other player still gets real
+//! priority.
 //!
 //! Cards, verbatim:
 //! - The Eternity Elevator: "{T}: Add {C}{C}{C}. / Station (Tap another creature
@@ -22,6 +25,14 @@
 //! - Stoic Star-Captain (2/3): "Each creature you control crews Vehicles and
 //!   stations permanents as though its power were 2 greater.\nExhaust — {1}{W}:
 //!   Seek a Spacecraft card."
+//! - Sledge-Class Seedship: "Station (Tap another creature you control: Put
+//!   charge counters equal to its power on this Spacecraft. Station only as a
+//!   sorcery. It's an artifact creature at 7+.) / 7+ / Flying / Whenever this
+//!   Spacecraft attacks, you may put a creature card from your hand onto the
+//!   battlefield."
+//! - Monoist Gravliner: "Whenever a creature stations this Spacecraft, that
+//!   creature perpetually gains deathtouch and lifelink. / Station / 6+ |
+//!   Flying, Deathtouch, Lifelink"
 //! - Grizzly Bears: a vanilla 2/2.
 //! - Lightning Bolt: "Lightning Bolt deals 3 damage to any target."
 //!
@@ -39,17 +50,20 @@ use engine::game::scenario::{GameRunner, GameScenario, P0, P1};
 use engine::game::scenario_db::GameScenarioDbExt;
 use engine::game::turn_control::authorized_submitter_for_player;
 use engine::types::ability::KeywordAction;
-use engine::types::actions::GameAction;
+use engine::types::actions::{GameAction, ResolveAllConsentDecision, ResolveAllScope};
+use engine::types::card_type::CoreType;
 use engine::types::counter::CounterType;
 use engine::types::events::GameEvent;
 use engine::types::format::FormatConfig;
 use engine::types::game_state::{
-    AutoPassRequest, CastPaymentMode, FirstPass, GameState, PriorityPassingMode, StackEntryKind,
-    StationQueue, TurnBoundary, WaitingFor,
+    ActionResult, CastPaymentMode, GameState, LoopDetectionMode, PriorityPassingMode,
+    StackEntryKind, StationQueue, WaitingFor,
 };
 use engine::types::identifiers::{ObjectId, ObjectIncarnationRef};
+use engine::types::keywords::Keyword;
+use engine::types::log::LogSegment;
 use engine::types::mana::ManaColor;
-use engine::types::phase::{Phase, PhaseStop, PhaseStopScope};
+use engine::types::phase::Phase;
 use engine::types::zones::Zone;
 use engine::types::PlayerId;
 
@@ -183,22 +197,77 @@ fn resolve_in_flight(runner: &mut GameRunner) -> usize {
     count_stationed(&p0.events) + count_stationed(&p1.events)
 }
 
-/// Installs and resolves the first activation on `board`: the queue proposes
-/// Stoic Star-Captain next, at P0's empty-stack main-phase window.
-fn reach_the_activation_point(board: &mut Board) {
-    install(board);
+/// Builds the queue's activation point on `board`: P0's empty-stack
+/// main-phase window after the first activation (paid by Grizzly Bears)
+/// resolved, with a queue proposing Stoic Star-Captain next.
+///
+/// This is exactly the state the queue's own flow produces after its first
+/// resolution. In a live game the drive takes that window inside the same
+/// boundary that reaches it, and the queue rests there only when no boundary
+/// follows (a restored session), so the queue is set directly here.
+/// `before_queue` runs after the two passes and before the queue is set, for
+/// any passing-mode selection a row needs: made before the pick, a standing
+/// pass would pass the single activation and the main phase away.
+fn reach_the_activation_point_with(board: &mut Board, before_queue: impl FnOnce(&mut GameRunner)) {
+    open_prompt(&mut board.runner, board.spacecraft);
+    board
+        .runner
+        .act(station(board.spacecraft, vec![board.bears_a]))
+        .expect("CR 702.184a: a single pick");
+    // D-P2: a single pick installs no queue, and nothing passes for P0.
+    let state = board.runner.state();
+    assert_eq!(state.waiting_for, WaitingFor::Priority { player: P0 });
+    assert!(state.station_queue.is_none());
+    assert_eq!(state.stack.len(), 1);
+    let in_flight = state.stack[0].id;
     resolve_in_flight(&mut board.runner);
-    let queued = queue(&board.runner).expect("the queue survives its own resolution");
-    assert_eq!(
-        queued.remaining,
-        VecDeque::from([pin(&board.runner, board.captain)])
-    );
+    assert_eq!(counters(&board.runner, board.spacecraft), 4);
+    before_queue(&mut board.runner);
+    let queue = StationQueue {
+        owner: P0,
+        spacecraft: pin(&board.runner, board.spacecraft),
+        remaining: VecDeque::from([pin(&board.runner, board.captain)]),
+        in_flight,
+    };
+    board.runner.state_mut().station_queue = Some(Box::new(queue));
+}
+
+fn reach_the_activation_point(board: &mut Board) {
+    reach_the_activation_point_with(board, |_| {});
 }
 
 fn at_the_activation_point() -> Board {
     let mut board = elevator_board();
     reach_the_activation_point(&mut board);
     board
+}
+
+fn is_tapped(runner: &GameRunner, id: ObjectId) -> bool {
+    runner.state().objects[&id].tapped
+}
+
+/// The Station entry on the stack is paid by `creature`.
+fn station_entry_paid_by(runner: &GameRunner, creature: ObjectId) -> bool {
+    runner.state().stack.iter().any(|entry| {
+        matches!(
+            &entry.kind,
+            StackEntryKind::KeywordAction {
+                action: KeywordAction::Station { paid_creature_id, .. }
+            } if *paid_creature_id == creature
+        )
+    })
+}
+
+fn stationed_log_lines(result: &ActionResult) -> usize {
+    result
+        .log_entries
+        .iter()
+        .filter(|entry| {
+            entry.segments.iter().any(
+                |segment| matches!(segment, LogSegment::Text(text) if text == " stationed by "),
+            )
+        })
+        .count()
 }
 
 /// CR 702.184a + CR 733.2a: the prompt offers every eligible creature; a list
@@ -227,7 +296,9 @@ fn multi_pick_announces_first_and_queues_the_rest() {
             action: KeywordAction::Station { paid_creature_id, .. }
         } if *paid_creature_id == board.bears_a
     ));
-    assert_eq!(state.waiting_for, WaitingFor::Priority { player: P0 });
+    // CR 117.3c + CR 733.2c: the drive passed for P0 so the activation can
+    // resolve; P1 gets real priority.
+    assert_eq!(state.waiting_for, WaitingFor::Priority { player: P1 });
     assert_eq!(
         queue(&board.runner),
         Some(&StationQueue {
@@ -251,74 +322,425 @@ fn a_lone_payer_offers_a_single_pick() {
     assert_eq!(max_selected(&prompt), 1);
 }
 
-/// CR 117.3b + CR 117.3c + CR 733.2a: the owner follows the queue by hand. The
-/// queue waits through both passes, survives the owner reopening its own
-/// Station permanent, advances when the owner picks the proposed creature, and
-/// ends once its last activation resolves (the ending point).
+/// CR 117.3b + CR 117.3c + CR 702.184a + CR 733.2c: a full queue against an
+/// opponent who passes by hand. The drive passes for the owner after each of
+/// its activations, and takes each next activation inside the opponent's pass
+/// that resolved the previous one; the queue ends at its ending point.
 #[test]
-fn owner_follows_the_queue_by_hand_and_it_completes() {
+fn queue_runs_each_activation_after_manual_opponent_passes() {
     let mut board = elevator_board();
-    let (spacecraft, captain) = (board.spacecraft, board.captain);
-    let mut stationed = install(&mut board);
-
-    let p0 = board
-        .runner
-        .act(GameAction::PassPriority)
-        .expect("P0 passes");
-    stationed += count_stationed(&p0.events);
-    assert!(
-        queue(&board.runner).is_some(),
-        "waiting while P1 holds priority"
+    let (spacecraft, bears_a, bears_b, captain) = (
+        board.spacecraft,
+        board.bears_a,
+        board.bears_b,
+        board.captain,
     );
-    let p1 = board
+    open_prompt(&mut board.runner, spacecraft);
+    let answer = board
+        .runner
+        .act(station(spacecraft, vec![bears_a, captain, bears_b]))
+        .expect("CR 733.2a: one answer may propose several creatures");
+    let mut stationed = count_stationed(&answer.events);
+    assert_eq!(stationed, 0, "nothing resolved yet");
+    assert!(is_tapped(&board.runner, bears_a));
+    assert_eq!(board.runner.state().stack.len(), 1);
+    assert!(station_entry_paid_by(&board.runner, bears_a));
+    assert_eq!(
+        board.runner.state().waiting_for,
+        WaitingFor::Priority { player: P1 },
+        "the drive passed for P0"
+    );
+    let queued = queue(&board.runner).expect("the rest are queued");
+    assert_eq!(
+        queued.remaining,
+        VecDeque::from([pin(&board.runner, captain), pin(&board.runner, bears_b)])
+    );
+    assert_eq!(queued.in_flight, board.runner.state().stack[0].id);
+
+    // P1's pass resolves the first activation; inside that same dispatch the
+    // drive activates Stoic Star-Captain and passes for P0 again.
+    let first = board
         .runner
         .act(GameAction::PassPriority)
         .expect("P1 passes");
-    stationed += count_stationed(&p1.events);
-    assert!(board.runner.state().stack.is_empty());
+    assert_eq!(count_stationed(&first.events), 1);
+    stationed += count_stationed(&first.events);
     assert_eq!(counters(&board.runner, spacecraft), 4);
-    assert_eq!(
-        board.runner.state().waiting_for,
-        WaitingFor::Priority { player: P0 }
+    assert!(
+        is_tapped(&board.runner, captain),
+        "the next activation fired"
     );
-    let queued = queue(&board.runner)
-        .expect("the proposal continues")
-        .clone();
+    assert_eq!(board.runner.state().stack.len(), 1);
+    assert!(station_entry_paid_by(&board.runner, captain));
+    let queued = queue(&board.runner).expect("the queue advanced");
     assert_eq!(
         queued.remaining,
-        VecDeque::from([pin(&board.runner, captain)])
+        VecDeque::from([pin(&board.runner, bears_b)])
     );
-    assert!(board
-        .runner
-        .state()
-        .stack
-        .iter()
-        .all(|entry| entry.id != queued.in_flight));
-
-    open_prompt(&mut board.runner, spacecraft);
+    assert_eq!(queued.in_flight, board.runner.state().stack[0].id);
     assert_eq!(
-        queue(&board.runner),
-        Some(&queued),
-        "opening the queue's own Station permanent is the proposed choice"
+        board.runner.state().waiting_for,
+        WaitingFor::Priority { player: P1 }
     );
 
-    let next = board
+    let second = board
         .runner
-        .act(station(spacecraft, vec![captain]))
-        .expect("the proposed creature");
-    stationed += count_stationed(&next.events);
-    assert!(board.runner.state().objects[&captain].tapped);
-    let advanced = queue(&board.runner).expect("still in flight").clone();
-    assert!(advanced.remaining.is_empty(), "the queue advanced");
-    assert_eq!(advanced.in_flight, board.runner.state().stack[0].id);
-
-    stationed += resolve_in_flight(&mut board.runner);
+        .act(GameAction::PassPriority)
+        .expect("P1 passes");
+    stationed += count_stationed(&second.events);
     assert_eq!(counters(&board.runner, spacecraft), 8);
+    assert!(is_tapped(&board.runner, bears_b));
+    let queued = queue(&board.runner).expect("the last activation is in flight");
+    assert!(queued.remaining.is_empty());
+    assert_eq!(
+        board.runner.state().waiting_for,
+        WaitingFor::Priority { player: P1 }
+    );
+
+    let third = board
+        .runner
+        .act(GameAction::PassPriority)
+        .expect("P1 passes");
+    stationed += count_stationed(&third.events);
+    assert_eq!(counters(&board.runner, spacecraft), 12);
+    assert!(board.runner.state().stack.is_empty());
     assert!(
         queue(&board.runner).is_none(),
         "CR 733.2a: the ending point was reached"
     );
-    assert_eq!(stationed, 2, "two activations, two resolutions");
+    assert_eq!(
+        board.runner.state().waiting_for,
+        WaitingFor::Priority { player: P0 }
+    );
+    assert_eq!(stationed, 3, "three activations, three resolutions");
+}
+
+/// CR 733.2c: against an auto-passing opponent the whole queue completes in
+/// the one dispatch that answered the prompt. Every nested step is a full
+/// boundary, and its events and log entries reach the outer result.
+#[test]
+fn queue_completes_in_one_dispatch_against_an_auto_passing_opponent() {
+    let mut board = elevator_board();
+    select_priority_passing_mode(board.runner.state_mut(), P1, PriorityPassingMode::AutoPass)
+        .expect("P1 auto-passes");
+    open_prompt(&mut board.runner, board.spacecraft);
+    let r0 = board.runner.state().state_revision;
+    let result = board
+        .runner
+        .act(station(
+            board.spacecraft,
+            vec![board.bears_a, board.captain, board.bears_b],
+        ))
+        .expect("CR 733.2a: one answer may propose several creatures");
+
+    let state = board.runner.state();
+    assert!(state.stack.is_empty());
+    assert_eq!(counters(&board.runner, board.spacecraft), 12);
+    for id in [board.bears_a, board.captain, board.bears_b] {
+        assert!(is_tapped(&board.runner, id));
+    }
+    assert!(queue(&board.runner).is_none());
+    assert_eq!(state.waiting_for, WaitingFor::Priority { player: P0 });
+    assert_eq!(state.phase, Phase::PreCombatMain);
+    assert_eq!(count_stationed(&result.events), 3);
+    assert_eq!(result.waiting_for, WaitingFor::Priority { player: P0 });
+    assert_eq!(stationed_log_lines(&result), 3);
+    // One outer boundary and seven nested ones (three passes, two openings of
+    // the prompt and two picks), each bumping the revision at least once.
+    assert!(
+        state.state_revision - r0 >= 8,
+        "revision advanced by {}",
+        state.state_revision - r0
+    );
+}
+
+/// CR 722.4: Station can be activated whatever the charge counter count, so the
+/// queue never stops at a threshold, and a threshold ability that appears
+/// mid-queue changes nothing.
+#[test]
+fn queue_continues_past_a_threshold() {
+    let (mut board, ()) = board_with("Sledge-Class Seedship", |_| ());
+    select_priority_passing_mode(board.runner.state_mut(), P1, PriorityPassingMode::AutoPass)
+        .expect("P1 auto-passes");
+    open_prompt(&mut board.runner, board.spacecraft);
+    let result = board
+        .runner
+        .act(station(
+            board.spacecraft,
+            vec![board.bears_a, board.captain, board.bears_b],
+        ))
+        .expect("CR 733.2a: one answer may propose several creatures");
+    assert_eq!(counters(&board.runner, board.spacecraft), 12);
+    for id in [board.bears_a, board.captain, board.bears_b] {
+        assert!(is_tapped(&board.runner, id));
+    }
+    assert!(queue(&board.runner).is_none());
+    let added: Vec<u32> = result
+        .events
+        .iter()
+        .filter_map(|event| match event {
+            GameEvent::Stationed { counters_added, .. } => Some(*counters_added),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(added, vec![4, 4, 4]);
+    // Reach guard: the 7+ line applied mid-queue (before the third activation).
+    assert!(board.runner.state().objects[&board.spacecraft]
+        .card_types
+        .core_types
+        .contains(&CoreType::Creature));
+}
+
+/// A8: the drive passes for a Full Control owner; nothing passes a Full Control
+/// window once the queue has ended.
+#[test]
+fn a_full_control_owner_is_passed_by_its_queue() {
+    let mut board = elevator_board();
+    select_priority_passing_mode(
+        board.runner.state_mut(),
+        P0,
+        PriorityPassingMode::FullControl,
+    )
+    .expect("P0 keeps full control");
+    install(&mut board);
+    assert_eq!(
+        board.runner.state().waiting_for,
+        WaitingFor::Priority { player: P1 }
+    );
+    board
+        .runner
+        .act(GameAction::PassPriority)
+        .expect("P1 passes");
+    assert!(is_tapped(&board.runner, board.captain));
+    assert_eq!(
+        board.runner.state().waiting_for,
+        WaitingFor::Priority { player: P1 }
+    );
+    board
+        .runner
+        .act(GameAction::PassPriority)
+        .expect("P1 passes");
+    assert_eq!(counters(&board.runner, board.spacecraft), 8);
+    assert!(queue(&board.runner).is_none());
+    assert_eq!(
+        board.runner.state().waiting_for,
+        WaitingFor::Priority { player: P0 }
+    );
+}
+
+/// CR 733.2a + CR 733.2c (A13): an owner with a standing Auto-pass completes
+/// its queue; its Auto-pass does not pass the window where the next
+/// activation is due.
+#[test]
+fn a_standing_auto_pass_owner_completes_its_queue() {
+    let mut board = elevator_board();
+    for player in [P0, P1] {
+        select_priority_passing_mode(
+            board.runner.state_mut(),
+            player,
+            PriorityPassingMode::AutoPass,
+        )
+        .expect("a standing Auto-pass");
+    }
+    open_prompt(&mut board.runner, board.spacecraft);
+    let result = board
+        .runner
+        .act(station(
+            board.spacecraft,
+            vec![board.bears_a, board.captain, board.bears_b],
+        ))
+        .expect("CR 733.2a: one answer may propose several creatures");
+    assert!(
+        counters(&board.runner, board.spacecraft) >= 4,
+        "the first activation resolved inside the dispatch"
+    );
+    assert_eq!(counters(&board.runner, board.spacecraft), 12);
+    assert_eq!(count_stationed(&result.events), 3);
+    assert!(queue(&board.runner).is_none());
+}
+
+/// The drive submits the owner's choices through the player authorized to
+/// make them (controlling a player: the rule number needs manual
+/// verification), while the owner stays the queue's seat. Both opponents get
+/// real priority (CR 117.3d).
+#[test]
+fn a_controlled_owners_queue_is_driven_through_its_controller() {
+    let (mut board, ()) = board_in(
+        GameScenario::new_with_format(FormatConfig::free_for_all(), 3, 42),
+        "The Eternity Elevator",
+        |_| (),
+    );
+    board.runner.state_mut().turn_decision_controller = Some(P2);
+    assert_eq!(
+        authorized_submitter_for_player(board.runner.state(), P0),
+        P2
+    );
+    // C4: the controlled seat cannot submit its own choice.
+    let mut clone = board.runner.state().clone();
+    let refused =
+        apply(&mut clone, P0, GameAction::PassPriority).expect_err("P0's choices are P2's to make");
+    assert!(matches!(refused, EngineError::WrongPlayer), "{refused:?}");
+
+    install(&mut board);
+    assert_eq!(
+        board.runner.state().waiting_for,
+        WaitingFor::Priority { player: P1 }
+    );
+    assert_eq!(queue(&board.runner).map(|queued| queued.owner), Some(P0));
+
+    board
+        .runner
+        .act(GameAction::PassPriority)
+        .expect("P1 passes");
+    assert_eq!(
+        board.runner.state().waiting_for,
+        WaitingFor::Priority { player: P2 }
+    );
+    board
+        .runner
+        .act(GameAction::PassPriority)
+        .expect("P2 passes");
+    assert_eq!(counters(&board.runner, board.spacecraft), 4);
+    assert!(
+        is_tapped(&board.runner, board.captain),
+        "the drive acted for P0 through P2"
+    );
+    assert_eq!(
+        board.runner.state().waiting_for,
+        WaitingFor::Priority { player: P1 }
+    );
+
+    board
+        .runner
+        .act(GameAction::PassPriority)
+        .expect("P1 passes");
+    board
+        .runner
+        .act(GameAction::PassPriority)
+        .expect("P2 passes");
+    assert_eq!(counters(&board.runner, board.spacecraft), 8);
+    assert!(queue(&board.runner).is_none());
+    assert_eq!(
+        board.runner.state().waiting_for,
+        WaitingFor::Priority { player: P0 }
+    );
+}
+
+/// At a resting activation point (the restored-session case) a preference
+/// write is not automation-bearing, so nothing drives; the owner's own pick of
+/// the proposed creature is, and the drive then passes for it.
+#[test]
+fn a_preference_write_leaves_the_queue_resting_and_the_owners_pick_continues_it() {
+    let mut board = at_the_activation_point();
+    let before = queue(&board.runner).cloned();
+    board
+        .runner
+        .act(GameAction::SetPhaseStops { stops: vec![] })
+        .expect("a preference write");
+    assert!(!is_tapped(&board.runner, board.captain));
+    assert_eq!(queue(&board.runner).cloned(), before);
+    assert_eq!(
+        board.runner.state().waiting_for,
+        WaitingFor::Priority { player: P0 }
+    );
+
+    open_prompt(&mut board.runner, board.spacecraft);
+    assert!(matches!(
+        board.runner.state().waiting_for,
+        WaitingFor::StationTarget { player: P0, .. }
+    ));
+    assert!(queue(&board.runner).is_some());
+
+    board
+        .runner
+        .act(station(board.spacecraft, vec![board.captain]))
+        .expect("the proposed creature");
+    assert!(is_tapped(&board.runner, board.captain));
+    let advanced = queue(&board.runner).expect("the queue advanced");
+    assert!(advanced.remaining.is_empty());
+    assert_eq!(advanced.in_flight, board.runner.state().stack[0].id);
+    assert_eq!(
+        board.runner.state().waiting_for,
+        WaitingFor::Priority { player: P1 }
+    );
+}
+
+/// CR 733.2c: Resolve All over the in-flight activation runs inside the grant;
+/// the drive then takes the next activation once, after the grant's boundary.
+#[test]
+fn resolve_all_over_the_in_flight_activation_continues_the_queue() {
+    let mut board = elevator_board();
+    install(&mut board);
+    assert_eq!(
+        board.runner.state().waiting_for,
+        WaitingFor::Priority { player: P1 }
+    );
+    apply(
+        board.runner.state_mut(),
+        P1,
+        GameAction::BeginResolveAll {
+            max_resolutions: 0,
+            scope: ResolveAllScope::Shared,
+        },
+    )
+    .expect("P1 begins Resolve All");
+    let epoch = match board.runner.state().waiting_for {
+        WaitingFor::ResolveAllConsent { epoch, .. } => epoch,
+        ref waiting_for => panic!("expected queued consent, got {waiting_for:?}"),
+    };
+    assert!(
+        queue(&board.runner).is_some(),
+        "a pass intent keeps the queue"
+    );
+    apply(
+        board.runner.state_mut(),
+        P0,
+        GameAction::RespondResolveAllConsent {
+            epoch,
+            decision: ResolveAllConsentDecision::Grant,
+        },
+    )
+    .expect("P0 grants");
+    assert_eq!(
+        counters(&board.runner, board.spacecraft),
+        4,
+        "the batch resolved the entry"
+    );
+    assert!(is_tapped(&board.runner, board.captain));
+    let queued = queue(&board.runner).expect("the last activation is in flight");
+    assert!(queued.remaining.is_empty());
+    assert_eq!(queued.in_flight, board.runner.state().stack[0].id);
+    assert_eq!(
+        board.runner.state().waiting_for,
+        WaitingFor::Priority { player: P1 }
+    );
+    assert_eq!(board.runner.state().stack_resolution_session, None);
+}
+
+/// The same submitted actions produce the same driven state, and one dispatch's
+/// depth guard does not leak into the next.
+#[test]
+fn a_driven_queue_replays_identically() {
+    let run = || {
+        let mut board = elevator_board();
+        board.runner.state_mut().loop_detection = LoopDetectionMode::Interactive;
+        select_priority_passing_mode(board.runner.state_mut(), P1, PriorityPassingMode::AutoPass)
+            .expect("P1 auto-passes");
+        open_prompt(&mut board.runner, board.spacecraft);
+        board
+            .runner
+            .act(station(
+                board.spacecraft,
+                vec![board.bears_a, board.captain, board.bears_b],
+            ))
+            .expect("CR 733.2a: one answer may propose several creatures");
+        board
+    };
+    let first = run();
+    let second = run();
+    assert_eq!(counters(&first.runner, first.spacecraft), 12);
+    assert_eq!(counters(&second.runner, second.spacecraft), 12);
+    assert!(first.runner.state() == second.runner.state());
 }
 
 /// CR 733.2b: passing at the window where the proposal activates the next
@@ -402,6 +824,10 @@ fn a_different_priority_action_ends_the_queue() {
         Zone::Battlefield
     );
     assert!(queue(&board.runner).is_none());
+    assert!(
+        !is_tapped(&board.runner, board.captain),
+        "nothing activated the proposed creature"
+    );
 }
 
 /// CR 733.2b: an opponent's response while the queued activation is on the
@@ -413,10 +839,7 @@ fn an_opponent_response_ends_the_queue() {
         scenario.add_bolt_to_hand(P1)
     });
     install(&mut board);
-    board
-        .runner
-        .act(GameAction::PassPriority)
-        .expect("P0 passes");
+    // The drive passed for P0.
     assert_eq!(
         board.runner.state().waiting_for,
         WaitingFor::Priority { player: P1 }
@@ -434,6 +857,7 @@ fn an_opponent_response_ends_the_queue() {
         })
         .expect("P1 casts Lightning Bolt");
     assert!(queue(&board.runner).is_none());
+    assert!(!is_tapped(&board.runner, board.captain));
 }
 
 /// CR 733.2b: the owner opening a different Station permanent at the proposal's
@@ -464,6 +888,11 @@ fn a_different_single_pick_clears_the_queue() {
     assert!(!board.runner.state().objects[&board.captain].tapped);
     assert_eq!(board.runner.state().stack.len(), 1);
     assert!(queue(&board.runner).is_none());
+    // No queue survives, so nothing passes for P0.
+    assert_eq!(
+        board.runner.state().waiting_for,
+        WaitingFor::Priority { player: P0 }
+    );
 }
 
 /// CR 733.2b: backing out of the queue's own picker ends the proposal.
@@ -502,9 +931,40 @@ fn a_new_multi_pick_replaces_the_queue() {
         VecDeque::from([pin(&board.runner, board.bears_b)])
     );
     assert_eq!(replaced.in_flight, board.runner.state().stack[0].id);
+    // The drive passes for the new queue's in-flight activation.
+    assert_eq!(
+        board.runner.state().waiting_for,
+        WaitingFor::Priority { player: P1 }
+    );
 }
 
-// V2-9 (G1, stack push retires the queue): DEFERRED(phase 3) — only the phase 3 drive + A13 hook can reach the owner's window after a trigger resolves inside one boundary.
+/// CR 733.2a: Monoist Gravliner's trigger goes on the stack and resolves inside
+/// one dispatch; that push ends the queue, so no further activation is made.
+#[test]
+fn a_trigger_resolved_inside_one_boundary_still_ends_the_queue() {
+    let (mut board, ()) = board_with("Monoist Gravliner", |_| ());
+    for player in [P0, P1] {
+        select_priority_passing_mode(
+            board.runner.state_mut(),
+            player,
+            PriorityPassingMode::AutoPass,
+        )
+        .expect("a standing Auto-pass");
+    }
+    open_prompt(&mut board.runner, board.spacecraft);
+    let result = board
+        .runner
+        .act(station(
+            board.spacecraft,
+            vec![board.bears_a, board.captain],
+        ))
+        .expect("CR 733.2a: one answer may propose several creatures");
+    // Reach guard: the Stationed trigger resolved inside the dispatch.
+    assert!(board.runner.state().objects[&board.bears_a].has_keyword(&Keyword::Deathtouch));
+    assert!(queue(&board.runner).is_none());
+    assert_eq!(counters(&board.runner, board.spacecraft), 4);
+    assert_eq!(count_stationed(&result.events), 1);
+}
 
 /// CR 733.2a: Captain America's tap trigger goes on the stack above the queued
 /// activation as soon as the first creature is tapped; the queue ends.
@@ -525,66 +985,42 @@ fn a_tap_trigger_above_the_activation_ends_the_queue() {
         "the tap trigger is above the Station activation"
     );
     assert!(queue(&board.runner).is_none());
+    // No queue survives to pass for P0.
+    assert_eq!(
+        board.runner.state().waiting_for,
+        WaitingFor::Priority { player: P0 }
+    );
 }
 
-/// CR 307.5 + CR 733.2a: a new step ends the queue. P0 auto-passes to its
-/// postcombat main phase, where a Station activation is legal again; the queue
-/// did not cross the step boundaries.
+/// CR 307.5 + CR 733.2a: a new step ends the queue. At the resting activation
+/// point both players stand on Auto-pass; P0's pass (exempt at ingress) lets
+/// P1's standing pass end the main phase, and the step start clears the queue
+/// before any later main-phase window could take its next activation.
 #[test]
 fn a_new_step_ends_the_queue() {
     let mut board = elevator_board();
-    select_priority_passing_mode(board.runner.state_mut(), P1, PriorityPassingMode::AutoPass)
-        .expect("P1 auto-passes");
-    board
-        .runner
-        .act(GameAction::SetPhaseStops {
-            stops: vec![PhaseStop {
-                phase: Phase::PostCombatMain,
-                scope: PhaseStopScope::AllTurns,
-            }],
-        })
-        .expect("P0 stops at its postcombat main phase");
-    install(&mut board);
+    let turn = board.runner.state().turn_number;
+    reach_the_activation_point_with(&mut board, |runner| {
+        for player in [P0, P1] {
+            select_priority_passing_mode(runner.state_mut(), player, PriorityPassingMode::AutoPass)
+                .expect("a standing Auto-pass");
+        }
+    });
     assert!(queue(&board.runner).is_some());
     board
         .runner
-        .act(GameAction::SetAutoPass {
-            mode: AutoPassRequest::UntilTurnBoundary {
-                until: TurnBoundary::EndOfCurrentTurn,
-                first_pass: FirstPass::Unconditional,
-            },
-        })
-        .expect("P0 auto-passes");
-    for _ in 0..4 {
-        let state = board.runner.state();
-        if state.phase == Phase::PostCombatMain {
-            break;
-        }
-        // No intermediate boundary may finish at a priority window, where the
-        // boundary-finish settle (not the step start) would end the queue.
-        assert!(
-            matches!(state.waiting_for, WaitingFor::DeclareAttackers { .. }),
-            "unexpected stop at {:?} in {:?}",
-            state.waiting_for,
-            state.phase
-        );
-        board
-            .runner
-            .act(GameAction::DeclareAttackers {
-                attacks: vec![],
-                bands: vec![],
-            })
-            .expect("no attackers");
-    }
-
-    // Reach guard: P0 holds priority at an empty-stack main-phase window.
+        .act(GameAction::PassPriority)
+        .expect("P0 passes");
+    // Reach guard: the main phase ended.
     let state = board.runner.state();
-    assert_eq!(state.phase, Phase::PostCombatMain);
-    assert_eq!(state.waiting_for, WaitingFor::Priority { player: P0 });
-    assert!(state.stack.is_empty());
-    assert_eq!(counters(&board.runner, board.spacecraft), 4);
+    assert!(
+        state.phase != Phase::PreCombatMain || state.turn_number != turn,
+        "still in {:?} of turn {}",
+        state.phase,
+        state.turn_number
+    );
     assert!(queue(&board.runner).is_none());
-    open_prompt(&mut board.runner, board.spacecraft);
+    assert_eq!(counters(&board.runner, board.spacecraft), 4);
 }
 
 /// CR 733.1a + CR 733.2a: the owner withdraws its queue from any state; an
@@ -594,10 +1030,7 @@ fn a_new_step_ends_the_queue() {
 fn the_owner_stops_the_queue_from_any_state() {
     let mut board = elevator_board();
     install(&mut board);
-    board
-        .runner
-        .act(GameAction::PassPriority)
-        .expect("P0 passes");
+    // The drive passed for P0.
     let holding = board.runner.state().waiting_for.clone();
     assert_eq!(holding, WaitingFor::Priority { player: P1 });
 
@@ -713,7 +1146,7 @@ fn a_cancelled_cast_does_not_restore_the_queue() {
     );
     assert!(queue(&board.runner).is_none(), "ingress retired the queue");
 
-    board
+    let result = board
         .runner
         .act(GameAction::CancelCast)
         .expect("P0 backs out of the cast");
@@ -726,6 +1159,10 @@ fn a_cancelled_cast_does_not_restore_the_queue() {
         "the cast was reversed"
     );
     assert!(queue(&board.runner).is_none());
+    // The drive finds no queue: nothing is activated for P0.
+    assert!(!is_tapped(&board.runner, board.captain));
+    assert_eq!(board.runner.state().objects[&bolt].zone, Zone::Hand);
+    assert_eq!(count_stationed(&result.events), 0);
 }
 
 /// An eliminated owner loses its queue; another player's elimination keeps it.
@@ -739,6 +1176,11 @@ fn an_eliminated_owner_loses_the_queue() {
     );
     install(&mut board);
     assert!(queue(&board.runner).is_some());
+    // The drive passed for P0.
+    assert_eq!(
+        board.runner.state().waiting_for,
+        WaitingFor::Priority { player: P1 }
+    );
 
     apply(
         board.runner.state_mut(),

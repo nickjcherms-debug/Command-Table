@@ -10,6 +10,11 @@
 //! [`next_beat`] is the pure, state-defined answer to "what does the proposal
 //! say happens next?". It never consults priority-passing modes: a proposal
 //! names its choices, whatever standing preferences the owner keeps.
+//!
+//! The drive (`engine::drive_station_queue`) is the consumer of [`next_beat`]:
+//! after the outermost boundary of a submitted action it takes each proposed
+//! `Pass` and `Activate` for the owner as an ordinary nested action (CR 733.2c),
+//! until another player must choose or the proposal ends.
 
 use std::collections::VecDeque;
 
@@ -96,6 +101,52 @@ pub(crate) fn next_beat(state: &GameState) -> QueueBeat {
             }
         }
     }
+}
+
+/// CR 733.2a: what the live Station queue proposes, read for the drive.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct QueueProposal {
+    /// The player who proposed the queue; every proposed choice is theirs.
+    pub(crate) owner: PlayerId,
+    /// The Station permanent each proposed activation is of.
+    pub(crate) spacecraft_id: ObjectId,
+    /// The creature the next proposed activation taps, if any remain.
+    pub(crate) next_creature: Option<ObjectId>,
+    /// How many proposed activations have not been announced yet.
+    pub(crate) remaining: usize,
+}
+
+/// CR 733.2a: the live queue's proposal, if a queue is live.
+pub(crate) fn proposal(state: &GameState) -> Option<QueueProposal> {
+    let queue = state.station_queue.as_deref()?;
+    Some(QueueProposal {
+        owner: queue.owner,
+        spacecraft_id: queue.spacecraft.object_id,
+        next_creature: queue.remaining.front().map(|front| front.object_id),
+        remaining: queue.remaining.len(),
+    })
+}
+
+/// CR 733.2a + CR 733.2c: whether the live queue's next proposed choice is an
+/// activation by `player`. That window belongs to the proposal, so no standing
+/// auto-pass of the owner passes it.
+pub(crate) fn proposes_activation_for(state: &GameState, player: PlayerId) -> bool {
+    state
+        .station_queue
+        .as_deref()
+        .is_some_and(|queue| queue.owner == player)
+        && next_beat(state) == QueueBeat::Activate
+}
+
+/// Whether the drive may have anything to take after `action`: a queue is live,
+/// or the action is a Station answer listing more than one creature (the only
+/// way a queue comes into existence, [`record_selection`]).
+pub(crate) fn may_drive(state: &GameState, action: &GameAction) -> bool {
+    state.station_queue.is_some()
+        || matches!(
+            action,
+            GameAction::ActivateStation { creature_ids, .. } if creature_ids.len() > 1
+        )
 }
 
 /// CR 733.2a: at the end of an action boundary, a queue whose next beat is
@@ -507,6 +558,149 @@ mod tests {
             .unwrap()
             .is_eliminated = true;
         assert_eq!(next_beat(&state), QueueBeat::Retire);
+    }
+
+    #[test]
+    fn proposes_activation_only_for_the_owner_at_its_activation_window() {
+        let state = fixture().state;
+        assert!(proposes_activation_for(&state, P0));
+        assert!(!proposes_activation_for(&state, P1));
+        // The in-flight activation on the stack: the beat is `Pass`, not an
+        // activation, so the owner's standing passes still apply there.
+        let state = in_flight_fixture().state;
+        assert_eq!(next_beat(&state), QueueBeat::Pass);
+        assert!(!proposes_activation_for(&state, P0));
+        let mut state = fixture().state;
+        state.station_queue = None;
+        assert!(!proposes_activation_for(&state, P0));
+    }
+
+    #[test]
+    fn a_phased_out_next_creature_retires() {
+        let Fixture {
+            mut state, second, ..
+        } = fixture();
+        assert_eq!(next_beat(&state), QueueBeat::Activate);
+        let mut events = Vec::new();
+        crate::game::phasing::phase_out_object(
+            &mut state,
+            second,
+            crate::game::game_object::PhaseOutCause::Directly,
+            &mut events,
+        );
+        assert_eq!(next_beat(&state), QueueBeat::Retire);
+    }
+
+    #[test]
+    fn proposal_reports_the_owner_permanent_and_next_creature() {
+        let Fixture {
+            mut state,
+            spacecraft,
+            second,
+            ..
+        } = fixture();
+        assert_eq!(
+            proposal(&state),
+            Some(QueueProposal {
+                owner: P0,
+                spacecraft_id: spacecraft,
+                next_creature: Some(second),
+                remaining: 1,
+            })
+        );
+        state.station_queue = None;
+        assert_eq!(proposal(&state), None);
+    }
+
+    /// Opens the Station prompt and answers it with the queue's next creature,
+    /// each through `engine::apply` (the outermost action wrapper).
+    fn take_the_proposed_activation(state: &mut GameState, spacecraft: ObjectId, next: ObjectId) {
+        crate::game::engine::apply(
+            state,
+            P0,
+            GameAction::ActivateStation {
+                spacecraft_id: spacecraft,
+                creature_ids: vec![],
+            },
+        )
+        .expect("the owner opens the queue's Station permanent");
+        assert!(matches!(
+            state.waiting_for,
+            WaitingFor::StationTarget { player: P0, .. }
+        ));
+        crate::game::engine::apply(
+            state,
+            P0,
+            GameAction::ActivateStation {
+                spacecraft_id: spacecraft,
+                creature_ids: vec![next],
+            },
+        )
+        .expect("the owner picks the proposed creature");
+    }
+
+    #[test]
+    fn a_boundary_at_the_activation_point_drives_outside_probes_only() {
+        // (a) Outside a probe the drive passes for the owner after the pick.
+        let Fixture {
+            mut state,
+            spacecraft,
+            second,
+            ..
+        } = fixture();
+        take_the_proposed_activation(&mut state, spacecraft, second);
+        assert!(state.objects[&second].tapped);
+        assert_eq!(state.stack.len(), 1);
+        assert_eq!(state.waiting_for, WaitingFor::Priority { player: P1 });
+        let queue = state.station_queue.as_deref().expect("the queue advanced");
+        assert!(queue.remaining.is_empty());
+        assert_eq!(queue.in_flight, state.stack[0].id);
+
+        // (b) Inside a simulation probe nothing drives: the owner keeps priority.
+        let Fixture {
+            mut state,
+            spacecraft,
+            second,
+            ..
+        } = fixture();
+        let _probe = crate::game::engine::SimulationProbeGuard::enter();
+        take_the_proposed_activation(&mut state, spacecraft, second);
+        assert!(state.objects[&second].tapped);
+        assert_eq!(state.stack.len(), 1);
+        assert_eq!(state.waiting_for, WaitingFor::Priority { player: P0 });
+    }
+
+    #[test]
+    fn a_replayed_stack_push_ends_the_queue() {
+        use crate::types::resolved_commands::ResolvedRulesCommand;
+
+        let Fixture {
+            state,
+            spacecraft,
+            first,
+            ..
+        } = fixture();
+        // The replay starts from the state before the performed push.
+        let mut replay = state.clone();
+        let mut live = state;
+        let mut events = Vec::new();
+        let entry = station_entry(&live, ObjectId(9_001), spacecraft, first);
+        crate::game::stack::push_to_stack(&mut live, entry, &mut events);
+        let command = live
+            .resolved_rules_journal
+            .entries()
+            .iter()
+            .rev()
+            .find_map(|entry| match entry.command.clone() {
+                Some(ResolvedRulesCommand::StackPush(command)) => Some(*command),
+                _ => None,
+            })
+            .expect("the push is journaled");
+        assert!(replay.station_queue.is_some());
+        crate::game::stack::apply_resolved_stack_push(&mut replay, &command)
+            .expect("replays against its predecessor");
+        assert_eq!(replay.stack.len(), 1);
+        assert!(replay.station_queue.is_none());
     }
 
     #[test]
