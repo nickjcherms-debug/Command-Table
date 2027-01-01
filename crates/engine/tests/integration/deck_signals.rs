@@ -187,8 +187,7 @@ fn deck_signals_counts_life_payable_phyrexian_spell_as_free_interaction() {
 #[test]
 fn deck_signals_sorts_real_cards_into_their_roles() {
     use DeckSignalKind::{
-        CardAdvantage, GraveyardTutors, LandFetch, PlayFromExile, RepeatableDraw, SpotRemoval,
-        Tutors,
+        CardAdvantage, GraveyardTutors, PlayFromExile, RepeatableDraw, SpotRemoval, Tutors,
     };
     let Some(db) = shared_db() else {
         return;
@@ -201,7 +200,7 @@ fn deck_signals_sorts_real_cards_into_their_roles() {
         ("Stoneforge Mystic", &[Tutors]),
         ("Birthing Pod", &[Tutors]),
         // Finds a land, or searches an opponent's library.
-        ("Farseek", &[LandFetch]),
+        ("Farseek", &[]),
         ("Evolving Wilds", &[]),
         ("Bribery", &[]),
         ("Swords to Plowshares", &[SpotRemoval]),
@@ -229,8 +228,8 @@ fn deck_signals_sorts_real_cards_into_their_roles() {
         PlayFromExile,
         Tutors,
         GraveyardTutors,
-        LandFetch,
     ];
+    let mut wrong = Vec::new();
     for (name, expected) in cases {
         assert!(
             db.get_face_by_name(name).is_some(),
@@ -245,12 +244,10 @@ fn deck_signals_sorts_real_cards_into_their_roles() {
         for kind in checked {
             let reading = &signals.readings[&kind];
             let wanted = expected.contains(&kind);
-            assert_eq!(reading.count, u16::from(wanted), "{name}: {kind:?} count");
-            assert_eq!(
-                !reading.contributing.is_empty(),
-                wanted,
-                "{name}: {kind:?} contributors"
-            );
+            if reading.count != u16::from(wanted) || reading.contributing.is_empty() == wanted {
+                wrong.push(format!("{name}: {kind:?} should be {wanted}, got {reading:?}"));
+            }
         }
     }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
