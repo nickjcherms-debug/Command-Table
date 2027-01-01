@@ -67,6 +67,21 @@ export interface LogLine {
   text: string;
 }
 
+/**
+ * Something that just happened, for the table's sounds and effects. Ids only
+ * grow; cues of one moment may share an id.
+ */
+export interface Cue {
+  id: number;
+  kind: "play" | "resource" | "ability" | "attack" | "block" | "damage" | "heal" | "score" | "destroy" | "draw" | "discard" | "token" | "counter";
+  /** The player it happened to. */
+  seat?: Seat;
+  /** The card it happened to, by instance id. */
+  cardId?: string;
+  /** Damage dealt, points gained, cards drawn. */
+  amount?: number;
+}
+
 export interface SeatView {
   seat: Seat;
   stateId: number;
@@ -86,6 +101,8 @@ export interface SeatView {
   prompt: PromptView | null;
   /** The latest log lines, oldest first. */
   log: LogLine[];
+  /** What happened lately, oldest first. */
+  cues: Cue[];
   /** This seat's legal actions, only while it is this seat's decision. */
   actions: ActionView[];
 }
@@ -138,6 +155,7 @@ function actionView(
 
 /** Log lines a seat view carries; older ones drop off. */
 const LOG_LIMIT = 80;
+const CUE_LIMIT = 30;
 
 /** The engine's bookkeeping: phases are on the turn track, and the rest restates the line before it. */
 const UNLOGGED = new Set<string>([
@@ -151,8 +169,49 @@ const UNLOGGED = new Set<string>([
   "gundam.pending.cancelled",
 ]);
 
-/** The engine's game log for `seat`: entries private to the other player are left out, and details hidden from `seat` are redacted. */
-function logLines(session: GundamSession, seat: Seat): LogLine[] {
+/** The sounds and effects a log entry stands for. */
+function cuesOf(session: GundamSession, { type, values }: GundamGameLogEntry): Omit<Cue, "id">[] {
+  const read = values as Record<string, unknown>;
+  const text = (key: string) => (typeof read[key] === "string" ? (read[key] as string) : undefined);
+  const amount = Number(read.amount ?? read.count ?? 1);
+  const seat = session.seatOf(text("playerId") ?? text("attackerPlayerId") ?? text("blockerPlayerId") ?? text("ownerId") ?? "");
+  const cardId = text("cardId");
+  switch (type) {
+    case "gundam.move.deployUnit":
+    case "gundam.move.deployBase":
+    case "gundam.move.playCommand":
+      return [{ kind: "play", seat, cardId }];
+    case "gundam.move.assignPilot":
+      return [{ kind: "play", seat, cardId: text("unitId") }];
+    case "gundam.move.activateAbility":
+      return [{ kind: "ability", seat, cardId }];
+    case "gundam.move.attackDeclared":
+      return [{ kind: "attack", seat, cardId: text("attackerId") }];
+    case "gundam.move.blockDeclared":
+      return [{ kind: "block", seat, cardId: text("blockerId") }];
+    case "gundam.combat.damageDealt":
+      return [{ kind: "damage", cardId, amount }];
+    case "gundam.combat.shieldRemoved":
+      // A shield is face down, so its player shows the hit, not the card.
+      return [{ kind: "damage", seat, amount: 1 }];
+    case "gundam.combat.unitDefeated":
+      return [{ kind: "destroy", seat, cardId }];
+    case "gundam.effect.cardsDrawn":
+      return [{ kind: "draw", seat, amount }];
+    case "gundam.effect.cardsDiscarded":
+    case "gundam.cost.cardsDiscarded":
+      return [{ kind: "discard", seat }];
+    case "gundam.effect.hpRecovered":
+      return [{ kind: "heal", cardId, amount }];
+    case "gundam.effect.resourcePlaced":
+      return [{ kind: "resource", seat }];
+    default:
+      return [];
+  }
+}
+
+/** The engine's game log for `seat`, and its cues: entries private to the other player are left out, and details hidden from `seat` are redacted. */
+function narrative(session: GundamSession, seat: Seat): { log: LogLine[]; cues: Cue[] } {
   const viewer = session.playerId(seat);
   const definitions = session.runtime.getCardReadAPI();
   const named = (value: unknown): unknown => {
@@ -165,6 +224,7 @@ function logLines(session: GundamSession, seat: Seat): LogLine[] {
     return name ?? value.split(":")[0]!.replace(/([a-z])([A-Z])/g, "$1 $2").replaceAll("-", " ").toLowerCase();
   };
   const lines: LogLine[] = [];
+  const cues: Cue[] = [];
   session.runtime.getGameLogHistory().forEach(({ entry, turnNumber }, id) => {
     if (UNLOGGED.has(entry.type) || entry.type.startsWith("gundam.error.")) return;
     if (entry.visibleTo !== undefined && entry.visibleTo !== "all" && !entry.visibleTo.includes(viewer)) return;
@@ -180,9 +240,10 @@ function logLines(session: GundamSession, seat: Seat): LogLine[] {
     const text = renderGundamLogTemplate(typed.type, Object.fromEntries(Object.entries(values).map(([key, value]) => [key, named(value)])) as never);
     // The engine adds a private twin to some public entries; its extra details are not in the sentence.
     if (typed.visibility.mode === "PRIVATE" && lines.at(-1)?.text === text) return;
+    cues.push(...cuesOf(session, typed).map((cue) => ({ id, ...cue })));
     lines.push({ id, turn: turnNumber, seat: SEATS.find((each) => text.startsWith(`{${each}}`)), text });
   });
-  return lines.slice(-LOG_LIMIT);
+  return { log: lines.slice(-LOG_LIMIT), cues: cues.slice(-CUE_LIMIT) };
 }
 
 export function seatView(session: GundamSession, seat: Seat): SeatView {
@@ -257,7 +318,7 @@ export function seatView(session: GundamSession, seat: Seat): SeatView {
       : null,
     known,
     prompt: pending ? { kind: pending.kind, text: pending.prompt, ...(sourceCardId ? { sourceCardId } : {}) } : null,
-    log: logLines(session, seat),
+    ...narrative(session, seat),
     actions:
       actor === seat
         ? session.candidates(seat).map((c, i) => actionView(c, i, seatOf, (n) => options.find((o) => o.index === n)?.label))

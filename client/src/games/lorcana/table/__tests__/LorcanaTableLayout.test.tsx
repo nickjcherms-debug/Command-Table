@@ -10,7 +10,7 @@ const player = (seat: PlayerView["seat"], lore: number, hand: PlayerView["hand"]
 });
 const card = { id: "c1", definitionId: "d1", exerted: false, drying: false, damage: 0, keywords: [], cardsUnder: 0 };
 const view: SeatView = {
-  seat: "player_one", stateId: 1, turn: 3, turnSeat: "player_one", actor: "player_one", canPassTurn: true, pendingSourceIds: [], log: [], choices: [],
+  seat: "player_one", stateId: 1, turn: 3, turnSeat: "player_one", actor: "player_one", canPassTurn: true, pendingSourceIds: [], log: [], cues: [], choices: [],
   players: { player_one: player("player_one", 14, [card]), player_two: player("player_two", 11) },
   actions: [{ index: 0, family: "putCardIntoInkwell", cardId: "c1", targetIds: [], paymentCardIds: [] }],
 };

@@ -13,6 +13,7 @@ import { useDigimonMatch } from "./useDigimonMatch";
 import { GameEmblem } from "../../components/brand/Emblems";
 import { GameLoading } from "../../components/chrome/GameLoading";
 import { GameShell } from "../../components/chrome/GameShell";
+import { useMatchMusic } from "../shared/hud/cues";
 import { useIsImmersive } from "../shared/hud/hudStore";
 import { GameReportButton } from "../shared/report/GameReportButton";
 import { GameStartPage, StartBack, type StartChoice } from "../shared/start/GameStartPage";
@@ -102,6 +103,7 @@ export function DigimonPage() {
   const [shownSeat, setShownSeat] = useState<Seat>(0);
   const [handoffTo, setHandoffTo] = useState<Seat | null>(null);
   const [online, setOnline] = useState(false);
+  useMatchMusic(playing || online);
   const [aiMatchId, setAiMatchId] = useState<string | undefined>();
 
   useEffect(() => {

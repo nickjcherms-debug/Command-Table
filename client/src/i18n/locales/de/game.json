@@ -3731,7 +3731,9 @@
     "layoutArcana": "Arcana-Tisch nutzen"
   },
   "turnTrack": {
-    "label": "Zugphasen"
+    "label": "Zugphasen",
+    "yours": "Du bist am Zug",
+    "theirs": "{{name}} ist am Zug"
   },
   "matchLog": {
     "title": "Spielprotokoll",

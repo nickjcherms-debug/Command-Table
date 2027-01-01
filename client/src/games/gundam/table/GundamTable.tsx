@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { MatchEffects } from "../../shared/hud/MatchEffects";
 import { MatchLog } from "../../shared/hud/MatchLog";
 import { SeatAvatar } from "../../shared/hud/SeatAvatar";
 import { TurnTrack } from "../../shared/hud/TurnTrack";
@@ -127,7 +128,7 @@ export function GundamTable({ view, names, cards, rejection, onAct, onConcede }:
   const combat = view.combat;
 
   const playerConsole = (player: PlayerView) => (
-    <div data-testid={`hud-${player.seat}`} data-side={player.seat === me ? "yours" : "theirs"} className={`${panel} flex flex-wrap items-start gap-x-4 gap-y-1.5 p-2 text-xs lg:w-60 lg:shrink-0 lg:p-3 ${view.turnSeat === player.seat ? "border-(--m-accent)" : ""}`}>
+    <div data-testid={`hud-${player.seat}`} data-hud-seat={player.seat} data-side={player.seat === me ? "yours" : "theirs"} className={`${panel} flex flex-wrap items-start gap-x-4 gap-y-1.5 p-2 text-xs lg:w-60 lg:shrink-0 lg:p-3 ${view.turnSeat === player.seat ? "border-(--m-accent)" : ""}`}>
       <p className="flex basis-full items-center gap-1.5 text-sm font-bold">
         <SeatAvatar name={names[player.seat]} mine={player.seat === me} />
         <span className="truncate">{names[player.seat]}</span>
@@ -263,6 +264,7 @@ export function GundamTable({ view, names, cards, rejection, onAct, onConcede }:
           <button key={action.index} type="button" onClick={() => run(action)} className={`${i === 0 && !sheet ? primaryButton : quietButton} flex-1`}>{label(action)}</button>
         ))}
       </ActionDock>
+      <MatchEffects moment={view} cues={view.cues} seat={me} names={names} turnSeat={view.turn > 0 ? view.turnSeat : null} winner={view.winner} />
       <MatchLog lines={view.log} names={names} seat={me} />
     </MatchScene>
   );

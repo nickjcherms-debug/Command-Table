@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { MatchEffects } from "../../shared/hud/MatchEffects";
 import { MatchLog } from "../../shared/hud/MatchLog";
 import { SeatAvatar } from "../../shared/hud/SeatAvatar";
 import { TurnTrack } from "../../shared/hud/TurnTrack";
@@ -162,7 +163,7 @@ export function OnePieceTable({ view, names, cards, rejection, onAct, onAnswer, 
       </div>
       {slot(player.leader, "leader", mine ? "w-[calc(var(--m-card)*1.12)]" : "w-(--m-card)")}
       <div className="min-w-0 flex-1">
-        <div data-testid={`hud-${player.seat}`} className={`${panel} w-fit max-w-full px-2 py-1 text-xs sm:px-3 sm:py-1.5 ${view.turnSeat === player.seat ? "border-(--m-accent)" : ""}`}>
+        <div data-testid={`hud-${player.seat}`} data-hud-seat={player.seat} className={`${panel} w-fit max-w-full px-2 py-1 text-xs sm:px-3 sm:py-1.5 ${view.turnSeat === player.seat ? "border-(--m-accent)" : ""}`}>
           <strong className="flex items-center gap-1.5 text-sm"><SeatAvatar name={names[player.seat]} mine={mine} /><span className="truncate">{names[player.seat]}</span></strong>
           {!mine && <span className="block">{t("match.hud.hand", { n: player.handCount })}</span>}
           <span className="block">{t("match.hud.don", player.don)}</span>
@@ -249,6 +250,7 @@ export function OnePieceTable({ view, names, cards, rejection, onAct, onAnswer, 
         {!sheet && actionable.size > 0 && <p className="order-first basis-full rounded-lg bg-(--m-chip) px-3 py-2 text-xs">{t("match.action.pickCard")}</p>}
       </ActionDock>
 
+      <MatchEffects moment={view} cues={view.cues} seat={me} names={names} turnSeat={view.turnSeat} winner={view.winner} />
       <MatchLog lines={view.log} names={names} seat={me} />
       {open !== null && (
         <TableDialog title={t("match.zone.trashOf", { name: names[open] })} closeLabel={t("match.close")} onClose={() => setOpen(null)}>

@@ -107,7 +107,7 @@ export function PlayerArea(props: PlayerAreaProps) {
   );
 
   const hud = (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+    <div data-hud-seat={player.seat} className="flex flex-wrap items-center gap-x-3 gap-y-1">
       <span className={`flex items-center gap-2 font-semibold ${isTurn ? "text-[var(--d-39ff88,#39ff88)]" : "text-[var(--d-b8e8cc,#b8e8cc)]"}`}>
         <span className={`h-2 w-2 rounded-full ${isTurn ? "bg-[var(--d-39ff88,#39ff88)] shadow-[0_0_8px_#39ff88]" : "bg-[var(--d-1f3a2c,#1f3a2c)]"}`} aria-hidden="true" />
         <SeatAvatar name={name} mine={mine} />
@@ -123,7 +123,7 @@ export function PlayerArea(props: PlayerAreaProps) {
   if (variant === "arcana") {
     const count = "font-['JetBrains_Mono_Variable'] text-xs uppercase tracking-wider text-[var(--d-8fd1aa,#8fd1aa)]";
     return (
-      <section aria-label={name} data-variant="arcana" className={`flex flex-1 flex-col gap-2 ${flipped ? "flex-col-reverse" : ""}`}>
+      <section aria-label={name} data-hud-seat={player.seat} data-variant="arcana" className={`flex flex-1 flex-col gap-2 ${flipped ? "flex-col-reverse" : ""}`}>
         {showStats && <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <span className={`flex items-center gap-2 font-semibold ${isTurn ? "text-[var(--d-39ff88,#39ff88)]" : mine ? "text-[var(--d-b8ffd6,#b8ffd6)]" : "text-[var(--d-ffc7c1,#ffc7c1)]"}`}>
             <span className={`h-2 w-2 rounded-full ${isTurn ? "bg-[var(--d-39ff88,#39ff88)] shadow-[0_0_8px_#39ff88]" : "bg-[var(--d-1f3a2c,#1f3a2c)]"}`} aria-hidden="true" />

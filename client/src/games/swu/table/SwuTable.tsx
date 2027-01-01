@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { MatchEffects } from "../../shared/hud/MatchEffects";
 import { MatchLog } from "../../shared/hud/MatchLog";
 import { SeatAvatar } from "../../shared/hud/SeatAvatar";
 import { TurnTrack } from "../../shared/hud/TurnTrack";
@@ -74,7 +75,7 @@ export function SwuTable({ view, names, cards, log, rejection, onAct, onConcede 
     const discard = player.cardPiles.discard;
     const choosing = discard.some((card) => card.selectable);
     return (
-      <section data-testid={`hud-${seat}`} aria-label={t("zone.side", { name: names[seat] })} className={`col-span-2 flex min-w-0 flex-col gap-2 lg:col-span-1 ${mine ? "lg:flex-col" : "lg:flex-col-reverse"} ${place}`}>
+      <section data-testid={`hud-${seat}`} data-hud-seat={seat} aria-label={t("zone.side", { name: names[seat] })} className={`col-span-2 flex min-w-0 flex-col gap-2 lg:col-span-1 ${mine ? "lg:flex-col" : "lg:flex-col-reverse"} ${place}`}>
         <div className={`flex items-center justify-center gap-2 lg:gap-1.5 ${mine ? "lg:flex-col" : "lg:flex-col-reverse"}`}>
           {player.base && (
             <div className="flex flex-col items-center">
@@ -175,6 +176,7 @@ export function SwuTable({ view, names, cards, log, rejection, onAct, onConcede 
       <div className="lg:hidden">
         <MatchLog lines={log.map((entry, id) => ({ id, text: logText(entry.message) }))} names={names} seat={me} />
       </div>
+      <MatchEffects moment={view} cues={view.cues} seat={me} names={names} winner={view.winner} />
     </MatchScene>
   );
 }

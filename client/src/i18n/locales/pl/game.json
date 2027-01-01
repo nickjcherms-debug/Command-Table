@@ -3731,7 +3731,9 @@
     "layoutArcana": "Stół Arcana"
   },
   "turnTrack": {
-    "label": "Fazy tury"
+    "label": "Fazy tury",
+    "yours": "Twoja tura",
+    "theirs": "Tura gracza {{name}}"
   },
   "matchLog": {
     "title": "Dziennik gry",

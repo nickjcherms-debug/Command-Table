@@ -3731,7 +3731,9 @@
     "layoutArcana": "アルカナテーブルにする"
   },
   "turnTrack": {
-    "label": "ターンのフェイズ"
+    "label": "ターンのフェイズ",
+    "yours": "あなたのターン",
+    "theirs": "{{name}}のターン"
   },
   "matchLog": {
     "title": "ゲームログ",

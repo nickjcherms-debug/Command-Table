@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { loadGameDecks } from "../../services/gameDecks";
 import { useMemberStore } from "../../stores/memberStore";
 import { DeckShelf } from "../shared/decks/DeckShelf";
+import { useMatchMusic } from "../shared/hud/cues";
 import { OnlineRoom, type OnlineGame } from "../shared/online/OnlineRoom";
 import { parseSwuAction } from "./engine/actions";
 import type { CardInfo, LogMessage, Seat, SeatSetup, SeatView, SwuAction } from "./engine/types";
@@ -56,6 +57,7 @@ export function SwuPage() {
   const legalDecks = savedDecks.filter((deck) => deck.legal);
   const deckText = (id: string) => legalDecks.find((deck) => deck.id === id)?.text ?? null;
   const [playing, setPlaying] = useState(false);
+  useMatchMusic(playing);
   const [shownSeat, setShownSeat] = useState<Seat>("player_one");
   const [handoffTo, setHandoffTo] = useState<Seat | null>(null);
 
@@ -102,7 +104,7 @@ export function SwuPage() {
     return { player_one: withLog("player_one"), player_two: withLog("player_two") };
   }, [engine.views, engine.logs]);
   const online: OnlineGame<OnlineView, SwuAction, string, CardInfo> = {
-    protocol: "swu-1",
+    protocol: "swu-2",
     setup: deckText(setup.decks[0]) ?? setup.leaders[0],
     parseSetup: (value) => (typeof value === "string" && value.length <= MAX_SETUP ? value : null),
     parseAction: parseSwuAction,

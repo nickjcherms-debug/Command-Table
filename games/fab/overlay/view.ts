@@ -97,6 +97,21 @@ export interface LogLine {
   text: string;
 }
 
+/**
+ * Something that just happened, for the table's sounds and effects. Ids only
+ * grow; cues of one moment may share an id.
+ */
+export interface Cue {
+  id: number;
+  kind: "play" | "resource" | "ability" | "attack" | "block" | "damage" | "heal" | "score" | "destroy" | "draw" | "discard" | "token" | "counter";
+  /** The player it happened to. */
+  seat?: Seat;
+  /** The card it happened to, by instance id. */
+  cardId?: string;
+  /** Damage dealt, points gained, cards drawn. */
+  amount?: number;
+}
+
 export interface SeatView {
   seat: Seat;
   stateId: number;
@@ -114,6 +129,8 @@ export interface SeatView {
   stack: StackItemView[];
   /** The latest log lines, oldest first. */
   log: LogLine[];
+  /** What happened lately, oldest first. */
+  cues: Cue[];
   /** This seat's legal actions, only while it is this seat's decision. */
   actions: ActionView[];
 }
@@ -124,9 +141,63 @@ const NUMERIC_KEYS = ["power", "defense", "cost", "pitch", "life", "intellect"] 
 
 /** Log lines a seat view carries; older ones drop off. */
 const LOG_LIMIT = 80;
+const CUE_LIMIT = 30;
 
-/** The engine's narrative as `seat` may read it: what the engine marks private to the other player is left out. */
-function logLines(session: FabSession, seat: Seat): LogLine[] {
+type LogEntry = ReturnType<typeof visibleFabPlayerLog>["entries"][number]["message"];
+
+/** The sound or effect a log message stands for, if it has one. The engine's log names cards, not instances. */
+function cueOf(session: FabSession, { key, values }: LogEntry): Omit<Cue, "id"> | undefined {
+  const read = (values ?? {}) as Record<string, string | number | undefined>;
+  const seat = session.seatOf(String(read.playerId ?? read.actorId ?? ""));
+  switch (key.replace("flesh-and-blood.", "")) {
+    case "play":
+    case "play.from-zone":
+      return { kind: "play", seat };
+    case "pitch":
+      return { kind: "resource", seat };
+    case "activate":
+    case "activate.targeting":
+      return { kind: "ability", seat };
+    case "attack":
+    case "attack.by-source":
+      return { kind: "attack", seat };
+    case "defend":
+      return { kind: "block", seat };
+    case "draw":
+    case "draw.private":
+      return { kind: "draw", seat };
+    case "draw.cards":
+      return { kind: "draw", seat, amount: Number(read.count) };
+    case "discard":
+    case "discard.random":
+      return { kind: "discard", seat };
+    case "destroy":
+    case "destroy.by-source":
+    case "dies":
+      return { kind: "destroy" };
+    case "create":
+    case "create.by-source":
+      return { kind: "token", seat };
+    case "counter-added":
+      return { kind: "counter" };
+    case "combat.hit":
+      return { kind: "damage", seat: session.seatOf(String(read.targetName)), amount: Number(read.damage) };
+    case "damage":
+    case "damage.typed":
+    case "damage.with-source":
+    case "damage.with-source.typed":
+    case "lose-life":
+    case "lose-life.blood-debt":
+      return { kind: "damage", seat, amount: Number(read.amount) };
+    case "gain-life":
+      return { kind: "heal", seat, amount: Number(read.amount) };
+    default:
+      return undefined;
+  }
+}
+
+/** The engine's narrative as `seat` may read it, and its cues: what the engine marks private to the other player is left out. */
+function narrative(session: FabSession, seat: Seat): { log: LogLine[]; cues: Cue[] } {
   const shown = session.playerLogs.flatMap((log) =>
     visibleFabPlayerLog(log, session.playerId(seat)).entries
       .filter(({ message }) => {
@@ -136,7 +207,8 @@ function logLines(session: FabSession, seat: Seat): LogLine[] {
       .map(({ message }) => ({ log, message })),
   );
   const first = Math.max(0, shown.length - LOG_LIMIT);
-  return shown.slice(first).map(({ log, message }, i) => {
+  const latest = shown.slice(first);
+  const log = latest.map(({ log: entry, message }, i) => {
     const text = renderFabPlayerLogMessage(message, {
       actorLabel: (actorId, usage) => {
         const actor = session.seatOf(actorId);
@@ -144,9 +216,14 @@ function logLines(session: FabSession, seat: Seat): LogLine[] {
       },
     });
     // The player the sentence is about; failing that, the one whose command caused it.
-    const about = SEATS.find((each) => text.startsWith(`{${each}}`)) ?? session.seatOf(log.actorId);
-    return { id: first + i, turn: log.turnNumber, seat: about, text };
+    const about = SEATS.find((each) => text.startsWith(`{${each}}`)) ?? session.seatOf(entry.actorId);
+    return { id: first + i, turn: entry.turnNumber, seat: about, text };
   });
+  const cues = latest.flatMap(({ message }, i) => {
+    const cue = cueOf(session, message);
+    return cue ? [{ id: first + i, ...cue }] : [];
+  });
+  return { log, cues: cues.slice(-CUE_LIMIT) };
 }
 
 export function seatView(session: FabSession, seat: Seat): SeatView {
@@ -255,7 +332,7 @@ export function seatView(session: FabSession, seat: Seat): SeatView {
       controller: session.seatOf(layer.controllerId),
       source: card(layer.sourceInstanceId),
     })),
-    log: logLines(session, seat),
+    ...narrative(session, seat),
     actions:
       actor === seat
         ? session.commands(seat).map((command, index) => ({

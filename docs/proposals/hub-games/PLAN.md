@@ -8,8 +8,8 @@ Digimon, Flesh and Blood, Gundam, Lorcana, One Piece and Star Wars: Unlimited al
 | --- | --- | --- |
 | 1 | Turn track and player portraits | Done |
 | 2 | Game log drawer | Done |
-| 3 | Animations and sound | Next |
-| 4 | Attack lines and keyboard shortcuts | Planned |
+| 3 | Animations and sound | Done |
+| 4 | Attack lines and keyboard shortcuts | Next |
 | 5 | Deck builder for Flesh and Blood, then Lorcana, Gundam and Star Wars | Planned |
 | 6 | A stronger Star Wars AI | Idea |
 
@@ -26,7 +26,12 @@ Digimon, Flesh and Blood, Gundam, Lorcana, One Piece and Star Wars: Unlimited al
 
 ## 3. Animations and sound
 
-Magic's are in `client/src/components/animation/` and driven by its engine's events. First find what each game's engine reports (moves between zones, damage, attacks), then play shared effects from that. Respect the reduced-motion and volume settings.
+Each overlay turns its engine's own events into `cues` (a card was played, 3 damage to this card, a player drew 2), built from what that seat may know. Digimon's events already reached the client, so `eventCues.ts` maps them there. `MatchEffects` plays them on every table: Magic's sounds, numbers that float off a card or a player, cards that fly between zones, a banner for each new turn, and the win or loss fanfare. Battle music runs while a match is open.
+
+- It follows the sound, animation speed and effects quality settings, and the system's reduced motion setting stops all movement.
+- Cards are found by `data-card-id` and players by `data-hud-seat`. `MatchEffects` must sit directly inside the table, because it looks for them in its parent.
+- Flesh and Blood's log names cards but not which copy, so its numbers show only on players.
+- Star Wars has no turn banner: its players alternate actions instead of taking turns.
 
 ## 4. Attack lines and keyboard shortcuts
 

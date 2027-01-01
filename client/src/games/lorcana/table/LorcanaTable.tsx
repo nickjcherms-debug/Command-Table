@@ -2,6 +2,7 @@ import { useMemo, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { ActionView, CardInfo, CardView, ChoiceAnswer, Seat, SeatView } from "../engine/types";
+import { MatchEffects } from "../../shared/hud/MatchEffects";
 import { MatchLog } from "../../shared/hud/MatchLog";
 import { TurnTrack } from "../../shared/hud/TurnTrack";
 import { useHubTableLayout } from "../../shared/useHubTableLayout";
@@ -119,7 +120,7 @@ function LorcanaClassicTable({
       : t("status.waiting", { name: view.actor ? names[view.actor] : names[other] });
 
   return (
-    <div style={CLASSIC_COLORS} className="mx-auto flex max-w-6xl flex-col gap-2 px-2 py-3 sm:px-4">
+    <div style={CLASSIC_COLORS} className="relative mx-auto flex max-w-6xl flex-col gap-2 px-2 py-3 sm:px-4">
       <PlayerHud player={them} name={names[other]} mine={false} active={view.turnSeat === other} deciding={view.actor === other} />
       <Row label={t("zone.theirPlay")} cards={them.play} cardsInfo={cards} actionableIds={choice ? pickable : NONE} pickedIds={ringed} onSelect={select} />
 
@@ -196,6 +197,7 @@ function LorcanaClassicTable({
         <Row label={t("zone.yourDiscard")} cards={you.discard} cardsInfo={cards} actionableIds={NONE} pickedIds={ringed} onSelect={select} size="sm" />
         <Row label={t("zone.theirDiscard")} cards={them.discard} cardsInfo={cards} actionableIds={NONE} pickedIds={ringed} onSelect={select} size="sm" />
       </details>
+      <MatchEffects moment={view} cues={view.cues} seat={me} names={names} turnSeat={view.turnSeat} winner={view.winner} />
       <MatchLog lines={view.log} names={names} seat={me} />
     </div>
   );

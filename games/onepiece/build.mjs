@@ -206,6 +206,7 @@ export function checkRules(engine) {
   // 6-5-6-1: neither player can battle on their first turn.
   if (view(first).actions.some((a) => a.kind === "declareAttack")) fail("the first player can attack on turn 1");
   act("attachDon", (a) => a.sourceId === me.leader.id);
+  if (view(second).cues.at(-1)?.kind !== "resource") fail("giving DON!! left no cue for the table's effects");
   const boosted = view(first).players[first].leader.power;
   act("endTurn");
   if (view(second).actions.some((a) => a.kind === "declareAttack")) fail("the second player can attack on their first turn");

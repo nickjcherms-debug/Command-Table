@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { MatchEffects } from "../../shared/hud/MatchEffects";
 import { MatchLog } from "../../shared/hud/MatchLog";
 import { SeatAvatar } from "../../shared/hud/SeatAvatar";
 import { TurnTrack } from "../../shared/hud/TurnTrack";
@@ -99,7 +100,7 @@ export function FabTable({ view, names, cards, rejection, onAct, onConcede }: Fa
   const hero = (player: PlayerView) => {
     const { head, chest, arms, legs } = player.equipment;
     return (
-      <div data-testid={`hud-${player.seat}`} className={`${panel} flex items-center gap-3 p-2 ${view.activeSeat === player.seat ? "border-(--m-accent)" : ""}`}>
+      <div data-testid={`hud-${player.seat}`} data-hud-seat={player.seat} className={`${panel} flex items-center gap-3 p-2 ${view.activeSeat === player.seat ? "border-(--m-accent)" : ""}`}>
         <div className="relative shrink-0">
           {slot(player.hero, "md")}
           {/* on the card's corner, so the name keeps its room */}
@@ -260,6 +261,7 @@ export function FabTable({ view, names, cards, rejection, onAct, onConcede }: Fa
           <div className="flex flex-wrap gap-2">{pile.list.map((card, i) => <FabCard key={card?.id ?? i} card={card} info={card ? cards[card.cardId] : undefined} actionable={card ? actionableIds.has(card.id) : false} onSelect={card ? () => { setSelectedId(card.id); setPile(null); } : undefined} />)}</div>
         </TableDialog>
       )}
+      <MatchEffects moment={view} cues={view.cues} seat={me} names={names} turnSeat={view.activeSeat} winner={view.winner} />
       <MatchLog lines={view.log} names={names} seat={me} />
     </MatchScene>
   );

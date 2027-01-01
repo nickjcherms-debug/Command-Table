@@ -3731,7 +3731,9 @@
     "layoutArcana": "Usar a mesa Arcana"
   },
   "turnTrack": {
-    "label": "Fases do turno"
+    "label": "Fases do turno",
+    "yours": "Seu turno",
+    "theirs": "Turno de {{name}}"
   },
   "matchLog": {
     "title": "Registro da partida",

@@ -203,6 +203,7 @@ function playPersonMatch(engine, decks) {
     if (seen.stateId !== session.server.getStateID()) throw new Error(`client out of sync: ${seen.stateId} vs ${session.server.getStateID()}`);
     if (seen.players.player_two.hand.some((card) => card.definitionId)) throw new Error("the person's view shows a card in the bot's hand");
     if (seen.log.length === 0) throw new Error("the game log is empty");
+    if (seen.cues.some((cue) => cue.kind === "draw" && cue.cardId)) throw new Error("a draw cue names the drawn card");
     const leak = seen.log.find((line) => /^\{player_two\}: (Drew (?!\d)|Mulliganed|Saw)/.test(line.text));
     if (leak) throw new Error(`the person's log names the bot's hidden cards: ${leak.text}`);
     // The view must survive a postMessage to the client.

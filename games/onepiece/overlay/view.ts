@@ -70,6 +70,8 @@ export interface SeatView {
   actions: ActionView[];
   /** The latest log lines. `{player_one}` and `{player_two}` stand for the players' names, `seat` is the player a line is about. */
   log: { id: string; turn: number; seat?: Seat; text: string }[];
+  /** What happened lately, oldest first. */
+  cues: Cue[];
   /** Card numbers whose effect the engine could not play in this match. */
   skipped: string[];
 }
@@ -143,6 +145,7 @@ export function seatView(session: OnePieceSession, seat: Seat): SeatView {
       const text = SEATS.reduce((line, each) => line.replaceAll(players[each].name, `{${each}}`), entry.message);
       return { id: entry.id, turn: entry.turn, seat: SEATS.find((each) => text.startsWith(`{${each}}`)), text };
     }),
+    cues: session.cues,
     skipped: [...new Set(state.capabilityHistory.map((issue) => issue.sourceCardId).filter((id): id is string => id !== null))],
   };
 }

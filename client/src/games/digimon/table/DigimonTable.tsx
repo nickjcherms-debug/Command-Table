@@ -7,11 +7,13 @@ import { recordDigimonMatch } from "../../../services/members/matchHistory";
 import type { CardInfo, DecisionRequest, EngineEvent, Intent, PermanentView, Seat, SeatView } from "../engine/types";
 import { canActInBreeding, canActInMain, handCardActions, memoryFor, permanentActions, type TableAction } from "./actions";
 import { CardFace } from "./CardFace";
+import { eventCues } from "./eventCues";
 import { eventLine, type LogLine } from "./eventText";
 import { SeatPrompt } from "./Prompts";
 import { useImmersiveMatch } from "../../shared/hud/hudStore";
 import { TurnTrack } from "../../shared/hud/TurnTrack";
 import { EdgeDrawer, GameHudMenu, HudDock, TuckedHand } from "../../shared/hud/MatchHud";
+import { MatchEffects } from "../../shared/hud/MatchEffects";
 import { MatchScene } from "../../shared/table/MatchScene";
 import { ActionDock, primaryButton, quietButton } from "../../shared/table/tableKit";
 import { useHubTableLayout } from "../../shared/useHubTableLayout";
@@ -125,6 +127,7 @@ export function DigimonTable(props: DigimonTableProps) {
   const status = view.gameOver ? "" : yourTurn ? t("table.yourTurn") : t("table.theirTurn", { name: names[view.turnSeat] });
   const waitingOnOther = !view.gameOver && view.inputSeat !== null && view.inputSeat !== seat;
 
+  const cues = useMemo(() => eventCues(props.log), [props.log]);
   const logLines = useMemo(
     () =>
       props.log
@@ -418,6 +421,7 @@ export function DigimonTable(props: DigimonTableProps) {
         onMainMenu={props.onLeave}
       />
 
+      <MatchEffects moment={view} cues={cues} seat={String(seat)} names={{ 0: names[0], 1: names[1] }} turnSeat={String(view.turnSeat)} winner={view.gameOver && view.winnerSeat >= 0 ? String(view.winnerSeat) : null} />
       <EdgeDrawer label={t("table.log")} closeLabel={t("table.close")}>
         <GameLog lines={logLines} label={t("table.log")} seat={seat} />
       </EdgeDrawer>
@@ -493,7 +497,7 @@ export function DigimonTable(props: DigimonTableProps) {
     <div
       data-testid="digimon-table"
       {...attrs}
-      className="flex-1 bg-[#05080a] bg-[linear-gradient(rgba(57,255,136,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(57,255,136,0.035)_1px,transparent_1px)] bg-[size:28px_28px] text-[#d9ffe9]"
+      className="relative flex-1 bg-[#05080a] bg-[linear-gradient(rgba(57,255,136,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(57,255,136,0.035)_1px,transparent_1px)] bg-[size:28px_28px] text-[#d9ffe9]"
     >
       {spine}
       {overlays}

@@ -3731,7 +3731,9 @@
     "layoutArcana": "Tavolo Arcana"
   },
   "turnTrack": {
-    "label": "Fasi del turno"
+    "label": "Fasi del turno",
+    "yours": "Il tuo turno",
+    "theirs": "Turno di {{name}}"
   },
   "matchLog": {
     "title": "Registro di gioco",

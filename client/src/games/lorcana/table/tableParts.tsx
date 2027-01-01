@@ -12,6 +12,7 @@ export function PlayerHud({ player, name, mine, active, deciding }: { player: Pl
   return (
     <div
       data-testid={`hud-${player.seat}`}
+      data-hud-seat={player.seat}
       className={`flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border px-3 py-2 ${active ? "border-[#e8c46a]" : "border-[#e8c46a]/25"} bg-[#0d173a]/90`}
     >
       <SeatAvatar name={name} mine={mine} />

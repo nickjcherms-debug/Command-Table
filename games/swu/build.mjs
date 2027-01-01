@@ -310,6 +310,8 @@ export async function checkSeatSession(engine, data, seed) {
   const summary = { winner: final.winner ?? null, reason: final.endReason, steps: n };
   console.log(`[swu] person vs AI session: ${JSON.stringify(summary)}`);
   if (!final.ended || !final.winner) throw new Error("the session game ended without a winner");
+  if (!final.cues.some((cue) => cue.kind === "damage" && cue.cardId && cue.amount > 0)) throw new Error("the match has no damage cue for the table's effects");
+  if (final.cues.some((cue) => ["draw", "resource"].includes(cue.kind) && cue.cardId)) throw new Error("a cue names a hidden card");
   return summary;
 }
 

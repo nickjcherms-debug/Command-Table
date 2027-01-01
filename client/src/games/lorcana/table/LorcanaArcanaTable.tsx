@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { ActionView, CardView, PlayerView, Seat } from "../engine/types";
+import { MatchEffects } from "../../shared/hud/MatchEffects";
 import { MatchLog } from "../../shared/hud/MatchLog";
 import { SeatAvatar } from "../../shared/hud/SeatAvatar";
 import { TurnTrack } from "../../shared/hud/TurnTrack";
@@ -122,7 +123,7 @@ export function LorcanaArcanaTable({
     );
     return (
       <section aria-label={t(mine ? "zone.yourPlay" : "zone.theirPlay")} className="flex min-w-0 flex-1 flex-col gap-1.5 p-2 sm:p-4 lg:gap-2">
-        <header data-testid={`hud-${player.seat}`} className="flex items-center justify-between gap-3">
+        <header data-testid={`hud-${player.seat}`} data-hud-seat={player.seat} className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <SeatAvatar name={name} mine={mine} />
@@ -207,6 +208,7 @@ export function LorcanaArcanaTable({
           <div className="flex flex-wrap gap-2">{[...view.players[discardOf].discard].reverse().map((card) => face({ ...card, exerted: false }))}</div>
         </TableDialog>
       )}
+      <MatchEffects moment={view} cues={view.cues} seat={me} names={names} turnSeat={view.turnSeat} winner={view.winner} />
       <MatchLog lines={view.log} names={names} seat={me} />
     </MatchScene>
   );

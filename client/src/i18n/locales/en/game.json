@@ -3731,7 +3731,9 @@
     "layoutArcana": "Use the Arcana table"
   },
   "turnTrack": {
-    "label": "Turn phases"
+    "label": "Turn phases",
+    "yours": "Your turn",
+    "theirs": "{{name}}'s turn"
   },
   "matchLog": {
     "title": "Game log",

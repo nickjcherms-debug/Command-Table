@@ -168,6 +168,7 @@ export function checkSeatSession(engine, seed, decks) {
   }
   const final = engine.seatView(session, "player_one");
   if (final.log.length === 0) throw new Error("the game log is empty");
+  if (!final.cues.some((cue) => cue.kind === "attack")) throw new Error("the match has no attack cue for the table's effects");
   const summary = { winner: final.winner ?? null, termination: final.endReason, steps };
   console.log("[gundam] person vs AI session:", JSON.stringify(summary));
   if (!final.ended || !final.winner) throw new Error(`the session game ended without a winner (${final.endReason})`);

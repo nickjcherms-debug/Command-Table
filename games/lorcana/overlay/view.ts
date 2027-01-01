@@ -79,6 +79,21 @@ export interface LogLine {
   text: string;
 }
 
+/**
+ * Something that just happened, for the table's sounds and effects. Ids only
+ * grow; cues of one moment may share an id.
+ */
+export interface Cue {
+  id: number;
+  kind: "play" | "resource" | "ability" | "attack" | "block" | "damage" | "heal" | "score" | "destroy" | "draw" | "discard" | "token" | "counter";
+  /** The player it happened to. */
+  seat?: Seat;
+  /** The card it happened to, by instance id. */
+  cardId?: string;
+  /** Damage dealt, points gained, cards drawn. */
+  amount?: number;
+}
+
 export interface SeatView {
   seat: Seat;
   stateId: number;
@@ -99,6 +114,8 @@ export interface SeatView {
   pendingSourceIds: string[];
   /** The latest log lines, oldest first. */
   log: LogLine[];
+  /** What happened lately, oldest first. */
+  cues: Cue[];
 }
 
 type ProjectedCard = {
@@ -171,6 +188,7 @@ function actionView(action: LorcanaAction, index: number, sourceOf: (id: string)
 
 /** Log lines a seat view carries; older ones drop off. */
 const LOG_LIMIT = 80;
+const CUE_LIMIT = 30;
 
 /** The engine's bookkeeping, which the table itself shows or a later line completes. */
 const UNLOGGED = new Set<string>([
@@ -186,8 +204,64 @@ const DETAILED_BY: Record<string, string> = {
   "lorcana.setup.mulligan.count": "lorcana.private.setup.mulligan.detail",
 };
 
+/** The sounds and effects a log message stands for. */
+function cuesOf({ key, values }: LorcanaLogMessage, mover: Seat): Omit<Cue, "id">[] {
+  const read = values as Record<string, unknown>;
+  const seat = (read.playerId as Seat | undefined) ?? mover;
+  const card = (name: string) => read[name] as string | undefined;
+  const amount = Number(read.amount ?? 1);
+  switch (key) {
+    case "lorcana.move.playCard":
+    case "lorcana.move.playCard.fromDiscard":
+    case "lorcana.move.playCard.shift":
+    case "lorcana.move.playCard.sing":
+      return [{ kind: "play", seat, cardId: card("cardId") }];
+    case "lorcana.card.inked":
+    case "lorcana.outcome.cardInked":
+    case "lorcana.outcome.cardInkedExerted":
+      return [{ kind: "resource", seat }];
+    case "lorcana.ability.activated":
+    case "lorcana.ability.activated.named":
+    case "lorcana.ability.activated.discardCost":
+    case "lorcana.ability.activated.named.discardCost":
+      return [{ kind: "ability", seat, cardId: card("cardId") }];
+    case "lorcana.move.quest":
+    case "lorcana.move.questWithAll":
+      return [{ kind: "score", seat, amount: Number(read.loreGained) }];
+    case "lorcana.outcome.loreGained":
+    case "lorcana.outcome.locationLoreGained":
+      return [{ kind: "score", seat, amount }];
+    case "lorcana.outcome.loreLost":
+      return [{ kind: "damage", seat, amount }];
+    case "lorcana.move.challenge":
+      return [{ kind: "attack", seat, cardId: card("attackerId") }];
+    case "lorcana.outcome.combatDamage":
+      return [
+        { kind: "damage", cardId: card("defenderId"), amount: Number(read.attackerDamage) },
+        { kind: "damage", cardId: card("attackerId"), amount: Number(read.defenderDamage) },
+      ].filter((cue): cue is Omit<Cue, "id"> => cue.amount > 0);
+    case "lorcana.outcome.entryDamage":
+    case "lorcana.outcome.effectDamage":
+    case "lorcana.outcome.damagePut":
+    case "lorcana.outcome.damageMoved":
+      return [{ kind: "damage", cardId: card("targetId"), amount }];
+    case "lorcana.outcome.damageRemoved":
+      return [{ kind: "heal", cardId: card("targetId"), amount }];
+    case "lorcana.outcome.cardBanished":
+      return [{ kind: "destroy", cardId: card("cardId") }];
+    case "lorcana.outcome.cardsDrawn":
+      return [{ kind: "draw", seat, amount }];
+    case "lorcana.private.cardsDrawn.detail":
+      return [{ kind: "draw", seat, amount: (read.cardIds as string[]).length }];
+    case "lorcana.outcome.cardsDiscarded.detail":
+      return [{ kind: "discard", seat }];
+    default:
+      return [];
+  }
+}
+
 /** The engine's move log for `seat`: the public lines, and the private ones the engine addresses to `seat`. */
-function logLines(session: LorcanaSession, seat: Seat): LogLine[] {
+function narrative(session: LorcanaSession, seat: Seat): { log: LogLine[]; cues: Cue[] } {
   const named = (value: unknown): unknown => {
     if (Array.isArray(value)) return value.map(named);
     if (typeof value !== "string") return value;
@@ -214,13 +288,15 @@ function logLines(session: LorcanaSession, seat: Seat): LogLine[] {
     }
   }
   const first = Math.max(0, shown.length - LOG_LIMIT);
-  return shown.slice(first).map(({ turn, mover, message }, i) => {
+  const latest = shown.slice(first);
+  const log = latest.map(({ turn, mover, message }, i) => {
     const values = Object.fromEntries(Object.entries(message.values).map(([key, value]) => [key, named(value)]));
     const text = renderLorcanaLogTemplate(message.key, values as never, "en");
     const about = SEATS.find((each) => text.startsWith(`{${each}}`));
     // Most of the engine's sentences leave out who moved.
     return { id: first + i, turn, seat: about ?? mover, text: about ? text : `{${mover}}: ${text}` };
   });
+  return { log, cues: latest.flatMap(({ mover, message }, i) => cuesOf(message, mover).map((cue) => ({ id: first + i, ...cue }))).slice(-CUE_LIMIT) };
 }
 
 /** Everything `seat` may see and do now. */
@@ -284,6 +360,6 @@ export function seatView(session: LorcanaSession, seat: Seat): SeatView {
     pendingSourceIds: board.bagEffects
       .filter((effect) => effect.chooserId === seat && effect.sourceId)
       .map((effect) => effect.sourceId!),
-    log: logLines(session, seat),
+    ...narrative(session, seat),
   };
 }

@@ -90,6 +90,7 @@ export function SwuCard({
         onMouseEnter={() => inspect?.(card)}
         onFocus={() => inspect?.(card)}
         aria-label={label}
+        data-card-id={card.uuid}
         data-lens-name={card.name}
         data-lens-text={rules}
         aria-description={rules || undefined}
