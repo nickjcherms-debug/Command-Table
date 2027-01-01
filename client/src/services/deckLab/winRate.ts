@@ -13,27 +13,45 @@ export function wilsonInterval(wins: number, games: number): [number, number] | 
   return [Math.max(0, (centre - margin) / scale), Math.min(1, (centre + margin) / scale)];
 }
 
+/** Above this share of left-out games, the games that remain say too little to show a win rate. */
+const MAX_WITHHELD_SHARE = 0.1;
+
 export interface PodSummary {
   played: number;
-  /** Games with a winner; capped games and draws are left out. */
-  finished: number;
-  /** Games won by seat 0, the deck under test. */
+  /** Games with a winner that reached no unsupported card: the only ones a rate is built from. */
+  counted: number;
+  /** Counted games won by seat 0, the deck under test. */
   wins: number;
+  /** Games left out because a card reached an effect the engine can't perform. */
+  withheld: number;
+  /** Cards that caused a game to be left out, most often first. */
+  withheldCards: string[];
+  /** Draws and games stopped at the action cap. */
   noResult: number;
-  /** Mean length of finished games, or null before one finishes. */
-  averageTurns: number | null;
+  /** Mean rounds of counted games, or null before one counts. */
+  averageRounds: number | null;
+  /** Null before a game counts, and when too many games were left out. */
   range: [number, number] | null;
+  tooManyWithheld: boolean;
 }
 
 export function summarizePodGames(games: readonly PodGame[]): PodSummary {
-  const finished = games.filter((game) => game.winner !== null);
-  const wins = finished.filter((game) => game.winner === 0).length;
+  const supported = games.filter((game) => game.unsupported_cards.length === 0);
+  const counted = supported.filter((game) => game.winner !== null);
+  const wins = counted.filter((game) => game.winner === 0).length;
+  const withheld = games.length - supported.length;
+  const tooManyWithheld = withheld > games.length * MAX_WITHHELD_SHARE;
+  const timesSeen = new Map<string, number>();
+  for (const name of games.flatMap((game) => game.unsupported_cards)) timesSeen.set(name, (timesSeen.get(name) ?? 0) + 1);
   return {
     played: games.length,
-    finished: finished.length,
+    counted: counted.length,
     wins,
-    noResult: games.length - finished.length,
-    averageTurns: finished.length ? finished.reduce((sum, game) => sum + game.turns, 0) / finished.length : null,
-    range: wilsonInterval(wins, finished.length),
+    withheld,
+    withheldCards: [...timesSeen].sort((a, b) => b[1] - a[1]).map(([name]) => name),
+    noResult: supported.length - counted.length,
+    averageRounds: counted.length ? counted.reduce((sum, game) => sum + game.rounds, 0) / counted.length : null,
+    range: tooManyWithheld ? null : wilsonInterval(wins, counted.length),
+    tooManyWithheld,
   };
 }

@@ -1,7 +1,11 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import type { ComponentProps } from "react";
 
-import { ColorSourcesPanel, GoldfishPanel, WinRatePanel } from "../DeckLabPanels";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import type { DeckCompatibilityResult, UnsupportedCard } from "../../../services/deckCompatibility";
+import type { PodGame } from "../../../types/deckLab";
+import { CardSupportPanel, ColorSourcesPanel, GoldfishPanel, WinRatePanel } from "../DeckLabPanels";
 
 afterEach(cleanup);
 
@@ -46,21 +50,55 @@ describe("GoldfishPanel", () => {
   });
 });
 
+const game = (winner: number | null, rounds: number, unsupported_cards: string[] = []): PodGame => ({ winner, turns: rounds * 4, rounds, unsupported_cards });
+
+function renderWinRate(games: PodGame[], props: Partial<ComponentProps<typeof WinRatePanel>> = {}) {
+  const onRun = vi.fn();
+  render(
+    <WinRatePanel games={games} opponents={["Atraxa", "Krenko", "Talrand"]} state="idle" msLeft={null} onRun={onRun} onStop={() => {}} onReset={() => {}} {...props} />,
+  );
+  return { onRun };
+}
+
 describe("WinRatePanel", () => {
-  it("summarises finished games", () => {
-    render(
-      <WinRatePanel
-        games={[
-          { winner: 0, turns: 9 },
-          { winner: 1, turns: 11 },
-          { winner: null, turns: 40 },
-        ]}
-        state="idle"
-        onRun={() => {}}
-        onStop={() => {}}
-      />,
-    );
+  it("summarises finished games in rounds and offers 10, 50 and 100 more", () => {
+    const { onRun } = renderWinRate([game(0, 9), game(1, 11), game(null, 40)]);
     expect(screen.getByText("1 / 2")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Play 4 more/ })).toBeEnabled();
+    expect(screen.getByText("10.0")).toBeInTheDocument();
+    expect(screen.getByText(/Atraxa · Krenko · Talrand/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Play 50 more" }));
+    expect(onRun).toHaveBeenCalledWith(50);
+  });
+
+  it("shows no win count when too many games were left out, and names the cards", () => {
+    renderWinRate([game(0, 9), game(0, 8, ["Odd Card"])]);
+    expect(screen.queryByText("1 / 1")).not.toBeInTheDocument();
+    expect(screen.getByText(/Too many games were left out.*Odd Card/)).toBeInTheDocument();
+  });
+
+  it("only offers to stop while games are running, with the time left", () => {
+    renderWinRate([game(0, 9)], { state: "playing", msLeft: 125_000 });
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(screen.getByRole("status")).toHaveTextContent("About 2 min left");
+  });
+});
+
+describe("CardSupportPanel", () => {
+  const support = (unsupported_cards: UnsupportedCard[]) =>
+    ({ unknown_cards: [], coverage: { total_unique: 80, supported_unique: 80 - unsupported_cards.length, unsupported_cards } }) as unknown as DeckCompatibilityResult;
+
+  it("lists each unsupported card with the clause that fails", () => {
+    render(<CardSupportPanel failed={false} support={support([{ name: "Odd Card", gaps: [], gap_details: [{ handler: "Effect:odd", source_text: "Do something odd." }] }])} />);
+    expect(screen.getByText(/79 of 80 different cards/)).toBeInTheDocument();
+    const list = screen.getByRole("list", { name: "Cards with unsupported effects" });
+    expect(list).toHaveTextContent("Odd Card");
+    expect(list).toHaveTextContent("Do something odd.");
+  });
+
+  it("says when every card is supported, and when the check failed", () => {
+    const { rerender } = render(<CardSupportPanel failed={false} support={support([])} />);
+    expect(screen.getByText("All 80 different cards are supported.")).toBeInTheDocument();
+    rerender(<CardSupportPanel failed support={null} />);
+    expect(screen.getByText(/isn't available/)).toBeInTheDocument();
   });
 });

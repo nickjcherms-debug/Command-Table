@@ -35,7 +35,17 @@ export interface Goldfish {
 export interface PodGame {
   /** The winning seat (0 is the deck under test), or null for a draw or a capped game. */
   winner: number | null;
+  /** Turns taken by all players together. */
   turns: number;
+  /** Times round the table. */
+  rounds: number;
+  /** Cards that reached an effect the engine can't perform; such a game doesn't count. */
+  unsupported_cards: string[];
+}
+
+/** A played game and the seed that replays it against the same four decks. */
+export interface PodBatchGame extends PodGame {
+  seed: number;
 }
 
 const isWubrg = (value: unknown): value is Wubrg =>
@@ -65,7 +75,14 @@ export function isGoldfish(value: unknown): value is Goldfish {
 
 export function isPodGame(value: unknown): value is PodGame {
   const v = value as PodGame | null;
-  return !!v && (v.winner === null || Number.isInteger(v.winner)) && Number.isInteger(v.turns);
+  return (
+    !!v &&
+    (v.winner === null || Number.isInteger(v.winner)) &&
+    Number.isInteger(v.turns) &&
+    Number.isInteger(v.rounds) &&
+    Array.isArray(v.unsupported_cards) &&
+    v.unsupported_cards.every((name) => typeof name === "string")
+  );
 }
 
 /** One AI pod game: every seat is an AI, seat 0 plays the deck under test. */

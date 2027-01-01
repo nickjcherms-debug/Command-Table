@@ -13,6 +13,8 @@ interface DeckActionsMenuProps {
   onAssignFolder: (folderId: string | null) => void;
   /** Create a new folder and move this deck into it (parent prompts for a name). */
   onNewFolder: () => void;
+  /** Opens the saved deck in the Deck Lab; the item is hidden without it. */
+  onOpenLab?: () => void;
   /** Present only for a deck linked to its Archidekt/Moxfield source. */
   onRefreshFromSource?: () => void;
 }
@@ -28,6 +30,7 @@ export function DeckActionsMenu({
   onToggleStar,
   onAssignFolder,
   onNewFolder,
+  onOpenLab,
   onRefreshFromSource,
 }: DeckActionsMenuProps) {
   const { t } = useTranslation("menu");
@@ -51,6 +54,19 @@ export function DeckActionsMenu({
             <StarIcon filled={starred} />
             {starred ? t("deckTile.unstar") : t("deckTile.star")}
           </button>
+          {onOpenLab && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={runAndClose(close, onOpenLab)}
+              className={popoverMenuItemClass}
+            >
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" className="h-3.5 w-3.5 text-slate-400">
+                <path d="M2 13.25a.75.75 0 0 0 .75.75h10.5a.75.75 0 0 0 0-1.5H12V3.75a.75.75 0 0 0-1.5 0v8.75h-1.75V6.75a.75.75 0 0 0-1.5 0v5.75H5.5V9.75a.75.75 0 0 0-1.5 0v2.75H2.75a.75.75 0 0 0-.75.75Z" />
+              </svg>
+              {t("deckTile.openLab")}
+            </button>
+          )}
           {onRefreshFromSource && (
             <button
               type="button"

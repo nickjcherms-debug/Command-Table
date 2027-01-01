@@ -7,7 +7,7 @@
 //! cost demands, and the pod game is [`crate::duel_suite`]'s measurement-mode
 //! `drive_game` loop widened to a Commander table.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 use engine::analysis::deck_signals::mana_ramp::is_mana_dork_parts;
 use engine::analysis::deck_signals::resolve_bracket_sections;
@@ -285,11 +285,18 @@ fn play_goldfish_game(
 }
 
 /// The outcome of one AI pod game.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct PodGame {
     /// The winning seat, or `None` for a draw or a game stopped at the action cap.
     pub winner: Option<u8>,
+    /// Turns taken by all seats together.
     pub turns: u32,
+    /// Turns taken by the seat that took the most: the table's round count,
+    /// which stays right after a player leaves the game.
+    pub rounds: u32,
+    /// Cards that reached an effect the engine cannot perform, sorted by name.
+    /// A game that lists any is not evidence about the deck.
+    pub unsupported_cards: Vec<String>,
 }
 
 /// Plays one Commander game with every seat driven by the AI, from `payload`'s
@@ -347,7 +354,32 @@ pub fn play_ai_pod_game(
     PodGame {
         winner,
         turns: state.turn_number,
+        rounds: rounds_played(&state),
+        unsupported_cards: unsupported_cards_reached(db, &state),
     }
+}
+
+fn rounds_played(state: &GameState) -> u32 {
+    state
+        .players
+        .iter()
+        .map(|player| player.turns_taken)
+        .max()
+        .unwrap_or(0)
+}
+
+/// Names for the engine's runtime record of unsupported behaviour. An entry the
+/// database cannot name (a token is recorded by name already) passes through.
+fn unsupported_cards_reached(db: Option<&CardDatabase>, state: &GameState) -> Vec<String> {
+    let names: BTreeSet<String> = state
+        .unimplemented_oracle_ids
+        .iter()
+        .map(|id| {
+            db.and_then(|db| db.get_face_by_oracle_id(id))
+                .map_or_else(|| id.clone(), |face| face.name.clone())
+        })
+        .collect();
+    names.into_iter().collect()
 }
 
 #[cfg(test)]
@@ -448,6 +480,32 @@ mod tests {
         assert_eq!(result.commander_mana_value, 2);
         assert_eq!(result.unknown, vec!["Not A Real Card".to_string()]);
         assert_eq!(result.rates.commander_by_turn.len(), GOLDFISH_TURNS);
+    }
+
+    #[test]
+    fn rounds_are_the_most_turns_any_seat_took() {
+        let mut state = GameState::new(FormatConfig::commander(), 4, 1);
+        for (player, turns) in state.players.iter_mut().zip([6, 6, 2, 5]) {
+            player.turns_taken = turns;
+        }
+        assert_eq!(rounds_played(&state), 6);
+    }
+
+    #[test]
+    fn unsupported_cards_are_named_once_and_unknown_ids_pass_through() {
+        let db = shared_integration_card_db();
+        let bolt = db.get_face_by_name("Lightning Bolt").expect("fixture card");
+        let id = bolt.scryfall_oracle_id.clone().expect("oracle id");
+        let mut state = GameState::new(FormatConfig::commander(), 4, 1);
+        assert!(unsupported_cards_reached(Some(db), &state).is_empty());
+        state.unimplemented_oracle_ids.insert(id);
+        state
+            .unimplemented_oracle_ids
+            .insert("Goblin Token".to_string());
+        assert_eq!(
+            unsupported_cards_reached(Some(db), &state),
+            ["Goblin Token", "Lightning Bolt"]
+        );
     }
 
     #[test]

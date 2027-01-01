@@ -580,6 +580,7 @@ interface SavedDeckTileProps {
   compatibility: DeckCompatibilityResult | undefined;
   onTileClick: (deckName: string) => void;
   onEditDeck?: (deckName: string) => void;
+  onOpenLab?: (deckName: string) => void;
   onDeleteDeck: (deckName: string) => void;
   preconCandidate?: DeckCatalogCandidate;
   /** Non-precon catalog candidate — provides deck + format data for bracket chip. */
@@ -609,6 +610,7 @@ const SavedDeckTile = memo(function SavedDeckTile({
   compatibility,
   onTileClick,
   onEditDeck,
+  onOpenLab,
   onDeleteDeck,
   preconCandidate,
   catalogCandidate,
@@ -649,6 +651,7 @@ const SavedDeckTile = memo(function SavedDeckTile({
         onToggleStar={() => onToggleStar(deckName)}
         onAssignFolder={(folderId) => onAssignFolder(deckName, folderId)}
         onNewFolder={() => onNewFolder(deckName)}
+        onOpenLab={onOpenLab && (() => onOpenLab(deckName))}
         onRefreshFromSource={deckSourceUrl(deckName) ? () => void refreshLinkedDeck(deckName) : undefined}
       />
     ) : undefined;
@@ -740,6 +743,7 @@ interface MyDecksProps {
   confirmAction?: ReactNode;
   onCreateDeck?: () => void;
   onEditDeck?: (deckName: string) => void;
+  onOpenLab?: (deckName: string) => void;
   randomSelectionMode?: "resolveImmediately" | "defer";
   /** When true, render without the MenuPanel wrapper and header (for embedding). */
   bare?: boolean;
@@ -785,6 +789,7 @@ export function MyDecks({
   confirmAction,
   onCreateDeck,
   onEditDeck,
+  onOpenLab,
   randomSelectionMode = "resolveImmediately",
   bare = false,
   onActiveDeckCompatChange,
@@ -1946,6 +1951,7 @@ export function MyDecks({
           compatibility={compatibilities[deckName]}
           onTileClick={picked ? togglePicked : handleTileClick}
           onEditDeck={onEditDeck}
+          onOpenLab={onOpenLab}
           onDeleteDeck={handleDeleteDeck}
           picked={picked ? picked.has(deckName) : undefined}
           preconCandidate={legalPreconByName.get(deckName)}
@@ -1968,6 +1974,7 @@ export function MyDecks({
       compatibilities,
       handleTileClick,
       onEditDeck,
+      onOpenLab,
       handleDeleteDeck,
       legalPreconByName,
       deckCandidatesByName,

@@ -32,6 +32,7 @@ use crate::types::card::CardFace;
 use crate::types::card_type::CoreType;
 
 pub mod ability_chain;
+pub mod card_access;
 pub mod control;
 pub mod free_interaction;
 pub mod mana_ramp;
@@ -60,7 +61,13 @@ pub enum DeckSignalKind {
     Counterspells,
     SpotRemoval,
     Sweepers,
+    /// One-time draw. The wire name predates the split from `RepeatableDraw`.
     CardAdvantage,
+    RepeatableDraw,
+    PlayFromExile,
+    Tutors,
+    /// Tutors that put the found card into the graveyard. Disjoint from `Tutors`.
+    GraveyardTutors,
     FreeInteraction,
     ManaProducers,
     LandFetch,
@@ -249,7 +256,11 @@ pub fn deck_signals(deck: &PlayerDeckList, db: &CardDatabase) -> Option<DeckSign
                 DeckSignalKind::Counterspells => control.counterspell_count,
                 DeckSignalKind::SpotRemoval => control.spot_removal_count,
                 DeckSignalKind::Sweepers => control.sweeper_count,
-                DeckSignalKind::CardAdvantage => control.card_draw_count,
+                DeckSignalKind::CardAdvantage
+                | DeckSignalKind::RepeatableDraw
+                | DeckSignalKind::PlayFromExile
+                | DeckSignalKind::Tutors
+                | DeckSignalKind::GraveyardTutors => matching_copies(&resolved.cards, kind),
                 DeckSignalKind::FreeInteraction => free_interaction_count,
                 DeckSignalKind::ManaProducers => ramp.dork_count,
                 DeckSignalKind::LandFetch => ramp.land_fetch_count,
@@ -290,6 +301,15 @@ pub fn deck_signals(deck: &PlayerDeckList, db: &CardDatabase) -> Option<DeckSign
     })
 }
 
+/// Copies of the cards that match `kind`, so a count and its contributor list
+/// come from one predicate.
+fn matching_copies(cards: &[DeckCard<'_>], kind: DeckSignalKind) -> u32 {
+    cards
+        .iter()
+        .filter(|card| card_matches_kind(card, kind))
+        .fold(0_u32, |total, card| total.saturating_add(card.count))
+}
+
 fn card_matches_kind(card: &DeckCard<'_>, kind: DeckSignalKind) -> bool {
     let face = card.face;
     match kind {
@@ -299,9 +319,14 @@ fn card_matches_kind(card: &DeckCard<'_>, kind: DeckSignalKind) -> bool {
                 && control::is_spot_removal_parts(&face.abilities)
         }
         DeckSignalKind::Sweepers => control::is_sweeper_parts(&face.abilities),
-        DeckSignalKind::CardAdvantage => {
-            !face.card_type.core_types.contains(&CoreType::Land)
-                && control::is_card_draw_parts(&face.abilities)
+        DeckSignalKind::CardAdvantage => card_access::is_one_time_draw(face),
+        DeckSignalKind::RepeatableDraw => card_access::is_repeatable_draw(face),
+        DeckSignalKind::PlayFromExile => card_access::is_play_from_exile(face),
+        DeckSignalKind::Tutors => {
+            card_access::tutor_destination(face) == Some(card_access::TutorDestination::Elsewhere)
+        }
+        DeckSignalKind::GraveyardTutors => {
+            card_access::tutor_destination(face) == Some(card_access::TutorDestination::Graveyard)
         }
         DeckSignalKind::FreeInteraction => {
             unreachable!("free-interaction contributors come from its single authority")

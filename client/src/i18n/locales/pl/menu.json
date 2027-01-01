@@ -241,6 +241,7 @@
     "importSelected": "Importuj {{count}} wybranych"
   },
   "deckTile": {
+    "openLab": "Otwórz w Laboratorium",
     "feedBadge": "Kanał",
     "edit": "Edytuj {{name}}",
     "delete": "Usuń",

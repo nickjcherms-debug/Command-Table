@@ -119,6 +119,7 @@ export function MyDecksPage() {
           onEditDeck={(name) =>
             navigate(`/deck-builder?deck=${encodeURIComponent(name)}&returnTo=%2Fmy-decks`)
           }
+          onOpenLab={(name) => navigate(`/deck-lab?deck=${encodeURIComponent(name)}`)}
           importLink={linkDialog && {
             id: linkDialog.id,
             text: linkDialog.link.text,

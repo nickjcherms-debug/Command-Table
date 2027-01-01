@@ -30,7 +30,7 @@
 
 use crate::analysis::deck_signals::ability_chain::collect_chain_effects;
 use crate::analysis::deck_signals::DeckCard;
-use crate::types::ability::{AbilityDefinition, AbilityKind, Effect, QuantityExpr};
+use crate::types::ability::{AbilityDefinition, AbilityKind, Effect, QuantityExpr, TargetFilter};
 use crate::types::card::CardFace;
 use crate::types::card_type::CoreType;
 use crate::types::zones::Zone;
@@ -155,7 +155,9 @@ pub fn is_sweeper_parts(abilities: &[AbilityDefinition]) -> bool {
 /// Spot removal is a spell (`AbilityKind::Spell`) whose effect chain contains:
 /// - `Effect::Destroy { .. }` — CR 701.8
 /// - `Effect::Bounce { destination: None | Some(Hand) }` — return to hand
-/// - `Effect::ChangeZone { destination: Exile | Graveyard, .. }` — CR 701.13
+/// - `Effect::ChangeZone { destination: Exile | Graveyard, .. }` — CR 701.13,
+///   only when it takes another permanent off the battlefield. Entomb (library
+///   to graveyard), graveyard exile and a spell exiling itself are not removal.
 /// - `Effect::DealDamage { .. }` — direct damage removal (CR 120.3)
 ///
 /// Must NOT already be classified as a sweeper (callers enforce mutual exclusivity).
@@ -177,8 +179,17 @@ fn is_spot_removal_effect(e: &&Effect) -> bool {
             // Bounce to library or other zones is a different effect.
             matches!(destination, None | Some(Zone::Hand))
         }
-        Effect::ChangeZone { destination, .. } => {
+        Effect::ChangeZone {
+            origin,
+            destination,
+            target,
+            ..
+        } => {
+            // An unstated origin is the battlefield unless the target names a zone.
+            let from = origin.or_else(|| target.extract_in_zone());
             matches!(destination, Zone::Exile | Zone::Graveyard)
+                && matches!(from, None | Some(Zone::Battlefield))
+                && !matches!(target, TargetFilter::SelfRef)
         }
         Effect::DealDamage { .. } => true,
         _ => false,
@@ -222,7 +233,6 @@ mod tests {
     use crate::game::deck_loading::DeckEntry;
     use crate::types::ability::{
         AbilityDefinition, AbilityKind, BounceSelection, DigSource, Effect, QuantityExpr,
-        TargetFilter,
     };
     use crate::types::card::CardFace;
     use crate::types::card_type::{CardType, CoreType};

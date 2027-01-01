@@ -241,6 +241,7 @@
     "importSelected": "Import {{count}} selected"
   },
   "deckTile": {
+    "openLab": "Open in Deck Lab",
     "feedBadge": "Feed",
     "edit": "Edit {{name}}",
     "delete": "Delete",
