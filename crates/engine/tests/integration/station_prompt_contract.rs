@@ -11,6 +11,7 @@
 //!   stations permanents as though its power were 2 greater.\nExhaust — {1}{W}:
 //!   Seek a Spacecraft card."
 //! - Grizzly Bears: a vanilla 2/2.
+//! - "Hollow Husk" (-3/1) is synthetic: no printed creature has negative printed power; it stands in for a creature shrunk below 0 power by a -N/-0 effect, the case the ruling "If the tapped creature has negative power, no charge counters are put onto or removed from the permanent with station." (R-b) covers.
 
 use std::collections::HashMap;
 
@@ -18,6 +19,7 @@ use engine::database::card_db::CardDatabase;
 use engine::game::engine::EngineError;
 use engine::game::object_reads::Reader;
 use engine::game::scenario::{GameRunner, GameScenario, P0};
+use engine::game::scenario_db::GameScenarioDbExt;
 use engine::types::ability::KeywordAction;
 use engine::types::actions::GameAction;
 use engine::types::counter::CounterType;
