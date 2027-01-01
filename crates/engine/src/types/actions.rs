@@ -435,13 +435,20 @@ pub enum GameAction {
         creature_ids: Vec<ObjectId>,
     },
     /// CR 702.184a: Activate a Spacecraft's station ability.
-    /// During Priority: creature_id is None (triggers state transition to
-    /// `WaitingFor::StationTarget`). During StationTarget: creature_id is
-    /// `Some(id)` — the single creature being tapped to station.
+    /// During Priority: `creature_ids` is empty (opens `WaitingFor::StationTarget`).
+    /// During StationTarget: `creature_ids` lists the chosen creatures in proposal
+    /// order (CR 733.2a); the first is tapped for this activation. The prompt's
+    /// `max_selected` bounds the list. A list longer than one proposes the rest
+    /// as a Station queue (`GameState::station_queue`), one activation each.
     ActivateStation {
         spacecraft_id: ObjectId,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        creature_id: Option<ObjectId>,
+        #[serde(
+            default,
+            alias = "creature_id",
+            deserialize_with = "deserialize_station_creature_ids",
+            skip_serializing_if = "Vec::is_empty"
+        )]
+        creature_ids: Vec<ObjectId>,
     },
     /// CR 702.171a: Saddle a Mount by tapping creatures with total power >= N.
     /// During Priority: creature_ids is empty (triggers state transition to
@@ -845,6 +852,10 @@ pub enum GameAction {
     },
     /// Cancel any active auto-pass for the acting player.
     CancelAutoPass,
+    /// CR 733.2a + CR 733.1a: withdraw the acting player's Station queue
+    /// (`GameState::station_queue`). Legal in every `WaitingFor`; only the
+    /// queue's owner or the owner's authorized submitter may use it.
+    CancelStationQueue,
     /// Replace the acting player's phase-stop preference list. Phase stops
     /// interrupt an `UntilTurnBoundary` auto-pass session and prevent the engine
     /// from auto-submitting empty blocker declarations during the named phases.
@@ -1993,6 +2004,75 @@ fn default_one() -> u32 {
     1
 }
 
+/// Decode `GameAction::ActivateStation::creature_ids`.
+///
+/// Legacy saves and clients wrote `creature_id` as null or one id; the current
+/// wire writes `creature_ids`. Both keys present is refused by serde as a
+/// duplicate field. Integers may arrive as `f64` through `serde-wasm-bindgen`,
+/// so an integral, finite, non-negative number below 2^53 is accepted as an id.
+fn deserialize_station_creature_ids<'de, D>(deserializer: D) -> Result<Vec<ObjectId>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    struct StationCreatureIds;
+
+    impl<'de> serde::de::Visitor<'de> for StationCreatureIds {
+        type Value = Vec<ObjectId>;
+
+        fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            f.write_str("null, one object id, or a list of object ids")
+        }
+
+        fn visit_unit<E: serde::de::Error>(self) -> Result<Self::Value, E> {
+            Ok(Vec::new())
+        }
+
+        fn visit_none<E: serde::de::Error>(self) -> Result<Self::Value, E> {
+            Ok(Vec::new())
+        }
+
+        fn visit_some<D2>(self, deserializer: D2) -> Result<Self::Value, D2::Error>
+        where
+            D2: serde::Deserializer<'de>,
+        {
+            deserializer.deserialize_any(self)
+        }
+
+        fn visit_u64<E: serde::de::Error>(self, v: u64) -> Result<Self::Value, E> {
+            Ok(vec![ObjectId(v)])
+        }
+
+        fn visit_i64<E: serde::de::Error>(self, v: i64) -> Result<Self::Value, E> {
+            u64::try_from(v)
+                .map(|id| vec![ObjectId(id)])
+                .map_err(|_| E::custom("an object id cannot be negative"))
+        }
+
+        fn visit_f64<E: serde::de::Error>(self, v: f64) -> Result<Self::Value, E> {
+            const MAX_EXACT_INTEGER: f64 = 9_007_199_254_740_992.0; // 2^53
+            if !v.is_finite() || v < 0.0 || v.fract() != 0.0 || v >= MAX_EXACT_INTEGER {
+                return Err(E::custom(
+                    "an object id must be a finite, non-negative integer",
+                ));
+            }
+            Ok(vec![ObjectId(v as u64)])
+        }
+
+        fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
+        where
+            A: serde::de::SeqAccess<'de>,
+        {
+            let mut ids = Vec::new();
+            while let Some(id) = seq.next_element::<ObjectId>()? {
+                ids.push(id);
+            }
+            Ok(ids)
+        }
+    }
+
+    deserializer.deserialize_any(StationCreatureIds)
+}
+
 /// One object an action names, as [`ObjectRefs::for_each_object_ref_mut`] yields it.
 pub(crate) enum ObjectRefMut<'a> {
     /// The incarnation pinned for the named object, yielded before that object's `Id`.
@@ -2179,10 +2259,10 @@ impl ObjectRefs for GameAction {
             }
             Self::ActivateStation {
                 spacecraft_id,
-                creature_id,
+                creature_ids,
             } => {
                 spacecraft_id.for_each_object_ref_mut(f);
-                creature_id.for_each_object_ref_mut(f);
+                creature_ids.for_each_object_ref_mut(f);
             }
             Self::SaddleMount {
                 mount_id,
@@ -2376,6 +2456,7 @@ impl ObjectRefs for GameAction {
             | Self::ChooseBattleProtector { protector: _ }
             | Self::SetAutoPass { mode: _ }
             | Self::CancelAutoPass
+            | Self::CancelStationQueue
             | Self::SetPhaseStops { stops: _ }
             | Self::SetPriorityPassingMode {
                 mode: _,
@@ -3009,6 +3090,7 @@ impl GameAction {
         matches!(
             self,
             GameAction::CancelAutoPass
+                | GameAction::CancelStationQueue
                 | GameAction::SetPhaseStops { .. }
                 | GameAction::SetPriorityPassingMode { .. }
                 | GameAction::SetPriorityYield { .. }
@@ -3046,6 +3128,20 @@ impl GameAction {
                     | GameAction::RevokeDebugPermission { .. }
                     | GameAction::UnAction { .. }
             )
+    }
+
+    /// CR 117.3d: the action passes priority, or consents to passes the engine
+    /// makes for the player; CR 733.2c: such an action is not a different game
+    /// choice from a proposed pass.
+    pub fn is_pass_intent(&self) -> bool {
+        matches!(
+            self,
+            GameAction::PassPriority
+                | GameAction::BeginResolveAll { .. }
+                | GameAction::SetAutoPass { .. }
+                | GameAction::RespondResolveAllConsent { .. }
+                | GameAction::RevokeResolveAllConsent { .. }
+        )
     }
 
     /// Issue #4878: allocation-free total order over `GameAction`, used for
@@ -3238,6 +3334,7 @@ impl GameAction {
             | GameAction::ChooseBattleProtector { .. }
             | GameAction::SetAutoPass { .. }
             | GameAction::CancelAutoPass
+            | GameAction::CancelStationQueue
             | GameAction::SetPhaseStops { .. }
             | GameAction::SetPriorityPassingMode { .. }
             | GameAction::SetPriorityYield { .. }
@@ -3329,6 +3426,59 @@ mod tests {
         assert!(json.get("data").is_none());
     }
 
+    /// CR 117.3d: `is_pass_intent` is exactly the set the legacy pass latch
+    /// treated as acknowledging a pass, so extracting it changed nothing.
+    #[test]
+    fn pass_intent_is_the_latch_set() {
+        let passes = [
+            GameAction::PassPriority,
+            GameAction::BeginResolveAll {
+                max_resolutions: 1,
+                scope: ResolveAllScope::Own,
+            },
+            GameAction::SetAutoPass {
+                mode: AutoPassRequest::UntilStackEmpty,
+            },
+            GameAction::RespondResolveAllConsent {
+                epoch: 0,
+                decision: ResolveAllConsentDecision::Grant,
+            },
+            GameAction::RevokeResolveAllConsent {
+                epoch: 0,
+                representative: PlayerId(0),
+            },
+        ];
+        for action in &passes {
+            assert!(action.is_pass_intent(), "{action:?} is a pass intent");
+        }
+        let others = [
+            GameAction::CancelAutoPass,
+            GameAction::CancelStationQueue,
+            GameAction::SetPhaseStops { stops: vec![] },
+            GameAction::ActivateStation {
+                spacecraft_id: ObjectId(1),
+                creature_ids: vec![],
+            },
+            GameAction::Concede {
+                player_id: PlayerId(0),
+            },
+        ];
+        for action in &others {
+            assert!(!action.is_pass_intent(), "{action:?} is not a pass intent");
+        }
+    }
+
+    /// `CancelStationQueue` travels as a bare tagged unit variant.
+    #[test]
+    fn cancel_station_queue_wire_shape() {
+        let action = GameAction::CancelStationQueue;
+        let json = serde_json::to_value(&action).unwrap();
+        assert_eq!(json, serde_json::json!({ "type": "CancelStationQueue" }));
+        assert_eq!(serde_json::from_value::<GameAction>(json).unwrap(), action);
+        assert!(action.is_actor_scoped_preference());
+        assert!(action.is_submitter_scoped());
+    }
+
     #[test]
     fn companion_declaration_requires_an_explicit_response() {
         let action = GameAction::DeclareCompanion {
@@ -3354,6 +3504,85 @@ mod tests {
         assert_eq!(json["type"], "PlayLand");
         assert_eq!(json["data"]["card_id"], 42);
         assert_eq!(json["data"]["object_id"], 99);
+    }
+
+    /// CR 702.184a: the station answer's wire shape. Legacy payloads named one
+    /// optional `creature_id`; the current wire names an ordered `creature_ids`
+    /// list (CR 733.2a proposal order), and the Priority-window action (no
+    /// creature yet) serializes exactly as it always has.
+    #[test]
+    fn activate_station_reads_legacy_creature_id_and_writes_creature_ids() {
+        let parse = |json: &str| serde_json::from_str::<GameAction>(json);
+        let ids = |json: &str| match parse(json).unwrap() {
+            GameAction::ActivateStation {
+                spacecraft_id,
+                creature_ids,
+            } => {
+                assert_eq!(spacecraft_id, ObjectId(1));
+                creature_ids
+            }
+            other => panic!("expected ActivateStation, got {other:?}"),
+        };
+
+        // Legacy key: one id, null, or absent.
+        assert_eq!(
+            ids(r#"{"type":"ActivateStation","data":{"spacecraft_id":1,"creature_id":2}}"#),
+            vec![ObjectId(2)]
+        );
+        assert_eq!(
+            ids(r#"{"type":"ActivateStation","data":{"spacecraft_id":1,"creature_id":null}}"#),
+            Vec::<ObjectId>::new()
+        );
+        assert_eq!(
+            ids(r#"{"type":"ActivateStation","data":{"spacecraft_id":1}}"#),
+            Vec::<ObjectId>::new()
+        );
+        // An integral float (the shape a JS number may decode through) is an id.
+        assert_eq!(
+            ids(r#"{"type":"ActivateStation","data":{"spacecraft_id":1,"creature_id":2.0}}"#),
+            vec![ObjectId(2)]
+        );
+        // Current key keeps proposal order, including when `data` precedes `type`.
+        assert_eq!(
+            ids(r#"{"type":"ActivateStation","data":{"spacecraft_id":1,"creature_ids":[3,4]}}"#),
+            vec![ObjectId(3), ObjectId(4)]
+        );
+        assert_eq!(
+            ids(r#"{"data":{"spacecraft_id":1,"creature_ids":[4,3]},"type":"ActivateStation"}"#),
+            vec![ObjectId(4), ObjectId(3)]
+        );
+
+        // Malformed ids and both keys together are refused.
+        for bad in [
+            r#"{"type":"ActivateStation","data":{"spacecraft_id":1,"creature_id":-1}}"#,
+            r#"{"type":"ActivateStation","data":{"spacecraft_id":1,"creature_id":"x"}}"#,
+            r#"{"type":"ActivateStation","data":{"spacecraft_id":1,"creature_id":2.5}}"#,
+            r#"{"type":"ActivateStation","data":{"spacecraft_id":1,"creature_id":2,"creature_ids":[3]}}"#,
+        ] {
+            assert!(parse(bad).is_err(), "{bad} should be refused");
+        }
+
+        // The Priority-window action serializes exactly as before (no list key).
+        let opening = GameAction::ActivateStation {
+            spacecraft_id: ObjectId(1),
+            creature_ids: Vec::new(),
+        };
+        assert_eq!(
+            serde_json::to_value(&opening).unwrap(),
+            serde_json::json!({"type":"ActivateStation","data":{"spacecraft_id":1}})
+        );
+        let answer = GameAction::ActivateStation {
+            spacecraft_id: ObjectId(1),
+            creature_ids: vec![ObjectId(2)],
+        };
+        assert_eq!(
+            serde_json::to_value(&answer).unwrap()["data"],
+            serde_json::json!({"spacecraft_id":1,"creature_ids":[2]})
+        );
+        for action in [opening, answer] {
+            let json = serde_json::to_string(&action).unwrap();
+            assert_eq!(serde_json::from_str::<GameAction>(&json).unwrap(), action);
+        }
     }
 
     #[test]
@@ -3579,7 +3808,7 @@ mod tests {
             (
                 GameAction::ActivateStation {
                     spacecraft_id: oid,
-                    creature_id: None,
+                    creature_ids: vec![],
                 },
                 Some(oid),
             ),
@@ -3633,6 +3862,7 @@ mod tests {
                 None,
             ),
             (GameAction::CancelAutoPass, None),
+            (GameAction::CancelStationQueue, None),
             (
                 GameAction::SetPriorityPassingMode {
                     mode: crate::types::game_state::PriorityPassingMode::SkipLowUseWindows,

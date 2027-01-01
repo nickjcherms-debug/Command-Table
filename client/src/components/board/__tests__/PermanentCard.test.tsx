@@ -390,6 +390,7 @@ describe("PermanentCard", () => {
       blockOffer: null,
       combatClickHandler: null,
       selectedCardIds: [],
+      boardChoicePickMode: "single",
       pendingAbilityChoice: null,
     });
     usePreferencesStore.setState({
@@ -2944,8 +2945,55 @@ describe("PermanentCard", () => {
 
     expect(dispatchAction).toHaveBeenCalledWith({
       type: "ActivateStation",
-      data: { spacecraft_id: 9, creature_id: 1 },
+      data: { spacecraft_id: 9, creature_ids: [1] },
     });
+  });
+
+  it("adds Station creatures to the queue instead of submitting when Queue several is on", () => {
+    const gameState: GameState = {
+      ...makeState(),
+      waiting_for: {
+        type: "StationTarget",
+        data: {
+          player: 0,
+          spacecraft_id: 9,
+          eligible_creatures: [1, 2, 3],
+          contributions: [3, 1, 1],
+          max_selected: 2,
+        },
+      },
+    };
+    useGameStore.setState({ gameState, waitingFor: gameState.waiting_for });
+    useUiStore.setState({ boardChoicePickMode: "multi", selectedCardIds: [2] });
+    const { container } = renderPermanent(new Set(), new Set(), new Set([1, 2, 3]));
+    const permanent = container.querySelector('[data-object-id="1"]') as HTMLElement;
+
+    fireEvent.click(permanent);
+
+    // Appended in click order, not submitted.
+    expect(dispatchAction).not.toHaveBeenCalled();
+    expect(useUiStore.getState().selectedCardIds).toEqual([2, 1]);
+
+    // At the engine's max_selected, a further pick is refused.
+    fireEvent.click(permanent);
+    expect(useUiStore.getState().selectedCardIds).toEqual([2]);
+    act(() => {
+      useUiStore.setState({ selectedCardIds: [2, 3] });
+    });
+    fireEvent.click(permanent);
+    expect(useUiStore.getState().selectedCardIds).toEqual([2, 3]);
+    expect(dispatchAction).not.toHaveBeenCalled();
+
+    // The one-click pick still submits at once when max_selected > 1.
+    act(() => {
+      useUiStore.setState({ boardChoicePickMode: "single", selectedCardIds: [] });
+    });
+    fireEvent.click(permanent);
+    expect(dispatchAction).toHaveBeenCalledWith({
+      type: "ActivateStation",
+      data: { spacecraft_id: 9, creature_ids: [1] },
+    });
+    expect(useUiStore.getState().selectedCardIds).toEqual([]);
   });
 
   it("submits an authorized untap decision from the board", () => {

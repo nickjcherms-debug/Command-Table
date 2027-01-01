@@ -702,6 +702,7 @@ fn resolve_choice(
                 | GameAction::ChooseBattleProtector { .. }
                 | GameAction::SetAutoPass { .. }
                 | GameAction::CancelAutoPass
+                | GameAction::CancelStationQueue
                 | GameAction::SetPhaseStops { .. }
                 | GameAction::SetPriorityPassingMode { .. }
                 | GameAction::SetPriorityYield { .. }

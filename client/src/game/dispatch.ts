@@ -687,6 +687,9 @@ function isStandingLocalAction(action: DispatchCommand): boolean {
   return action.type === "SetPhaseStops" || action.type === "SetPriorityPassingMode"
     || action.type === "CancelAutoPass" || action.type === "SetMayTriggerAutoChoice"
     || action.type === "SetReplacementAutoChoice" || action.type === "SetLoopRecordingKey"
+    // CancelStationQueue answers no prompt (the engine accepts it in any WaitingFor),
+    // so a queued Stop survives prompt changes like CancelAutoPass.
+    || action.type === "CancelStationQueue"
     // CR 104.3a: a player can concede the game at any time, so a concession answers no prompt.
     || action.type === "Concede";
 }

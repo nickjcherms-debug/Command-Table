@@ -2062,6 +2062,7 @@ pub(super) fn begin_foreign_library_look_boundary(
         | GameAction::ChooseBattleProtector { .. }
         | GameAction::SetAutoPass { .. }
         | GameAction::CancelAutoPass
+        | GameAction::CancelStationQueue
         | GameAction::SetPhaseStops { .. }
         | GameAction::SetPriorityPassingMode { .. }
         | GameAction::SetPriorityYield { .. }

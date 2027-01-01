@@ -20,6 +20,7 @@ import type {
   ShortcutDecisionSchema,
   ShortcutProposal,
   StackEntry,
+  StationQueue,
   TargetSelectionProgress,
   TargetSelectionSlot,
   WaitingFor,
@@ -84,6 +85,7 @@ type RespondToShortcutWaitingFor = Extract<WaitingFor, { type: "RespondToShortcu
 type CopyRetargetWaitingFor = Extract<WaitingFor, { type: "CopyRetarget" }>;
 type CopyTargetChoiceWaitingFor = Extract<WaitingFor, { type: "CopyTargetChoice" }>;
 type ExploreChoiceWaitingFor = Extract<WaitingFor, { type: "ExploreChoice" }>;
+type StationTargetWaitingFor = Extract<WaitingFor, { type: "StationTarget" }>;
 type PopulateChoiceWaitingFor = Extract<WaitingFor, { type: "PopulateChoice" }>;
 type RetargetChoiceWaitingFor = Extract<WaitingFor, { type: "RetargetChoice" }>;
 type ReturnAsAuraTargetWaitingFor = Extract<WaitingFor, { type: "ReturnAsAuraTarget" }>;
@@ -665,6 +667,14 @@ export const buildExploreChoiceWaitingFor = (
   return exploreChoiceWaitingForFactory.withData(overrides.data ?? {}).build();
 };
 
+export class StationTargetWaitingForFactory extends PlayerWaitingForFactory<StationTargetWaitingFor> {}
+
+export const stationTargetWaitingForFactory =
+  StationTargetWaitingForFactory.define((): StationTargetWaitingFor => ({
+    type: "StationTarget",
+    data: { player: 0, spacecraft_id: 1, eligible_creatures: [], contributions: [], max_selected: 1 },
+  }));
+
 export class PopulateChoiceWaitingForFactory extends PlayerWaitingForFactory<PopulateChoiceWaitingFor> {}
 
 export const populateChoiceWaitingForFactory =
@@ -1066,6 +1076,10 @@ export class WaitingForVariantFactory extends Factory<WaitingFor, WaitingForTran
     return this.variant(exploreChoiceWaitingForFactory.withData(data).build());
   }
 
+  stationTarget(data: Partial<StationTargetWaitingFor["data"]> = {}) {
+    return this.variant(stationTargetWaitingForFactory.withData(data).build());
+  }
+
   populateChoice(data: Partial<PopulateChoiceWaitingFor["data"]> = {}) {
     return this.variant(populateChoiceWaitingForFactory.withData(data).build());
   }
@@ -1448,6 +1462,14 @@ export class GameStateFactory extends Factory<GameState> {
 
   exploreChoice(data: Partial<ExploreChoiceWaitingFor["data"]> = {}) {
     return this.waitingFor(waitingForFactory.exploreChoice(data).build());
+  }
+
+  stationTarget(data: Partial<StationTargetWaitingFor["data"]> = {}) {
+    return this.waitingFor(waitingForFactory.stationTarget(data).build());
+  }
+
+  withStationQueue(queue: StationQueue) {
+    return this.params({ station_queue: queue });
   }
 
   populateChoice(data: Partial<PopulateChoiceWaitingFor["data"]> = {}) {

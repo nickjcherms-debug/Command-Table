@@ -538,7 +538,7 @@ fn station_can_be_countered_by_stack_targeting_effect() {
         &mut state,
         GameAction::ActivateStation {
             spacecraft_id,
-            creature_id: None,
+            creature_ids: vec![],
         },
     )
     .unwrap();
@@ -546,7 +546,7 @@ fn station_can_be_countered_by_stack_targeting_effect() {
         &mut state,
         GameAction::ActivateStation {
             spacecraft_id,
-            creature_id: Some(power5),
+            creature_ids: vec![power5],
         },
     )
     .unwrap();
@@ -666,7 +666,7 @@ fn stationed_trigger_matcher_fires_on_resolution_event_not_announcement() {
         &mut state,
         GameAction::ActivateStation {
             spacecraft_id,
-            creature_id: None,
+            creature_ids: vec![],
         },
     )
     .unwrap();
@@ -674,7 +674,7 @@ fn stationed_trigger_matcher_fires_on_resolution_event_not_announcement() {
         &mut state,
         GameAction::ActivateStation {
             spacecraft_id,
-            creature_id: Some(power5),
+            creature_ids: vec![power5],
         },
     )
     .unwrap();

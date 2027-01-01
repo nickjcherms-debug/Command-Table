@@ -3318,7 +3318,8 @@
       "upToCount_one": "{{action}} up to {{count}} permanent",
       "upToCount_other": "{{action}} up to {{count}} permanents",
       "totalPower": "{{action}}: power {{selected}} / {{required}}",
-      "totalPowerAtMost": "{{action}}: poder {{selected}} / {{max}} o menos"
+      "totalPowerAtMost": "{{action}}: poder {{selected}} / {{max}} o menos",
+      "orderedCharge": "{{action}} en orden ({{selected}}/{{max}}) · carga prevista {{total}}"
     },
     "confirm": "Confirm",
     "confirmCount": "Confirm ({{selected}}/{{count}})",
@@ -3326,7 +3327,21 @@
     "skip": "Skip",
     "groupCount": "{{selected}} / {{count}} selected",
     "groupPower": "Power {{selected}} / {{required}}",
-    "confirmPowerAtMost": "Confirmar ({{selected}}/{{max}} de poder)"
+    "confirmPowerAtMost": "Confirmar ({{selected}}/{{max}} de poder)",
+    "queueSeveral": "Poner varias en cola",
+    "pickOne": "Elegir una",
+    "confirmOrderedCharge": "Confirmar ({{selected}}/{{max}}) · carga prevista {{total}}",
+    "queueOrderLabel": "Orden de activación",
+    "groupCharge": "Carga prevista {{total}}"
+  },
+  "stationQueue": {
+    "region": "Cola de Estación",
+    "titleOwn": "Usando Estación en {{spacecraft}}",
+    "titleOther": "{{player}} está usando Estación en {{spacecraft}}",
+    "nextLabel": "A continuación",
+    "stop": "Detener",
+    "stopLabel": "Detener Estación en {{spacecraft}}",
+    "unknownObject": "Objeto desconocido"
   },
   "planechase": {
     "active": "Active plane",

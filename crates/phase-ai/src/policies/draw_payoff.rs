@@ -305,6 +305,7 @@ fn candidate_draws_structurally(ctx: &PolicyContext<'_>) -> bool {
         | GameAction::ChooseBattleProtector { .. }
         | GameAction::SetAutoPass { .. }
         | GameAction::CancelAutoPass
+        | GameAction::CancelStationQueue
         | GameAction::SetPhaseStops { .. }
         | GameAction::SetPriorityPassingMode { .. }
         | GameAction::SetPriorityYield { .. }

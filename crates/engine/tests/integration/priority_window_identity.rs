@@ -220,7 +220,7 @@ fn reorder_hand_keeps_the_window_but_rotates_ids() {
     assert_eq!(agreed(runner.state(), &[P0, P1]), before + 1);
 }
 
-/// Row 5. Every Preserve action keeps both the window and the interaction ids. All eleven are
+/// Row 5. Every Preserve action keeps both the window and the interaction ids. All twelve are
 /// applied (none is skipped on rejection): the fixture enables the Sandbox so the host may
 /// grant and revoke debug permission, and the Un-action write precedes the tell.
 #[test]
@@ -272,6 +272,7 @@ fn every_preserve_action_keeps_the_window() {
             },
         ),
         ("CancelAutoPass", GameAction::CancelAutoPass),
+        ("CancelStationQueue", GameAction::CancelStationQueue),
         (
             "UnAction::SetEnabled",
             GameAction::UnAction {
@@ -296,7 +297,7 @@ fn every_preserve_action_keeps_the_window() {
         ),
     ];
     let expected = actions.len();
-    assert_eq!(expected, 11, "all eleven Preserve actions are listed");
+    assert_eq!(expected, 12, "all twelve Preserve actions are listed");
     let mut applied = Vec::new();
     for (name, action) in actions {
         let window_before = runner.state().priority_windows_opened;

@@ -1349,6 +1349,7 @@ pub fn candidate_actions_broad_with_probe(
             player,
             spacecraft_id,
             eligible_creatures,
+            ..
         } => station_target_candidates(*player, *spacecraft_id, eligible_creatures),
         // CR 702.171a: Generate valid creature subsets whose total power >= saddle_power.
         WaitingFor::SaddleMount {
@@ -5562,7 +5563,7 @@ fn priority_actions_with_probe_inner(
                         actions.push(candidate(
                             GameAction::ActivateStation {
                                 spacecraft_id: obj_id,
-                                creature_id: None,
+                                creature_ids: Vec::new(),
                             },
                             TacticalClass::Utility,
                             Some(player),
@@ -7090,6 +7091,7 @@ where
 
 /// CR 702.184a: Offer each eligible creature as the creature tapped to station.
 /// Each creature is an independent candidate — the player picks exactly one.
+/// The AI answers with one creature per activation and never proposes a sequence.
 fn station_target_candidates(
     player: PlayerId,
     spacecraft_id: crate::types::identifiers::ObjectId,
@@ -7101,7 +7103,7 @@ fn station_target_candidates(
             candidate(
                 GameAction::ActivateStation {
                     spacecraft_id,
-                    creature_id: Some(creature_id),
+                    creature_ids: vec![creature_id],
                 },
                 TacticalClass::Utility,
                 Some(player),
@@ -8188,6 +8190,35 @@ mod tests {
         assert_eq!(wins.len(), MAX_COIN_KEEP_VARIANTS);
         assert_eq!((wins[0], wins[15]), (31, 0));
         assert!(wins.windows(2).all(|pair| pair[0] > pair[1]));
+    }
+
+    /// CR 702.184a: the AI answers a station prompt with one creature per
+    /// activation; each eligible creature is its own single-element answer.
+    #[test]
+    fn station_target_candidates_offer_one_creature_each() {
+        use super::station_target_candidates;
+        use crate::types::actions::GameAction;
+        use crate::types::identifiers::ObjectId;
+        use crate::types::player::PlayerId;
+
+        let (s, a, b) = (ObjectId(10), ObjectId(1), ObjectId(2));
+        let actions: Vec<GameAction> = station_target_candidates(PlayerId(0), s, &[a, b])
+            .into_iter()
+            .map(|candidate| candidate.action)
+            .collect();
+        assert_eq!(
+            actions,
+            [
+                GameAction::ActivateStation {
+                    spacecraft_id: s,
+                    creature_ids: vec![a],
+                },
+                GameAction::ActivateStation {
+                    spacecraft_id: s,
+                    creature_ids: vec![b],
+                },
+            ]
+        );
     }
 
     #[test]

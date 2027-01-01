@@ -40246,6 +40246,7 @@ pub(crate) fn mana_ability_payment_modes(
         | GameAction::ChooseBattleProtector { .. }
         | GameAction::SetAutoPass { .. }
         | GameAction::CancelAutoPass
+        | GameAction::CancelStationQueue
         | GameAction::SetPhaseStops { .. }
         | GameAction::SetPriorityPassingMode { .. }
         | GameAction::SetPriorityYield { .. }

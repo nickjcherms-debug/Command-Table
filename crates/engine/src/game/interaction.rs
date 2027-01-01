@@ -1124,6 +1124,7 @@ pub(crate) enum KindContinuity {
 pub(crate) fn kind_continuity(kind: GameActionKind) -> KindContinuity {
     match kind {
         GameActionKind::CancelAutoPass
+        | GameActionKind::CancelStationQueue
         | GameActionKind::SetPhaseStops
         | GameActionKind::SetPriorityPassingMode
         | GameActionKind::SetPriorityYield
@@ -5560,14 +5561,22 @@ fn selection_projection(
             },
             source_id: Some(*mount_id),
         }),
+        // CR 702.184a: one to `max_selected` creatures, in proposal order
+        // (CR 733.2a). A single-creature prompt answers on the pick; a longer
+        // one waits for an explicit confirm.
         WaitingFor::StationTarget {
             spacecraft_id,
             eligible_creatures,
+            max_selected,
             ..
         } => Some(SelectionProjection {
             object_ids: eligible_creatures.clone(),
-            constraint: count_constraint(1, 1),
-            confirm: ConfirmSemantics::Immediate,
+            constraint: count_constraint(1, *max_selected as usize),
+            confirm: if *max_selected <= 1 {
+                ConfirmSemantics::Immediate
+            } else {
+                ConfirmSemantics::Explicit
+            },
             intent: InteractionIntentCode::Station,
             action: SelectionAction::Station {
                 spacecraft_id: *spacecraft_id,
@@ -6855,6 +6864,7 @@ fn project_action_payload(
         | GameAction::RollPlanarDie
         | GameAction::CompanionToHand
         | GameAction::CancelAutoPass
+        | GameAction::CancelStationQueue
         | GameAction::PassParadigmOffer
         // The saying's payment identity and host stamps distinguish one
         // observation from another, but carry no game object surface.
@@ -7155,16 +7165,12 @@ fn project_action_payload(
             creature_ids,
             InteractionRoleCode::CrewMember,
         ),
-        GameAction::ActivateStation { creature_id, .. } => {
-            if let Some(creature_id) = creature_id {
-                push_object_surface(
-                    surfaces,
-                    state,
-                    *creature_id,
-                    InteractionRoleCode::StationCrew,
-                )
-            }
-        }
+        GameAction::ActivateStation { creature_ids, .. } => push_object_list(
+            surfaces,
+            state,
+            creature_ids,
+            InteractionRoleCode::StationCrew,
+        ),
         GameAction::TurnFaceUp { x, .. } => {
             if let Some(x) = x {
                 push_value_surface(surfaces, InteractionRoleCode::X, x);
@@ -7949,6 +7955,7 @@ fn action_code(action: &GameAction) -> InteractionActionCode {
         GameAction::ChooseBattleProtector { .. } => InteractionActionCode::ChooseBattleProtector,
         GameAction::SetAutoPass { .. } => InteractionActionCode::SetAutoPass,
         GameAction::CancelAutoPass => InteractionActionCode::CancelAutoPass,
+        GameAction::CancelStationQueue => InteractionActionCode::CancelStationQueue,
         GameAction::SetPhaseStops { .. } => InteractionActionCode::SetPhaseStops,
         GameAction::SetPriorityPassingMode { .. } => InteractionActionCode::SetPriorityPassingMode,
         GameAction::SetPriorityYield { .. } => InteractionActionCode::SetPriorityYield,
@@ -9011,14 +9018,16 @@ fn selection_action(
             vehicle_id,
             creature_ids: selected,
         }),
-        SelectionAction::Station { spacecraft_id } => selected
-            .first()
-            .copied()
-            .map(|creature_id| GameAction::ActivateStation {
-                spacecraft_id,
-                creature_id: Some(creature_id),
-            })
-            .ok_or(InteractionReasonCode::ConstraintUnsatisfied),
+        SelectionAction::Station { spacecraft_id } => {
+            if selected.is_empty() {
+                Err(InteractionReasonCode::ConstraintUnsatisfied)
+            } else {
+                Ok(GameAction::ActivateStation {
+                    spacecraft_id,
+                    creature_ids: selected,
+                })
+            }
+        }
         SelectionAction::Saddle { mount_id } => Ok(GameAction::SaddleMount {
             mount_id,
             creature_ids: selected,
@@ -14642,6 +14651,7 @@ mod continuity_tests {
     fn expected(kind: GameActionKind) -> Expected {
         match kind {
             GameActionKind::CancelAutoPass
+            | GameActionKind::CancelStationQueue
             | GameActionKind::SetPhaseStops
             | GameActionKind::SetPriorityPassingMode
             | GameActionKind::SetPriorityYield
@@ -14828,6 +14838,7 @@ mod continuity_tests {
     fn table() -> Vec<GameAction> {
         vec![
             GameAction::CancelAutoPass,
+            GameAction::CancelStationQueue,
             GameAction::SetPhaseStops { stops: Vec::new() },
             GameAction::SetPriorityPassingMode {
                 mode: PriorityPassingMode::Standard,
@@ -15333,6 +15344,84 @@ mod counter_removal_projection_tests {
                 .constraint;
             assert_eq!(constraint, SelectionConstraint::Count { min, max: 2 });
         }
+    }
+
+    /// CR 702.184a + CR 733.2a: the station prompt's count and confirm follow
+    /// its `max_selected` bound, and the answer lists the creatures in the
+    /// order they were proposed.
+    #[test]
+    fn station_projection_reads_max_selected_and_keeps_order() {
+        let mut state = GameState::new_two_player(42);
+        let (s, a, b, c) = (ObjectId(10), ObjectId(1), ObjectId(2), ObjectId(3));
+        let prompt = |max_selected: u32| WaitingFor::StationTarget {
+            player: PlayerId(0),
+            spacecraft_id: s,
+            eligible_creatures: vec![a, b, c],
+            contributions: vec![1, 2, 3],
+            max_selected,
+        };
+        let project = |state: &GameState| {
+            selection_projection(&state.waiting_for, state, PlayerId(0))
+                .unwrap()
+                .expect("a station prompt with payers projects a selection")
+        };
+        let confirmable = |state: &GameState, p: &SelectionProjection, picked: &[ObjectId]| {
+            selection_progress(p, picked, &state.waiting_for, state).confirmable
+        };
+
+        // (a) One creature per answer: answered on the pick, as before.
+        state.waiting_for = prompt(1);
+        let single = project(&state);
+        assert_eq!(
+            single.constraint,
+            SelectionConstraint::Count { min: 1, max: 1 }
+        );
+        assert_eq!(single.confirm, ConfirmSemantics::Immediate);
+        assert_eq!(
+            selection_action(&single, vec![a]),
+            Ok(GameAction::ActivateStation {
+                spacecraft_id: s,
+                creature_ids: vec![a],
+            })
+        );
+
+        // (b) A longer bound: explicit confirm, order kept.
+        state.waiting_for = prompt(2);
+        let multi = project(&state);
+        assert_eq!(
+            multi.constraint,
+            SelectionConstraint::Count { min: 1, max: 2 }
+        );
+        assert_eq!(multi.confirm, ConfirmSemantics::Explicit);
+        assert!(confirmable(&state, &multi, &[c, a]));
+        assert_eq!(
+            selection_action(&multi, vec![c, a]),
+            Ok(GameAction::ActivateStation {
+                spacecraft_id: s,
+                creature_ids: vec![c, a],
+            })
+        );
+        assert!(!confirmable(&state, &multi, &[a, b, c]), "above the bound");
+        assert!(!confirmable(&state, &multi, &[a, a]), "a creature twice");
+        assert!(!confirmable(&state, &multi, &[]), "nothing picked");
+        assert_eq!(
+            selection_action(&multi, vec![]),
+            Err(InteractionReasonCode::ConstraintUnsatisfied)
+        );
+
+        // A prompt with no payers projects no selection (cancel is the answer).
+        state.waiting_for = WaitingFor::StationTarget {
+            player: PlayerId(0),
+            spacecraft_id: s,
+            eligible_creatures: Vec::new(),
+            contributions: Vec::new(),
+            max_selected: 2,
+        };
+        assert!(
+            selection_projection(&state.waiting_for, &state, PlayerId(0))
+                .unwrap()
+                .is_none()
+        );
     }
 
     #[test]

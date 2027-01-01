@@ -39,6 +39,7 @@ import {
   boardChoiceSelectedPower,
   buildBoardChoiceAction,
   canConfirmBoardChoice,
+  boardChoiceMaxSelection,
   getBattlefieldSacrificeChoice,
   getBoardChoiceView,
   getAllOpponentIds,
@@ -52,6 +53,7 @@ import {
   getWaitingForObjectChoiceIds,
   getWaitingForPlayerChoiceIds,
   getZoneViewerPile,
+  isBoardChoiceImmediate,
   isFaceDownExileCardVisibleToViewer,
   isOneOnOne,
   isSplitBoardActive,
@@ -60,6 +62,7 @@ import {
   resolveFocusedOpponent,
   resolvePileSeat,
   shouldRenderFocusedOpponentTopRow,
+  withBoardChoicePickMode,
 } from "../gameStateView";
 
 function makeState(seatOrder: PlayerId[], eliminated: PlayerId[] = []): GameState {
@@ -909,11 +912,104 @@ describe("getBoardChoiceView", () => {
     expect(station?.selection).toEqual({ type: "single", immediate: true });
     expect(station && buildBoardChoiceAction(station, [7])).toEqual({
       type: "ActivateStation",
-      data: { spacecraft_id: 20, creature_id: 7 },
+      data: { spacecraft_id: 20, creature_ids: [7] },
     });
     expect(ringBearer && buildBoardChoiceAction(ringBearer, [12])).toEqual({
       type: "ChooseRingBearer",
       data: { target: 12 },
+    });
+  });
+
+  describe("Station ordered multi-select", () => {
+    const stationTarget = (
+      data: Partial<Extract<WaitingFor, { type: "StationTarget" }>["data"]> = {},
+    ): WaitingFor => ({
+      type: "StationTarget",
+      data: {
+        player: 0,
+        spacecraft_id: 30,
+        eligible_creatures: [21, 22, 23],
+        contributions: [2, 4, 0],
+        ...data,
+      },
+    });
+
+    it("offers an ordered multi-select beside the one-click Station pick only when the engine allows more than one", () => {
+      const multi = getBoardChoiceView(stationTarget({ max_selected: 3 }));
+      expect(multi?.response).toEqual({ type: "ActivateStation", spacecraftId: 30 });
+      expect(multi?.selection).toEqual({ type: "single", immediate: true });
+      expect(multi?.multiSelect).toEqual({ max: 3, contributions: { 21: 2, 22: 4, 23: 0 } });
+
+      const single = getBoardChoiceView(stationTarget({ max_selected: 1 }));
+      expect(single?.response).toEqual({ type: "ActivateStation", spacecraftId: 30 });
+      expect(single?.multiSelect).toBeUndefined();
+
+      // The engine's serde default for an absent `max_selected` is 1.
+      const absent = getBoardChoiceView(stationTarget());
+      expect(absent?.response).toEqual({ type: "ActivateStation", spacecraftId: 30 });
+      expect(absent?.multiSelect).toBeUndefined();
+
+      // A length mismatch yields no contributions, never printed power.
+      const mismatched = getBoardChoiceView(stationTarget({ max_selected: 3, contributions: [2] }));
+      expect(mismatched?.multiSelect).toEqual({ max: 3, contributions: {} });
+    });
+
+    it("switches a Station choice to an ordered pick capped by the engine's max_selected", () => {
+      const raw = getBoardChoiceView(stationTarget({ max_selected: 3 }));
+      expect(raw).not.toBeNull();
+      if (!raw) return;
+
+      expect(withBoardChoicePickMode(raw, "single")).toBe(raw);
+      expect(isBoardChoiceImmediate(withBoardChoicePickMode(raw, "single"))).toBe(true);
+
+      const multi = withBoardChoicePickMode(raw, "multi");
+      expect(isBoardChoiceImmediate(multi)).toBe(false);
+      expect(boardChoiceMaxSelection(multi)).toBe(3);
+      expect(canConfirmBoardChoice(multi, [22], undefined)).toBe(true);
+      expect(canConfirmBoardChoice(multi, [], undefined)).toBe(false);
+      expect(canConfirmBoardChoice(multi, [21, 22, 23, 24], undefined)).toBe(false);
+
+      const crew = getBoardChoiceView({
+        type: "CrewVehicle",
+        data: { player: 0, vehicle_id: 40, crew_power: 3, eligible_creatures: [10], contributions: [3] },
+      });
+      expect(crew).not.toBeNull();
+      if (!crew) return;
+      expect(withBoardChoicePickMode(crew, "multi")).toBe(crew);
+    });
+
+    it("sums the engine's station contributions without reading printed power", () => {
+      const raw = getBoardChoiceView(
+        stationTarget({ max_selected: 3, eligible_creatures: [21, 22], contributions: [2, 4] }),
+      );
+      expect(raw).not.toBeNull();
+      if (!raw) return;
+      const multi = withBoardChoicePickMode(raw, "multi");
+      const objects = buildObjectMap(
+        buildGameObject({ id: 21, power: 9 }),
+        buildGameObject({ id: 22, power: 1 }),
+        buildGameObject({ id: 23, power: 5 }),
+      );
+
+      expect(boardChoiceSelectedPower(multi, [21, 22], objects)).toBe(6);
+      // Absent from the engine's contributions: contributes 0, not printed power 5.
+      expect(boardChoiceSelectedPower(multi, [23], objects)).toBe(0);
+    });
+
+    it("builds the ordered ActivateStation list in pick order", () => {
+      const raw = getBoardChoiceView(stationTarget({ max_selected: 3 }));
+      expect(raw).not.toBeNull();
+      if (!raw) return;
+      const multi = withBoardChoicePickMode(raw, "multi");
+
+      expect(buildBoardChoiceAction(multi, [22, 21])).toEqual({
+        type: "ActivateStation",
+        data: { spacecraft_id: 30, creature_ids: [22, 21] },
+      });
+      expect(buildBoardChoiceAction(multi, [21])).toEqual({
+        type: "ActivateStation",
+        data: { spacecraft_id: 30, creature_ids: [21] },
+      });
     });
   });
 

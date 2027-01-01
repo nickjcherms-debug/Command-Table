@@ -4438,6 +4438,8 @@ fn do_eliminate(
     state.auto_pass.remove(&player);
     state.pass_turn_shortcuts.remove(&player);
     state.priority_passing_interrupted.remove(&player);
+    // A departed owner can make no further proposed choice; its Station queue ends.
+    super::station_queue::forget_player(state, player);
     // CR 805.4a + CR 805.9: the active team's turn keeps an active player while one of its
     // players remains.
     if state.active_player == player {

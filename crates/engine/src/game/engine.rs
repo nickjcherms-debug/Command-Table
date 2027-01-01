@@ -444,7 +444,7 @@ fn priority_announcement_to_action(announcement: PriorityAnnouncement) -> GameAc
         },
         PriorityAnnouncement::ActivateStation(announcement) => GameAction::ActivateStation {
             spacecraft_id: announcement.spacecraft_id(&_access),
-            creature_id: None,
+            creature_ids: Vec::new(),
         },
         PriorityAnnouncement::SaddleMount(announcement) => GameAction::SaddleMount {
             mount_id: announcement.mount_id(&_access),
@@ -1376,8 +1376,11 @@ pub(crate) fn apply_interaction_for_prospective_simulation(
         true,
         AnswerJournal::Record,
     )?;
-    let (action, lifecycle_facts) =
-        finish_action_boundary_with_lifecycle(state, raw, PublicFinalizeMode::RulesOnly, true)?;
+    let FinishedBoundary {
+        result: action,
+        lifecycle: lifecycle_facts,
+        automation: _,
+    } = finish_action_boundary_with_lifecycle(state, raw, PublicFinalizeMode::RulesOnly, true)?;
     Ok(ProspectiveSimulationOutcome {
         action,
         lifecycle_facts,
@@ -1464,10 +1467,69 @@ pub(super) fn apply_action_boundary_with_stack_limit(
             return Ok(ActionResult::applied(vec![], state.waiting_for.clone()));
         }
     }
+    // CR 733.2a + CR 733.2c: after the outermost boundary of a submitted action,
+    // a live Station queue's proposed choices are taken as nested boundaries
+    // (`drive_station_queue`). Never inside a simulation probe, and never inside
+    // a Resolve All batch step (a stack-resolution limit), whose caller counts
+    // resolutions and consented to no new stack object.
+    let drives = super::play_trace::at_outermost_boundary()
+        && !in_simulation_probe()
+        && stack_resolution_limit.is_none();
+    // A drive step's unrepresentable life change rejects the submitted action
+    // as a whole, so the pre-action state is kept whenever the drive may run.
+    let entry = (drives && super::station_queue::may_drive(state, &action))
+        .then(|| (state.clone(), super::lifecycle::enter_action_frame()));
     let trace_snapshot = super::play_trace::begin_action(state, semantic_owner, &action);
+    // Set only when the submitted action itself applied and a drive step then
+    // rejected with an unrepresentable life change. The submitted action's own
+    // rejection keeps the outer boundary's rejected-action writes instead.
+    let mut drive_rejected = false;
+    let result = apply_single_action_boundary(
+        state,
+        authenticated_actor,
+        semantic_owner,
+        action,
+        mode,
+        stack_resolution_limit,
+    )
+    .and_then(|(mut result, automation)| {
+        match automation {
+            BoundaryAutomation::Runs if drives => {
+                if let Err(error) = drive_station_queue(state, mode, &mut result) {
+                    drive_rejected = matches!(error, EngineError::LifeChangeUnrepresentable { .. });
+                    return Err(error);
+                }
+            }
+            BoundaryAutomation::Runs | BoundaryAutomation::Suppressed => {}
+        }
+        Ok(result)
+    });
+    if let Some((entry_state, frame)) = entry {
+        if drive_rejected {
+            *state = entry_state;
+            frame.discard();
+        } else {
+            frame.commit_into_parent();
+        }
+    }
+    let disposition = result.as_ref().ok().map(|result| result.disposition);
+    super::play_trace::end_action(state, trace_snapshot, disposition);
+    result
+}
+
+/// One action boundary: the reducer core and its finish, reporting whether
+/// automation may act after it.
+fn apply_single_action_boundary(
+    state: &mut GameState,
+    authenticated_actor: PlayerId,
+    semantic_owner: PlayerId,
+    action: GameAction,
+    mode: PublicFinalizeMode,
+    stack_resolution_limit: Option<u32>,
+) -> Result<(ActionResult, BoundaryAutomation), EngineError> {
     let answered = super::play_trace::answered_choice(&action, &state.waiting_for);
     let point = state.waiting_for.option_point();
-    let result = apply_action_boundary_core(
+    apply_action_boundary_core(
         state,
         authenticated_actor,
         semantic_owner,
@@ -1481,11 +1543,175 @@ pub(super) fn apply_action_boundary_with_stack_limit(
         if let Some(answer) = answered.filter(|_| raw.result.disposition.is_applied()) {
             state.record_point_answer(answer, point);
         }
-        finish_action_boundary(state, raw, mode)
-    });
-    let disposition = result.as_ref().ok().map(|result| result.disposition);
-    super::play_trace::end_action(state, trace_snapshot, disposition);
-    result
+        finish_action_boundary_reporting_automation(state, raw, mode)
+    })
+}
+
+/// CR 733.2a + CR 733.2c: take the live Station queue's proposed game choices
+/// for its owner, each as an ordinary nested action, until another player must
+/// choose or the proposal ends.
+///
+/// Each step goes through the public action wrapper at depth 2 or more, so it
+/// runs its own full boundary (ingress, auto-pass loop, settle, publication)
+/// and never drives again. Events and log entries of every step are appended
+/// to `result`, whose `waiting_for` becomes the last step's.
+fn drive_station_queue(
+    state: &mut GameState,
+    mode: PublicFinalizeMode,
+    result: &mut ActionResult,
+) -> Result<(), EngineError> {
+    let Some(start) = super::station_queue::proposal(state) else {
+        return Ok(());
+    };
+    // Each remaining creature needs at most one activation and one pass, the
+    // in-flight activation one pass, and one spare.
+    let cap = 2 * start.remaining + 3;
+    for _ in 0..cap {
+        let Some(proposal) = super::station_queue::proposal(state) else {
+            return Ok(());
+        };
+        let owner = proposal.owner;
+        let step = match super::station_queue::next_beat(state) {
+            // Another player must choose, or a prompt is open.
+            super::station_queue::QueueBeat::Idle => return Ok(()),
+            // The proposal ended after this boundary's settle (a control change
+            // the finish published); the next boundary's settle clears it.
+            super::station_queue::QueueBeat::Retire => return Ok(()),
+            // CR 117.3c + CR 117.4: the owner passes so the in-flight activation
+            // can resolve once every other player passes in turn (CR 117.3d).
+            super::station_queue::QueueBeat::Pass => {
+                drive_step(state, owner, GameAction::PassPriority, mode, result)
+            }
+            // CR 117.3b + CR 702.184a + CR 307.5: the owner has priority again
+            // after the resolution; the next activation is the full activation,
+            // at sorcery timing, tapping the next proposed creature.
+            super::station_queue::QueueBeat::Activate => {
+                drive_station_activation(state, proposal, mode, result)
+            }
+        };
+        match step {
+            Ok(()) => {}
+            Err(error @ EngineError::LifeChangeUnrepresentable { .. }) => return Err(error),
+            Err(error) => {
+                abandon_station_queue(state, owner, mode, result, &error);
+                return Ok(());
+            }
+        }
+    }
+    abandon_station_queue(
+        state,
+        start.owner,
+        mode,
+        result,
+        &EngineError::InvalidAction("Station queue exceeded its step cap".to_string()),
+    );
+    Ok(())
+}
+
+/// CR 702.184a: the queue's `Activate` beat: open the Station permanent's
+/// activation for the owner, then answer the prompt with the next proposed
+/// creature.
+fn drive_station_activation(
+    state: &mut GameState,
+    proposal: super::station_queue::QueueProposal,
+    mode: PublicFinalizeMode,
+    result: &mut ActionResult,
+) -> Result<(), EngineError> {
+    let super::station_queue::QueueProposal {
+        owner,
+        spacecraft_id,
+        next_creature,
+        ..
+    } = proposal;
+    let Some(next) = next_creature else {
+        return Err(EngineError::InvalidAction(
+            "Station queue proposes no next creature".to_string(),
+        ));
+    };
+    drive_step(
+        state,
+        owner,
+        GameAction::ActivateStation {
+            spacecraft_id,
+            creature_ids: vec![],
+        },
+        mode,
+        result,
+    )?;
+    let picker_open = matches!(
+        state.waiting_for,
+        WaitingFor::StationTarget { player, spacecraft_id: prompt, .. }
+            if player == owner && prompt == spacecraft_id
+    );
+    if !picker_open {
+        return Err(EngineError::InvalidAction(
+            "Station activation did not open its prompt".to_string(),
+        ));
+    }
+    drive_step(
+        state,
+        owner,
+        GameAction::ActivateStation {
+            spacecraft_id,
+            creature_ids: vec![next],
+        },
+        mode,
+        result,
+    )
+}
+
+/// One proposed choice of the queue's owner, applied as an ordinary nested
+/// action. The submitter is whoever is authorized to make the owner's
+/// decisions, evaluated now (controlling a player: rule number needs manual
+/// verification); the owner stays the semantic seat.
+fn drive_step(
+    state: &mut GameState,
+    owner: PlayerId,
+    action: GameAction,
+    mode: PublicFinalizeMode,
+    result: &mut ActionResult,
+) -> Result<(), EngineError> {
+    let step = apply_for_seat_with_mode(state, owner, action, mode)?;
+    if !step.disposition.is_applied() {
+        return Err(EngineError::InvalidAction(
+            "Station queue step was reversed".to_string(),
+        ));
+    }
+    result.events.extend(step.events);
+    result.log_entries.extend(step.log_entries);
+    result.waiting_for = step.waiting_for;
+    Ok(())
+}
+
+/// CR 733.1a + CR 733.2a: a proposed step could not be taken, so the owner's
+/// proposal is withdrawn: an open Station picker of the owner is backed out
+/// of, then the queue is stopped. Failures here are logged, not returned.
+fn abandon_station_queue(
+    state: &mut GameState,
+    owner: PlayerId,
+    mode: PublicFinalizeMode,
+    result: &mut ActionResult,
+    error: &EngineError,
+) {
+    tracing::warn!(
+        ?error,
+        "Station queue stopped: a proposed step could not be taken"
+    );
+    if matches!(
+        state.waiting_for,
+        WaitingFor::StationTarget { player, .. } if player == owner
+    ) {
+        if let Err(cancel_error) = drive_step(state, owner, GameAction::CancelCast, mode, result) {
+            tracing::warn!(
+                ?cancel_error,
+                "Station queue: backing out of the picker failed"
+            );
+        }
+    }
+    if let Err(stop_error) = drive_step(state, owner, GameAction::CancelStationQueue, mode, result)
+    {
+        tracing::warn!(?stop_error, "Station queue: stopping the queue failed");
+    }
 }
 
 struct RawActionApplication {
@@ -1796,14 +2022,7 @@ fn apply_action_boundary_core(
         .priority_passing_interrupted
         .contains(&authenticated_actor)
         && !action.is_submitter_scoped()
-        && !matches!(
-            action,
-            GameAction::PassPriority
-                | GameAction::BeginResolveAll { .. }
-                | GameAction::SetAutoPass { .. }
-                | GameAction::RespondResolveAllConsent { .. }
-                | GameAction::RevokeResolveAllConsent { .. }
-        ))
+        && !action.is_pass_intent())
     .then_some(authenticated_actor);
     if interruption_settle.is_some()
         || (matches!(state.waiting_for, WaitingFor::Priority { .. })
@@ -1822,6 +2041,11 @@ fn apply_action_boundary_core(
             .priority_passing_interrupted
             .remove(&authenticated_actor);
     }
+    // CR 733.2b + CR 733.2c: a game choice at a priority window other than the
+    // one a live Station queue proposed shortens the proposal there and ends it.
+    // Taken after authorization and the boundary snapshot, so a rejected action
+    // restores the queue with the rest of the state.
+    super::station_queue::retire_if_divergent(state, semantic_owner, &action);
     // A player-resource change this action resolves must be representable: open
     // the ingress window after transient cleanup (which clears any prior window)
     // and close it before returning a `RawActionApplication`. Every ordinary
@@ -3328,13 +3552,7 @@ fn reject_or_publish_departure(
     interaction_handoff: InteractionHandoff,
     mode: PublicFinalizeMode,
     error: EngineError,
-) -> Result<
-    (
-        ActionResult,
-        Option<super::lifecycle::ProspectiveLifecycleFacts>,
-    ),
-    EngineError,
-> {
+) -> Result<FinishedBoundary, EngineError> {
     lifecycle.discard();
     let Some(departure) = committed else {
         *state = super::precast_copy_shortcut::restore_action_boundary(snapshot);
@@ -3421,7 +3639,62 @@ fn reject_or_publish_departure(
     // when the departing player held it. The published departure is an applied boundary, so it
     // opens a new window when it ends at Priority.
     public_state::advance_priority_window(state);
-    Ok((result, None))
+    // The published state is the committed departure, which the auto-pass loop
+    // never ran on; nothing acts for players after it.
+    Ok(FinishedBoundary {
+        result,
+        lifecycle: None,
+        automation: BoundaryAutomation::Suppressed,
+    })
+}
+
+/// Whether the engine may act for players after an action boundary: the
+/// auto-pass loop inside the boundary's finish, and the Station queue drive
+/// after the outermost boundary (`drive_station_queue`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum BoundaryAutomation {
+    Runs,
+    Suppressed,
+}
+
+/// The one authority for [`BoundaryAutomation`]. Automation is suppressed
+/// after an actor-scoped preference write, after an action that suppresses
+/// the auto-pass once, after a reversed action, and while a departure kept a
+/// declaration open.
+///
+/// A reversed activation (CR 602.2b + CR 601.2h) already had its pre-action
+/// state restored by `apply_action_boundary_core`: nothing happened, so it
+/// must not let a standing auto-pass consume the restored priority, resolve
+/// log entries, or commit the attempt's lifecycle facts.
+///
+/// Decline/Revoke are transactional consent rollbacks. They restore the
+/// frozen Priority checkpoint exactly; a standing auto-pass may resume on
+/// the next ordinary action boundary, but must not consume that checkpoint
+/// as an implicit side effect of withdrawing the authorization.
+fn boundary_automation(
+    is_actor_scoped_preference: bool,
+    suppress_auto_pass_once: bool,
+    disposition: crate::types::game_state::ActionDisposition,
+    before: &GameState,
+    after: &GameState,
+) -> BoundaryAutomation {
+    if is_actor_scoped_preference
+        || suppress_auto_pass_once
+        || !disposition.is_applied()
+        || departure_kept_declaration_open(before, after)
+    {
+        BoundaryAutomation::Suppressed
+    } else {
+        BoundaryAutomation::Runs
+    }
+}
+
+/// A finished action boundary: its result, the outer lifecycle facts a
+/// prospective caller asked for, and whether automation may act after it.
+struct FinishedBoundary {
+    result: ActionResult,
+    lifecycle: Option<super::lifecycle::ProspectiveLifecycleFacts>,
+    automation: BoundaryAutomation,
 }
 
 fn finish_action_boundary(
@@ -3429,7 +3702,18 @@ fn finish_action_boundary(
     raw: RawActionApplication,
     mode: PublicFinalizeMode,
 ) -> Result<ActionResult, EngineError> {
-    finish_action_boundary_with_lifecycle(state, raw, mode, false).map(|(result, _)| result)
+    finish_action_boundary_with_lifecycle(state, raw, mode, false).map(|finished| finished.result)
+}
+
+/// [`finish_action_boundary`] that also reports the boundary's
+/// [`BoundaryAutomation`] verdict, for the outermost wrapper's drive gate.
+fn finish_action_boundary_reporting_automation(
+    state: &mut GameState,
+    raw: RawActionApplication,
+    mode: PublicFinalizeMode,
+) -> Result<(ActionResult, BoundaryAutomation), EngineError> {
+    finish_action_boundary_with_lifecycle(state, raw, mode, false)
+        .map(|finished| (finished.result, finished.automation))
 }
 
 /// The action-return finalizer of the public reducer-action funnel and the
@@ -3646,13 +3930,7 @@ fn finish_action_boundary_with_lifecycle(
     raw: RawActionApplication,
     mode: PublicFinalizeMode,
     return_outer_lifecycle: bool,
-) -> Result<
-    (
-        ActionResult,
-        Option<super::lifecycle::ProspectiveLifecycleFacts>,
-    ),
-    EngineError,
-> {
+) -> Result<FinishedBoundary, EngineError> {
     state.consumed_before_priority_trigger_events.clear();
     // CR 603.10d: this action's control-change events have been collected;
     // keep only the observations a retained carrier still names.
@@ -3722,25 +4000,21 @@ fn finish_action_boundary_with_lifecycle(
     }
     bump_state_revision(state);
     sync_waiting_for(state, &result.waiting_for);
-    // A reversed activation (CR 602.2b + CR 601.2h) already had its pre-action
-    // state restored by `apply_action_boundary_core`: nothing happened, so it
-    // must not let a standing auto-pass consume the restored priority, resolve
-    // log entries, or commit the attempt's lifecycle facts. The one revision bump
-    // above is still owed — the public view changed (the prompt is gone), and
-    // the revision is the clients' staleness key.
+    // A reversed activation restored its pre-action state (see
+    // `boundary_automation`). The one revision bump above is still owed — the
+    // public view changed (the prompt is gone), and the revision is the
+    // clients' staleness key.
     let reversed = !result.disposition.is_applied();
-    // Decline/Revoke are transactional consent rollbacks. They restore the
-    // frozen Priority checkpoint exactly; a standing auto-pass may resume on
-    // the next ordinary action boundary, but must not consume that checkpoint
-    // as an implicit side effect of withdrawing the authorization.
-    let auto_pass_advanced = if is_actor_scoped_preference
-        || suppress_auto_pass_once
-        || reversed
-        || departure_kept_declaration_open(&boundary_snapshot, state)
-    {
-        false
-    } else {
-        match run_auto_pass_loop(state, &mut result) {
+    let automation = boundary_automation(
+        is_actor_scoped_preference,
+        suppress_auto_pass_once,
+        result.disposition,
+        &boundary_snapshot,
+        state,
+    );
+    let auto_pass_advanced = match automation {
+        BoundaryAutomation::Suppressed => false,
+        BoundaryAutomation::Runs => match run_auto_pass_loop(state, &mut result) {
             Ok(advanced) => advanced,
             Err(error) => {
                 let life_failure = close_ingress_window(state, &mut prior_window);
@@ -3756,7 +4030,7 @@ fn finish_action_boundary_with_lifecycle(
                     }),
                 );
             }
-        }
+        },
     };
     // CR 733.2a: a drive that did not advance re-runs only the terminal half.
     let reconcile: fn(&mut GameState, &mut ActionResult) = if auto_pass_advanced {
@@ -3782,6 +4056,9 @@ fn finish_action_boundary_with_lifecycle(
     if matches!(result.waiting_for, WaitingFor::GameOver { .. }) {
         payment_transaction::retire_terminal_transaction(state);
     }
+    // CR 733.2a: a Station queue whose next proposed choice the settled state no
+    // longer offers has reached its ending point (or lost its premise) and ends.
+    super::station_queue::settle(state);
     // Debug "infinite mana" (CR 500.5 suppressed for flagged players): restore any
     // pool that a spend during this action depleted, before public state is
     // finalized and the next affordability probe runs. No-op when none flagged.
@@ -3978,7 +4255,11 @@ fn finish_action_boundary_with_lifecycle(
         auto_pass_advanced,
         &result.events,
     );
-    Ok((result, lifecycle_facts))
+    Ok(FinishedBoundary {
+        result,
+        lifecycle: lifecycle_facts,
+        automation,
+    })
 }
 
 /// The touch receipt this boundary may publish, if it is the clean touch the
@@ -11494,6 +11775,11 @@ fn priority_auto_pass_decision(state: &GameState, player: PlayerId) -> AutoPassD
 /// [`priority_auto_pass_decision`] plus the stack object a reaction-aware Pass
 /// turn is held for: `Some(entry id)` exactly when the decision is a `Break`
 /// made because the seat can respond to that object.
+///
+/// Precedence, first match wins: Full Control; a live Station queue's next
+/// proposed activation for this seat (`Break`, the drive takes it); a window
+/// kept after a cancelled Pass turn; an expired recorded request; a standing
+/// `AutoPass`; then the seat's own session.
 fn auto_pass_decision_detail(
     state: &GameState,
     player: PlayerId,
@@ -11515,6 +11801,12 @@ fn auto_pass_decision_detail(
             },
             None,
         );
+    }
+    // CR 733.2a + CR 733.2c: a live Station queue's next proposed activation owns
+    // its owner's window; the drive takes it once this boundary finishes, so no
+    // standing Auto-pass or bounded session of the owner passes it.
+    if super::station_queue::proposes_activation_for(state, player) {
+        return (AutoPassDecision::Break, None);
     }
     // A window the player took back by stopping a held Pass turn is not driven.
     if priority::window_kept_after_cancel(state, player) {
@@ -15261,6 +15553,14 @@ fn apply_action(
             }
             state.pass_turn_shortcuts.extend(kept);
         }
+        return Ok(ActionResult::applied(vec![], state.waiting_for.clone()));
+    }
+
+    // CR 733.2a + CR 733.1a: CancelStationQueue withdraws a Station queue from
+    // any WaitingFor state. Any-state, routed by `actor` (the queue's owner or
+    // the owner's authorized submitter).
+    if matches!(action, GameAction::CancelStationQueue) {
+        super::station_queue::cancel(state, actor)?;
         return Ok(ActionResult::applied(vec![], state.waiting_for.clone()));
     }
 
@@ -20172,35 +20472,40 @@ fn apply_non_priority_pass_action(
             WaitingFor::Priority { player: _ },
             GameAction::ActivateStation {
                 spacecraft_id,
-                creature_id: None,
+                creature_ids,
             },
-        ) => {
+        ) if creature_ids.is_empty() => {
             let p = team_priority_acting;
             handle_station_activation(state, p, spacecraft_id, &mut events)?
         }
-        // CR 702.184a: Station creature selection — resolves the ability.
+        // CR 702.184a: Station creature selection — announces the ability.
         (
             WaitingFor::StationTarget {
                 player,
                 spacecraft_id,
                 eligible_creatures,
+                max_selected,
+                ..
             },
             GameAction::ActivateStation {
                 spacecraft_id: _sid,
-                creature_id: Some(cid),
+                creature_ids,
             },
-        ) => handle_station_announcement(
+        ) if !creature_ids.is_empty() => handle_station_selection(
             state,
             *player,
             *spacecraft_id,
             eligible_creatures,
-            cid,
+            *max_selected,
+            &creature_ids,
             &mut events,
         )?,
         // CR 602.2b + CR 601.2c/601.2h: the station tap cost is not paid until
         // the announcement, so backing out before creature selection is
         // complete restores priority with no state to undo.
         (WaitingFor::StationTarget { player, .. }, GameAction::CancelCast) => {
+            // CR 733.2b: backing out of the queued activation ends the proposal.
+            super::station_queue::clear(state);
             WaitingFor::Priority { player: *player }
         }
         // CR 702.171a: Saddle activation from Priority — enters target-selection state.
@@ -24661,13 +24966,15 @@ pub(super) fn withdraw_prohibited_tap_payment_offer(state: &mut GameState) {
             eligible_creatures,
             contributions,
             ..
+        }
+        | WaitingFor::StationTarget {
+            eligible_creatures,
+            contributions,
+            ..
         } => {
             eligible_creatures.clear();
             contributions.clear();
         }
-        WaitingFor::StationTarget {
-            eligible_creatures, ..
-        } => eligible_creatures.clear(),
         _ => {}
     });
 }
@@ -25007,6 +25314,19 @@ fn push_keyword_action(
     action: KeywordAction,
     events: &mut Vec<GameEvent>,
 ) -> WaitingFor {
+    push_keyword_action_entry(state, player, source_id, action, events);
+    WaitingFor::Priority { player }
+}
+
+/// The body of [`push_keyword_action`], returning the id of the stack entry it
+/// pushed (a Station queue records it as its in-flight activation).
+fn push_keyword_action_entry(
+    state: &mut GameState,
+    player: PlayerId,
+    source_id: ObjectId,
+    action: KeywordAction,
+    events: &mut Vec<GameEvent>,
+) -> ObjectId {
     let entry_id = ObjectId(state.next_object_id);
     state.next_object_id += 1;
     super::stack::push_to_stack(
@@ -25020,7 +25340,7 @@ fn push_keyword_action(
         events,
     );
     priority::clear_priority_passes(state);
-    WaitingFor::Priority { player }
+    entry_id
 }
 
 /// CR 702.122a + CR 113.3b: Announce a Vehicle's crew ability. Pays the cost
@@ -25134,15 +25454,15 @@ fn handle_crew_announcement(
 // CR 702.184a: Station — keyword action with per-card dispatch (mirrors Crew)
 // ---------------------------------------------------------------------------
 
-/// CR 702.184a: Activate a Spacecraft's station ability from Priority.
-/// Per CR 702.184a: "Activate only as a sorcery." — the activation is rejected
-/// outside the active player's main phase, empty stack, own priority.
-fn handle_station_activation(
-    state: &mut GameState,
+/// CR 702.184a + CR 307.5: whether `player` may activate this permanent's station
+/// ability now, and which other creatures could pay. Read-only; the single
+/// legality authority for Station. "Activate only as a sorcery" means the player
+/// has priority, it is the main phase of their turn, and the stack is empty.
+pub(super) fn station_activation_offer(
+    state: &GameState,
     player: PlayerId,
     spacecraft_id: ObjectId,
-    events: &mut Vec<GameEvent>,
-) -> Result<WaitingFor, EngineError> {
+) -> Result<Vec<ObjectId>, EngineError> {
     let obj = state
         .objects
         .get(&spacecraft_id)
@@ -25196,26 +25516,114 @@ fn handle_station_activation(
         ));
     }
 
+    Ok(eligible_creatures)
+}
+
+/// CR 702.184a: Activate a Spacecraft's station ability from Priority.
+/// Legality and the eligible list come from [`station_activation_offer`].
+fn handle_station_activation(
+    state: &mut GameState,
+    player: PlayerId,
+    spacecraft_id: ObjectId,
+    events: &mut Vec<GameEvent>,
+) -> Result<WaitingFor, EngineError> {
+    let eligible_creatures = station_activation_offer(state, player, spacecraft_id)?;
+
+    // CR 702.184a + CR 702.184c: each creature's station contribution travels
+    // with the prompt, from the same authority the announcement reads.
+    let contributions: Vec<i32> = eligible_creatures
+        .iter()
+        .map(|&id| {
+            super::static_abilities::object_crew_power_contribution(
+                state,
+                id,
+                crate::types::statics::CrewAction::Station,
+            )
+        })
+        .collect();
+
     let _ = events; // No events emitted during activation (cost payment happens at resolution).
     priority::clear_priority_passes(state);
+    // CR 733.2a: one answer may propose every eligible creature, in order.
+    // Shared team turns keep single picks (the shared-team-turn rule number
+    // needs manual verification; precedent `precast_copy_shortcut`).
+    let max_selected = if state.format_config.topology().has_shared_team_turns() {
+        1
+    } else {
+        u32::try_from(eligible_creatures.len()).unwrap_or(u32::MAX)
+    };
     Ok(WaitingFor::StationTarget {
         player,
         spacecraft_id,
         eligible_creatures,
+        contributions,
+        max_selected,
     })
 }
 
-/// CR 702.184a + CR 113.3b: Announce Station by tapping the chosen creature
-/// and pushing a `KeywordAction::Station` stack entry. Charge counters are
-/// applied when that entry resolves.
-fn handle_station_announcement(
+/// CR 702.184a + CR 733.2a: Answer a `StationTarget` prompt. The list names
+/// distinct eligible creatures in proposal order, at most `max_selected` of
+/// them. The first is tapped for this activation; the rest, if any, become a
+/// Station queue (`game::station_queue`), one activation each at its own
+/// sorcery-timed window. A single pick that matches a live queue's next
+/// creature advances that queue.
+fn handle_station_selection(
     state: &mut GameState,
     player: PlayerId,
     spacecraft_id: ObjectId,
     eligible_creatures: &[ObjectId],
-    creature_id: ObjectId,
+    max_selected: u32,
+    creature_ids: &[ObjectId],
     events: &mut Vec<GameEvent>,
 ) -> Result<WaitingFor, EngineError> {
+    let Some((&creature_id, rest)) = creature_ids.split_first() else {
+        return Err(EngineError::InvalidAction(
+            "Must select a creature to station".to_string(),
+        ));
+    };
+    // The Spacecraft and its activation prohibitions are checked before the
+    // answer's own list, so a prohibited answer is refused as prohibited.
+    check_station_source_still_valid(state, player, spacecraft_id)?;
+    if creature_ids.len() > usize::try_from(max_selected).unwrap_or(usize::MAX) {
+        return Err(EngineError::ActionNotAllowed(
+            "Station answer lists more creatures than the prompt allows".to_string(),
+        ));
+    }
+    for (index, id) in creature_ids.iter().enumerate() {
+        if !eligible_creatures.contains(id) {
+            return Err(EngineError::InvalidAction(
+                "Creature not in eligible list".to_string(),
+            ));
+        }
+        // CR 702.184a: each activation taps a different untapped creature.
+        if creature_ids[..index].contains(id) {
+            return Err(EngineError::InvalidAction(
+                "A creature is listed more than once".to_string(),
+            ));
+        }
+    }
+    let carried =
+        super::station_queue::take_for_selection(state, player, spacecraft_id, creature_ids);
+    let (waiting_for, entry) = handle_station_announcement(
+        state,
+        player,
+        spacecraft_id,
+        eligible_creatures,
+        creature_id,
+        events,
+    )?;
+    super::station_queue::record_selection(state, player, spacecraft_id, rest, carried, entry);
+    Ok(waiting_for)
+}
+
+/// CR 702.184a: the Spacecraft answering a `StationTarget` prompt is still on
+/// the battlefield under the activating player's control, and no activation
+/// prohibition applies to it ([`check_keyword_activation_allowed`]).
+fn check_station_source_still_valid(
+    state: &GameState,
+    player: PlayerId,
+    spacecraft_id: ObjectId,
+) -> Result<(), EngineError> {
     let spacecraft = state
         .objects
         .get(&spacecraft_id)
@@ -25226,7 +25634,25 @@ fn handle_station_announcement(
         ));
     }
     // CR 702.184a + CR 602.5: Re-check activation prohibitions at announcement.
-    check_keyword_activation_allowed(state, player, spacecraft_id, "CR 702.184a")?;
+    check_keyword_activation_allowed(state, player, spacecraft_id, "CR 702.184a")
+}
+
+/// CR 702.184a + CR 113.3b: Announce Station by tapping the chosen creature
+/// and pushing a `KeywordAction::Station` stack entry. Charge counters are
+/// applied when that entry resolves. Returns the pushed entry's id with the
+/// next prompt. The caller has run [`check_station_source_still_valid`].
+fn handle_station_announcement(
+    state: &mut GameState,
+    player: PlayerId,
+    spacecraft_id: ObjectId,
+    eligible_creatures: &[ObjectId],
+    creature_id: ObjectId,
+    events: &mut Vec<GameEvent>,
+) -> Result<(WaitingFor, ObjectId), EngineError> {
+    let spacecraft = state
+        .objects
+        .get(&spacecraft_id)
+        .ok_or_else(|| EngineError::InvalidAction("Spacecraft no longer exists".to_string()))?;
 
     // CR 702.184a: Re-validate the chosen creature is still eligible (pending-effect
     // time gap between activation and resolution). Mirrors the HarmonizeTap idiom.
@@ -25262,7 +25688,7 @@ fn handle_station_announcement(
     // tapped" creature is refused.
     crate::game::restrictions::tap_permanent_for_cost(state, player, creature_id, events)?;
 
-    Ok(push_keyword_action(
+    let entry = push_keyword_action_entry(
         state,
         player,
         spacecraft_id,
@@ -25272,7 +25698,8 @@ fn handle_station_announcement(
             snapshot_power,
         },
         events,
-    ))
+    );
+    Ok((WaitingFor::Priority { player }, entry))
 }
 
 // ---------------------------------------------------------------------------

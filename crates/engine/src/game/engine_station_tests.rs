@@ -92,7 +92,7 @@ fn station_activation_enters_station_target_state() {
         &mut state,
         GameAction::ActivateStation {
             spacecraft_id,
-            creature_id: None,
+            creature_ids: vec![],
         },
     )
     .unwrap();
@@ -102,6 +102,8 @@ fn station_activation_enters_station_target_state() {
             player,
             spacecraft_id: sid,
             eligible_creatures,
+            contributions,
+            max_selected,
         } => {
             assert_eq!(player, PlayerId(0));
             assert_eq!(sid, spacecraft_id);
@@ -109,6 +111,17 @@ fn station_activation_enters_station_target_state() {
             assert!(eligible_creatures.contains(&p2));
             // Spacecraft must NOT be eligible to tap itself
             assert!(!eligible_creatures.contains(&spacecraft_id));
+            // CR 702.184a: each listed creature carries its station contribution
+            // (its power here), aligned with the list.
+            assert_eq!(contributions.len(), eligible_creatures.len());
+            let by_creature: std::collections::HashMap<ObjectId, i32> = eligible_creatures
+                .iter()
+                .copied()
+                .zip(contributions.iter().copied())
+                .collect();
+            assert_eq!(by_creature, [(p5, 5), (p2, 2)].into_iter().collect());
+            // CR 733.2a: one answer may propose every eligible creature.
+            assert_eq!(max_selected, 2);
         }
         other => panic!("Expected StationTarget, got {other:?}"),
     }
@@ -124,7 +137,7 @@ fn station_activation_excludes_cant_tap_creatures() {
         &mut state,
         GameAction::ActivateStation {
             spacecraft_id,
-            creature_id: None,
+            creature_ids: vec![],
         },
     )
     .unwrap_err();
@@ -139,7 +152,7 @@ fn station_resolution_taps_creature_and_adds_counters_equal_to_power() {
         &mut state,
         GameAction::ActivateStation {
             spacecraft_id,
-            creature_id: None,
+            creature_ids: vec![],
         },
     )
     .unwrap();
@@ -149,7 +162,7 @@ fn station_resolution_taps_creature_and_adds_counters_equal_to_power() {
         &mut state,
         GameAction::ActivateStation {
             spacecraft_id,
-            creature_id: Some(p5),
+            creature_ids: vec![p5],
         },
     )
     .unwrap();
@@ -236,7 +249,7 @@ fn stationed_perpetual_grant_keywords_applies_to_stationing_creature() {
         &mut state,
         GameAction::ActivateStation {
             spacecraft_id,
-            creature_id: None,
+            creature_ids: vec![],
         },
     )
     .unwrap();
@@ -244,7 +257,7 @@ fn stationed_perpetual_grant_keywords_applies_to_stationing_creature() {
         &mut state,
         GameAction::ActivateStation {
             spacecraft_id,
-            creature_id: Some(p5),
+            creature_ids: vec![p5],
         },
     )
     .unwrap();
@@ -283,7 +296,7 @@ fn station_activation_rejects_outside_sorcery_window() {
         &mut state,
         GameAction::ActivateStation {
             spacecraft_id,
-            creature_id: None,
+            creature_ids: vec![],
         },
     )
     .unwrap_err();
@@ -299,7 +312,7 @@ fn station_activation_rejects_on_opponents_turn() {
         &mut state,
         GameAction::ActivateStation {
             spacecraft_id,
-            creature_id: None,
+            creature_ids: vec![],
         },
     )
     .unwrap_err();
@@ -314,7 +327,7 @@ fn station_cannot_tap_the_spacecraft_itself() {
         &mut state,
         GameAction::ActivateStation {
             spacecraft_id,
-            creature_id: None,
+            creature_ids: vec![],
         },
     )
     .unwrap();
@@ -325,7 +338,7 @@ fn station_cannot_tap_the_spacecraft_itself() {
         &mut state,
         GameAction::ActivateStation {
             spacecraft_id,
-            creature_id: Some(spacecraft_id),
+            creature_ids: vec![spacecraft_id],
         },
     )
     .unwrap_err();
@@ -344,7 +357,7 @@ fn station_resolution_uses_snapshot_power_when_tapped_creature_leaves_battlefiel
         &mut state,
         GameAction::ActivateStation {
             spacecraft_id,
-            creature_id: None,
+            creature_ids: vec![],
         },
     )
     .unwrap();
@@ -352,7 +365,7 @@ fn station_resolution_uses_snapshot_power_when_tapped_creature_leaves_battlefiel
         &mut state,
         GameAction::ActivateStation {
             spacecraft_id,
-            creature_id: Some(p5),
+            creature_ids: vec![p5],
         },
     )
     .unwrap();
@@ -410,7 +423,7 @@ fn station_threshold_static_reapplies_and_spacecraft_becomes_creature() {
         &mut state,
         GameAction::ActivateStation {
             spacecraft_id,
-            creature_id: None,
+            creature_ids: vec![],
         },
     )
     .unwrap();
@@ -418,7 +431,7 @@ fn station_threshold_static_reapplies_and_spacecraft_becomes_creature() {
         &mut state,
         GameAction::ActivateStation {
             spacecraft_id,
-            creature_id: Some(p5),
+            creature_ids: vec![p5],
         },
     )
     .unwrap();
@@ -449,7 +462,7 @@ fn station_threshold_static_reapplies_and_spacecraft_becomes_creature() {
         &mut state,
         GameAction::ActivateStation {
             spacecraft_id,
-            creature_id: None,
+            creature_ids: vec![],
         },
     )
     .unwrap();
@@ -457,7 +470,7 @@ fn station_threshold_static_reapplies_and_spacecraft_becomes_creature() {
         &mut state,
         GameAction::ActivateStation {
             spacecraft_id,
-            creature_id: Some(p5),
+            creature_ids: vec![p5],
         },
     )
     .unwrap();
@@ -484,7 +497,7 @@ fn station_rejects_tapped_creature_after_gap() {
         &mut state,
         GameAction::ActivateStation {
             spacecraft_id,
-            creature_id: None,
+            creature_ids: vec![],
         },
     )
     .unwrap();
@@ -497,7 +510,7 @@ fn station_rejects_tapped_creature_after_gap() {
         &mut state,
         GameAction::ActivateStation {
             spacecraft_id,
-            creature_id: Some(p5),
+            creature_ids: vec![p5],
         },
     )
     .unwrap_err();
@@ -525,7 +538,7 @@ fn station_without_eligible_creature_rejected() {
         &mut state,
         GameAction::ActivateStation {
             spacecraft_id,
-            creature_id: None,
+            creature_ids: vec![],
         },
     )
     .unwrap_err();

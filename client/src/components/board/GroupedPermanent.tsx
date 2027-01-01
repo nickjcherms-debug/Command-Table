@@ -30,6 +30,7 @@ import {
   getBoardChoiceView,
   getWaitingForObjectChoiceIds,
   isBoardChoiceImmediate,
+  withBoardChoicePickMode,
   type BoardChoiceView,
 } from "../../viewmodel/gameStateView.ts";
 import { usePreferencesStore } from "../../stores/preferencesStore.ts";
@@ -105,6 +106,7 @@ export const GroupedPermanentDisplay = memo(function GroupedPermanentDisplay({
   const combatClickHandler = useUiStore((s) => s.combatClickHandler);
   const selectedCardIds = useUiStore((s) => s.selectedCardIds);
   const setGroupSelectedCards = useUiStore((s) => s.setGroupSelectedCards);
+  const boardChoicePickMode = useUiStore((s) => s.boardChoicePickMode);
   const waitingFor = useGameStore((s) => s.waitingFor);
   const gameObjects = useGameStore((s) => s.gameState?.objects);
   const combatAttackers = useGameStore((s) => s.gameState?.combat?.attackers);
@@ -147,8 +149,9 @@ export const GroupedPermanentDisplay = memo(function GroupedPermanentDisplay({
   const pickerContext = useMemo<PickerContext | null>(() => {
     if (renderMode !== "collapsed" || !canActForWaitingState) return null;
 
-    const boardChoice = getBoardChoiceView(waitingFor, gameObjects);
-    if (boardChoice) {
+    const rawBoardChoice = getBoardChoiceView(waitingFor, gameObjects);
+    if (rawBoardChoice) {
+      const boardChoice = withBoardChoicePickMode(rawBoardChoice, boardChoicePickMode);
       const eligibleIds = group.ids.filter((id) => boardChoiceObjectIds.has(id));
       return eligibleIds.length > 0
         ? { mode: "boardChoice", eligibleIds, choice: boardChoice }
@@ -205,6 +208,7 @@ export const GroupedPermanentDisplay = memo(function GroupedPermanentDisplay({
   }, [
     blockerAssignments,
     boardChoiceObjectIds,
+    boardChoicePickMode,
     canActForWaitingState,
     combatClickHandler,
     combatMode,
@@ -675,6 +679,7 @@ function BoardChoiceGroupControls({
   onClose,
 }: BoardChoiceGroupControlsProps) {
   const { t } = useTranslation("game");
+  const resizeGroupSelectionInOrder = useUiStore((s) => s.resizeGroupSelectionInOrder);
   const selectedForChoice = selectedCardIds.filter((id) => choice.objectIds.includes(id));
   const selectedInGroup = eligibleIds.filter((id) => selectedCardIds.includes(id));
   const maxSelection = boardChoiceMaxSelection(choice);
@@ -720,7 +725,13 @@ function BoardChoiceGroupControls({
 
   const setCount = (n: number) => {
     const clamped = Math.max(0, Math.min(n, effectiveMax));
-    setGroupSelectedCards(groupIds, eligibleIds.slice(0, clamped));
+    // An ordered selection is the activation queue itself: stepping a group
+    // must not move its earlier picks behind creatures chosen since.
+    if (choice.selection.type === "orderedUpTo") {
+      resizeGroupSelectionInOrder(groupIds, eligibleIds, clamped);
+    } else {
+      setGroupSelectedCards(groupIds, eligibleIds.slice(0, clamped));
+    }
   };
 
   const canConfirm = canConfirmBoardChoice(choice, selectedForChoice, objects);
@@ -742,15 +753,19 @@ function BoardChoiceGroupControls({
         onChange={setCount}
       />
       <div className="text-center text-[11px] text-slate-300">
-        {power == null
-          ? t("boardChoice.groupCount", {
-              selected: selectedForChoice.length,
-              count: maxSelection ?? eligibleIds.length,
+        {choice.selection.type === "orderedUpTo"
+          ? t("boardChoice.groupCharge", {
+              total: boardChoiceSelectedPower(choice, selectedForChoice, objects),
             })
-          : t("boardChoice.groupPower", {
-              selected: power,
-              required: requiredPower,
-            })}
+          : power == null
+            ? t("boardChoice.groupCount", {
+                selected: selectedForChoice.length,
+                count: maxSelection ?? eligibleIds.length,
+              })
+            : t("boardChoice.groupPower", {
+                selected: power,
+                required: requiredPower,
+              })}
       </div>
       <button
         type="button"

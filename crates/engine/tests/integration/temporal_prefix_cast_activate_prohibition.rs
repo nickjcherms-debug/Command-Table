@@ -1533,7 +1533,7 @@ fn v8_station_and_saddle_preflight_and_runtime_symmetry() {
     assert!(
         unlocked_legal.contains(&GameAction::ActivateStation {
             spacecraft_id: seedship,
-            creature_id: None,
+            creature_ids: vec![],
         }),
         "unlocked legal_actions must offer ActivateStation for Sledge-Class Seedship; got {unlocked_legal:?}"
     );
@@ -1550,7 +1550,7 @@ fn v8_station_and_saddle_preflight_and_runtime_symmetry() {
     station_unlocked
         .act(GameAction::ActivateStation {
             spacecraft_id: seedship,
-            creature_id: None,
+            creature_ids: vec![],
         })
         .expect("unlocked Station opens StationTarget prompt");
     assert!(
@@ -1560,6 +1560,7 @@ fn v8_station_and_saddle_preflight_and_runtime_symmetry() {
                 player,
                 spacecraft_id,
                 ref eligible_creatures,
+                ..
             } if player == P0 && spacecraft_id == seedship && eligible_creatures.contains(&pilot)
         ),
         "unlocked Station must surface WaitingFor::StationTarget; got {:?}",
@@ -1639,7 +1640,7 @@ fn v8_station_and_saddle_preflight_and_runtime_symmetry() {
     let station_err = station_locked
         .act(GameAction::ActivateStation {
             spacecraft_id: seedship,
-            creature_id: None,
+            creature_ids: vec![],
         })
         .expect_err("CantActivateDuring must reject Station");
     assert!(

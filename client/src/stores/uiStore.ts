@@ -17,6 +17,7 @@ import {
 import { usePreferencesStore } from "./preferencesStore";
 import { calloutPassesStillMouse, pointerOverCardHover } from "../utils/cardHoverProbe";
 import type { FilterKey } from "../components/modal/cardChoice/gridSelection";
+import type { BoardChoicePickMode } from "../viewmodel/gameStateView";
 
 /**
  * Ephemeral, player-selected blocker pairs. A creature can block more than one
@@ -371,6 +372,9 @@ interface UiStoreState {
    *  keydown/keyup (unlike altHeld, which press-toggles). */
   shiftHeld: boolean;
   selectedCardIds: ObjectId[];
+  /** Ephemeral: which gesture the live board choice uses (one-click pick or
+   *  ordered multi-select). Reset by `TargetingOverlay` at every prompt change. */
+  boardChoicePickMode: BoardChoicePickMode;
   autoPass: boolean;
   combatMode: "attackers" | "blockers" | null;
   selectedAttackers: ObjectId[];
@@ -629,7 +633,12 @@ interface UiStoreActions {
   toggleSelectedCard: (cardId: ObjectId) => void;
   cycleSelectedCard: (cardId: ObjectId, max: number) => void;
   setGroupSelectedCards: (groupIds: ObjectId[], selectedIds: ObjectId[]) => void;
+  /** Resize a collapsed group's share of an ordered selection to `count`
+   *  without reordering it: selected ids keep their positions, new ids from
+   *  `eligibleIds` are appended, and removals come off the group's latest picks. */
+  resizeGroupSelectionInOrder: (groupIds: ObjectId[], eligibleIds: ObjectId[], count: number) => void;
   clearSelectedCards: () => void;
+  setBoardChoicePickMode: (mode: BoardChoicePickMode) => void;
   toggleAutoPass: () => void;
   setCombatMode: (mode: "attackers" | "blockers" | null) => void;
   toggleAttacker: (id: ObjectId) => void;
@@ -774,6 +783,7 @@ export const useUiStore = create<UiStore>()((set, get) => ({
   altHeld: false,
   shiftHeld: false,
   selectedCardIds: [],
+  boardChoicePickMode: "single",
   autoPass: false,
   combatMode: null,
   selectedAttackers: [],
@@ -1105,10 +1115,29 @@ export const useUiStore = create<UiStore>()((set, get) => ({
       };
     }),
 
+  resizeGroupSelectionInOrder: (groupIds, eligibleIds, count) =>
+    set((state) => {
+      const groupIdSet = new Set(groupIds);
+      const selected = state.selectedCardIds;
+      const inGroup = selected.filter((id) => groupIdSet.has(id));
+      const target = Math.max(0, count);
+      if (target < inGroup.length) {
+        const dropped = new Set(inGroup.slice(target));
+        return { selectedCardIds: selected.filter((id) => !dropped.has(id)) };
+      }
+      const selectedSet = new Set(selected);
+      const added = eligibleIds
+        .filter((id) => !selectedSet.has(id))
+        .slice(0, target - inGroup.length);
+      return { selectedCardIds: [...selected, ...added] };
+    }),
+
   clearSelectedCards: () =>
     set({
       selectedCardIds: [],
     }),
+
+  setBoardChoicePickMode: (mode) => set({ boardChoicePickMode: mode }),
 
   toggleAutoPass: () =>
     set((state) => ({ autoPass: !state.autoPass })),

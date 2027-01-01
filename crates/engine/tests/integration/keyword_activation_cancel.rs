@@ -235,7 +235,7 @@ fn station_cancel_restores_priority_untapped() {
     runner
         .act(GameAction::ActivateStation {
             spacecraft_id: spacecraft,
-            creature_id: None,
+            creature_ids: vec![],
         })
         .expect("station entry must reach its creature prompt at sorcery speed");
     match &runner.state().waiting_for {
@@ -283,13 +283,13 @@ fn station_cancel_restores_priority_untapped() {
     runner
         .act(GameAction::ActivateStation {
             spacecraft_id: spacecraft,
-            creature_id: None,
+            creature_ids: vec![],
         })
         .expect("re-activation after cancel must succeed");
     runner
         .act(GameAction::ActivateStation {
             spacecraft_id: spacecraft,
-            creature_id: Some(crew_creature),
+            creature_ids: vec![crew_creature],
         })
         .expect("announcing the station must succeed");
     assert!(

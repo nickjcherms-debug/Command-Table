@@ -508,7 +508,8 @@
       "upToCount_one": "{{action}} up to {{count}} permanent",
       "upToCount_other": "{{action}} up to {{count}} permanents",
       "totalPower": "{{action}}: power {{selected}} / {{required}}",
-      "totalPowerAtMost": "{{action}}: power {{selected}} / {{max}} or less"
+      "totalPowerAtMost": "{{action}}: power {{selected}} / {{max}} or less",
+      "orderedCharge": "{{action}} in order ({{selected}}/{{max}}) · predicted charge {{total}}"
     },
     "confirm": "Confirm",
     "confirmCount": "Confirm ({{selected}}/{{count}})",
@@ -516,7 +517,21 @@
     "skip": "Skip",
     "groupCount": "{{selected}} / {{count}} selected",
     "groupPower": "Power {{selected}} / {{required}}",
-    "confirmPowerAtMost": "Confirm ({{selected}}/{{max}} power)"
+    "confirmPowerAtMost": "Confirm ({{selected}}/{{max}} power)",
+    "queueSeveral": "Queue several",
+    "pickOne": "Pick one",
+    "confirmOrderedCharge": "Confirm ({{selected}}/{{max}}) · predicted charge {{total}}",
+    "queueOrderLabel": "Activation order",
+    "groupCharge": "Predicted charge {{total}}"
+  },
+  "stationQueue": {
+    "region": "Station queue",
+    "titleOwn": "Stationing {{spacecraft}}",
+    "titleOther": "{{player}} is stationing {{spacecraft}}",
+    "nextLabel": "Queued next",
+    "stop": "Stop",
+    "stopLabel": "Stop stationing {{spacecraft}}",
+    "unknownObject": "Unknown object"
   },
   "player": {
     "opponent": "Opp {{seat}}",

@@ -857,12 +857,12 @@ fn station_reports_only_after_the_counter_replacement() {
     let mut r = s.build();
     r.act(GameAction::ActivateStation {
         spacecraft_id: ship,
-        creature_id: None,
+        creature_ids: vec![],
     })
     .unwrap();
     r.act(GameAction::ActivateStation {
         spacecraft_id: ship,
-        creature_id: Some(bear),
+        creature_ids: vec![bear],
     })
     .unwrap();
     let entry = r.state().stack.back().unwrap().id;

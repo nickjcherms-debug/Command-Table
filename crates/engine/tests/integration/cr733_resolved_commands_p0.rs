@@ -416,6 +416,42 @@ fn authority_matrix() -> Value {
             "rebuild_entry": "crate::game::printed_cards::rehydrate_game_from_card_db",
             "derivability": "Rehydrates the skipped canonical database-order face pairs for multi-face cards in outside-the-game pools (CR 709.3 + CR 702.102d + CR 712.6a + CR 400.11b) from the card database."
         }));
+    // The compressed P0 snapshot predates the Station queue (CR 733.2a), the
+    // remainder of one multi-pick StationTarget answer. `game::station_queue`
+    // is its only writer, in the shape of `stack_resolution_session`.
+    matrix["fields"]
+        .as_array_mut()
+        .expect("CR733 authority matrix must contain a fields array")
+        .push(serde_json::json!({
+            "field": "station_queue",
+            "classification": "proposed_authority",
+            "reason": "A player's proposal of further Station activations. The owner's StationTarget answer installs it; a divergent action at a Priority window, the boundary settle, a step start, the owner's elimination, any stack push while it is held in state, and the owner's CancelStationQueue end it.",
+            "authority_status": "existing_to_promote",
+            "owning_module": "crates/engine/src/game/station_queue.rs",
+            "final_authority": "crate::game::station_queue::{take_for_selection, record_selection, retire_if_divergent, settle, cancel, clear, forget_player, note_stack_push}",
+            "command_family": "Continuation/prompt state",
+            "command_scopes": [{
+                "family": "Continuation/prompt state",
+                "scope": "install, advance, or retire the single Station queue of one owner and one Spacecraft incarnation, preserving its proposal order and in-flight entry."
+            }],
+            "composition_policy": "single engine-owned lifecycle; at most one queue, installed only by its owner's StationTarget answer and never recomputed, and every other writer only retires it."
+        }));
+    // The compressed P0 snapshot also predates the Station queue driver. Its
+    // `drive_step` copies a nested step's prompt into the outer `ActionResult`
+    // (`result.waiting_for`), not into `GameState`, the same non-GameState
+    // receiver class as the row's other `result` sites.
+    matrix["fields"]
+        .as_array_mut()
+        .expect("CR733 authority matrix must contain a fields array")
+        .iter_mut()
+        .find(|entry| entry["field"].as_str() == Some("waiting_for"))
+        .expect("CR733 authority matrix must contain the waiting_for row")
+        ["excluded_non_gamestate_site_ids"]
+        .as_array_mut()
+        .expect("the waiting_for row must list its non-GameState exclusions")
+        .push(serde_json::json!(
+            "crates/engine/src/game/engine.rs:1682:drive_step:result:assign"
+        ));
     // The resolution_stack row owns the rules operands of frame transitions.
     // The nested pending_look, predecessor_look and completed_look are derived
     // DisplayOnly values. record_frame_transition omits them from the journal

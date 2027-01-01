@@ -3318,7 +3318,8 @@
       "upToCount_one": "{{action}} up to {{count}} permanent",
       "upToCount_other": "{{action}} up to {{count}} permanents",
       "totalPower": "{{action}}: power {{selected}} / {{required}}",
-      "totalPowerAtMost": "{{action}}: Stärke {{selected}} / {{max}} oder weniger"
+      "totalPowerAtMost": "{{action}}: Stärke {{selected}} / {{max}} oder weniger",
+      "orderedCharge": "{{action}} der Reihe nach ({{selected}}/{{max}}) · erwartete Ladung {{total}}"
     },
     "confirm": "Confirm",
     "confirmCount": "Confirm ({{selected}}/{{count}})",
@@ -3326,7 +3327,21 @@
     "skip": "Skip",
     "groupCount": "{{selected}} / {{count}} selected",
     "groupPower": "Power {{selected}} / {{required}}",
-    "confirmPowerAtMost": "Bestätigen ({{selected}}/{{max}} Stärke)"
+    "confirmPowerAtMost": "Bestätigen ({{selected}}/{{max}} Stärke)",
+    "queueSeveral": "Mehrere einreihen",
+    "pickOne": "Nur eine wählen",
+    "confirmOrderedCharge": "Bestätigen ({{selected}}/{{max}}) · erwartete Ladung {{total}}",
+    "queueOrderLabel": "Aktivierungsreihenfolge",
+    "groupCharge": "Erwartete Ladung {{total}}"
+  },
+  "stationQueue": {
+    "region": "Stationierungs-Warteschlange",
+    "titleOwn": "{{spacecraft}} wird stationiert",
+    "titleOther": "{{player}} stationiert {{spacecraft}}",
+    "nextLabel": "Als Nächstes",
+    "stop": "Stopp",
+    "stopLabel": "Stationieren von {{spacecraft}} stoppen",
+    "unknownObject": "Unbekanntes Objekt"
   },
   "planechase": {
     "active": "Active plane",

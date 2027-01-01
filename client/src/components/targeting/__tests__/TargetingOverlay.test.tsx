@@ -1883,6 +1883,132 @@ describe("TargetingOverlay", () => {
     expect(screen.queryByRole("button", { name: "Cancel" })).not.toBeInTheDocument();
   });
 
+  describe("Station queue picker", () => {
+    const stationObjects = buildObjectMap(
+      buildGameObjectWithCoreTypes(["Artifact"], { id: 30, name: "The Eternity Elevator" }),
+      buildGameObjectWithCoreTypes(["Creature"], { id: 21, name: "Grizzly Bears", power: 2 }),
+      buildGameObjectWithCoreTypes(["Creature"], { id: 22, name: "Stoic Star-Captain", power: 4 }),
+      buildGameObjectWithCoreTypes(["Creature"], { id: 23, name: "Memnite", power: 0 }),
+    );
+
+    function seedStation(
+      data: { player?: number; spacecraft_id?: number; max_selected?: number } = {},
+    ): void {
+      const gameState = createGameState({
+        objects: stationObjects,
+        waiting_for: {
+          type: "StationTarget",
+          data: {
+            player: data.player ?? 0,
+            spacecraft_id: data.spacecraft_id ?? 30,
+            eligible_creatures: [21, 22, 23],
+            contributions: [2, 4, 0],
+            ...(data.max_selected !== undefined ? { max_selected: data.max_selected } : {}),
+          },
+        },
+      });
+      act(() => {
+        useGameStore.setState({
+          gameState,
+          waitingFor: gameState.waiting_for,
+          legalActions: [{ type: "CancelCast" as const }],
+        });
+      });
+    }
+
+    beforeEach(() => {
+      act(() => {
+        useUiStore.setState({ selectedCardIds: [], boardChoicePickMode: "single" });
+      });
+    });
+
+    it("keeps the Station pick one click and offers Queue several only when the engine allows it", () => {
+      seedStation({ max_selected: 3 });
+      const { unmount } = render(<TargetingOverlay />);
+
+      expect(screen.getByRole("button", { name: "Queue several" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Confirm/ })).not.toBeInTheDocument();
+      unmount();
+
+      seedStation();
+      render(<TargetingOverlay />);
+
+      // Reach guard: the same overlay rendered the Station prompt and Cancel.
+      expect(screen.getByText("Station a permanent")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Queue several" })).not.toBeInTheDocument();
+    });
+
+    it("queues several Station creatures in pick order with a running predicted charge", () => {
+      seedStation({ max_selected: 3 });
+      render(<TargetingOverlay />);
+
+      fireEvent.click(screen.getByRole("button", { name: "Queue several" }));
+
+      // Nothing is selected yet, so Confirm is disabled.
+      expect(screen.getByRole("button", { name: /^Confirm/ })).toBeDisabled();
+
+      act(() => {
+        useUiStore.getState().toggleSelectedCard(22);
+      });
+      expect(screen.getByRole("button", { name: /^Confirm/ })).toBeEnabled();
+      act(() => {
+        useUiStore.getState().toggleSelectedCard(21);
+      });
+
+      expect(screen.getByText("Station in order (2/3) · predicted charge 6")).toBeInTheDocument();
+      const order = screen.getByRole("list", { name: "Activation order" });
+      expect(Array.from(order.querySelectorAll("li")).map((li) => li.textContent)).toEqual([
+        "Stoic Star-Captain",
+        "Grizzly Bears",
+      ]);
+
+      fireEvent.click(screen.getByRole("button", { name: "Confirm (2/3) · predicted charge 6" }));
+
+      expect(dispatch).toHaveBeenCalledWith({
+        type: "ActivateStation",
+        data: { spacecraft_id: 30, creature_ids: [22, 21] },
+      });
+    });
+
+    it("Pick one clears the queued selection and restores the one-click pick", () => {
+      seedStation({ max_selected: 3 });
+      render(<TargetingOverlay />);
+
+      fireEvent.click(screen.getByRole("button", { name: "Queue several" }));
+      act(() => {
+        useUiStore.getState().toggleSelectedCard(22);
+        useUiStore.getState().toggleSelectedCard(21);
+      });
+      expect(screen.getByRole("button", { name: /^Confirm/ })).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "Pick one" }));
+
+      expect(useUiStore.getState().selectedCardIds).toEqual([]);
+      expect(useUiStore.getState().boardChoicePickMode).toBe("single");
+      expect(screen.queryByRole("button", { name: /^Confirm/ })).not.toBeInTheDocument();
+    });
+
+    it("returns to the one-click pick when a new prompt arrives", () => {
+      seedStation({ max_selected: 3 });
+      render(<TargetingOverlay />);
+
+      fireEvent.click(screen.getByRole("button", { name: "Queue several" }));
+      expect(useUiStore.getState().boardChoicePickMode).toBe("multi");
+
+      seedStation({ max_selected: 3, spacecraft_id: 31 });
+
+      expect(useUiStore.getState().boardChoicePickMode).toBe("single");
+    });
+
+    it("shows no Station queue controls for another player's prompt", () => {
+      seedStation({ player: 1, max_selected: 3 });
+      render(<TargetingOverlay />);
+
+      expect(screen.queryByRole("button", { name: "Queue several" })).not.toBeInTheDocument();
+    });
+  });
+
   it("keeps PayCost sacrifice-spell cancel without an engine offer", () => {
     const gameState = createGameState({
       objects: buildObjectMap(

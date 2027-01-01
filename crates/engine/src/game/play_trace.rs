@@ -75,11 +75,16 @@ impl Drop for BoundaryDepth {
     }
 }
 
+/// Whether the current point is inside exactly one action boundary: the outermost one.
+pub(crate) fn at_outermost_boundary() -> bool {
+    BOUNDARY_DEPTH.with(Cell::get) == 1
+}
+
 /// The one gate every hook reads: a sampling mode, outside any probe, at the outermost boundary.
 /// A deeper apply is the engine completing the outer choice, which replaying that choice
 /// reproduces, so it records nothing.
 pub(crate) fn recording(state: &GameState) -> bool {
-    state.records_loops() && !in_simulation_probe() && BOUNDARY_DEPTH.with(Cell::get) == 1
+    state.records_loops() && !in_simulation_probe() && at_outermost_boundary()
 }
 
 /// CR 500.2: the window is the step (a phase without steps is one window); an empty stack does
@@ -1093,6 +1098,7 @@ fn classify(action: &GameAction, prompt: &WaitingFor) -> Choice {
         }
         GameAction::SetAutoPass { .. }
         | GameAction::CancelAutoPass
+        | GameAction::CancelStationQueue
         | GameAction::SetPhaseStops { .. }
         | GameAction::SetPriorityPassingMode { .. }
         | GameAction::SetPriorityYield { .. }

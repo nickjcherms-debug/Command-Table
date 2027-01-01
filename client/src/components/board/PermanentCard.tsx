@@ -68,6 +68,7 @@ import {
   buildBoardChoiceAction,
   getBoardChoiceView,
   isBoardChoiceImmediate,
+  withBoardChoicePickMode,
   type BoardChoiceIntent,
 } from "../../viewmodel/gameStateView.ts";
 import {
@@ -489,6 +490,7 @@ export const PermanentCard = memo(function PermanentCard({
   const combatClickHandler = useUiStore((s) => s.combatClickHandler);
   const selectedCardIds = useUiStore((s) => s.selectedCardIds);
   const toggleSelectedCard = useUiStore((s) => s.toggleSelectedCard);
+  const boardChoicePickMode = useUiStore((s) => s.boardChoicePickMode);
   // Hover is read as derived booleans, NOT the raw hoveredObjectId, so hovering
   // any permanent re-renders only the card whose hovered/lifted state actually
   // flips — not every PermanentCard on the board. O(1) per hover, not O(N).
@@ -519,8 +521,10 @@ export const PermanentCard = memo(function PermanentCard({
   const waitingFor = useGameStore((s) => s.waitingFor);
   const boardChoice = useMemo(() => {
     const choice = getBoardChoiceView(waitingFor, gameObjects);
-    return canActForWaitingState ? choice : null;
-  }, [canActForWaitingState, gameObjects, waitingFor]);
+    return canActForWaitingState && choice
+      ? withBoardChoicePickMode(choice, boardChoicePickMode)
+      : null;
+  }, [boardChoicePickMode, canActForWaitingState, gameObjects, waitingFor]);
   // The prompt authority may authorize a different viewer from its named seat.
   const tapCreatureCostChoice = canActForWaitingState
     && waitingFor?.type === "PayCost"

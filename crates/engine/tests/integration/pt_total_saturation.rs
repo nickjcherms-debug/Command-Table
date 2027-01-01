@@ -589,14 +589,14 @@ fn station_with(runner: &mut GameRunner, spacecraft: ObjectId, creature: ObjectI
     runner
         .act(GameAction::ActivateStation {
             spacecraft_id: spacecraft,
-            creature_id: None,
+            creature_ids: vec![],
         })
         .expect("CR 702.184a: Station is activatable as a sorcery");
     assert_eq!(runner.waiting_for_kind(), "StationTarget");
     runner
         .act(GameAction::ActivateStation {
             spacecraft_id: spacecraft,
-            creature_id: Some(creature),
+            creature_ids: vec![creature],
         })
         .expect("tap the chosen creature to station");
     runner.advance_until_stack_empty();
