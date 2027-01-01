@@ -436,6 +436,22 @@ fn authority_matrix() -> Value {
             }],
             "composition_policy": "single engine-owned lifecycle; at most one queue, installed only by its owner's StationTarget answer and never recomputed, and every other writer only retires it."
         }));
+    // The compressed P0 snapshot also predates the Station queue driver. Its
+    // `drive_step` copies a nested step's prompt into the outer `ActionResult`
+    // (`result.waiting_for`), not into `GameState`, the same non-GameState
+    // receiver class as the row's other `result` sites.
+    matrix["fields"]
+        .as_array_mut()
+        .expect("CR733 authority matrix must contain a fields array")
+        .iter_mut()
+        .find(|entry| entry["field"].as_str() == Some("waiting_for"))
+        .expect("CR733 authority matrix must contain the waiting_for row")
+        ["excluded_non_gamestate_site_ids"]
+        .as_array_mut()
+        .expect("the waiting_for row must list its non-GameState exclusions")
+        .push(serde_json::json!(
+            "crates/engine/src/game/engine.rs:1682:drive_step:result:assign"
+        ));
     // The resolution_stack row owns the rules operands of frame transitions.
     // The nested pending_look, predecessor_look and completed_look are derived
     // DisplayOnly values. record_frame_transition omits them from the journal
