@@ -36,6 +36,7 @@ use std::collections::VecDeque;
 use engine::database::card_db::CardDatabase;
 use engine::game::engine::{apply, select_priority_passing_mode, EngineError};
 use engine::game::game_object::ObjectIncarnationRefExt;
+use engine::game::layers::evaluate_layers;
 use engine::game::object_reads::Reader;
 use engine::game::scenario::{GameRunner, GameScenario, P0, P1};
 use engine::game::scenario_db::GameScenarioDbExt;
@@ -55,8 +56,6 @@ use engine::types::mana::ManaColor;
 use engine::types::phase::{Phase, PhaseStop, PhaseStopScope};
 use engine::types::zones::Zone;
 use engine::types::PlayerId;
-
-const STOIC_STAR_CAPTAIN: &str = "Each creature you control crews Vehicles and stations permanents as though its power were 2 greater.\nExhaust — {1}{W}: Seek a Spacecraft card.";
 
 const P2: PlayerId = PlayerId(2);
 
@@ -88,12 +87,14 @@ fn board_in<T>(
     let spacecraft = scenario.add_real_card(P0, spacecraft, Zone::Battlefield, db());
     let bears_a = scenario.add_real_card(P0, "Grizzly Bears", Zone::Battlefield, db());
     let bears_b = scenario.add_real_card(P0, "Grizzly Bears", Zone::Battlefield, db());
-    let captain = scenario
-        .add_creature_from_oracle(P0, "Stoic Star-Captain", 2, 3, STOIC_STAR_CAPTAIN)
-        .id();
+    let captain = scenario.add_real_card(P0, "Stoic Star-Captain", Zone::Battlefield, db());
     let extra = prepare(&mut scenario);
+    let mut runner = scenario.build();
+    // scenario.build() does not evaluate layers, and Stoic Star-Captain's +2 is a layer-6 grant.
+    runner.state_mut().layers_dirty.mark_full();
+    evaluate_layers(runner.state_mut());
     let board = Board {
-        runner: scenario.build(),
+        runner,
         spacecraft,
         bears_a,
         bears_b,

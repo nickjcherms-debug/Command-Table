@@ -17,6 +17,7 @@ use std::collections::HashMap;
 
 use engine::database::card_db::CardDatabase;
 use engine::game::engine::EngineError;
+use engine::game::layers::evaluate_layers;
 use engine::game::object_reads::Reader;
 use engine::game::scenario::{GameRunner, GameScenario, P0};
 use engine::game::scenario_db::GameScenarioDbExt;
@@ -28,8 +29,6 @@ use engine::types::game_state::{StackEntryKind, WaitingFor};
 use engine::types::identifiers::ObjectId;
 use engine::types::phase::Phase;
 use engine::types::zones::Zone;
-
-const STOIC_STAR_CAPTAIN: &str = "Each creature you control crews Vehicles and stations permanents as though its power were 2 greater.\nExhaust — {1}{W}: Seek a Spacecraft card.";
 
 fn db() -> &'static CardDatabase {
     crate::support::shared_card_db().expect("integration card fixture")
@@ -54,12 +53,14 @@ fn board(with_husk: bool) -> Board {
     scenario.at_phase(Phase::PreCombatMain);
     let elevator = scenario.add_real_card(P0, "The Eternity Elevator", Zone::Battlefield, db());
     let bears = scenario.add_real_card(P0, "Grizzly Bears", Zone::Battlefield, db());
-    let captain = scenario
-        .add_creature_from_oracle(P0, "Stoic Star-Captain", 2, 3, STOIC_STAR_CAPTAIN)
-        .id();
+    let captain = scenario.add_real_card(P0, "Stoic Star-Captain", Zone::Battlefield, db());
     let husk = with_husk.then(|| scenario.add_creature(P0, "Hollow Husk", -3, 1).id());
+    let mut runner = scenario.build();
+    // scenario.build() does not evaluate layers, and Stoic Star-Captain's +2 is a layer-6 grant.
+    runner.state_mut().layers_dirty.mark_full();
+    evaluate_layers(runner.state_mut());
     Board {
-        runner: scenario.build(),
+        runner,
         elevator,
         bears,
         captain,
