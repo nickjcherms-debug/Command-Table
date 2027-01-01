@@ -7,6 +7,7 @@
   "profile": {
     "menu": "Menu da conta",
     "admin": "Membros",
-    "signOut": "Sair"
+    "signOut": "Sair",
+    "view": "Perfil e estatísticas"
   }
 }

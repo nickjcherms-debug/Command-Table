@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import { useMemberPresence, type PresenceState } from "../../hooks/useMemberPresence";
 import { loadMyCardReports, type MyCardReport } from "../../services/members/cardReports";
@@ -13,6 +14,7 @@ import {
   type MatchRecordRow,
 } from "../../services/members/social";
 import { useMemberStore } from "../../stores/memberStore";
+import { MemberCardDialog } from "./MemberCardDialog";
 
 const ISSUE_URL = "https://github.com/nickjcherms-debug/Command-Table/issues/";
 
@@ -24,6 +26,8 @@ export function HubSocial() {
   const [directory, setDirectory] = useState<DirectoryEntry[]>([]);
   const [matches, setMatches] = useState<MatchRecordRow[]>([]);
   const [reports, setReports] = useState<MyCardReport[]>([]);
+
+  const [openCard, setOpenCard] = useState<DirectoryEntry | null>(null);
 
   const reload = useCallback(async () => {
     if (!me) return;
@@ -61,7 +65,9 @@ export function HubSocial() {
           className={`h-2 w-2 shrink-0 rounded-full ${state ? "bg-[#7ee2a8]" : "border border-[#6d6a80]"}`}
         />
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-medium">{entry.displayName}</span>
+          <button type="button" onClick={() => setOpenCard(entry)} aria-label={t("profile.viewCard", { name: entry.displayName })} className="block max-w-full truncate text-left font-medium underline-offset-4 hover:underline">
+            {entry.displayName}
+          </button>
           <span className="text-xs text-[#b9b6c9]">{stateLabel(state)}</span>
         </span>
         {entry.friend === "none" && (
@@ -119,7 +125,12 @@ export function HubSocial() {
             ))}
           </ul>
         )}
+        <Link to="/profile" className="mt-2 inline-flex min-h-9 items-center text-[13px] text-[#b9b6c9] underline underline-offset-4 hover:text-white">
+          {t("profile.allStats")}
+        </Link>
       </section>
+
+      {openCard && <MemberCardDialog userId={openCard.userId} name={openCard.displayName} onClose={() => setOpenCard(null)} />}
 
       {reports.length > 0 && (
         <section aria-labelledby="reports-h" className="border border-[#26262f] bg-[#121219] p-5">

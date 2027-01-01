@@ -635,5 +635,90 @@
     },
     "clearRecent": "Alle entfernen",
     "removeNamed": "{{name}} entfernen"
+  },
+  "report": {
+    "title": "Mein Deck analysieren",
+    "heading": "Stärken und Lücken",
+    "strengths": "Das kann es gut",
+    "gaps": "Hier fehlt etwas",
+    "doesWell": "Gut aufgestellt: {{areas}}.",
+    "lacks": "Ausbaufähig: {{areas}}.",
+    "onTrack": "Im üblichen Bereich: {{areas}}.",
+    "noStrengths": "Noch sticht nichts heraus.",
+    "noGaps": "Keine klaren Lücken gegenüber den üblichen Richtwerten.",
+    "showCards": "Gezählte Karten anzeigen",
+    "openLab": "Vollständiges Deck-Labor öffnen",
+    "loading": "Deck wird gelesen…",
+    "needsCommander": "Stärken und Lücken werden an Commander-Richtwerten gemessen. Füge einen Commander hinzu.",
+    "note": "Beruht auf Kartentexten und üblichen Deckbau-Richtwerten, nicht auf Regeln. Ein Deck mit eigenem Plan darf davon abweichen. Karten, deren Text die Engine nicht lesen kann, zählen nicht mit.",
+    "aboveShare": "Gewinnt mehr als seinen fairen Anteil an KI-Spielen.",
+    "belowShare": "Gewinnt weniger als seinen fairen Anteil an KI-Spielen.",
+    "area": {
+      "lands": "Länder",
+      "ramp": "Manabeschleunigung",
+      "card_draw": "Kartenziehen",
+      "interaction": "Antworten",
+      "sweepers": "Massenentfernung",
+      "curve": "Manakurve",
+      "commander_timing": "Commander rechtzeitig",
+      "color_balance": "Farbverteilung"
+    },
+    "finding": {
+      "lands": {
+        "strength": "Länder: {{value}}. Das passt zu dieser Kurve ({{low}}–{{high}}).",
+        "too_low": "Länder: {{value}}. Ziele bei dieser Kurve auf {{low}}–{{high}}.",
+        "too_high": "Länder: {{value}}. Für diese Kurve genügen {{low}}–{{high}}; das schafft Platz für Zauber."
+      },
+      "ramp": {
+        "strength": "Karten, die dein Mana beschleunigen: {{value}} (Richtwert {{low}}–{{high}}).",
+        "too_low": "Karten, die dein Mana beschleunigen: {{value}}. Ziel: {{low}}–{{high}}."
+      },
+      "card_draw": {
+        "strength": "Karten, die Nachschub bringen: {{value}} (Richtwert {{low}}–{{high}}).",
+        "too_low": "Karten, die Nachschub bringen: {{value}}. Ziel: {{low}}–{{high}}, damit dir nicht die Karten ausgehen."
+      },
+      "interaction": {
+        "strength": "Gegenzauber und gezielte Entfernung: {{value}} (Richtwert {{low}}–{{high}}).",
+        "too_low": "Gegenzauber und gezielte Entfernung: {{value}}. Ziel: {{low}}–{{high}}, um Bedrohungen zu stoppen."
+      },
+      "sweepers": {
+        "strength": "Massenentfernung: {{value}} (Richtwert {{low}}–{{high}}).",
+        "too_low": "Massenentfernung: {{value}}. Ziel: {{low}}–{{high}}, um Rückstände aufzuholen."
+      },
+      "curve": {
+        "strength": "Durchschnittlicher Manabetrag {{value}}: günstig genug für frühe Züge.",
+        "too_high": "Durchschnittlicher Manabetrag {{value}}. Über {{high}} bleiben frühe Züge oft leer."
+      },
+      "commander_timing": {
+        "strength": "Dein Commander ist meist in Zug {{value}} wirkbar: pünktlich oder früher.",
+        "too_high": "Dein Commander ist meist erst in Zug {{value}} wirkbar. Mehr Länder oder Beschleunigung bringen ihn näher an Zug {{low}}.",
+        "never": "In den meisten Testhänden ist dein Commander in den ersten acht Zügen nicht wirkbar. Füge Länder oder Beschleunigung hinzu."
+      },
+      "color_balance": {
+        "strength": "Deine Manaquellen passen zu den Farben deiner Karten.",
+        "too_low": "{{color}}: {{value}} % deiner Manaquellen, aber {{high}} % der Farbsymbole in deinen Kosten."
+      }
+    }
+  },
+  "results": {
+    "title": "Ergebnisse mit diesem Deck",
+    "all": "Gewinnrate, alle Spiele",
+    "ai": "Gegen die KI",
+    "people": "Gegen Menschen",
+    "tally": "{{wins}} gewonnen · {{losses}} verloren · {{draws}} unentschieden",
+    "none": "Noch keine beendeten Spiele mit diesem Deck. Spiele eines zu Ende, dann zählt es hier.",
+    "recent": "Letzte Spiele",
+    "win": "Gewonnen",
+    "loss": "Verloren",
+    "draw": "Unentschieden",
+    "short": {
+      "win": "S",
+      "loss": "N",
+      "draw": "U"
+    },
+    "lab": "Reine KI-Spiele im Deck-Labor: {{wins}} von {{games}} gewonnen, wahrscheinliche Gewinnrate {{low}} bis {{high}}. Ein gleicher Anteil wäre 25 %.",
+    "labNone": "Noch keine reinen KI-Spiele. Starte welche im Deck-Labor für eine wahrscheinliche Gewinnrate.",
+    "labTooFew": "Die bisherigen KI-Spiele ergeben keine Gewinnrate: Keines zählte oder zu viele wurden ausgelassen.",
+    "labOutdated": "Das Deck wurde seit seinen KI-Spielen geändert. Starte neue im Deck-Labor."
   }
 }

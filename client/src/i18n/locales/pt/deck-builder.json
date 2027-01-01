@@ -635,5 +635,90 @@
     },
     "clearRecent": "Limpar tudo",
     "removeNamed": "Remover {{name}}"
+  },
+  "report": {
+    "title": "Analisar meu deck",
+    "heading": "Pontos fortes e lacunas",
+    "strengths": "O que faz bem",
+    "gaps": "Onde deixa a desejar",
+    "doesWell": "Vai bem em: {{areas}}.",
+    "lacks": "Precisa melhorar: {{areas}}.",
+    "onTrack": "Dentro do habitual: {{areas}}.",
+    "noStrengths": "Nada se destaca ainda.",
+    "noGaps": "Sem lacunas claras em relação aos guias usuais.",
+    "showCards": "Ver as cartas contadas",
+    "openLab": "Abrir o Laboratório completo",
+    "loading": "Lendo o deck…",
+    "needsCommander": "Pontos fortes e lacunas seguem guias de Commander. Adicione um comandante para vê-los.",
+    "note": "Baseado no texto das cartas e em guias comuns de construção, não em regras. Um deck com plano próprio pode ignorá-los, e cartas que o motor não consegue ler não são contadas.",
+    "aboveShare": "Vence mais do que a sua parcela justa nas partidas de IA.",
+    "belowShare": "Vence menos do que a sua parcela justa nas partidas de IA.",
+    "area": {
+      "lands": "Terrenos",
+      "ramp": "Aceleração de mana",
+      "card_draw": "Compra de cartas",
+      "interaction": "Respostas",
+      "sweepers": "Limpadores de mesa",
+      "curve": "Curva de mana",
+      "commander_timing": "Comandante no tempo certo",
+      "color_balance": "Equilíbrio de cores"
+    },
+    "finding": {
+      "lands": {
+        "strength": "Terrenos: {{value}}. Combina com esta curva ({{low}}–{{high}}).",
+        "too_low": "Terrenos: {{value}}. Com esta curva, busque {{low}}–{{high}}.",
+        "too_high": "Terrenos: {{value}}. {{low}}–{{high}} bastam para esta curva, liberando espaço para mágicas."
+      },
+      "ramp": {
+        "strength": "Cartas que aceleram seu mana: {{value}} (guia {{low}}–{{high}}).",
+        "too_low": "Cartas que aceleram seu mana: {{value}}. Busque {{low}}–{{high}}."
+      },
+      "card_draw": {
+        "strength": "Cartas que dão mais cartas: {{value}} (guia {{low}}–{{high}}).",
+        "too_low": "Cartas que dão mais cartas: {{value}}. Busque {{low}}–{{high}} para não ficar sem mão."
+      },
+      "interaction": {
+        "strength": "Anulações e remoção pontual: {{value}} (guia {{low}}–{{high}}).",
+        "too_low": "Anulações e remoção pontual: {{value}}. Busque {{low}}–{{high}} para deter as ameaças."
+      },
+      "sweepers": {
+        "strength": "Limpadores de mesa: {{value}} (guia {{low}}–{{high}}).",
+        "too_low": "Limpadores de mesa: {{value}}. Busque {{low}}–{{high}} para se recuperar quando estiver atrás."
+      },
+      "curve": {
+        "strength": "Valor de mana médio {{value}}: barato o bastante para agir cedo.",
+        "too_high": "Valor de mana médio {{value}}. Acima de {{high}}, os primeiros turnos costumam ficar vazios."
+      },
+      "commander_timing": {
+        "strength": "Seu comandante costuma ser conjurável no turno {{value}}, no tempo certo ou antes.",
+        "too_high": "Seu comandante costuma ser conjurável no turno {{value}}. Mais terrenos ou aceleração o aproximariam do turno {{low}}.",
+        "never": "Na maioria dos testes, seu comandante não pode ser conjurado nos oito primeiros turnos. Adicione terrenos ou aceleração."
+      },
+      "color_balance": {
+        "strength": "Suas fontes de mana combinam com as cores que as cartas pedem.",
+        "too_low": "{{color}}: {{value}}% das suas fontes de mana, mas {{high}}% dos símbolos de cor nos custos."
+      }
+    }
+  },
+  "results": {
+    "title": "Resultados com este deck",
+    "all": "Vitórias, todas as partidas",
+    "ai": "Contra a IA",
+    "people": "Contra pessoas",
+    "tally": "{{wins}} ganhas · {{losses}} perdidas · {{draws}} empatadas",
+    "none": "Ainda não há partidas concluídas com este deck. Termine uma e ela será contada aqui.",
+    "recent": "Últimas partidas",
+    "win": "Ganha",
+    "loss": "Perdida",
+    "draw": "Empate",
+    "short": {
+      "win": "V",
+      "loss": "D",
+      "draw": "E"
+    },
+    "lab": "Partidas só de IA no Laboratório: {{wins}} de {{games}} ganhas, taxa provável de {{low}} a {{high}}. Uma parcela igual é 25%.",
+    "labNone": "Ainda não há partidas só de IA. Rode algumas no Laboratório para estimar a taxa de vitória.",
+    "labTooFew": "As partidas de IA até agora não dão uma taxa: nenhuma contou ou muitas foram descartadas.",
+    "labOutdated": "O deck mudou desde as partidas de IA. Rode novas no Laboratório."
   }
 }

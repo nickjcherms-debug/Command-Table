@@ -7,6 +7,7 @@
   "profile": {
     "menu": "账户菜单",
     "admin": "成员",
-    "signOut": "退出登录"
+    "signOut": "退出登录",
+    "view": "个人资料与统计"
   }
 }

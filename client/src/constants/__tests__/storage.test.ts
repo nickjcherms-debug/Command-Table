@@ -32,6 +32,7 @@ import {
   setDeckFolder,
   stampDeckMeta,
   toggleDeckStar,
+  recordDeckLabGame,
   recordDeckResult,
   touchDeckPlayed,
   uniqueDeckName,
@@ -423,8 +424,27 @@ describe("deck win records", () => {
     recordDeckResult(testSavedDeckTxn, "Gruul", "draw", 40);
 
     const meta = getDeckMeta("Gruul")!;
-    expect(meta.record).toEqual({ wins: 2, losses: 1, draws: 1, lastResultAt: 40 });
+    expect(meta.record).toEqual({ wins: 2, losses: 1, draws: 1, recent: ["win", "win", "loss", "draw"], lastResultAt: 40 });
     expect(meta.starred).toBe(true);
+  });
+
+  it("splits results by opponent and keeps the ten latest", () => {
+    writeSavedDeckData(testSavedDeckTxn, "Gruul", JSON.stringify({ main: [], sideboard: [] }));
+    recordDeckResult(testSavedDeckTxn, "Gruul", "loss", 1, "people");
+    for (let at = 2; at <= 12; at++) recordDeckResult(testSavedDeckTxn, "Gruul", "win", at, "ai");
+    const record = getDeckMeta("Gruul")!.record!;
+    expect(record).toMatchObject({ wins: 11, losses: 1, ai: { wins: 11, losses: 0 }, people: { wins: 0, losses: 1 } });
+    expect(record.recent).toEqual(Array(10).fill("win"));
+  });
+
+  it("starts the AI-only record over when the deck has changed", () => {
+    writeSavedDeckData(testSavedDeckTxn, "Gruul", JSON.stringify({ main: [], sideboard: [] }));
+    const win = { counted: true, won: true, withheld: false };
+    recordDeckLabGame(testSavedDeckTxn, "Gruul", "v1", win, 1);
+    recordDeckLabGame(testSavedDeckTxn, "Gruul", "v1", { counted: false, won: false, withheld: true }, 2);
+    expect(getDeckMeta("Gruul")!.lab).toEqual({ version: "v1", played: 2, counted: 1, wins: 1, withheld: 1, lastPlayedAt: 2 });
+    recordDeckLabGame(testSavedDeckTxn, "Gruul", "v2", win, 3);
+    expect(getDeckMeta("Gruul")!.lab).toMatchObject({ version: "v2", played: 1 });
   });
 
   it("credits nothing to a deck that no longer exists", () => {

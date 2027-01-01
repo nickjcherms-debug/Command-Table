@@ -22,6 +22,7 @@ pub mod decision_receipt;
 pub mod deck_knowledge;
 pub mod deck_lab;
 pub mod deck_profile;
+pub mod deck_report;
 pub mod determinize;
 pub mod draft_eval;
 pub mod draft_profile;

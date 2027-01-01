@@ -635,5 +635,90 @@
     },
     "clearRecent": "Clear all",
     "removeNamed": "Remove {{name}}"
+  },
+  "report": {
+    "title": "Analyze my deck",
+    "heading": "Strengths and gaps",
+    "strengths": "What it does well",
+    "gaps": "Where it is lacking",
+    "doesWell": "Does well: {{areas}}.",
+    "lacks": "Needs work: {{areas}}.",
+    "onTrack": "Within the usual range: {{areas}}.",
+    "noStrengths": "Nothing stands out yet.",
+    "noGaps": "No clear gaps against the usual guides.",
+    "showCards": "Show the cards counted",
+    "openLab": "Open the full Deck Lab",
+    "loading": "Reading the deck…",
+    "needsCommander": "Strengths and gaps are judged against Commander guides. Add a commander to see them.",
+    "note": "Based on card text and common deck-building guides, not on rules. A deck built around its own plan can ignore them, and cards whose text the engine can't read aren't counted.",
+    "aboveShare": "Wins more than its fair share of AI games.",
+    "belowShare": "Wins less than its fair share of AI games.",
+    "area": {
+      "lands": "Lands",
+      "ramp": "Ramp",
+      "card_draw": "Card draw",
+      "interaction": "Answers",
+      "sweepers": "Board wipes",
+      "curve": "Mana curve",
+      "commander_timing": "Commander on time",
+      "color_balance": "Color balance"
+    },
+    "finding": {
+      "lands": {
+        "strength": "Lands: {{value}}. That suits this curve ({{low}}–{{high}}).",
+        "too_low": "Lands: {{value}}. Aim for {{low}}–{{high}} with this curve.",
+        "too_high": "Lands: {{value}}. {{low}}–{{high}} is enough for this curve, which frees slots for spells."
+      },
+      "ramp": {
+        "strength": "Cards that speed up your mana: {{value}} (guide {{low}}–{{high}}).",
+        "too_low": "Cards that speed up your mana: {{value}}. Aim for {{low}}–{{high}}."
+      },
+      "card_draw": {
+        "strength": "Cards that draw or give extra cards: {{value}} (guide {{low}}–{{high}}).",
+        "too_low": "Cards that draw or give extra cards: {{value}}. Aim for {{low}}–{{high}} so you don't run out."
+      },
+      "interaction": {
+        "strength": "Counterspells and single-target removal: {{value}} (guide {{low}}–{{high}}).",
+        "too_low": "Counterspells and single-target removal: {{value}}. Aim for {{low}}–{{high}} to stop what beats you."
+      },
+      "sweepers": {
+        "strength": "Board wipes: {{value}} (guide {{low}}–{{high}}).",
+        "too_low": "Board wipes: {{value}}. Aim for {{low}}–{{high}} to come back when you fall behind."
+      },
+      "curve": {
+        "strength": "Average mana value {{value}}: cheap enough to act early.",
+        "too_high": "Average mana value {{value}}. Above {{high}} the early turns are often empty."
+      },
+      "commander_timing": {
+        "strength": "Your commander is typically castable on turn {{value}}, on curve or sooner.",
+        "too_high": "Your commander is typically castable on turn {{value}}. More lands or ramp would bring it closer to turn {{low}}.",
+        "never": "In most test hands your commander can't be cast in the first eight turns. Add lands or ramp."
+      },
+      "color_balance": {
+        "strength": "Your mana sources match the colors your cards ask for.",
+        "too_low": "{{color}}: {{value}}% of your mana sources, but {{high}}% of the color symbols in your costs."
+      }
+    }
+  },
+  "results": {
+    "title": "Results with this deck",
+    "all": "Win rate, all games",
+    "ai": "Against the AI",
+    "people": "Against people",
+    "tally": "{{wins}} won · {{losses}} lost · {{draws}} drawn",
+    "none": "No finished games with this deck yet. Play one to the end and it is counted here.",
+    "recent": "Latest games",
+    "win": "Won",
+    "loss": "Lost",
+    "draw": "Draw",
+    "short": {
+      "win": "W",
+      "loss": "L",
+      "draw": "D"
+    },
+    "lab": "AI-only games in the Deck Lab: {{wins}} of {{games}} won, a likely win rate of {{low}} to {{high}}. An even share is 25%.",
+    "labNone": "No AI-only games yet. Run some in the Deck Lab for a likely win rate.",
+    "labTooFew": "The AI-only games so far can't show a win rate: none has counted, or too many were left out.",
+    "labOutdated": "The deck has changed since its AI-only games. Run new ones in the Deck Lab."
   }
 }

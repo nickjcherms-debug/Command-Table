@@ -261,6 +261,12 @@ export function goldfish_for_deck(deck_js: any): any;
 export function deck_tokens_for_deck(deck_js: any): any;
 
 /**
+ * Deck Lab's "Analyze my deck": strengths and gaps against common guides;
+ * `null` without a commander or before the card DB loads.
+ */
+export function deck_report_for_deck(deck_js: any): any;
+
+/**
  * Deck Lab: plays one Commander game with every seat driven by the AI and
  * returns its `PodGame` record. Builds its own `GameState`; never touches
  * `GAME_STATE`, so a running match is unaffected. Returns `null` when the card
@@ -1060,6 +1066,7 @@ export interface InitOutput {
     readonly deck_color_sources_for_deck: (a: any) => [number, number, number];
     readonly goldfish_for_deck: (a: any) => [number, number, number];
     readonly deck_tokens_for_deck: (a: any) => [number, number, number];
+    readonly deck_report_for_deck: (a: any) => [number, number, number];
     readonly play_ai_pod_game: (a: any) => [number, number, number];
     readonly decodeDeckSleeve: (a: any) => [number, number, number];
     readonly drive_contest_js: (a: number, b: number, c: number, d: number, e: number, f: any) => any;

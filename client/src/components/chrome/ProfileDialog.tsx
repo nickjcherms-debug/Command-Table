@@ -41,7 +41,7 @@ function initialTab(avatar: ProfileAvatar | null): AvatarTab {
   return CURATED_AVATAR_CARDS.includes(avatar.cardName) ? "curated" : "search";
 }
 
-function AvatarFace({ identity, label, size }: { identity: PlayerAvatarIdentity | null; label: string; size: "sm" | "lg" }) {
+export function AvatarFace({ identity, label, size }: { identity: PlayerAvatarIdentity | null; label: string; size: "sm" | "lg" }) {
   const image = usePlayerAvatarImage(identity);
   const box = size === "lg" ? "h-20 w-20 text-2xl" : "h-12 w-12 text-base";
   return (

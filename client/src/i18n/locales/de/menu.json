@@ -270,7 +270,9 @@
     "unstarDeck": "Markierung von {{name}} entfernen",
     "record": "{{wins}}S–{{losses}}N",
     "recordWithDraws": "{{wins}}S–{{losses}}N–{{draws}}U",
-    "recordTitle": "Bilanz mit diesem Deck: {{wins}} Siege, {{losses}} Niederlagen, {{draws}} Unentschieden ({{rate}} % Siegquote)"
+    "recordTitle": "Bilanz mit diesem Deck: {{wins}} Siege, {{losses}} Niederlagen, {{draws}} Unentschieden ({{rate}} % Siegquote)",
+    "analyze": "Analysieren",
+    "analyzeDeck": "{{name}} analysieren"
   },
   "myDecks": {
     "headingManage": "Meine Decks",
@@ -351,7 +353,20 @@
     "deletePicked": "Auswahl löschen",
     "deletePickedConfirm_one": "{{count}} Deck löschen? Nochmal klicken",
     "deletePickedConfirm_other": "{{count}} Decks löschen? Nochmal klicken",
-    "cancelPicking": "Abbrechen"
+    "cancelPicking": "Abbrechen",
+    "sortWinRate": "Gewinnrate",
+    "sortGames": "Gespielte Spiele",
+    "stats": {
+      "label": "Deine Deck-Statistik",
+      "none": "Beende ein Spiel mit einem gespeicherten Deck, um hier Gewinnraten zu sehen.",
+      "winRate": "Gewinnrate",
+      "games": "Beendete Spiele",
+      "decksPlayed": "Gespielte Decks: {{value}} von {{total}}",
+      "mostPlayed": "Meistgespielt",
+      "gameCount": "Spiele: {{value}}",
+      "best": "Beste Gewinnrate",
+      "bestNeeds": "Braucht {{value}} Spiele mit einem Deck"
+    }
   },
   "subscriptions": {
     "emptyTitle": "Keine Feed-Abonnements",

@@ -81,6 +81,9 @@ export function PlatformHeader({ current }: { current?: PlatformSection }) {
             <span aria-hidden="true" className="text-ember">▾</span>
           </summary>
           <div className="stone-panel absolute right-0 mt-2 flex w-48 flex-col gap-1 p-2">
+            <Link to="/profile" className="flex min-h-11 items-center rounded px-3 text-sm text-parchment no-underline hover:bg-white/5">
+              {t("profile.view")}
+            </Link>
             <button
               type="button"
               onClick={() => {

@@ -7,6 +7,7 @@
   "profile": {
     "menu": "Kontomenü",
     "admin": "Mitglieder",
-    "signOut": "Abmelden"
+    "signOut": "Abmelden",
+    "view": "Profil und Statistik"
   }
 }

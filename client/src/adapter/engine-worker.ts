@@ -67,6 +67,7 @@ import init, {
   deck_color_sources_for_deck,
   goldfish_for_deck,
   deck_tokens_for_deck,
+  deck_report_for_deck,
   play_ai_pod_game,
   has_replay_recording,
   export_replay_log,
@@ -249,6 +250,7 @@ type EngineRequest =
   | { type: "deckColorSources"; id: number; deck: BracketDeckRequest }
   | { type: "goldfish"; id: number; deck: BracketDeckRequest }
   | { type: "deckTokens"; id: number; deck: BracketDeckRequest }
+  | { type: "deckReport"; id: number; deck: BracketDeckRequest }
   | { type: "playAiPodGame"; id: number; request: AiPodGameRequest }
   | { type: "hasReplayRecording"; id: number }
   | { type: "exportReplayLog"; id: number }
@@ -1075,6 +1077,11 @@ self.onmessage = async (e: MessageEvent<EngineRequest>) => {
 
       case "deckTokens": {
         result(msg.id, deck_tokens_for_deck(msg.deck) ?? null);
+        break;
+      }
+
+      case "deckReport": {
+        result(msg.id, deck_report_for_deck(msg.deck) ?? null);
         break;
       }
 

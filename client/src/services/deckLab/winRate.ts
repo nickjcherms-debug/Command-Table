@@ -1,3 +1,4 @@
+import type { DeckLabRecord } from "../../constants/storage";
 import type { PodGame } from "../../types/deckLab";
 
 const Z_95 = 1.96;
@@ -15,6 +16,23 @@ export function wilsonInterval(wins: number, games: number): [number, number] | 
 
 /** Above this share of left-out games, the games that remain say too little to show a win rate. */
 const MAX_WITHHELD_SHARE = 0.1;
+
+const isTooManyWithheld = (withheld: number, played: number) => withheld > played * MAX_WITHHELD_SHARE;
+
+/** The likely win rate of a deck's saved AI-only games; null when they say too little. */
+export function labWinRange({ wins, counted, withheld, played }: DeckLabRecord): [number, number] | null {
+  return isTooManyWithheld(withheld, played) ? null : wilsonInterval(wins, counted);
+}
+
+/** One win in four is an even share of a four-player pod. */
+const FAIR_SHARE = 0.25;
+
+/** Whether the saved games put the deck clearly above or below a fair share, chance allowed for. */
+export function fairShareVerdict(record: DeckLabRecord): "above" | "below" | null {
+  const range = labWinRange(record);
+  if (!range) return null;
+  return range[0] > FAIR_SHARE ? "above" : range[1] < FAIR_SHARE ? "below" : null;
+}
 
 export interface PodSummary {
   played: number;
@@ -81,7 +99,7 @@ export function summarizePodGames(games: readonly PodGame[]): PodSummary {
   const counted = supported.filter((game) => game.winner !== null);
   const wins = counted.filter((game) => game.winner === 0).length;
   const withheld = games.length - supported.length;
-  const tooManyWithheld = withheld > games.length * MAX_WITHHELD_SHARE;
+  const tooManyWithheld = isTooManyWithheld(withheld, games.length);
   const timesSeen = new Map<string, number>();
   for (const name of games.flatMap((game) => game.unsupported_cards)) timesSeen.set(name, (timesSeen.get(name) ?? 0) + 1);
   return {

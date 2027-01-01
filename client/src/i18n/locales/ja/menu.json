@@ -270,7 +270,9 @@
     "unstarDeck": "{{name}}をお気に入りから外す",
     "record": "{{wins}}勝{{losses}}敗",
     "recordWithDraws": "{{wins}}勝{{losses}}敗{{draws}}分",
-    "recordTitle": "このデッキの戦績：{{wins}}勝 {{losses}}敗 {{draws}}分（勝率{{rate}}%）"
+    "recordTitle": "このデッキの戦績：{{wins}}勝 {{losses}}敗 {{draws}}分（勝率{{rate}}%）",
+    "analyze": "分析",
+    "analyzeDeck": "{{name}}を分析"
   },
   "myDecks": {
     "headingManage": "マイデッキ",
@@ -351,7 +353,20 @@
     "deletePicked": "選択を削除",
     "deletePickedConfirm_one": "{{count}}個のデッキを削除？もう一度押す",
     "deletePickedConfirm_other": "{{count}}個のデッキを削除？もう一度押す",
-    "cancelPicking": "キャンセル"
+    "cancelPicking": "キャンセル",
+    "sortWinRate": "勝率",
+    "sortGames": "対戦数",
+    "stats": {
+      "label": "デッキの統計",
+      "none": "保存したデッキで対戦を終えると、ここに勝率が表示されます。",
+      "winRate": "勝率",
+      "games": "終了した対戦",
+      "decksPlayed": "使用デッキ：{{total}}個中{{value}}個",
+      "mostPlayed": "最多使用",
+      "gameCount": "対戦数：{{value}}",
+      "best": "最高勝率",
+      "bestNeeds": "1つのデッキで{{value}}戦必要です"
+    }
   },
   "subscriptions": {
     "emptyTitle": "フィードを購読していません",

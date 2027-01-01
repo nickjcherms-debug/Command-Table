@@ -94,6 +94,9 @@ import {
 import { BASIC_LAND_NAMES } from "../../constants/game";
 import { BracketEstimateChip, ManualBracketChip } from "../deck-builder/BracketEstimateChip";
 import { MenuSelect } from "../ui/MenuSelect";
+import { DeckAnalysisDialog } from "../deck-lab/DeckAnalysisDialog";
+import { gamesIn, winShare } from "../../services/deckStats";
+import { DeckLibraryStats } from "./DeckLibraryStats";
 import { TextPromptDialog } from "../ui/TextPromptDialog";
 import { useBracketEstimate } from "../../hooks/useBracketEstimate";
 import { isCommanderFamilyFormat, type CommanderBracket } from "../../types/bracket";
@@ -145,7 +148,7 @@ const BASIC_LAND_COLORS: Record<string, string> = {
 const COLOR_ORDER = ["W", "U", "B", "R", "G"];
 
 type DeckFilter = "all" | GameFormat;
-type DeckSort = "alpha" | "recent" | "format";
+type DeckSort = "alpha" | "recent" | "winRate" | "games" | "format";
 /** Where a deck comes from: the member's own, or available to everyone (starters, feeds, precons). */
 type SelectDeckSourceFilter = "all" | "user" | "available";
 
@@ -272,6 +275,7 @@ interface DeckTileProps {
   compatibility: DeckCompatibilityResult | undefined;
   onClick: () => void;
   onEdit?: () => void;
+  onAnalyze?: () => void;
   onDelete?: () => void;
   onAdopt?: () => void;
   /** When true, suppress the feed badge (used in subscription view where the header already identifies the feed). */
@@ -309,7 +313,7 @@ function deckSpineColor(symbol: string | undefined): string {
   return (symbol && SPINE_COLORS[symbol]) ?? "#5b4690";
 }
 
-const DeckTile = memo(function DeckTile({ deckName, isActive, compatibility, onClick, onEdit, onDelete, onAdopt, hideFeedBadge, feedDeckOverride, preconDeckOverride, catalogCandidate, actionsMenu, starred, onToggleStar, recordWins = 0, recordLosses = 0, recordDraws = 0, picked }: DeckTileProps) {
+const DeckTile = memo(function DeckTile({ deckName, isActive, compatibility, onClick, onEdit, onAnalyze, onDelete, onAdopt, hideFeedBadge, feedDeckOverride, preconDeckOverride, catalogCandidate, actionsMenu, starred, onToggleStar, recordWins = 0, recordLosses = 0, recordDraws = 0, picked }: DeckTileProps) {
   const { t } = useTranslation(["menu", "common"]);
   const [coverageHovered, setCoverageHovered] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -502,7 +506,7 @@ const DeckTile = memo(function DeckTile({ deckName, isActive, compatibility, onC
                 rate: Math.round((recordWins / recordGames) * 100),
               })}
             >
-              {recordLabel}
+              {recordLabel} · {Math.round((recordWins / recordGames) * 100)}%
             </span>
           )}
           {feedBadge && (
@@ -512,6 +516,17 @@ const DeckTile = memo(function DeckTile({ deckName, isActive, compatibility, onC
             >
               {feedBadge}
             </span>
+          )}
+          {onAnalyze && (
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); onAnalyze(); }}
+              onKeyDown={(e) => e.stopPropagation()}
+              aria-label={t("deckTile.analyzeDeck", { name: displayName })}
+              className="rounded border border-ember/50 px-1.5 py-0.5 text-[11px] font-semibold text-ember-soft transition-colors hover:bg-ember/20"
+            >
+              {t("deckTile.analyze")}
+            </button>
           )}
           <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
             {/* Bracket estimate chip (Commander decks only) */}
@@ -581,6 +596,7 @@ interface SavedDeckTileProps {
   onTileClick: (deckName: string) => void;
   onEditDeck?: (deckName: string) => void;
   onOpenLab?: (deckName: string) => void;
+  onAnalyzeDeck?: (deckName: string) => void;
   onDeleteDeck: (deckName: string) => void;
   preconCandidate?: DeckCatalogCandidate;
   /** Non-precon catalog candidate — provides deck + format data for bracket chip. */
@@ -611,6 +627,7 @@ const SavedDeckTile = memo(function SavedDeckTile({
   onTileClick,
   onEditDeck,
   onOpenLab,
+  onAnalyzeDeck,
   onDeleteDeck,
   preconCandidate,
   catalogCandidate,
@@ -629,6 +646,10 @@ const SavedDeckTile = memo(function SavedDeckTile({
   const handleEdit = useMemo(
     () => onEditDeck ? () => onEditDeck(deckName) : undefined,
     [deckName, onEditDeck],
+  );
+  const handleAnalyze = useMemo(
+    () => onAnalyzeDeck ? () => onAnalyzeDeck(deckName) : undefined,
+    [deckName, onAnalyzeDeck],
   );
   const handleDelete = useCallback(() => onDeleteDeck(deckName), [deckName, onDeleteDeck]);
   const handleToggleStar = useMemo(
@@ -665,6 +686,7 @@ const SavedDeckTile = memo(function SavedDeckTile({
       catalogCandidate={catalogCandidate ?? preconCandidate}
       onClick={handleClick}
       onEdit={picked === undefined ? handleEdit : undefined}
+      onAnalyze={picked === undefined ? handleAnalyze : undefined}
       onDelete={picked === undefined ? handleDelete : undefined}
       actionsMenu={picked === undefined ? actionsMenu : undefined}
       picked={picked}
@@ -854,6 +876,7 @@ export function MyDecks({
     selectSourceMenuItems.find((item) => item.value === selectSourceFilter)?.label
     ?? t("myDecks.sourceFilter.all");
   const requiresCompatibilityFilter = activeFilter !== "all";
+  const [analyzedDeck, setAnalyzedDeck] = useState<string | null>(null);
   const [activeSort, setActiveSort] = useState<DeckSort>(
     mode === "select" ? (selectedFormat ? "format" : "recent") : "alpha",
   );
@@ -861,6 +884,8 @@ export function MyDecks({
     const items = [
       { value: "alpha", label: t("myDecks.sortName") },
       { value: "recent", label: t("myDecks.sortDateAdded") },
+      { value: "winRate", label: t("myDecks.sortWinRate") },
+      { value: "games", label: t("myDecks.sortGames") },
     ];
     if (selectedFormat) {
       items.push({ value: "format", label: t("myDecks.sortFormat") });
@@ -1373,6 +1398,20 @@ export function MyDecks({
           if (scoreA !== scoreB) return (scoreA - scoreB) * dir;
           return a.localeCompare(b);
         });
+      }
+      if (activeSort === "winRate" || activeSort === "games") {
+        const score = (name: string) => {
+          const record = getDeckMeta(name)?.record;
+          return record && gamesIn(record) > 0 ? (activeSort === "games" ? gamesIn(record) : winShare(record)) : null;
+        };
+        // A deck with no finished game has nothing to rank: last in either direction.
+        return names
+          .map((name) => ({ name, score: score(name) }))
+          .sort((a, b) =>
+            a.score === null || b.score === null
+              ? Number(a.score === null) - Number(b.score === null) || a.name.localeCompare(b.name)
+              : (a.score - b.score) * dir || a.name.localeCompare(b.name))
+          .map(({ name }) => name);
       }
       return [...names].sort((a, b) => {
         const metaA = getDeckMeta(a);
@@ -1952,6 +1991,7 @@ export function MyDecks({
           onTileClick={picked ? togglePicked : handleTileClick}
           onEditDeck={onEditDeck}
           onOpenLab={onOpenLab}
+          onAnalyzeDeck={manage ? setAnalyzedDeck : undefined}
           onDeleteDeck={handleDeleteDeck}
           picked={picked ? picked.has(deckName) : undefined}
           preconCandidate={legalPreconByName.get(deckName)}
@@ -2242,6 +2282,7 @@ export function MyDecks({
         </div>
         )}
 
+        {mode === "manage" && activeTab === "decks" && <DeckLibraryStats names={userDecks} />}
         {mode === "select" && (
           <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             <MenuSelect
@@ -2577,6 +2618,9 @@ export function MyDecks({
           onClose={() => onImportLinkClose?.()}
           onImported={handleImported}
         />
+      )}
+      {analyzedDeck !== null && (
+        <DeckAnalysisDialog deckName={analyzedDeck} onClose={() => setAnalyzedDeck(null)} onOpenLab={onOpenLab} />
       )}
       <PreconDeckModal
         open={showPrecon}

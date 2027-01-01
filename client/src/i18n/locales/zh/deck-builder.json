@@ -635,5 +635,90 @@
     },
     "clearRecent": "全部清除",
     "removeNamed": "移除 {{name}}"
+  },
+  "report": {
+    "title": "分析我的套牌",
+    "heading": "优势与不足",
+    "strengths": "表现出色的方面",
+    "gaps": "欠缺的方面",
+    "doesWell": "表现出色：{{areas}}。",
+    "lacks": "需要改进：{{areas}}。",
+    "onTrack": "处于常见范围：{{areas}}。",
+    "noStrengths": "目前没有特别突出的方面。",
+    "noGaps": "与常用标准相比没有明显不足。",
+    "showCards": "显示计入的牌",
+    "openLab": "打开完整的套牌实验室",
+    "loading": "正在读取套牌…",
+    "needsCommander": "优势与不足按指挥官赛制的标准判断。请添加指挥官。",
+    "note": "依据牌面文字和常见构筑建议，并非规则。有自己思路的套牌可以不遵循；引擎无法读取的牌不计入。",
+    "aboveShare": "在AI对局中的胜率高于平均份额。",
+    "belowShare": "在AI对局中的胜率低于平均份额。",
+    "area": {
+      "lands": "地",
+      "ramp": "法术力加速",
+      "card_draw": "抓牌",
+      "interaction": "应对手段",
+      "sweepers": "群体移除",
+      "curve": "法术力曲线",
+      "commander_timing": "指挥官登场时机",
+      "color_balance": "颜色平衡"
+    },
+    "finding": {
+      "lands": {
+        "strength": "地：{{value}}张，适合此曲线（{{low}}–{{high}}）。",
+        "too_low": "地：{{value}}张。此曲线建议{{low}}–{{high}}张。",
+        "too_high": "地：{{value}}张。此曲线{{low}}–{{high}}张即可，可腾出位置给咒语。"
+      },
+      "ramp": {
+        "strength": "加速法术力的牌：{{value}}张（参考{{low}}–{{high}}）。",
+        "too_low": "加速法术力的牌：{{value}}张。建议{{low}}–{{high}}张。"
+      },
+      "card_draw": {
+        "strength": "提供额外牌的牌：{{value}}张（参考{{low}}–{{high}}）。",
+        "too_low": "提供额外牌的牌：{{value}}张。建议{{low}}–{{high}}张，以免后继乏力。"
+      },
+      "interaction": {
+        "strength": "反击与单体移除：{{value}}张（参考{{low}}–{{high}}）。",
+        "too_low": "反击与单体移除：{{value}}张。建议{{low}}–{{high}}张以应对威胁。"
+      },
+      "sweepers": {
+        "strength": "群体移除：{{value}}张（参考{{low}}–{{high}}）。",
+        "too_low": "群体移除：{{value}}张。建议{{low}}–{{high}}张，以便落后时翻盘。"
+      },
+      "curve": {
+        "strength": "平均法术力值{{value}}：足够低，可以尽早行动。",
+        "too_high": "平均法术力值{{value}}。超过{{high}}时前期回合常常无事可做。"
+      },
+      "commander_timing": {
+        "strength": "指挥官通常可在第{{value}}回合施放，准时或更早。",
+        "too_high": "指挥官通常可在第{{value}}回合施放。增加地或加速可使其更接近第{{low}}回合。",
+        "never": "在多数测试中，前八个回合无法施放指挥官。请增加地或加速。"
+      },
+      "color_balance": {
+        "strength": "法术力来源与牌所需的颜色相符。",
+        "too_low": "{{color}}：占法术力来源的{{value}}%，却占费用中颜色符号的{{high}}%。"
+      }
+    }
+  },
+  "results": {
+    "title": "此套牌的战绩",
+    "all": "胜率（全部对局）",
+    "ai": "对AI",
+    "people": "对玩家",
+    "tally": "{{wins}}胜 · {{losses}}负 · {{draws}}平",
+    "none": "此套牌尚无完成的对局。打完一局后会记录在此。",
+    "recent": "最近对局",
+    "win": "胜",
+    "loss": "负",
+    "draw": "平",
+    "short": {
+      "win": "胜",
+      "loss": "负",
+      "draw": "平"
+    },
+    "lab": "套牌实验室的纯AI对局：{{games}}局中胜{{wins}}局，胜率可能为{{low}}至{{high}}。平均份额为25%。",
+    "labNone": "尚无纯AI对局。在套牌实验室中运行后可得出大致胜率。",
+    "labTooFew": "目前的AI对局无法得出胜率：没有计入的对局，或排除过多。",
+    "labOutdated": "自AI对局后套牌已更改。请在套牌实验室中重新运行。"
   }
 }

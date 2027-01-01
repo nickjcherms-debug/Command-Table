@@ -635,5 +635,90 @@
     },
     "clearRecent": "Tout effacer",
     "removeNamed": "Retirer {{name}}"
+  },
+  "report": {
+    "title": "Analyser mon deck",
+    "heading": "Points forts et manques",
+    "strengths": "Ce qu'il fait bien",
+    "gaps": "Ce qui lui manque",
+    "doesWell": "Réussit bien : {{areas}}.",
+    "lacks": "À travailler : {{areas}}.",
+    "onTrack": "Dans la moyenne habituelle : {{areas}}.",
+    "noStrengths": "Rien ne se démarque pour l'instant.",
+    "noGaps": "Aucun manque net par rapport aux repères habituels.",
+    "showCards": "Voir les cartes comptées",
+    "openLab": "Ouvrir le Labo de deck complet",
+    "loading": "Lecture du deck…",
+    "needsCommander": "Les points forts et manques sont jugés selon des repères Commander. Ajoutez un commandant pour les voir.",
+    "note": "Basé sur le texte des cartes et des repères courants de construction, pas sur des règles. Un deck avec son propre plan peut s'en écarter, et les cartes que le moteur ne sait pas lire ne sont pas comptées.",
+    "aboveShare": "Gagne plus que sa juste part des parties d'IA.",
+    "belowShare": "Gagne moins que sa juste part des parties d'IA.",
+    "area": {
+      "lands": "Terrains",
+      "ramp": "Accélération de mana",
+      "card_draw": "Pioche",
+      "interaction": "Réponses",
+      "sweepers": "Nettoyeurs de table",
+      "curve": "Courbe de mana",
+      "commander_timing": "Commandant à l'heure",
+      "color_balance": "Équilibre des couleurs"
+    },
+    "finding": {
+      "lands": {
+        "strength": "Terrains : {{value}}. Cela convient à cette courbe ({{low}}–{{high}}).",
+        "too_low": "Terrains : {{value}}. Avec cette courbe, visez {{low}}–{{high}}.",
+        "too_high": "Terrains : {{value}}. {{low}}–{{high}} suffisent pour cette courbe, ce qui libère de la place pour des sorts."
+      },
+      "ramp": {
+        "strength": "Cartes qui accélèrent votre mana : {{value}} (repère {{low}}–{{high}}).",
+        "too_low": "Cartes qui accélèrent votre mana : {{value}}. Visez {{low}}–{{high}}."
+      },
+      "card_draw": {
+        "strength": "Cartes qui vous donnent des cartes : {{value}} (repère {{low}}–{{high}}).",
+        "too_low": "Cartes qui vous donnent des cartes : {{value}}. Visez {{low}}–{{high}} pour ne pas tomber à court."
+      },
+      "interaction": {
+        "strength": "Contresorts et gestion ciblée : {{value}} (repère {{low}}–{{high}}).",
+        "too_low": "Contresorts et gestion ciblée : {{value}}. Visez {{low}}–{{high}} pour arrêter les menaces."
+      },
+      "sweepers": {
+        "strength": "Nettoyeurs de table : {{value}} (repère {{low}}–{{high}}).",
+        "too_low": "Nettoyeurs de table : {{value}}. Visez {{low}}–{{high}} pour revenir quand vous êtes mené."
+      },
+      "curve": {
+        "strength": "Valeur de mana moyenne {{value}} : assez basse pour agir tôt.",
+        "too_high": "Valeur de mana moyenne {{value}}. Au-delà de {{high}}, les premiers tours sont souvent vides."
+      },
+      "commander_timing": {
+        "strength": "Votre commandant est généralement jouable au tour {{value}}, à l'heure ou plus tôt.",
+        "too_high": "Votre commandant est généralement jouable au tour {{value}}. Plus de terrains ou d'accélération le rapprocheraient du tour {{low}}.",
+        "never": "Dans la plupart des essais, votre commandant n'est pas jouable dans les huit premiers tours. Ajoutez des terrains ou de l'accélération."
+      },
+      "color_balance": {
+        "strength": "Vos sources de mana correspondent aux couleurs demandées par vos cartes.",
+        "too_low": "{{color}} : {{value}} % de vos sources de mana, mais {{high}} % des symboles de couleur dans vos coûts."
+      }
+    }
+  },
+  "results": {
+    "title": "Résultats avec ce deck",
+    "all": "Victoires, toutes les parties",
+    "ai": "Contre l'IA",
+    "people": "Contre des joueurs",
+    "tally": "{{wins}} gagnées · {{losses}} perdues · {{draws}} nulles",
+    "none": "Aucune partie terminée avec ce deck. Terminez-en une et elle sera comptée ici.",
+    "recent": "Dernières parties",
+    "win": "Gagnée",
+    "loss": "Perdue",
+    "draw": "Nulle",
+    "short": {
+      "win": "V",
+      "loss": "D",
+      "draw": "N"
+    },
+    "lab": "Parties entre IA au Labo : {{wins}} sur {{games}} gagnées, taux probable de {{low}} à {{high}}. Une part égale est de 25 %.",
+    "labNone": "Aucune partie entre IA pour l'instant. Lancez-en au Labo de deck pour estimer le taux de victoire.",
+    "labTooFew": "Les parties entre IA ne donnent pas encore de taux : aucune n'a compté ou trop ont été écartées.",
+    "labOutdated": "Le deck a changé depuis ses parties entre IA. Relancez-en au Labo de deck."
   }
 }
