@@ -1480,6 +1480,10 @@ pub(super) fn apply_action_boundary_with_stack_limit(
     let entry = (drives && super::station_queue::may_drive(state, &action))
         .then(|| (state.clone(), super::lifecycle::enter_action_frame()));
     let trace_snapshot = super::play_trace::begin_action(state, semantic_owner, &action);
+    // Set only when the submitted action itself applied and a drive step then
+    // rejected with an unrepresentable life change. The submitted action's own
+    // rejection keeps the outer boundary's rejected-action writes instead.
+    let mut drive_rejected = false;
     let result = apply_single_action_boundary(
         state,
         authenticated_actor,
@@ -1490,18 +1494,22 @@ pub(super) fn apply_action_boundary_with_stack_limit(
     )
     .and_then(|(mut result, automation)| {
         match automation {
-            BoundaryAutomation::Runs if drives => drive_station_queue(state, mode, &mut result)?,
+            BoundaryAutomation::Runs if drives => {
+                if let Err(error) = drive_station_queue(state, mode, &mut result) {
+                    drive_rejected = matches!(error, EngineError::LifeChangeUnrepresentable { .. });
+                    return Err(error);
+                }
+            }
             BoundaryAutomation::Runs | BoundaryAutomation::Suppressed => {}
         }
         Ok(result)
     });
     if let Some((entry_state, frame)) = entry {
-        match &result {
-            Err(EngineError::LifeChangeUnrepresentable { .. }) => {
-                *state = entry_state;
-                frame.discard();
-            }
-            _ => frame.commit_into_parent(),
+        if drive_rejected {
+            *state = entry_state;
+            frame.discard();
+        } else {
+            frame.commit_into_parent();
         }
     }
     let disposition = result.as_ref().ok().map(|result| result.disposition);
