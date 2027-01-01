@@ -1287,11 +1287,12 @@ describe("owner printing remaining carrier surfaces (group 2)", () => {
             if (file === "pages/GamePage.tsx" && tag === "ChoiceModal" && enclosing(node) === "AbilityChoiceModal" && !attr("previewObjectId"))
               failures.push(`missing ability subject at ${location}`);
             if (matches(node.tagName, "CardImage")) {
-              // Booster packs, the hub's preview pictures and Deck Lab sample hands show card art,
+              // Booster packs, the hub's preview pictures and Deck Lab sample hands and tokens show card art,
               // not game objects: no owner printing exists.
               const excluded = file === "components/modal/BoosterPackModal.tsx"
                 || file === "components/hub/HubPreviews.tsx"
                 || file === "pages/DeckLabPage.tsx"
+                || file === "components/deck-lab/DeckLabPanels.tsx"
                 || file === "pages/GamePage.tsx" && enclosing(node) === "CompanionRevealPrompt"
                 // The pile publication contains only a card name, without an object or printing.
                 || file === "components/modal/SeparatePilesModal.tsx" && enclosing(node) === "renderPublicCard"
@@ -1337,6 +1338,7 @@ describe("owner printing remaining carrier surfaces (group 2)", () => {
     expect(exclusions).toEqual({
       "components/hub/HubPreviews.tsx": 1,
       "pages/DeckLabPage.tsx": 1,
+      "components/deck-lab/DeckLabPanels.tsx": 1,
       "components/modal/BoosterPackModal.tsx": 1,
       "components/modal/SeparatePilesModal.tsx": 1,
       "components/modal/CardChoiceModal.tsx": 1,
