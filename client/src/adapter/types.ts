@@ -4332,6 +4332,7 @@ export type GameAction =
       };
     }
   | { type: "CancelAutoPass" }
+  | { type: "CancelStationQueue" }
   | { type: "SetPhaseStops"; data: { stops: PhaseStop[] } }
   // An Auto-pass pick names the expiry boundary of the board it was made on
   // (`Player.auto_pass_boundary`); the engine drops one that crossed a boundary and
