@@ -18,6 +18,7 @@ import {
   getBoardChoiceView,
   getWaitingForPlayerChoiceIds,
   isBoardChoiceImmediate,
+  withBoardChoicePickMode,
   type BoardChoiceView,
 } from "../../viewmodel/gameStateView.ts";
 import { formatCounterType } from "../../viewmodel/cardProps.ts";
@@ -300,6 +301,8 @@ export function TargetingOverlay({
   const allowsCancelCast = useGameStore((s) => s.gameState?.allows_cancel_cast);
   const selectedCardIds = useUiStore((s) => s.selectedCardIds);
   const clearSelectedCards = useUiStore((s) => s.clearSelectedCards);
+  const boardChoicePickMode = useUiStore((s) => s.boardChoicePickMode);
+  const setBoardChoicePickMode = useUiStore((s) => s.setBoardChoicePickMode);
 
   const isTargetSelection = waitingFor?.type === "TargetSelection" || waitingFor?.type === "TriggerTargetSelection";
   const isCopyTargetChoice = waitingFor?.type === "CopyTargetChoice";
@@ -338,7 +341,10 @@ export function TargetingOverlay({
     : undefined;
   const isTapCreatureChoice =
     waitingFor?.type === "PayCost" && waitingFor.data.kind.type === "TapCreatures";
-  const boardChoice = getBoardChoiceView(waitingFor, objects, allowsCancelCast);
+  const rawBoardChoice = getBoardChoiceView(waitingFor, objects, allowsCancelCast);
+  const boardChoice = rawBoardChoice
+    ? withBoardChoicePickMode(rawBoardChoice, boardChoicePickMode)
+    : null;
   const isBoardChoice = boardChoice != null;
   // Cancel-01 scope: only the five in-scope flows gate cancel on engine
   // legalActions. Every other cancel button keeps status-quo rendering:
@@ -616,16 +622,26 @@ export function TargetingOverlay({
     void dispatch(boardChoice.cancelAction);
   }, [boardChoice, dispatch]);
 
+  const handleToggleBoardChoicePickMode = useCallback(() => {
+    clearSelectedCards();
+    setBoardChoicePickMode(boardChoicePickMode === "multi" ? "single" : "multi");
+  }, [boardChoicePickMode, clearSelectedCards, setBoardChoicePickMode]);
+
   const titleId = useId();
 
   useEffect(() => {
     if (!isBoardChoice) {
       clearSelectedCards();
+      setBoardChoicePickMode("single");
       return;
     }
     clearSelectedCards();
-    return () => clearSelectedCards();
-  }, [clearSelectedCards, isBoardChoice, waitingFor]);
+    setBoardChoicePickMode("single");
+    return () => {
+      clearSelectedCards();
+      setBoardChoicePickMode("single");
+    };
+  }, [clearSelectedCards, isBoardChoice, setBoardChoicePickMode, waitingFor]);
 
   if (!showOverlay) return null;
 
@@ -903,6 +919,21 @@ export function TargetingOverlay({
                 <PriorZoneChoices choices={boardChoice.priorChoices} />
               </div>
             )}
+            {boardChoice?.selection.type === "orderedUpTo" && selectedBoardChoiceIds.length > 0 && (
+              <ol
+                aria-label={t("boardChoice.queueOrderLabel")}
+                className="pointer-events-auto flex flex-wrap justify-center gap-1 text-xs"
+              >
+                {selectedBoardChoiceIds.map((id) => (
+                  <li
+                    key={id}
+                    className="rounded-full bg-gray-800/90 px-2 py-0.5 text-cyan-100 ring-1 ring-cyan-300/30"
+                  >
+                    {objects?.[id]?.name ?? t("stationQueue.unknownObject")}
+                  </li>
+                ))}
+              </ol>
+            )}
           </div>
           {enginePrompt && descriptionExpanded && (
             // Only the scroll panels and disclosure take pointer events so
@@ -996,6 +1027,17 @@ export function TargetingOverlay({
               className={CANCEL_CLASS}
             >
               {t("common:actions.cancel")}
+            </button>
+          )}
+          {rawBoardChoice?.multiSelect && (
+            <button
+              type="button"
+              onClick={handleToggleBoardChoicePickMode}
+              className="pointer-events-auto rounded-lg bg-gray-700 px-6 py-2 font-semibold text-white shadow-lg transition hover:bg-gray-600"
+            >
+              {boardChoicePickMode === "multi"
+                ? t("boardChoice.pickOne")
+                : t("boardChoice.queueSeveral")}
             </button>
           )}
           {boardChoice && !isBoardChoiceImmediate(boardChoice) && (
@@ -1202,6 +1244,13 @@ function boardChoicePrompt(
         selected: boardChoiceSelectedPower(choice, selectedIds, objects),
         max: choice.selection.power,
       });
+    case "orderedUpTo":
+      return t("boardChoice.prompt.orderedCharge", {
+        action,
+        selected: selectedIds.length,
+        max: choice.selection.max,
+        total: boardChoiceSelectedPower(choice, selectedIds, objects),
+      });
   }
 }
 
@@ -1256,6 +1305,12 @@ function boardChoiceConfirmLabel(
       return t("boardChoice.confirmPowerAtMost", {
         selected: boardChoiceSelectedPower(choice, selectedIds, objects),
         max: choice.selection.power,
+      });
+    case "orderedUpTo":
+      return t("boardChoice.confirmOrderedCharge", {
+        selected: selectedIds.length,
+        max: choice.selection.max,
+        total: boardChoiceSelectedPower(choice, selectedIds, objects),
       });
   }
 }

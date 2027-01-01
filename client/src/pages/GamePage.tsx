@@ -216,6 +216,7 @@ import { TakebackRequestDialog } from "../components/multiplayer/TakebackRequest
 import { ConnectionToast } from "../components/multiplayer/ConnectionToast.tsx";
 import { EmoteOverlay } from "../components/multiplayer/EmoteOverlay.tsx";
 import { ResolutionProgressOverlay } from "../components/board/ResolutionProgressOverlay.tsx";
+import { StationQueueBanner } from "../components/board/StationQueueBanner.tsx";
 import { LobbyProgress } from "../components/multiplayer/LobbyProgress.tsx";
 import { DisconnectChoiceDialog } from "../components/hud/DisconnectChoiceDialog.tsx";
 import { PlayerEnchantmentsDialog } from "../components/hud/PlayerEnchantmentsDialog.tsx";
@@ -2759,6 +2760,7 @@ function GamePageContent({
             onClose={() => setAiDecisionCaptureEnabled(false)}
           />
           <ResolutionProgressOverlay />
+          <StationQueueBanner />
           <RespondToShortcutWatchOverlay />
 
           {preferencesOpen && (

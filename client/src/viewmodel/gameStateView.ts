@@ -488,7 +488,20 @@ export type BoardChoiceSelection =
   | { type: "totalPowerAtLeast"; power: number; contributions?: Record<ObjectId, number>; signed?: boolean }
   // CR 107.1c + CR 701.21a (Slaughter the Strong): keep any subset whose
   // combined power is at most `power`; selecting beyond it blocks confirm.
-  | { type: "totalPowerAtMost"; power: number };
+  | { type: "totalPowerAtMost"; power: number }
+  // An ordered proposal of 1..max picks with a predicted total summed from the
+  // engine's per-object `contributions`. No threshold gates it; Confirm is
+  // required. Produced only by `withBoardChoicePickMode`, never by the raw view.
+  | { type: "orderedUpTo"; max: number; contributions: Record<ObjectId, number> };
+
+/** Which gesture the live board choice uses: a one-click pick or an ordered multi-select. */
+export type BoardChoicePickMode = "single" | "multi";
+
+/** An engine-allowed ordered multi-select offered beside a one-click single pick. */
+export interface BoardChoiceMultiSelect {
+  max: number;
+  contributions: Record<ObjectId, number>;
+}
 
 export type BoardChoiceResponse =
   | { type: "SelectCards" }
@@ -507,6 +520,7 @@ export interface BoardChoiceView {
   intent: BoardChoiceIntent;
   selection: BoardChoiceSelection;
   response: BoardChoiceResponse;
+  multiSelect?: BoardChoiceMultiSelect;
   priorChoices?: PublicZoneChoice[];
   sourceId?: ObjectId;
   blightCounters?: number;
@@ -523,7 +537,8 @@ export interface BoardChoiceView {
  * Zip the engine's parallel `eligible_creatures` / `contributions` arrays into a
  * lookup from object id to its adjusted crew/saddle contribution. The engine
  * emits them index-aligned (CR 702.122a / 702.171a); a length mismatch falls
- * back to an empty map so the caller degrades to raw power rather than misreads.
+ * back to an empty map; the Crew/Saddle total then degrades to raw power, and
+ * the Station ordered total sums 0 (it never reads printed power).
  */
 function zipContributions(
   eligibleCreatures: ObjectId[],
@@ -813,7 +828,11 @@ export function getBoardChoiceView(
         sourceId: waitingFor.data.mount_id,
         cancelAction: { type: "CancelCast" },
       };
-    case "StationTarget":
+    case "StationTarget": {
+      // CR 702.184a + CR 733.2a: the engine's max_selected admits an ordered
+      // proposal of Station activations; the single pick stays one click.
+      // `?? 1` mirrors the engine's serde default for `max_selected`.
+      const maxSelected = waitingFor.data.max_selected ?? 1;
       return {
         player: waitingFor.data.player,
         objectIds: waitingFor.data.eligible_creatures,
@@ -822,7 +841,19 @@ export function getBoardChoiceView(
         response: { type: "ActivateStation", spacecraftId: waitingFor.data.spacecraft_id },
         sourceId: waitingFor.data.spacecraft_id,
         cancelAction: { type: "CancelCast" },
+        ...(maxSelected > 1
+          ? {
+              multiSelect: {
+                max: maxSelected,
+                contributions: zipContributions(
+                  waitingFor.data.eligible_creatures,
+                  waitingFor.data.contributions,
+                ),
+              },
+            }
+          : {}),
       };
+    }
     case "BlightChoice":
       return {
         player: waitingFor.data.player,
@@ -934,35 +965,72 @@ export function buildBoardChoiceAction(
   }
 }
 
+/**
+ * Apply the local pick mode to a board choice. `"single"`, or a choice the
+ * engine offers no multi-select for, returns the choice unchanged; `"multi"`
+ * projects an engine-offered `multiSelect` into an ordered `orderedUpTo` pick.
+ */
+export function withBoardChoicePickMode(
+  choice: BoardChoiceView,
+  mode: BoardChoicePickMode,
+): BoardChoiceView {
+  switch (mode) {
+    case "single":
+      return choice;
+    case "multi":
+      // CR 702.184a + CR 733.2a: the engine's max_selected admits an ordered
+      // proposal of Station activations; the single pick stays one click.
+      return choice.multiSelect
+        ? {
+            ...choice,
+            selection: {
+              type: "orderedUpTo",
+              max: choice.multiSelect.max,
+              contributions: choice.multiSelect.contributions,
+            },
+          }
+        : choice;
+  }
+}
+
 export function boardChoiceSelectedPower(
   choice: BoardChoiceView,
   selectedIds: ObjectId[],
   objects: Record<ObjectId, GameObject> | undefined,
 ): number {
-  if (
-    choice.selection.type !== "totalPowerAtLeast" &&
-    choice.selection.type !== "totalPowerAtMost"
-  ) {
-    return 0;
+  switch (choice.selection.type) {
+    case "single":
+    case "exactCount":
+    case "rangeCount":
+      return 0;
+    case "orderedUpTo": {
+      // CR 702.184c: the engine's per-creature station contribution; the total
+      // is a prediction, since the count is read on resolution.
+      const { contributions } = choice.selection;
+      return selectedIds.reduce((sum, id) => sum + (contributions[id] ?? 0), 0);
+    }
+    case "totalPowerAtLeast":
+    case "totalPowerAtMost": {
+      // `totalPowerAtMost` (Slaughter the Strong's keep set) mirrors the engine's
+      // CR 208.3 total, which sums raw power — a -1-power creature genuinely lowers
+      // the total, so a 5/-1 pair fits a cap of 4. Crew/Saddle-style
+      // `totalPowerAtLeast` contributes positive power only, while the
+      // TapCreatures-aggregate `signed` form sums raw power (CR 107.1b), matching
+      // the engine validator.
+      const clampNegative =
+        choice.selection.type === "totalPowerAtLeast" && choice.selection.signed !== true;
+      // CR 702.122a / 702.171a: for Crew/Saddle the engine supplies each creature's
+      // adjusted contribution (Pilot tokens' "+2 greater", Giant Ox's toughness).
+      // Prefer it over printed power so the UI gates on the same value the engine
+      // validates; fall back to raw power when the engine sent no contributions.
+      const contributions =
+        choice.selection.type === "totalPowerAtLeast" ? choice.selection.contributions : undefined;
+      return selectedIds.reduce((sum, id) => {
+        const power = contributions?.[id] ?? objects?.[id]?.power ?? 0;
+        return sum + (clampNegative ? Math.max(power, 0) : power);
+      }, 0);
+    }
   }
-  // `totalPowerAtMost` (Slaughter the Strong's keep set) mirrors the engine's
-  // CR 208.3 total, which sums raw power — a -1-power creature genuinely lowers
-  // the total, so a 5/-1 pair fits a cap of 4. Crew/Saddle-style
-  // `totalPowerAtLeast` contributes positive power only, while the
-  // TapCreatures-aggregate `signed` form sums raw power (CR 107.1b), matching
-  // the engine validator.
-  const clampNegative =
-    choice.selection.type === "totalPowerAtLeast" && choice.selection.signed !== true;
-  // CR 702.122a / 702.171a: for Crew/Saddle the engine supplies each creature's
-  // adjusted contribution (Pilot tokens' "+2 greater", Giant Ox's toughness).
-  // Prefer it over printed power so the UI gates on the same value the engine
-  // validates; fall back to raw power when the engine sent no contributions.
-  const contributions =
-    choice.selection.type === "totalPowerAtLeast" ? choice.selection.contributions : undefined;
-  return selectedIds.reduce((sum, id) => {
-    const power = contributions?.[id] ?? objects?.[id]?.power ?? 0;
-    return sum + (clampNegative ? Math.max(power, 0) : power);
-  }, 0);
 }
 
 export function canConfirmBoardChoice(
@@ -981,6 +1049,8 @@ export function canConfirmBoardChoice(
       return boardChoiceSelectedPower(choice, selectedIds, objects) >= choice.selection.power;
     case "totalPowerAtMost":
       return boardChoiceSelectedPower(choice, selectedIds, objects) <= choice.selection.power;
+    case "orderedUpTo":
+      return selectedIds.length >= 1 && selectedIds.length <= choice.selection.max;
   }
 }
 
@@ -991,6 +1061,8 @@ export function boardChoiceMaxSelection(choice: BoardChoiceView): number | null 
     case "exactCount":
       return choice.selection.count;
     case "rangeCount":
+      return choice.selection.max;
+    case "orderedUpTo":
       return choice.selection.max;
     case "totalPowerAtLeast":
     case "totalPowerAtMost":
@@ -1007,6 +1079,7 @@ export function isBoardChoiceImmediate(choice: BoardChoiceView): boolean {
     case "rangeCount":
     case "totalPowerAtLeast":
     case "totalPowerAtMost":
+    case "orderedUpTo":
       return false;
   }
 }
@@ -1042,7 +1115,11 @@ export function getBattlefieldSacrificeChoice(
   }
   // `totalPowerAtMost` is only produced for the "keep" intent, which is filtered
   // out above; narrow it off so the rangeCount fallback stays well-typed.
-  if (choice.selection.type === "totalPowerAtMost") return null;
+  // `orderedUpTo` only comes from `withBoardChoicePickMode` on a Station
+  // choice, never from the raw view read here.
+  if (choice.selection.type === "totalPowerAtMost" || choice.selection.type === "orderedUpTo") {
+    return null;
+  }
   return {
     objectIds: choice.objectIds,
     count: choice.selection.max,

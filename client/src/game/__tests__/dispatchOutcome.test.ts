@@ -341,6 +341,24 @@ describe("dispatchActionWithOutcome committed-pair settlement", () => {
       expect(adapter.submitAction).toHaveBeenCalledTimes(2);
       expect(adapter.submitAction).toHaveBeenLastCalledWith(second, 0);
     });
+
+    it("submits a queued Station queue Stop after the prompt moves on, like Cancel auto-pass", async () => {
+      const stop: GameAction = { type: "CancelStationQueue" };
+      let release!: (value: SubmitResult) => void;
+      const gate = new Promise<SubmitResult>((resolve) => { release = resolve; });
+      const submitAction = vi.fn<EngineAdapter["submitAction"]>().mockReturnValueOnce(gate)
+        .mockResolvedValue({ events: [] });
+      const adapter = seed({ submitAction, getSnapshot: vi.fn(async () => ({
+        state: choiceState, legalResult: buildLegalActionsResult({ actions: [] }), seq: nextSnapshotSeq(),
+      })) });
+      const first = dispatchActionWithOutcome(pass, 0);
+      const queued = dispatchActionWithOutcome(stop, 0);
+      release({ events: [] });
+      await expect(first).resolves.toEqual({ status: "applied" });
+      await expect(queued).resolves.toEqual({ status: "applied" });
+      expect(adapter.submitAction).toHaveBeenCalledTimes(2);
+      expect(adapter.submitAction).toHaveBeenLastCalledWith(stop, 0);
+    });
   });
 
   it("settles an abandoned queue once and prevents its old continuation committing", async () => {

@@ -3318,7 +3318,8 @@
       "upToCount_one": "{{action}} up to {{count}} permanent",
       "upToCount_other": "{{action}} up to {{count}} permanents",
       "totalPower": "{{action}}: power {{selected}} / {{required}}",
-      "totalPowerAtMost": "{{action}}: siła {{selected}} / {{max}} lub mniej"
+      "totalPowerAtMost": "{{action}}: siła {{selected}} / {{max}} lub mniej",
+      "orderedCharge": "{{action}} po kolei ({{selected}}/{{max}}) · przewidywany ładunek {{total}}"
     },
     "confirm": "Confirm",
     "confirmCount": "Confirm ({{selected}}/{{count}})",
@@ -3326,7 +3327,21 @@
     "skip": "Skip",
     "groupCount": "{{selected}} / {{count}} selected",
     "groupPower": "Power {{selected}} / {{required}}",
-    "confirmPowerAtMost": "Potwierdź ({{selected}}/{{max}} siły)"
+    "confirmPowerAtMost": "Potwierdź ({{selected}}/{{max}} siły)",
+    "queueSeveral": "Dodaj kilka do kolejki",
+    "pickOne": "Wybierz jedną",
+    "confirmOrderedCharge": "Potwierdź ({{selected}}/{{max}}) · przewidywany ładunek {{total}}",
+    "queueOrderLabel": "Kolejność aktywacji",
+    "groupCharge": "Przewidywany ładunek {{total}}"
+  },
+  "stationQueue": {
+    "region": "Kolejka stacjonowania",
+    "titleOwn": "Stacjonowanie: {{spacecraft}}",
+    "titleOther": "{{player}} stacjonuje {{spacecraft}}",
+    "nextLabel": "Następne",
+    "stop": "Zatrzymaj",
+    "stopLabel": "Zatrzymaj stacjonowanie {{spacecraft}}",
+    "unknownObject": "Nieznany obiekt"
   },
   "planechase": {
     "active": "Active plane",

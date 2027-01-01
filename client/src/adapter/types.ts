@@ -2381,6 +2381,14 @@ export interface ObjectIncarnationRef {
   incarnation: number;
 }
 
+/** CR 733.2a: a live Station queue (engine `StationQueue`). Public. */
+export interface StationQueue {
+  owner: PlayerId;
+  spacecraft: ObjectIncarnationRef;
+  remaining: ObjectIncarnationRef[];
+  in_flight: ObjectId;
+}
+
 export type ManaSourcePenalty =
   | "None"
   | "HasIrreversibleContinuation"
@@ -5954,6 +5962,8 @@ export interface GameState {
   day_night?: DayNight | null;
   command_zone?: ObjectId[];
   auto_pass?: Record<number, AutoPassMode>;
+  /** The live Station queue; omitted from the wire while none is active. */
+  station_queue?: StationQueue;
   phase_stops?: Record<number, PhaseStop[]>;
   priority_passing_modes?: Record<number, PriorityPassingMode>;
   /** Viewer-private: the mode the engine gives back when that seat's Auto-pass

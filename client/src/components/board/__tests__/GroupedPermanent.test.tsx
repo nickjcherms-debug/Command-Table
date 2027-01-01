@@ -184,6 +184,7 @@ describe("GroupedPermanentDisplay collapsed creature groups", () => {
       blockerAssignments: new Map(),
       combatClickHandler: null,
       selectedCardIds: [],
+      boardChoicePickMode: "single",
       pendingAbilityChoice: null,
     });
     motionState.reduced = false;
@@ -752,6 +753,46 @@ describe("GroupedPermanentDisplay collapsed creature groups", () => {
     // picker resolves with a single labelled action instead of a #1..#N list.
     fireEvent.click(screen.getByRole("button", { name: "Station" }));
 
+    expect(dispatchAction).toHaveBeenCalledWith({
+      type: "ActivateStation",
+      data: { spacecraft_id: 42, creature_ids: [1] },
+    });
+  });
+
+  it("queues Station creatures from a collapsed group with a predicted charge when Queue several is on", () => {
+    const waitingFor: WaitingFor = {
+      type: "StationTarget",
+      data: {
+        player: 0,
+        spacecraft_id: 42,
+        eligible_creatures: [1, 2, 3],
+        contributions: [2, 2, 2],
+        max_selected: 3,
+      },
+    };
+    useGameStore.setState({ gameState: makeState(waitingFor), waitingFor });
+    useUiStore.setState({ boardChoicePickMode: "multi" });
+    const { unmount } = renderGroup({ boardChoiceObjectIds: new Set([1, 2, 3]) });
+
+    fireEvent.click(screen.getByRole("button", { name: "Choose Saproling token" }));
+    expect(screen.queryByRole("button", { name: "Station" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "+1" }));
+    fireEvent.click(screen.getByRole("button", { name: "+1" }));
+
+    expect(screen.getByText("Predicted charge 4")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(dispatchAction).toHaveBeenCalledWith({
+      type: "ActivateStation",
+      data: { spacecraft_id: 42, creature_ids: [1, 2] },
+    });
+    unmount();
+
+    // The one-click pick at max_selected > 1: a single labelled action.
+    vi.mocked(dispatchAction).mockClear();
+    useUiStore.setState({ boardChoicePickMode: "single", selectedCardIds: [] });
+    renderGroup({ boardChoiceObjectIds: new Set([1, 2, 3]) });
+    fireEvent.click(screen.getByRole("button", { name: "Choose Saproling token" }));
+    fireEvent.click(screen.getByRole("button", { name: "Station" }));
     expect(dispatchAction).toHaveBeenCalledWith({
       type: "ActivateStation",
       data: { spacecraft_id: 42, creature_ids: [1] },

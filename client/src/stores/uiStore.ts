@@ -17,6 +17,7 @@ import {
 import { usePreferencesStore } from "./preferencesStore";
 import { calloutPassesStillMouse, pointerOverCardHover } from "../utils/cardHoverProbe";
 import type { FilterKey } from "../components/modal/cardChoice/gridSelection";
+import type { BoardChoicePickMode } from "../viewmodel/gameStateView";
 
 /**
  * Ephemeral, player-selected blocker pairs. A creature can block more than one
@@ -371,6 +372,9 @@ interface UiStoreState {
    *  keydown/keyup (unlike altHeld, which press-toggles). */
   shiftHeld: boolean;
   selectedCardIds: ObjectId[];
+  /** Ephemeral: which gesture the live board choice uses (one-click pick or
+   *  ordered multi-select). Reset by `TargetingOverlay` at every prompt change. */
+  boardChoicePickMode: BoardChoicePickMode;
   autoPass: boolean;
   combatMode: "attackers" | "blockers" | null;
   selectedAttackers: ObjectId[];
@@ -630,6 +634,7 @@ interface UiStoreActions {
   cycleSelectedCard: (cardId: ObjectId, max: number) => void;
   setGroupSelectedCards: (groupIds: ObjectId[], selectedIds: ObjectId[]) => void;
   clearSelectedCards: () => void;
+  setBoardChoicePickMode: (mode: BoardChoicePickMode) => void;
   toggleAutoPass: () => void;
   setCombatMode: (mode: "attackers" | "blockers" | null) => void;
   toggleAttacker: (id: ObjectId) => void;
@@ -774,6 +779,7 @@ export const useUiStore = create<UiStore>()((set, get) => ({
   altHeld: false,
   shiftHeld: false,
   selectedCardIds: [],
+  boardChoicePickMode: "single",
   autoPass: false,
   combatMode: null,
   selectedAttackers: [],
@@ -1109,6 +1115,8 @@ export const useUiStore = create<UiStore>()((set, get) => ({
     set({
       selectedCardIds: [],
     }),
+
+  setBoardChoicePickMode: (mode) => set({ boardChoicePickMode: mode }),
 
   toggleAutoPass: () =>
     set((state) => ({ autoPass: !state.autoPass })),

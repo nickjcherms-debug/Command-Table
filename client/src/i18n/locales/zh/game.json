@@ -481,9 +481,24 @@
       "totalPower": "{{action}}：力量{{selected}}/{{required}}",
       "totalPowerAtMost": "{{action}}：力量{{selected}}/{{max}}或更少",
       "upToCount_one": "{{action}}至多{{count}}个永久物",
-      "upToCount_other": "{{action}}至多{{count}}个永久物"
+      "upToCount_other": "{{action}}至多{{count}}个永久物",
+      "orderedCharge": "按顺序{{action}}（{{selected}}/{{max}}）· 预计充电 {{total}}"
     },
-    "skip": "跳过"
+    "skip": "跳过",
+    "queueSeveral": "排队多个",
+    "pickOne": "只选一个",
+    "confirmOrderedCharge": "确认（{{selected}}/{{max}}）· 预计充电 {{total}}",
+    "queueOrderLabel": "启动顺序",
+    "groupCharge": "预计充电 {{total}}"
+  },
+  "stationQueue": {
+    "region": "蓄势队列",
+    "titleOwn": "正在为{{spacecraft}}蓄势",
+    "titleOther": "{{player}}正在为{{spacecraft}}蓄势",
+    "nextLabel": "接下来",
+    "stop": "停止",
+    "stopLabel": "停止为{{spacecraft}}蓄势",
+    "unknownObject": "未知对象"
   },
   "boosterPack": {
     "cubeTitle": "Cube 补充包",

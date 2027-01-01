@@ -508,7 +508,8 @@
       "upToCount_one": "{{action}}パーマネント最大{{count}}個",
       "upToCount_other": "{{action}}パーマネント最大{{count}}個",
       "totalPower": "{{action}}: パワー{{selected}} / {{required}}",
-      "totalPowerAtMost": "{{action}}: パワー{{selected}} / {{max}}以下"
+      "totalPowerAtMost": "{{action}}: パワー{{selected}} / {{max}}以下",
+      "orderedCharge": "順番に{{action}}（{{selected}}/{{max}}）・予想蓄積 {{total}}"
     },
     "confirm": "確定",
     "confirmCount": "確定（{{selected}}/{{count}}）",
@@ -516,7 +517,21 @@
     "skip": "スキップ",
     "groupCount": "{{selected}} / {{count}}個を選択",
     "groupPower": "パワー{{selected}} / {{required}}",
-    "confirmPowerAtMost": "確定（パワー{{selected}}/{{max}}）"
+    "confirmPowerAtMost": "確定（パワー{{selected}}/{{max}}）",
+    "queueSeveral": "複数を予約",
+    "pickOne": "1体だけ選ぶ",
+    "confirmOrderedCharge": "確定（{{selected}}/{{max}}）・予想蓄積 {{total}}",
+    "queueOrderLabel": "起動順",
+    "groupCharge": "予想蓄積 {{total}}"
+  },
+  "stationQueue": {
+    "region": "搭載の予約",
+    "titleOwn": "{{spacecraft}}に搭載中",
+    "titleOther": "{{player}}が{{spacecraft}}に搭載中",
+    "nextLabel": "次の予定",
+    "stop": "停止",
+    "stopLabel": "{{spacecraft}}への搭載を停止",
+    "unknownObject": "不明なオブジェクト"
   },
   "player": {
     "opponent": "対戦相手{{seat}}",
