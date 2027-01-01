@@ -19174,17 +19174,44 @@ fn resolve_legacy_effect(
 /// `game_summary` surface can report which cards hit an unsupported behaviour
 /// this game. Oracle id when available; the object's name covers tokens and
 /// emblems (`printed_ref == None`). Used by the `Effect::Unimplemented`
-/// resolver arm and by any engine route that meets a card behaviour it cannot
-/// run, so the outcome is reported rather than silently skipped.
+/// resolver arm, by [`record_skipped_gap`] and by any engine route that meets a
+/// card behaviour it cannot run, so the outcome is reported rather than silently
+/// skipped.
 pub(crate) fn record_runtime_unimplemented(state: &mut GameState, source_id: ObjectId, name: &str) {
     eprintln!("Warning: Unimplemented effect: {}", name);
-    if let Some(obj) = state.objects.get(&source_id) {
-        let id = obj
-            .printed_ref
+    record_unsupported_source(state, source_id, None);
+}
+
+/// Adds the source's card to `unimplemented_oracle_ids`. `latched` is the source as its
+/// trigger saw it, which still names a token that has since ceased to exist (CR 704.5d).
+fn record_unsupported_source(
+    state: &mut GameState,
+    source_id: ObjectId,
+    latched: Option<&crate::types::game_state::TriggerSourceContext>,
+) {
+    let source = match (state.objects.get(&source_id), latched) {
+        (Some(obj), _) => Some((&obj.printed_ref, &obj.name)),
+        (None, Some(context)) => Some((&context.printed_ref, &context.lki.name)),
+        (None, None) => None,
+    };
+    if let Some((printed_ref, name)) = source {
+        let id = printed_ref
             .as_ref()
-            .map(|p| p.oracle_id.clone())
-            .unwrap_or_else(|| obj.name.clone());
+            .map_or_else(|| name.clone(), |printed| printed.oracle_id.clone());
         state.unimplemented_oracle_ids.insert(id);
+    }
+}
+
+/// Records `ability`'s source when its own effect is rules text the parser could not
+/// read. The resolvers skip an [`Effect::Unimplemented`] node, so they ask this first.
+/// It does not log: AI search resolves the same gap once per line of play it tries.
+///
+/// A gap carries the unread text in `description` ([`Effect::unimplemented`]). A node
+/// without one has no text to report: the target carrier of an Aura spell (CR 303.4a), a
+/// trigger with no body, or an empty clause.
+pub(crate) fn record_skipped_gap(state: &mut GameState, ability: &ResolvedAbility) {
+    if ability.effect.unimplemented_description().is_some() {
+        record_unsupported_source(state, ability.source_id, ability.trigger_source.as_ref());
     }
 }
 
@@ -36225,6 +36252,8 @@ fn resolve_chain_body(
             source_id: ability.source_id,
         });
     }
+
+    record_skipped_gap(state, ability);
 
     // Skip no-op unimplemented/runtime-handled effects, and a random
     // `Effect::Choose` already resolved above by `resolve_random_in_chain`.

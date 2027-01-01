@@ -7,9 +7,7 @@
 //! number, or the whole hand).
 //!
 //! The gaps are asserted on observable state, each paired with a reach marker
-//! proving the spell, ability or trigger ran: an `Effect::Unimplemented` root
-//! returns before the `unimplemented_oracle_ids` recorder, so that set is not a
-//! usable signal here.
+//! proving the spell, ability or trigger ran.
 
 use engine::game::combat::{build_declare_attackers_waiting_for, AttackTarget};
 use engine::game::object_reads::Reader;

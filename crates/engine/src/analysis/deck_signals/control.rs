@@ -30,6 +30,7 @@
 
 use crate::analysis::deck_signals::ability_chain::collect_chain_effects;
 use crate::analysis::deck_signals::DeckCard;
+use crate::game::filter::filter_denotes_battlefield_permanent;
 use crate::types::ability::{AbilityDefinition, AbilityKind, Effect, QuantityExpr, TargetFilter};
 use crate::types::card::CardFace;
 use crate::types::card_type::CoreType;
@@ -156,23 +157,59 @@ pub fn is_sweeper_parts(abilities: &[AbilityDefinition]) -> bool {
 /// - `Effect::Destroy { .. }` — CR 701.8
 /// - `Effect::Bounce { destination: None | Some(Hand) }` — return to hand
 /// - `Effect::ChangeZone { destination: Exile | Graveyard, .. }` — CR 701.13,
-///   only when it takes another permanent off the battlefield. Entomb (library
-///   to graveyard), graveyard exile and a spell exiling itself are not removal.
+///   only when it takes another permanent off the battlefield
+///   ([`takes_permanent_off_battlefield`]). Entomb (library to graveyard),
+///   graveyard exile and a spell exiling itself are not removal.
 /// - `Effect::DealDamage { .. }` — direct damage removal (CR 120.3)
 ///
 /// Must NOT already be classified as a sweeper (callers enforce mutual exclusivity).
 /// Planeswalker loyalty activations are excluded — only `AbilityKind::Spell` counts.
 pub fn is_spot_removal_parts(abilities: &[AbilityDefinition]) -> bool {
-    abilities.iter().any(|ability| {
-        ability.kind == AbilityKind::Spell
-            && collect_chain_effects(ability)
-                .iter()
-                .any(is_spot_removal_effect)
-    })
+    // CR 608.2c: a spell's instructions in the order written. Each effect is read
+    // together with the ones before it, which are what its "that creature" names.
+    let mut earlier: Vec<&Effect> = Vec::new();
+    for ability in abilities.iter().filter(|a| a.kind == AbilityKind::Spell) {
+        let chain = collect_chain_effects(ability);
+        for (index, effect) in chain.iter().enumerate() {
+            // A later paragraph (Dispatch's metalcraft line) opens by naming an object
+            // from an earlier one; inside a chain the antecedent is in the chain.
+            let antecedents = if index == 0 {
+                &earlier
+            } else {
+                &chain[..index]
+            };
+            if is_spot_removal_effect(effect, antecedents) {
+                return true;
+            }
+        }
+        earlier.extend(chain);
+    }
+    false
 }
 
-fn is_spot_removal_effect(e: &&Effect) -> bool {
-    match e {
+/// Whether a zone change from `origin` of `target` moves a permanent other than the
+/// source. `antecedents` are the effects before it, in printed order.
+fn takes_permanent_off_battlefield(
+    origin: Option<Zone>,
+    target: &TargetFilter,
+    antecedents: &[&Effect],
+) -> bool {
+    match (origin.or_else(|| target.extract_in_zone()), target) {
+        (_, TargetFilter::SelfRef) => false,
+        (Some(zone), _) => zone == Zone::Battlefield,
+        // "that creature" / "that card": the object an earlier instruction named.
+        (None, TargetFilter::ParentTarget) => antecedents
+            .iter()
+            .filter_map(|effect| effect.target_filter())
+            .any(filter_denotes_battlefield_permanent),
+        // CR 109.2: a description by card type with no zone means a permanent. One that
+        // is not ("the chosen cards" of a library search) does not.
+        (None, _) => filter_denotes_battlefield_permanent(target),
+    }
+}
+
+fn is_spot_removal_effect(effect: &Effect, antecedents: &[&Effect]) -> bool {
+    match effect {
         Effect::Destroy { .. } => true,
         Effect::Bounce { destination, .. } => {
             // Bounce to hand (or unspecified, defaulting to hand) is removal.
@@ -185,11 +222,8 @@ fn is_spot_removal_effect(e: &&Effect) -> bool {
             target,
             ..
         } => {
-            // An unstated origin is the battlefield unless the target names a zone.
-            let from = origin.or_else(|| target.extract_in_zone());
             matches!(destination, Zone::Exile | Zone::Graveyard)
-                && matches!(from, None | Some(Zone::Battlefield))
-                && !matches!(target, TargetFilter::SelfRef)
+                && takes_permanent_off_battlefield(*origin, target, antecedents)
         }
         Effect::DealDamage { .. } => true,
         _ => false,
@@ -233,6 +267,7 @@ mod tests {
     use crate::game::deck_loading::DeckEntry;
     use crate::types::ability::{
         AbilityDefinition, AbilityKind, BounceSelection, DigSource, Effect, QuantityExpr,
+        TypedFilter,
     };
     use crate::types::card::CardFace;
     use crate::types::card_type::{CardType, CoreType};
@@ -299,7 +334,7 @@ mod tests {
                 library_shuffle: Default::default(),
                 origin: None,
                 destination: Zone::Exile,
-                target: TargetFilter::Any,
+                target: TargetFilter::Typed(TypedFilter::creature()),
                 owner_library: false,
                 enter_transformed: false,
                 enters_under: None,

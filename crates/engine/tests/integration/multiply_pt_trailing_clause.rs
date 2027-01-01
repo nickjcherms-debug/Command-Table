@@ -351,9 +351,8 @@ fn world_war_hulk_chapter_three_doubles_and_grants_trample_until_end_of_turn() {
 /// the Saga in play carries chapter III's clause as an explicit gap, and
 /// resolving the chapter does not apply the doubling on its own.
 ///
-/// The resolver skips an `Unimplemented` node inside a chain before the
-/// `unimplemented_oracle_ids` recorder, so that set is not a signal here; the
-/// gap is read from the live object's chapter definition instead.
+/// The gap is read from the live object's chapter definition, and from the
+/// unsupported record once the chapter has resolved.
 #[test]
 fn saga_self_grant_chapter_three_fails_closed_without_partial_doubling() {
     let (mut runner, saga, bears) = hulk_board("Synthetic Hulk Saga", &hulk_oracle(SELF_GRANT_III));
@@ -389,5 +388,13 @@ fn saga_self_grant_chapter_three_fails_closed_without_partial_doubling() {
         (obj.power(Reader::Outside), obj.toughness(Reader::Outside)),
         (Some(2), Some(2)),
         "no partial doubling: the clause is unsupported as a whole"
+    );
+    assert!(
+        runner
+            .state()
+            .unimplemented_oracle_ids
+            .contains("Synthetic Hulk Saga"),
+        "the skipped clause is recorded, got {:?}",
+        runner.state().unimplemented_oracle_ids
     );
 }

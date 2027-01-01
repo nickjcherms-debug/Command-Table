@@ -7441,11 +7441,12 @@ fn execute_effect(
     ability: &crate::types::ability::ResolvedAbility,
     events: &mut Vec<GameEvent>,
 ) {
-    // Skip unimplemented effects (logged elsewhere as warnings)
+    // Skip an unimplemented effect, recording it when it is a real gap.
     if matches!(
         ability.effect,
         crate::types::ability::Effect::Unimplemented { .. }
     ) {
+        effects::record_skipped_gap(state, ability);
         return;
     }
     // Use resolve_ability_chain to support SubAbility/Execute chaining
