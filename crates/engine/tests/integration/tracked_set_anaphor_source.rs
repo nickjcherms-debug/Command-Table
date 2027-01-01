@@ -645,12 +645,15 @@ fn danse_macabre_cast_sacrifices_both_sides_and_honestly_no_ops_the_row() {
          battlefield holds {:?}",
         outcome.state().battlefield
     );
-    // No `unimplemented_oracle_ids` assertion: `resolve_ability_chain` skips
-    // `Effect::Unimplemented` nodes without recording the telemetry marker
-    // (effects/mod.rs) — the marker only fires on the direct `resolve_effect`
-    // path. That under-reporting is a pre-existing telemetry gap, out of scope
-    // for unit 8c; the honest behavior pinned here is the no-op itself
-    // (battlefield empty above) plus the clean halt below.
+    // The skipped row is recorded against the card.
+    assert!(
+        outcome
+            .state()
+            .unimplemented_oracle_ids
+            .contains("Danse Macabre"),
+        "got {:?}",
+        outcome.state().unimplemented_oracle_ids
+    );
     // Clean halt: resolution finished with no dangling prompt.
     assert!(
         matches!(outcome.final_waiting_for(), WaitingFor::Priority { .. }),

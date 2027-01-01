@@ -208,6 +208,20 @@ fn deck_signals_sorts_real_cards_into_their_roles() {
         // Exiles itself or graveyard cards, never a permanent.
         ("Temporal Mastery", &[]),
         ("Mizzix's Mastery", &[]),
+        // "That creature" is the one an earlier line targeted.
+        ("Dispatch", &[SpotRemoval]),
+        ("Life at Stake", &[SpotRemoval]),
+        ("Cannibalize", &[SpotRemoval]),
+        ("Anguished Unmaking", &[SpotRemoval]),
+        // Cards searched from a library, picked from a hand or a graveyard,
+        // and a countered or exiled spell were never permanents.
+        ("Gifts Ungiven", &[Tutors]),
+        ("Intuition", &[Tutors]),
+        ("Realms Uncharted", &[]),
+        ("Castigate", &[]),
+        ("Surgical Extraction", &[]),
+        ("Hinder", &[]),
+        ("Mindbreak Trap", &[]),
         ("Brainstorm", &[CardAdvantage]),
         ("Mulldrifter", &[CardAdvantage]),
         ("Solemn Simulacrum", &[CardAdvantage]),

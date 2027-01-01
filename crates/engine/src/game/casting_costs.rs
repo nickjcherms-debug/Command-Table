@@ -23817,9 +23817,14 @@ fn finalize_cast_with_phyrexian_choices_inner(
     // CR 601.2b + CR 614.1c: the announced permission's terms, latched as the
     // cast was announced; captured with the authority for the same reason.
     let graveyard_permission_latch = ability.context.graveyard_permission_latch.clone();
+    // A spell whose rules text the parser could not read is not a placeholder: it
+    // carries that text in `description`, and resolving it records the gap.
     let is_placeholder = matches!(
         ability.effect,
-        crate::types::ability::Effect::Unimplemented { .. }
+        crate::types::ability::Effect::Unimplemented {
+            description: None,
+            ..
+        }
     ) && ability.targets.is_empty();
     // CR 400.7d + CR 608.2k: Publish the accepted printed referent even
     // when an ETB-only spell will drop its placeholder ability. The public
