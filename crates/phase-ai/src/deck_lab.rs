@@ -1,7 +1,8 @@
 //! Deck Lab readings for the browser: a deck's colour sources against its
-//! colour demand, and one AI-vs-AI Commander pod game for win-rate batches.
+//! colour demand, the tokens it can make, and one AI-vs-AI Commander pod game
+//! for win-rate batches.
 //!
-//! Both are thin compositions of existing building blocks:
+//! All are thin compositions of existing building blocks:
 //! [`crate::mana_colors::land_produced_color_types`] decides what a card can
 //! produce, [`engine::game::mana_payment::outer_cost_color_demand`] what its
 //! cost demands, and the pod game is [`crate::duel_suite`]'s measurement-mode
@@ -14,7 +15,9 @@ use engine::analysis::deck_signals::resolve_bracket_sections;
 use engine::database::CardDatabase;
 use engine::game::deck_loading::{load_and_hydrate_decks, DeckPayload, PlayerDeckList};
 use engine::game::mana_payment::{mana_type_to_demand_index, outer_cost_color_demand, ColorDemand};
-use engine::types::card_type::CoreType;
+use engine::game::token_presets::{known_token_presets, TokenPreset};
+use engine::types::card_type::{CoreType, Supertype};
+use engine::types::events::GameEvent;
 use engine::types::format::FormatConfig;
 use engine::types::game_state::{GameState, WaitingFor};
 use engine::types::player::PlayerId;
@@ -59,6 +62,65 @@ pub fn deck_color_sources<'a>(
         }
     }
     result
+}
+
+/// A token the deck can make, and the deck's cards that make it.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct DeckToken {
+    /// The newest catalogued printing of the token.
+    pub token: TokenPreset,
+    /// Deck cards linked to the token, in deck order.
+    pub made_by: Vec<String>,
+}
+
+/// Every token the catalog links to a card in the deck, once per distinct token
+/// (CR 111.3: its defined characteristics, not the printing), sorted by name.
+pub fn deck_tokens(db: &CardDatabase, deck: &PlayerDeckList) -> Vec<DeckToken> {
+    let resolved = resolve_bracket_sections(deck, db);
+    let mut tokens: Vec<DeckToken> = Vec::new();
+    for preset in known_token_presets() {
+        let makers = resolved
+            .cards
+            .iter()
+            .map(|card| card.face)
+            .filter(|face| {
+                preset
+                    .source_card_names
+                    .iter()
+                    // The catalog names a multi-face card "Front // Back".
+                    .any(|name| name.split(" // ").any(|part| part == face.name))
+            })
+            .map(|face| face.name.clone());
+        let same_token = |known: &DeckToken| {
+            known.token.body == preset.body
+                && known.token.rules_text.is_some() == preset.rules_text.is_some()
+        };
+        match tokens.iter_mut().find(|known| same_token(known)) {
+            Some(known) => {
+                let mut linked = false;
+                for name in makers {
+                    linked = true;
+                    if !known.made_by.contains(&name) {
+                        known.made_by.push(name);
+                    }
+                }
+                if linked && preset.released_at > known.token.released_at {
+                    known.token = preset.clone();
+                }
+            }
+            None => {
+                let made_by: Vec<String> = makers.collect();
+                if !made_by.is_empty() {
+                    tokens.push(DeckToken {
+                        token: preset.clone(),
+                        made_by,
+                    });
+                }
+            }
+        }
+    }
+    tokens.sort_by(|a, b| a.token.body.display_name.cmp(&b.token.body.display_name));
+    tokens
 }
 
 /// How many turns the goldfish model plays.
@@ -297,6 +359,9 @@ pub struct PodGame {
     /// Cards that reached an effect the engine cannot perform, sorted by name.
     /// A game that lists any is not evidence about the deck.
     pub unsupported_cards: Vec<String>,
+    /// Seat 0's own cards it cast or played as a land this game, once each and
+    /// sorted by name. Basic lands are left out: they say nothing about the deck.
+    pub cards_played: Vec<String>,
 }
 
 /// Plays one Commander game with every seat driven by the AI, from `payload`'s
@@ -327,6 +392,7 @@ pub fn play_ai_pod_game(
         .collect();
 
     let mut total_actions = 0;
+    let mut cards_played = BTreeSet::new();
     let mut ai_rng = StdRng::seed_from_u64(seed);
     let ai_session = crate::session::AiSession::arc_from_game(&state);
     loop {
@@ -339,6 +405,9 @@ pub fn play_ai_pod_game(
         );
         if results.is_empty() {
             break;
+        }
+        for result in &results.results {
+            record_cards_played(db, &result.state, &result.events, &mut cards_played);
         }
         total_actions += results.len();
         if total_actions >= action_cap {
@@ -356,6 +425,47 @@ pub fn play_ai_pod_game(
         turns: state.turn_number,
         rounds: rounds_played(&state),
         unsupported_cards: unsupported_cards_reached(db, &state),
+        cards_played: cards_played.into_iter().collect(),
+    }
+}
+
+/// The seat whose deck the Deck Lab is judging.
+const DECK_SEAT: PlayerId = PlayerId(0);
+
+/// Adds the nonbasic cards that [`DECK_SEAT`] cast (CR 601.2i) or played as a land
+/// (CR 305.1) from its own deck (CR 108.3). Named by the card's front face, so a
+/// card reads the same whichever face was used.
+fn record_cards_played(
+    db: Option<&CardDatabase>,
+    state: &GameState,
+    events: &[GameEvent],
+    played: &mut BTreeSet<String>,
+) {
+    for event in events {
+        let object_id = match event {
+            GameEvent::SpellCast {
+                controller,
+                object_id,
+                ..
+            } if *controller == DECK_SEAT => object_id,
+            GameEvent::LandPlayed {
+                player_id,
+                object_id,
+                ..
+            } if *player_id == DECK_SEAT => object_id,
+            _ => continue,
+        };
+        let Some(object) = state.objects.get(object_id) else {
+            continue;
+        };
+        if object.owner != DECK_SEAT || object.card_types.supertypes.contains(&Supertype::Basic) {
+            continue;
+        }
+        let printed = object
+            .printed_ref
+            .as_ref()
+            .and_then(|printed| db?.get_face_by_oracle_id(&printed.oracle_id));
+        played.insert(printed.map_or_else(|| object.name.clone(), |face| face.name.clone()));
     }
 }
 
@@ -506,6 +616,109 @@ mod tests {
             unsupported_cards_reached(Some(db), &state),
             ["Goblin Token", "Lightning Bolt"]
         );
+    }
+
+    #[test]
+    fn tokens_are_listed_once_with_every_card_that_makes_them() {
+        let deck = PlayerDeckList {
+            commander: vec!["Krenko, Mob Boss".into()],
+            main_deck: [
+                "Smothering Tithe",
+                "Bitterblossom",
+                "Bitterblossom",
+                "Grizzly Bears",
+            ]
+            .map(String::from)
+            .into(),
+            ..Default::default()
+        };
+        let tokens = deck_tokens(shared_integration_card_db(), &deck);
+        let read: Vec<(&str, &[String])> = tokens
+            .iter()
+            .map(|t| (t.token.body.display_name.as_str(), t.made_by.as_slice()))
+            .collect();
+        // Treasure has over a hundred catalogued printings; it is still one token.
+        assert_eq!(
+            read,
+            [
+                ("Faerie Rogue", &["Bitterblossom".to_string()][..]),
+                ("Goblin", &["Krenko, Mob Boss".to_string()][..]),
+                ("Treasure", &["Smothering Tithe".to_string()][..]),
+            ]
+        );
+    }
+
+    #[test]
+    fn cards_played_are_the_decks_own_nonbasic_cards_it_used() {
+        use engine::game::scenario::{GameScenario, P0, P1};
+        use engine::game::scenario_db::GameScenarioDbExt;
+        use engine::types::zones::Zone;
+
+        let db = shared_integration_card_db();
+        let mut scenario = GameScenario::new_n_player(2, 1);
+        let bears = scenario.add_real_card(P0, "Grizzly Bears", Zone::Battlefield, db);
+        let tomb = scenario.add_real_card(P0, "Ancient Tomb", Zone::Battlefield, db);
+        let forest = scenario.add_real_card(P0, "Forest", Zone::Battlefield, db);
+        let theirs = scenario.add_real_card(P1, "Llanowar Elves", Zone::Battlefield, db);
+        let runner = scenario.build();
+        let cast = |controller, object_id| GameEvent::SpellCast {
+            card_id: runner.state().objects[&object_id].card_id,
+            controller,
+            object_id,
+            cast_mana_value: None,
+            cast_mana_spent: None,
+            cast_incarnation: None,
+            linked_exile: Vec::new(),
+        };
+        let land = |object_id| GameEvent::LandPlayed {
+            object_id,
+            player_id: P0,
+            from_zone: Zone::Hand,
+            linked_exile: Vec::new(),
+        };
+        let mut played = BTreeSet::new();
+        // Cast twice, a nonbasic and a basic land, an opponent's cast, and a cast of a card
+        // the opponent owns: only the deck's own nonbasic cards count, once each.
+        let events = [
+            cast(P0, bears),
+            cast(P0, bears),
+            land(tomb),
+            land(forest),
+            cast(P1, theirs),
+            cast(P0, theirs),
+        ];
+        record_cards_played(Some(db), runner.state(), &events, &mut played);
+        assert_eq!(
+            played.into_iter().collect::<Vec<_>>(),
+            ["Ancient Tomb", "Grizzly Bears"]
+        );
+    }
+
+    #[test]
+    fn an_ai_game_reports_which_of_the_decks_cards_were_played() {
+        use engine::database::ComboTable;
+        use engine::game::deck_loading::{resolve_deck_list, DeckList};
+
+        let db = shared_integration_card_db();
+        let seat = |spell: &str, land: &str| {
+            let mut main_deck = vec![land.to_string(); 40];
+            main_deck.extend(vec![spell.to_string(); 59]);
+            PlayerDeckList {
+                commander: vec!["Krenko, Mob Boss".into()],
+                main_deck,
+                ..Default::default()
+            }
+        };
+        let list = DeckList {
+            player: seat("Grizzly Bears", "Forest"),
+            opponent: seat("Lightning Bolt", "Mountain"),
+            ..Default::default()
+        };
+        let payload = resolve_deck_list(db, &ComboTable::default(), &list);
+        // Enough actions for several turns; the game doesn't have to finish.
+        let game = play_ai_pod_game(Some(db), &payload, 2, 3, AiDifficulty::VeryEasy, 150);
+        // Not Forest (a basic land), nor the opponent's Lightning Bolt.
+        assert_eq!(game.cards_played, ["Grizzly Bears"]);
     }
 
     #[test]

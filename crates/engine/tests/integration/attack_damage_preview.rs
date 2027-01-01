@@ -15,6 +15,7 @@
 //! - Jace Beleren (loyalty 3): "+2: Each player draws a card." / "−1: Target player draws a
 //!   card." / "−10: Target player mills twenty cards."
 //! - Lightning Bolt: "Lightning Bolt deals 3 damage to any target."
+//! - Colossal Dreadmaw (6/6): "Trample"
 
 use std::collections::HashSet;
 
@@ -296,4 +297,129 @@ fn unblocked_attack_preview_projects_life_loss_for_each_target() {
         wire["unblocked_attack_previews"][bears.0.to_string()]["life_loss_by_target"],
         serde_json::json!({ "Player-1": 2, (format!("Planeswalker-{}", jace.0)): 0 }),
     );
+}
+
+/// CR 510.1b + CR 510.1c: the total aimed at a player counts every attacker, double strike twice
+/// (CR 702.4b), and drops as blocks are declared. A blocked creature whose blocker then dies
+/// stays blocked (CR 509.1h). Nothing is published once the combat is over.
+#[test]
+fn incoming_combat_damage_totals_attackers_and_drops_when_they_are_blocked() {
+    let db = shared_card_db().expect("card db");
+    let mut scenario = GameScenario::new_n_player(2, 42);
+    scenario.at_phase(Phase::PreCombatMain);
+    let bears = scenario.add_real_card(P0, "Grizzly Bears", Zone::Battlefield, db);
+    let crusader = scenario.add_real_card(P0, "Mirran Crusader", Zone::Battlefield, db);
+    // Colorless: Mirran Crusader has protection from black and from green.
+    let thopter = scenario.add_real_card(P1, "Ornithopter", Zone::Battlefield, db);
+
+    let mut runner = scenario.build();
+    drive_to_declare_attackers(&mut runner);
+    let incoming =
+        |runner: &GameRunner| derive_views(runner.state(), Some(P1)).incoming_combat_damage;
+    assert!(incoming(&runner).is_empty(), "no attacker is declared yet");
+
+    runner
+        .act(GameAction::DeclareAttackers {
+            attacks: vec![
+                (bears, AttackTarget::Player(P1)),
+                (crusader, AttackTarget::Player(P1)),
+            ],
+            bands: vec![],
+        })
+        .expect("declare both attackers");
+    // Grizzly Bears 2, plus Mirran Crusader's 2 in each damage step.
+    assert_eq!(incoming(&runner), [(P1, 6)].into());
+
+    for _ in 0..8 {
+        if matches!(
+            runner.state().waiting_for,
+            WaitingFor::DeclareBlockers { .. }
+        ) {
+            break;
+        }
+        runner
+            .act(GameAction::PassPriority)
+            .expect("pass to blocks");
+    }
+    runner
+        .act(GameAction::DeclareBlockers {
+            assignments: vec![(thopter, crusader)],
+        })
+        .expect("block Mirran Crusader with Ornithopter");
+    assert_eq!(incoming(&runner), [(P1, 2)].into());
+
+    // The wire key the player plate reads.
+    let wire = serde_json::to_value(derive_views(runner.state(), Some(P1))).expect("serialize");
+    assert_eq!(
+        wire["incoming_combat_damage"],
+        serde_json::json!({ "1": 2 })
+    );
+
+    runner.state_mut().combat = None;
+    assert!(incoming(&runner).is_empty());
+}
+
+/// CR 509.1h + CR 510.1c + CR 702.19d: with its blocker gone, a blocked creature deals the player
+/// nothing and a blocked trampler deals everything. Colossal Dreadmaw (6/6): "Trample".
+#[test]
+fn incoming_combat_damage_keeps_a_creature_blocked_after_its_blocker_leaves() {
+    let db = shared_card_db().expect("card db");
+    for (attacker_name, blocked_total, after_blocker_leaves) in
+        [("Grizzly Bears", 0, 0), ("Colossal Dreadmaw", 3, 6)]
+    {
+        let mut scenario = GameScenario::new_n_player(2, 42);
+        scenario.at_phase(Phase::PreCombatMain);
+        let attacker = scenario.add_real_card(P0, attacker_name, Zone::Battlefield, db);
+        let wall = scenario.add_real_card(P1, "Wall of Wood", Zone::Battlefield, db);
+        let bolt = scenario.add_real_card(P0, "Lightning Bolt", Zone::Hand, db);
+        let mut runner = scenario.build();
+        drive_to_declare_attackers(&mut runner);
+        runner
+            .act(GameAction::DeclareAttackers {
+                attacks: vec![(attacker, AttackTarget::Player(P1))],
+                bands: vec![],
+            })
+            .expect("declare the attacker");
+        for _ in 0..8 {
+            if matches!(
+                runner.state().waiting_for,
+                WaitingFor::DeclareBlockers { .. }
+            ) {
+                break;
+            }
+            runner
+                .act(GameAction::PassPriority)
+                .expect("pass to blocks");
+        }
+        runner
+            .act(GameAction::DeclareBlockers {
+                assignments: vec![(wall, attacker)],
+            })
+            .expect("block with Wall of Wood");
+        let incoming = |runner: &GameRunner| {
+            derive_views(runner.state(), Some(P1))
+                .incoming_combat_damage
+                .get(&P1)
+                .copied()
+        };
+        assert_eq!(
+            incoming(&runner),
+            Some(blocked_total),
+            "{attacker_name} blocked"
+        );
+
+        runner.state_mut().players[0].mana_pool.add(ManaUnit::new(
+            ManaType::Red,
+            ObjectId(0),
+            false,
+            vec![],
+        ));
+        runner.cast(bolt).target_object(wall).resolve();
+        assert_eq!(runner.state().objects[&wall].zone, Zone::Graveyard);
+        assert_eq!(
+            incoming(&runner),
+            Some(after_blocker_leaves),
+            "{attacker_name} after its blocker died"
+        );
+    }
 }

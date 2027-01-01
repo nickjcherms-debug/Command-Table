@@ -1,11 +1,12 @@
 import { useTranslation } from "react-i18next";
 
 import { UnsupportedGapList } from "../deck-builder/UnsupportedGapList";
+import { CardImage } from "../card/CardImage";
 import { ManaSymbol } from "../mana/ManaSymbol";
 import type { PodBatchState } from "../../hooks/useDeckLab";
-import { summarizePodGames } from "../../services/deckLab/winRate";
+import { MIN_GAMES_PER_CARD, summarizeCardResults, summarizePodGames, type CardResult } from "../../services/deckLab/winRate";
 import type { DeckCompatibilityResult } from "../../services/deckCompatibility";
-import type { ColorSources, Goldfish, PodGame } from "../../types/deckLab";
+import type { ColorSources, DeckToken, Goldfish, PodGame } from "../../types/deckLab";
 
 const COLORS = [
   ["W", "White"],
@@ -119,6 +120,86 @@ export function CardSupportPanel({ support, failed }: { support: DeckCompatibili
   );
 }
 
+/** The tokens to bring along, and which of the deck's cards make each one. */
+export function TokensPanel({ tokens }: { tokens: DeckToken[] | null }) {
+  const { t } = useTranslation("deck-builder");
+  if (!tokens) return <p className="text-sm text-rune">{t("lab.engineUnavailable")}</p>;
+  if (tokens.length === 0) return <p className="text-sm text-rune">{t("lab.noTokens")}</p>;
+  return (
+    <ul aria-label={t("lab.tokens")} className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
+      {tokens.map(({ token, made_by }) => (
+        <li key={token.id} className="flex min-w-0 flex-col gap-1 text-sm">
+          <div className="aspect-[63/88] overflow-hidden rounded-[6%] bg-abyss">
+            <CardImage
+              cardName={token.body.display_name}
+              size="normal"
+              className="!h-full !w-full"
+              isToken
+              tokenImageRef={token.token_image_ref}
+              tokenFilters={{
+                power: token.body.power,
+                toughness: token.body.toughness,
+                colors: token.body.colors,
+                subtypes: token.body.subtypes,
+                hasAbilities: !!token.rules_text,
+              }}
+              ownerPrinting={null}
+            />
+          </div>
+          <div className="font-semibold">
+            {token.body.display_name}
+            {token.body.power !== null && token.body.toughness !== null && ` ${token.body.power}/${token.body.toughness}`}
+          </div>
+          <div className="text-xs text-rune">{t("lab.madeBy", { cards: made_by.join(", ") })}</div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function CardResultTable({ title, results }: { title: string; results: CardResult[] }) {
+  const { t } = useTranslation("deck-builder");
+  return (
+    <table aria-label={title} className="w-full self-start text-sm">
+      <caption className="pb-1 text-left font-semibold">{title}</caption>
+      <thead>
+        <tr className="text-left text-[11px] uppercase tracking-[0.18em] text-rune">
+          <th scope="col" className="pb-1 font-normal">{t("lab.cardColumn")}</th>
+          <th scope="col" className="pb-1 pl-3 text-right font-normal">{t("lab.wonPlayedColumn")}</th>
+          <th scope="col" className="pb-1 pl-3 text-right font-normal">{t("lab.winShareColumn")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {results.map((result) => (
+          <tr key={result.name} className="border-t border-rampart-edge/60">
+            <th scope="row" className="py-1 text-left font-normal">{result.name}</th>
+            <td className="whitespace-nowrap py-1 pl-3 text-right tabular-nums">{result.wins} / {result.played}</td>
+            <td className="py-1 pl-3 text-right tabular-nums">{percent(result.wins / result.played)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/** The deck's best and worst performers in the AI games, once any card has enough games. */
+function CardResultsSection({ games }: { games: PodGame[] }) {
+  const { t } = useTranslation("deck-builder");
+  const { best, worst } = summarizeCardResults(games);
+  if (best.length === 0 && worst.length === 0) {
+    return <p className="text-sm text-rune">{t("lab.cardResultsPending", { games: MIN_GAMES_PER_CARD })}</p>;
+  }
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="grid gap-6 sm:grid-cols-2">
+        {best.length > 0 && <CardResultTable title={t("lab.bestCards")} results={best} />}
+        {worst.length > 0 && <CardResultTable title={t("lab.worstCards")} results={worst} />}
+      </div>
+      <p className="text-xs text-rune">{t("lab.cardResultsNote", { games: MIN_GAMES_PER_CARD })}</p>
+    </div>
+  );
+}
+
 const BATCH_SIZES = [10, 50, 100] as const;
 
 interface WinRatePanelProps {
@@ -188,6 +269,7 @@ export function WinRatePanel({ games, opponents, state, msLeft, onRun, onStop, o
         </p>
       )}
       {summary.played > 0 && <p className="text-xs text-rune">{t("lab.winRateNote")}</p>}
+      {summary.counted > 0 && !summary.tooManyWithheld && <CardResultsSection games={games} />}
     </div>
   );
 }

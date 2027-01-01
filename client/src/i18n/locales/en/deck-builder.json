@@ -16,7 +16,13 @@
     "allTypes": "All types",
     "cardType": "Card type",
     "browseFormatFilter": "Legal in format",
-    "cmcMax": "CMC max:",
+    "manaValue": "Mana value",
+    "manaValueComparison": "Mana value comparison",
+    "comparison": {
+      "atMost": "At most",
+      "exactly": "Exactly",
+      "atLeast": "At least"
+    },
     "sets": "Sets",
     "addSetPlaceholder": "Add set code...",
     "addSet": "Add",
@@ -587,6 +593,16 @@
     "supportUnknown": "Not recognised: {{cards}}",
     "supportMeaning": "Supported means the engine reads every line of the card. It doesn't prove that every interaction is right.",
     "noResult": "No result",
+    "tokens": "Tokens to bring",
+    "noTokens": "None of these cards makes a token.",
+    "madeBy": "From {{cards}}",
+    "bestCards": "Won most when played",
+    "worstCards": "Won least when played",
+    "cardColumn": "Card",
+    "wonPlayedColumn": "Won / played",
+    "winShareColumn": "Share",
+    "cardResultsPending": "Best and worst cards appear once a card has been played in {{games}} counted games.",
+    "cardResultsNote": "Only cards played in at least {{games}} counted games. Small samples swing a lot, and a card played in a win didn't always cause it.",
     "winRateNote": "A fair share in a four-player pod is 25%. The range is a 95% estimate and narrows as you play more games."
   },
   "generator": {

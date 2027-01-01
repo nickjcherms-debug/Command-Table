@@ -16,7 +16,13 @@
     "allTypes": "Todos os tipos",
     "cardType": "Tipo de carta",
     "browseFormatFilter": "Legal no formato",
-    "cmcMax": "CMC máx.:",
+    "manaValue": "Valor de mana",
+    "manaValueComparison": "Comparação do valor de mana",
+    "comparison": {
+      "atMost": "No máximo",
+      "exactly": "Exatamente",
+      "atLeast": "No mínimo"
+    },
     "sets": "Coleções",
     "addSetPlaceholder": "Adicionar código da coleção...",
     "addSet": "Adicionar",
@@ -587,6 +593,16 @@
     "supportUnknown": "Não reconhecidas: {{cards}}",
     "supportMeaning": "Suportada significa que o motor lê cada linha da carta. Isso não prova que todas as interações estejam certas.",
     "noResult": "Sem resultado",
+    "tokens": "Fichas necessárias",
+    "noTokens": "Nenhuma destas cartas cria fichas.",
+    "madeBy": "De {{cards}}",
+    "bestCards": "Mais vitórias quando jogada",
+    "worstCards": "Menos vitórias quando jogada",
+    "cardColumn": "Carta",
+    "wonPlayedColumn": "Vencidas / jogadas",
+    "winShareColumn": "Parcela",
+    "cardResultsPending": "As melhores e piores cartas aparecem quando uma carta é jogada em {{games}} partidas contadas.",
+    "cardResultsNote": "Apenas cartas jogadas em pelo menos {{games}} partidas contadas. Amostras pequenas variam muito, e uma carta jogada numa vitória nem sempre foi a causa.",
     "winRateNote": "A parcela justa numa mesa de quatro é 25%. A faixa é uma estimativa de 95% e se estreita com mais partidas."
   },
   "generator": {

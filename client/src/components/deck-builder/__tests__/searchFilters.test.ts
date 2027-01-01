@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { CardSearchFilters } from "../CardSearch";
-import { hasSearchCriteria } from "../searchFilters";
+import { hasSearchCriteria, manaValueBounds, manaValueComparison } from "../searchFilters";
 
 function makeFilters(overrides: Partial<CardSearchFilters> = {}): CardSearchFilters {
   return {
@@ -41,5 +41,21 @@ describe("hasSearchCriteria", () => {
     expect(hasSearchCriteria(makeFilters({ type: "Creature" }))).toBe(true);
     expect(hasSearchCriteria(makeFilters({ cmcMax: 0 }))).toBe(true);
     expect(hasSearchCriteria(makeFilters({ sets: ["neo"] }))).toBe(true);
+  });
+});
+
+describe("mana value comparison", () => {
+  it("round-trips each comparison through its bounds", () => {
+    expect(manaValueBounds("atMost", 3)).toEqual({ cmcMin: undefined, cmcMax: 3 });
+    expect(manaValueBounds("exactly", 0)).toEqual({ cmcMin: 0, cmcMax: 0 });
+    expect(manaValueBounds("atLeast", 5)).toEqual({ cmcMin: 5, cmcMax: undefined });
+    for (const comparison of ["atMost", "exactly", "atLeast"] as const) {
+      expect(manaValueComparison(manaValueBounds(comparison, 2))).toBe(comparison);
+    }
+  });
+
+  it("asks for nothing without a value, and counts a lower bound as a search", () => {
+    expect(manaValueComparison(manaValueBounds("atLeast", undefined))).toBeNull();
+    expect(hasSearchCriteria(makeFilters({ cmcMin: 4 }))).toBe(true);
   });
 });

@@ -2456,6 +2456,19 @@ pub fn goldfish_for_deck(deck_js: JsValue) -> Result<JsValue, JsError> {
     Ok(to_js(&result))
 }
 
+/// Deck Lab: the tokens a deck can make and the cards that make them. Returns
+/// `null` (via serde) when the card database is not loaded.
+#[wasm_bindgen]
+pub fn deck_tokens_for_deck(deck_js: JsValue) -> Result<JsValue, JsError> {
+    let deck: PlayerDeckList = serde_wasm_bindgen::from_value(deck_js)
+        .map_err(|e| JsError::new(&format!("invalid deck: {e}")))?;
+    let result = CARD_DB.with(|cell| {
+        let db = cell.borrow();
+        Some(phase_ai::deck_lab::deck_tokens(db.as_ref()?, &deck))
+    });
+    Ok(to_js(&result))
+}
+
 fn deck_color_sources_inner(deck: &PlayerDeckList) -> Option<phase_ai::deck_lab::ColorSources> {
     CARD_DB.with(|cell| {
         let db = cell.borrow();
@@ -2482,7 +2495,7 @@ struct AiPodGameRequest {
 }
 
 /// Deck Lab: plays one Commander game with every seat driven by the AI and
-/// returns `{ winner, turns }`. Builds its own `GameState`; never touches
+/// returns its `PodGame` record. Builds its own `GameState`; never touches
 /// `GAME_STATE`, so a running match is unaffected. Returns `null` when the card
 /// database is not loaded.
 #[wasm_bindgen]

@@ -35,6 +35,47 @@ export interface PodSummary {
   tooManyWithheld: boolean;
 }
 
+/** A card needs this many counted games before its record is shown. */
+export const MIN_GAMES_PER_CARD = 5;
+
+/** One deck card's record over the counted games it was played in. */
+export interface CardResult {
+  name: string;
+  played: number;
+  wins: number;
+}
+
+export interface CardResults {
+  /** Won a larger share than the deck as a whole, best first. */
+  best: CardResult[];
+  /** Won a smaller share than the deck as a whole, worst first. */
+  worst: CardResult[];
+}
+
+/** The cards that did best and worst when played, out of the games the win rate counts. */
+export function summarizeCardResults(games: readonly PodGame[], limit = 5): CardResults {
+  const counted = games.filter((game) => game.winner !== null && game.unsupported_cards.length === 0);
+  const results = new Map<string, CardResult>();
+  for (const game of counted) {
+    for (const name of game.cards_played) {
+      const result = results.get(name) ?? { name, played: 0, wins: 0 };
+      results.set(name, { name, played: result.played + 1, wins: result.wins + (game.winner === 0 ? 1 : 0) });
+    }
+  }
+  const deckRate = counted.length ? counted.filter((game) => game.winner === 0).length / counted.length : 0;
+  const rate = (result: CardResult) => result.wins / result.played;
+  const ranked = [...results.values()]
+    .filter((result) => result.played >= MIN_GAMES_PER_CARD)
+    .sort((a, b) => rate(b) - rate(a) || b.played - a.played || a.name.localeCompare(b.name));
+  return {
+    best: ranked.filter((result) => rate(result) > deckRate).slice(0, limit),
+    worst: ranked
+      .filter((result) => rate(result) < deckRate)
+      .sort((a, b) => rate(a) - rate(b) || b.played - a.played || a.name.localeCompare(b.name))
+      .slice(0, limit),
+  };
+}
+
 export function summarizePodGames(games: readonly PodGame[]): PodSummary {
   const supported = games.filter((game) => game.unsupported_cards.length === 0);
   const counted = supported.filter((game) => game.winner !== null);

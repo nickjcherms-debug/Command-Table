@@ -5718,6 +5718,12 @@ export interface DerivedViews {
    */
   unblocked_attack_previews?: Record<string, UnblockedAttackPreview>;
   /**
+   * Combat damage the declared attackers would deal each attacked player as the combat stands,
+   * keyed by player id; drops as blocks are declared. Display-only. Mirrors
+   * `engine::game::derived_views::DerivedViews::incoming_combat_damage`.
+   */
+  incoming_combat_damage?: Record<string, number>;
+  /**
    * CR 506.4c: each attacking creature's current attack target, keyed by attacker id. An attacker
    * whose relation has ended is absent: it is still attacking, but not any player, planeswalker,
    * or battle. Mirrors `engine::game::derived_views::DerivedViews::attack_targets`.

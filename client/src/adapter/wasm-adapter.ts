@@ -110,10 +110,12 @@ import {
 } from "./state-codec-runtime";
 import {
   isColorSources,
+  isDeckTokens,
   isGoldfish,
   isPodGame,
   type AiPodGameRequest,
   type ColorSources,
+  type DeckToken,
   type Goldfish,
   type PodGame,
 } from "../types/deckLab";
@@ -1593,6 +1595,16 @@ export class WasmAdapter
     throw new Error("goldfish_for_deck returned an invalid reading");
   }
 
+  /** The tokens a deck can make; null when the card database is unavailable. */
+  async deckTokens(deck: BracketDeckRequest): Promise<DeckToken[] | null> {
+    await this.initialize();
+    await this.requireCardDb();
+    const r = this.engine ? await this.engine.deckTokens(deck) : await this.fallback!.deckTokens(deck);
+    if (r === null || r === undefined) return null;
+    if (isDeckTokens(r)) return r;
+    throw new Error("deck_tokens_for_deck returned invalid tokens");
+  }
+
   /** One Deck Lab AI-vs-AI pod game; null when the card database is unavailable. */
   async playAiPodGame(request: AiPodGameRequest): Promise<PodGame | null> {
     await this.initialize();
@@ -2177,6 +2189,7 @@ interface MainThreadFallback {
   deckSignalsForDeck(deck: BracketDeckRequest): Promise<DeckSignals | null>;
   deckColorSources(deck: BracketDeckRequest): Promise<unknown>;
   goldfish(deck: BracketDeckRequest): Promise<unknown>;
+  deckTokens(deck: BracketDeckRequest): Promise<unknown>;
   playAiPodGame(request: AiPodGameRequest): Promise<unknown>;
   evaluateDeckCompatibility(request: unknown): Promise<unknown>;
   evaluateDeckFormatGate(request: unknown): Promise<unknown>;
@@ -2649,6 +2662,7 @@ async function createMainThreadFallback(): Promise<MainThreadFallback> {
 
     deckColorSources: (deck: BracketDeckRequest) => enqueue(() => wasm.deck_color_sources_for_deck(deck)),
     goldfish: (deck: BracketDeckRequest) => enqueue(() => wasm.goldfish_for_deck(deck)),
+    deckTokens: (deck: BracketDeckRequest) => enqueue(() => wasm.deck_tokens_for_deck(deck)),
 
     playAiPodGame: async (request: AiPodGameRequest) => {
       await mainThread.ensureComboTable();

@@ -32,8 +32,8 @@ use crate::game::combat::{
     active_attack_target, AttackTarget, BattlefieldGoadSources, TrampleKind,
 };
 use crate::game::combat_damage::{
-    combat_damage_to_defender, compute_pw_loyalty_threshold, lethal_first_split,
-    normal_assignment_total, ExcessRoute,
+    combat_damage_to_defender, combat_trample_kind, compute_pw_loyalty_threshold,
+    lethal_first_split, normal_assignment_total, ExcessRoute,
 };
 use crate::game::effects::become_copy::definition_retains_activated_this_ability;
 use crate::game::effects::deal_damage::CombatDamageForecast;
@@ -2934,6 +2934,14 @@ pub struct DerivedViews {
     #[serde(default, skip_serializing_if = "HashMap::is_empty")]
     pub unblocked_attack_previews: HashMap<ObjectId, UnblockedAttackPreview>,
 
+    /// CR 510.1b + CR 510.1c: combat damage the declared attackers would deal each attacked
+    /// player as the combat stands, across both damage steps. Drops as blocks are declared.
+    /// Published from the attack declaration until combat damage; a player is absent when an
+    /// attacker's damage can't be projected. Display-only; before replacement and prevention
+    /// effects (CR 614.1 / CR 615.1).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub incoming_combat_damage: BTreeMap<PlayerId, u32>,
+
     /// CR 506.4c: each attacking creature's current attack target, keyed by attacker id. An
     /// attacker whose relation has ended is absent: it is still an attacking creature, but it
     /// is not attacking any player, planeswalker, or battle.
@@ -4593,6 +4601,7 @@ fn derive_views_with_authority(
         poison_loss: poison_loss(state),
         storm_count: storm_count(state),
         unblocked_attack_previews: unblocked_attack_previews(state),
+        incoming_combat_damage: incoming_combat_damage(state),
         attack_targets: attack_targets(state),
         combat_damage_suggestion: combat_damage_suggestion(state),
         combat_damage_normal_total: match &state.waiting_for {
@@ -5414,6 +5423,54 @@ fn unblocked_attack_previews(state: &GameState) -> HashMap<ObjectId, UnblockedAt
                 },
             ))
         })
+        .collect()
+}
+
+/// The declared attackers' combined damage to each attacked player. Only the two declaration
+/// steps publish it: once a damage step has begun, part of the damage is already dealt.
+fn incoming_combat_damage(state: &GameState) -> BTreeMap<PlayerId, u32> {
+    let Some(combat) = &state.combat else {
+        return BTreeMap::new();
+    };
+    use crate::types::phase::Phase;
+    if !matches!(
+        state.phase,
+        Phase::DeclareAttackers | Phase::DeclareBlockers
+    ) {
+        return BTreeMap::new();
+    }
+    let mut forecast = CombatDamageForecast::new(state);
+    let mut totals: BTreeMap<PlayerId, Option<u32>> = BTreeMap::new();
+    for info in &combat.attackers {
+        let Some((AttackTarget::Player(player), _)) = active_attack_target(state, info) else {
+            continue;
+        };
+        let Some(attacker) = state.objects.get(&info.object_id) else {
+            continue;
+        };
+        let blockers = combat
+            .blocker_assignments
+            .get(&info.object_id)
+            .map_or(&[][..], Vec::as_slice);
+        // CR 509.1h + CR 510.1c: a blocked creature whose blockers have left combat assigns no
+        // damage, unless it has trample (CR 702.19d), when all of it goes to the player.
+        let damage =
+            if info.blocked && blockers.is_empty() && combat_trample_kind(attacker).is_none() {
+                Some(0)
+            } else {
+                forecast
+                    .damage_to_defender(info.object_id, blockers)
+                    .map(|damage| damage.max(0) as u32)
+            };
+        let total = totals.entry(player).or_insert(Some(0));
+        // An unknown projection makes the player's whole total unknown.
+        *total = total
+            .zip(damage)
+            .map(|(sum, damage)| sum.saturating_add(damage));
+    }
+    totals
+        .into_iter()
+        .filter_map(|(player, total)| Some((player, total?)))
         .collect()
 }
 

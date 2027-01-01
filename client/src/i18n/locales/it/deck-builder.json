@@ -16,7 +16,13 @@
     "allTypes": "Tutti i tipi",
     "cardType": "Tipo di carta",
     "browseFormatFilter": "Legale nel formato",
-    "cmcMax": "CMC max:",
+    "manaValue": "Valore di mana",
+    "manaValueComparison": "Confronto del valore di mana",
+    "comparison": {
+      "atMost": "Al massimo",
+      "exactly": "Esattamente",
+      "atLeast": "Almeno"
+    },
     "sets": "Set",
     "addSetPlaceholder": "Aggiungi codice set...",
     "addSet": "Aggiungi",
@@ -587,6 +593,16 @@
     "supportUnknown": "Non riconosciute: {{cards}}",
     "supportMeaning": "Supportata significa che il motore legge ogni riga della carta. Non dimostra che ogni interazione sia corretta.",
     "noResult": "Nessun risultato",
+    "tokens": "Pedine da portare",
+    "noTokens": "Nessuna di queste carte crea una pedina.",
+    "madeBy": "Da {{cards}}",
+    "bestCards": "Più vittorie quando giocata",
+    "worstCards": "Meno vittorie quando giocata",
+    "cardColumn": "Carta",
+    "wonPlayedColumn": "Vinte / giocate",
+    "winShareColumn": "Quota",
+    "cardResultsPending": "Le carte migliori e peggiori compaiono quando una carta è stata giocata in {{games}} partite conteggiate.",
+    "cardResultsNote": "Solo carte giocate in almeno {{games}} partite conteggiate. I campioni piccoli oscillano molto, e una carta giocata in una vittoria non ne è sempre la causa.",
     "winRateNote": "La quota equa in un tavolo da quattro è il 25%. L'intervallo è una stima al 95% e si restringe con più partite."
   },
   "generator": {

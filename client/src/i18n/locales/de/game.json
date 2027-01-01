@@ -890,6 +890,7 @@
     "expandHud": "Gegner-HUD erweitern. Zeigt die Handkarten und die Spielfeldaufschlüsselung jedes Gegners."
   },
   "combat": {
+    "incomingDamage": "Eingehender Kampfschaden: {{damage}}",
     "band": "Bande",
     "banded": "Bande ✓",
     "attackAll": "Alle angreifen",

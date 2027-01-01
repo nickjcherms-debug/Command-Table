@@ -45,6 +45,9 @@ pub struct CardSearchQuery {
     /// Inclusive upper bound on mana value (CR 202.3).
     #[serde(default)]
     pub cmc_max: Option<u32>,
+    /// Inclusive lower bound on mana value (CR 202.3). Equal bounds ask for one exact value.
+    #[serde(default)]
+    pub cmc_min: Option<u32>,
     /// Set codes; the card must have a printing in at least one. Format
     /// legality is a separate filter (`legal_format`).
     #[serde(default)]
@@ -143,11 +146,14 @@ impl CardDatabase {
             {
                 continue;
             }
-            if let Some(max) = query.cmc_max {
+            if query.cmc_min.is_some() || query.cmc_max.is_some() {
                 // CR 202.3d + CR 709.4b + CR 712.6a: off-stack a split card's mana
                 // value is the combined value of both halves, a double-faced
                 // card's its front face's.
-                if self.off_stack_mana_value(header) > max {
+                let mana_value = self.off_stack_mana_value(header);
+                if query.cmc_min.is_some_and(|min| mana_value < min)
+                    || query.cmc_max.is_some_and(|max| mana_value > max)
+                {
                     continue;
                 }
             }
@@ -726,6 +732,24 @@ mod tests {
             ..Default::default()
         });
         assert_eq!(result_names(&res), vec!["Lightning Bolt", "Shock"]);
+    }
+
+    #[test]
+    fn cmc_min_is_inclusive_and_equal_bounds_are_exact() {
+        let names = |cmc_min, cmc_max| {
+            let db = sample_db();
+            let res = db.search(&CardSearchQuery {
+                cmc_min,
+                cmc_max,
+                ..Default::default()
+            });
+            result_names(&res)
+        };
+        // Grizzly Bears is the only card at 2; Bolt and Shock are at 1.
+        assert_eq!(names(Some(2), None), ["Grizzly Bears"]);
+        assert_eq!(names(Some(1), Some(1)), ["Lightning Bolt", "Shock"]);
+        assert_eq!(names(Some(1), None).len(), 3);
+        assert!(names(Some(3), None).is_empty());
     }
 
     #[test]

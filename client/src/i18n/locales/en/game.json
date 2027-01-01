@@ -944,6 +944,7 @@
     "statOther": "Other"
   },
   "combat": {
+    "incomingDamage": "Incoming combat damage: {{damage}}",
     "band": "Band",
     "banded": "Banded ✓",
     "attackAll": "Attack All",

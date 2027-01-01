@@ -890,6 +890,7 @@
     "statOther": "Inne"
   },
   "combat": {
+    "incomingDamage": "Nadchodzące obrażenia bojowe: {{damage}}",
     "band": "Banda",
     "banded": "Banda ✓",
     "attackAll": "Atakuj wszystkich",

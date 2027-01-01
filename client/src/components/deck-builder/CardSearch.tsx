@@ -5,7 +5,7 @@ import { searchCards } from "../../services/engineRuntime";
 import type { GameFormat } from "../../adapter/types";
 import { DECK_CONSTRUCTION_FORMATS } from "../../data/formatRegistry";
 import { useSetList } from "../../hooks/useSetList";
-import { hasSearchCriteria } from "./searchFilters";
+import { hasSearchCriteria, manaValueBounds, manaValueComparison, type ManaValueComparison } from "./searchFilters";
 import { MenuSelect } from "../ui/MenuSelect";
 
 const DEBOUNCE_MS = 300;
@@ -33,6 +33,7 @@ const CARD_TYPES = [
   "Land",
   "Planeswalker",
 ];
+const MANA_VALUE_COMPARISONS: ManaValueComparison[] = ["atMost", "exactly", "atLeast"];
 const FILTER_MENU_CLASS =
   "min-h-[44px] rounded-[16px] text-base sm:min-h-0 sm:text-sm";
 
@@ -42,6 +43,7 @@ export interface CardSearchFilters {
   text: string;
   colors: string[];
   type: string;
+  cmcMin?: number;
   cmcMax?: number;
   sets: string[];
   browseFormat: BrowserLegalityFilter;
@@ -113,7 +115,8 @@ export function CardSearch({
       searchText: string,
       colors: string[],
       type: string,
-      cmc: number | undefined,
+      cmcMin: number | undefined,
+      cmcMax: number | undefined,
       sets: string[],
       browseFormat: BrowserLegalityFilter,
     ) => {
@@ -123,7 +126,8 @@ export function CardSearch({
         text: searchText,
         colors,
         type,
-        cmcMax: cmc,
+        cmcMin,
+        cmcMax,
         sets,
         browseFormat,
       };
@@ -149,7 +153,8 @@ export function CardSearch({
           text: searchText || undefined,
           colors: colors.length > 0 ? colors : undefined,
           type: type || undefined,
-          cmcMax: cmc,
+          cmcMin,
+          cmcMax,
           sets,
           legalFormat: browseFormat === "all" ? undefined : scryfallLegalityKey(browseFormat),
         });
@@ -183,6 +188,7 @@ export function CardSearch({
           nextFilters.text,
           nextFilters.colors,
           nextFilters.type,
+          nextFilters.cmcMin,
           nextFilters.cmcMax,
           nextFilters.sets,
           nextFilters.browseFormat,
@@ -228,11 +234,23 @@ export function CardSearch({
     });
   };
 
+  // The bounds in `filters` carry the comparison once a value is typed; before
+  // that, the picked comparison waits here.
+  const [pendingComparison, setPendingComparison] = useState<ManaValueComparison>("atMost");
+  const comparison = manaValueComparison(filters) ?? pendingComparison;
+  const manaValue = filters.cmcMax ?? filters.cmcMin;
+
+  const handleComparisonChange = (next: ManaValueComparison) => {
+    setPendingComparison(next);
+    if (manaValue !== undefined) onFiltersChange({ ...filters, ...manaValueBounds(next, manaValue) });
+  };
+
   const handleCmcChange = (value: string) => {
-    const cmc = value === "" ? undefined : parseInt(value, 10);
+    const parsed = parseInt(value, 10);
+    setPendingComparison(comparison);
     onFiltersChange({
       ...filters,
-      cmcMax: cmc,
+      ...manaValueBounds(comparison, Number.isNaN(parsed) ? undefined : parsed),
     });
   };
 
@@ -330,17 +348,28 @@ export function CardSearch({
         className={FILTER_MENU_CLASS}
       />
 
-      <label className="flex items-center gap-2 text-xs text-gray-400">
-        {t("search.cmcMax")}
+      <div className="flex items-center gap-2 text-xs text-gray-400">
+        <span>{t("search.manaValue")}</span>
+        <MenuSelect
+          ariaLabel={t("search.manaValueComparison")}
+          label={t(`search.comparison.${comparison}`)}
+          selectedValue={comparison}
+          items={MANA_VALUE_COMPARISONS.map((value) => ({ value, label: t(`search.comparison.${value}`) }))}
+          onSelect={(value) => handleComparisonChange(value as ManaValueComparison)}
+          menuLayout="dropdown"
+          wrapperClassName={layout === "bar" ? "w-32" : "min-w-0 flex-1"}
+          className={FILTER_MENU_CLASS}
+        />
         <input
+          aria-label={t("search.manaValue")}
           type="number"
           min={0}
           max={16}
-          value={filters.cmcMax ?? ""}
+          value={manaValue ?? ""}
           onChange={(e) => handleCmcChange(e.target.value)}
           className="w-16 rounded-[12px] border border-white/10 bg-black/18 px-2 py-1 text-sm text-white focus:border-white/20 focus:outline-none"
         />
-      </label>
+      </div>
 
       <MenuSelect
         ariaLabel={t("search.browseFormatFilter")}

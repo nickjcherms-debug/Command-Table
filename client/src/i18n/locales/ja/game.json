@@ -944,6 +944,7 @@
     "statOther": "その他"
   },
   "combat": {
+    "incomingDamage": "受ける戦闘ダメージ：{{damage}}",
     "band": "バンド",
     "banded": "バンド済み ✓",
     "attackAll": "すべてで攻撃",

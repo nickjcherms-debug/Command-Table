@@ -16,7 +16,13 @@
     "allTypes": "すべてのタイプ",
     "cardType": "カードタイプ",
     "browseFormatFilter": "フォーマットで使用可能",
-    "cmcMax": "CMC上限:",
+    "manaValue": "マナ総量",
+    "manaValueComparison": "マナ総量の比較",
+    "comparison": {
+      "atMost": "以下",
+      "exactly": "ちょうど",
+      "atLeast": "以上"
+    },
     "sets": "セット",
     "addSetPlaceholder": "セットコードを追加…",
     "addSet": "追加",
@@ -587,6 +593,16 @@
     "supportUnknown": "認識できないカード：{{cards}}",
     "supportMeaning": "「対応」は、エンジンがカードのすべての行を読み取れるという意味です。すべての相互作用が正しいことを保証するものではありません。",
     "noResult": "結果なし",
+    "tokens": "必要なトークン",
+    "noTokens": "トークンを生成するカードはありません。",
+    "madeBy": "生成元：{{cards}}",
+    "bestCards": "使用時の勝率が高いカード",
+    "worstCards": "使用時の勝率が低いカード",
+    "cardColumn": "カード",
+    "wonPlayedColumn": "勝利 / 使用",
+    "winShareColumn": "割合",
+    "cardResultsPending": "集計対象の{{games}}ゲームで使用されたカードが出ると、成績の良いカードと悪いカードが表示されます。",
+    "cardResultsNote": "集計対象のゲームで{{games}}回以上使用されたカードのみ。少ない試行では大きくぶれます。また、勝ったゲームで使ったカードが勝因とは限りません。",
     "winRateNote": "4人卓での公平な取り分は25%です。範囲は95%の推定で、ゲーム数を増やすと狭まります。"
   },
   "generator": {

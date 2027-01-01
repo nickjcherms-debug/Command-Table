@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { PodGame } from "../../../types/deckLab";
-import { summarizePodGames, wilsonInterval } from "../winRate";
+import { summarizeCardResults, summarizePodGames, wilsonInterval } from "../winRate";
 
 describe("wilsonInterval", () => {
   it("has no range before any game finishes", () => {
@@ -21,11 +21,12 @@ describe("wilsonInterval", () => {
   });
 });
 
-const game = (winner: number | null, rounds: number, unsupported_cards: string[] = []): PodGame => ({
+const game = (winner: number | null, rounds: number, unsupported_cards: string[] = [], cards_played: string[] = []): PodGame => ({
   winner,
   turns: rounds * 4,
   rounds,
   unsupported_cards,
+  cards_played,
 });
 
 describe("summarizePodGames", () => {
@@ -45,5 +46,31 @@ describe("summarizePodGames", () => {
   it("gives no range once more than a tenth of the games are left out", () => {
     const summary = summarizePodGames([game(0, 8), game(1, 9), game(0, 7, ["B"]), game(0, 7, ["A", "B"])]);
     expect(summary).toMatchObject({ counted: 2, withheld: 2, withheldCards: ["B", "A"], tooManyWithheld: true, range: null });
+  });
+});
+
+describe("summarizeCardResults", () => {
+  const played = (winner: number | null, cards: string[], unsupported: string[] = []) => game(winner, 8, unsupported, cards);
+
+  it("splits cards above and below the deck's own win rate, best and worst first", () => {
+    const games = [
+      ...Array.from({ length: 5 }, () => played(0, ["Winner", "Always"])),
+      ...Array.from({ length: 5 }, () => played(1, ["Loser", "Always"])),
+    ];
+    // The deck won 5 of 10; Always matches that, so it is neither.
+    expect(summarizeCardResults(games)).toEqual({
+      best: [{ name: "Winner", played: 5, wins: 5 }],
+      worst: [{ name: "Loser", played: 5, wins: 0 }],
+    });
+  });
+
+  it("ignores draws, left-out games and cards with too few games", () => {
+    const games = [
+      ...Array.from({ length: 4 }, () => played(0, ["Rare"])),
+      played(null, ["Rare"]),
+      played(0, ["Rare"], ["Odd Card"]),
+      ...Array.from({ length: 5 }, () => played(2, ["Filler"])),
+    ];
+    expect(summarizeCardResults(games)).toEqual({ best: [], worst: [{ name: "Filler", played: 5, wins: 0 }] });
   });
 });

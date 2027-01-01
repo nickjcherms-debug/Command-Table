@@ -1711,7 +1711,7 @@ fn assign_trample_over_pw_excess(
 }
 
 /// Which trample variant `obj` assigns combat damage with, if any.
-fn combat_trample_kind(obj: &GameObject) -> Option<TrampleKind> {
+pub(crate) fn combat_trample_kind(obj: &GameObject) -> Option<TrampleKind> {
     // CR 702.19c takes precedence when both present — it subsumes regular trample behavior.
     if obj.has_keyword(&Keyword::TrampleOverPlaneswalkers) {
         Some(TrampleKind::OverPlaneswalkers)
