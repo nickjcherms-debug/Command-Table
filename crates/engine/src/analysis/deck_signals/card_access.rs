@@ -132,10 +132,7 @@ fn reusable_abilities(face: &CardFace) -> impl Iterator<Item = (&AbilityDefiniti
                 && matches!(ability.activation_zone, None | Some(Zone::Battlefield))
         })
         .map(|ability| {
-            let used_up = ability
-                .cost
-                .as_ref()
-                .is_some_and(AbilityCost::consumes_source);
+            let used_up = ability.cost.as_ref().is_some_and(cost_uses_up_source);
             let reuse = if used_up {
                 Reuse::Once
             } else {
@@ -144,6 +141,21 @@ fn reusable_abilities(face: &CardFace) -> impl Iterator<Item = (&AbilityDefiniti
             (ability, reuse)
         });
     triggered.chain(activated)
+}
+
+/// Whether paying the cost removes the card itself. Adds sacrificing or exiling
+/// the card (Mind Stone) to [`AbilityCost::consumes_source`], which reads only
+/// discarding it because the client's confirmation prompt depends on that.
+fn cost_uses_up_source(cost: &AbilityCost) -> bool {
+    match cost {
+        AbilityCost::Sacrifice(sacrifice) => sacrifice.target == TargetFilter::SelfRef,
+        AbilityCost::Exile {
+            filter: Some(TargetFilter::SelfRef),
+            ..
+        } => true,
+        AbilityCost::Composite { costs } => costs.iter().any(cost_uses_up_source),
+        other => other.consumes_source(),
+    }
 }
 
 /// CR 603.6: a zone-change trigger that watches its own source (enters, dies)
