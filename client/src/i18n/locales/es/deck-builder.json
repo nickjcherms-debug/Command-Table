@@ -16,7 +16,13 @@
     "allTypes": "Todos los tipos",
     "cardType": "Tipo de carta",
     "browseFormatFilter": "Legal en formato",
-    "cmcMax": "CMC máx.:",
+    "manaValue": "Valor de maná",
+    "manaValueComparison": "Comparación del valor de maná",
+    "comparison": {
+      "atMost": "Como máximo",
+      "exactly": "Exactamente",
+      "atLeast": "Como mínimo"
+    },
     "sets": "Colecciones",
     "addSetPlaceholder": "Añadir código de colección...",
     "addSet": "Añadir",
@@ -587,6 +593,16 @@
     "supportUnknown": "No reconocidas: {{cards}}",
     "supportMeaning": "Compatible significa que el motor lee cada línea de la carta. No demuestra que todas las interacciones sean correctas.",
     "noResult": "Sin resultado",
+    "tokens": "Fichas que necesitas",
+    "noTokens": "Ninguna de estas cartas crea fichas.",
+    "madeBy": "De {{cards}}",
+    "bestCards": "Más victorias al jugarla",
+    "worstCards": "Menos victorias al jugarla",
+    "cardColumn": "Carta",
+    "wonPlayedColumn": "Ganadas / jugadas",
+    "winShareColumn": "Porcentaje",
+    "cardResultsPending": "Las mejores y peores cartas aparecen cuando una carta se ha jugado en {{games}} partidas contadas.",
+    "cardResultsNote": "Solo cartas jugadas en al menos {{games}} partidas contadas. Las muestras pequeñas varían mucho, y una carta jugada en una victoria no siempre fue la causa.",
     "winRateNote": "La parte justa en una mesa de cuatro es el 25 %. El rango es una estimación al 95 % y se estrecha al jugar más partidas."
   },
   "generator": {

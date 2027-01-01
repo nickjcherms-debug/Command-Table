@@ -83,6 +83,8 @@ export interface CardSearchQuery {
   colors?: string[];
   /** A type word (core type, supertype, or subtype). */
   type?: string;
+  /** Inclusive mana value bounds; equal bounds ask for one exact value. */
+  cmcMin?: number;
   cmcMax?: number;
   /** Set codes; card must have a printing in at least one. */
   sets?: string[];
@@ -120,6 +122,7 @@ export async function searchCards(
     text: query.text ?? "",
     colors: query.colors ?? [],
     type_line: query.type ?? "",
+    cmc_min: query.cmcMin ?? null,
     cmc_max: query.cmcMax ?? null,
     sets: query.sets ?? [],
     legal_format: query.legalFormat ?? null,

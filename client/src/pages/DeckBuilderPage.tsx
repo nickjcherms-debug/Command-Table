@@ -15,6 +15,7 @@ const DEFAULT_SEARCH_FILTERS: CardSearchFilters = {
   text: "",
   colors: [],
   type: "",
+  cmcMin: undefined,
   cmcMax: undefined,
   sets: [],
   browseFormat: "all",
@@ -35,8 +36,10 @@ function parseBrowseFormat(value: string | null): BrowserLegalityFilter {
 }
 
 function parseSearchFilters(searchParams: URLSearchParams): CardSearchFilters {
-  const cmcRaw = searchParams.get("cmcMax");
-  const cmcMax = cmcRaw ? Number.parseInt(cmcRaw, 10) : undefined;
+  const manaValueParam = (name: string) => {
+    const value = Number.parseInt(searchParams.get(name) ?? "", 10);
+    return Number.isNaN(value) ? undefined : value;
+  };
 
   return {
     text: searchParams.get("q") ?? "",
@@ -45,7 +48,8 @@ function parseSearchFilters(searchParams: URLSearchParams): CardSearchFilters {
       .map((color) => color.trim())
       .filter(Boolean),
     type: searchParams.get("type") ?? "",
-    cmcMax: Number.isFinite(cmcMax) ? cmcMax : undefined,
+    cmcMin: manaValueParam("cmcMin"),
+    cmcMax: manaValueParam("cmcMax"),
     sets: (searchParams.get("sets") ?? "")
       .split(",")
       .map((setCode) => setCode.trim().toUpperCase())
@@ -94,6 +98,9 @@ export function DeckBuilderPage() {
 
     if (nextSearchFilters.type) params.set("type", nextSearchFilters.type);
     else params.delete("type");
+
+    if (nextSearchFilters.cmcMin !== undefined) params.set("cmcMin", String(nextSearchFilters.cmcMin));
+    else params.delete("cmcMin");
 
     if (nextSearchFilters.cmcMax !== undefined) params.set("cmcMax", String(nextSearchFilters.cmcMax));
     else params.delete("cmcMax");

@@ -10,7 +10,7 @@ import { expandParsedDeck, type ParsedDeck } from "../services/deckParser";
 import { DEFAULT_PILE_SOURCE } from "../services/pileSource";
 import { AI_DECK_RANDOM } from "../stores/preferencesStore";
 import type { CommanderBracket, ComboDeclaration } from "../types/bracket";
-import type { ColorSources, Goldfish, PodBatchGame } from "../types/deckLab";
+import type { ColorSources, DeckToken, Goldfish, PodBatchGame } from "../types/deckLab";
 import { UNDECLARED_COMBO } from "../types/bracket";
 
 /** The engine's support reading for one saved deck; `failed` when it couldn't be read. */
@@ -32,10 +32,11 @@ export function useDeckSupport(deck: ParsedDeck, format: GameFormat | undefined)
   return { support, failed };
 }
 
-/** Engine colour sources and goldfish odds for one saved deck. */
+/** Engine colour sources, goldfish odds and tokens for one saved deck. */
 export function useDeckLabReadings(deck: ParsedDeck, commanders: string[]) {
   const [colorSources, setColorSources] = useState<ColorSources | null>(null);
   const [goldfish, setGoldfish] = useState<Goldfish | null>(null);
+  const [tokens, setTokens] = useState<DeckToken[] | null>(null);
   useEffect(() => {
     let live = true;
     const expanded = expandParsedDeck(deck);
@@ -51,11 +52,12 @@ export function useDeckLabReadings(deck: ParsedDeck, commanders: string[]) {
     // A failed reading leaves its panel on "not available"; the rest of the page still works.
     adapter.deckColorSources(request).then((r) => live && setColorSources(r), () => {});
     adapter.goldfish(request).then((r) => live && setGoldfish(r), () => {});
+    adapter.deckTokens(request).then((r) => live && setTokens(r), () => {});
     return () => {
       live = false;
     };
   }, [deck, commanders]);
-  return { colorSources, goldfish };
+  return { colorSources, goldfish, tokens };
 }
 
 const POD_PLAYERS = 4;

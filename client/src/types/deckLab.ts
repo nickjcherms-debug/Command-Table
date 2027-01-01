@@ -1,5 +1,7 @@
 /** Engine readings for the Deck Lab (crates/phase-ai/src/deck_lab.rs). */
 
+import type { TokenPreset } from "../services/engineRuntime";
+
 /** Five numbers in WUBRG order. */
 export type Wubrg = [number, number, number, number, number];
 
@@ -41,6 +43,14 @@ export interface PodGame {
   rounds: number;
   /** Cards that reached an effect the engine can't perform; such a game doesn't count. */
   unsupported_cards: string[];
+  /** The tested deck's nonbasic cards it cast or played as a land, once each. */
+  cards_played: string[];
+}
+
+/** A token the deck can make, and the deck's cards that make it. */
+export interface DeckToken {
+  token: TokenPreset;
+  made_by: string[];
 }
 
 /** A played game and the seed that replays it against the same four decks. */
@@ -50,6 +60,8 @@ export interface PodBatchGame extends PodGame {
 
 const isWubrg = (value: unknown): value is Wubrg =>
   Array.isArray(value) && value.length === 5 && value.every((n) => Number.isInteger(n) && n >= 0);
+
+const isNames = (value: unknown): value is string[] => Array.isArray(value) && value.every((name) => typeof name === "string");
 
 export function isColorSources(value: unknown): value is ColorSources {
   const v = value as ColorSources | null;
@@ -80,8 +92,15 @@ export function isPodGame(value: unknown): value is PodGame {
     (v.winner === null || Number.isInteger(v.winner)) &&
     Number.isInteger(v.turns) &&
     Number.isInteger(v.rounds) &&
-    Array.isArray(v.unsupported_cards) &&
-    v.unsupported_cards.every((name) => typeof name === "string")
+    isNames(v.unsupported_cards) &&
+    isNames(v.cards_played)
+  );
+}
+
+export function isDeckTokens(value: unknown): value is DeckToken[] {
+  return (
+    Array.isArray(value) &&
+    value.every((entry: DeckToken | null) => typeof entry?.token?.body?.display_name === "string" && isNames(entry.made_by))
   );
 }
 

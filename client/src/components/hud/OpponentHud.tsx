@@ -50,6 +50,7 @@ import { HudPlate } from "./HudPlate.tsx";
 import { IncomingAttackersPopover } from "./IncomingAttackersPopover.tsx";
 import { KickConfirmDialog } from "./KickConfirmDialog.tsx";
 import { NextUpBadge } from "./NextUpBadge.tsx";
+import { IncomingDamageBadge } from "./IncomingDamageBadge.tsx";
 import { UnderAttackOverlay } from "./UnderAttackOverlay.tsx";
 
 import type { ObjectId } from "../../adapter/types.ts";
@@ -994,6 +995,7 @@ function OpponentTab({
       {isUnderAttack && (
         <>
           <UnderAttackOverlay />
+          <IncomingDamageBadge playerId={playerId} />
           <span className="sr-only">{t("opponentHud.underAttack", { name: label })}</span>
         </>
       )}

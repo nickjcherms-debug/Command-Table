@@ -21,6 +21,7 @@ import { LifeTotal } from "../controls/LifeTotal.tsx";
 import { PhaseBarTiles, PhaseCurrentTile, PhaseTickTrack, PHASE_TILE_ORDER } from "../controls/PhaseStopBar.tsx";
 import { PriorityModeChip } from "../controls/PriorityModeChip.tsx";
 import { PopoverMenu } from "../menu/PopoverMenu.tsx";
+import { IncomingDamageBadge } from "./IncomingDamageBadge.tsx";
 import { UnderAttackOverlay } from "./UnderAttackOverlay.tsx";
 import {
   HUD_ACTIVE_TURN_CLASSES,
@@ -387,6 +388,7 @@ export function PlayerBar({
         {underAttack && (
           <>
             <UnderAttackOverlay />
+            <IncomingDamageBadge playerId={playerId} />
             <span className="sr-only">{t("avatar.underAttack", { name: label })}</span>
           </>
         )}

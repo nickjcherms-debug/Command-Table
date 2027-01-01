@@ -839,6 +839,10 @@ export class EngineWorkerClient {
     return this.request<unknown>({ type: "goldfish", deck });
   }
 
+  async deckTokens(deck: BracketDeckRequest): Promise<unknown> {
+    return this.request<unknown>({ type: "deckTokens", deck });
+  }
+
   async playAiPodGame(request: AiPodGameRequest): Promise<unknown> {
     return this.request<unknown>({ type: "playAiPodGame", request });
   }

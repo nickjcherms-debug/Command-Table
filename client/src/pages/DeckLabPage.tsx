@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 
 import type { GameFormat } from "../adapter/types";
 import { CardImage } from "../components/card/CardImage";
-import { CardSupportPanel, ColorSourcesPanel, GoldfishPanel, WinRatePanel } from "../components/deck-lab/DeckLabPanels";
+import { CardSupportPanel, ColorSourcesPanel, GoldfishPanel, TokensPanel, WinRatePanel } from "../components/deck-lab/DeckLabPanels";
 import { BracketAuditPanel } from "../components/deck-builder/BracketAuditPanel";
 import { classifyByType, TYPE_GROUP_ORDER, type TypeGroup } from "../components/deck-builder/deckGrouping";
 import { DeckSignalsPanel } from "../components/deck-builder/DeckSignalsPanel";
@@ -48,7 +48,7 @@ function DeckLab({ name, deck, onOpenBuilder }: { name: string; deck: NonNullabl
   const format = (loadSavedDeckFormat(name) ?? (commanders.length > 0 ? "Commander" : undefined)) as GameFormat | undefined;
   const manualBracket = loadSavedDeckBracket(name);
   const comboDeclaration = useMemo(() => loadSavedDeckComboDeclaration(name), [name]);
-  const { colorSources, goldfish } = useDeckLabReadings(deck, commanders);
+  const { colorSources, goldfish, tokens } = useDeckLabReadings(deck, commanders);
   const { support, failed: supportFailed } = useDeckSupport(deck, format);
   const pods = usePodBatch(deck, manualBracket, comboDeclaration);
 
@@ -185,6 +185,11 @@ function DeckLab({ name, deck, onOpenBuilder }: { name: string; deck: NonNullabl
             <ColorSourcesPanel sources={colorSources} />
           </section>
         </div>
+
+        <section aria-labelledby="lab-tokens" className={panel}>
+          <h2 id="lab-tokens" className={heading}>{t("lab.tokens")}</h2>
+          <TokensPanel tokens={tokens} />
+        </section>
 
         <section aria-labelledby="lab-support" className={panel}>
           <h2 id="lab-support" className={heading}>{t("lab.support")}</h2>

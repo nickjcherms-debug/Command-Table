@@ -1255,6 +1255,7 @@
     }
   },
   "combat": {
+    "incomingDamage": "即将受到的战斗伤害：{{damage}}",
     "assignDamageButton": "分配伤害",
     "assignDamageSubtitle": "{{name}} —— 剩余：{{remaining}}",
     "assignDamageTitle": "分配{{amount}}点战斗伤害",

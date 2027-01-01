@@ -890,6 +890,7 @@
     "expandHud": "Espandi HUD avversario. Mostra la mano e il dettaglio del campo di battaglia di ogni avversario."
   },
   "combat": {
+    "incomingDamage": "Danno da combattimento in arrivo: {{damage}}",
     "band": "Banda",
     "banded": "Banda ✓",
     "attackAll": "Attacca tutti",

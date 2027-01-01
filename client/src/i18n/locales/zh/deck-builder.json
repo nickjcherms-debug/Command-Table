@@ -292,7 +292,13 @@
     },
     "browseFormatFilter": "在赛制中可用",
     "cardType": "牌张类别",
-    "cmcMax": "法术力值上限：",
+    "manaValue": "法术力值",
+    "manaValueComparison": "法术力值比较",
+    "comparison": {
+      "atMost": "至多",
+      "exactly": "等于",
+      "atLeast": "至少"
+    },
     "emptyHint": "添加筛选条件以开始浏览",
     "removeSet": "移除{{name}}",
     "reset": "重置",
@@ -587,6 +593,16 @@
     "supportUnknown": "无法识别：{{cards}}",
     "supportMeaning": "“受支持”表示引擎能读取牌上的每一行文字，并不证明每个互动都正确。",
     "noResult": "无结果",
+    "tokens": "所需衍生物",
+    "noTokens": "这些牌都不会产生衍生物。",
+    "madeBy": "来自：{{cards}}",
+    "bestCards": "使用后胜率最高",
+    "worstCards": "使用后胜率最低",
+    "cardColumn": "牌",
+    "wonPlayedColumn": "获胜 / 使用",
+    "winShareColumn": "比例",
+    "cardResultsPending": "当某张牌在 {{games}} 场计入统计的对局中被使用后，将显示表现最好和最差的牌。",
+    "cardResultsNote": "仅包括在至少 {{games}} 场计入统计的对局中使用过的牌。样本较少时波动很大，而且获胜对局中使用的牌不一定是获胜原因。",
     "winRateNote": "四人局中的公平份额是25%。范围是95%置信估计，局数越多越窄。"
   },
   "generator": {

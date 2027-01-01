@@ -16,7 +16,13 @@
     "allTypes": "Wszystkie typy",
     "cardType": "Typ karty",
     "browseFormatFilter": "Legalny w formacie",
-    "cmcMax": "Maks. CMC:",
+    "manaValue": "Wartość many",
+    "manaValueComparison": "Porównanie wartości many",
+    "comparison": {
+      "atMost": "Najwyżej",
+      "exactly": "Dokładnie",
+      "atLeast": "Co najmniej"
+    },
     "sets": "Dodatki",
     "addSetPlaceholder": "Dodaj kod dodatku...",
     "addSet": "Dodaj",
@@ -587,6 +593,16 @@
     "supportUnknown": "Nierozpoznane: {{cards}}",
     "supportMeaning": "Obsługiwana oznacza, że silnik odczytuje każdą linię karty. Nie dowodzi to, że każda interakcja jest poprawna.",
     "noResult": "Bez wyniku",
+    "tokens": "Potrzebne żetony",
+    "noTokens": "Żadna z tych kart nie tworzy żetonu.",
+    "madeBy": "Z kart: {{cards}}",
+    "bestCards": "Najczęstsze wygrane po zagraniu",
+    "worstCards": "Najrzadsze wygrane po zagraniu",
+    "cardColumn": "Karta",
+    "wonPlayedColumn": "Wygrane / zagrane",
+    "winShareColumn": "Udział",
+    "cardResultsPending": "Najlepsze i najgorsze karty pojawią się, gdy karta zostanie zagrana w co najmniej {{games}} liczonych grach.",
+    "cardResultsNote": "Tylko karty zagrane w co najmniej {{games}} liczonych grach. Małe próby mocno się wahają, a karta zagrana w wygranej grze nie zawsze była przyczyną wygranej.",
     "winRateNote": "Sprawiedliwy udział przy czterech graczach to 25%. Zakres to szacunek na poziomie 95% i zawęża się z każdą partią."
   },
   "generator": {

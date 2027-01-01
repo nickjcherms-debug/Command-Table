@@ -7,6 +7,7 @@ import { usePlayerAvatarImage } from "../../hooks/usePlayerAvatarImage.ts";
 import type { PlayerAvatarIdentity } from "../../services/playerAvatars.ts";
 import { useUiStore } from "../../stores/uiStore.ts";
 import { AvatarHoverPreview } from "./AvatarHoverPreview.tsx";
+import { IncomingDamageBadge } from "./IncomingDamageBadge.tsx";
 import { UnderAttackOverlay } from "./UnderAttackOverlay.tsx";
 
 export type HudTone = "neutral" | "emerald" | "rose" | "amber" | "lime";
@@ -130,6 +131,7 @@ export function HudPlate({
       {underAttack && (
         <>
           <UnderAttackOverlay />
+          {playerId != null && <IncomingDamageBadge playerId={playerId} />}
           <span className="sr-only">{t("avatar.underAttack", { name: label })}</span>
         </>
       )}

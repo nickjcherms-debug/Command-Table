@@ -4,8 +4,8 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { DeckCompatibilityResult, UnsupportedCard } from "../../../services/deckCompatibility";
-import type { PodGame } from "../../../types/deckLab";
-import { CardSupportPanel, ColorSourcesPanel, GoldfishPanel, WinRatePanel } from "../DeckLabPanels";
+import type { DeckToken, PodGame } from "../../../types/deckLab";
+import { CardSupportPanel, ColorSourcesPanel, GoldfishPanel, TokensPanel, WinRatePanel } from "../DeckLabPanels";
 
 afterEach(cleanup);
 
@@ -50,7 +50,7 @@ describe("GoldfishPanel", () => {
   });
 });
 
-const game = (winner: number | null, rounds: number, unsupported_cards: string[] = []): PodGame => ({ winner, turns: rounds * 4, rounds, unsupported_cards });
+const game = (winner: number | null, rounds: number, unsupported_cards: string[] = [], cards_played: string[] = []): PodGame => ({ winner, turns: rounds * 4, rounds, unsupported_cards, cards_played });
 
 function renderWinRate(games: PodGame[], props: Partial<ComponentProps<typeof WinRatePanel>> = {}) {
   const onRun = vi.fn();
@@ -76,10 +76,46 @@ describe("WinRatePanel", () => {
     expect(screen.getByText(/Too many games were left out.*Odd Card/)).toBeInTheDocument();
   });
 
+  it("lists the best and worst cards once they have enough games", () => {
+    renderWinRate([
+      ...Array.from({ length: 5 }, () => game(0, 8, [], ["Sol Ring"])),
+      ...Array.from({ length: 5 }, () => game(1, 8, [], ["Divination"])),
+    ]);
+    expect(within(screen.getByRole("table", { name: "Won most when played" })).getByRole("row", { name: /Sol Ring/ })).toHaveTextContent("5 / 5100%");
+    expect(within(screen.getByRole("table", { name: "Won least when played" })).getByRole("row", { name: /Divination/ })).toHaveTextContent("0 / 50%");
+  });
+
+  it("says how many games a card needs before it is ranked", () => {
+    renderWinRate([game(0, 8, [], ["Sol Ring"])]);
+    expect(screen.getByText(/played in 5 counted games/)).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+
   it("only offers to stop while games are running, with the time left", () => {
     renderWinRate([game(0, 9)], { state: "playing", msLeft: 125_000 });
     expect(screen.getAllByRole("button")).toHaveLength(1);
     expect(screen.getByRole("status")).toHaveTextContent("About 2 min left");
+  });
+});
+
+describe("TokensPanel", () => {
+  const goblin = {
+    token: { id: "g", body: { display_name: "Goblin", power: 1, toughness: 1, colors: ["Red"], subtypes: ["Goblin"] } },
+    made_by: ["Krenko, Mob Boss", "Dragon Fodder"],
+  } as unknown as DeckToken;
+
+  it("names each token and the cards that make it", () => {
+    render(<TokensPanel tokens={[goblin]} />);
+    const item = screen.getByRole("listitem");
+    expect(item).toHaveTextContent("Goblin 1/1");
+    expect(item).toHaveTextContent("From Krenko, Mob Boss, Dragon Fodder");
+  });
+
+  it("tells a deck without tokens apart from a missing reading", () => {
+    const { rerender } = render(<TokensPanel tokens={[]} />);
+    expect(screen.getByText("None of these cards makes a token.")).toBeInTheDocument();
+    rerender(<TokensPanel tokens={null} />);
+    expect(screen.getByText(/isn't available/)).toBeInTheDocument();
   });
 });
 

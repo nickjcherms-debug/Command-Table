@@ -16,7 +16,13 @@
     "allTypes": "Alle Typen",
     "cardType": "Kartentyp",
     "browseFormatFilter": "Legal im Format",
-    "cmcMax": "CMC max:",
+    "manaValue": "Manabetrag",
+    "manaValueComparison": "Vergleich des Manabetrags",
+    "comparison": {
+      "atMost": "Höchstens",
+      "exactly": "Genau",
+      "atLeast": "Mindestens"
+    },
     "sets": "Sets",
     "addSetPlaceholder": "Set-Code hinzufügen...",
     "addSet": "Hinzufügen",
@@ -587,6 +593,16 @@
     "supportUnknown": "Nicht erkannt: {{cards}}",
     "supportMeaning": "Unterstützt heißt, dass die Engine jede Zeile der Karte liest. Es beweist nicht, dass jede Interaktion stimmt.",
     "noResult": "Kein Ergebnis",
+    "tokens": "Benötigte Spielsteine",
+    "noTokens": "Keine dieser Karten erzeugt einen Spielstein.",
+    "madeBy": "Von {{cards}}",
+    "bestCards": "Meiste Siege, wenn gespielt",
+    "worstCards": "Wenigste Siege, wenn gespielt",
+    "cardColumn": "Karte",
+    "wonPlayedColumn": "Gewonnen / gespielt",
+    "winShareColumn": "Anteil",
+    "cardResultsPending": "Die besten und schlechtesten Karten erscheinen, sobald eine Karte in {{games}} gewerteten Spielen gespielt wurde.",
+    "cardResultsNote": "Nur Karten, die in mindestens {{games}} gewerteten Spielen gespielt wurden. Kleine Stichproben schwanken stark, und eine Karte in einem gewonnenen Spiel war nicht immer der Grund für den Sieg.",
     "winRateNote": "Ein fairer Anteil in einer Vierer-Runde sind 25 %. Der Bereich ist eine 95-%-Schätzung und wird mit mehr Spielen enger."
   },
   "generator": {

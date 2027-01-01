@@ -16,7 +16,13 @@
     "allTypes": "Tous les types",
     "cardType": "Type de carte",
     "browseFormatFilter": "Légal en format",
-    "cmcMax": "CMC max :",
+    "manaValue": "Valeur de mana",
+    "manaValueComparison": "Comparaison de la valeur de mana",
+    "comparison": {
+      "atMost": "Au plus",
+      "exactly": "Exactement",
+      "atLeast": "Au moins"
+    },
     "sets": "Extensions",
     "addSetPlaceholder": "Ajouter un code d'extension...",
     "addSet": "Ajouter",
@@ -587,6 +593,16 @@
     "supportUnknown": "Non reconnues : {{cards}}",
     "supportMeaning": "Prise en charge signifie que le moteur lit chaque ligne de la carte. Cela ne prouve pas que toutes les interactions sont justes.",
     "noResult": "Sans résultat",
+    "tokens": "Jetons à prévoir",
+    "noTokens": "Aucune de ces cartes ne crée de jeton.",
+    "madeBy": "Via {{cards}}",
+    "bestCards": "Le plus de victoires une fois jouée",
+    "worstCards": "Le moins de victoires une fois jouée",
+    "cardColumn": "Carte",
+    "wonPlayedColumn": "Gagnées / jouées",
+    "winShareColumn": "Part",
+    "cardResultsPending": "Les meilleures et les pires cartes s'affichent dès qu'une carte a été jouée dans {{games}} parties comptées.",
+    "cardResultsNote": "Uniquement les cartes jouées dans au moins {{games}} parties comptées. Les petits échantillons varient beaucoup, et une carte jouée lors d'une victoire n'en est pas toujours la cause.",
     "winRateNote": "La part équitable à quatre joueurs est de 25 %. La fourchette est une estimation à 95 % et se resserre avec plus de parties."
   },
   "generator": {
