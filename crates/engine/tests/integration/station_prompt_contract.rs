@@ -88,8 +88,8 @@ fn open_prompt(runner: &mut GameRunner, elevator: ObjectId) -> WaitingFor {
 
 /// CR 702.184a + CR 702.184c: the prompt lists each creature's station
 /// contribution (Stoic Star-Captain's +2 applies to every creature P0 controls,
-/// and a negative result places no counters), aligned with the eligible list,
-/// and one answer lists one creature.
+/// and a negative result places no counters), aligned with the eligible list;
+/// CR 733.2a: one answer may propose every eligible creature.
 #[test]
 fn station_prompt_lists_each_creatures_adjusted_contribution() {
     let Board {
@@ -132,7 +132,7 @@ fn station_prompt_lists_each_creatures_adjusted_contribution() {
         by_creature,
         HashMap::from([(bears, 4), (captain, 4), (husk, 0)])
     );
-    assert_eq!(max_selected, 1);
+    assert_eq!(max_selected, 3);
 }
 
 /// CR 702.184a: one pick taps that creature and puts one station ability on the
@@ -164,6 +164,8 @@ fn single_station_pick_activates_once_and_keeps_priority() {
         runner.state().waiting_for,
         WaitingFor::Priority { player: P0 }
     );
+    // CR 733.2a: a single pick proposes nothing further, so no queue exists.
+    assert!(runner.state().station_queue.is_none());
     assert_eq!(
         runner.state().objects[&elevator]
             .counters(Reader::Outside)
@@ -185,6 +187,7 @@ fn single_station_pick_activates_once_and_keeps_priority() {
         runner.state().objects[&elevator].counters(Reader::Outside)[&charge()],
         4
     );
+    assert!(runner.state().station_queue.is_none());
     let stationed = [announce, p0_pass, p1_pass]
         .iter()
         .flat_map(|result| result.events.iter())
@@ -193,9 +196,10 @@ fn single_station_pick_activates_once_and_keeps_priority() {
     assert_eq!(stationed, 1, "one activation, one resolution");
 }
 
-/// CR 702.184a: the reducer accepts one creature per station answer. A longer
-/// list, an empty answer at the prompt, and a creature named from the Priority
-/// window are refused with nothing changed.
+/// CR 702.184a: each activation taps a different eligible creature, so a list
+/// naming a creature twice or naming an ineligible object is refused, as are an
+/// empty answer at the prompt and a creature named from the Priority window,
+/// each with nothing changed and no queue installed.
 #[test]
 fn station_refuses_lists_it_does_not_accept() {
     let Board {
@@ -211,17 +215,20 @@ fn station_refuses_lists_it_does_not_accept() {
         assert!(runner.state().stack.is_empty(), "{label}");
         assert!(!runner.state().objects[&bears].tapped, "{label}");
         assert!(!runner.state().objects[&captain].tapped, "{label}");
+        assert!(runner.state().station_queue.is_none(), "{label}");
     };
 
-    // (a) Two legal payers: the refusal is about the list's length.
+    // (a) A creature listed twice, and an object that is not an eligible payer.
     let error = runner
-        .act(station(elevator, vec![bears, captain]))
-        .expect_err("one creature per activation");
-    assert!(
-        matches!(error, EngineError::ActionNotAllowed(_)),
-        "{error:?}"
-    );
-    untouched(&runner, "two creatures");
+        .act(station(elevator, vec![bears, bears]))
+        .expect_err("a creature can pay only one activation");
+    assert!(matches!(error, EngineError::InvalidAction(_)), "{error:?}");
+    untouched(&runner, "a creature listed twice");
+    let error = runner
+        .act(station(elevator, vec![bears, elevator]))
+        .expect_err("the Spacecraft can't tap itself to station");
+    assert!(matches!(error, EngineError::InvalidAction(_)), "{error:?}");
+    untouched(&runner, "an ineligible entry");
 
     // (b) An empty answer at the prompt.
     let error = runner

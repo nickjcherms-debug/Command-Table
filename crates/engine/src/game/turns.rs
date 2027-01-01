@@ -1725,6 +1725,9 @@ fn scan_step_end_mana_handlers(
 fn finish_enter_phase(state: &mut GameState, next: Phase, events: &mut Vec<GameEvent>) {
     // CR 703.4: a resume point belongs to the step entry that paused; a new entry ends it.
     state.step_entry_resume = None;
+    // CR 307.5 + CR 733.2a: a Station queue proposes sorcery-timed activations,
+    // which only its own main phase offers, so it can't cross into a new step.
+    super::station_queue::clear(state);
     for player in state.players.iter_mut() {
         // Bookkeeping (not a CR rule): `cards_drawn_this_step` is the
         // counter the `ExceptFirstDrawInDrawStep` parser-level condition

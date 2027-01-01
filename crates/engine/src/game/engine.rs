@@ -1796,14 +1796,7 @@ fn apply_action_boundary_core(
         .priority_passing_interrupted
         .contains(&authenticated_actor)
         && !action.is_submitter_scoped()
-        && !matches!(
-            action,
-            GameAction::PassPriority
-                | GameAction::BeginResolveAll { .. }
-                | GameAction::SetAutoPass { .. }
-                | GameAction::RespondResolveAllConsent { .. }
-                | GameAction::RevokeResolveAllConsent { .. }
-        ))
+        && !action.is_pass_intent())
     .then_some(authenticated_actor);
     if interruption_settle.is_some()
         || (matches!(state.waiting_for, WaitingFor::Priority { .. })
@@ -1822,6 +1815,11 @@ fn apply_action_boundary_core(
             .priority_passing_interrupted
             .remove(&authenticated_actor);
     }
+    // CR 733.2b + CR 733.2c: a game choice at a priority window other than the
+    // one a live Station queue proposed shortens the proposal there and ends it.
+    // Taken after authorization and the boundary snapshot, so a rejected action
+    // restores the queue with the rest of the state.
+    super::station_queue::retire_if_divergent(state, semantic_owner, &action);
     // A player-resource change this action resolves must be representable: open
     // the ingress window after transient cleanup (which clears any prior window)
     // and close it before returning a `RawActionApplication`. Every ordinary
@@ -3782,6 +3780,9 @@ fn finish_action_boundary_with_lifecycle(
     if matches!(result.waiting_for, WaitingFor::GameOver { .. }) {
         payment_transaction::retire_terminal_transaction(state);
     }
+    // CR 733.2a: a Station queue whose next proposed choice the settled state no
+    // longer offers has reached its ending point (or lost its premise) and ends.
+    super::station_queue::settle(state);
     // Debug "infinite mana" (CR 500.5 suppressed for flagged players): restore any
     // pool that a spend during this action depleted, before public state is
     // finalized and the next affordability probe runs. No-op when none flagged.
@@ -15264,6 +15265,14 @@ fn apply_action(
         return Ok(ActionResult::applied(vec![], state.waiting_for.clone()));
     }
 
+    // CR 733.2a + CR 733.1a: CancelStationQueue withdraws a Station queue from
+    // any WaitingFor state. Any-state, routed by `actor` (the queue's owner or
+    // the owner's authorized submitter).
+    if matches!(action, GameAction::CancelStationQueue) {
+        super::station_queue::cancel(state, actor)?;
+        return Ok(ActionResult::applied(vec![], state.waiting_for.clone()));
+    }
+
     // SetPhaseStops propagates the player's phase-stop preference. Pure preference
     // state — no game logic, no WaitingFor transition. Works from any state so
     // frontends can sync on preference changes regardless of the current prompt.
@@ -20184,6 +20193,7 @@ fn apply_non_priority_pass_action(
                 player,
                 spacecraft_id,
                 eligible_creatures,
+                max_selected,
                 ..
             },
             GameAction::ActivateStation {
@@ -20195,6 +20205,7 @@ fn apply_non_priority_pass_action(
             *player,
             *spacecraft_id,
             eligible_creatures,
+            *max_selected,
             &creature_ids,
             &mut events,
         )?,
@@ -20202,6 +20213,8 @@ fn apply_non_priority_pass_action(
         // the announcement, so backing out before creature selection is
         // complete restores priority with no state to undo.
         (WaitingFor::StationTarget { player, .. }, GameAction::CancelCast) => {
+            // CR 733.2b: backing out of the queued activation ends the proposal.
+            super::station_queue::clear(state);
             WaitingFor::Priority { player: *player }
         }
         // CR 702.171a: Saddle activation from Priority — enters target-selection state.
@@ -25010,6 +25023,19 @@ fn push_keyword_action(
     action: KeywordAction,
     events: &mut Vec<GameEvent>,
 ) -> WaitingFor {
+    push_keyword_action_entry(state, player, source_id, action, events);
+    WaitingFor::Priority { player }
+}
+
+/// The body of [`push_keyword_action`], returning the id of the stack entry it
+/// pushed (a Station queue records it as its in-flight activation).
+fn push_keyword_action_entry(
+    state: &mut GameState,
+    player: PlayerId,
+    source_id: ObjectId,
+    action: KeywordAction,
+    events: &mut Vec<GameEvent>,
+) -> ObjectId {
     let entry_id = ObjectId(state.next_object_id);
     state.next_object_id += 1;
     super::stack::push_to_stack(
@@ -25023,7 +25049,7 @@ fn push_keyword_action(
         events,
     );
     priority::clear_priority_passes(state);
-    WaitingFor::Priority { player }
+    entry_id
 }
 
 /// CR 702.122a + CR 113.3b: Announce a Vehicle's crew ability. Pays the cost
@@ -25227,24 +25253,35 @@ fn handle_station_activation(
 
     let _ = events; // No events emitted during activation (cost payment happens at resolution).
     priority::clear_priority_passes(state);
-    // CR 702.184a: each activation taps one creature, so one answer lists one.
+    // CR 733.2a: one answer may propose every eligible creature, in order.
+    // Shared team turns keep single picks (the shared-team-turn rule number
+    // needs manual verification; precedent `precast_copy_shortcut`).
+    let max_selected = if state.format_config.topology().has_shared_team_turns() {
+        1
+    } else {
+        u32::try_from(eligible_creatures.len()).unwrap_or(u32::MAX)
+    };
     Ok(WaitingFor::StationTarget {
         player,
         spacecraft_id,
         eligible_creatures,
         contributions,
-        max_selected: 1,
+        max_selected,
     })
 }
 
-/// CR 702.184a: Answer a `StationTarget` prompt. The first listed creature is
-/// announced; the prompt is built with `max_selected = 1`, so exactly one is
-/// accepted.
+/// CR 702.184a + CR 733.2a: Answer a `StationTarget` prompt. The list names
+/// distinct eligible creatures in proposal order, at most `max_selected` of
+/// them. The first is tapped for this activation; the rest, if any, become a
+/// Station queue (`game::station_queue`), one activation each at its own
+/// sorcery-timed window. A single pick that matches a live queue's next
+/// creature advances that queue.
 fn handle_station_selection(
     state: &mut GameState,
     player: PlayerId,
     spacecraft_id: ObjectId,
     eligible_creatures: &[ObjectId],
+    max_selected: u32,
     creature_ids: &[ObjectId],
     events: &mut Vec<GameEvent>,
 ) -> Result<WaitingFor, EngineError> {
@@ -25253,26 +25290,42 @@ fn handle_station_selection(
             "Must select a creature to station".to_string(),
         ));
     };
-    // CR 702.184a: nothing consumes a remainder, so a longer list is refused
-    // rather than truncated.
-    if !rest.is_empty() {
+    if creature_ids.len() > usize::try_from(max_selected).unwrap_or(usize::MAX) {
         return Err(EngineError::ActionNotAllowed(
-            "Station taps one creature per activation".to_string(),
+            "Station answer lists more creatures than the prompt allows".to_string(),
         ));
     }
-    handle_station_announcement(
+    for (index, id) in creature_ids.iter().enumerate() {
+        if !eligible_creatures.contains(id) {
+            return Err(EngineError::InvalidAction(
+                "Creature not in eligible list".to_string(),
+            ));
+        }
+        // CR 702.184a: each activation taps a different untapped creature.
+        if creature_ids[..index].contains(id) {
+            return Err(EngineError::InvalidAction(
+                "A creature is listed more than once".to_string(),
+            ));
+        }
+    }
+    let carried =
+        super::station_queue::take_for_selection(state, player, spacecraft_id, creature_ids);
+    let (waiting_for, entry) = handle_station_announcement(
         state,
         player,
         spacecraft_id,
         eligible_creatures,
         creature_id,
         events,
-    )
+    )?;
+    super::station_queue::record_selection(state, player, spacecraft_id, rest, carried, entry);
+    Ok(waiting_for)
 }
 
 /// CR 702.184a + CR 113.3b: Announce Station by tapping the chosen creature
 /// and pushing a `KeywordAction::Station` stack entry. Charge counters are
-/// applied when that entry resolves.
+/// applied when that entry resolves. Returns the pushed entry's id with the
+/// next prompt.
 fn handle_station_announcement(
     state: &mut GameState,
     player: PlayerId,
@@ -25280,7 +25333,7 @@ fn handle_station_announcement(
     eligible_creatures: &[ObjectId],
     creature_id: ObjectId,
     events: &mut Vec<GameEvent>,
-) -> Result<WaitingFor, EngineError> {
+) -> Result<(WaitingFor, ObjectId), EngineError> {
     let spacecraft = state
         .objects
         .get(&spacecraft_id)
@@ -25327,7 +25380,7 @@ fn handle_station_announcement(
     // tapped" creature is refused.
     crate::game::restrictions::tap_permanent_for_cost(state, player, creature_id, events)?;
 
-    Ok(push_keyword_action(
+    let entry = push_keyword_action_entry(
         state,
         player,
         spacecraft_id,
@@ -25337,7 +25390,8 @@ fn handle_station_announcement(
             snapshot_power,
         },
         events,
-    ))
+    );
+    Ok((WaitingFor::Priority { player }, entry))
 }
 
 // ---------------------------------------------------------------------------

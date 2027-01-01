@@ -1667,6 +1667,7 @@ fn classify_flat_priority_action(action: &GameAction) -> FlatPriorityActionClass
         | GameAction::ChooseBattleProtector { .. }
         | GameAction::SetAutoPass { .. }
         | GameAction::CancelAutoPass
+        | GameAction::CancelStationQueue
         | GameAction::SetPhaseStops { .. }
         | GameAction::SetPriorityPassingMode { .. }
         | GameAction::SetPriorityYield { .. }

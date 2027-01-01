@@ -3107,6 +3107,7 @@ pub fn convert_available_action(
         }
         GameAction::SetAutoPass { .. }
         | GameAction::CancelAutoPass
+        | GameAction::CancelStationQueue
         | GameAction::SetPhaseStops { .. }
         | GameAction::SetPriorityPassingMode { .. }
         | GameAction::SetPriorityYield { .. }

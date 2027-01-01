@@ -1,0 +1,7 @@
+{
+  "surfaces": [
+    "full",
+    "wire"
+  ],
+  "reason": "Station queue: GameState carries the public station_queue (owner, pinned Spacecraft, pinned remaining creatures, in-flight stack entry); GameAction::CancelStationQueue withdraws it; StationTarget max_selected can exceed 1"
+}

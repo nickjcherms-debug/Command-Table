@@ -629,6 +629,7 @@ pub enum InteractionActionCode {
     ChooseBattleProtector,
     SetAutoPass,
     CancelAutoPass,
+    CancelStationQueue,
     SetPhaseStops,
     SetPriorityPassingMode,
     SetPriorityYield,

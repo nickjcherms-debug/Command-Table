@@ -37146,6 +37146,27 @@ pub struct StackResolutionAutoPassOverlay {
     pub baseline: BTreeMap<PlayerId, AutoPassMode>,
 }
 
+/// CR 733.2a: a proposed shortcut of consecutive Station activations
+/// (CR 702.184a): the owner's first chosen creature is in flight; the rest are
+/// taken one per activation, each at its own sorcery-timed window. Public: a
+/// shortcut proposal is described to all players.
+///
+/// Only `game::station_queue` reads or writes it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StationQueue {
+    /// CR 733.2a: the player who proposed the shortcut (the Station prompt's
+    /// semantic seat).
+    pub owner: PlayerId,
+    /// The Station permanent the proposal activates, pinned to the incarnation
+    /// that was activated.
+    pub spacecraft: ObjectIncarnationRef,
+    /// The proposed creatures still to be tapped, in proposal order, each pinned
+    /// to the incarnation that was chosen. The front is the next activation.
+    pub remaining: VecDeque<ObjectIncarnationRef>,
+    /// The stack entry of the queue's most recent Station activation.
+    pub in_flight: ObjectId,
+}
+
 /// Persisted state for the one ordinary stack-resolution runner shared by
 /// consented human Resolve All, direct UntilStackEmpty and verified AI continuation.
 ///
@@ -40022,6 +40043,10 @@ declare_game_state! {
     /// cohort, target pins, or temporary auto-pass baseline.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stack_resolution_session: Option<StackResolutionSession>,
+    /// CR 733.2a: the live Station queue, if any. Public, compared; only
+    /// `game::station_queue` writes it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub station_queue: Option<Box<StationQueue>>,
     /// Trusted interaction capability scope. Viewer-filtered copies always
     /// redact this field; only the engine uses it to mint opaque decision IDs.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -54189,6 +54214,7 @@ impl GameState {
             viewer_projection: None,
             resolve_all_consent_run: None,
             stack_resolution_session: None,
+            station_queue: None,
             interaction_session_id: None,
             interaction_generation: 0,
             next_interaction_serial: default_interaction_serial(),
@@ -59496,6 +59522,9 @@ impl GameState {
             // compared raw, so two frames minted at different times stay apart while a
             // session is open. The pins a resolver reads are the entry's own, ranked above.
             stack_resolution_session: _,
+            // Station queue pins are compared raw; a queue never repeats, since each
+            // step taps a different creature (CR 702.184a).
+            station_queue: _,
             // CR 104.4b: append-only and immutable, compared raw on purpose. Clearing their
             // trigger identity would let a twice-normalized state build the stack rename's
             // table from cleared
@@ -60615,6 +60644,8 @@ fn _gamestate_partition_is_total(s: &GameState) {
         viewer_serialization: _,
         resolve_all_consent_run: _,
         stack_resolution_session: _,
+        // COMPARED: public shortcut proposal state (CR 733.2a).
+        station_queue: _,
         interaction_session_id: _,
         interaction_generation: _,
         next_interaction_serial: _,
@@ -61434,6 +61465,7 @@ impl PartialEq for GameState {
             && self.viewer_projection == other.viewer_projection
             && self.resolve_all_consent_run == other.resolve_all_consent_run
             && self.stack_resolution_session == other.stack_resolution_session
+            && self.station_queue == other.station_queue
             && self.lands_played_this_turn == other.lands_played_this_turn
             && self.max_lands_per_turn == other.max_lands_per_turn
             && self.priority_pass_count == other.priority_pass_count

@@ -112,7 +112,7 @@ fn station_activation_enters_station_target_state() {
             // Spacecraft must NOT be eligible to tap itself
             assert!(!eligible_creatures.contains(&spacecraft_id));
             // CR 702.184a: each listed creature carries its station contribution
-            // (its power here), aligned with the list; one creature per answer.
+            // (its power here), aligned with the list.
             assert_eq!(contributions.len(), eligible_creatures.len());
             let by_creature: std::collections::HashMap<ObjectId, i32> = eligible_creatures
                 .iter()
@@ -120,7 +120,8 @@ fn station_activation_enters_station_target_state() {
                 .zip(contributions.iter().copied())
                 .collect();
             assert_eq!(by_creature, [(p5, 5), (p2, 2)].into_iter().collect());
-            assert_eq!(max_selected, 1);
+            // CR 733.2a: one answer may propose every eligible creature.
+            assert_eq!(max_selected, 2);
         }
         other => panic!("Expected StationTarget, got {other:?}"),
     }

@@ -1124,6 +1124,7 @@ pub(crate) enum KindContinuity {
 pub(crate) fn kind_continuity(kind: GameActionKind) -> KindContinuity {
     match kind {
         GameActionKind::CancelAutoPass
+        | GameActionKind::CancelStationQueue
         | GameActionKind::SetPhaseStops
         | GameActionKind::SetPriorityPassingMode
         | GameActionKind::SetPriorityYield
@@ -6863,6 +6864,7 @@ fn project_action_payload(
         | GameAction::RollPlanarDie
         | GameAction::CompanionToHand
         | GameAction::CancelAutoPass
+        | GameAction::CancelStationQueue
         | GameAction::PassParadigmOffer
         // The saying's payment identity and host stamps distinguish one
         // observation from another, but carry no game object surface.
@@ -7953,6 +7955,7 @@ fn action_code(action: &GameAction) -> InteractionActionCode {
         GameAction::ChooseBattleProtector { .. } => InteractionActionCode::ChooseBattleProtector,
         GameAction::SetAutoPass { .. } => InteractionActionCode::SetAutoPass,
         GameAction::CancelAutoPass => InteractionActionCode::CancelAutoPass,
+        GameAction::CancelStationQueue => InteractionActionCode::CancelStationQueue,
         GameAction::SetPhaseStops { .. } => InteractionActionCode::SetPhaseStops,
         GameAction::SetPriorityPassingMode { .. } => InteractionActionCode::SetPriorityPassingMode,
         GameAction::SetPriorityYield { .. } => InteractionActionCode::SetPriorityYield,
@@ -14648,6 +14651,7 @@ mod continuity_tests {
     fn expected(kind: GameActionKind) -> Expected {
         match kind {
             GameActionKind::CancelAutoPass
+            | GameActionKind::CancelStationQueue
             | GameActionKind::SetPhaseStops
             | GameActionKind::SetPriorityPassingMode
             | GameActionKind::SetPriorityYield
@@ -14834,6 +14838,7 @@ mod continuity_tests {
     fn table() -> Vec<GameAction> {
         vec![
             GameAction::CancelAutoPass,
+            GameAction::CancelStationQueue,
             GameAction::SetPhaseStops { stops: Vec::new() },
             GameAction::SetPriorityPassingMode {
                 mode: PriorityPassingMode::Standard,

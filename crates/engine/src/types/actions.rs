@@ -438,7 +438,8 @@ pub enum GameAction {
     /// During Priority: `creature_ids` is empty (opens `WaitingFor::StationTarget`).
     /// During StationTarget: `creature_ids` lists the chosen creatures in proposal
     /// order (CR 733.2a); the first is tapped for this activation. The prompt's
-    /// `max_selected` bounds the list.
+    /// `max_selected` bounds the list. A list longer than one proposes the rest
+    /// as a Station queue (`GameState::station_queue`), one activation each.
     ActivateStation {
         spacecraft_id: ObjectId,
         #[serde(
@@ -851,6 +852,10 @@ pub enum GameAction {
     },
     /// Cancel any active auto-pass for the acting player.
     CancelAutoPass,
+    /// CR 733.2a + CR 733.1a: withdraw the acting player's Station queue
+    /// (`GameState::station_queue`). Legal in every `WaitingFor`; only the
+    /// queue's owner or the owner's authorized submitter may use it.
+    CancelStationQueue,
     /// Replace the acting player's phase-stop preference list. Phase stops
     /// interrupt an `UntilTurnBoundary` auto-pass session and prevent the engine
     /// from auto-submitting empty blocker declarations during the named phases.
@@ -2451,6 +2456,7 @@ impl ObjectRefs for GameAction {
             | Self::ChooseBattleProtector { protector: _ }
             | Self::SetAutoPass { mode: _ }
             | Self::CancelAutoPass
+            | Self::CancelStationQueue
             | Self::SetPhaseStops { stops: _ }
             | Self::SetPriorityPassingMode {
                 mode: _,
@@ -3084,6 +3090,7 @@ impl GameAction {
         matches!(
             self,
             GameAction::CancelAutoPass
+                | GameAction::CancelStationQueue
                 | GameAction::SetPhaseStops { .. }
                 | GameAction::SetPriorityPassingMode { .. }
                 | GameAction::SetPriorityYield { .. }
@@ -3121,6 +3128,20 @@ impl GameAction {
                     | GameAction::RevokeDebugPermission { .. }
                     | GameAction::UnAction { .. }
             )
+    }
+
+    /// CR 117.3d: the action passes priority, or consents to passes the engine
+    /// makes for the player; CR 733.2c: such an action is not a different game
+    /// choice from a proposed pass.
+    pub fn is_pass_intent(&self) -> bool {
+        matches!(
+            self,
+            GameAction::PassPriority
+                | GameAction::BeginResolveAll { .. }
+                | GameAction::SetAutoPass { .. }
+                | GameAction::RespondResolveAllConsent { .. }
+                | GameAction::RevokeResolveAllConsent { .. }
+        )
     }
 
     /// Issue #4878: allocation-free total order over `GameAction`, used for
@@ -3313,6 +3334,7 @@ impl GameAction {
             | GameAction::ChooseBattleProtector { .. }
             | GameAction::SetAutoPass { .. }
             | GameAction::CancelAutoPass
+            | GameAction::CancelStationQueue
             | GameAction::SetPhaseStops { .. }
             | GameAction::SetPriorityPassingMode { .. }
             | GameAction::SetPriorityYield { .. }
@@ -3402,6 +3424,59 @@ mod tests {
         let json = serde_json::to_value(&action).unwrap();
         assert_eq!(json["type"], "PassPriority");
         assert!(json.get("data").is_none());
+    }
+
+    /// CR 117.3d: `is_pass_intent` is exactly the set the legacy pass latch
+    /// treated as acknowledging a pass, so extracting it changed nothing.
+    #[test]
+    fn pass_intent_is_the_latch_set() {
+        let passes = [
+            GameAction::PassPriority,
+            GameAction::BeginResolveAll {
+                max_resolutions: 1,
+                scope: ResolveAllScope::Own,
+            },
+            GameAction::SetAutoPass {
+                mode: AutoPassRequest::UntilStackEmpty,
+            },
+            GameAction::RespondResolveAllConsent {
+                epoch: 0,
+                decision: ResolveAllConsentDecision::Grant,
+            },
+            GameAction::RevokeResolveAllConsent {
+                epoch: 0,
+                representative: PlayerId(0),
+            },
+        ];
+        for action in &passes {
+            assert!(action.is_pass_intent(), "{action:?} is a pass intent");
+        }
+        let others = [
+            GameAction::CancelAutoPass,
+            GameAction::CancelStationQueue,
+            GameAction::SetPhaseStops { stops: vec![] },
+            GameAction::ActivateStation {
+                spacecraft_id: ObjectId(1),
+                creature_ids: vec![],
+            },
+            GameAction::Concede {
+                player_id: PlayerId(0),
+            },
+        ];
+        for action in &others {
+            assert!(!action.is_pass_intent(), "{action:?} is not a pass intent");
+        }
+    }
+
+    /// `CancelStationQueue` travels as a bare tagged unit variant.
+    #[test]
+    fn cancel_station_queue_wire_shape() {
+        let action = GameAction::CancelStationQueue;
+        let json = serde_json::to_value(&action).unwrap();
+        assert_eq!(json, serde_json::json!({ "type": "CancelStationQueue" }));
+        assert_eq!(serde_json::from_value::<GameAction>(json).unwrap(), action);
+        assert!(action.is_actor_scoped_preference());
+        assert!(action.is_submitter_scoped());
     }
 
     #[test]
@@ -3787,6 +3862,7 @@ mod tests {
                 None,
             ),
             (GameAction::CancelAutoPass, None),
+            (GameAction::CancelStationQueue, None),
             (
                 GameAction::SetPriorityPassingMode {
                     mode: crate::types::game_state::PriorityPassingMode::SkipLowUseWindows,

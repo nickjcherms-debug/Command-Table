@@ -166,6 +166,7 @@ pub(crate) mod player_damage_history;
 pub mod players;
 pub(crate) mod pre_entry_view;
 pub(crate) mod precast_copy_shortcut;
+pub(crate) mod station_queue;
 pub use precast_copy_shortcut::normalize_untrusted_restore;
 pub use precast_copy_shortcut::rekey_after_trusted_restore;
 pub(crate) mod payment_transaction;

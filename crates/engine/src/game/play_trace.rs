@@ -1093,6 +1093,7 @@ fn classify(action: &GameAction, prompt: &WaitingFor) -> Choice {
         }
         GameAction::SetAutoPass { .. }
         | GameAction::CancelAutoPass
+        | GameAction::CancelStationQueue
         | GameAction::SetPhaseStops { .. }
         | GameAction::SetPriorityPassingMode { .. }
         | GameAction::SetPriorityYield { .. }

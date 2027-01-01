@@ -221,6 +221,7 @@ pub(super) fn note_meaningful_action(state: &mut GameState, actor: PlayerId, act
             GameAction::PassPriority
                 | GameAction::SetAutoPass { .. }
                 | GameAction::CancelAutoPass
+                | GameAction::CancelStationQueue
                 | GameAction::SetPhaseStops { .. }
                 | GameAction::SetPriorityPassingMode { .. }
                 | GameAction::SetPriorityYield { .. }

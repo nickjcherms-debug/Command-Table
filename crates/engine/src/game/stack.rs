@@ -305,6 +305,11 @@ fn push_to_stack_with_firing(
     trigger_firing: Option<TriggerFiring>,
     events: &mut Vec<GameEvent>,
 ) {
+    // CR 733.2a: a shortcut can't include conditional actions; an object the
+    // proposal did not predict ends it. The queue's own activations are pushed
+    // while the queue is held out of the state
+    // (`station_queue::take_for_selection`).
+    super::station_queue::note_stack_push(state);
     let source_ref = state
         .objects
         .get(&entry.source_id)

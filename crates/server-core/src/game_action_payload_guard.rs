@@ -829,6 +829,7 @@ pub fn guard_game_action_payload(action: &GameAction) -> Result<(), String> {
         | GameAction::ChooseBattleProtector { .. }
         | GameAction::SetAutoPass { .. }
         | GameAction::CancelAutoPass
+        | GameAction::CancelStationQueue
         | GameAction::SubmitPayAmount { .. }
         | GameAction::LearnDecision { .. }
         | GameAction::ChooseX { .. }

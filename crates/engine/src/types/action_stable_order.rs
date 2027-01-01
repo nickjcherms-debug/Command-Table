@@ -1042,6 +1042,12 @@ fn cmp_payload(a: &GameAction, b: &GameAction) -> Ordering {
             };
             Ordering::Equal
         }
+        GameAction::CancelStationQueue => {
+            let GameAction::CancelStationQueue = b else {
+                unreachable!("cmp_payload: same-variant invariant");
+            };
+            Ordering::Equal
+        }
         GameAction::SetPhaseStops { stops: a0 } => {
             let GameAction::SetPhaseStops { stops: b0 } = b else {
                 unreachable!("cmp_payload: same-variant invariant");

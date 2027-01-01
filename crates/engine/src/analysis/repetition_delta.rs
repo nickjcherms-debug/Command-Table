@@ -610,6 +610,7 @@ fn compare(a: &GameState, b: &GameState, first: bool) -> Vec<RepetitionField> {
         viewer_serialization: _,
         resolve_all_consent_run,
         stack_resolution_session,
+        station_queue,
         interaction_session_id,
         interaction_generation,
         next_interaction_serial,
@@ -1071,7 +1072,8 @@ fn compare(a: &GameState, b: &GameState, first: bool) -> Vec<RepetitionField> {
         released_entry_rows, replacement_quantity_overflow, active_auto_tap_row_policy, battlefield,
         stack, exile, command_zone, rng_seed, combat, waiting_for, game_end,
         next_resolve_all_consent_epoch, viewer_projection, resolve_all_consent_run,
-        stack_resolution_session, interaction_generation, next_interaction_serial, has_pending_cast,
+        stack_resolution_session, station_queue, interaction_generation, next_interaction_serial,
+        has_pending_cast,
         foreign_library_look_snapshot, allows_cancel_cast, lands_played_this_turn,
         max_lands_per_turn, pending_replacement,
         pending_simultaneous_token_clause, pending_combat_lifelink, replacement_may_cost_paused,
@@ -6038,6 +6040,7 @@ impl AdvanceOperands for GameAction {
             | GameAction::ChooseBattleProtector { .. }
             | GameAction::SetAutoPass { .. }
             | GameAction::CancelAutoPass
+            | GameAction::CancelStationQueue
             | GameAction::SetPhaseStops { .. }
             | GameAction::SetPriorityPassingMode { .. }
             | GameAction::SetPriorityYield { .. }
