@@ -26,8 +26,8 @@ export function TabBar() {
           updater issue. Anchored just above the bar's real top edge
           (`bottom-full`) — no magic viewport offset to keep in sync with the
           bar's height. Absolutely positioned so it stays out of the nav's flex
-          flow. */}
-      <BuildBadge inline onlyWhileUpdating className="absolute bottom-full left-2 mb-2" />
+          flow; `tab-bar-chip` lifts the setup page's pinned bar (index.css). */}
+      <BuildBadge inline onlyWhileUpdating className="tab-bar-chip absolute bottom-full left-2 mb-2" />
       {navItems.map(({ key, path, labelKey, themedShortKey, Icon }) => {
         const on = active === key;
         return (

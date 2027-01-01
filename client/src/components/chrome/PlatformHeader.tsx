@@ -64,7 +64,7 @@ export function PlatformHeader({ current }: { current?: PlatformSection }) {
             }`}
           >
             <Icon className="h-5 w-5 flex-none" />
-            <span className="max-w-full truncate">{t(labelKey)}</span>
+            <span className="max-w-full truncate max-[349px]:sr-only">{t(labelKey)}</span>
           </Link>
         ))}
       </nav>

@@ -891,9 +891,10 @@ export function GameSetupPage() {
 
           {/* Begin bar: one sentence of what will happen, and the one action. Pinned
               to the window's foot (above the phone tab bar) so it is in reach; a short window
-              (a phone on its side) keeps the room for the choices instead. */}
-          <MenuPanel className="bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] z-20 flex flex-col gap-3 px-4 py-3 sm:px-5 min-[820px]:bottom-3 [@media(min-height:600px)]:sticky">
-            <div className="flex items-center justify-between gap-3 sm:gap-4">
+              (a phone on its side) keeps the room for the choices instead. Between 820px and 1024px the right
+              padding clears the fixed fullscreen button. */}
+          <MenuPanel className="begin-bar bottom-[var(--begin-bar-bottom)] z-20 flex flex-col gap-3 px-4 py-3 sm:px-5 [@media(min-width:820px)_and_(max-width:1023px)]:pr-14 [@media(min-height:600px)]:sticky">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
               <div className="flex min-w-0 items-center gap-4">
                 {deckArtSrc && !randomDeckSelected && (
                   <img
@@ -903,7 +904,7 @@ export function GameSetupPage() {
                     onError={() => advanceFailedDeckArtSource?.(deckArtSrc)}
                   />
                 )}
-                <p className="min-w-0 text-sm leading-snug text-ember-text sm:text-base">{beginSummary}</p>
+                <p className="min-w-0 text-sm leading-snug text-ember-text max-sm:line-clamp-2 sm:text-base">{beginSummary}</p>
               </div>
               <button
                 onClick={handleStartAI}
@@ -912,7 +913,7 @@ export function GameSetupPage() {
                   tone: "emerald",
                   size: "lg",
                   disabled: cannotStartAi,
-                  className: "shrink-0 text-center max-sm:px-4 max-sm:py-2.5 max-sm:text-base sm:px-8",
+                  className: "shrink-0 text-center max-sm:w-full max-sm:px-4 max-sm:py-2.5 max-sm:text-base sm:px-8",
                 })}
               >
                 {playerCount > 2
