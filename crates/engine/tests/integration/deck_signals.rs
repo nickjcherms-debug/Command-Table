@@ -182,3 +182,75 @@ fn deck_signals_counts_life_payable_phyrexian_spell_as_free_interaction() {
     assert_eq!(free.count, 1);
     assert_eq!(free.contributing, ["Gut Shot"]);
 }
+
+/// Which readings list each card, from its real parsed text.
+#[test]
+fn deck_signals_sorts_real_cards_into_their_roles() {
+    use DeckSignalKind::{
+        CardAdvantage, GraveyardTutors, LandFetch, PlayFromExile, RepeatableDraw, SpotRemoval,
+        Tutors,
+    };
+    let Some(db) = shared_db() else {
+        return;
+    };
+    let cases: &[(&str, &[DeckSignalKind])] = &[
+        // Library to graveyard is a tutor, not removal.
+        ("Entomb", &[GraveyardTutors]),
+        ("Demonic Tutor", &[Tutors]),
+        ("Vampiric Tutor", &[Tutors]),
+        ("Stoneforge Mystic", &[Tutors]),
+        ("Birthing Pod", &[Tutors]),
+        // Finds a land, or searches an opponent's library.
+        ("Farseek", &[LandFetch]),
+        ("Evolving Wilds", &[]),
+        ("Bribery", &[]),
+        ("Swords to Plowshares", &[SpotRemoval]),
+        ("Path to Exile", &[SpotRemoval]),
+        // Exiles itself or graveyard cards, never a permanent.
+        ("Temporal Mastery", &[]),
+        ("Mizzix's Mastery", &[]),
+        ("Brainstorm", &[CardAdvantage]),
+        ("Mulldrifter", &[CardAdvantage]),
+        ("Solemn Simulacrum", &[CardAdvantage]),
+        ("Mind Stone", &[CardAdvantage]),
+        ("Rhystic Study", &[RepeatableDraw]),
+        ("Phyrexian Arena", &[RepeatableDraw]),
+        ("Esper Sentinel", &[RepeatableDraw]),
+        ("Skullclamp", &[RepeatableDraw]),
+        ("The One Ring", &[RepeatableDraw]),
+        ("Light Up the Stage", &[PlayFromExile]),
+        ("Outpost Siege", &[PlayFromExile]),
+        ("Jeska's Will", &[PlayFromExile]),
+    ];
+    let checked = [
+        SpotRemoval,
+        CardAdvantage,
+        RepeatableDraw,
+        PlayFromExile,
+        Tutors,
+        GraveyardTutors,
+        LandFetch,
+    ];
+    for (name, expected) in cases {
+        assert!(
+            db.get_face_by_name(name).is_some(),
+            "{name} must be in the committed fixture"
+        );
+        let deck = PlayerDeckList {
+            commander: vec!["Island".into()],
+            main_deck: vec![(*name).into()],
+            ..Default::default()
+        };
+        let signals = deck_signals(&deck, db).expect("commander produces signals");
+        for kind in checked {
+            let reading = &signals.readings[&kind];
+            let wanted = expected.contains(&kind);
+            assert_eq!(reading.count, u16::from(wanted), "{name}: {kind:?} count");
+            assert_eq!(
+                !reading.contributing.is_empty(),
+                wanted,
+                "{name}: {kind:?} contributors"
+            );
+        }
+    }
+}

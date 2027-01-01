@@ -3,6 +3,10 @@ export type DeckSignalKind =
   | "spot_removal"
   | "sweepers"
   | "card_advantage"
+  | "repeatable_draw"
+  | "play_from_exile"
+  | "tutors"
+  | "graveyard_tutors"
   | "free_interaction"
   | "mana_producers"
   | "land_fetch"
@@ -14,6 +18,10 @@ export const DECK_SIGNAL_KINDS: readonly DeckSignalKind[] = [
   "spot_removal",
   "sweepers",
   "card_advantage",
+  "repeatable_draw",
+  "play_from_exile",
+  "tutors",
+  "graveyard_tutors",
   "free_interaction",
   "mana_producers",
   "land_fetch",

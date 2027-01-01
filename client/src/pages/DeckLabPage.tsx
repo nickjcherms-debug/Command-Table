@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 
 import type { GameFormat } from "../adapter/types";
 import { CardImage } from "../components/card/CardImage";
-import { ColorSourcesPanel, GoldfishPanel, WinRatePanel } from "../components/deck-lab/DeckLabPanels";
+import { CardSupportPanel, ColorSourcesPanel, GoldfishPanel, WinRatePanel } from "../components/deck-lab/DeckLabPanels";
 import { BracketAuditPanel } from "../components/deck-builder/BracketAuditPanel";
 import { classifyByType, TYPE_GROUP_ORDER, type TypeGroup } from "../components/deck-builder/deckGrouping";
 import { DeckSignalsPanel } from "../components/deck-builder/DeckSignalsPanel";
@@ -12,7 +12,7 @@ import { ManaCurve } from "../components/deck-builder/ManaCurve";
 import { loadSavedDeck, loadSavedDeckBracket, loadSavedDeckComboDeclaration, loadSavedDeckFormat } from "../constants/storage";
 import { useBracketEstimate } from "../hooks/useBracketEstimate";
 import { useDeckCardData } from "../hooks/useDeckCardData";
-import { useDeckLabReadings, usePodBatch } from "../hooks/useDeckLab";
+import { useDeckLabReadings, useDeckSupport, usePodBatch } from "../hooks/useDeckLab";
 import { useDeckSignals } from "../hooks/useDeckSignals";
 import { commanderNames } from "../services/deckParser";
 import { drawHand, landCountOdds } from "../services/deckLab/sampleHand";
@@ -49,6 +49,7 @@ function DeckLab({ name, deck, onOpenBuilder }: { name: string; deck: NonNullabl
   const manualBracket = loadSavedDeckBracket(name);
   const comboDeclaration = useMemo(() => loadSavedDeckComboDeclaration(name), [name]);
   const { colorSources, goldfish } = useDeckLabReadings(deck, commanders);
+  const { support, failed: supportFailed } = useDeckSupport(deck, format);
   const pods = usePodBatch(deck, manualBracket, comboDeclaration);
 
   const { cardDataCache } = useDeckCardData([...commanders, ...deck.main.map((entry) => entry.name)]);
@@ -185,10 +186,15 @@ function DeckLab({ name, deck, onOpenBuilder }: { name: string; deck: NonNullabl
           </section>
         </div>
 
+        <section aria-labelledby="lab-support" className={panel}>
+          <h2 id="lab-support" className={heading}>{t("lab.support")}</h2>
+          <CardSupportPanel support={support} failed={supportFailed} />
+        </section>
+
         {commanders.length > 0 && (
           <section aria-labelledby="lab-winrate" className={panel}>
             <h2 id="lab-winrate" className={heading}>{t("lab.winRate")}</h2>
-            <WinRatePanel games={pods.games} state={pods.state} onRun={pods.run} onStop={pods.stop} />
+            <WinRatePanel games={pods.games} opponents={pods.opponents} state={pods.state} msLeft={pods.msLeft} onRun={pods.run} onStop={pods.stop} onReset={pods.reset} />
           </section>
         )}
 

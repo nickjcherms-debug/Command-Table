@@ -241,6 +241,7 @@
     "importSelected": "导入所选的 {{count}} 副"
   },
   "deckTile": {
+    "openLab": "在卡组实验室中打开",
     "feedBadge": "订阅源",
     "edit": "编辑 {{name}}",
     "delete": "删除",

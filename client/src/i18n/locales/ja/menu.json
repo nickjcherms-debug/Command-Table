@@ -241,6 +241,7 @@
     "importSelected": "選択した{{count}}個をインポート"
   },
   "deckTile": {
+    "openLab": "デッキラボで開く",
     "feedBadge": "フィード",
     "edit": "{{name}}を編集",
     "delete": "削除",

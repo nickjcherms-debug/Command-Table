@@ -241,6 +241,7 @@
     "importSelected": "{{count}} ausgewählte importieren"
   },
   "deckTile": {
+    "openLab": "Im Deck-Labor öffnen",
     "feedBadge": "Feed",
     "edit": "{{name}} bearbeiten",
     "delete": "Löschen",

@@ -1,8 +1,10 @@
 import { useTranslation } from "react-i18next";
 
+import { UnsupportedGapList } from "../deck-builder/UnsupportedGapList";
 import { ManaSymbol } from "../mana/ManaSymbol";
 import type { PodBatchState } from "../../hooks/useDeckLab";
 import { summarizePodGames } from "../../services/deckLab/winRate";
+import type { DeckCompatibilityResult } from "../../services/deckCompatibility";
 import type { ColorSources, Goldfish, PodGame } from "../../types/deckLab";
 
 const COLORS = [
@@ -89,35 +91,87 @@ export function GoldfishPanel({ goldfish }: { goldfish: Goldfish | null }) {
   );
 }
 
-const BATCH_SIZE = 4;
+/** Which of the deck's cards the engine can fully play, and what stops the others. */
+export function CardSupportPanel({ support, failed }: { support: DeckCompatibilityResult | null; failed: boolean }) {
+  const { t } = useTranslation("deck-builder");
+  const coverage = support?.coverage;
+  if (failed || (support && !coverage)) return <p className="text-sm text-rune">{t("lab.engineUnavailable")}</p>;
+  if (!support || !coverage) return <p role="status" className="text-sm text-rune">{t("lab.supportChecking")}</p>;
+  const gaps = coverage.unsupported_cards;
+  return (
+    <div className="flex flex-col gap-3 text-sm">
+      <p>
+        {t(gaps.length ? "lab.supportSome" : "lab.supportAll", { supported: coverage.supported_unique, total: coverage.total_unique })}
+      </p>
+      {gaps.length > 0 && (
+        <ul aria-label={t("lab.supportList")} className="flex flex-col gap-2">
+          {gaps.map((card) => (
+            <li key={card.name} className="rounded-xl border border-rampart-edge bg-rampart/60 px-3 py-2">
+              <div className="mb-1 font-semibold">{card.name}</div>
+              <UnsupportedGapList card={card} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {support.unknown_cards.length > 0 && <p>{t("lab.supportUnknown", { cards: support.unknown_cards.join(", ") })}</p>}
+      <p className="text-xs text-rune">{t("lab.supportMeaning")}</p>
+    </div>
+  );
+}
+
+const BATCH_SIZES = [10, 50, 100] as const;
+
+interface WinRatePanelProps {
+  games: PodGame[];
+  opponents: string[];
+  state: PodBatchState;
+  /** Estimated time to the end of the run, once a game has been timed. */
+  msLeft: number | null;
+  onRun: (count: number) => void;
+  onStop: () => void;
+  onReset: () => void;
+}
 
 /** AI-only pods with this deck in seat 0, played on request. */
-export function WinRatePanel({ games, state, onRun, onStop }: { games: PodGame[]; state: PodBatchState; onRun: (count: number) => void; onStop: () => void }) {
+export function WinRatePanel({ games, opponents, state, msLeft, onRun, onStop, onReset }: WinRatePanelProps) {
   const { t } = useTranslation("deck-builder");
   const summary = summarizePodGames(games);
   const busy = state === "picking" || state === "playing";
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-rune">{t("lab.winRateIntro")}</p>
+      {opponents.length > 0 && <p className="text-sm">{t("lab.opponents", { names: opponents.join(" · ") })}</p>}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" disabled={busy} onClick={() => onRun(BATCH_SIZE)} className="min-h-11 rounded-lg bg-ember px-4 text-sm font-bold text-abyss hover:bg-ember-bright disabled:opacity-50">
-          {t(games.length ? "lab.playMore" : "lab.playGames", { number: BATCH_SIZE })}
-        </button>
-        {busy && (
+        {busy ? (
           <button type="button" onClick={onStop} className="min-h-11 rounded-lg border border-ember/60 px-4 text-sm font-semibold hover:bg-ember/10">
             {t("lab.stopAfterGame")}
           </button>
+        ) : (
+          <>
+            {BATCH_SIZES.map((size) => (
+              <button key={size} type="button" onClick={() => onRun(size)} className="min-h-11 rounded-lg bg-ember px-4 text-sm font-bold text-abyss hover:bg-ember-bright">
+                {t(games.length ? "lab.playMore" : "lab.playGames", { number: size })}
+              </button>
+            ))}
+            {games.length > 0 && (
+              <button type="button" onClick={onReset} className="min-h-11 rounded-lg border border-ember/60 px-4 text-sm font-semibold hover:bg-ember/10">
+                {t("lab.newOpponents")}
+              </button>
+            )}
+          </>
         )}
         <span role="status" className="text-sm text-rune">
           {state === "picking" ? t("lab.pickingOpponents") : state === "playing" ? t("lab.playingGame", { number: games.length + 1 }) : state === "error" ? t("lab.podError") : ""}
+          {msLeft !== null && ` ${t("lab.minutesLeft", { minutes: Math.max(1, Math.round(msLeft / 60_000)) })}`}
         </span>
       </div>
       {summary.played > 0 && (
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
           {[
-            [t("lab.gamesWon"), `${summary.wins} / ${summary.finished}`],
+            [t("lab.gamesWon"), summary.tooManyWithheld ? "—" : `${summary.wins} / ${summary.counted}`],
             [t("lab.winRange"), summary.range ? `${percent(summary.range[0])}–${percent(summary.range[1])}` : "—"],
-            [t("lab.averageTurns"), summary.averageTurns === null ? "—" : summary.averageTurns.toFixed(1)],
+            [t("lab.averageRounds"), summary.averageRounds === null ? "—" : summary.averageRounds.toFixed(1)],
+            [t("lab.leftOut"), String(summary.withheld)],
             [t("lab.noResult"), String(summary.noResult)],
           ].map(([label, value]) => (
             <div key={label} className="rounded-xl border border-rampart-edge bg-rampart/60 px-3 py-2">
@@ -126,6 +180,12 @@ export function WinRatePanel({ games, state, onRun, onStop }: { games: PodGame[]
             </div>
           ))}
         </dl>
+      )}
+      {summary.withheld > 0 && (
+        <p className="text-sm">
+          {summary.tooManyWithheld && `${t("lab.tooManyLeftOut")} `}
+          {t("lab.leftOutCards", { cards: summary.withheldCards.join(", ") })}
+        </p>
       )}
       {summary.played > 0 && <p className="text-xs text-rune">{t("lab.winRateNote")}</p>}
     </div>

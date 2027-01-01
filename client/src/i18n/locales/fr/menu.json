@@ -241,6 +241,7 @@
     "importSelected": "Importer les {{count}} sélectionnés"
   },
   "deckTile": {
+    "openLab": "Ouvrir dans le Labo de deck",
     "feedBadge": "Flux",
     "edit": "Modifier {{name}}",
     "delete": "Supprimer",
