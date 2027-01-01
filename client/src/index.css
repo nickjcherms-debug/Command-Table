@@ -1398,6 +1398,27 @@ select.select-dark option:checked {
   --shell-chrome-reserve: 15rem;
 }
 
+/* The setup page's pinned begin bar (pages/GameSetupPage.tsx). On phones it
+   rests on the tab bar, one step higher while the update chip is showing. The
+   scroll padding keeps a focused control from stopping behind it. */
+:root {
+  --begin-bar-bottom: calc(env(safe-area-inset-bottom) + 6rem);
+}
+:root:has(.tab-bar-chip) {
+  --begin-bar-bottom: calc(env(safe-area-inset-bottom) + 8.5rem);
+}
+@media (min-width: 820px) {
+  :root,
+  :root:has(.tab-bar-chip) {
+    --begin-bar-bottom: 0.75rem;
+  }
+}
+@media (min-height: 600px) {
+  :root:has(.begin-bar) {
+    scroll-padding-bottom: calc(var(--begin-bar-bottom) + 9rem);
+  }
+}
+
 /* Desktop (Tailwind `lg`): the hand's fan budget is the remaining viewport after
    the corner column's reserve, the docked log and the pile cluster. */
 @media (min-width: 64rem) {

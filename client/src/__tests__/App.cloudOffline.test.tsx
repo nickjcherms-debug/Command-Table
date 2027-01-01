@@ -55,7 +55,7 @@ vi.mock("../pages/MenuPage", () => ({ MenuPage: () => null }));
 // The hub is the lazy route at "/" (this test's URL). Left real, its dynamic
 // import can resolve after the environment is torn down on a busy CI worker,
 // and React's retry render then throws "window is not defined".
-vi.mock("../pages/HubPage", () => ({ HubPage: () => null }));
+vi.mock("../pages/HubPage", () => ({ HubPage: () => <h1>Hub</h1> }));
 vi.mock("../pages/NotFoundPage", () => ({ NotFoundPage: () => <h1>Not found</h1> }));
 
 import { App } from "../App";
@@ -173,9 +173,7 @@ describe("App routes", () => {
 
   it("leaves a known address to its own page", async () => {
     render(<App />);
-    await act(async () => {
-      await import("../pages/HubPage");
-    });
+    expect(await screen.findByRole("heading", { name: "Hub" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Not found" })).toBeNull();
   });
 });
