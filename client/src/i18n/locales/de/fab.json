@@ -92,5 +92,19 @@
     "concede": "Aufgeben",
     "confirmConcede": "Zum Aufgeben erneut tippen"
   },
-  "close": "Schließen"
+  "close": "Schließen",
+  "phase": {
+    "start": "Start",
+    "action": "Aktion",
+    "end": "Ende"
+  },
+  "step": {
+    "layer": "Ebene",
+    "attack": "Angriff",
+    "defend": "Verteidigung",
+    "reaction": "Reaktion",
+    "damage": "Schaden",
+    "resolution": "Auflösung",
+    "close": "Abschluss"
+  }
 }

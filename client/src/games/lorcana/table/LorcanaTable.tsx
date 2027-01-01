@@ -2,13 +2,15 @@ import { useMemo, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { ActionView, CardInfo, CardView, ChoiceAnswer, Seat, SeatView } from "../engine/types";
+import { MatchLog } from "../../shared/hud/MatchLog";
+import { TurnTrack } from "../../shared/hud/TurnTrack";
 import { useHubTableLayout } from "../../shared/useHubTableLayout";
 import { actionLabel } from "./actionLabel";
 import { LorcanaArcanaTable } from "./LorcanaArcanaTable";
 import { ChoiceSheet } from "./ChoiceSheet";
 import { PlayerHud, Row } from "./tableParts";
 import { OpeningHand } from "./OpeningHand";
-import { cardName, NONE, PENDING_FAMILIES } from "./tableShared";
+import { cardName, NONE, PENDING_FAMILIES, PHASES } from "./tableShared";
 import { useChoice } from "./useChoice";
 
 export interface LorcanaTableProps {
@@ -26,6 +28,8 @@ export interface LorcanaTableProps {
 }
 
 /** The shared buttons read the match scenes' colors; this table has its own. */
+/** The theme colors the shared turn track and portraits read, outside a MatchScene. */
+const CLASSIC_COLORS = { "--m-chip": "#0d173a", "--m-chip-ink": "#f3d993", "--m-line": "#e8c46a66" } as CSSProperties;
 const CHOICE_COLORS = { "--m-accent": "#e8c46a", "--m-on-accent": "#0d173a", "--m-line": "#e8c46a66", "--m-panel": "#0d173a", "--m-ink": "#f4ecd6", "--m-dim": "#f4ecd6cc" } as CSSProperties;
 
 /** The table in the layout chosen in settings: Arcana (Inkwell Dock) or the original. */
@@ -115,12 +119,13 @@ function LorcanaClassicTable({
       : t("status.waiting", { name: view.actor ? names[view.actor] : names[other] });
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-2 px-2 py-3 sm:px-4">
-      <PlayerHud player={them} name={names[other]} active={view.turnSeat === other} deciding={view.actor === other} />
+    <div style={CLASSIC_COLORS} className="mx-auto flex max-w-6xl flex-col gap-2 px-2 py-3 sm:px-4">
+      <PlayerHud player={them} name={names[other]} mine={false} active={view.turnSeat === other} deciding={view.actor === other} />
       <Row label={t("zone.theirPlay")} cards={them.play} cardsInfo={cards} actionableIds={choice ? pickable : NONE} pickedIds={ringed} onSelect={select} />
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-y border-[#e8c46a]/25 py-2 text-sm">
         <span>{t("status.turn", { turn: view.turn, name: view.turnSeat ? names[view.turnSeat] : "—" })}</span>
+        <TurnTrack phases={PHASES} current={view.phase ?? ""} label={(phase) => t(`phase.${phase}`, { defaultValue: phase })} />
         <strong role="status" className="text-[#f3d993]">{status}</strong>
         <span className="flex gap-2">
           {view.canPassTurn && !view.winner && (
@@ -147,7 +152,7 @@ function LorcanaClassicTable({
       {rejection && <p role="alert" className="rounded bg-red-900/60 px-3 py-2 text-sm">{t("status.rejected", { reason: rejection })}</p>}
 
       <Row label={t("zone.yourPlay")} cards={you.play} cardsInfo={cards} actionableIds={choice ? pickable : actionableIds} pickedIds={ringed} onSelect={select} />
-      <PlayerHud player={you} name={names[me]} active={view.turnSeat === me} deciding={view.actor === me} />
+      <PlayerHud player={you} name={names[me]} mine active={view.turnSeat === me} deciding={view.actor === me} />
       {mulligan ? (
         <OpeningHand key={me} cards={you.hand} cardsInfo={cards} onInspect={setSelectedId} onConfirm={onAlterHand} />
       ) : (
@@ -191,6 +196,7 @@ function LorcanaClassicTable({
         <Row label={t("zone.yourDiscard")} cards={you.discard} cardsInfo={cards} actionableIds={NONE} pickedIds={ringed} onSelect={select} size="sm" />
         <Row label={t("zone.theirDiscard")} cards={them.discard} cardsInfo={cards} actionableIds={NONE} pickedIds={ringed} onSelect={select} size="sm" />
       </details>
+      <MatchLog lines={view.log} names={names} seat={me} />
     </div>
   );
 }

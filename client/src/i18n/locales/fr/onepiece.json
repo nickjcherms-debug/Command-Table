@@ -182,7 +182,6 @@
       "paper": "Feuille",
       "scissors": "Ciseaux"
     },
-    "log": "Journal de partie",
     "close": "Fermer",
     "skipped": "Le moteur a ignoré un effet qu'il ne sait pas encore jouer : {{cards}}"
   },

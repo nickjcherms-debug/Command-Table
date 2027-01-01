@@ -126,5 +126,27 @@
     "concede": "Arrenditi",
     "confirmConcede": "Tocca di nuovo per arrenderti"
   },
-  "close": "Chiudi"
+  "close": "Chiudi",
+  "phase": {
+    "choose-first-player": "Primo giocatore",
+    "mulligan": "Mulligan",
+    "start-phase": "Inizio",
+    "draw-phase": "Pesca",
+    "resource-phase": "Risorsa",
+    "main-phase": "Principale",
+    "battle-phase": "Battaglia",
+    "end-phase": "Fine"
+  },
+  "step": {
+    "active-step": "Attivazione",
+    "start-step": "Inizio",
+    "attack-step": "Attacco",
+    "block-step": "Blocco",
+    "action-step": "Azione",
+    "damage-step": "Danno",
+    "battle-end-step": "Fine battaglia",
+    "end-step": "Fine",
+    "hand-step": "Mano",
+    "cleanup-step": "Pulizia"
+  }
 }

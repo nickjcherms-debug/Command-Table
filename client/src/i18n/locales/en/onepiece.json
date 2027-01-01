@@ -182,7 +182,6 @@
       "paper": "Paper",
       "scissors": "Scissors"
     },
-    "log": "Game log",
     "close": "Close",
     "skipped": "The engine skipped an effect it can't play yet: {{cards}}"
   },

@@ -109,7 +109,7 @@ export function FabPage() {
 
   // Online play: this device hosts (engine here) or joins (engine on the host's device).
   const online: OnlineGame<SeatView, OnlineAction, string, CardInfo> = {
-    protocol: "fab-1",
+    protocol: "fab-2",
     setup: setup ? deckValue(setup.deckIds[0]) : "",
     parseSetup: (value) => (typeof value === "string" && value.length <= 20_000 ? value : null),
     parseAction: parseOnlineAction,

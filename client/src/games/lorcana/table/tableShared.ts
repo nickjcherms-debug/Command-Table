@@ -8,3 +8,6 @@ export function cardName(info: CardInfo | undefined, fallback: string): string {
   if (!info) return fallback;
   return info.version ? `${info.name} – ${info.version}` : info.name;
 }
+
+/** The engine's phases of a turn, in order. */
+export const PHASES = ["beginning", "main", "end"];

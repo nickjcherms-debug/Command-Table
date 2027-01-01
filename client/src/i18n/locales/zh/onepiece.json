@@ -182,7 +182,6 @@
       "paper": "布",
       "scissors": "剪刀"
     },
-    "log": "对局记录",
     "close": "关闭",
     "skipped": "引擎跳过了尚不支持的效果:{{cards}}"
   },

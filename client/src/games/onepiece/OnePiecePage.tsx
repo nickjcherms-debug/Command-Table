@@ -121,7 +121,7 @@ export function OnePiecePage() {
 
   // Online play: this device hosts (engine here) or joins (engine on the host's device).
   const online: OnlineGame<SeatView, OnlineAction, string, CardInfo> = {
-    protocol: "onepiece-1",
+    protocol: "onepiece-2",
     setup: setup ? deckValue(setup.deckIds[0]) : "",
     parseSetup: (value) => (typeof value === "string" && value.length <= 20_000 ? value : null),
     parseAction: parseOnlineAction,

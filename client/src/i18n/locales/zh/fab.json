@@ -92,5 +92,19 @@
     "concede": "认输",
     "confirmConcede": "再点一次以认输"
   },
-  "close": "关闭"
+  "close": "关闭",
+  "phase": {
+    "start": "开始",
+    "action": "行动",
+    "end": "结束"
+  },
+  "step": {
+    "layer": "层",
+    "attack": "攻击",
+    "defend": "防御",
+    "reaction": "反应",
+    "damage": "伤害",
+    "resolution": "结算",
+    "close": "关闭"
+  }
 }

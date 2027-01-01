@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 
+import { SeatAvatar } from "../../shared/hud/SeatAvatar";
 import type { CardInfo, CardView, PermanentView, PlayerView, Seat, SeatView } from "../engine/types";
 import { permanentActions } from "./actions";
 import { CardFace } from "./CardFace";
@@ -109,6 +110,7 @@ export function PlayerArea(props: PlayerAreaProps) {
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
       <span className={`flex items-center gap-2 font-semibold ${isTurn ? "text-[var(--d-39ff88,#39ff88)]" : "text-[var(--d-b8e8cc,#b8e8cc)]"}`}>
         <span className={`h-2 w-2 rounded-full ${isTurn ? "bg-[var(--d-39ff88,#39ff88)] shadow-[0_0_8px_#39ff88]" : "bg-[var(--d-1f3a2c,#1f3a2c)]"}`} aria-hidden="true" />
+        <SeatAvatar name={name} mine={mine} />
         {name}
       </span>
       <SecurityPips count={player.securityCount} />
@@ -125,6 +127,7 @@ export function PlayerArea(props: PlayerAreaProps) {
         {showStats && <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <span className={`flex items-center gap-2 font-semibold ${isTurn ? "text-[var(--d-39ff88,#39ff88)]" : mine ? "text-[var(--d-b8ffd6,#b8ffd6)]" : "text-[var(--d-ffc7c1,#ffc7c1)]"}`}>
             <span className={`h-2 w-2 rounded-full ${isTurn ? "bg-[var(--d-39ff88,#39ff88)] shadow-[0_0_8px_#39ff88]" : "bg-[var(--d-1f3a2c,#1f3a2c)]"}`} aria-hidden="true" />
+            <SeatAvatar name={name} mine={mine} />
             {name}
           </span>
           <SecurityPips count={player.securityCount} />

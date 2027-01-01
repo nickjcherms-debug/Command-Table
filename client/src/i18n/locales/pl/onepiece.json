@@ -182,7 +182,6 @@
       "paper": "Papier",
       "scissors": "Nożyce"
     },
-    "log": "Dziennik gry",
     "close": "Zamknij",
     "skipped": "Silnik pominął efekt, którego jeszcze nie obsługuje: {{cards}}"
   },

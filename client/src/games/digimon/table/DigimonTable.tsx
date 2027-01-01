@@ -10,6 +10,7 @@ import { CardFace } from "./CardFace";
 import { eventLine, type LogLine } from "./eventText";
 import { SeatPrompt } from "./Prompts";
 import { useImmersiveMatch } from "../../shared/hud/hudStore";
+import { TurnTrack } from "../../shared/hud/TurnTrack";
 import { EdgeDrawer, GameHudMenu, HudDock, TuckedHand } from "../../shared/hud/MatchHud";
 import { MatchScene } from "../../shared/table/MatchScene";
 import { ActionDock, primaryButton, quietButton } from "../../shared/table/tableKit";
@@ -224,7 +225,8 @@ export function DigimonTable(props: DigimonTableProps) {
           />
         <div className="flex flex-col gap-1.5 max-lg:mr-3 lg:flex-row lg:items-center lg:gap-4">
           <p className="flex shrink-0 flex-wrap items-center justify-center gap-2 text-sm">
-            <span>{t("table.turn", { turn: view.turnCount })} · {t(`table.phases.${view.phase}`)}</span>
+            <span>{t("table.turn", { turn: view.turnCount })}</span>
+            <TurnTrack phases={SPINE_PHASES} current={view.phase} label={(phase) => t(`table.phases.${phase as SeatView["phase"]}`)} />
             {!view.gameOver && <strong role="status" className="rounded-full bg-(--m-chip) px-3 py-1 text-(--m-chip-ink)">{waitingOnOther ? t("table.waiting", { name: names[view.inputSeat as Seat] }) : status}</strong>}
           </p>
           <MemoryBar memory={memory} label={t("table.memory")} />

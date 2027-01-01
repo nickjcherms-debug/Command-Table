@@ -182,7 +182,6 @@
       "paper": "Papier",
       "scissors": "Schere"
     },
-    "log": "Spielprotokoll",
     "close": "Schließen",
     "skipped": "Die Engine hat einen Effekt übersprungen, den sie noch nicht spielen kann: {{cards}}"
   },

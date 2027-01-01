@@ -1,10 +1,16 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { MatchLog } from "../../shared/hud/MatchLog";
+import { SeatAvatar } from "../../shared/hud/SeatAvatar";
+import { TurnTrack } from "../../shared/hud/TurnTrack";
 import { MatchScene } from "../../shared/table/MatchScene";
 import { ActionDock, ConcedeButton, HandFan, panel, Pile, primaryButton, quietButton, TableDialog } from "../../shared/table/tableKit";
 import type { ActionView, CardInfo, CardSlot, CardView, PlayerView, Seat, SeatView } from "../engine/types";
 import { FabCard } from "./FabCard";
+
+/** The engine's phases of a turn, in order. */
+const PHASES = ["start", "action", "end"];
 
 export interface FabTableProps {
   view: SeatView;
@@ -94,7 +100,11 @@ export function FabTable({ view, names, cards, rejection, onAct, onConcede }: Fa
     const { head, chest, arms, legs } = player.equipment;
     return (
       <div data-testid={`hud-${player.seat}`} className={`${panel} flex items-center gap-3 p-2 ${view.activeSeat === player.seat ? "border-(--m-accent)" : ""}`}>
-        {slot(player.hero, "md")}
+        <div className="relative shrink-0">
+          {slot(player.hero, "md")}
+          {/* on the card's corner, so the name keeps its room */}
+          <span className="pointer-events-none absolute -left-1 -top-1"><SeatAvatar name={names[player.seat]} mine={player.seat === me} /></span>
+        </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex items-center gap-2">
             <span role="img" aria-label={t("hud.lifeLabel", { n: player.life })} className="grid h-11 min-w-11 place-items-center rounded-full bg-(--m-accent) px-2 text-xl font-bold tabular-nums text-(--m-on-accent) lg:h-14 lg:min-w-14 lg:text-2xl">{player.life}</span>
@@ -170,6 +180,12 @@ export function FabTable({ view, names, cards, rejection, onAct, onConcede }: Fa
 
       <div className="flex flex-wrap items-center justify-center gap-3 text-sm">
         <span>{t("status.turn", { turn: view.turn, name: view.activeSeat ? names[view.activeSeat] : "—" })}</span>
+        <TurnTrack
+          phases={PHASES}
+          current={view.phase}
+          label={(phase) => t(`phase.${phase}`, { defaultValue: phase })}
+          detail={view.combat?.open ? t(`step.${view.combat.step}`, { defaultValue: view.combat.step }) : undefined}
+        />
         <strong role="status" className="rounded-full bg-(--m-chip) px-3 py-1 text-(--m-accent)">{status}</strong>
         {view.ended && view.endReason && (
           <span className="text-xs">{view.endReason === "life" || view.endReason === "concede" ? t(`endReason.${view.endReason}`) : view.endReason}</span>
@@ -244,6 +260,7 @@ export function FabTable({ view, names, cards, rejection, onAct, onConcede }: Fa
           <div className="flex flex-wrap gap-2">{pile.list.map((card, i) => <FabCard key={card?.id ?? i} card={card} info={card ? cards[card.cardId] : undefined} actionable={card ? actionableIds.has(card.id) : false} onSelect={card ? () => { setSelectedId(card.id); setPile(null); } : undefined} />)}</div>
         </TableDialog>
       )}
+      <MatchLog lines={view.log} names={names} seat={me} />
     </MatchScene>
   );
 }

@@ -45,8 +45,12 @@ export function HudDock({ label, summary, attention = false, children }: { label
   );
 }
 
-/** A tab on the right edge; the panel slides over the board without shrinking it. */
-export function EdgeDrawer({ label, closeLabel, children }: { label: string; closeLabel: string; children: ReactNode }) {
+/**
+ * A tab on the right edge; the panel slides over the board without shrinking it.
+ * `phoneTab="top"` moves the tab level with the menu button on narrow screens,
+ * for boards that fill the width.
+ */
+export function EdgeDrawer({ label, closeLabel, phoneTab = "side", children }: { label: string; closeLabel: string; phoneTab?: "side" | "top"; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   useEscape(open, () => setOpen(false));
   return (
@@ -56,7 +60,11 @@ export function EdgeDrawer({ label, closeLabel, children }: { label: string; clo
           type="button"
           aria-expanded={false}
           onClick={() => setOpen(true)}
-          className="fixed right-0 top-1/2 z-30 min-w-8 -translate-y-1/2 rounded-l-md border border-r-0 border-white/20 bg-black/75 px-1.5 py-3 text-xs text-white [writing-mode:vertical-rl]"
+          className={`fixed right-0 z-30 min-w-8 rounded-l-md border border-r-0 border-white/20 bg-black/75 text-xs text-white ${
+            phoneTab === "top"
+              ? "top-2 min-h-11 px-3 lg:top-1/2 lg:-translate-y-1/2 lg:px-1.5 lg:py-3 lg:[writing-mode:vertical-rl]"
+              : "top-1/2 -translate-y-1/2 px-1.5 py-3 [writing-mode:vertical-rl]"
+          }`}
         >
           {label}
         </button>

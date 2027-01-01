@@ -111,7 +111,7 @@ export function LorcanaPage() {
   };
   const ownDeck = setup && decks.find((deck) => deck.id === setup.deckIds[0]);
   const online: OnlineGame<SeatView, OnlineAction, string, CardInfo> = {
-    protocol: "lorcana-3",
+    protocol: "lorcana-4",
     setup: ownDeck ? (ownDeck.id.startsWith("saved:") ? ownDeck.cards : ownDeck.id) : "",
     parseSetup: (value) => (typeof value === "string" && value.length <= 20_000 ? value : null),
     parseAction: parseOnlineAction,

@@ -92,5 +92,19 @@
     "concede": "Desistir",
     "confirmConcede": "Toque de novo para desistir"
   },
-  "close": "Fechar"
+  "close": "Fechar",
+  "phase": {
+    "start": "Início",
+    "action": "Ação",
+    "end": "Fim"
+  },
+  "step": {
+    "layer": "Camada",
+    "attack": "Ataque",
+    "defend": "Defesa",
+    "reaction": "Reação",
+    "damage": "Dano",
+    "resolution": "Resolução",
+    "close": "Encerramento"
+  }
 }

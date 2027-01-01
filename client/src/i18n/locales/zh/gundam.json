@@ -126,5 +126,27 @@
     "concede": "认输",
     "confirmConcede": "再次点击以认输"
   },
-  "close": "关闭"
+  "close": "关闭",
+  "phase": {
+    "choose-first-player": "决定先手",
+    "mulligan": "调度",
+    "start-phase": "开始",
+    "draw-phase": "抽牌",
+    "resource-phase": "资源",
+    "main-phase": "主要",
+    "battle-phase": "战斗",
+    "end-phase": "结束"
+  },
+  "step": {
+    "active-step": "重置",
+    "start-step": "开始",
+    "attack-step": "攻击",
+    "block-step": "阻挡",
+    "action-step": "行动",
+    "damage-step": "伤害",
+    "battle-end-step": "战斗结束",
+    "end-step": "结束",
+    "hand-step": "手牌",
+    "cleanup-step": "清理"
+  }
 }

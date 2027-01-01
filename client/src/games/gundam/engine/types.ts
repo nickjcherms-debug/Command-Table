@@ -1,6 +1,8 @@
 // Shapes the Gundam engine bundle (games/gundam/overlay) hands the client.
 // They mirror overlay/view.ts; the client renders them as-is.
 
+import type { LogLine } from "../../shared/hud/MatchLog";
+
 export type Seat = "player_one" | "player_two";
 export const SEATS: readonly Seat[] = ["player_one", "player_two"];
 
@@ -86,6 +88,8 @@ export interface PromptView {
 }
 
 export interface SeatView {
+  /** The latest log lines, oldest first; the other player's secrets are left out. */
+  log: LogLine[];
   seat: Seat;
   stateId: number;
   turn: number;

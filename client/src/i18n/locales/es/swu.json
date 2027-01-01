@@ -28,8 +28,7 @@
     "won": "¡Has ganado!",
     "lost": "Has perdido",
     "ended": "Fin de la partida",
-    "rejected": "El motor lo rechazó: {{reason}}",
-    "phase": "Fase: {{phase}}"
+    "rejected": "El motor lo rechazó: {{reason}}"
   },
   "phase": {
     "setup": "Preparación",

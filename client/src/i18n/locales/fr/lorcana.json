@@ -132,5 +132,12 @@
       "play": "Jouer",
       "inkwell": "Encrier"
     }
+  },
+  "phase": {
+    "chooseFirstPlayer": "Premier joueur",
+    "mulligan": "Mulligan",
+    "beginning": "Début",
+    "main": "Principale",
+    "end": "Fin"
   }
 }

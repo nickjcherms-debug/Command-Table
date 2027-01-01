@@ -2,7 +2,7 @@
 // seat (hands visible to their owner only; decks, resource decks and shields
 // as counts). Plain JSON so it survives postMessage; the client renders it
 // as-is and never derives game state from it.
-import type { GundamBotCandidate, GundamRuntimeCard } from "@tcg/gundam-engine";
+import { renderGundamLogTemplate, type GundamBotCandidate, type GundamGameLogEntry, type GundamRuntimeCard } from "@tcg/gundam-engine";
 import type { GundamSession, Seat } from "./session.ts";
 import { SEATS } from "./session.ts";
 
@@ -57,6 +57,16 @@ export interface PromptView {
   sourceCardId?: string;
 }
 
+/** One line of the game log, as this seat may read it. */
+export interface LogLine {
+  id: number;
+  turn: number;
+  /** The player it is about. */
+  seat?: Seat;
+  /** The engine's own sentence; `{player_one}` and `{player_two}` stand for the players' names. */
+  text: string;
+}
+
 export interface SeatView {
   seat: Seat;
   stateId: number;
@@ -74,6 +84,8 @@ export interface SeatView {
   /** Instance id -> card number for every card this seat can identify. */
   known: Record<string, string>;
   prompt: PromptView | null;
+  /** The latest log lines, oldest first. */
+  log: LogLine[];
   /** This seat's legal actions, only while it is this seat's decision. */
   actions: ActionView[];
 }
@@ -122,6 +134,55 @@ function actionView(
     default:
       return { ...base, cardIds: [] };
   }
+}
+
+/** Log lines a seat view carries; older ones drop off. */
+const LOG_LIMIT = 80;
+
+/** The engine's bookkeeping: phases are on the turn track, and the rest restates the line before it. */
+const UNLOGGED = new Set<string>([
+  "gundam.phase.entered",
+  "gundam.turn.started",
+  "gundam.turn.ended",
+  "gundam.cost.resourcesSpent",
+  "gundam.combat.resolved",
+  "gundam.pending.enqueued",
+  "gundam.pending.resolved",
+  "gundam.pending.cancelled",
+]);
+
+/** The engine's game log for `seat`: entries private to the other player are left out, and details hidden from `seat` are redacted. */
+function logLines(session: GundamSession, seat: Seat): LogLine[] {
+  const viewer = session.playerId(seat);
+  const definitions = session.runtime.getCardReadAPI();
+  const named = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(named);
+    if (typeof value !== "string") return value;
+    const player = session.seatOf(value);
+    if (player) return `{${player}}`;
+    const name = (definitions.getDefinition(value) as { name?: string } | undefined)?.name;
+    // Anything else is the engine's own word ("thisTurn", "battle-area") or a token that has left play ("ex-base-token:player_one").
+    return name ?? value.split(":")[0]!.replace(/([a-z])([A-Z])/g, "$1 $2").replaceAll("-", " ").toLowerCase();
+  };
+  const lines: LogLine[] = [];
+  session.runtime.getGameLogHistory().forEach(({ entry, turnNumber }, id) => {
+    if (UNLOGGED.has(entry.type) || entry.type.startsWith("gundam.error.")) return;
+    if (entry.visibleTo !== undefined && entry.visibleTo !== "all" && !entry.visibleTo.includes(viewer)) return;
+    const typed = entry.data as unknown as GundamGameLogEntry | undefined;
+    if (!typed) return;
+    const overrides = typed.visibility.mode === "PUBLIC_WITH_OVERRIDES" ? typed.visibility.overrides[viewer] : undefined;
+    const values: Record<string, unknown> = { ...typed.values, ...overrides };
+    // An attack on the player names them, not the engine's word for it.
+    if (typed.type === "gundam.move.attackDeclared" && values.targetId === "direct") {
+      values.targetId = session.playerId(SEATS.find((other) => session.playerId(other) !== values.attackerPlayerId)!);
+    }
+    if (typed.type === "gundam.move.pass" && typed.values.context !== "turn") return;
+    const text = renderGundamLogTemplate(typed.type, Object.fromEntries(Object.entries(values).map(([key, value]) => [key, named(value)])) as never);
+    // The engine adds a private twin to some public entries; its extra details are not in the sentence.
+    if (typed.visibility.mode === "PRIVATE" && lines.at(-1)?.text === text) return;
+    lines.push({ id, turn: turnNumber, seat: SEATS.find((each) => text.startsWith(`{${each}}`)), text });
+  });
+  return lines.slice(-LOG_LIMIT);
 }
 
 export function seatView(session: GundamSession, seat: Seat): SeatView {
@@ -196,6 +257,7 @@ export function seatView(session: GundamSession, seat: Seat): SeatView {
       : null,
     known,
     prompt: pending ? { kind: pending.kind, text: pending.prompt, ...(sourceCardId ? { sourceCardId } : {}) } : null,
+    log: logLines(session, seat),
     actions:
       actor === seat
         ? session.candidates(seat).map((c, i) => actionView(c, i, seatOf, (n) => options.find((o) => o.index === n)?.label))

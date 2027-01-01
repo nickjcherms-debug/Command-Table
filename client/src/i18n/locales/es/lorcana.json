@@ -132,5 +132,12 @@
       "play": "Jugar",
       "inkwell": "Tintero"
     }
+  },
+  "phase": {
+    "chooseFirstPlayer": "Primer jugador",
+    "mulligan": "Mulligan",
+    "beginning": "Inicio",
+    "main": "Principal",
+    "end": "Final"
   }
 }

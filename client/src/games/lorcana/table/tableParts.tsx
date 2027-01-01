@@ -1,11 +1,12 @@
 import { useTranslation } from "react-i18next";
 
+import { SeatAvatar } from "../../shared/hud/SeatAvatar";
 import type { CardInfo, CardView, PlayerView } from "../engine/types";
 import { CardFace } from "./CardFace";
 
 /** Components both Lorcana table layouts share. */
 /** The original layout's player plate. */
-export function PlayerHud({ player, name, active, deciding }: { player: PlayerView; name: string; active: boolean; deciding: boolean }) {
+export function PlayerHud({ player, name, mine, active, deciding }: { player: PlayerView; name: string; mine: boolean; active: boolean; deciding: boolean }) {
   const { t } = useTranslation("lorcana");
   const filled = Math.min(player.lore, player.loreToWin);
   return (
@@ -13,6 +14,7 @@ export function PlayerHud({ player, name, active, deciding }: { player: PlayerVi
       data-testid={`hud-${player.seat}`}
       className={`flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border px-3 py-2 ${active ? "border-[#e8c46a]" : "border-[#e8c46a]/25"} bg-[#0d173a]/90`}
     >
+      <SeatAvatar name={name} mine={mine} />
       <span className="font-['Cormorant_Garamond'] text-lg font-semibold italic text-[#f3d993]">
         {name}
         {deciding && <span className="ml-2 align-middle text-xs not-italic text-[#f4ecd6]/80">{t("hud.deciding")}</span>}

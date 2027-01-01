@@ -28,8 +28,7 @@
     "won": "You won!",
     "lost": "You lost",
     "ended": "Game over",
-    "rejected": "The engine refused that: {{reason}}",
-    "phase": "Phase: {{phase}}"
+    "rejected": "The engine refused that: {{reason}}"
   },
   "phase": {
     "setup": "Setup",

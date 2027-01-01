@@ -92,5 +92,19 @@
     "concede": "Abandonner",
     "confirmConcede": "Touchez encore pour abandonner"
   },
-  "close": "Fermer"
+  "close": "Fermer",
+  "phase": {
+    "start": "Début",
+    "action": "Action",
+    "end": "Fin"
+  },
+  "step": {
+    "layer": "Couche",
+    "attack": "Attaque",
+    "defend": "Défense",
+    "reaction": "Réaction",
+    "damage": "Dégâts",
+    "resolution": "Résolution",
+    "close": "Clôture"
+  }
 }

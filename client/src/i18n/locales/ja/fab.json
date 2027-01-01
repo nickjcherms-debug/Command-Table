@@ -92,5 +92,19 @@
     "concede": "投了",
     "confirmConcede": "もう一度タップで投了"
   },
-  "close": "閉じる"
+  "close": "閉じる",
+  "phase": {
+    "start": "スタート",
+    "action": "アクション",
+    "end": "エンド"
+  },
+  "step": {
+    "layer": "レイヤー",
+    "attack": "アタック",
+    "defend": "ディフェンド",
+    "reaction": "リアクション",
+    "damage": "ダメージ",
+    "resolution": "解決",
+    "close": "クローズ"
+  }
 }
