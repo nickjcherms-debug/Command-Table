@@ -772,7 +772,6 @@ describe("MultiplayerPage host server", () => {
     expect(harness.navigate).toHaveBeenCalledExactlyOnceWith("/");
   });
 
-  // V-U15g, leg (i)
   it.each([RANDOM_DECK_SELECTION, null])("asks for a deck before hosting when the saved choice is %s", async (stored) => {
     if (stored) localStorage.setItem("active-deck", stored);
     else localStorage.removeItem("active-deck");
@@ -783,6 +782,7 @@ describe("MultiplayerPage host server", () => {
     expect(useMultiplayerStore.getState().toasts.get("generic")).toBeUndefined();
   });
 
+  // V-U15g, leg (i)
   it("honors the form's P2P fallback even before the saved dedicated preference updates", async () => {
     useMultiplayerStore.setState({ connectionMode: "server" });
     renderPage("/multiplayer?view=host-setup");
