@@ -890,8 +890,9 @@ export function GameSetupPage() {
           </div>
 
           {/* Begin bar: one sentence of what will happen, and the one action. Pinned
-              to the window's foot (above the phone tab bar) so it is always in reach. */}
-          <MenuPanel className="sticky bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] z-20 flex flex-col gap-3 px-4 py-3 sm:px-5 min-[820px]:bottom-3">
+              to the window's foot (above the phone tab bar) so it is in reach; a short window
+              (a phone on its side) keeps the room for the choices instead. */}
+          <MenuPanel className="bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] z-20 flex flex-col gap-3 px-4 py-3 sm:px-5 min-[820px]:bottom-3 [@media(min-height:600px)]:sticky">
             <div className="flex items-center justify-between gap-3 sm:gap-4">
               <div className="flex min-w-0 items-center gap-4">
                 {deckArtSrc && !randomDeckSelected && (
