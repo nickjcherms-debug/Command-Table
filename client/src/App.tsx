@@ -45,6 +45,7 @@ const ReplayPage = lazy(() => import("./pages/ReplayPage").then((m) => ({ defaul
 const OpenDesktopPage = lazy(() => import("./pages/OpenDesktopPage").then((m) => ({ default: m.OpenDesktopPage })));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })));
 const TournamentLandingPage = lazy(() => import("./pages/TournamentLandingPage").then((m) => ({ default: m.TournamentLandingPage })));
+const ProfilePage = lazy(() => import("./pages/ProfilePage").then((m) => ({ default: m.ProfilePage })));
 const HubPage = lazy(() => import("./pages/HubPage").then((m) => ({ default: m.HubPage })));
 const DigimonPage = lazy(() => import("./games/digimon/DigimonPage").then((m) => ({ default: m.DigimonPage })));
 const FabPage = lazy(() => import("./games/fab/FabPage").then((m) => ({ default: m.FabPage })));
@@ -175,6 +176,7 @@ function AppContent() {
           <Route path="/swu" element={<DevStrict><SwuPage /></DevStrict>} />
           <Route path="/digimon/decks" element={<DevStrict><DigimonDecksPage /></DevStrict>} />
           <Route path="/lorcana" element={<DevStrict><LorcanaPage /></DevStrict>} />
+          <Route path="/profile" element={<DevStrict><ProfilePage /></DevStrict>} />
           <Route path="/admin" element={<DevStrict><AdminPage /></DevStrict>} />
           <Route element={<GamePresentationLayout />}>
             <Route path="/game/:id" element={<GameRouteElement />} />

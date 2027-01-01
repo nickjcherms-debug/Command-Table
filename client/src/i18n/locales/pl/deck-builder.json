@@ -635,5 +635,90 @@
     },
     "clearRecent": "Wyczyść wszystko",
     "removeNamed": "Usuń {{name}}"
+  },
+  "report": {
+    "title": "Przeanalizuj moją talię",
+    "heading": "Mocne strony i braki",
+    "strengths": "Co robi dobrze",
+    "gaps": "Czego jej brakuje",
+    "doesWell": "Dobrze wypada: {{areas}}.",
+    "lacks": "Do poprawy: {{areas}}.",
+    "onTrack": "W typowym zakresie: {{areas}}.",
+    "noStrengths": "Na razie nic się nie wyróżnia.",
+    "noGaps": "Brak wyraźnych braków względem typowych wskazówek.",
+    "showCards": "Pokaż policzone karty",
+    "openLab": "Otwórz pełne Laboratorium",
+    "loading": "Odczytywanie talii…",
+    "needsCommander": "Mocne strony i braki są oceniane według wskazówek dla Commandera. Dodaj dowódcę, aby je zobaczyć.",
+    "note": "Na podstawie tekstu kart i typowych wskazówek, a nie zasad. Talia z własnym planem może je pominąć, a karty, których silnik nie umie odczytać, nie są liczone.",
+    "aboveShare": "Wygrywa więcej gier AI, niż wynosi równy udział.",
+    "belowShare": "Wygrywa mniej gier AI, niż wynosi równy udział.",
+    "area": {
+      "lands": "Lądy",
+      "ramp": "Przyspieszenie many",
+      "card_draw": "Dobieranie kart",
+      "interaction": "Odpowiedzi",
+      "sweepers": "Czyszczenie stołu",
+      "curve": "Krzywa many",
+      "commander_timing": "Dowódca na czas",
+      "color_balance": "Równowaga kolorów"
+    },
+    "finding": {
+      "lands": {
+        "strength": "Lądy: {{value}}. Pasuje to do tej krzywej ({{low}}–{{high}}).",
+        "too_low": "Lądy: {{value}}. Przy tej krzywej celuj w {{low}}–{{high}}.",
+        "too_high": "Lądy: {{value}}. Przy tej krzywej wystarczy {{low}}–{{high}}, co zwalnia miejsce na czary."
+      },
+      "ramp": {
+        "strength": "Karty przyspieszające manę: {{value}} (wskazówka {{low}}–{{high}}).",
+        "too_low": "Karty przyspieszające manę: {{value}}. Celuj w {{low}}–{{high}}."
+      },
+      "card_draw": {
+        "strength": "Karty dające kolejne karty: {{value}} (wskazówka {{low}}–{{high}}).",
+        "too_low": "Karty dające kolejne karty: {{value}}. Celuj w {{low}}–{{high}}, aby ich nie zabrakło."
+      },
+      "interaction": {
+        "strength": "Kontrczary i punktowe usuwanie: {{value}} (wskazówka {{low}}–{{high}}).",
+        "too_low": "Kontrczary i punktowe usuwanie: {{value}}. Celuj w {{low}}–{{high}}, aby zatrzymać zagrożenia."
+      },
+      "sweepers": {
+        "strength": "Czyszczenie stołu: {{value}} (wskazówka {{low}}–{{high}}).",
+        "too_low": "Czyszczenie stołu: {{value}}. Celuj w {{low}}–{{high}}, aby odrobić straty."
+      },
+      "curve": {
+        "strength": "Średnia wartość many {{value}}: wystarczająco niska, by działać wcześnie.",
+        "too_high": "Średnia wartość many {{value}}. Powyżej {{high}} pierwsze tury często są puste."
+      },
+      "commander_timing": {
+        "strength": "Dowódcę zwykle można rzucić w turze {{value}}: na czas lub wcześniej.",
+        "too_high": "Dowódcę zwykle można rzucić w turze {{value}}. Więcej lądów lub przyspieszenia zbliży go do tury {{low}}.",
+        "never": "W większości prób dowódcy nie da się rzucić w pierwszych ośmiu turach. Dodaj lądy lub przyspieszenie."
+      },
+      "color_balance": {
+        "strength": "Twoje źródła many odpowiadają kolorom, których wymagają karty.",
+        "too_low": "{{color}}: {{value}}% źródeł many, ale {{high}}% symboli kolorów w kosztach."
+      }
+    }
+  },
+  "results": {
+    "title": "Wyniki tej talii",
+    "all": "Wygrane, wszystkie gry",
+    "ai": "Przeciw AI",
+    "people": "Przeciw ludziom",
+    "tally": "wygrane: {{wins}} · przegrane: {{losses}} · remisy: {{draws}}",
+    "none": "Brak ukończonych gier tą talią. Dokończ grę, a zostanie tu policzona.",
+    "recent": "Ostatnie gry",
+    "win": "Wygrana",
+    "loss": "Przegrana",
+    "draw": "Remis",
+    "short": {
+      "win": "W",
+      "loss": "P",
+      "draw": "R"
+    },
+    "lab": "Gry samych AI w Laboratorium: wygrane {{wins}} z {{games}}, prawdopodobny odsetek od {{low}} do {{high}}. Równy udział to 25%.",
+    "labNone": "Brak gier samych AI. Uruchom je w Laboratorium, aby oszacować odsetek wygranych.",
+    "labTooFew": "Dotychczasowe gry AI nie dają odsetka wygranych: żadna się nie liczyła lub zbyt wiele pominięto.",
+    "labOutdated": "Talia zmieniła się od czasu gier AI. Uruchom nowe w Laboratorium."
   }
 }

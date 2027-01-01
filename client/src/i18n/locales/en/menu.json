@@ -270,7 +270,9 @@
     "unstarDeck": "Unstar {{name}}",
     "record": "{{wins}}W–{{losses}}L",
     "recordWithDraws": "{{wins}}W–{{losses}}L–{{draws}}D",
-    "recordTitle": "Record with this deck: {{wins}} wins, {{losses}} losses, {{draws}} draws ({{rate}}% win rate)"
+    "recordTitle": "Record with this deck: {{wins}} wins, {{losses}} losses, {{draws}} draws ({{rate}}% win rate)",
+    "analyze": "Analyze",
+    "analyzeDeck": "Analyze {{name}}"
   },
   "myDecks": {
     "headingManage": "My Decks",
@@ -351,7 +353,20 @@
     "deletePicked": "Delete selected",
     "deletePickedConfirm_one": "Delete {{count}} deck? Click again",
     "deletePickedConfirm_other": "Delete {{count}} decks? Click again",
-    "cancelPicking": "Cancel"
+    "cancelPicking": "Cancel",
+    "sortWinRate": "Win rate",
+    "sortGames": "Games played",
+    "stats": {
+      "label": "Your deck statistics",
+      "none": "Finish a game with a saved deck to see win rates here.",
+      "winRate": "Win rate",
+      "games": "Games finished",
+      "decksPlayed": "Decks played: {{value}} of {{total}}",
+      "mostPlayed": "Most played",
+      "gameCount": "Games: {{value}}",
+      "best": "Best win rate",
+      "bestNeeds": "Needs {{value}} games with one deck"
+    }
   },
   "subscriptions": {
     "emptyTitle": "No feed subscriptions",

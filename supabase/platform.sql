@@ -46,6 +46,17 @@ alter table public.members add column if not exists seat_color text
 alter table public.members add column if not exists region text
   check (char_length(region) between 1 and 60);
 
+-- "About me" and who else may open the member's card. Private until the member
+-- chooses otherwise. Written only through set_profile_details().
+alter table public.members add column if not exists bio text
+  check (char_length(bio) between 1 and 200);
+alter table public.members add column if not exists favorite_game text
+  check (favorite_game in ('mtg', 'lorcana', 'onepiece', 'digimon', 'fab', 'swu', 'gundam'));
+alter table public.members add column if not exists favorite_card text
+  check (char_length(favorite_card) between 1 and 200);
+alter table public.members add column if not exists profile_visibility text not null default 'private'
+  check (profile_visibility in ('private', 'friends', 'members'));
+
 create table if not exists public.invites (
   email       text        primary key check (email = lower(email)),
   role        text        not null default 'player' check (role in ('owner', 'admin', 'player')),
@@ -271,6 +282,26 @@ begin
 end;
 $$;
 
+-- The caller's own "about me", replaced as a whole.
+create or replace function public.set_profile_details(
+  p_bio text, p_favorite_game text, p_favorite_card text, p_visibility text
+)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_active_member() then raise exception 'forbidden'; end if;
+  if p_visibility is null or p_visibility not in ('private', 'friends', 'members') then
+    raise exception 'invalid_visibility';
+  end if;
+  -- An unknown game fails the column's own check.
+  update public.members set
+    bio                = nullif(left(trim(coalesce(p_bio, '')), 200), ''),
+    favorite_game      = p_favorite_game,
+    favorite_card      = nullif(left(trim(coalesce(p_favorite_card, '')), 200), ''),
+    profile_visibility = p_visibility
+  where user_id = auth.uid();
+end;
+$$;
+
 create or replace function public.touch_last_seen()
 returns void language sql security definer set search_path = '' as $$
   update public.members set last_seen_at = now()
@@ -332,6 +363,30 @@ begin
   delete from public.friendships
   where user_a = least(auth.uid(), p_other) and user_b = greatest(auth.uid(), p_other);
 end;
+$$;
+
+-- One member's card, for someone that member lets see it: no row otherwise.
+-- Never returns an email, a role or any match.
+create or replace function public.member_card(p_user uuid)
+returns table (
+  display_name text, avatar_kind text, avatar_card_name text, avatar_path text,
+  region text, bio text, favorite_game text, favorite_card text, created_at timestamptz
+)
+language sql stable security definer set search_path = '' as $$
+  select m.display_name, m.avatar_kind, m.avatar_card_name, m.avatar_path,
+         m.region, m.bio, m.favorite_game, m.favorite_card, m.created_at
+  from public.members m
+  where public.is_active_member() and m.user_id = p_user and m.status = 'active'
+    and (
+      m.user_id = auth.uid()
+      or m.profile_visibility = 'members'
+      or (m.profile_visibility = 'friends' and exists (
+        select 1 from public.friendships f
+        where f.status = 'accepted'
+          and ((f.user_a = auth.uid() and f.user_b = p_user)
+            or (f.user_b = auth.uid() and f.user_a = p_user))
+      ))
+    );
 $$;
 
 -- ---------------------------------------------------------- match history --
@@ -455,6 +510,7 @@ begin
     'public.admin_set_status(uuid, text)', 'public.admin_set_role(uuid, text)',
     'public.admin_revoke(uuid)', 'public.set_display_name(text)', 'public.touch_last_seen()',
     'public.set_profile(text, text, text, text, text, text)',
+    'public.set_profile_details(text, text, text, text)', 'public.member_card(uuid)',
     'public.friend_request(uuid)', 'public.friend_accept(uuid)', 'public.friend_remove(uuid)',
     'public.record_match(text, text, text, text[], text, timestamptz)', 'public.member_directory()'
   ] loop

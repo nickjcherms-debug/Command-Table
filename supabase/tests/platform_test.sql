@@ -53,6 +53,37 @@ do $$ begin
   assert (select count(*) from public.invites) = 0, 'players cannot read invites';
   assert (select count(*) from public.match_history) = 1, 'own history recorded';
 end $$;
+
+-- Member cards: owner (…1) and friend (…2) are friends, the stranger (…9) is not.
+select public.set_profile_details(' Blue player ', 'mtg', ' Counterspell ', 'private');
+do $$ begin
+  assert (select bio || '|' || favorite_game || '|' || favorite_card
+          from public.member_card('00000000-0000-0000-0000-000000000002')) = 'Blue player|mtg|Counterspell', 'own card, trimmed';
+  assert pg_temp.fails($q$select public.set_profile_details(null, 'chess', null, 'private')$q$), 'unknown game';
+  assert pg_temp.fails($q$select public.set_profile_details(null, null, null, 'public')$q$), 'unknown visibility';
+  assert pg_temp.fails($q$select public.set_profile_details(null, null, null, null)$q$), 'visibility required';
+end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+do $$ begin
+  assert (select count(*) from public.member_card('00000000-0000-0000-0000-000000000002')) = 0, 'a private card is hidden from friends';
+  assert (select count(*) from public.member_card('00000000-0000-0000-0000-000000000009')) = 0, 'cards start private';
+end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+select public.set_profile_details('Blue player', null, null, 'friends');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+do $$ begin
+  assert (select count(*) from public.member_card('00000000-0000-0000-0000-000000000002')) = 1, 'a friend sees a friends card';
+end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000009';
+do $$ begin
+  assert (select count(*) from public.member_card('00000000-0000-0000-0000-000000000002')) = 0, 'a stranger does not';
+end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+select public.set_profile_details('Blue player', null, null, 'members');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000009';
+do $$ begin
+  assert (select count(*) from public.member_card('00000000-0000-0000-0000-000000000002')) = 1, 'every member sees a members card';
+end $$;
 reset role;
 
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';

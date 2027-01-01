@@ -270,7 +270,9 @@
     "unstarDeck": "Usuń gwiazdkę z {{name}}",
     "record": "{{wins}}W–{{losses}}P",
     "recordWithDraws": "{{wins}}W–{{losses}}P–{{draws}}R",
-    "recordTitle": "Bilans tej talii: {{wins}} wygranych, {{losses}} przegranych, {{draws}} remisów ({{rate}}% wygranych)"
+    "recordTitle": "Bilans tej talii: {{wins}} wygranych, {{losses}} przegranych, {{draws}} remisów ({{rate}}% wygranych)",
+    "analyze": "Analizuj",
+    "analyzeDeck": "Analizuj {{name}}"
   },
   "myDecks": {
     "headingManage": "Moje talie",
@@ -351,7 +353,20 @@
     "deletePicked": "Usuń zaznaczone",
     "deletePickedConfirm_one": "Usunąć {{count}} talię? Kliknij ponownie",
     "deletePickedConfirm_other": "Usunąć talie ({{count}})? Kliknij ponownie",
-    "cancelPicking": "Anuluj"
+    "cancelPicking": "Anuluj",
+    "sortWinRate": "Odsetek wygranych",
+    "sortGames": "Rozegrane gry",
+    "stats": {
+      "label": "Statystyki twoich talii",
+      "none": "Dokończ grę zapisaną talią, aby zobaczyć tu odsetek wygranych.",
+      "winRate": "Odsetek wygranych",
+      "games": "Ukończone gry",
+      "decksPlayed": "Użyte talie: {{value}} z {{total}}",
+      "mostPlayed": "Najczęściej grana",
+      "gameCount": "Gry: {{value}}",
+      "best": "Najwyższy odsetek wygranych",
+      "bestNeeds": "Potrzeba {{value}} gier jedną talią"
+    }
   },
   "subscriptions": {
     "emptyTitle": "Brak subskrypcji kanałów",

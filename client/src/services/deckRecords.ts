@@ -17,7 +17,7 @@ import {
   type DeckGameOutcome,
 } from "../constants/storage";
 import { getPlayerId } from "../hooks/usePlayerId";
-import { useGameStore } from "../stores/gameStore";
+import { useGameStore, type GameMode } from "../stores/gameStore";
 import { withSavedDeckLibraryOrSkip } from "./savedDeckTransaction";
 
 const BINDINGS_KEY = "phase-deck-record-bindings";
@@ -96,6 +96,21 @@ export function outcomeFor(winner: number | null, localPlayer: number): DeckGame
   return winner === localPlayer ? "win" : "loss";
 }
 
+/** Who the game was against. Hot-seat and draft games are neither. */
+function opponentKind(mode: GameMode | null): "ai" | "people" | undefined {
+  switch (mode) {
+    case "ai":
+    case "native-ai":
+      return "ai";
+    case "online":
+    case "p2p-host":
+    case "p2p-join":
+      return "people";
+    default:
+      return undefined;
+  }
+}
+
 let installed = false;
 
 /** Subscribe once to game start and game end. Spectated games never count. */
@@ -122,7 +137,7 @@ export function installDeckRecordTracking(): void {
       const deck = claimGameDeck(gameId);
       if (!deck) return;
       const outcome = outcomeFor(waitingFor.data.winner, getPlayerId());
-      void withSavedDeckLibraryOrSkip((txn) => recordDeckResult(txn, deck, outcome), "run-unguarded");
+      void withSavedDeckLibraryOrSkip((txn) => recordDeckResult(txn, deck, outcome, undefined, opponentKind(gameMode)), "run-unguarded");
     },
   );
 }

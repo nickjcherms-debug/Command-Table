@@ -270,7 +270,9 @@
     "unstarDeck": "Retirer {{name}} des favoris",
     "record": "{{wins}}V–{{losses}}D",
     "recordWithDraws": "{{wins}}V–{{losses}}D–{{draws}}N",
-    "recordTitle": "Bilan avec ce deck : {{wins}} victoires, {{losses}} défaites, {{draws}} nuls ({{rate}} % de victoires)"
+    "recordTitle": "Bilan avec ce deck : {{wins}} victoires, {{losses}} défaites, {{draws}} nuls ({{rate}} % de victoires)",
+    "analyze": "Analyser",
+    "analyzeDeck": "Analyser {{name}}"
   },
   "myDecks": {
     "headingManage": "Mes decks",
@@ -351,7 +353,20 @@
     "deletePicked": "Supprimer la sélection",
     "deletePickedConfirm_one": "Supprimer {{count}} deck ? Cliquez encore",
     "deletePickedConfirm_other": "Supprimer {{count}} decks ? Cliquez encore",
-    "cancelPicking": "Annuler"
+    "cancelPicking": "Annuler",
+    "sortWinRate": "Taux de victoire",
+    "sortGames": "Parties jouées",
+    "stats": {
+      "label": "Statistiques de vos decks",
+      "none": "Terminez une partie avec un deck enregistré pour voir ici les taux de victoire.",
+      "winRate": "Taux de victoire",
+      "games": "Parties terminées",
+      "decksPlayed": "Decks joués : {{value}} sur {{total}}",
+      "mostPlayed": "Le plus joué",
+      "gameCount": "Parties : {{value}}",
+      "best": "Meilleur taux de victoire",
+      "bestNeeds": "Il faut {{value}} parties avec un même deck"
+    }
   },
   "subscriptions": {
     "emptyTitle": "Aucun abonnement à un flux",

@@ -270,7 +270,9 @@
     "unstarDeck": "Desfavoritar {{name}}",
     "record": "{{wins}}V–{{losses}}D",
     "recordWithDraws": "{{wins}}V–{{losses}}D–{{draws}}E",
-    "recordTitle": "Histórico com este deck: {{wins}} vitórias, {{losses}} derrotas, {{draws}} empates ({{rate}}% de vitórias)"
+    "recordTitle": "Histórico com este deck: {{wins}} vitórias, {{losses}} derrotas, {{draws}} empates ({{rate}}% de vitórias)",
+    "analyze": "Analisar",
+    "analyzeDeck": "Analisar {{name}}"
   },
   "myDecks": {
     "headingManage": "Meus Decks",
@@ -351,7 +353,20 @@
     "deletePicked": "Excluir selecionados",
     "deletePickedConfirm_one": "Excluir {{count}} deck? Clique de novo",
     "deletePickedConfirm_other": "Excluir {{count}} decks? Clique de novo",
-    "cancelPicking": "Cancelar"
+    "cancelPicking": "Cancelar",
+    "sortWinRate": "Taxa de vitória",
+    "sortGames": "Partidas jogadas",
+    "stats": {
+      "label": "Estatísticas dos seus decks",
+      "none": "Termine uma partida com um deck salvo para ver aqui as taxas de vitória.",
+      "winRate": "Taxa de vitória",
+      "games": "Partidas concluídas",
+      "decksPlayed": "Decks jogados: {{value}} de {{total}}",
+      "mostPlayed": "Mais jogado",
+      "gameCount": "Partidas: {{value}}",
+      "best": "Melhor taxa de vitória",
+      "bestNeeds": "Precisa de {{value}} partidas com um deck"
+    }
   },
   "subscriptions": {
     "emptyTitle": "Nenhuma inscrição em feed",

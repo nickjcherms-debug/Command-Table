@@ -2469,6 +2469,19 @@ pub fn deck_tokens_for_deck(deck_js: JsValue) -> Result<JsValue, JsError> {
     Ok(to_js(&result))
 }
 
+/// Deck Lab's "Analyze my deck": strengths and gaps against common guides;
+/// `null` without a commander or before the card DB loads.
+#[wasm_bindgen]
+pub fn deck_report_for_deck(deck_js: JsValue) -> Result<JsValue, JsError> {
+    let deck: PlayerDeckList = serde_wasm_bindgen::from_value(deck_js)
+        .map_err(|e| JsError::new(&format!("invalid deck: {e}")))?;
+    let result = CARD_DB.with(|cell| {
+        let db = cell.borrow();
+        phase_ai::deck_report::deck_report(db.as_ref()?, &deck)
+    });
+    Ok(to_js(&result))
+}
+
 fn deck_color_sources_inner(deck: &PlayerDeckList) -> Option<phase_ai::deck_lab::ColorSources> {
     CARD_DB.with(|cell| {
         let db = cell.borrow();

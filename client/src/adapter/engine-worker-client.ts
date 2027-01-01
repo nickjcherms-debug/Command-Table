@@ -843,6 +843,10 @@ export class EngineWorkerClient {
     return this.request<unknown>({ type: "deckTokens", deck });
   }
 
+  async deckReport(deck: BracketDeckRequest): Promise<unknown> {
+    return this.request<unknown>({ type: "deckReport", deck });
+  }
+
   async playAiPodGame(request: AiPodGameRequest): Promise<unknown> {
     return this.request<unknown>({ type: "playAiPodGame", request });
   }

@@ -270,7 +270,9 @@
     "unstarDeck": "取消收藏 {{name}}",
     "record": "{{wins}}胜{{losses}}负",
     "recordWithDraws": "{{wins}}胜{{losses}}负{{draws}}平",
-    "recordTitle": "此套牌战绩：{{wins}}胜 {{losses}}负 {{draws}}平（胜率 {{rate}}%）"
+    "recordTitle": "此套牌战绩：{{wins}}胜 {{losses}}负 {{draws}}平（胜率 {{rate}}%）",
+    "analyze": "分析",
+    "analyzeDeck": "分析{{name}}"
   },
   "myDecks": {
     "headingManage": "我的套牌",
@@ -351,7 +353,20 @@
     "deletePicked": "删除所选",
     "deletePickedConfirm_one": "删除 {{count}} 个卡组？再点一次",
     "deletePickedConfirm_other": "删除 {{count}} 个卡组？再点一次",
-    "cancelPicking": "取消"
+    "cancelPicking": "取消",
+    "sortWinRate": "胜率",
+    "sortGames": "对局数",
+    "stats": {
+      "label": "套牌统计",
+      "none": "用已保存的套牌打完一局后，此处会显示胜率。",
+      "winRate": "胜率",
+      "games": "完成对局",
+      "decksPlayed": "使用过的套牌：{{value}}/{{total}}",
+      "mostPlayed": "最常使用",
+      "gameCount": "对局：{{value}}",
+      "best": "最高胜率",
+      "bestNeeds": "需用同一套牌完成{{value}}局"
+    }
   },
   "subscriptions": {
     "emptyTitle": "没有订阅源",

@@ -3,13 +3,16 @@ import { useTranslation } from "react-i18next";
 
 import type { GameFormat } from "../adapter/types";
 import { getSharedAdapter } from "../adapter/wasm-adapter";
+import { recordDeckLabGame } from "../constants/storage";
 import { FORMAT_REGISTRY } from "../data/formatRegistry";
 import { buildLocalAiDeckList } from "../providers/GameProvider";
 import { evaluateDeckCompatibility, type DeckCompatibilityResult } from "../services/deckCompatibility";
 import { expandParsedDeck, type ParsedDeck } from "../services/deckParser";
+import { deckVersion } from "../services/deckStats";
 import { DEFAULT_PILE_SOURCE } from "../services/pileSource";
+import { withSavedDeckLibraryOrSkip } from "../services/savedDeckTransaction";
 import { AI_DECK_RANDOM } from "../stores/preferencesStore";
-import type { CommanderBracket, ComboDeclaration } from "../types/bracket";
+import type { BracketDeckRequest, CommanderBracket, ComboDeclaration } from "../types/bracket";
 import type { ColorSources, DeckToken, Goldfish, PodBatchGame } from "../types/deckLab";
 import { UNDECLARED_COMBO } from "../types/bracket";
 
@@ -32,6 +35,19 @@ export function useDeckSupport(deck: ParsedDeck, format: GameFormat | undefined)
   return { support, failed };
 }
 
+/** One saved deck as the engine's whole-deck readings take it. */
+export function deckReadingRequest(deck: ParsedDeck, commanders: string[]): BracketDeckRequest {
+  const expanded = expandParsedDeck(deck);
+  return {
+    commander: commanders,
+    main_deck: expanded.main_deck,
+    sideboard: expanded.sideboard,
+    companion: expanded.companion,
+    signature_spell: expanded.signature_spell,
+    combo_declaration: UNDECLARED_COMBO,
+  };
+}
+
 /** Engine colour sources, goldfish odds and tokens for one saved deck. */
 export function useDeckLabReadings(deck: ParsedDeck, commanders: string[]) {
   const [colorSources, setColorSources] = useState<ColorSources | null>(null);
@@ -39,15 +55,7 @@ export function useDeckLabReadings(deck: ParsedDeck, commanders: string[]) {
   const [tokens, setTokens] = useState<DeckToken[] | null>(null);
   useEffect(() => {
     let live = true;
-    const expanded = expandParsedDeck(deck);
-    const request = {
-      commander: commanders,
-      main_deck: expanded.main_deck,
-      sideboard: expanded.sideboard,
-      companion: expanded.companion,
-      signature_spell: expanded.signature_spell,
-      combo_declaration: UNDECLARED_COMBO,
-    };
+    const request = deckReadingRequest(deck, commanders);
     const adapter = getSharedAdapter();
     // A failed reading leaves its panel on "not available"; the rest of the page still works.
     adapter.deckColorSources(request).then((r) => live && setColorSources(r), () => {});
@@ -82,9 +90,10 @@ const EMPTY_BATCH: PodBatch = { decks: null, games: [] };
  * this deck, the other seats are AI decks picked the way a normal AI game picks
  * them. The opponents are picked once and kept, so every game on the page was
  * played under the same conditions; `reset` drops them together with the games.
- * Each game blocks the worker, so the batch runs only on request.
+ * Each game blocks the worker, so the batch runs only on request, and its result
+ * is kept with the saved deck `name`.
  */
-export function usePodBatch(deck: ParsedDeck, bracket: CommanderBracket | null, combo: ComboDeclaration) {
+export function usePodBatch(name: string, deck: ParsedDeck, bracket: CommanderBracket | null, combo: ComboDeclaration) {
   const { t } = useTranslation(["game", "multiplayer"]);
   const [batch, setBatch] = useState<PodBatch>(EMPTY_BATCH);
   const [state, setState] = useState<PodBatchState>("idle");
@@ -134,6 +143,10 @@ export function usePodBatch(deck: ParsedDeck, bracket: CommanderBracket | null, 
           });
           // No card database: nothing was played, and trying again can't help.
           if (!game) throw new Error("card database unavailable");
+          const withheld = game.unsupported_cards.length > 0;
+          const result = { counted: !withheld && game.winner !== null, won: game.winner === 0, withheld };
+          // Best effort: a library another tab holds skips the save, never the batch.
+          await withSavedDeckLibraryOrSkip((txn) => recordDeckLabGame(txn, name, deckVersion(deck), result), "run-unguarded").catch(() => {});
           setBatch((current) => ({ ...current, games: [...current.games, { ...game, seed }] }));
           setRemaining(count - i - 1);
           setMsPerGame((performance.now() - started) / (i + 1));
@@ -143,7 +156,7 @@ export function usePodBatch(deck: ParsedDeck, bracket: CommanderBracket | null, 
         setState("error");
       }
     },
-    [t, deck, bracket, combo, batch.decks],
+    [t, name, deck, bracket, combo, batch.decks],
   );
 
   const stop = useCallback(() => {

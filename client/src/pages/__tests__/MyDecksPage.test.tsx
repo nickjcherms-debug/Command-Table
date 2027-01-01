@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 
-import { STORAGE_KEY_PREFIX } from "../../constants/storage";
+import { DECK_METADATA_KEY, STORAGE_KEY_PREFIX } from "../../constants/storage";
 import { MyDecksPage } from "../MyDecksPage";
 
 vi.mock("../../components/menu/MenuParticles", () => ({
@@ -71,5 +71,27 @@ describe("MyDecksPage", () => {
     expect(screen.getByTestId("location").textContent).toBe(
       "/deck-builder?deck=Test%20Deck&returnTo=%2Fmy-decks",
     );
+  });
+
+  it("shows deck statistics, sorts by win rate and opens the analysis", async () => {
+    for (const name of ["Alpha", "Beta"]) localStorage.setItem(STORAGE_KEY_PREFIX + name, JSON.stringify({ main: [{ name: "Island", count: 60 }], sideboard: [] }));
+    localStorage.setItem(DECK_METADATA_KEY, JSON.stringify({
+      Alpha: { addedAt: 1, record: { wins: 1, losses: 4, draws: 0 } },
+      Beta: { addedAt: 1, record: { wins: 4, losses: 1, draws: 0 } },
+    }));
+    renderMyDecksPage();
+    const stats = await screen.findByLabelText("Your deck statistics");
+    expect(stats.textContent).toContain("50%");
+    expect(stats.textContent).toContain("Beta");
+
+    fireEvent.click(screen.getByRole("button", { name: /^Name/ }));
+    fireEvent.click(await screen.findByText("Win rate", { selector: "[role=dialog] *, [role=menu] *, [role=listbox] *, button *, button" }));
+    const order = screen.getAllByRole("button", { name: /^Analyze / }).map((button) => button.getAttribute("aria-label"));
+    expect(order.slice(0, 3)).toEqual(["Analyze Beta", "Analyze Alpha", "Analyze Test Deck"]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Analyze Beta" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog.textContent).toContain("80%");
+    expect(screen.getByTestId("location").textContent).toBe("/my-decks");
   });
 });

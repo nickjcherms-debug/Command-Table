@@ -635,5 +635,90 @@
     },
     "clearRecent": "Cancella tutto",
     "removeNamed": "Rimuovi {{name}}"
+  },
+  "report": {
+    "title": "Analizza il mio mazzo",
+    "heading": "Punti di forza e lacune",
+    "strengths": "Cosa fa bene",
+    "gaps": "Dove è carente",
+    "doesWell": "Va bene: {{areas}}.",
+    "lacks": "Da migliorare: {{areas}}.",
+    "onTrack": "Nella norma: {{areas}}.",
+    "noStrengths": "Ancora niente di particolare.",
+    "noGaps": "Nessuna lacuna evidente rispetto alle linee guida comuni.",
+    "showCards": "Mostra le carte contate",
+    "openLab": "Apri il Laboratorio completo",
+    "loading": "Lettura del mazzo…",
+    "needsCommander": "Punti di forza e lacune si basano sulle linee guida di Commander. Aggiungi un comandante per vederli.",
+    "note": "Basato sul testo delle carte e su linee guida comuni, non su regole. Un mazzo con un suo piano può ignorarle e le carte che il motore non sa leggere non vengono contate.",
+    "aboveShare": "Vince più della sua giusta quota di partite IA.",
+    "belowShare": "Vince meno della sua giusta quota di partite IA.",
+    "area": {
+      "lands": "Terre",
+      "ramp": "Accelerazione di mana",
+      "card_draw": "Pesca",
+      "interaction": "Risposte",
+      "sweepers": "Rimozioni globali",
+      "curve": "Curva di mana",
+      "commander_timing": "Comandante in tempo",
+      "color_balance": "Equilibrio dei colori"
+    },
+    "finding": {
+      "lands": {
+        "strength": "Terre: {{value}}. Adatte a questa curva ({{low}}–{{high}}).",
+        "too_low": "Terre: {{value}}. Con questa curva punta a {{low}}–{{high}}.",
+        "too_high": "Terre: {{value}}. Per questa curva bastano {{low}}–{{high}}, liberando spazio per le magie."
+      },
+      "ramp": {
+        "strength": "Carte che accelerano il mana: {{value}} (guida {{low}}–{{high}}).",
+        "too_low": "Carte che accelerano il mana: {{value}}. Punta a {{low}}–{{high}}."
+      },
+      "card_draw": {
+        "strength": "Carte che ne procurano altre: {{value}} (guida {{low}}–{{high}}).",
+        "too_low": "Carte che ne procurano altre: {{value}}. Punta a {{low}}–{{high}} per non restare senza."
+      },
+      "interaction": {
+        "strength": "Controincantesimi e rimozioni mirate: {{value}} (guida {{low}}–{{high}}).",
+        "too_low": "Controincantesimi e rimozioni mirate: {{value}}. Punta a {{low}}–{{high}} per fermare le minacce."
+      },
+      "sweepers": {
+        "strength": "Rimozioni globali: {{value}} (guida {{low}}–{{high}}).",
+        "too_low": "Rimozioni globali: {{value}}. Punta a {{low}}–{{high}} per recuperare quando sei in svantaggio."
+      },
+      "curve": {
+        "strength": "Valore di mana medio {{value}}: abbastanza basso per agire presto.",
+        "too_high": "Valore di mana medio {{value}}. Oltre {{high}} i primi turni sono spesso vuoti."
+      },
+      "commander_timing": {
+        "strength": "Il comandante è di solito lanciabile al turno {{value}}, in tempo o prima.",
+        "too_high": "Il comandante è di solito lanciabile al turno {{value}}. Più terre o accelerazione lo avvicinerebbero al turno {{low}}.",
+        "never": "Nella maggior parte delle prove il comandante non è lanciabile nei primi otto turni. Aggiungi terre o accelerazione."
+      },
+      "color_balance": {
+        "strength": "Le tue fonti di mana corrispondono ai colori richiesti dalle carte.",
+        "too_low": "{{color}}: {{value}}% delle fonti di mana, ma {{high}}% dei simboli di colore nei costi."
+      }
+    }
+  },
+  "results": {
+    "title": "Risultati con questo mazzo",
+    "all": "Vittorie, tutte le partite",
+    "ai": "Contro l'IA",
+    "people": "Contro persone",
+    "tally": "{{wins}} vinte · {{losses}} perse · {{draws}} pari",
+    "none": "Ancora nessuna partita finita con questo mazzo. Finiscine una e verrà contata qui.",
+    "recent": "Ultime partite",
+    "win": "Vinta",
+    "loss": "Persa",
+    "draw": "Pari",
+    "short": {
+      "win": "V",
+      "loss": "S",
+      "draw": "P"
+    },
+    "lab": "Partite solo IA nel Laboratorio: {{wins}} su {{games}} vinte, percentuale probabile dal {{low}} al {{high}}. Una quota equa è il 25%.",
+    "labNone": "Ancora nessuna partita solo IA. Avviane alcune nel Laboratorio per stimare la percentuale di vittoria.",
+    "labTooFew": "Le partite IA finora non danno una percentuale: nessuna è valida o troppe sono state escluse.",
+    "labOutdated": "Il mazzo è cambiato dalle sue partite IA. Avviane di nuove nel Laboratorio."
   }
 }

@@ -635,5 +635,90 @@
     },
     "clearRecent": "Borrar todo",
     "removeNamed": "Quitar {{name}}"
+  },
+  "report": {
+    "title": "Analizar mi mazo",
+    "heading": "Puntos fuertes y carencias",
+    "strengths": "Lo que hace bien",
+    "gaps": "Dónde flojea",
+    "doesWell": "Hace bien: {{areas}}.",
+    "lacks": "Por mejorar: {{areas}}.",
+    "onTrack": "Dentro de lo habitual: {{areas}}.",
+    "noStrengths": "Todavía no destaca nada.",
+    "noGaps": "Sin carencias claras frente a las guías habituales.",
+    "showCards": "Ver las cartas contadas",
+    "openLab": "Abrir el Laboratorio completo",
+    "loading": "Leyendo el mazo…",
+    "needsCommander": "Los puntos fuertes y carencias se miden con guías de Commander. Añade un comandante para verlos.",
+    "note": "Se basa en el texto de las cartas y en guías comunes de construcción, no en reglas. Un mazo con su propio plan puede ignorarlas, y las cartas que el motor no puede leer no se cuentan.",
+    "aboveShare": "Gana más de lo que le corresponde en las partidas de IA.",
+    "belowShare": "Gana menos de lo que le corresponde en las partidas de IA.",
+    "area": {
+      "lands": "Tierras",
+      "ramp": "Aceleración de maná",
+      "card_draw": "Robo de cartas",
+      "interaction": "Respuestas",
+      "sweepers": "Limpiamesas",
+      "curve": "Curva de maná",
+      "commander_timing": "Comandante a tiempo",
+      "color_balance": "Equilibrio de colores"
+    },
+    "finding": {
+      "lands": {
+        "strength": "Tierras: {{value}}. Encaja con esta curva ({{low}}–{{high}}).",
+        "too_low": "Tierras: {{value}}. Con esta curva, apunta a {{low}}–{{high}}.",
+        "too_high": "Tierras: {{value}}. Con esta curva bastan {{low}}–{{high}}, y quedan huecos para hechizos."
+      },
+      "ramp": {
+        "strength": "Cartas que aceleran tu maná: {{value}} (guía {{low}}–{{high}}).",
+        "too_low": "Cartas que aceleran tu maná: {{value}}. Apunta a {{low}}–{{high}}."
+      },
+      "card_draw": {
+        "strength": "Cartas que te dan más cartas: {{value}} (guía {{low}}–{{high}}).",
+        "too_low": "Cartas que te dan más cartas: {{value}}. Apunta a {{low}}–{{high}} para no quedarte sin mano."
+      },
+      "interaction": {
+        "strength": "Contrahechizos y remoción puntual: {{value}} (guía {{low}}–{{high}}).",
+        "too_low": "Contrahechizos y remoción puntual: {{value}}. Apunta a {{low}}–{{high}} para frenar las amenazas."
+      },
+      "sweepers": {
+        "strength": "Limpiamesas: {{value}} (guía {{low}}–{{high}}).",
+        "too_low": "Limpiamesas: {{value}}. Apunta a {{low}}–{{high}} para remontar cuando vayas por detrás."
+      },
+      "curve": {
+        "strength": "Valor de maná medio {{value}}: lo bastante barato para actuar pronto.",
+        "too_high": "Valor de maná medio {{value}}. Por encima de {{high}}, los primeros turnos suelen quedar vacíos."
+      },
+      "commander_timing": {
+        "strength": "Tu comandante suele poder lanzarse en el turno {{value}}, a tiempo o antes.",
+        "too_high": "Tu comandante suele poder lanzarse en el turno {{value}}. Más tierras o aceleración lo acercarían al turno {{low}}.",
+        "never": "En la mayoría de las pruebas no puedes lanzar tu comandante en los primeros ocho turnos. Añade tierras o aceleración."
+      },
+      "color_balance": {
+        "strength": "Tus fuentes de maná encajan con los colores que piden tus cartas.",
+        "too_low": "{{color}}: {{value}} % de tus fuentes de maná, pero {{high}} % de los símbolos de color en tus costes."
+      }
+    }
+  },
+  "results": {
+    "title": "Resultados con este mazo",
+    "all": "Victorias, todas las partidas",
+    "ai": "Contra la IA",
+    "people": "Contra personas",
+    "tally": "{{wins}} ganadas · {{losses}} perdidas · {{draws}} empatadas",
+    "none": "Aún no hay partidas terminadas con este mazo. Termina una y se contará aquí.",
+    "recent": "Últimas partidas",
+    "win": "Ganada",
+    "loss": "Perdida",
+    "draw": "Empate",
+    "short": {
+      "win": "V",
+      "loss": "D",
+      "draw": "E"
+    },
+    "lab": "Partidas solo de IA en el Laboratorio: {{wins}} de {{games}} ganadas, tasa probable del {{low}} al {{high}}. Lo equitativo es 25 %.",
+    "labNone": "Aún no hay partidas solo de IA. Juega algunas en el Laboratorio para estimar la tasa de victorias.",
+    "labTooFew": "Las partidas de IA hasta ahora no dan una tasa: ninguna contó o se descartaron demasiadas.",
+    "labOutdated": "El mazo ha cambiado desde sus partidas de IA. Juega otras en el Laboratorio."
   }
 }

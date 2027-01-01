@@ -635,5 +635,90 @@
     },
     "clearRecent": "すべて消去",
     "removeNamed": "{{name}}を削除"
+  },
+  "report": {
+    "title": "デッキを分析",
+    "heading": "長所と弱点",
+    "strengths": "得意なこと",
+    "gaps": "足りないところ",
+    "doesWell": "得意：{{areas}}。",
+    "lacks": "要改善：{{areas}}。",
+    "onTrack": "標準的な範囲：{{areas}}。",
+    "noStrengths": "まだ際立った長所はありません。",
+    "noGaps": "一般的な目安と比べて明らかな弱点はありません。",
+    "showCards": "数えたカードを表示",
+    "openLab": "デッキラボを開く",
+    "loading": "デッキを読み込み中…",
+    "needsCommander": "長所と弱点は統率者戦の目安で判定します。統率者を追加してください。",
+    "note": "カードのテキストと一般的な構築の目安に基づくもので、ルールではありません。独自のプランを持つデッキは従わなくても構いません。エンジンが読めないカードは数えません。",
+    "aboveShare": "AI同士の対戦で平均以上に勝っています。",
+    "belowShare": "AI同士の対戦で平均を下回っています。",
+    "area": {
+      "lands": "土地",
+      "ramp": "マナ加速",
+      "card_draw": "ドロー",
+      "interaction": "妨害と除去",
+      "sweepers": "全体除去",
+      "curve": "マナカーブ",
+      "commander_timing": "統率者を出す速さ",
+      "color_balance": "色のバランス"
+    },
+    "finding": {
+      "lands": {
+        "strength": "土地は{{value}}枚。このカーブに合っています（{{low}}～{{high}}）。",
+        "too_low": "土地は{{value}}枚。このカーブなら{{low}}～{{high}}枚が目安です。",
+        "too_high": "土地は{{value}}枚。このカーブなら{{low}}～{{high}}枚で足り、呪文の枠が空きます。"
+      },
+      "ramp": {
+        "strength": "マナを加速するカード：{{value}}枚（目安{{low}}～{{high}}）。",
+        "too_low": "マナを加速するカード：{{value}}枚。{{low}}～{{high}}枚が目安です。"
+      },
+      "card_draw": {
+        "strength": "手札を増やすカード：{{value}}枚（目安{{low}}～{{high}}）。",
+        "too_low": "手札を増やすカード：{{value}}枚。息切れしないよう{{low}}～{{high}}枚が目安です。"
+      },
+      "interaction": {
+        "strength": "打ち消しと単体除去：{{value}}枚（目安{{low}}～{{high}}）。",
+        "too_low": "打ち消しと単体除去：{{value}}枚。脅威に対処するには{{low}}～{{high}}枚が目安です。"
+      },
+      "sweepers": {
+        "strength": "全体除去：{{value}}枚（目安{{low}}～{{high}}）。",
+        "too_low": "全体除去：{{value}}枚。劣勢から巻き返すには{{low}}～{{high}}枚が目安です。"
+      },
+      "curve": {
+        "strength": "平均マナ総量{{value}}。序盤から動ける軽さです。",
+        "too_high": "平均マナ総量{{value}}。{{high}}を超えると序盤に動けないことが多くなります。"
+      },
+      "commander_timing": {
+        "strength": "統率者は通常{{value}}ターン目に唱えられ、遅れはありません。",
+        "too_high": "統率者は通常{{value}}ターン目に唱えられます。土地やマナ加速を増やすと{{low}}ターン目に近づきます。",
+        "never": "試行の大半で、最初の8ターン以内に統率者を唱えられません。土地かマナ加速を増やしましょう。"
+      },
+      "color_balance": {
+        "strength": "マナ源はカードが求める色と釣り合っています。",
+        "too_low": "{{color}}：マナ源の{{value}}%ですが、コストの色マナ・シンボルでは{{high}}%です。"
+      }
+    }
+  },
+  "results": {
+    "title": "このデッキの戦績",
+    "all": "勝率（全対戦）",
+    "ai": "対AI",
+    "people": "対人",
+    "tally": "{{wins}}勝 · {{losses}}敗 · {{draws}}分",
+    "none": "このデッキで終了した対戦はまだありません。最後まで遊ぶとここに記録されます。",
+    "recent": "最近の対戦",
+    "win": "勝ち",
+    "loss": "負け",
+    "draw": "引き分け",
+    "short": {
+      "win": "勝",
+      "loss": "負",
+      "draw": "分"
+    },
+    "lab": "デッキラボのAI同士の対戦：{{games}}戦中{{wins}}勝、推定勝率は{{low}}～{{high}}。均等なら25%です。",
+    "labNone": "AI同士の対戦はまだありません。デッキラボで実行すると推定勝率が分かります。",
+    "labTooFew": "これまでのAI対戦では勝率を出せません。有効な対戦がないか、除外が多すぎます。",
+    "labOutdated": "AI対戦の後にデッキが変更されました。デッキラボで再度実行してください。"
   }
 }

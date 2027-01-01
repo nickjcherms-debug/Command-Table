@@ -270,7 +270,9 @@
     "unstarDeck": "Quitar destacado de {{name}}",
     "record": "{{wins}}V–{{losses}}D",
     "recordWithDraws": "{{wins}}V–{{losses}}D–{{draws}}E",
-    "recordTitle": "Historial con este mazo: {{wins}} victorias, {{losses}} derrotas, {{draws}} empates ({{rate}} % de victorias)"
+    "recordTitle": "Historial con este mazo: {{wins}} victorias, {{losses}} derrotas, {{draws}} empates ({{rate}} % de victorias)",
+    "analyze": "Analizar",
+    "analyzeDeck": "Analizar {{name}}"
   },
   "myDecks": {
     "headingManage": "Mis mazos",
@@ -351,7 +353,20 @@
     "deletePicked": "Borrar selección",
     "deletePickedConfirm_one": "¿Borrar {{count}} mazo? Pulsa otra vez",
     "deletePickedConfirm_other": "¿Borrar {{count}} mazos? Pulsa otra vez",
-    "cancelPicking": "Cancelar"
+    "cancelPicking": "Cancelar",
+    "sortWinRate": "Tasa de victorias",
+    "sortGames": "Partidas jugadas",
+    "stats": {
+      "label": "Estadísticas de tus mazos",
+      "none": "Termina una partida con un mazo guardado para ver aquí las tasas de victorias.",
+      "winRate": "Tasa de victorias",
+      "games": "Partidas terminadas",
+      "decksPlayed": "Mazos jugados: {{value}} de {{total}}",
+      "mostPlayed": "Más jugado",
+      "gameCount": "Partidas: {{value}}",
+      "best": "Mejor tasa de victorias",
+      "bestNeeds": "Hacen falta {{value}} partidas con un mazo"
+    }
   },
   "subscriptions": {
     "emptyTitle": "Sin suscripciones a feeds",

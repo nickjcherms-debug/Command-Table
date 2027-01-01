@@ -270,7 +270,9 @@
     "unstarDeck": "Rimuovi {{name}} dai preferiti",
     "record": "{{wins}}V–{{losses}}S",
     "recordWithDraws": "{{wins}}V–{{losses}}S–{{draws}}P",
-    "recordTitle": "Record con questo mazzo: {{wins}} vittorie, {{losses}} sconfitte, {{draws}} pareggi ({{rate}}% di vittorie)"
+    "recordTitle": "Record con questo mazzo: {{wins}} vittorie, {{losses}} sconfitte, {{draws}} pareggi ({{rate}}% di vittorie)",
+    "analyze": "Analizza",
+    "analyzeDeck": "Analizza {{name}}"
   },
   "myDecks": {
     "headingManage": "I miei mazzi",
@@ -351,7 +353,20 @@
     "deletePicked": "Elimina selezionati",
     "deletePickedConfirm_one": "Eliminare {{count}} mazzo? Clicca di nuovo",
     "deletePickedConfirm_other": "Eliminare {{count}} mazzi? Clicca di nuovo",
-    "cancelPicking": "Annulla"
+    "cancelPicking": "Annulla",
+    "sortWinRate": "Percentuale di vittoria",
+    "sortGames": "Partite giocate",
+    "stats": {
+      "label": "Statistiche dei tuoi mazzi",
+      "none": "Finisci una partita con un mazzo salvato per vedere qui le percentuali di vittoria.",
+      "winRate": "Percentuale di vittoria",
+      "games": "Partite finite",
+      "decksPlayed": "Mazzi giocati: {{value}} su {{total}}",
+      "mostPlayed": "Più giocato",
+      "gameCount": "Partite: {{value}}",
+      "best": "Miglior percentuale",
+      "bestNeeds": "Servono {{value}} partite con un mazzo"
+    }
   },
   "subscriptions": {
     "emptyTitle": "Nessuna iscrizione ai feed",

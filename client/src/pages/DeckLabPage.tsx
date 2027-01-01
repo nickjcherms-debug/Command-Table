@@ -5,16 +5,19 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import type { GameFormat } from "../adapter/types";
 import { CardImage } from "../components/card/CardImage";
 import { CardSupportPanel, ColorSourcesPanel, GoldfishPanel, TokensPanel, WinRatePanel } from "../components/deck-lab/DeckLabPanels";
+import { DeckReportPanel } from "../components/deck-lab/DeckReportPanel";
+import { DeckResults } from "../components/deck-lab/DeckResults";
 import { BracketAuditPanel } from "../components/deck-builder/BracketAuditPanel";
 import { classifyByType, TYPE_GROUP_ORDER, type TypeGroup } from "../components/deck-builder/deckGrouping";
 import { DeckSignalsPanel } from "../components/deck-builder/DeckSignalsPanel";
 import { ManaCurve } from "../components/deck-builder/ManaCurve";
-import { loadSavedDeck, loadSavedDeckBracket, loadSavedDeckComboDeclaration, loadSavedDeckFormat } from "../constants/storage";
+import { getDeckMeta, loadSavedDeck, loadSavedDeckBracket, loadSavedDeckComboDeclaration, loadSavedDeckFormat } from "../constants/storage";
 import { useBracketEstimate } from "../hooks/useBracketEstimate";
 import { useDeckCardData } from "../hooks/useDeckCardData";
 import { useDeckLabReadings, useDeckSupport, usePodBatch } from "../hooks/useDeckLab";
 import { useDeckSignals } from "../hooks/useDeckSignals";
 import { commanderNames } from "../services/deckParser";
+import { currentLabRecord } from "../services/deckStats";
 import { drawHand, landCountOdds } from "../services/deckLab/sampleHand";
 import { BRACKET_TIER_BY_NUMERIC, isCommanderFamilyFormat } from "../types/bracket";
 
@@ -50,7 +53,7 @@ function DeckLab({ name, deck, onOpenBuilder }: { name: string; deck: NonNullabl
   const comboDeclaration = useMemo(() => loadSavedDeckComboDeclaration(name), [name]);
   const { colorSources, goldfish, tokens } = useDeckLabReadings(deck, commanders);
   const { support, failed: supportFailed } = useDeckSupport(deck, format);
-  const pods = usePodBatch(deck, manualBracket, comboDeclaration);
+  const pods = usePodBatch(name, deck, manualBracket, comboDeclaration);
 
   const { cardDataCache } = useDeckCardData([...commanders, ...deck.main.map((entry) => entry.name)]);
   const { signals, outcome: signalsOutcome } = useDeckSignals({ deck, commanders, format });
@@ -78,6 +81,9 @@ function DeckLab({ name, deck, onOpenBuilder }: { name: string; deck: NonNullabl
   // Math.random is fine for a preview nobody needs to replay.
   const [hand, setHand] = useState(() => drawHand(deck.main, Math.random));
   const odds = landCountOdds(librarySize, lands);
+
+  const meta = getDeckMeta(name);
+  const lab = currentLabRecord(meta, deck);
 
   const commanderEligible = isCommanderFamilyFormat(format);
   const emptyReason = !commanderEligible
@@ -118,6 +124,16 @@ function DeckLab({ name, deck, onOpenBuilder }: { name: string; deck: NonNullabl
             </li>
           ))}
         </ul>
+
+        <section aria-labelledby="lab-report" className={panel}>
+          <h2 id="lab-report" className={heading}>{t("report.title")}</h2>
+          <DeckReportPanel deck={deck} commanders={commanders} lab={lab} />
+        </section>
+
+        <section aria-labelledby="lab-results" className={panel}>
+          <h2 id="lab-results" className={heading}>{t("results.title")}</h2>
+          <DeckResults record={meta?.record} lab={lab} labOutdated={!!meta?.lab && !lab} />
+        </section>
 
         <div className="grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
           <section aria-labelledby="lab-hand" className={panel}>

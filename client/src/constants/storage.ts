@@ -193,21 +193,55 @@ export interface DeckMeta {
    *  `GameOver` winner. Lives in deck metadata so it is backed up and synced
    *  with the account alongside the deck. */
   record?: DeckRecord;
+  /** Deck Lab's AI-only games with this deck. Never mixed into `record`. */
+  lab?: DeckLabRecord;
   /** Set on a deck the random generator rolled, until the player chooses to
    *  keep it; an unkept rolled deck is offered for discard after its match. */
   rolled?: true;
 }
 
-/** Win/loss tally for one deck. Games abandoned before `GameOver` are not counted. */
-export interface DeckRecord {
+export interface ResultTally {
   wins: number;
   losses: number;
   draws: number;
+}
+
+/** AI-only games Deck Lab played with one version of the deck. */
+export interface DeckLabRecord {
+  /** `deckVersion` of the list that played them; an edited deck starts over. */
+  version: string;
+  /** Every game, including those left out of `counted`. */
+  played: number;
+  /** Games with a winner that reached no unsupported card. */
+  counted: number;
+  /** Counted games the deck won. */
+  wins: number;
+  /** Games left out because a card reached an effect the engine can't perform. */
+  withheld: number;
+  lastPlayedAt: number;
+}
+
+/** Win/loss tally for one deck. Games abandoned before `GameOver` are not counted. */
+export interface DeckRecord extends ResultTally {
   /** When the last result was recorded (epoch ms). */
   lastResultAt?: number;
+  /** The same games by opponent. Absent for games recorded before the split existed. */
+  ai?: ResultTally;
+  people?: ResultTally;
+  /** The latest outcomes, oldest first. */
+  recent?: DeckGameOutcome[];
 }
 
 export type DeckGameOutcome = "win" | "loss" | "draw";
+
+const RECENT_RESULTS = 10;
+const NO_RESULTS: ResultTally = { wins: 0, losses: 0, draws: 0 };
+
+const withOutcome = (tally: ResultTally, outcome: DeckGameOutcome): ResultTally => ({
+  wins: tally.wins + (outcome === "win" ? 1 : 0),
+  losses: tally.losses + (outcome === "loss" ? 1 : 0),
+  draws: tally.draws + (outcome === "draw" ? 1 : 0),
+});
 
 /** A user-created folder for organizing saved decks. Folders are flat
  * (single-level); a deck belongs to at most one via {@link DeckMeta.folderId}. */
@@ -289,16 +323,17 @@ export function setDeckSource(txn: SavedDeckTxn, deckName: string, sourceUrl: st
 }
 
 /** Add one finished game's outcome to a deck's record. */
-export function recordDeckResult(txn: SavedDeckTxn, deckName: string, outcome: DeckGameOutcome, at: number = Date.now()): void {
+export function recordDeckResult(txn: SavedDeckTxn, deckName: string, outcome: DeckGameOutcome, at: number = Date.now(), against?: "ai" | "people"): void {
   // A deck deleted mid-game has nothing to credit.
   if (isRandomDeckSelection(deckName) || !listSavedDeckNames().includes(deckName)) return;
   const store = loadMetadataStore();
   const existing = store[deckName];
-  const prior = existing?.record ?? { wins: 0, losses: 0, draws: 0 };
+  const prior: DeckRecord = existing?.record ?? NO_RESULTS;
   const record: DeckRecord = {
-    wins: prior.wins + (outcome === "win" ? 1 : 0),
-    losses: prior.losses + (outcome === "loss" ? 1 : 0),
-    draws: prior.draws + (outcome === "draw" ? 1 : 0),
+    ...prior,
+    ...withOutcome(prior, outcome),
+    ...(against && { [against]: withOutcome(prior[against] ?? NO_RESULTS, outcome) }),
+    recent: [...(prior.recent ?? []), outcome].slice(-RECENT_RESULTS),
     lastResultAt: at,
   };
   store[deckName] = { ...existing, addedAt: existing?.addedAt ?? at, record };
@@ -438,6 +473,31 @@ export function moveSavedDeck(txn: SavedDeckTxn, oldName: string, newName: strin
   if (localStorage.getItem(ACTIVE_DECK_KEY) === oldName) {
     localStorage.setItem(ACTIVE_DECK_KEY, newName);
   }
+}
+
+/** Adds one Deck Lab AI-only game. Silent: nothing mounted beside the lab shows it, and a
+ *  library-changed event would rescan every deck between two games of a batch. */
+export function recordDeckLabGame(
+  txn: SavedDeckTxn,
+  deckName: string,
+  version: string,
+  game: { counted: boolean; won: boolean; withheld: boolean },
+  at: number = Date.now(),
+): void {
+  if (!listSavedDeckNames().includes(deckName)) return;
+  const store = loadMetadataStore();
+  const existing = store[deckName];
+  const prior = existing?.lab?.version === version ? existing.lab : { played: 0, counted: 0, wins: 0, withheld: 0 };
+  const lab: DeckLabRecord = {
+    version,
+    played: prior.played + 1,
+    counted: prior.counted + (game.counted ? 1 : 0),
+    wins: prior.wins + (game.counted && game.won ? 1 : 0),
+    withheld: prior.withheld + (game.withheld ? 1 : 0),
+    lastPlayedAt: at,
+  };
+  store[deckName] = { ...existing, addedAt: existing?.addedAt ?? at, lab };
+  saveMetadataStore(txn, store);
 }
 
 /** Mark a deck as rolled by the generator (`true`) or kept by the player (`false`). */
