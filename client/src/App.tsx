@@ -43,6 +43,7 @@ const DraftSpectatorPage = lazy(() =>
 );
 const ReplayPage = lazy(() => import("./pages/ReplayPage").then((m) => ({ default: m.ReplayPage })));
 const OpenDesktopPage = lazy(() => import("./pages/OpenDesktopPage").then((m) => ({ default: m.OpenDesktopPage })));
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })));
 const TournamentLandingPage = lazy(() => import("./pages/TournamentLandingPage").then((m) => ({ default: m.TournamentLandingPage })));
 const HubPage = lazy(() => import("./pages/HubPage").then((m) => ({ default: m.HubPage })));
 const DigimonPage = lazy(() => import("./games/digimon/DigimonPage").then((m) => ({ default: m.DigimonPage })));
@@ -180,6 +181,7 @@ function AppContent() {
             <Route path="/replay" element={<ReplayPage />} />
           </Route>
           <Route path="/open-desktop" element={<OpenDesktopPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
       </MemberGate>

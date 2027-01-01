@@ -21,11 +21,13 @@ export function TabBar() {
       className="fixed inset-x-0 bottom-0 z-50 flex items-stretch justify-around gap-0.5 border-t border-ember/30 bg-[rgba(22,15,34,0.97)] px-1.5 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] min-[820px]:hidden"
       aria-label={t("nav.label")}
     >
-      {/* Version/update chip, anchored just above the bar's real top edge
+      {/* Update chip, shown only while an update is under way so it never sits on
+          top of page content otherwise; Settings always has the version and any
+          updater issue. Anchored just above the bar's real top edge
           (`bottom-full`) — no magic viewport offset to keep in sync with the
           bar's height. Absolutely positioned so it stays out of the nav's flex
-          flow. */}
-      <BuildBadge inline className="absolute bottom-full left-2 mb-2" />
+          flow; `tab-bar-chip` lifts the setup page's pinned bar (index.css). */}
+      <BuildBadge inline onlyWhileUpdating className="tab-bar-chip absolute bottom-full left-2 mb-2" />
       {navItems.map(({ key, path, labelKey, themedShortKey, Icon }) => {
         const on = active === key;
         return (

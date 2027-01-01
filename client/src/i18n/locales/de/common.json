@@ -50,6 +50,12 @@
     "versionMismatchTooltip": "Versionskonflikt der nativen Engine — dieses Spiel läuft im Browser.",
     "notAttemptedTooltip": "Dieses Spiel läuft im Browser — die native Engine wurde dafür nicht verwendet."
   },
+  "notFound": {
+    "title": "Diese Seite gibt es nicht",
+    "body": "Der Link ist vielleicht veraltet oder falsch geschrieben. Deine Decks und Partien sind nicht betroffen.",
+    "home": "Alle Spiele ansehen",
+    "play": "Magic gegen die KI spielen"
+  },
   "buildBadge": {
     "downloading": "wird heruntergeladen… {{progress}}%",
     "checking": "wird geprüft…",

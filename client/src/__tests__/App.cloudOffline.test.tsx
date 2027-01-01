@@ -1,4 +1,4 @@
-import { act, render } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -55,7 +55,8 @@ vi.mock("../pages/MenuPage", () => ({ MenuPage: () => null }));
 // The hub is the lazy route at "/" (this test's URL). Left real, its dynamic
 // import can resolve after the environment is torn down on a busy CI worker,
 // and React's retry render then throws "window is not defined".
-vi.mock("../pages/HubPage", () => ({ HubPage: () => null }));
+vi.mock("../pages/HubPage", () => ({ HubPage: () => <h1>Hub</h1> }));
+vi.mock("../pages/NotFoundPage", () => ({ NotFoundPage: () => <h1>Not found</h1> }));
 
 import { App } from "../App";
 
@@ -157,5 +158,22 @@ describe("App cloud lifecycle", () => {
 
     expect(mocks.canonicalize).toHaveBeenCalledTimes(1);
     expect(mocks.calls.indexOf("migrate")).toBeLessThan(mocks.calls.indexOf("canonicalize"));
+  });
+});
+
+describe("App routes", () => {
+  beforeEach(cleanup);
+  afterEach(() => window.history.replaceState(null, "", "/"));
+
+  it("shows the not-found page for an address no route matches", async () => {
+    window.history.replaceState(null, "", "/no-such-page");
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "Not found" })).toBeInTheDocument();
+  });
+
+  it("leaves a known address to its own page", async () => {
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "Hub" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Not found" })).toBeNull();
   });
 });

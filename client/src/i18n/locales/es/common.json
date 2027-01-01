@@ -50,6 +50,12 @@
     "versionMismatchTooltip": "Versión del motor nativo incompatible: esta partida se ejecuta en el navegador.",
     "notAttemptedTooltip": "Esta partida se ejecuta en el navegador: no se usó el motor nativo."
   },
+  "notFound": {
+    "title": "Esta página no existe",
+    "body": "Puede que el enlace sea antiguo o esté mal escrito. Tus mazos y partidas no se ven afectados.",
+    "home": "Ver todos los juegos",
+    "play": "Jugar a Magic contra la IA"
+  },
   "buildBadge": {
     "downloading": "descargando… {{progress}}%",
     "checking": "comprobando…",

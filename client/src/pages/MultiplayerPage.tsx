@@ -31,6 +31,7 @@ import { menuButtonClass } from "../components/menu/buttonStyles";
 import { MyDecks } from "../components/menu/MyDecks";
 import {
   ACTIVE_DECK_KEY,
+  isRandomDeckSelection,
   loadActiveDeck,
   touchDeckPlayed,
 } from "../constants/storage";
@@ -368,7 +369,10 @@ function MultiplayerPageContent({
   const [liveCheck, setLiveCheck] = useState<LiveCheck>({ status: "idle" });
 
   useEffect(() => {
-    setActiveDeckName(localStorage.getItem(ACTIVE_DECK_KEY));
+    // "Random deck" is a solo-setup choice with no list behind it. Online play
+    // submits a real list, so here it means no deck is chosen yet.
+    const stored = localStorage.getItem(ACTIVE_DECK_KEY);
+    setActiveDeckName(isRandomDeckSelection(stored) ? null : stored);
   }, []);
 
   useEffect(() => {

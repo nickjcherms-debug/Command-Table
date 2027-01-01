@@ -50,6 +50,12 @@
     "versionMismatchTooltip": "Native engine version mismatch — this game is running in-browser.",
     "notAttemptedTooltip": "This game is running in-browser — the native engine wasn't used for it."
   },
+  "notFound": {
+    "title": "This page doesn't exist",
+    "body": "The link may be old or mistyped. Your decks and games aren't affected.",
+    "home": "See all games",
+    "play": "Play Magic vs AI"
+  },
   "buildBadge": {
     "downloading": "downloading… {{progress}}%",
     "checking": "checking…",

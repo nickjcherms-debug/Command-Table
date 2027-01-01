@@ -19,7 +19,7 @@ import type * as HostSetupModule from "../../components/lobby/HostSetup";
 import type * as AiDeckCatalog from "../../services/aiDeckCatalog";
 import type * as EngineRuntime from "../../services/engineRuntime";
 import type * as Storage from "../../constants/storage";
-import { STORAGE_KEY_PREFIX } from "../../constants/storage";
+import { RANDOM_DECK_SELECTION, STORAGE_KEY_PREFIX } from "../../constants/storage";
 import type { AiDeckCandidate } from "../../services/aiDeckCatalog";
 import { hostLinkSearch } from "../multiplayerPageState";
 import type * as ServiceWorker from "../../pwa/registerServiceWorker";
@@ -770,6 +770,16 @@ describe("MultiplayerPage host server", () => {
       ] },
     });
     expect(harness.navigate).toHaveBeenCalledExactlyOnceWith("/");
+  });
+
+  it.each([RANDOM_DECK_SELECTION, null])("asks for a deck before hosting when the saved choice is %s", async (stored) => {
+    if (stored) localStorage.setItem("active-deck", stored);
+    else localStorage.removeItem("active-deck");
+    renderPage("/multiplayer?view=host-setup");
+    await submitHostSetup(null);
+    expect(screen.getByRole("button", { name: "Select New Deck" })).toBeInTheDocument();
+    expect(startP2PHostingSession).not.toHaveBeenCalled();
+    expect(useMultiplayerStore.getState().toasts.get("generic")).toBeUndefined();
   });
 
   // V-U15g, leg (i)

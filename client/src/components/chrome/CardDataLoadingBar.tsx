@@ -39,9 +39,9 @@ export function CardDataLoadingBar() {
               transition={{ duration: 1.05, repeat: Infinity, ease: "easeInOut" }}
             />
           </div>
-          {/* Prominent labelled pill with a spinner. */}
+          {/* Prominent labelled pill with a spinner, below the top bar so it never covers the navigation. */}
           <div className="flex justify-center">
-            <span className="mt-3 inline-flex items-center gap-2.5 rounded-full border border-arcane/30 bg-black/75 px-4 py-2 text-xs font-semibold tracking-wide text-arcane-text shadow-[0_8px_30px_rgba(0,0,0,0.55)] backdrop-blur-md">
+            <span className="mt-[calc(env(safe-area-inset-top)+3.5rem)] min-[820px]:mt-[calc(var(--shell-top-bar)+0.25rem)] inline-flex items-center gap-2.5 rounded-full border border-arcane/30 bg-black/75 px-4 py-2 text-xs font-semibold tracking-wide text-arcane-text shadow-[0_8px_30px_rgba(0,0,0,0.55)] backdrop-blur-md">
               <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-arcane/30 border-t-arcane" />
               {t("home.preparingCards")}
             </span>
