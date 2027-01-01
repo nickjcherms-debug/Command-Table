@@ -62,7 +62,8 @@ describe("StationQueueBanner", () => {
     seedQueue(0);
     render(<StationQueueBanner />);
 
-    const region = screen.getByRole("status", { name: "Station queue" });
+    const region = screen.getByRole("region", { name: "Station queue" });
+    expect(screen.getByRole("status")).toContainElement(region);
     expect(within(region).getByText("Stationing The Eternity Elevator")).toBeInTheDocument();
     expect(within(region).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
       "Stoic Star-Captain",
@@ -99,6 +100,8 @@ describe("StationQueueBanner", () => {
     seedQueue(null);
     render(<StationQueueBanner />);
 
-    expect(screen.queryByRole("status", { name: "Station queue" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Station queue" })).not.toBeInTheDocument();
+    // The polite live region stays mounted so a queue's arrival is announced.
+    expect(screen.getByRole("status")).toHaveAttribute("aria-live", "polite");
   });
 });

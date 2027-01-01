@@ -30,16 +30,19 @@ export function StationQueueBanner() {
     ? objects?.[queue.spacecraft.object_id]?.name ?? t("stationQueue.unknownObject")
     : "";
 
+  // Placed below the PausedBanner (top-4) and the opponent's turn timer
+  // (top-16) so it never covers either. The live region stays mounted so
+  // the queue's arrival is announced, not only its later changes.
   return (
     <div
-      className={`pointer-events-none game-board-x fixed top-16 ${GAME_Z_LAYER.boardOverlay} flex justify-center`}
+      role="status"
+      aria-live="polite"
+      className={`pointer-events-none game-board-x fixed top-24 ${GAME_Z_LAYER.boardOverlay} flex justify-center`}
     >
       <AnimatePresence>
         {queue && (
           <motion.section
             key="station-queue"
-            role="status"
-            aria-live="polite"
             aria-label={t("stationQueue.region")}
             className="pointer-events-auto flex max-w-[min(36rem,calc(100%-2rem))] flex-wrap items-center gap-2 rounded-full bg-black/80 px-4 py-1.5 text-xs font-semibold text-cyan-100 ring-1 ring-cyan-300/30 backdrop-blur"
             initial={{ opacity: 0, y: -16 }}

@@ -799,6 +799,46 @@ describe("GroupedPermanentDisplay collapsed creature groups", () => {
     });
   });
 
+  it("keeps a group's earlier Station picks ahead of creatures picked since when its stepper grows or shrinks", () => {
+    const waitingFor: WaitingFor = {
+      type: "StationTarget",
+      data: {
+        player: 0,
+        spacecraft_id: 42,
+        eligible_creatures: [1, 2, 3, 4, 5, 6],
+        contributions: [1, 1, 1, 1, 1, 2],
+        max_selected: 6,
+      },
+    };
+    const base = makeState(waitingFor);
+    // A creature outside the collapsed Saproling pile.
+    const gameState: GameState = {
+      ...base,
+      objects: { ...base.objects, 6: { ...makeObject(6), name: "Grizzly Bears", card_id: 101 } },
+      battlefield: [...base.battlefield, 6],
+    };
+    useGameStore.setState({ gameState, waitingFor });
+    useUiStore.setState({ boardChoicePickMode: "multi" });
+    renderGroup({ boardChoiceObjectIds: new Set([1, 2, 3, 4, 5, 6]) });
+
+    fireEvent.click(screen.getByRole("button", { name: "Choose Saproling token" }));
+    fireEvent.click(screen.getByRole("button", { name: "+1" }));
+    // A single creature outside the pile is picked next.
+    act(() => useUiStore.getState().toggleSelectedCard(6));
+    fireEvent.click(screen.getByRole("button", { name: "+1" }));
+
+    expect(useUiStore.getState().selectedCardIds).toEqual([1, 6, 2]);
+
+    fireEvent.click(screen.getByRole("button", { name: "-1" }));
+    expect(useUiStore.getState().selectedCardIds).toEqual([1, 6]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(dispatchAction).toHaveBeenCalledWith({
+      type: "ActivateStation",
+      data: { spacecraft_id: 42, creature_ids: [1, 6] },
+    });
+  });
+
   it("uses delegated untap authority for a collapsed group picker", () => {
     const waitingFor: WaitingFor = {
       type: "UntapChoice",

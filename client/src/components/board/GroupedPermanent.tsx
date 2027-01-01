@@ -679,6 +679,7 @@ function BoardChoiceGroupControls({
   onClose,
 }: BoardChoiceGroupControlsProps) {
   const { t } = useTranslation("game");
+  const resizeGroupSelectionInOrder = useUiStore((s) => s.resizeGroupSelectionInOrder);
   const selectedForChoice = selectedCardIds.filter((id) => choice.objectIds.includes(id));
   const selectedInGroup = eligibleIds.filter((id) => selectedCardIds.includes(id));
   const maxSelection = boardChoiceMaxSelection(choice);
@@ -724,7 +725,13 @@ function BoardChoiceGroupControls({
 
   const setCount = (n: number) => {
     const clamped = Math.max(0, Math.min(n, effectiveMax));
-    setGroupSelectedCards(groupIds, eligibleIds.slice(0, clamped));
+    // An ordered selection is the activation queue itself: stepping a group
+    // must not move its earlier picks behind creatures chosen since.
+    if (choice.selection.type === "orderedUpTo") {
+      resizeGroupSelectionInOrder(groupIds, eligibleIds, clamped);
+    } else {
+      setGroupSelectedCards(groupIds, eligibleIds.slice(0, clamped));
+    }
   };
 
   const canConfirm = canConfirmBoardChoice(choice, selectedForChoice, objects);

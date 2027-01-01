@@ -633,6 +633,10 @@ interface UiStoreActions {
   toggleSelectedCard: (cardId: ObjectId) => void;
   cycleSelectedCard: (cardId: ObjectId, max: number) => void;
   setGroupSelectedCards: (groupIds: ObjectId[], selectedIds: ObjectId[]) => void;
+  /** Resize a collapsed group's share of an ordered selection to `count`
+   *  without reordering it: selected ids keep their positions, new ids from
+   *  `eligibleIds` are appended, and removals come off the group's latest picks. */
+  resizeGroupSelectionInOrder: (groupIds: ObjectId[], eligibleIds: ObjectId[], count: number) => void;
   clearSelectedCards: () => void;
   setBoardChoicePickMode: (mode: BoardChoicePickMode) => void;
   toggleAutoPass: () => void;
@@ -1109,6 +1113,23 @@ export const useUiStore = create<UiStore>()((set, get) => ({
           ...selectedIds,
         ],
       };
+    }),
+
+  resizeGroupSelectionInOrder: (groupIds, eligibleIds, count) =>
+    set((state) => {
+      const groupIdSet = new Set(groupIds);
+      const selected = state.selectedCardIds;
+      const inGroup = selected.filter((id) => groupIdSet.has(id));
+      const target = Math.max(0, count);
+      if (target < inGroup.length) {
+        const dropped = new Set(inGroup.slice(target));
+        return { selectedCardIds: selected.filter((id) => !dropped.has(id)) };
+      }
+      const selectedSet = new Set(selected);
+      const added = eligibleIds
+        .filter((id) => !selectedSet.has(id))
+        .slice(0, target - inGroup.length);
+      return { selectedCardIds: [...selected, ...added] };
     }),
 
   clearSelectedCards: () =>

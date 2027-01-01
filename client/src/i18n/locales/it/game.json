@@ -3335,12 +3335,12 @@
     "groupCharge": "Carica prevista {{total}}"
   },
   "stationQueue": {
-    "region": "Coda di stazionamento",
-    "titleOwn": "Stazionamento di {{spacecraft}}",
-    "titleOther": "{{player}} sta stazionando {{spacecraft}}",
+    "region": "Coda di Stazione",
+    "titleOwn": "Stazione su {{spacecraft}} in corso",
+    "titleOther": "{{player}} sta usando Stazione su {{spacecraft}}",
     "nextLabel": "Prossime",
     "stop": "Ferma",
-    "stopLabel": "Ferma lo stazionamento di {{spacecraft}}",
+    "stopLabel": "Ferma Stazione su {{spacecraft}}",
     "unknownObject": "Oggetto sconosciuto"
   },
   "planechase": {
