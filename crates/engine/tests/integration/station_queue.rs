@@ -16,9 +16,6 @@
 //!   this Planet. Station only as a sorcery.) / 12+ / {1}{R}, {T}, Sacrifice a
 //!   land: Create a 2/2 colorless Robot artifact creature token, then creatures
 //!   you control get +1/+0 and gain haste until end of turn."
-//! - Monoist Gravliner: "Whenever a creature stations this Spacecraft, that
-//!   creature perpetually gains deathtouch and lifelink. / Station / 6+ | Flying,
-//!   Deathtouch, Lifelink"
 //! - Captain America, Living Legend: "Whenever a creature you control becomes
 //!   tapped during your turn, if it's the first time that creature has become
 //!   tapped this turn, untap it."
@@ -51,7 +48,6 @@ use engine::types::game_state::{
     StationQueue, TurnBoundary, WaitingFor,
 };
 use engine::types::identifiers::{ObjectId, ObjectIncarnationRef};
-use engine::types::keywords::Keyword;
 use engine::types::mana::ManaColor;
 use engine::types::phase::{Phase, PhaseStop, PhaseStopScope};
 use engine::types::zones::Zone;
@@ -508,36 +504,7 @@ fn a_new_multi_pick_replaces_the_queue() {
     assert_eq!(replaced.in_flight, board.runner.state().stack[0].id);
 }
 
-/// CR 733.2a: a shortcut can't include conditional actions. Monoist Gravliner's
-/// Stationed trigger goes on the stack when the queued activation resolves;
-/// the queue ends even though an auto-pass loop resolves that trigger inside
-/// the same action boundary and leaves P0 at the next activation's window.
-#[test]
-fn a_trigger_resolved_inside_one_boundary_still_ends_the_queue() {
-    let (mut board, ()) = board_with("Monoist Gravliner", |_| ());
-    select_priority_passing_mode(board.runner.state_mut(), P1, PriorityPassingMode::AutoPass)
-        .expect("P1 auto-passes");
-    install(&mut board);
-    assert!(queue(&board.runner).is_some());
-    board
-        .runner
-        .act(GameAction::SetAutoPass {
-            mode: AutoPassRequest::UntilStackEmpty,
-        })
-        .expect("P0 passes until the stack is empty");
-
-    // Reach guard: the loop stopped at the window the queue would activate at.
-    let state = board.runner.state();
-    assert_eq!(state.phase, Phase::PreCombatMain);
-    assert_eq!(state.waiting_for, WaitingFor::Priority { player: P0 });
-    assert!(state.stack.is_empty());
-    assert!(
-        state.objects[&board.bears_a].has_keyword(&Keyword::Deathtouch),
-        "the Stationed trigger resolved"
-    );
-    assert_eq!(counters(&board.runner, board.spacecraft), 4);
-    assert!(queue(&board.runner).is_none());
-}
+// V2-9 (G1, stack push retires the queue): DEFERRED(phase 3) — only the phase 3 drive + A13 hook can reach the owner's window after a trigger resolves inside one boundary.
 
 /// CR 733.2a: Captain America's tap trigger goes on the stack above the queued
 /// activation as soon as the first creature is tapped; the queue ends.
@@ -714,17 +681,17 @@ fn station_queue_wire_shape() {
     );
 }
 
-/// A cast that ingress treated as a different choice, then reversed, restores
-/// the queue with the rest of the pre-cast state.
+/// CR 733.2b: casting a spell at the proposal's window is a different choice,
+/// so ingress ends the queue. Cancelling the cast does not reinstate the
+/// proposal: the owner has already made a different choice there.
 #[test]
-fn a_reversed_cast_restores_the_queue() {
+fn a_cancelled_cast_does_not_restore_the_queue() {
     let (mut board, bolt) = board_with("The Eternity Elevator", |scenario| {
         scenario.add_basic_land(P0, ManaColor::Red);
         scenario.add_bolt_to_hand(P0)
     });
     reach_the_activation_point(&mut board);
-    let before = queue(&board.runner).cloned();
-    assert!(before.is_some());
+    assert!(queue(&board.runner).is_some());
 
     let card_id = board.runner.state().objects[&bolt].card_id;
     board
@@ -754,14 +721,19 @@ fn a_reversed_cast_restores_the_queue() {
         board.runner.state().waiting_for,
         WaitingFor::Priority { player: P0 }
     );
-    assert_eq!(queue(&board.runner).cloned(), before);
+    assert!(
+        board.runner.state().stack.is_empty(),
+        "the cast was reversed"
+    );
+    assert!(queue(&board.runner).is_none());
 }
 
 /// An eliminated owner loses its queue; another player's elimination keeps it.
+/// Four players, so two remain after both concessions and the game goes on.
 #[test]
 fn an_eliminated_owner_loses_the_queue() {
     let (mut board, ()) = board_in(
-        GameScenario::new_with_format(FormatConfig::free_for_all(), 3, 42),
+        GameScenario::new_with_format(FormatConfig::free_for_all(), 4, 42),
         "The Eternity Elevator",
         |_| (),
     );

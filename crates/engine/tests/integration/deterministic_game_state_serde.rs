@@ -1831,6 +1831,7 @@ const KEPT_SCALAR_OPTION_OR_ALLOCATOR: &[&str] = &[
     "next_resolve_all_consent_epoch",
     "viewer_projection",
     "stack_resolution_session",
+    "station_queue",
     "next_interaction_serial",
     "foreign_library_look_snapshot",
     "pending_simultaneous_token_clause",

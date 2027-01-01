@@ -25290,6 +25290,9 @@ fn handle_station_selection(
             "Must select a creature to station".to_string(),
         ));
     };
+    // The Spacecraft and its activation prohibitions are checked before the
+    // answer's own list, so a prohibited answer is refused as prohibited.
+    check_station_source_still_valid(state, player, spacecraft_id)?;
     if creature_ids.len() > usize::try_from(max_selected).unwrap_or(usize::MAX) {
         return Err(EngineError::ActionNotAllowed(
             "Station answer lists more creatures than the prompt allows".to_string(),
@@ -25322,10 +25325,31 @@ fn handle_station_selection(
     Ok(waiting_for)
 }
 
+/// CR 702.184a: the Spacecraft answering a `StationTarget` prompt is still on
+/// the battlefield under the activating player's control, and no activation
+/// prohibition applies to it ([`check_keyword_activation_allowed`]).
+fn check_station_source_still_valid(
+    state: &GameState,
+    player: PlayerId,
+    spacecraft_id: ObjectId,
+) -> Result<(), EngineError> {
+    let spacecraft = state
+        .objects
+        .get(&spacecraft_id)
+        .ok_or_else(|| EngineError::InvalidAction("Spacecraft no longer exists".to_string()))?;
+    if spacecraft.zone != Zone::Battlefield || spacecraft.controller != player {
+        return Err(EngineError::InvalidAction(
+            "Spacecraft is no longer valid for stationing".to_string(),
+        ));
+    }
+    // CR 702.184a + CR 602.5: Re-check activation prohibitions at announcement.
+    check_keyword_activation_allowed(state, player, spacecraft_id, "CR 702.184a")
+}
+
 /// CR 702.184a + CR 113.3b: Announce Station by tapping the chosen creature
 /// and pushing a `KeywordAction::Station` stack entry. Charge counters are
 /// applied when that entry resolves. Returns the pushed entry's id with the
-/// next prompt.
+/// next prompt. The caller has run [`check_station_source_still_valid`].
 fn handle_station_announcement(
     state: &mut GameState,
     player: PlayerId,
@@ -25338,13 +25362,6 @@ fn handle_station_announcement(
         .objects
         .get(&spacecraft_id)
         .ok_or_else(|| EngineError::InvalidAction("Spacecraft no longer exists".to_string()))?;
-    if spacecraft.zone != Zone::Battlefield || spacecraft.controller != player {
-        return Err(EngineError::InvalidAction(
-            "Spacecraft is no longer valid for stationing".to_string(),
-        ));
-    }
-    // CR 702.184a + CR 602.5: Re-check activation prohibitions at announcement.
-    check_keyword_activation_allowed(state, player, spacecraft_id, "CR 702.184a")?;
 
     // CR 702.184a: Re-validate the chosen creature is still eligible (pending-effect
     // time gap between activation and resolution). Mirrors the HarmonizeTap idiom.
