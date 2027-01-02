@@ -568,7 +568,7 @@
     "winRateIntro": "Four AI players: this deck in the first seat against the same three opponents every game. Games run while this page stays open.",
     "playGames": "Play {{number}} games",
     "playMore": "Play {{number}} more",
-    "stopAfterGame": "Stop after this game",
+    "stopAfterGame": "Stop after games in progress",
     "pickingOpponents": "Picking opponents…",
     "playingGame": "Playing game {{number}}…",
     "podError": "Couldn't start the games. Check that AI decks are available.",

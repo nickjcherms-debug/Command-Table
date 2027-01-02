@@ -568,7 +568,7 @@
     "winRateIntro": "AIプレイヤー4人：このデッキが第1席で、毎ゲーム同じ3人の対戦相手と戦います。このページを開いている間、ゲームが進みます。",
     "playGames": "{{number}}ゲームをプレイ",
     "playMore": "さらに{{number}}ゲーム",
-    "stopAfterGame": "このゲームの後で止める",
+    "stopAfterGame": "進行中のゲームの後で止める",
     "pickingOpponents": "対戦相手を選んでいます…",
     "playingGame": "ゲーム{{number}}をプレイ中…",
     "podError": "ゲームを開始できませんでした。AIデッキが利用できるか確認してください。",

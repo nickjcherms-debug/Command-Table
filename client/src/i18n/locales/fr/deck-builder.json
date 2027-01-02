@@ -568,7 +568,7 @@
     "winRateIntro": "Quatre joueurs IA : ce deck à la première place, contre les trois mêmes adversaires à chaque partie. Les parties se jouent tant que cette page reste ouverte.",
     "playGames": "Jouer {{number}} parties",
     "playMore": "Jouer {{number}} de plus",
-    "stopAfterGame": "Arrêter après cette partie",
+    "stopAfterGame": "Arrêter après les parties en cours",
     "pickingOpponents": "Choix des adversaires…",
     "playingGame": "Partie {{number}} en cours…",
     "podError": "Impossible de lancer les parties. Vérifiez que des decks IA sont disponibles.",

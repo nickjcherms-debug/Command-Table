@@ -568,7 +568,7 @@
     "winRateIntro": "Cuatro jugadores IA: este mazo en el primer asiento contra los mismos tres rivales en cada partida. Las partidas se juegan mientras esta página siga abierta.",
     "playGames": "Jugar {{number}} partidas",
     "playMore": "Jugar {{number}} más",
-    "stopAfterGame": "Parar tras esta partida",
+    "stopAfterGame": "Parar tras las partidas en curso",
     "pickingOpponents": "Eligiendo rivales…",
     "playingGame": "Jugando la partida {{number}}…",
     "podError": "No se pudieron iniciar las partidas. Comprueba que haya mazos de IA disponibles.",

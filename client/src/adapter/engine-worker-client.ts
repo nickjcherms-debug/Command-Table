@@ -851,6 +851,11 @@ export class EngineWorkerClient {
     return this.request<unknown>({ type: "playAiPodGame", request });
   }
 
+  /** The cards a pod of these decks can reach, as an `AiCardSubsetResult` in JSON. */
+  async buildAiPodCardSubset(deckList: unknown, players: number): Promise<string> {
+    return this.request<string>({ type: "buildAiPodCardSubset", deckList, players });
+  }
+
   // ── Replay system ──────────────────────────────────────────────────────
   // Recording (hasReplayRecording / exportReplayLog) reads the in-progress
   // recording WASM auto-starts alongside the live game. Playback

@@ -2525,6 +2525,33 @@ pub fn play_ai_pod_game(request_js: JsValue) -> Result<JsValue, JsError> {
     Ok(to_js(&play_ai_pod_game_inner(&request)))
 }
 
+/// Deck Lab: the bounded card corpus a worker needs to play pods of these decks,
+/// as `build_ai_card_subset` answers it for a live game. Never touches `GAME_STATE`.
+#[wasm_bindgen]
+pub fn build_ai_pod_card_subset(deck_list_js: JsValue, players: u8) -> Result<String, JsError> {
+    let deck_list: DeckList = serde_wasm_bindgen::from_value(deck_list_js)
+        .map_err(|e| JsError::new(&format!("invalid AI pod deck list: {e}")))?;
+    Ok(serde_json::to_string(&build_ai_pod_card_subset_inner(
+        &deck_list, players,
+    ))?)
+}
+
+fn build_ai_pod_card_subset_inner(
+    deck_list: &DeckList,
+    players: u8,
+) -> engine::game::card_subset::AiCardSubsetResult {
+    CARD_DB.with(|cell| {
+        let db = cell.borrow();
+        let state = db.as_deref().map(|db| {
+            let payload = with_combo_table(|combos| resolve_deck_list(db, combos, deck_list));
+            let mut state = GameState::new(FormatConfig::commander(), players, 0);
+            load_and_hydrate_decks(&mut state, &payload, Some(db));
+            state
+        });
+        engine::game::card_subset::build_ai_card_subset_or_full(state.as_ref(), db.as_deref())
+    })
+}
+
 fn play_ai_pod_game_inner(request: &AiPodGameRequest) -> Option<phase_ai::deck_lab::PodGame> {
     CARD_DB.with(|cell| {
         let db = cell.borrow();
@@ -13971,6 +13998,39 @@ mod deck_signals_tests {
             }"#,
         )
         .expect("counterspell database parses")
+    }
+
+    /// A Deck Lab worker gets the pod's cards and no others, or the full-database
+    /// answer when there is no database to choose from.
+    #[test]
+    fn ai_pod_card_subset_holds_only_the_pods_cards() {
+        use engine::game::card_subset::AiCardSubsetResult;
+
+        let seat = |commander: &str| PlayerDeckList {
+            commander: vec![commander.into()],
+            ..Default::default()
+        };
+        let decks = DeckList {
+            player: seat("Counterspell"),
+            opponent: seat("Not A Real Card"),
+            ..Default::default()
+        };
+        CARD_DB.with(|cell| *cell.borrow_mut() = None);
+        assert!(matches!(
+            build_ai_pod_card_subset_inner(&decks, 2),
+            AiCardSubsetResult::Full
+        ));
+
+        CARD_DB.with(|cell| {
+            *cell.borrow_mut() = Some(std::sync::Arc::new(db_with_counterspell()));
+        });
+        let AiCardSubsetResult::Subset { json, count } = build_ai_pod_card_subset_inner(&decks, 2)
+        else {
+            panic!("a Commander pod is bounded");
+        };
+        assert_eq!(count, 1);
+        let subset = CardDatabase::from_json_str(&json).expect("the subset loads");
+        assert!(subset.get_face_by_name("Counterspell").is_some());
     }
 
     #[test]

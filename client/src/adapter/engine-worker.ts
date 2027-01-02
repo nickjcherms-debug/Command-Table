@@ -49,6 +49,7 @@ import init, {
   load_card_database,
   load_combo_table,
   build_ai_card_subset,
+  build_ai_pod_card_subset,
   evaluate_deck_compatibility_js,
   evaluateDeckFormatGate,
   checkDeckPrintingsBounds,
@@ -252,6 +253,7 @@ type EngineRequest =
   | { type: "deckTokens"; id: number; deck: BracketDeckRequest }
   | { type: "deckReport"; id: number; deck: BracketDeckRequest }
   | { type: "playAiPodGame"; id: number; request: AiPodGameRequest }
+  | { type: "buildAiPodCardSubset"; id: number; deckList: unknown; players: number }
   | { type: "hasReplayRecording"; id: number }
   | { type: "exportReplayLog"; id: number }
   | { type: "loadReplayForPlayback"; id: number; replayJson: string }
@@ -1086,7 +1088,14 @@ self.onmessage = async (e: MessageEvent<EngineRequest>) => {
       }
 
       case "playAiPodGame": {
+        // The AI plays its decks' combos, so a worker without the table would play differently.
+        await ensureComboTable();
         result(msg.id, play_ai_pod_game(msg.request) ?? null);
+        break;
+      }
+
+      case "buildAiPodCardSubset": {
+        result(msg.id, build_ai_pod_card_subset(msg.deckList, msg.players));
         break;
       }
 

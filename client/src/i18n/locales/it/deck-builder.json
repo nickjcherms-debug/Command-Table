@@ -568,7 +568,7 @@
     "winRateIntro": "Quattro giocatori IA: questo mazzo al primo posto contro gli stessi tre avversari in ogni partita. Le partite proseguono finché questa pagina resta aperta.",
     "playGames": "Gioca {{number}} partite",
     "playMore": "Gioca altre {{number}}",
-    "stopAfterGame": "Fermati dopo questa partita",
+    "stopAfterGame": "Fermati dopo le partite in corso",
     "pickingOpponents": "Scelta degli avversari…",
     "playingGame": "Partita {{number}} in corso…",
     "podError": "Impossibile avviare le partite. Controlla che ci siano mazzi IA disponibili.",

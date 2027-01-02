@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { GameFormat } from "../adapter/types";
+import type { PodGamePool } from "../adapter/pod-game-pool";
 import { getSharedAdapter } from "../adapter/wasm-adapter";
 import { recordDeckLabGame } from "../constants/storage";
 import { FORMAT_REGISTRY } from "../data/formatRegistry";
@@ -86,23 +87,23 @@ interface PodBatch {
 const EMPTY_BATCH: PodBatch = { decks: null, games: [] };
 
 /**
- * Plays AI-only Commander pods one at a time in the engine worker: seat 0 is
- * this deck, the other seats are AI decks picked the way a normal AI game picks
- * them. The opponents are picked once and kept, so every game on the page was
- * played under the same conditions; `reset` drops them together with the games.
- * Each game blocks the worker, so the batch runs only on request, and its result
- * is kept with the saved deck `name`.
+ * Plays AI-only Commander pods, several at once where the device allows: seat 0
+ * is this deck, the other seats are AI decks picked the way a normal AI game
+ * picks them. The opponents are picked once and kept, so every game on the page
+ * was played under the same conditions; `reset` drops them together with the
+ * games. Games are heavy work, so the batch runs only on request, and each
+ * result is kept with the saved deck `name`.
  */
 export function usePodBatch(name: string, deck: ParsedDeck, bracket: CommanderBracket | null, combo: ComboDeclaration) {
   const { t } = useTranslation(["game", "multiplayer"]);
   const [batch, setBatch] = useState<PodBatch>(EMPTY_BATCH);
   const [state, setState] = useState<PodBatchState>("idle");
-  /** Games still to play in this run, and this device's mean time per game in the run so far. */
+  /** Games still to finish in this run, and how often this device finishes one. */
   const [remaining, setRemaining] = useState(0);
   const [msPerGame, setMsPerGame] = useState<number | null>(null);
   const stopRef = useRef(false);
 
-  // Leaving the page ends the run after the current game.
+  // Leaving the page ends the run after the games in progress.
   useEffect(() => () => {
     stopRef.current = true;
   }, []);
@@ -112,6 +113,7 @@ export function usePodBatch(name: string, deck: ParsedDeck, bracket: CommanderBr
       stopRef.current = false;
       setRemaining(count);
       setMsPerGame(null);
+      let pool: PodGamePool | null = null;
       try {
         let decks = batch.decks;
         if (!decks) {
@@ -131,29 +133,51 @@ export function usePodBatch(name: string, deck: ParsedDeck, bracket: CommanderBr
           setBatch({ decks, games: [] });
         }
         setState("playing");
-        const started = performance.now();
-        for (let i = 0; i < count && !stopRef.current; i++) {
+        const adapter = getSharedAdapter();
+        pool = await adapter.openPodGamePool(decks, POD_PLAYERS, count);
+        const lanes = pool?.size ?? 1;
+        const request = { deck_list: decks, players: POD_PLAYERS, difficulty: POD_DIFFICULTY, action_cap: POD_ACTION_CAP };
+        let started = 0;
+        let finished = 0;
+        let playedMs = 0;
+        // Saves run one after another: each reads the record the last one wrote.
+        let saving: Promise<unknown> = Promise.resolve();
+        const playOne = async () => {
+          started += 1;
           const seed = Math.floor(Math.random() * 2 ** 32);
-          const game = await getSharedAdapter().playAiPodGame({
-            deck_list: decks,
-            players: POD_PLAYERS,
-            seed,
-            difficulty: POD_DIFFICULTY,
-            action_cap: POD_ACTION_CAP,
-          });
+          const startedAt = performance.now();
+          const game = await adapter.playAiPodGame({ ...request, seed }, pool);
           // No card database: nothing was played, and trying again can't help.
           if (!game) throw new Error("card database unavailable");
           const withheld = game.unsupported_cards.length > 0;
           const result = { counted: !withheld && game.winner !== null, won: game.winner === 0, withheld };
           // Best effort: a library another tab holds skips the save, never the batch.
-          await withSavedDeckLibraryOrSkip((txn) => recordDeckLabGame(txn, name, deckVersion(deck), result), "run-unguarded").catch(() => {});
+          saving = saving.then(() =>
+            withSavedDeckLibraryOrSkip((txn) => recordDeckLabGame(txn, name, deckVersion(deck), result), "run-unguarded").catch(() => {}),
+          );
           setBatch((current) => ({ ...current, games: [...current.games, { ...game, seed }] }));
-          setRemaining(count - i - 1);
-          setMsPerGame((performance.now() - started) / (i + 1));
-        }
-        setState("idle");
+          finished += 1;
+          playedMs += performance.now() - startedAt;
+          setRemaining(count - finished);
+          setMsPerGame(playedMs / finished / lanes);
+        };
+        const playLane = async () => {
+          try {
+            while (started < count && !stopRef.current) await playOne();
+          } catch (error) {
+            stopRef.current = true;
+            throw error;
+          }
+        };
+        // Every game that started is waited for, even after a stop or an error:
+        // dropping the slow ones would skew the win rate towards fast games.
+        const results = await Promise.allSettled(Array.from({ length: lanes }, playLane));
+        await saving;
+        setState(results.some((lane) => lane.status === "rejected") ? "error" : "idle");
       } catch {
         setState("error");
+      } finally {
+        pool?.dispose();
       }
     },
     [t, name, deck, bracket, combo, batch.decks],
