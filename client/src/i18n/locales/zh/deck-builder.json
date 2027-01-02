@@ -328,7 +328,6 @@
     "commanderBadge": "指挥官",
     "commanderLane": "指挥官",
     "copyLimit": "{{name}}已达同名牌张数上限",
-    "deckView": "套牌视图",
     "emptyHint": "添加的牌张将在此处以错落堆叠的形式显示。",
     "group": {
       "Artifacts": "神器",
@@ -343,22 +342,18 @@
     },
     "groupCards_one": "{{count}}张牌",
     "groupCards_other": "{{count}}张牌",
-    "mainBadge": "主牌{{count}}",
     "mainDeckLane": "主牌",
     "mainEmpty": "主牌牌张将显示在这里。",
     "mainMaybeBadge": "主牌{{main}} + 备选{{side}}",
     "mainName": "主牌",
     "mainSideBadge": "主牌{{main}} + 备牌{{side}}",
-    "maybeboardBadge": "备选牌{{count}}",
     "maybeboardGroup": "备选牌",
     "maybeboardName": "备选牌",
     "noCommander": "未选择指挥官。",
     "removeCommander": "取消{{name}}的指挥官身份",
     "removeOne": "移除一张{{name}}",
-    "sideboardBadge": "备牌{{count}}",
     "sideboardGroup": "备牌",
-    "sideboardName": "备牌",
-    "visualDeckStack": "可视化套牌堆叠"
+    "sideboardName": "备牌"
   },
   "stats": {
     "engineCoverage": "引擎覆盖率",
@@ -521,7 +516,8 @@
       "blue": "蓝",
       "purple": "紫"
     },
-    "groupByCategory": "按分类分组"
+    "groupByCategory": "按分类分组",
+    "cardSize": "卡牌大小"
   },
   "spellbook": {
     "searchTitle": "搜索档案",
@@ -634,7 +630,18 @@
       "optimized": "优化"
     },
     "clearRecent": "全部清除",
-    "removeNamed": "移除 {{name}}"
+    "removeNamed": "移除 {{name}}",
+    "summary": {
+      "lands": "地",
+      "creatures": "生物",
+      "ramp": "加速",
+      "draw": "抓牌",
+      "removal": "去除",
+      "averageCost": "平均费用",
+      "price": "价格约",
+      "showCards": "显示卡牌"
+    },
+    "unknownCommander": "{{name}}在此不能作为指挥官。请从列表中选择，或将此栏留空。"
   },
   "report": {
     "title": "分析我的套牌",

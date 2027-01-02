@@ -176,11 +176,6 @@
     "empty": "Empty"
   },
   "stack": {
-    "deckView": "Deck View",
-    "visualDeckStack": "Visual Deck Stack",
-    "mainBadge": "Main {{count}}",
-    "sideboardBadge": "Sideboard {{count}}",
-    "maybeboardBadge": "Maybeboard {{count}}",
     "mainName": "Main",
     "sideboardName": "Sideboard",
     "maybeboardName": "Maybeboard",
@@ -521,7 +516,8 @@
       "blue": "Blue",
       "purple": "Purple"
     },
-    "groupByCategory": "Group by category"
+    "groupByCategory": "Group by category",
+    "cardSize": "Card size"
   },
   "spellbook": {
     "searchTitle": "Search the archives",
@@ -634,7 +630,18 @@
       "optimized": "Optimized"
     },
     "clearRecent": "Clear all",
-    "removeNamed": "Remove {{name}}"
+    "removeNamed": "Remove {{name}}",
+    "summary": {
+      "lands": "Lands",
+      "creatures": "Creatures",
+      "ramp": "Ramp",
+      "draw": "Card draw",
+      "removal": "Removal",
+      "averageCost": "Average cost",
+      "price": "Price, about",
+      "showCards": "Show the cards"
+    },
+    "unknownCommander": "{{name}} can't be used as a commander here. Pick one from the list, or leave the field blank."
   },
   "report": {
     "title": "Analyze my deck",

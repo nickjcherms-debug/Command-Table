@@ -176,10 +176,6 @@
     "empty": "Pusto"
   },
   "stack": {
-    "deckView": "Widok talii",
-    "visualDeckStack": "Wizualny stos talii",
-    "mainBadge": "Główna {{count}}",
-    "sideboardBadge": "Zaplecze {{count}}",
     "emptyHint": "Dodane karty pojawią się tutaj jako kaskadowy stos.",
     "commanderBadge": "Dowódca",
     "commanderLane": "Dowódca",
@@ -217,7 +213,6 @@
     "copyLimit": "{{name}} osiągnęła limit kopii",
     "removeOne": "Usuń jedną kartę {{name}}",
     "removeCommander": "Usuń {{name}} jako dowódcę",
-    "maybeboardBadge": "Maybeboard {{count}}",
     "mainName": "Główna",
     "sideboardName": "Zaplecze",
     "maybeboardName": "Maybeboard",
@@ -521,7 +516,8 @@
       "blue": "Niebieska",
       "purple": "Fioletowa"
     },
-    "groupByCategory": "Grupuj według kategorii"
+    "groupByCategory": "Grupuj według kategorii",
+    "cardSize": "Rozmiar kart"
   },
   "spellbook": {
     "searchTitle": "Przeszukaj archiwa",
@@ -634,7 +630,18 @@
       "optimized": "Zoptymalizowana"
     },
     "clearRecent": "Wyczyść wszystko",
-    "removeNamed": "Usuń {{name}}"
+    "removeNamed": "Usuń {{name}}",
+    "summary": {
+      "lands": "Lądy",
+      "creatures": "Stwory",
+      "ramp": "Przyspieszenie",
+      "draw": "Dobieranie",
+      "removal": "Usuwanie",
+      "averageCost": "Średni koszt",
+      "price": "Cena, około",
+      "showCards": "Pokaż karty"
+    },
+    "unknownCommander": "{{name}} nie może tu być dowódcą. Wybierz kogoś z listy albo zostaw pole puste."
   },
   "report": {
     "title": "Przeanalizuj moją talię",

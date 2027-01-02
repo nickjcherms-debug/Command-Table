@@ -176,10 +176,6 @@
     "empty": "Vazio"
   },
   "stack": {
-    "deckView": "Visualização do Deck",
-    "visualDeckStack": "Pilha Visual do Deck",
-    "mainBadge": "Principal {{count}}",
-    "sideboardBadge": "Sideboard {{count}}",
     "emptyHint": "As cartas adicionadas aparecerão aqui como uma pilha escalonada.",
     "commanderBadge": "Comandante",
     "commanderLane": "Comandante",
@@ -217,7 +213,6 @@
     "copyLimit": "{{name}} está no limite de cópias",
     "removeOne": "Remover um {{name}}",
     "removeCommander": "Remover {{name}} como comandante",
-    "maybeboardBadge": "Maybeboard {{count}}",
     "mainName": "Principal",
     "sideboardName": "Sideboard",
     "maybeboardName": "Maybeboard",
@@ -521,7 +516,8 @@
       "blue": "Azul",
       "purple": "Roxo"
     },
-    "groupByCategory": "Agrupar por categoria"
+    "groupByCategory": "Agrupar por categoria",
+    "cardSize": "Tamanho das cartas"
   },
   "spellbook": {
     "searchTitle": "Pesquisar nos arquivos",
@@ -634,7 +630,18 @@
       "optimized": "Otimizado"
     },
     "clearRecent": "Limpar tudo",
-    "removeNamed": "Remover {{name}}"
+    "removeNamed": "Remover {{name}}",
+    "summary": {
+      "lands": "Terrenos",
+      "creatures": "Criaturas",
+      "ramp": "Aceleração",
+      "draw": "Compra de cartas",
+      "removal": "Remoção",
+      "averageCost": "Custo médio",
+      "price": "Preço aproximado",
+      "showCards": "Mostrar as cartas"
+    },
+    "unknownCommander": "{{name}} não pode ser usado como comandante aqui. Escolha um da lista ou deixe o campo vazio."
   },
   "report": {
     "title": "Analisar meu deck",

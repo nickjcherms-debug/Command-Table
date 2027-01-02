@@ -8,6 +8,7 @@ import { RollDeckDialog } from "../RollDeckDialog";
 const rolled = (tier: RollResult["tier"]): RollResult => ({
   deck: { commander: "Black Commander", cards: [{ name: "Swamp", count: 99 }] },
   tier,
+  summary: { lands: 38, creatures: 28, ramp: 10, draw: 12, removal: 11, averageCost: 3.14, price: 12345 },
 });
 
 describe("RollDeckDialog", () => {

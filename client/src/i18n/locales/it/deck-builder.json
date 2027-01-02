@@ -176,10 +176,6 @@
     "empty": "Vuoto"
   },
   "stack": {
-    "deckView": "Vista mazzo",
-    "visualDeckStack": "Pila visiva del mazzo",
-    "mainBadge": "Principale {{count}}",
-    "sideboardBadge": "Sideboard {{count}}",
     "emptyHint": "Le carte aggiunte appariranno qui come pila sfalsata.",
     "commanderBadge": "Comandante",
     "commanderLane": "Comandante",
@@ -217,7 +213,6 @@
     "copyLimit": "{{name}} ha raggiunto il limite di copie",
     "removeOne": "Rimuovi una {{name}}",
     "removeCommander": "Rimuovi {{name}} come comandante",
-    "maybeboardBadge": "Maybeboard {{count}}",
     "mainName": "Principale",
     "sideboardName": "Sideboard",
     "maybeboardName": "Maybeboard",
@@ -521,7 +516,8 @@
       "blue": "Blu",
       "purple": "Viola"
     },
-    "groupByCategory": "Raggruppa per categoria"
+    "groupByCategory": "Raggruppa per categoria",
+    "cardSize": "Dimensione carte"
   },
   "spellbook": {
     "searchTitle": "Cerca negli archivi",
@@ -634,7 +630,18 @@
       "optimized": "Ottimizzato"
     },
     "clearRecent": "Cancella tutto",
-    "removeNamed": "Rimuovi {{name}}"
+    "removeNamed": "Rimuovi {{name}}",
+    "summary": {
+      "lands": "Terre",
+      "creatures": "Creature",
+      "ramp": "Accelerazione",
+      "draw": "Pesca",
+      "removal": "Rimozioni",
+      "averageCost": "Costo medio",
+      "price": "Prezzo, circa",
+      "showCards": "Mostra le carte"
+    },
+    "unknownCommander": "{{name}} non può essere usato come comandante qui. Scegline uno dalla lista o lascia vuoto il campo."
   },
   "report": {
     "title": "Analizza il mio mazzo",

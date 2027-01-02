@@ -1,14 +1,14 @@
 import { estimateDeckBracket } from "../bracketEstimate";
 import { expandParsedDeck } from "../deckParser";
 import { UNDECLARED_COMBO } from "../../types/bracketEstimate";
-import { buildDeck, pickCommander, rolledToParsedDeck, seededRng, type RolledDeck, type TargetBracket } from "./build";
+import { buildDeck, pickCommander, rolledToParsedDeck, seededRng, summarizeDeck, type DeckSummary, type RolledDeck, type TargetBracket } from "./build";
 import { fitToBracket, TARGET_TIER, type DeckEstimator } from "./fit";
 import { FLAG, loadCommanderPool } from "./pool";
 import { parseThemePrompt, poolSubtypes, type DeckStyle } from "./themes";
 
-export type { RolledDeck, TargetBracket } from "./build";
+export type { DeckSummary, RolledDeck, TargetBracket } from "./build";
 export type { DeckStyle } from "./themes";
-export { rolledToParsedDeck } from "./build";
+export { rolledToParsedDeck, UnknownCommanderError } from "./build";
 
 /** The engine's own bracket reading, with the target as the declared tier. */
 const engineEstimate: DeckEstimator = (deck, target) =>
@@ -21,6 +21,7 @@ export interface RollResult {
   deck: RolledDeck;
   /** The engine's reading after fitting; null when card data was unavailable. */
   tier: 1 | 2 | 3 | 4 | 5 | null;
+  summary: DeckSummary;
 }
 
 export interface GenerateOptions {
@@ -40,7 +41,8 @@ export async function generateDeck({ target, prompt = "", style, commander, seed
   const pool = await loadCommanderPool();
   const theme = parseThemePrompt(prompt, poolSubtypes(pool));
   const deck = buildDeck(pool, target, seededRng(seed), { theme, style, commander: commander || undefined });
-  return fitToBracket(deck, target, pool, engineEstimate, seededRng(seed ^ 0x9e3779b9));
+  const fitted = await fitToBracket(deck, target, pool, engineEstimate, seededRng(seed ^ 0x9e3779b9));
+  return { ...fitted, summary: summarizeDeck(fitted.deck, pool) };
 }
 
 /** Rolls a commander and builds a 100-card deck around it for the chosen bracket. */

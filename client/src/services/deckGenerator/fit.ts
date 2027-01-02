@@ -9,6 +9,7 @@ export type DeckEstimator = (deck: RolledDeck, target: TargetBracket) => Promise
 export const TARGET_TIER: Record<TargetBracket, CommanderBracketTier> = { 1: "exhibition", 2: "core", 3: "upgraded", 4: "optimized" };
 
 const ROUNDS = 3;
+const JOBS = ROLE.ramp | ROLE.draw | ROLE.removal | ROLE.wipe;
 /** Cards that push a deck up a bracket; never added when bringing one down. */
 const RAISES = ROLE.tutor | ROLE.extraTurn | ROLE.landDenial;
 
@@ -56,7 +57,11 @@ export async function fitToBracket(
         cards: current.cards.map((card) => {
           if (!named.has(card.name)) return card;
           removed.add(card.name);
-          const replacement = pickRanked(plain.filter((candidate) => !inDeck.has(candidate.name)), rng);
+          // Something that does the same job at about the same cost, so the deck keeps its shape.
+          const old = byName.get(card.name);
+          const open = plain.filter((candidate) => !inDeck.has(candidate.name));
+          const alike = open.filter((candidate) => old && Math.abs(candidate.cmc - old.cmc) <= 1 && (candidate.roles & JOBS) === (old.roles & JOBS));
+          const replacement = pickRanked(alike.length ? alike : open, rng);
           if (!replacement) return card;
           inDeck.add(replacement.name);
           return { name: replacement.name, count: 1 };

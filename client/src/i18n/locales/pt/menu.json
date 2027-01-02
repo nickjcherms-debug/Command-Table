@@ -330,7 +330,6 @@
       "manageHint": "Escolha um filtro diferente ou mostre todos os decks para escolher de sua coleção completa."
     },
     "sectionMyDecks": "Meus Decks",
-    "sectionStarterDecks": "Decks Iniciais",
     "sectionLegalPrecons": "Precons Válidos",
     "randomDeckTile": "Deck aleatório",
     "randomDeckTileBusy": "Escolhendo…",
@@ -483,5 +482,20 @@
     "checked": "verificado: bracket {{bracket}}",
     "notChecked": "bracket não verificado",
     "saveFailed": "Não foi possível salvar seu deck. Tente novamente."
+  },
+  "availableDecks": {
+    "filter": "Tipo de deck",
+    "kind": {
+      "starter": "Decks iniciais",
+      "tournament": "Decks de torneio",
+      "precon": "Decks pré-construídos",
+      "other": "Outros feeds"
+    },
+    "about": {
+      "starter": "Decks simples de uma ou duas cores para aprender a jogar.",
+      "tournament": "Listas do cenário competitivo atual, um grupo por formato.",
+      "precon": "Decks de Commander prontos para jogar, dos mais novos aos mais antigos. Escolha um para copiá-lo para os seus decks.",
+      "other": "Decks dos feeds que você adicionou."
+    }
   }
 }

@@ -330,7 +330,6 @@
       "manageHint": "Scegli un filtro diverso o mostra tutti i mazzi per scegliere dalla tua collezione completa."
     },
     "sectionMyDecks": "I miei mazzi",
-    "sectionStarterDecks": "Mazzi iniziali",
     "sectionLegalPrecons": "Precon legali",
     "randomDeckTile": "Mazzo casuale",
     "randomDeckTileBusy": "Scelta…",
@@ -483,5 +482,20 @@
     "checked": "verificato: bracket {{bracket}}",
     "notChecked": "bracket non verificato",
     "saveFailed": "Impossibile salvare il mazzo. Riprova."
+  },
+  "availableDecks": {
+    "filter": "Tipo di mazzo",
+    "kind": {
+      "starter": "Mazzi iniziali",
+      "tournament": "Mazzi da torneo",
+      "precon": "Mazzi precostruiti",
+      "other": "Altri feed"
+    },
+    "about": {
+      "starter": "Mazzi semplici di uno o due colori per imparare a giocare.",
+      "tournament": "Liste dell'attuale scena competitiva, un gruppo per formato.",
+      "precon": "Mazzi Commander già pronti, dal più recente. Scegline uno per copiarlo nei tuoi mazzi.",
+      "other": "Mazzi dai feed che hai aggiunto."
+    }
   }
 }

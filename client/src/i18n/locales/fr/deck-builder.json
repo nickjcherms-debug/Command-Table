@@ -176,10 +176,6 @@
     "empty": "Vide"
   },
   "stack": {
-    "deckView": "Vue du deck",
-    "visualDeckStack": "Pile visuelle du deck",
-    "mainBadge": "Principal {{count}}",
-    "sideboardBadge": "Réserve {{count}}",
     "emptyHint": "Les cartes ajoutées apparaîtront ici sous forme de pile décalée.",
     "commanderBadge": "Commandant",
     "commanderLane": "Commandant",
@@ -217,7 +213,6 @@
     "copyLimit": "{{name}} est à la limite de copies",
     "removeOne": "Retirer un {{name}}",
     "removeCommander": "Retirer {{name}} comme commandant",
-    "maybeboardBadge": "Maybeboard {{count}}",
     "mainName": "Principal",
     "sideboardName": "Réserve",
     "maybeboardName": "Maybeboard",
@@ -521,7 +516,8 @@
       "blue": "Bleu",
       "purple": "Violet"
     },
-    "groupByCategory": "Grouper par catégorie"
+    "groupByCategory": "Grouper par catégorie",
+    "cardSize": "Taille des cartes"
   },
   "spellbook": {
     "searchTitle": "Fouiller les archives",
@@ -634,7 +630,18 @@
       "optimized": "Optimisé"
     },
     "clearRecent": "Tout effacer",
-    "removeNamed": "Retirer {{name}}"
+    "removeNamed": "Retirer {{name}}",
+    "summary": {
+      "lands": "Terrains",
+      "creatures": "Créatures",
+      "ramp": "Accélération",
+      "draw": "Pioche",
+      "removal": "Gestion",
+      "averageCost": "Coût moyen",
+      "price": "Prix, environ",
+      "showCards": "Afficher les cartes"
+    },
+    "unknownCommander": "{{name}} ne peut pas servir de commandant ici. Choisissez-en un dans la liste ou laissez le champ vide."
   },
   "report": {
     "title": "Analyser mon deck",

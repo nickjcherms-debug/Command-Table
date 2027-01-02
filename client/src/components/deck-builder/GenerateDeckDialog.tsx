@@ -5,6 +5,7 @@ import {
   commanderNames as loadCommanderNames,
   generateCommander as pickCommanderName,
   generateDeck,
+  UnknownCommanderError,
   type DeckStyle,
   type GenerateOptions,
   type RollResult,
@@ -15,6 +16,7 @@ import { addRecentDeck, clearRecentDecks, loadRecentDecks, removeRecentDeck, typ
 import { saveGeneratedDeck } from "../../services/deckGenerator/rolledDecks";
 import { BRACKET_LABEL } from "../../types/bracket";
 import { ModalPanelShell } from "../ui/ModalPanelShell";
+import { GeneratedDeckSummary } from "./GeneratedDeckSummary";
 
 const BRACKETS: TargetBracket[] = [1, 2, 3, 4];
 const STYLES: DeckStyle[] = ["budget", "casual", "optimized"];
@@ -23,6 +25,7 @@ type State =
   | { kind: "idle" }
   | { kind: "busy" }
   | { kind: "failed"; retry: () => void }
+  | { kind: "unknownCommander"; name: string }
   | { kind: "done"; result: RollResult };
 
 /**
@@ -69,8 +72,12 @@ export function GenerateDeckDialog({
     setState({ kind: "busy" });
     try {
       await task();
-    } catch {
-      setState({ kind: "failed", retry: () => void run(task) });
+    } catch (error) {
+      setState(
+        error instanceof UnknownCommanderError
+          ? { kind: "unknownCommander", name: commander.trim() }
+          : { kind: "failed", retry: () => void run(task) },
+      );
     }
   };
 
@@ -162,9 +169,13 @@ export function GenerateDeckDialog({
               {t("generator.cards", { count: total(shown.deck) })} ·{" "}
               {shown.tier === null ? t("generator.notChecked") : t("generator.checked", { bracket: shown.tier })}
             </p>
+            <GeneratedDeckSummary result={shown} />
           </div>
         )}
         {state.kind === "failed" && <p role="alert" className="text-sm text-amber-200">{t("generator.failed")}</p>}
+        {state.kind === "unknownCommander" && (
+          <p role="alert" className="text-sm text-amber-200">{t("generator.unknownCommander", { name: state.name })}</p>
+        )}
 
         <div className="flex flex-wrap justify-end gap-2">
           {state.kind === "failed" ? (

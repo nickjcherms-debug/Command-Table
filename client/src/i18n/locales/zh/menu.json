@@ -330,7 +330,6 @@
       "manageHint": "选择其他筛选条件，或显示所有套牌以从完整收藏中挑选。"
     },
     "sectionMyDecks": "我的套牌",
-    "sectionStarterDecks": "新手套牌",
     "sectionLegalPrecons": "合法预组",
     "randomDeckTile": "随机套牌",
     "randomDeckTileBusy": "正在选择…",
@@ -483,5 +482,20 @@
     "checked": "已检查：分级 {{bracket}}",
     "notChecked": "未检查分级",
     "saveFailed": "无法保存你的卡组。请重试。"
+  },
+  "availableDecks": {
+    "filter": "套牌类型",
+    "kind": {
+      "starter": "新手套牌",
+      "tournament": "比赛套牌",
+      "precon": "预组套牌",
+      "other": "其他订阅源"
+    },
+    "about": {
+      "starter": "适合学习游戏的单色和双色简单套牌。",
+      "tournament": "当前竞技环境的牌表，按赛制分组。",
+      "precon": "现成的指挥官套牌，最新的在前。选择一副即可复制到你的套牌中。",
+      "other": "来自你添加的订阅源的套牌。"
+    }
   }
 }

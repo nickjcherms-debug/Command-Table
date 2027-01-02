@@ -15,6 +15,13 @@ describe("parsePool", () => {
     expect(card).toMatchObject({ name: "A", themes: 0, subtypes: "", price: -1 });
   });
 
+  it("reads the creature types and fetched colours beside the rows", () => {
+    const rows = [["Krenko", 4, "R", 1, 0, 5, 1, 0, "goblin", 1], ["Arid Mesa", 0, "", 64, 0, 6, 0, 0, "", 1]];
+    const [krenko, mesa] = parsePool({ v: 2, cards: rows, tribes: { Krenko: "goblin" }, fetches: { "Arid Mesa": "WR" } });
+    expect(krenko).toMatchObject({ tribes: "goblin", fetches: "" });
+    expect(mesa).toMatchObject({ tribes: "", fetches: "WR" });
+  });
+
   it("reads the ten-column pool", () => {
     const [card] = parsePool({ v: 2, cards: [["A", 2, "G", 1, 0, 5, 1, THEME.tokens, "elf druid", 125]] });
     expect(card).toMatchObject({ themes: THEME.tokens, subtypes: "elf druid", price: 125 });

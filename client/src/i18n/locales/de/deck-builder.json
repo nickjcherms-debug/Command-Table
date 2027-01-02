@@ -176,10 +176,6 @@
     "empty": "Leer"
   },
   "stack": {
-    "deckView": "Deckansicht",
-    "visualDeckStack": "Visueller Deckstapel",
-    "mainBadge": "Haupt {{count}}",
-    "sideboardBadge": "Sideboard {{count}}",
     "emptyHint": "Hinzugefügte Karten erscheinen hier als gestaffelter Stapel.",
     "commanderBadge": "Kommandeur",
     "commanderLane": "Kommandeur",
@@ -217,7 +213,6 @@
     "copyLimit": "{{name}} hat das Kopienlimit erreicht",
     "removeOne": "Ein {{name}} entfernen",
     "removeCommander": "{{name}} als Kommandeur entfernen",
-    "maybeboardBadge": "Maybeboard {{count}}",
     "mainName": "Haupt",
     "sideboardName": "Sideboard",
     "maybeboardName": "Maybeboard",
@@ -521,7 +516,8 @@
       "blue": "Blau",
       "purple": "Lila"
     },
-    "groupByCategory": "Nach Kategorie gruppieren"
+    "groupByCategory": "Nach Kategorie gruppieren",
+    "cardSize": "Kartengröße"
   },
   "spellbook": {
     "searchTitle": "Die Archive durchsuchen",
@@ -634,7 +630,18 @@
       "optimized": "Optimiert"
     },
     "clearRecent": "Alle entfernen",
-    "removeNamed": "{{name}} entfernen"
+    "removeNamed": "{{name}} entfernen",
+    "summary": {
+      "lands": "Länder",
+      "creatures": "Kreaturen",
+      "ramp": "Ramp",
+      "draw": "Kartenziehen",
+      "removal": "Entfernung",
+      "averageCost": "Durchschnittskosten",
+      "price": "Preis, etwa",
+      "showCards": "Karten anzeigen"
+    },
+    "unknownCommander": "{{name}} kann hier nicht als Commander genutzt werden. Wähle einen aus der Liste oder lass das Feld leer."
   },
   "report": {
     "title": "Mein Deck analysieren",

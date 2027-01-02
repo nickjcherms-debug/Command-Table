@@ -176,11 +176,6 @@
     "empty": "空"
   },
   "stack": {
-    "deckView": "デッキ表示",
-    "visualDeckStack": "デッキスタック表示",
-    "mainBadge": "メイン {{count}}",
-    "sideboardBadge": "サイドボード {{count}}",
-    "maybeboardBadge": "候補 {{count}}",
     "mainName": "メイン",
     "sideboardName": "サイドボード",
     "maybeboardName": "候補",
@@ -521,7 +516,8 @@
       "blue": "青",
       "purple": "紫"
     },
-    "groupByCategory": "カテゴリー別にグループ化"
+    "groupByCategory": "カテゴリー別にグループ化",
+    "cardSize": "カードのサイズ"
   },
   "spellbook": {
     "searchTitle": "アーカイブを検索",
@@ -634,7 +630,18 @@
       "optimized": "最適化"
     },
     "clearRecent": "すべて消去",
-    "removeNamed": "{{name}}を削除"
+    "removeNamed": "{{name}}を削除",
+    "summary": {
+      "lands": "土地",
+      "creatures": "クリーチャー",
+      "ramp": "マナ加速",
+      "draw": "ドロー",
+      "removal": "除去",
+      "averageCost": "平均コスト",
+      "price": "価格の目安",
+      "showCards": "カードを表示"
+    },
+    "unknownCommander": "{{name}}はここでは統率者に使えません。リストから選ぶか、空欄のままにしてください。"
   },
   "report": {
     "title": "デッキを分析",

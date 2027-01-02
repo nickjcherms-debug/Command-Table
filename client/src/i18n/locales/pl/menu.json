@@ -330,7 +330,6 @@
       "manageHint": "Wybierz inny filtr lub pokaż wszystkie talie, aby wybrać z całej kolekcji."
     },
     "sectionMyDecks": "Moje talie",
-    "sectionStarterDecks": "Talie startowe",
     "sectionLegalPrecons": "Dozwolone precony",
     "randomDeckTile": "Losowa talia",
     "randomDeckTileBusy": "Wybieranie…",
@@ -483,5 +482,20 @@
     "checked": "sprawdzono: bracket {{bracket}}",
     "notChecked": "bracket niesprawdzony",
     "saveFailed": "Nie udało się zapisać talii. Spróbuj ponownie."
+  },
+  "availableDecks": {
+    "filter": "Rodzaj talii",
+    "kind": {
+      "starter": "Talie startowe",
+      "tournament": "Talie turniejowe",
+      "precon": "Gotowe talie",
+      "other": "Inne kanały"
+    },
+    "about": {
+      "starter": "Proste talie w jednym lub dwóch kolorach do nauki gry.",
+      "tournament": "Listy z obecnej sceny turniejowej, jedna grupa na format.",
+      "precon": "Gotowe talie Commander, od najnowszych. Wybierz jedną, aby skopiować ją do swoich talii.",
+      "other": "Talie z dodanych przez ciebie kanałów."
+    }
   }
 }

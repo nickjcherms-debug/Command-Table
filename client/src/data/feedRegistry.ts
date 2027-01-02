@@ -84,3 +84,11 @@ export const FEED_REGISTRY: FeedSource[] = [
     url: "/feeds/mtggoldfish-pauper.json",
   },
 ];
+
+/** What a feed's decks are: beginners' starters, tournament lists, or a feed the player added. */
+export type FeedKind = "starter" | "tournament" | "other";
+
+export function feedKind(sourceId: string | null): FeedKind {
+  if (sourceId === "starter-decks") return "starter";
+  return FEED_REGISTRY.some((source) => source.id === sourceId) ? "tournament" : "other";
+}

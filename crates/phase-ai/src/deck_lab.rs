@@ -11,7 +11,7 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
 
 use engine::analysis::deck_signals::mana_ramp::is_mana_dork_parts;
-use engine::analysis::deck_signals::resolve_bracket_sections;
+use engine::analysis::deck_signals::{resolve_bracket_sections, DeckCard};
 use engine::database::CardDatabase;
 use engine::game::deck_loading::{load_and_hydrate_decks, DeckPayload, PlayerDeckList};
 use engine::game::mana_payment::{mana_type_to_demand_index, outer_cost_color_demand, ColorDemand};
@@ -171,26 +171,36 @@ pub struct Goldfish {
 }
 
 /// Plays the deck alone for [`GOLDFISH_TURNS`] turns, many times, with a fixed
-/// seed so the same deck always reads the same. `None` without a commander.
+/// seed so the same deck always reads the same. `None` without a commander the
+/// card database knows: its cost is what the odds are about.
 ///
 /// shortcut: every land and mana producer makes one mana of any colour; colour
 /// needs and multi-mana rocks are ignored. Upgrade once colour sources feed in.
 pub fn goldfish(db: &CardDatabase, deck: &PlayerDeckList) -> Option<Goldfish> {
-    if deck.commander.is_empty() {
-        return None;
-    }
     let resolved = resolve_bracket_sections(deck, db);
-    let mut library = Vec::new();
-    let mut commander_mana_value = 0;
-    for card in &resolved.cards {
-        let commander_copies = deck
-            .commander
+    // Resolved like every other card: a deck may list "Front // Back" or a
+    // spelling the resolved face doesn't carry.
+    let commanders: Vec<&str> = deck
+        .commander
+        .iter()
+        .filter_map(|name| db.get_face_by_name(name))
+        .map(|face| face.name.as_str())
+        .collect();
+    let commander_copies = |card: &DeckCard<'_>| {
+        commanders
             .iter()
             .filter(|name| name.eq_ignore_ascii_case(&card.face.name))
-            .count() as u32;
-        if commander_copies > 0 {
-            commander_mana_value = commander_mana_value.max(card.mana_value);
-        }
+            .count()
+    };
+    // CR 712.6a: in the command zone a double-faced card is only its front face.
+    let commander_mana_value = resolved
+        .cards
+        .iter()
+        .filter(|card| commander_copies(card) > 0)
+        .map(|card| card.mana_value)
+        .max()?;
+    let mut library = Vec::new();
+    for card in &resolved.cards {
         let core_types = &card.face.card_type.core_types;
         let kind = if core_types.contains(&CoreType::Land) {
             GoldfishCard::Land
@@ -203,7 +213,7 @@ pub fn goldfish(db: &CardDatabase, deck: &PlayerDeckList) -> Option<Goldfish> {
                 mana_value: card.mana_value,
             }
         };
-        let copies = card.count.saturating_sub(commander_copies) as usize;
+        let copies = (card.count as usize).saturating_sub(commander_copies(card));
         library.extend(std::iter::repeat_n(kind, copies));
     }
     let count =
@@ -719,6 +729,33 @@ mod tests {
         let game = play_ai_pod_game(Some(db), &payload, 2, 3, AiDifficulty::VeryEasy, 150);
         // Not Forest (a basic land), nor the opponent's Lightning Bolt.
         assert_eq!(game.cards_played, ["Grizzly Bears"]);
+    }
+
+    #[test]
+    fn goldfish_reads_a_double_faced_commander_by_its_full_name() {
+        let named = |commander: &str| {
+            let deck = PlayerDeckList {
+                commander: vec![commander.into()],
+                main_deck: vec!["Plains".into(); 99],
+                ..Default::default()
+            };
+            goldfish(shared_integration_card_db(), &deck).expect("known commander")
+        };
+        let full = named("Archangel Avacyn // Avacyn, the Purifier");
+        assert_eq!(full.commander_mana_value, 5);
+        assert_eq!(full.library, 99, "the commander is not in the library");
+        assert_eq!(full.rates.commander_by_turn[3], 0.0);
+        assert_eq!(full, named("Archangel Avacyn"));
+    }
+
+    #[test]
+    fn goldfish_gives_no_odds_for_a_commander_it_does_not_know() {
+        let deck = PlayerDeckList {
+            commander: vec!["Not A Real Card".into()],
+            main_deck: vec!["Forest".into(); 99],
+            ..Default::default()
+        };
+        assert!(goldfish(shared_integration_card_db(), &deck).is_none());
     }
 
     #[test]

@@ -20,6 +20,12 @@
 // subtypes: creature or kindred types, lower case, space separated ("" for none)
 // price: Scryfall's USD price in cents (foil when there is no regular one), -1 when absent
 //
+// Beside the rows, `tribes` maps a commander to the creature types its rules
+// text names ("Other Goblins you control..."), for decks with no theme prompt.
+// `fetches` maps a land with no colours of its own to the colours of the basic
+// land types it looks for (Misty Rainforest: "UG"). Both are separate keys so a
+// page opened before a deploy still reads the rows.
+//
 // Usage: node scripts/deck-pool/gen-commander-pool.mjs [oracle-cards.json] [out.json]
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -79,8 +85,53 @@ export function poolRow(card) {
   return [card.name, card.cmc ?? 0, identity, types, roles, card.edhrec_rank ?? 999999, flags, themes, subtypes, cents(card.prices)];
 }
 
+/** Forms a plural creature type could have in the singular: Elves, Allies, Foxes, Goblins. */
+function singulars(word) {
+  const forms = [word];
+  if (word.endsWith("ves")) forms.push(`${word.slice(0, -3)}f`);
+  if (word.endsWith("ies")) forms.push(`${word.slice(0, -3)}y`);
+  if (word.endsWith("es")) forms.push(word.slice(0, -2));
+  if (word.endsWith("s")) forms.push(word.slice(0, -1));
+  return forms;
+}
+
+/** The creature types a card's rules text names, leaving out its own name, reminder text and the tokens it makes. */
+export function tribesNamed(card, knownTypes) {
+  const shortName = card.name.split(/,| the | of /)[0];
+  const text = (card.oracle_text ?? "")
+    .replace(/\([^)]*\)/g, "")
+    .replaceAll(card.name, "")
+    .replaceAll(shortName, "")
+    .replace(/\bcreates? [^.]*?\btokens?\b/gi, "");
+  const named = new Set();
+  // Oracle text capitalizes creature types; "non-Human" asks for anything else.
+  for (const [word] of text.matchAll(/(?<!non-)\b[A-Z][a-z]+\b/g)) {
+    const type = singulars(word.toLowerCase()).find((form) => knownTypes.has(form));
+    if (type) named.add(type);
+  }
+  return [...named].join(" ");
+}
+
+const BASIC_TYPES = [["W", "Plains"], ["U", "Island"], ["B", "Swamp"], ["R", "Mountain"], ["G", "Forest"]];
+
+/** The colours, WUBRG order, of the basic land types a land searches for. */
+export function landsFetched(card) {
+  const search = card.oracle_text?.match(/search your library for ([^.]*?) card/i)?.[1] ?? "";
+  return BASIC_TYPES.filter(([, type]) => search.includes(type)).map(([color]) => color).join("");
+}
+
 export function buildPool(cards) {
-  return { v: 2, cards: cards.map(poolRow).filter(Boolean) };
+  const kept = cards.map((card) => [card, poolRow(card)]).filter(([, row]) => row);
+  const knownTypes = new Set(kept.flatMap(([, row]) => (row[8] ? row[8].split(" ") : [])));
+  const tribes = {};
+  const fetches = {};
+  for (const [card, row] of kept) {
+    const named = row[6] & 1 ? tribesNamed(card, knownTypes) : "";
+    if (named) tribes[card.name] = named;
+    const fetched = row[3] & 64 && !row[2] ? landsFetched(card) : "";
+    if (fetched) fetches[card.name] = fetched;
+  }
+  return { v: 2, cards: kept.map(([, row]) => row), tribes, fetches };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

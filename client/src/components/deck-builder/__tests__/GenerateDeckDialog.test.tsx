@@ -1,13 +1,14 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { RollResult } from "../../../services/deckGenerator";
+import { UnknownCommanderError, type RollResult } from "../../../services/deckGenerator";
 import { loadRecentDecks } from "../../../services/deckGenerator/recentDecks";
 import { GenerateDeckDialog } from "../GenerateDeckDialog";
 
 const result = (commander = "Lifegain Commander"): RollResult => ({
   deck: { commander, cards: [{ name: "Swamp", count: 99 }] },
   tier: 2,
+  summary: { lands: 38, creatures: 28, ramp: 10, draw: 12, removal: 11, averageCost: 3.14, price: 12345 },
 });
 
 const setup = (overrides: Partial<Parameters<typeof GenerateDeckDialog>[0]> = {}) => {
@@ -59,6 +60,25 @@ describe("GenerateDeckDialog", () => {
     const recent = screen.getByRole("list", { name: "Recent decks" });
     fireEvent.click(within(recent).getByRole("button", { name: /Open Lifegain Commander/ }));
     await waitFor(() => expect(props.onOpenDeck).toHaveBeenCalledWith("Lifegain Commander"));
+  });
+
+  it("shows what the deck is made of and its cards", async () => {
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: "Generate deck" }));
+    const status = within(await screen.findByRole("status"));
+    expect(status.getByText("Lands").nextSibling).toHaveTextContent("38");
+    expect(status.getByText("Average cost").nextSibling).toHaveTextContent("3.1");
+    expect(status.getByText("Price, about").nextSibling).toHaveTextContent("$123");
+    expect(status.getByText("99 Swamp")).toBeTruthy();
+  });
+
+  it("names a commander it can't use instead of offering to try again", async () => {
+    setup({ generate: vi.fn().mockRejectedValue(new UnknownCommanderError("Nobody")) });
+    fireEvent.change(screen.getByRole("combobox", { name: /commander/i }), { target: { value: "Nobody" } });
+    fireEvent.click(screen.getByRole("button", { name: "Generate deck" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Nobody");
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Generate deck" })).toBeEnabled();
   });
 
   it("says so when generating fails, and can try again", async () => {

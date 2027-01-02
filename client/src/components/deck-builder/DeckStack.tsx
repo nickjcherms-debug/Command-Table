@@ -16,7 +16,7 @@ import { EMPTY_ORGANIZER, type DeckCardMeta, type DeckOrganizer } from "../../se
 import { hasDragPayload, readDragPayload, writeDragPayload, type DeckDragPayload, type DeckDropTarget } from "./deckDragData";
 import { CardMetaBadges } from "./CardMetaBadges";
 import { isMaybeboardPolicy, useSideboardPolicy } from "./useSideboardPolicy";
-import { useCollapsedSections } from "./deckBuilderPrefs";
+import { CARD_SIZE, useCollapsedSections } from "./deckBuilderPrefs";
 
 interface DeckStackProps {
   deck: ParsedDeck;
@@ -43,6 +43,8 @@ interface DeckStackProps {
   organizer?: DeckOrganizer;
   /** "stack": overlapping columns, one per section (Archidekt). "grid": tiles. */
   layout?: "stack" | "grid";
+  /** The narrowest a card is drawn, in pixels; grid cards grow from here to fill the row. */
+  cardWidth?: number;
   /** Opens the card-details window. */
   onOpenDetails?: (target: DeckCardTarget) => void;
   /** Multi-select: when set, tapping a card toggles it instead. */
@@ -79,10 +81,11 @@ interface DeckStackGroup {
   dropTarget?: DeckDropTarget;
 }
 
-const CARD_HEIGHT = 156;
-const CARD_WIDTH = 112;
-/** The strip of each card left showing in an overlapping stack column. */
-const STACK_PEEK = 28;
+/** A Magic card is 63 by 88 mm. */
+const CARD_SHAPE = "aspect-[63/88] w-full";
+const cardHeight = (width: number) => Math.round((width * 88) / 63);
+/** The strip of each card left showing in an overlapping stack column: the name line, under the card's controls. */
+const stackPeek = (width: number) => Math.max(28, Math.round(width * 0.17));
 
 function sortDeckStackItems(items: DeckStackItem[]): DeckStackItem[] {
   const next = [...items];
@@ -294,7 +297,7 @@ function DeckStackCard({
       className={`relative ${onCardHover ? "cursor-pointer" : ""} ${className ?? ""}`}
       data-card-name={isCommander ? item.name.toLowerCase() : undefined}
       data-commander-row={isCommander ? "" : undefined}
-      style={{ zIndex, width: CARD_WIDTH }}
+      style={{ zIndex }}
       draggable={draggable}
       onDragStart={draggable && item.section !== "commander" ? (event) => {
         writeDragPayload(event.dataTransfer, { source: "deck", section: item.section as "main" | "sideboard", key: deckEntryKey(item) });
@@ -411,8 +414,7 @@ function DeckStackCard({
         )}
         {isLoading || !src ? (
           <div
-            className="animate-pulse bg-slate-800"
-            style={{ height: CARD_HEIGHT, width: CARD_WIDTH }}
+            className={`animate-pulse bg-slate-800 ${CARD_SHAPE}`}
           />
         ) : (
           <img
@@ -421,8 +423,7 @@ function DeckStackCard({
             alt={item.name}
             draggable={false}
             onError={() => advanceFailedSource?.(src)}
-            className="object-cover"
-            style={{ height: CARD_HEIGHT, width: CARD_WIDTH }}
+            className={`object-cover ${CARD_SHAPE}`}
           />
         )}
         {/* The overlay is pointer-events-none so the card body stays tappable
@@ -459,6 +460,7 @@ function DeckStackSectionLane({
   extraGroups,
   isMaybeboard,
   layout,
+  cardWidth,
   onAddCard,
   canAddCard,
   onRemoveCard,
@@ -486,6 +488,7 @@ function DeckStackSectionLane({
   extraGroups?: DeckStackGroup[];
   isMaybeboard: boolean;
   layout: "stack" | "grid";
+  cardWidth: number;
   onAddCard: (entry: DeckEntry) => void;
   canAddCard: (item: DeckStackItem) => boolean;
   onRemoveCard: (entry: DeckEntry, section: "main" | "sideboard") => void;
@@ -626,19 +629,19 @@ function DeckStackSectionLane({
               key={group.key}
               data-deck-section={group.key}
               className={`flex flex-col p-1 ${dropRing(group)}`}
-              style={{ width: CARD_WIDTH + 8 }}
+              style={{ width: cardWidth + 8 }}
               {...dropProps(group)}
             >
               {groupHeader(group)}
               {isCollapsed(group.key) ? null : group.entries.length === 0 ? (
                 <div
                   className="flex items-center justify-center rounded-xl border border-dashed border-white/12 px-2 text-center text-[11px] text-slate-500"
-                  style={{ height: CARD_HEIGHT / 2 }}
+                  style={{ height: cardHeight(cardWidth) / 2 }}
                 >
                   {t("organizer.dropHere")}
                 </div>
               ) : (
-                <div className="flex flex-col [&>div:not(:first-child)]:-mt-[var(--stack-overlap)]" style={{ ["--stack-overlap" as string]: `${CARD_HEIGHT - STACK_PEEK}px` }}>
+                <div className="flex flex-col [&>div:not(:first-child)]:-mt-[var(--stack-overlap)]" style={{ ["--stack-overlap" as string]: `${cardHeight(cardWidth) - stackPeek(cardWidth)}px` }}>
                   {group.entries.map((item, itemIndex) => renderCard(item, itemIndex, group))}
                 </div>
               )}
@@ -662,8 +665,8 @@ function DeckStackSectionLane({
                   </div>
                 ) : (
                   <div
-                    className="grid justify-start gap-4"
-                    style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${CARD_WIDTH}px, ${CARD_WIDTH}px))` }}
+                    className="grid gap-3 md:gap-4"
+                    style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${cardWidth}px), 1fr))` }}
                   >
                     {group.entries.map((item, itemIndex) => renderCard(item, itemIndex, group))}
                   </div>
@@ -698,6 +701,7 @@ export function DeckStack({
   pickerReturnFocusRef,
   organizer = EMPTY_ORGANIZER,
   layout = "grid",
+  cardWidth = CARD_SIZE.wide,
   onOpenDetails,
   selectedKeys,
   onToggleSelect,
@@ -788,25 +792,6 @@ export function DeckStack({
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden">
-      <div className="flex items-center justify-between border-b border-white/8 px-3 py-2">
-        <div>
-          <div className="text-[0.68rem] uppercase tracking-[0.22em] text-slate-500">{t("stack.deckView")}</div>
-          <div className="mt-1 text-sm font-semibold text-white">{t("stack.visualDeckStack")}</div>
-        </div>
-        <div className="flex items-center gap-2 text-[11px] text-slate-300">
-          <span className="rounded-full border border-white/10 bg-black/20 px-2 py-1">
-            {t("stack.mainBadge", { count: mainDeckCount })}
-          </span>
-          {sideboardCount > 0 && (
-            <span className="rounded-full border border-white/10 bg-black/20 px-2 py-1">
-              {isMaybeboard
-                ? t("stack.maybeboardBadge", { count: sideboardCount })
-                : t("stack.sideboardBadge", { count: sideboardCount })}
-            </span>
-          )}
-        </div>
-      </div>
-
       <div className="thin-scrollbar flex-1 overflow-auto px-3 pt-4 pb-16">
         {!hasCards ? (
           <div className="flex h-full items-center justify-center rounded-[20px] border border-dashed border-white/10 bg-black/12 text-sm text-slate-500">
@@ -822,6 +807,7 @@ export function DeckStack({
                 emptyLabel={t("stack.noCommander")}
                 isMaybeboard={isMaybeboard}
                 layout="grid"
+                cardWidth={cardWidth}
                 onOpenDetails={onOpenDetails}
                 onAddCard={onAddCard}
                 canAddCard={canAddStackCard}
@@ -850,6 +836,7 @@ export function DeckStack({
               extraGroups={sideboardGroups}
               isMaybeboard={isMaybeboard}
               layout={layout}
+              cardWidth={cardWidth}
               onOpenDetails={onOpenDetails}
               selectedKeys={selectedKeys}
               onToggleSelect={onToggleSelect}

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { rollDeck, type RollResult, type TargetBracket } from "../../services/deckGenerator";
 import { saveRolledDeck } from "../../services/deckGenerator/rolledDecks";
 import { BRACKET_LABEL } from "../../types/bracket";
+import { GeneratedDeckSummary } from "../deck-builder/GeneratedDeckSummary";
 import { ModalPanelShell } from "../ui/ModalPanelShell";
 
 const BRACKETS: TargetBracket[] = [1, 2, 3, 4];
@@ -85,6 +86,7 @@ export function RollDeckDialog({
               {t("rollDeck.cards", { count: total })} ·{" "}
               {shown.tier === null ? t("rollDeck.notChecked") : t("rollDeck.checked", { bracket: shown.tier })}
             </p>
+            <GeneratedDeckSummary result={shown} />
           </div>
         )}
         {state.kind === "failed" && (

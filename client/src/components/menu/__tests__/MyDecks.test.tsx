@@ -278,7 +278,7 @@ describe("MyDecks", () => {
     await user.click(screen.getByText("Offline Feed Deck"));
     expect(onEditDeck).toHaveBeenCalledWith("Offline Feed Deck");
     vi.stubGlobal("prompt", vi.fn(() => "Offline Feed Copy"));
-    await user.click(screen.getByRole("button", { name: "Copy to My Decks" }));
+    await user.click(within(screen.getByText("Offline Feed Deck").closest("section")!).getByRole("button", { name: "Copy to My Decks" }));
     expect(localStorage.getItem(STORAGE_KEY_PREFIX + "Offline Feed Copy")).not.toBeNull();
     expect(feedService.getDeckFeedOrigin("Offline Feed Copy")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Refresh All" }));
@@ -1052,7 +1052,7 @@ describe("MyDecks", () => {
     });
 
     setSavedDeckTxnLockWaitForTests(20);
-    await userEvent.click(screen.getByRole("button", { name: "Copy to My Decks" }));
+    await userEvent.click(within(screen.getByText("Feed Deck").closest("section")!).getByRole("button", { name: "Copy to My Decks" }));
 
     await vi.waitFor(() => {
       expect(useAppNotificationStore.getState().notification?.title).toBe("Couldn't save deck");
@@ -1200,13 +1200,76 @@ describe("MyDecks", () => {
     expect(screen.getByRole("button", { name: "Browse precons" })).toBeInTheDocument();
   });
 
-  it("offers All, My decks and Available as deck sources when picking a deck", async () => {
+  const seedEachKind = async () => {
+    const feed = (id: string, name: string, deck: string) => ({ id, name, version: 1, updated: "2026-01-01T00:00:00Z", decks: [{ name: deck, colors: [], main: [{ name: "Forest", count: 60 }], sideboard: [] }] });
+    const feeds = [feed("starter-decks", "Starter Decks", "Starter Elves"), feed("mtggoldfish-modern", "Modern Meta", "Modern Burn"), feed("my-feed", "My Feed", "Feed Brew")];
+    for (const entry of feeds) {
+      await setCachedFeed(entry.id, entry);
+      saveDeck(entry.decks[0]!.name, { main: entry.decks[0]!.main, sideboard: [] });
+    }
+    saveDeckOrigins(Object.fromEntries(feeds.map((entry) => [entry.decks[0]!.name, entry.id])));
+    saveFeedSubscriptions(feeds.map((entry) => ({ sourceId: entry.id, url: `https://example.com/${entry.id}.json`, type: "bundled" as const, subscribedAt: 1, lastRefreshedAt: 1, lastVersion: 1 })));
+    vi.mocked(loadPreconDeckMap).mockResolvedValue(commanderPrecon());
+    vi.mocked(evaluateDeckCompatibilityBatch).mockResolvedValue({});
+  };
+
+  it("keeps starter, tournament, other and preconstructed decks apart under Available decks", async () => {
+    await seedEachKind();
+    const user = userEvent.setup();
+    render(<MyDecks mode="manage" activeDeckName={null} onCreateDeck={vi.fn()} onEditDeck={vi.fn()} />);
+    await user.click(screen.getByRole("button", { name: "Available decks" }));
+    const under = async (heading: string) => within((await screen.findByRole("heading", { name: heading })).closest("section")!);
+    expect((await under("Starter decks")).getByText("Starter Elves")).toBeInTheDocument();
+    expect((await under("Starter decks")).queryByText("Modern Burn")).toBeNull();
+    expect((await under("Tournament decks")).getByText("Modern Burn")).toBeInTheDocument();
+    expect((await under("Other feeds")).getByText("Feed Brew")).toBeInTheDocument();
+    expect((await under("Preconstructed decks")).getByText(/Secrets of Strixhaven/)).toBeInTheDocument();
+
+    // One kind at a time.
+    const kinds = within(screen.getByRole("group", { name: "Kind of deck" }));
+    await user.click(kinds.getByRole("button", { name: /Tournament decks/ }));
+    expect(screen.getByText("Modern Burn")).toBeInTheDocument();
+    expect(screen.queryByText("Starter Elves")).toBeNull();
+    expect(screen.queryByText(/Secrets of Strixhaven/)).toBeNull();
+
+    // A folded feed stays folded.
+    await user.click(screen.getByRole("button", { name: /Modern Meta/ }));
+    expect(screen.queryByText("Modern Burn")).toBeNull();
+  });
+
+  it("copies a preconstructed deck into the player's own from Available decks", async () => {
+    await seedEachKind();
+    const ask = vi.fn((_message: string, suggested?: string) => suggested ?? null);
+    vi.stubGlobal("prompt", ask);
+    const user = userEvent.setup();
+    render(<MyDecks mode="manage" activeDeckName={null} onCreateDeck={vi.fn()} onEditDeck={vi.fn()} />);
+    await user.click(screen.getByRole("button", { name: "Available decks" }));
+    await user.click(await screen.findByText(/Secrets of Strixhaven/));
+    await waitFor(() => expect(localStorage.getItem(`${STORAGE_KEY_PREFIX}Secrets of Strixhaven (SOS)`)).not.toBeNull());
+    expect(ask).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole("button", { name: "My decks" }));
+    expect(await screen.findByText("Secrets of Strixhaven (SOS)")).toBeInTheDocument();
+  });
+
+  it("narrows a deck choice to one kind of available deck", async () => {
+    await seedEachKind();
+    const user = userEvent.setup();
+    render(<MyDecks mode="select" activeDeckName={null} onSelectDeck={vi.fn()} />);
+    expect(await screen.findByText("Modern Burn")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Deck source" }));
+    await user.click(screen.getByRole("option", { name: "Starter decks" }));
+    expect(screen.getByText("Starter Elves")).toBeInTheDocument();
+    expect(screen.queryByText("Modern Burn")).toBeNull();
+    expect(screen.queryByText("Feed Brew")).toBeNull();
+  });
+
+  it("offers each kind of deck as a source when picking a deck", async () => {
     saveDeck("Mine", { main: [{ name: "Island", count: 60 }], sideboard: [] });
     vi.mocked(evaluateDeckCompatibilityBatch).mockResolvedValue({});
     const user = userEvent.setup();
     render(<MyDecks mode="select" activeDeckName={null} onSelectDeck={vi.fn()} />);
     await user.click(await screen.findByRole("button", { name: "Deck source" }));
-    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["All sources", "My decks", "Available"]);
+    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["All sources", "My decks", "Available", "Starter decks", "Tournament decks", "Preconstructed decks"]);
   });
 
   it("filters selection decks by source and precon set", async () => {

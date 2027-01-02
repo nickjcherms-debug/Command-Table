@@ -16,6 +16,24 @@ export function writeDeckView(view: DeckView): void {
   localStorage.setItem(VIEW_KEY, view);
 }
 
+const CARD_SIZE_KEY = "phase-deck-builder-card-size";
+/** The narrowest a deck card is drawn, in pixels; cards grow from here to fill each row. */
+export const CARD_SIZE = { min: 110, max: 300, step: 10, phone: 140, wide: 200 } as const;
+
+/** The card size the player last chose; until then, two to a row on a phone and larger elsewhere. */
+export function readCardSize(isPhone: boolean): number {
+  const stored = Number(localStorage.getItem(CARD_SIZE_KEY));
+  return stored >= CARD_SIZE.min && stored <= CARD_SIZE.max ? stored : isPhone ? CARD_SIZE.phone : CARD_SIZE.wide;
+}
+
+export function writeCardSize(size: number): void {
+  try {
+    localStorage.setItem(CARD_SIZE_KEY, String(size));
+  } catch {
+    // Storage unavailable: the choice lasts until the page closes.
+  }
+}
+
 // Collapsed section keys, shared by every view: collapsing Creatures in the
 // grid also collapses it in the list.
 const listeners = new Set<() => void>();
@@ -53,7 +71,7 @@ export function useCollapsedSections(): { isCollapsed: (key: string) => boolean;
 }
 
 // Wide-screen drawers: the search drop-down (closed until opened, so cards get
-// the room) and the spellbook strip along the bottom (open on tall screens until closed).
+// the room) and the spellbook column on the right (open where there is room for it).
 const SEARCH_OPEN_KEY = "phase-deck-builder-search-open";
 const SPELLBOOK_OPEN_KEY = "phase-deck-builder-spellbook-open";
 
@@ -76,7 +94,7 @@ function writeOpen(key: string, open: boolean): void {
 
 export const readSearchOpen = () => readOpen(SEARCH_OPEN_KEY, false);
 export const writeSearchOpen = (open: boolean) => writeOpen(SEARCH_OPEN_KEY, open);
-// Short screens start with the strip folded: open, it would leave no room for cards.
-const SHORT_SCREEN = 900;
-export const readSpellbookOpen = () => readOpen(SPELLBOOK_OPEN_KEY, window.innerHeight >= SHORT_SCREEN);
+// Narrower windows start with the column folded: open, it would leave little room for cards.
+const ROOM_FOR_SPELLBOOK = 1100;
+export const readSpellbookOpen = () => readOpen(SPELLBOOK_OPEN_KEY, window.innerWidth >= ROOM_FOR_SPELLBOOK);
 export const writeSpellbookOpen = (open: boolean) => writeOpen(SPELLBOOK_OPEN_KEY, open);
