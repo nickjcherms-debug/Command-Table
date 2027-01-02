@@ -41,7 +41,7 @@ jobs:
   rust-test:
     name: Rust (tests ${{ matrix.shard }}/6)
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
@@ -85,9 +85,20 @@ jobs:
       # ai-gate.yml, which this fork does not use.
       # Runners kept dying mid-test ("lost communication with the server", no
       # failing test): four parallel engine tests pushed the 16 GB runner into
-      # swap and starved its agent. Three still lost four runners across three
-      # PRs in one night, so run two. Shard 6 repeatedly lost its runner even
-      # at three threads. Serialize that partition and preserve the test set.
+      # swap and starved its agent. Shard 6 repeatedly lost its runner even at
+      # three threads, so it runs one at a time and the others run two. Losses
+      # went on at two, on any shard, so the build that every shard does first is
+      # held to two jobs as well. It is a step of its own so that a lost runner
+      # shows which of the two it was doing.
+      - name: Log memory in the background
+        run: |
+          nohup bash -c 'while sleep 10; do echo "$(free -m | awk "/Mem:/{m=\$7} /Swap:/{s=\$3} END{print m, s}") $(date -u +%T)"; done' \
+            > "$RUNNER_TEMP/memory.log" 2>&1 &
+      - name: Build the tests
+        run: >-
+          nice -n 10
+          cargo nextest run --no-run --locked --profile ci --workspace --exclude phase-tauri
+          --build-jobs 2
       - name: Test
         run: >-
           nice -n 10
@@ -95,6 +106,11 @@ jobs:
           --test-threads ${{ matrix.shard == 6 && 1 || 2 }}
           --partition hash:${{ matrix.shard }}/6
           -E 'not (test(=every_workflow_gate_invocation_spells_the_baseline_workload) | test(=every_binary_an_integration_test_spawns_is_shipped_to_the_test_shards))'
+      - name: Tightest memory of the run
+        if: always()
+        run: |
+          echo "MB free, MB swapped, time (UTC)"
+          sort -n "$RUNNER_TEMP/memory.log" | head -15
 
   frontend:
     name: Frontend (lint, type-check, test)
