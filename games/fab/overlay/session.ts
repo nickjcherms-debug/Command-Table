@@ -22,6 +22,7 @@ import {
   listLegalCommands,
   type FabLegalCommand,
 } from "../src/automation/legal-commands.ts";
+import type { FabPlayerLog } from "../src/player-log.ts";
 import { nextRandom, seedFromString } from "../src/random.ts";
 
 export type Seat = "player_one" | "player_two";
@@ -60,6 +61,8 @@ type Runtime = ReturnType<typeof createFabPracticeMatch>["runtime"];
 export class FabSession {
   readonly runtime: Runtime;
   readonly config: SessionConfig;
+  /** The engine's narrative of every accepted command, both players' private details included: show it only through `seatView`. */
+  readonly playerLogs: FabPlayerLog[] = [];
   #rng: ReturnType<typeof seedFromString>;
   #commands: { stateId: number; seat: Seat; list: FabLegalCommand[] } | undefined;
 
@@ -198,6 +201,7 @@ export class FabSession {
       legal[0] ??
       concedeCommand(this.runtime, actorId);
     const submitted = submitAutomatedAction(this.runtime, actorId, chosen, legal);
+    if (submitted.playerLog) this.playerLogs.push(submitted.playerLog);
     this.#drain();
     return {
       acted: true,
@@ -221,7 +225,9 @@ export class FabSession {
     const decoded = decodeFabCommand(command.move, command.payload);
     if (!decoded) return { success: false, error: `The engine could not read "${command.label}"` };
     const result = this.runtime.applyCommand(this.playerId(seat), decoded);
-    return result.success ? { success: true } : { success: false, error: result.error ?? "The engine refused that action" };
+    if (!result.success) return { success: false, error: result.error ?? "The engine refused that action" };
+    this.playerLogs.push(result.playerLog);
+    return { success: true };
   }
 
   /** Closes priority windows automation may close (pass is the only legal action). */

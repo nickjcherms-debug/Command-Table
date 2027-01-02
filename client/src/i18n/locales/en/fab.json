@@ -92,5 +92,19 @@
     "concede": "Concede",
     "confirmConcede": "Tap again to concede"
   },
-  "close": "Close"
+  "close": "Close",
+  "phase": {
+    "start": "Start",
+    "action": "Action",
+    "end": "End"
+  },
+  "step": {
+    "layer": "Layer",
+    "attack": "Attack",
+    "defend": "Defend",
+    "reaction": "Reaction",
+    "damage": "Damage",
+    "resolution": "Resolution",
+    "close": "Close"
+  }
 }

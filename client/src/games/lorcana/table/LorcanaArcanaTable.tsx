@@ -2,6 +2,10 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { ActionView, CardView, PlayerView, Seat } from "../engine/types";
+import { MatchEffects } from "../../shared/hud/MatchEffects";
+import { MatchLog } from "../../shared/hud/MatchLog";
+import { SeatAvatar } from "../../shared/hud/SeatAvatar";
+import { TurnTrack } from "../../shared/hud/TurnTrack";
 import { MatchScene } from "../../shared/table/MatchScene";
 import { ActionDock, ConcedeButton, HandFan, panel, Pile, Pips, primaryButton, quietButton, TableDialog } from "../../shared/table/tableKit";
 import { actionLabel } from "./actionLabel";
@@ -9,7 +13,7 @@ import { ChoiceSheet } from "./ChoiceSheet";
 import { CardFace } from "./CardFace";
 import type { LorcanaTableProps } from "./LorcanaTable";
 import { OpeningHand } from "./OpeningHand";
-import { cardName, PENDING_FAMILIES } from "./tableShared";
+import { cardName, PENDING_FAMILIES, PHASES } from "./tableShared";
 import { useChoice } from "./useChoice";
 
 /**
@@ -119,9 +123,12 @@ export function LorcanaArcanaTable({
     );
     return (
       <section aria-label={t(mine ? "zone.yourPlay" : "zone.theirPlay")} className="flex min-w-0 flex-1 flex-col gap-1.5 p-2 sm:p-4 lg:gap-2">
-        <header data-testid={`hud-${player.seat}`} className="flex items-center justify-between gap-3">
+        <header data-testid={`hud-${player.seat}`} data-hud-seat={player.seat} className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <h2 className={`truncate font-grimoire text-xl font-bold lg:text-3xl ${view.turnSeat === player.seat ? "underline decoration-2 underline-offset-4" : ""}`}>{name}</h2>
+            <div className="flex items-center gap-2">
+              <SeatAvatar name={name} mine={mine} />
+              <h2 className={`truncate font-grimoire text-xl font-bold lg:text-3xl ${view.turnSeat === player.seat ? "underline decoration-2 underline-offset-4" : ""}`}>{name}</h2>
+            </div>
             <p className="text-xs text-(--m-dim)">{[t("hud.hand", { n: player.handCount }), view.actor === player.seat ? t("hud.deciding") : null].filter(Boolean).join(" · ")}</p>
           </div>
           <LoreDial player={player} name={name} mine={mine} />
@@ -167,8 +174,9 @@ export function LorcanaArcanaTable({
 
   return (
     <MatchScene scene="lorcana" testId="lorcana-arcana" className="gap-2 lg:justify-between">
-      <div className="mx-auto flex flex-wrap items-center justify-center gap-3 text-sm text-(--m-chip-ink)">
+      <div className="mx-auto flex flex-wrap items-center justify-center gap-3 text-sm text-(--m-chip-ink) max-lg:px-20">
         <span>{t("status.turn", { turn: view.turn, name: view.turnSeat ? names[view.turnSeat] : "—" })}</span>
+        <TurnTrack phases={PHASES} current={view.phase ?? ""} label={(phase) => t(`phase.${phase}`, { defaultValue: phase })} />
         <strong role="status" className="rounded-full bg-(--m-accent) px-3 py-1 text-(--m-on-accent)">{status}</strong>
       </div>
       {rejection && <p role="alert" className="mx-auto rounded bg-red-900 px-3 py-2 text-sm text-white">{t("status.rejected", { reason: rejection })}</p>}
@@ -200,6 +208,8 @@ export function LorcanaArcanaTable({
           <div className="flex flex-wrap gap-2">{[...view.players[discardOf].discard].reverse().map((card) => face({ ...card, exerted: false }))}</div>
         </TableDialog>
       )}
+      <MatchEffects moment={view} cues={view.cues} seat={me} names={names} turnSeat={view.turnSeat} winner={view.winner} />
+      <MatchLog lines={view.log} names={names} seat={me} />
     </MatchScene>
   );
 }

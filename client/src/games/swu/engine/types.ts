@@ -3,6 +3,8 @@
 // renders. Only the fields the table reads are typed; the client renders them
 // as-is and never derives game state from them.
 
+import type { Cue } from "../../shared/hud/cues";
+
 export type Seat = "player_one" | "player_two";
 export const SEATS: readonly Seat[] = ["player_one", "player_two"];
 export const PLAYER_ID: Record<Seat, "p1" | "p2"> = { player_one: "p1", player_two: "p2" };
@@ -131,6 +133,8 @@ export interface SeatView {
   phase: string;
   initiativeClaimed: boolean;
   newMessages: LogMessage[];
+  /** What happened lately, oldest first, for sounds and effects. */
+  cues: Cue[];
   winner?: Seat;
   ended: boolean;
   endReason: string | null;

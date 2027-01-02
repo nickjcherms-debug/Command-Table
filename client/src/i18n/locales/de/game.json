@@ -3730,5 +3730,16 @@
     "mainMenu": "Hauptmenü",
     "layoutClassic": "Klassischen Tisch nutzen",
     "layoutArcana": "Arcana-Tisch nutzen"
+  },
+  "turnTrack": {
+    "label": "Zugphasen",
+    "yours": "Du bist am Zug",
+    "theirs": "{{name}} ist am Zug"
+  },
+  "matchLog": {
+    "title": "Spielprotokoll",
+    "close": "Schließen",
+    "empty": "Noch ist nichts passiert.",
+    "turn": "Zug {{turn}}"
   }
 }

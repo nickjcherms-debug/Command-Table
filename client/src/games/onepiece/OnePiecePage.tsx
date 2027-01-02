@@ -7,6 +7,7 @@ import { GameShell } from "../../components/chrome/GameShell";
 import { loadGameDecks } from "../../services/gameDecks";
 import { useMemberStore } from "../../stores/memberStore";
 import { DeckShelf } from "../shared/decks/DeckShelf";
+import { useMatchMusic } from "../shared/hud/cues";
 import { OnlineRoom, type OnlineGame } from "../shared/online/OnlineRoom";
 import { GameReportButton } from "../shared/report/GameReportButton";
 import { reportableCards } from "../shared/report/reportableCards";
@@ -66,6 +67,7 @@ export function OnePiecePage() {
   // null: the start page; otherwise the way to play the player picked there.
   const [stage, setStage] = useState<StartChoice | null>(null);
   const [playing, setPlaying] = useState(false);
+  useMatchMusic(playing);
   const [shownSeat, setShownSeat] = useState<Seat>("player_one");
   const [handoffTo, setHandoffTo] = useState<Seat | null>(null);
 
@@ -121,7 +123,7 @@ export function OnePiecePage() {
 
   // Online play: this device hosts (engine here) or joins (engine on the host's device).
   const online: OnlineGame<SeatView, OnlineAction, string, CardInfo> = {
-    protocol: "onepiece-1",
+    protocol: "onepiece-2",
     setup: setup ? deckValue(setup.deckIds[0]) : "",
     parseSetup: (value) => (typeof value === "string" && value.length <= 20_000 ? value : null),
     parseAction: parseOnlineAction,

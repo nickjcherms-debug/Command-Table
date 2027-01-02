@@ -132,5 +132,12 @@
       "play": "Play",
       "inkwell": "Inkwell"
     }
+  },
+  "phase": {
+    "chooseFirstPlayer": "First player",
+    "mulligan": "Mulligan",
+    "beginning": "Beginning",
+    "main": "Main",
+    "end": "End"
   }
 }

@@ -1,12 +1,19 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { MatchEffects } from "../../shared/hud/MatchEffects";
+import { MatchLog } from "../../shared/hud/MatchLog";
+import { SeatAvatar } from "../../shared/hud/SeatAvatar";
+import { TurnTrack } from "../../shared/hud/TurnTrack";
 import { MatchScene } from "../../shared/table/MatchScene";
 import { ConcedeButton, HandFan, panel, Pile, Pips, TableDialog } from "../../shared/table/tableKit";
 
 import type { CardInfo, CardView, LogMessage, LogPart, PlayerView, PromptState, Seat, SeatView, SwuAction } from "../engine/types";
 import { PLAYER_ID } from "../engine/types";
 import { SwuCard } from "./SwuCard";
+
+/** The engine's phases of a round, in order. */
+const PHASES = ["action", "regroup"];
 
 export interface SwuTableProps {
   view: SeatView;
@@ -68,7 +75,7 @@ export function SwuTable({ view, names, cards, log, rejection, onAct, onConcede 
     const discard = player.cardPiles.discard;
     const choosing = discard.some((card) => card.selectable);
     return (
-      <section data-testid={`hud-${seat}`} aria-label={t("zone.side", { name: names[seat] })} className={`col-span-2 flex min-w-0 flex-col gap-2 lg:col-span-1 ${mine ? "lg:flex-col" : "lg:flex-col-reverse"} ${place}`}>
+      <section data-testid={`hud-${seat}`} data-hud-seat={seat} aria-label={t("zone.side", { name: names[seat] })} className={`col-span-2 flex min-w-0 flex-col gap-2 lg:col-span-1 ${mine ? "lg:flex-col" : "lg:flex-col-reverse"} ${place}`}>
         <div className={`flex items-center justify-center gap-2 lg:gap-1.5 ${mine ? "lg:flex-col" : "lg:flex-col-reverse"}`}>
           {player.base && (
             <div className="flex flex-col items-center">
@@ -84,7 +91,7 @@ export function SwuTable({ view, names, cards, log, rejection, onAct, onConcede 
         <div className="flex items-start justify-center gap-2">
           <Pile label={t("zone.deck")} count={player.numCardsInDeck} />
           <div className="flex min-w-0 flex-1 flex-col items-center gap-0.5 text-center text-xs">
-            <strong className="max-w-full truncate text-sm">{names[seat]}</strong>
+            <strong className="flex max-w-full items-center gap-1.5 text-sm lg:flex-col lg:gap-0.5"><SeatAvatar name={names[seat]} mine={mine} /><span className="max-w-full truncate">{names[seat]}</span></strong>
             {player.hasInitiative && <span className="rounded bg-(--m-accent) px-1.5 font-semibold text-(--m-on-accent)">{t("hud.initiative")}</span>}
             {!mine && <span>{t("hud.hand", { n: player.cardPiles.hand.length })}</span>}
             <span aria-hidden="true" className="tabular-nums">{player.availableResources}/{player.cardPiles.resources.length}</span>
@@ -120,7 +127,7 @@ export function SwuTable({ view, names, cards, log, rejection, onAct, onConcede 
           <section aria-label={t("prompt.label")} className={`${panel} sticky bottom-2 z-30 col-span-2 max-h-[46dvh] overflow-y-auto border-(--m-accent)/60 px-3 py-2 lg:static lg:order-last lg:max-h-[60dvh] lg:shrink-0`}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <strong role="status" className="font-display text-lg text-(--m-accent)">{status}</strong>
-              <span className="text-xs text-(--m-dim)">{t("status.phase", { phase: t(`phase.${view.phase}`, { defaultValue: view.phase }) })}</span>
+              <TurnTrack phases={PHASES} current={view.phase} label={(phase) => t(`phase.${phase}`, { defaultValue: phase })} />
             </div>
             {rejection && <p role="alert" className="mt-1 rounded bg-red-900 px-2 py-1 text-sm text-white">{t("status.rejected", { reason: rejection })}</p>}
             {!view.ended && <Prompt prompt={prompt} you={you} them={them} cards={cards} onAct={onAct} />}
@@ -151,7 +158,7 @@ export function SwuTable({ view, names, cards, log, rejection, onAct, onConcede 
             <p className="text-sm text-[#e8ecf4]/60">{t("inspect.hint")}</p>
           )}
 
-          <section aria-label={t("log.label")} className="flex min-h-0 flex-col lg:mt-auto">
+          <section aria-label={t("log.label")} className="flex min-h-0 flex-col max-lg:hidden lg:mt-auto">
             <h3 className="mb-1 text-xs font-bold text-(--m-accent)">{t("log.label")}</h3>
             <Log entries={log} />
           </section>
@@ -165,6 +172,11 @@ export function SwuTable({ view, names, cards, log, rejection, onAct, onConcede 
           <div className="flex flex-wrap gap-2">{[...view.players[PLAYER_ID[discardOf]].cardPiles.discard].reverse().map((card, n) => slot(card, n))}</div>
         </TableDialog>
       )}
+      {/* the side panel shows the log on wide screens */}
+      <div className="lg:hidden">
+        <MatchLog lines={log.map((entry, id) => ({ id, text: logText(entry.message) }))} names={names} seat={me} />
+      </div>
+      <MatchEffects moment={view} cues={view.cues} seat={me} names={names} winner={view.winner} />
     </MatchScene>
   );
 }

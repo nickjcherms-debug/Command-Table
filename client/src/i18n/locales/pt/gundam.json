@@ -126,5 +126,27 @@
     "concede": "Desistir",
     "confirmConcede": "Toque de novo para desistir"
   },
-  "close": "Fechar"
+  "close": "Fechar",
+  "phase": {
+    "choose-first-player": "Primeiro jogador",
+    "mulligan": "Mulligan",
+    "start-phase": "Início",
+    "draw-phase": "Compra",
+    "resource-phase": "Recurso",
+    "main-phase": "Principal",
+    "battle-phase": "Batalha",
+    "end-phase": "Fim"
+  },
+  "step": {
+    "active-step": "Ativação",
+    "start-step": "Início",
+    "attack-step": "Ataque",
+    "block-step": "Bloqueio",
+    "action-step": "Ação",
+    "damage-step": "Dano",
+    "battle-end-step": "Fim da batalha",
+    "end-step": "Fim",
+    "hand-step": "Mão",
+    "cleanup-step": "Limpeza"
+  }
 }

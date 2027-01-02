@@ -1,6 +1,10 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { MatchEffects } from "../../shared/hud/MatchEffects";
+import { MatchLog } from "../../shared/hud/MatchLog";
+import { SeatAvatar } from "../../shared/hud/SeatAvatar";
+import { TurnTrack } from "../../shared/hud/TurnTrack";
 import { MatchScene } from "../../shared/table/MatchScene";
 import { ActionDock, CardBack, ConcedeButton, HandFan, panel, Pile, Pips, primaryButton, quietButton, TableDialog } from "../../shared/table/tableKit";
 import type { ActionView, CardInfo, CardView, PlayerView, PromptAnswer, Seat, SeatView } from "../engine/types";
@@ -19,6 +23,8 @@ export interface OnePieceTableProps {
 }
 
 const PHASES = ["setup", "refresh", "draw", "don", "main", "battle", "end", "finished"] as const;
+/** The phases of a turn, for the turn track. */
+const TURN_PHASES = PHASES.filter((phase) => phase !== "setup" && phase !== "finished");
 const STEPS = ["declare", "block", "counter", "damage", "complete"] as const;
 const END_REASONS = ["leaderDamage", "emptyDeck", "concession", "effectWin", "draw"] as const;
 const JANKEN = ["rock", "paper", "scissors"] as const;
@@ -35,7 +41,7 @@ export function OnePieceTable({ view, names, cards, rejection, onAct, onAnswer, 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // Picks belong to one table state; a new question starts empty.
   const [picks, setPicks] = useState<{ stateId: number; ids: string[] }>({ stateId: -1, ids: [] });
-  const [open, setOpen] = useState<"log" | Seat | null>(null);
+  const [open, setOpen] = useState<Seat | null>(null);
   const me = view.seat;
   const other: Seat = me === "player_one" ? "player_two" : "player_one";
   const you = view.players[me];
@@ -157,8 +163,8 @@ export function OnePieceTable({ view, names, cards, rejection, onAct, onAnswer, 
       </div>
       {slot(player.leader, "leader", mine ? "w-[calc(var(--m-card)*1.12)]" : "w-(--m-card)")}
       <div className="min-w-0 flex-1">
-        <div data-testid={`hud-${player.seat}`} className={`${panel} w-fit max-w-full px-2 py-1 text-xs sm:px-3 sm:py-1.5 ${view.turnSeat === player.seat ? "border-(--m-accent)" : ""}`}>
-          <strong className="block truncate text-sm">{names[player.seat]}</strong>
+        <div data-testid={`hud-${player.seat}`} data-hud-seat={player.seat} className={`${panel} w-fit max-w-full px-2 py-1 text-xs sm:px-3 sm:py-1.5 ${view.turnSeat === player.seat ? "border-(--m-accent)" : ""}`}>
+          <strong className="flex items-center gap-1.5 text-sm"><SeatAvatar name={names[player.seat]} mine={mine} /><span className="truncate">{names[player.seat]}</span></strong>
           {!mine && <span className="block">{t("match.hud.hand", { n: player.handCount })}</span>}
           <span className="block">{t("match.hud.don", player.don)}</span>
           <span className={mine ? "lg:hidden" : ""}><Pips ready={player.don.active} total={player.don.active + player.don.rested} label={t("match.hud.don", player.don)} className="h-3 w-2.5 rounded-xs" /></span>
@@ -203,7 +209,8 @@ export function OnePieceTable({ view, names, cards, rejection, onAct, onAnswer, 
       </section>
 
       <section aria-label={t("match.zone.battle")} className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-sm">
-        <span className="text-xs font-semibold">{t("match.status.turn", { turn: view.turn, name: names[view.turnSeat] })}{phase && ` · ${t(`match.phase.${phase}`)}`}</span>
+        <span className="text-xs font-semibold">{t("match.status.turn", { turn: view.turn, name: names[view.turnSeat] })}</span>
+        <TurnTrack phases={TURN_PHASES} current={phase ?? ""} label={(each) => t(`match.phase.${each as (typeof PHASES)[number]}`)} />
         <strong role="status" className="rounded-full bg-(--m-chip) px-3 py-1 text-(--m-accent)">{status}</strong>
         {endReason && <span className="text-xs">{t(`match.finish.${endReason}`)}</span>}
         {battle && (
@@ -231,7 +238,6 @@ export function OnePieceTable({ view, names, cards, rejection, onAct, onAnswer, 
 
       <div className="flex flex-col gap-2 lg:mr-[18rem] lg:flex-row lg:items-end">
         <div className="order-last flex gap-2 lg:order-first lg:flex-col">
-          <button type="button" onClick={() => setOpen("log")} className={quietButton}>{t("match.log")}</button>
           {!view.ended && <ConcedeButton label={t("match.action.concede")} confirmLabel={t("match.action.confirmConcede")} onConcede={onConcede} />}
         </div>
         <HandFan label={t("match.zone.yourHand")}>{you.hand.map((card, i) => slot(card, `hand-${i}`))}</HandFan>
@@ -244,12 +250,9 @@ export function OnePieceTable({ view, names, cards, rejection, onAct, onAnswer, 
         {!sheet && actionable.size > 0 && <p className="order-first basis-full rounded-lg bg-(--m-chip) px-3 py-2 text-xs">{t("match.action.pickCard")}</p>}
       </ActionDock>
 
-      {open === "log" && (
-        <TableDialog title={t("match.log")} closeLabel={t("match.close")} onClose={() => setOpen(null)}>
-          <ol className="flex flex-col gap-1 text-sm">{[...view.log].reverse().map((entry) => <li key={entry.id} className="border-b border-(--m-line) pb-1">{entry.text}</li>)}</ol>
-        </TableDialog>
-      )}
-      {open !== null && open !== "log" && (
+      <MatchEffects moment={view} cues={view.cues} seat={me} names={names} turnSeat={view.turnSeat} winner={view.winner} />
+      <MatchLog lines={view.log} names={names} seat={me} />
+      {open !== null && (
         <TableDialog title={t("match.zone.trashOf", { name: names[open] })} closeLabel={t("match.close")} onClose={() => setOpen(null)}>
           <div className="flex flex-wrap gap-2">
             {[...view.players[open].trash].reverse().map((card, i) => (

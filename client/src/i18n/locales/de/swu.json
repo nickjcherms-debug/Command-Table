@@ -28,8 +28,7 @@
     "won": "Du hast gewonnen!",
     "lost": "Du hast verloren",
     "ended": "Spiel vorbei",
-    "rejected": "Die Engine hat das abgelehnt: {{reason}}",
-    "phase": "Phase: {{phase}}"
+    "rejected": "Die Engine hat das abgelehnt: {{reason}}"
   },
   "phase": {
     "setup": "Vorbereitung",

@@ -132,5 +132,12 @@
       "play": "プレイ",
       "inkwell": "インクウェル"
     }
+  },
+  "phase": {
+    "chooseFirstPlayer": "先攻決定",
+    "mulligan": "マリガン",
+    "beginning": "開始",
+    "main": "メイン",
+    "end": "終了"
   }
 }

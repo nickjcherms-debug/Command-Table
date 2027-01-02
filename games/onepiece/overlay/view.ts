@@ -68,7 +68,10 @@ export interface SeatView {
   battle: { step: string; attackerId: string; targetId: string; blockerId: string | null; attackPower: number; defensePower: number; counter: number } | null;
   prompt: PromptView | null;
   actions: ActionView[];
-  log: { id: string; turn: number; text: string }[];
+  /** The latest log lines. `{player_one}` and `{player_two}` stand for the players' names, `seat` is the player a line is about. */
+  log: { id: string; turn: number; seat?: Seat; text: string }[];
+  /** What happened lately, oldest first. */
+  cues: Cue[];
   /** Card numbers whose effect the engine could not play in this match. */
   skipped: string[];
 }
@@ -95,6 +98,7 @@ export function seatView(session: OnePieceSession, seat: Seat): SeatView {
   const view = projectStateForSeat(state, viewer);
   const prompt = session.prompt(seat);
   const actor = session.actor();
+  const players = Object.fromEntries(SEATS.map((each) => [each, player(view.players[each === "player_one" ? "south" : "north"])])) as Record<Seat, PlayerView>;
   return {
     seat,
     stateId: session.stateId,
@@ -106,7 +110,7 @@ export function seatView(session: OnePieceSession, seat: Seat): SeatView {
     ended: session.ended(),
     winner: session.winner(),
     endReason: view.finishReason,
-    players: Object.fromEntries(SEATS.map((each) => [each, player(view.players[each === "player_one" ? "south" : "north"])])) as Record<Seat, PlayerView>,
+    players,
     battle: view.battle && {
       step: view.battle.step,
       attackerId: view.battle.attackerId,
@@ -137,7 +141,11 @@ export function seatView(session: OnePieceSession, seat: Seat): SeatView {
             targetId: command.type === "chooseFirstPlayer" ? seatOf(command.firstPlayer) : targetId,
             ...(command.type === "chooseJoKenPo" ? { option: command.choice } : {}),
           })) : [],
-    log: view.logs.slice(-80).map((entry) => ({ id: entry.id, turn: entry.turn, text: entry.message })),
+    log: view.logs.slice(-80).map((entry) => {
+      const text = SEATS.reduce((line, each) => line.replaceAll(players[each].name, `{${each}}`), entry.message);
+      return { id: entry.id, turn: entry.turn, seat: SEATS.find((each) => text.startsWith(`{${each}}`)), text };
+    }),
+    cues: session.cues,
     skipped: [...new Set(state.capabilityHistory.map((issue) => issue.sourceCardId).filter((id): id is string => id !== null))],
   };
 }

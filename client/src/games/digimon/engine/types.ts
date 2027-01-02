@@ -205,6 +205,8 @@ export interface IntentResult {
 /** Engine events are shown in the log; only a few fields are read. */
 export interface EngineEvent {
   kind: string;
+  /** Its place in the match's log, which the page keeps only the end of. */
+  seq?: number;
   [field: string]: unknown;
 }
 

@@ -11,6 +11,7 @@
 // upstream source is fetched into games/gundam/.upstream (gitignored) and
 // never committed; upstream.json pins it.
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, relative } from "node:path";
@@ -166,6 +167,8 @@ export function checkSeatSession(engine, seed, decks) {
     if (!result.success) throw new Error(`person: ${result.error}`);
   }
   const final = engine.seatView(session, "player_one");
+  if (final.log.length === 0) throw new Error("the game log is empty");
+  if (!final.cues.some((cue) => cue.kind === "attack")) throw new Error("the match has no attack cue for the table's effects");
   const summary = { winner: final.winner ?? null, termination: final.endReason, steps };
   console.log("[gundam] person vs AI session:", JSON.stringify(summary));
   if (!final.ended || !final.winner) throw new Error(`the session game ended without a winner (${final.endReason})`);
@@ -237,7 +240,9 @@ function copyToClient() {
   rmSync(clientDir, { recursive: true, force: true });
   mkdirSync(clientDir, { recursive: true });
   const tag = pin.commit.slice(0, 12);
-  const file = `engine-${tag}.js`;
+  // The hash keeps a cached bundle from outliving a change to the overlay.
+  const hash = createHash("sha256").update(readFileSync(outFile)).digest("hex").slice(0, 8);
+  const file = `engine-${tag}-${hash}.js`;
   const cards = `cards-${tag}.json`;
   cpSync(outFile, join(clientDir, file));
   cpSync(cardsFile, join(clientDir, cards));

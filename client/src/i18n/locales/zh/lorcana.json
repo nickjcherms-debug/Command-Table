@@ -132,5 +132,12 @@
       "play": "打出",
       "inkwell": "墨水池"
     }
+  },
+  "phase": {
+    "chooseFirstPlayer": "决定先手",
+    "mulligan": "调度",
+    "beginning": "开始",
+    "main": "主要",
+    "end": "结束"
   }
 }

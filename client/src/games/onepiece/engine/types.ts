@@ -2,6 +2,9 @@
 // They mirror overlay/view.ts, overlay/decks.ts and build.mjs's card records;
 // the client renders them as-is.
 
+import type { Cue } from "../../shared/hud/cues";
+import type { LogLine } from "../../shared/hud/MatchLog";
+
 export type Seat = "player_one" | "player_two";
 export const SEATS: readonly Seat[] = ["player_one", "player_two"];
 
@@ -93,7 +96,10 @@ export interface SeatView {
   battle: { step: string; attackerId: string; targetId: string; blockerId: string | null; attackPower: number; defensePower: number; counter: number } | null;
   prompt: PromptView | null;
   actions: ActionView[];
-  log: { id: string; turn: number; text: string }[];
+  /** The latest log lines, oldest first. */
+  log: LogLine[];
+  /** What happened lately, oldest first, for sounds and effects. */
+  cues: Cue[];
   /** Card numbers whose effect the engine could not play in this match. */
   skipped: string[];
 }

@@ -132,5 +132,12 @@
       "play": "Zagraj",
       "inkwell": "Kałamarz"
     }
+  },
+  "phase": {
+    "chooseFirstPlayer": "Pierwszy gracz",
+    "mulligan": "Mulligan",
+    "beginning": "Początek",
+    "main": "Główna",
+    "end": "Koniec"
   }
 }

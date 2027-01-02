@@ -3730,5 +3730,16 @@
     "mainMenu": "Menu principal",
     "layoutClassic": "Usar a mesa clássica",
     "layoutArcana": "Usar a mesa Arcana"
+  },
+  "turnTrack": {
+    "label": "Fases do turno",
+    "yours": "Seu turno",
+    "theirs": "Turno de {{name}}"
+  },
+  "matchLog": {
+    "title": "Registro da partida",
+    "close": "Fechar",
+    "empty": "Nada aconteceu ainda.",
+    "turn": "Turno {{turn}}"
   }
 }

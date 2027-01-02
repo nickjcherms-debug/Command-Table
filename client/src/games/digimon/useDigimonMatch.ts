@@ -35,10 +35,11 @@ export function useDigimonMatch() {
       if (Object.keys(snapshot.cards).length > 0) setCards((known) => ({ ...known, ...snapshot.cards }));
       setMatch((previous) => {
         const base = previous ?? EMPTY_MATCH;
+        const next = (base.log.at(-1)?.seq ?? -1) + 1;
         return {
           views: snapshot.views,
           decisions: snapshot.decisions,
-          log: snapshot.events.length > 0 ? [...base.log, ...snapshot.events].slice(-LOG_LIMIT) : base.log,
+          log: snapshot.events.length > 0 ? [...base.log, ...snapshot.events.map((event, i) => ({ ...event, seq: next + i }))].slice(-LOG_LIMIT) : base.log,
           lastRejection: snapshot.rejections.at(-1) ?? base.lastRejection,
         };
       });

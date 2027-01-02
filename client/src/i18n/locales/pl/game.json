@@ -3730,5 +3730,16 @@
     "mainMenu": "Menu główne",
     "layoutClassic": "Klasyczny stół",
     "layoutArcana": "Stół Arcana"
+  },
+  "turnTrack": {
+    "label": "Fazy tury",
+    "yours": "Twoja tura",
+    "theirs": "Tura gracza {{name}}"
+  },
+  "matchLog": {
+    "title": "Dziennik gry",
+    "close": "Zamknij",
+    "empty": "Jeszcze nic się nie wydarzyło.",
+    "turn": "Tura {{turn}}"
   }
 }

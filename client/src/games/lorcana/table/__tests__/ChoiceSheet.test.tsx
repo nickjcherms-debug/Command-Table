@@ -17,7 +17,7 @@ const choice = (over: Partial<ChoiceView>): ChoiceView => ({ id: "e1", sourceId:
 function table(choices: ChoiceView[], hand: string[] = [], play: string[] = [], theirs: string[] = []) {
   const onChoose = vi.fn();
   const view: SeatView = {
-    seat: "player_one", stateId: 1, turn: 3, turnSeat: "player_one", actor: "player_one", canPassTurn: false, pendingSourceIds: [], actions: [], choices,
+    seat: "player_one", stateId: 1, turn: 3, turnSeat: "player_one", actor: "player_one", canPassTurn: false, pendingSourceIds: [], log: [], cues: [], actions: [], choices,
     players: { player_one: player("player_one", hand, play), player_two: player("player_two", [], theirs) },
   };
   render(<LorcanaTable view={view} names={{ player_one: "You", player_two: "Morwen" }} cards={cards} rejection={null} onAct={vi.fn()} onAlterHand={vi.fn()} onChoose={onChoose} onPass={vi.fn()} onConcede={vi.fn()} />);

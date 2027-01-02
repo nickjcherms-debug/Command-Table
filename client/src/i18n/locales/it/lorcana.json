@@ -132,5 +132,12 @@
       "play": "Gioca",
       "inkwell": "Calamaio"
     }
+  },
+  "phase": {
+    "chooseFirstPlayer": "Primo giocatore",
+    "mulligan": "Mulligan",
+    "beginning": "Inizio",
+    "main": "Principale",
+    "end": "Fine"
   }
 }

@@ -3730,5 +3730,16 @@
     "mainMenu": "Menu principal",
     "layoutClassic": "Table classique",
     "layoutArcana": "Table Arcana"
+  },
+  "turnTrack": {
+    "label": "Phases du tour",
+    "yours": "À votre tour",
+    "theirs": "Au tour de {{name}}"
+  },
+  "matchLog": {
+    "title": "Journal de partie",
+    "close": "Fermer",
+    "empty": "Il ne s’est encore rien passé.",
+    "turn": "Tour {{turn}}"
   }
 }

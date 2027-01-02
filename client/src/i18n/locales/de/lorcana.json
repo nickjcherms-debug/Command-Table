@@ -132,5 +132,12 @@
       "play": "Ausspielen",
       "inkwell": "Tintenfass"
     }
+  },
+  "phase": {
+    "chooseFirstPlayer": "Startspieler",
+    "mulligan": "Mulligan",
+    "beginning": "Beginn",
+    "main": "Haupt",
+    "end": "Ende"
   }
 }

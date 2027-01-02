@@ -92,5 +92,19 @@
     "concede": "Arrenditi",
     "confirmConcede": "Tocca di nuovo per arrenderti"
   },
-  "close": "Chiudi"
+  "close": "Chiudi",
+  "phase": {
+    "start": "Inizio",
+    "action": "Azione",
+    "end": "Fine"
+  },
+  "step": {
+    "layer": "Strato",
+    "attack": "Attacco",
+    "defend": "Difesa",
+    "reaction": "Reazione",
+    "damage": "Danno",
+    "resolution": "Risoluzione",
+    "close": "Chiusura"
+  }
 }

@@ -69,6 +69,25 @@ function nestAttachedCards(players) {
   }
 }
 
+/**
+ * forceteki's events that have a sound or effect on the table, as cues:
+ * { id, kind, seat?, cardId?, amount? }. Only public facts: a draw or a
+ * resource names its player, never the card.
+ */
+const CUES = {
+  onCardPlayed: (event) => ({ kind: "play", cardId: event.card?.uuid }),
+  onLeaderDeployed: (event) => ({ kind: "play", cardId: event.card?.uuid }),
+  onCardResourced: (event) => ({ kind: "resource", seat: seatOf(event.card?.owner) }),
+  onAttackDeclared: (event) => ({ kind: "attack", cardId: event.attack?.attacker?.uuid }),
+  onDamageDealt: (event) => (event.damageDealt > 0 ? { kind: "damage", cardId: event.card?.uuid, amount: event.damageDealt } : undefined),
+  onDamageHealed: (event) => (event.damageHealed > 0 ? { kind: "heal", cardId: event.card?.uuid, amount: event.damageHealed } : undefined),
+  onCardDefeated: (event) => ({ kind: "destroy", cardId: event.card?.uuid }),
+  onCardsDrawn: (event) => ({ kind: "draw", seat: seatOf(event.player), amount: event.amount }),
+  onTokensCreated: () => ({ kind: "token" }),
+};
+const CUE_LIMIT = 30;
+const seatOf = (player) => SEATS.find((seat) => PLAYER_IDS[seat] === player?.id);
+
 class SwuSession {
   /**
    * @param {{ seed: string, getter: object, leaders: [string|null, string|null], decks?: [string|null, string|null], names: [string, string], seats: [{kind: "human"}|{kind: "bot"}, {kind: "human"}|{kind: "bot"}] }} config
@@ -110,6 +129,14 @@ class SwuSession {
       },
       { router: quietRouter },
     );
+    this.cues = [];
+    let cueId = 0;
+    for (const [name, build] of Object.entries(CUES)) {
+      this.game.on(name, (event) => {
+        const cue = build(event);
+        if (cue) this.cues = [...this.cues, { id: cueId++, ...cue }].slice(-CUE_LIMIT);
+      });
+    }
   }
 
   player(seat) {
@@ -153,6 +180,7 @@ class SwuSession {
         phase: state.phase,
         initiativeClaimed: state.initiativeClaimed,
         newMessages: state.newMessages ?? [],
+        cues: this.cues,
         winner: this.winner(),
         ended: this.ended(),
         endReason: this.game.gameEndReason ?? null,

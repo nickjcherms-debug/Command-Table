@@ -33,7 +33,7 @@ const actionWindow: PromptState = {
 };
 
 const view = (overrides: Partial<SeatView> = {}): SeatView => ({
-  seat: "player_one", phase: "action", initiativeClaimed: false, newMessages: [], ended: false, endReason: null, actors: ["player_one"],
+  seat: "player_one", phase: "action", initiativeClaimed: false, newMessages: [], cues: [], ended: false, endReason: null, actors: ["player_one"],
   players: {
     p1: player("p1", "You", { promptState: actionWindow }, { hand: [card("wing", "Alliance X-Wing", "hand", { selectable: true, power: 2, hp: 3 })] }),
     p2: player("p2", "AI", {}, { hand: [hidden("hand"), hidden("hand")], groundArena: [card("trooper", "Death Trooper", "groundArena", { controllerId: "p2", power: 3, hp: 3, damage: 1, exhausted: true })] }),

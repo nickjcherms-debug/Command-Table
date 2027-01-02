@@ -19,7 +19,7 @@ const cards: Record<string, CardInfo> = {
 };
 
 const view = (overrides: Partial<SeatView> = {}): SeatView => ({
-  seat: "player_one", stateId: 7, turn: 2, phase: "action", activeSeat: "player_one", prioritySeat: "player_one", actor: "player_one",
+  seat: "player_one", stateId: 7, log: [], cues: [], turn: 2, phase: "action", activeSeat: "player_one", prioritySeat: "player_one", actor: "player_one",
   ended: false, endReason: null, combat: null, stack: [],
   players: {
     player_one: player("player_one", 40, [card("h1", "blow", { power: 6, cost: 3, pitch: 1 })]),
@@ -44,6 +44,21 @@ describe("Flesh and Blood table", () => {
     expect(within(screen.getByTestId("hud-player_one")).getByLabelText("40 life")).toBeTruthy();
     expect(within(screen.getByTestId("hud-player_two")).getByLabelText("32 life")).toBeTruthy();
     expect(screen.getByText("Your move")).toBeTruthy();
+  });
+
+  it("marks the engine's phase, and the combat step while a chain is open", () => {
+    const { rerender } = renderTable(view());
+    const now = () => screen.getByRole("list", { name: "Turn phases" }).querySelector('[aria-current="step"]')?.textContent;
+    expect(now()).toBe("Action");
+    const inCombat = view({ combat: { open: true, step: "defend", linkNumber: 1, active: null, closedLinks: 0 } });
+    rerender(<FabTable view={inCombat} names={{ player_one: "You", player_two: "Kano" }} cards={cards} rejection={null} onAct={vi.fn()} onConcede={vi.fn()} />);
+    expect(now()).toBe("Action · Defend");
+  });
+
+  it("opens the engine's log with the players' names filled in", () => {
+    renderTable(view({ log: [{ id: 0, turn: 1, seat: "player_two", text: "{player_two} attacked {player_one} with Wrecking Ball." }] }));
+    fireEvent.click(screen.getByRole("button", { name: "Game log" }));
+    expect(within(screen.getByRole("log")).getByText("Kano attacked You with Wrecking Ball.")).toBeTruthy();
   });
 
   it("plays a card through the engine's listed action for it", () => {

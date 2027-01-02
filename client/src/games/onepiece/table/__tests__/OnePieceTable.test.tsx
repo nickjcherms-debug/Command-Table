@@ -27,7 +27,7 @@ const view = (overrides: Partial<SeatView> = {}): SeatView => ({
     { index: 1, kind: "declareAttack", label: "Attack", sourceId: "a1", targetId: "b1" },
     { index: 2, kind: "endTurn", label: "End turn" },
   ],
-  log: [], skipped: [], ...overrides,
+  log: [], cues: [], skipped: [], ...overrides,
 });
 
 function renderTable(seatView: SeatView) {

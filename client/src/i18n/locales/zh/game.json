@@ -3730,5 +3730,16 @@
     "mainMenu": "主菜单",
     "layoutClassic": "使用经典牌桌",
     "layoutArcana": "使用秘境牌桌"
+  },
+  "turnTrack": {
+    "label": "回合阶段",
+    "yours": "你的回合",
+    "theirs": "{{name}}的回合"
+  },
+  "matchLog": {
+    "title": "对局记录",
+    "close": "关闭",
+    "empty": "还没有发生任何事。",
+    "turn": "第 {{turn}} 回合"
   }
 }

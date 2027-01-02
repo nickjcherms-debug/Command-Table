@@ -174,12 +174,16 @@ export function checkSeatSession(engine, seed, decks) {
       continue;
     }
     const view = structuredClone(engine.seatView(session, actor));
+    const leak = view.log.find((line) => /^\{player_two\} drew: /.test(line.text));
+    if (leak) throw new Error(`the person's log names the AI's hidden cards: ${leak.text}`);
     if (view.actions.length === 0) throw new Error("the person must act but has no actions");
     if (view.players.player_two.hand.some((card) => card !== null)) throw new Error("the AI's hand is visible");
     const result = session.actAt(actor, 0, view.stateId);
     if (!result.success) throw new Error(`person: ${result.error}`);
   }
   const final = engine.seatView(session, "player_one");
+  if (final.log.length === 0) throw new Error("the game log is empty");
+  if (!final.cues.some((cue) => cue.kind === "attack")) throw new Error("the match has no attack cue for the table's effects");
   const summary = { winner: final.winner ?? null, termination: final.endReason, steps };
   console.log("[fab] person vs AI session:", JSON.stringify(summary));
   if (!final.ended || !final.winner) throw new Error(`the session game ended without a winner (${final.endReason})`);

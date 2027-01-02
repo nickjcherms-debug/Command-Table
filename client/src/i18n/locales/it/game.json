@@ -3730,5 +3730,16 @@
     "mainMenu": "Menu principale",
     "layoutClassic": "Tavolo classico",
     "layoutArcana": "Tavolo Arcana"
+  },
+  "turnTrack": {
+    "label": "Fasi del turno",
+    "yours": "Il tuo turno",
+    "theirs": "Turno di {{name}}"
+  },
+  "matchLog": {
+    "title": "Registro di gioco",
+    "close": "Chiudi",
+    "empty": "Non è ancora successo nulla.",
+    "turn": "Turno {{turn}}"
   }
 }

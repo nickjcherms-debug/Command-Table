@@ -126,5 +126,27 @@
     "concede": "Rendirse",
     "confirmConcede": "Toca otra vez para rendirte"
   },
-  "close": "Cerrar"
+  "close": "Cerrar",
+  "phase": {
+    "choose-first-player": "Primer jugador",
+    "mulligan": "Mulligan",
+    "start-phase": "Inicio",
+    "draw-phase": "Robo",
+    "resource-phase": "Recurso",
+    "main-phase": "Principal",
+    "battle-phase": "Batalla",
+    "end-phase": "Final"
+  },
+  "step": {
+    "active-step": "Activación",
+    "start-step": "Inicio",
+    "attack-step": "Ataque",
+    "block-step": "Bloqueo",
+    "action-step": "Acción",
+    "damage-step": "Daño",
+    "battle-end-step": "Fin de batalla",
+    "end-step": "Final",
+    "hand-step": "Mano",
+    "cleanup-step": "Limpieza"
+  }
 }

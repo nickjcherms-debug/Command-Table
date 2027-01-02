@@ -182,7 +182,6 @@
       "paper": "Papel",
       "scissors": "Tesoura"
     },
-    "log": "Registro da partida",
     "close": "Fechar",
     "skipped": "O motor pulou um efeito que ainda não sabe jogar: {{cards}}"
   },

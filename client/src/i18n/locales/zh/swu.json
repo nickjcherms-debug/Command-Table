@@ -28,8 +28,7 @@
     "won": "你赢了！",
     "lost": "你输了",
     "ended": "游戏结束",
-    "rejected": "引擎拒绝了：{{reason}}",
-    "phase": "阶段：{{phase}}"
+    "rejected": "引擎拒绝了：{{reason}}"
   },
   "phase": {
     "setup": "准备",

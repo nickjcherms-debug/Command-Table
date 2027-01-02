@@ -126,5 +126,27 @@
     "concede": "Poddaj się",
     "confirmConcede": "Stuknij ponownie, aby się poddać"
   },
-  "close": "Zamknij"
+  "close": "Zamknij",
+  "phase": {
+    "choose-first-player": "Pierwszy gracz",
+    "mulligan": "Mulligan",
+    "start-phase": "Początek",
+    "draw-phase": "Dobieranie",
+    "resource-phase": "Zasoby",
+    "main-phase": "Główna",
+    "battle-phase": "Bitwa",
+    "end-phase": "Koniec"
+  },
+  "step": {
+    "active-step": "Aktywacja",
+    "start-step": "Początek",
+    "attack-step": "Atak",
+    "block-step": "Blok",
+    "action-step": "Akcja",
+    "damage-step": "Obrażenia",
+    "battle-end-step": "Koniec bitwy",
+    "end-step": "Koniec",
+    "hand-step": "Ręka",
+    "cleanup-step": "Porządki"
+  }
 }

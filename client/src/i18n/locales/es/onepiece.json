@@ -182,7 +182,6 @@
       "paper": "Papel",
       "scissors": "Tijera"
     },
-    "log": "Registro",
     "close": "Cerrar",
     "skipped": "El motor omitió un efecto que aún no puede jugar: {{cards}}"
   },

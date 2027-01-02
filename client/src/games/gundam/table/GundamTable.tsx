@@ -1,10 +1,17 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { MatchEffects } from "../../shared/hud/MatchEffects";
+import { MatchLog } from "../../shared/hud/MatchLog";
+import { SeatAvatar } from "../../shared/hud/SeatAvatar";
+import { TurnTrack } from "../../shared/hud/TurnTrack";
 import { MatchScene } from "../../shared/table/MatchScene";
 import { ActionDock, ConcedeButton, HandFan, panel, Pile, Pips, primaryButton, quietButton } from "../../shared/table/tableKit";
 import type { ActionKind, ActionView, CardInfo, CardView, PlayerView, Seat, SeatView } from "../engine/types";
 import { GundamCard } from "./GundamCard";
+
+/** The engine's phases of a turn, in order. */
+const PHASES = ["start-phase", "draw-phase", "resource-phase", "main-phase", "battle-phase", "end-phase"];
 
 export interface GundamTableProps {
   view: SeatView;
@@ -121,10 +128,11 @@ export function GundamTable({ view, names, cards, rejection, onAct, onConcede }:
   const combat = view.combat;
 
   const playerConsole = (player: PlayerView) => (
-    <div data-testid={`hud-${player.seat}`} data-side={player.seat === me ? "yours" : "theirs"} className={`${panel} flex flex-wrap items-start gap-x-4 gap-y-1.5 p-2 text-xs lg:w-60 lg:shrink-0 lg:p-3 ${view.turnSeat === player.seat ? "border-(--m-accent)" : ""}`}>
-      <p className="basis-full truncate text-sm font-bold">
-        {names[player.seat]}
-        {view.actor === player.seat && <span className="ml-2 text-xs text-(--m-accent)">{" · "}{t("hud.deciding")}</span>}
+    <div data-testid={`hud-${player.seat}`} data-hud-seat={player.seat} data-side={player.seat === me ? "yours" : "theirs"} className={`${panel} flex flex-wrap items-start gap-x-4 gap-y-1.5 p-2 text-xs lg:w-60 lg:shrink-0 lg:p-3 ${view.turnSeat === player.seat ? "border-(--m-accent)" : ""}`}>
+      <p className="flex basis-full items-center gap-1.5 text-sm font-bold">
+        <SeatAvatar name={names[player.seat]} mine={player.seat === me} />
+        <span className="truncate">{names[player.seat]}</span>
+        {view.actor === player.seat && <span className="text-xs text-(--m-accent)">{" · "}{t("hud.deciding")}</span>}
       </p>
       <div className="flex flex-col gap-1">
         <Pips ready={player.shieldCount} total={Math.max(player.shieldCount, 6)} label={t("hud.shieldsLabel", { n: player.shieldCount })} className="h-7 w-4 -skew-x-12 rounded-xs lg:h-[5.4dvh] lg:w-7" />
@@ -215,7 +223,13 @@ export function GundamTable({ view, names, cards, rejection, onAct, onConcede }:
       </section>
 
       <section aria-label={t("zone.battle")} className="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-lg bg-(--m-accent) px-3 py-1.5 text-center text-sm font-semibold text-(--m-on-accent)">
-        <span>{t("status.turn", { turn: view.turn, name: view.turnSeat ? names[view.turnSeat] : "—" })}{view.phase && ` · ${[view.phase, view.step].filter(Boolean).join(" · ").replaceAll("-", " ")}`}</span>
+        <span>{t("status.turn", { turn: view.turn, name: view.turnSeat ? names[view.turnSeat] : "—" })}</span>
+        <TurnTrack
+          phases={PHASES}
+          current={view.phase}
+          label={(phase) => t(`phase.${phase}`, { defaultValue: phase })}
+          detail={view.step ? t(`step.${view.step}`, { defaultValue: view.step }) : undefined}
+        />
         <strong role="status" className="text-base">{status}</strong>
         {view.ended && view.endReason && <span>{view.endReason}</span>}
         {combat && (
@@ -250,6 +264,8 @@ export function GundamTable({ view, names, cards, rejection, onAct, onConcede }:
           <button key={action.index} type="button" onClick={() => run(action)} className={`${i === 0 && !sheet ? primaryButton : quietButton} flex-1`}>{label(action)}</button>
         ))}
       </ActionDock>
+      <MatchEffects moment={view} cues={view.cues} seat={me} names={names} turnSeat={view.turn > 0 ? view.turnSeat : null} winner={view.winner} />
+      <MatchLog lines={view.log} names={names} seat={me} />
     </MatchScene>
   );
 }

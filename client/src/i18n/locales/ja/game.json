@@ -3730,5 +3730,16 @@
     "mainMenu": "メインメニュー",
     "layoutClassic": "クラシックテーブルにする",
     "layoutArcana": "アルカナテーブルにする"
+  },
+  "turnTrack": {
+    "label": "ターンのフェイズ",
+    "yours": "あなたのターン",
+    "theirs": "{{name}}のターン"
+  },
+  "matchLog": {
+    "title": "ゲームログ",
+    "close": "閉じる",
+    "empty": "まだ何も起きていません。",
+    "turn": "ターン {{turn}}"
   }
 }

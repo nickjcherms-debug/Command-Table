@@ -126,5 +126,27 @@
     "concede": "Abandonner",
     "confirmConcede": "Touche encore pour abandonner"
   },
-  "close": "Fermer"
+  "close": "Fermer",
+  "phase": {
+    "choose-first-player": "Premier joueur",
+    "mulligan": "Mulligan",
+    "start-phase": "Début",
+    "draw-phase": "Pioche",
+    "resource-phase": "Ressource",
+    "main-phase": "Principale",
+    "battle-phase": "Combat",
+    "end-phase": "Fin"
+  },
+  "step": {
+    "active-step": "Redressement",
+    "start-step": "Début",
+    "attack-step": "Attaque",
+    "block-step": "Blocage",
+    "action-step": "Action",
+    "damage-step": "Dégâts",
+    "battle-end-step": "Fin de combat",
+    "end-step": "Fin",
+    "hand-step": "Main",
+    "cleanup-step": "Nettoyage"
+  }
 }

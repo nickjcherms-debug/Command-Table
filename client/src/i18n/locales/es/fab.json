@@ -92,5 +92,19 @@
     "concede": "Rendirse",
     "confirmConcede": "Toca otra vez para rendirte"
   },
-  "close": "Cerrar"
+  "close": "Cerrar",
+  "phase": {
+    "start": "Inicio",
+    "action": "Acción",
+    "end": "Final"
+  },
+  "step": {
+    "layer": "Capa",
+    "attack": "Ataque",
+    "defend": "Defensa",
+    "reaction": "Reacción",
+    "damage": "Daño",
+    "resolution": "Resolución",
+    "close": "Cierre"
+  }
 }

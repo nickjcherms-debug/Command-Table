@@ -8,7 +8,7 @@ import { heuristicAgent } from "../src/automation/heuristic-strategy.ts";
 import { greedyStrategy, toBotAgent, valueRankedStrategy, type OnePieceBotAgent } from "../src/automation/bot-strategies.ts";
 import { resolveBotPromptCommand } from "../src/automation/bot-harness.ts";
 import { applyCommand, createMatch, getLegalCommands } from "../src/core.ts";
-import type { EngineCommand, LegalCommandDescriptor, MatchSeat, MatchState, PromptResolution, PromptState } from "../src/types.ts";
+import type { CardZone, EngineAnimation, EngineCommand, LegalCommandDescriptor, MatchSeat, MatchState, PromptResolution, PromptState } from "../src/types.ts";
 import { resolveDeck } from "./decks.ts";
 import { hideFrom } from "./fairness.ts";
 
@@ -34,6 +34,33 @@ export interface Action {
   label: string;
   sourceId?: string;
   targetId?: string;
+}
+
+/**
+ * Something that just happened, for the table's sounds and effects. Ids only
+ * grow; cues of one moment may share an id.
+ */
+export interface Cue {
+  id: number;
+  kind: "play" | "resource" | "ability" | "attack" | "block" | "damage" | "heal" | "score" | "destroy" | "draw" | "discard" | "token" | "counter";
+  /** The player it happened to. */
+  seat?: Seat;
+  /** The card it happened to, by instance id. */
+  cardId?: string;
+  /** Damage dealt, points gained, cards drawn. */
+  amount?: number;
+}
+
+const CUE_LIMIT = 30;
+
+/** A card's move between zones, as the cue both players get: where it went and whose it is, never a hidden card's id. */
+function moveCue(from: CardZone, to: CardZone, cardId: string, seat: Seat): Omit<Cue, "id"> | undefined {
+  if (from === "deck" && to === "hand") return { kind: "draw", seat, amount: 1 };
+  if (from === "life") return { kind: "damage", seat, amount: 1 };
+  if (to === "character" || to === "stage") return { kind: "play", seat, cardId };
+  if (from === "character" && to === "trash") return { kind: "destroy", seat, cardId };
+  if (from === "hand" && (to === "resolution" || to === "trash")) return { kind: "play", seat };
+  return undefined;
 }
 
 export type ActResult = { success: true } | { success: false; error: string };
@@ -79,6 +106,9 @@ export class OnePieceSession {
   state: MatchState;
   /** Counts accepted commands, so an action picked from an older table is refused. */
   stateId = 0;
+  /** What happened lately, for sounds and effects. */
+  cues: Cue[] = [];
+  #cueId = 0;
   readonly #random: () => number;
   /** Abilities the bots already used, by turn and card. */
   readonly #botUsed = new Set<string>();
@@ -187,6 +217,7 @@ export class OnePieceSession {
     const result = applyCommand(this.state, command);
     if (!result.accepted) return refuse(result.reason ?? "The engine refused that action");
     this.state = result.state;
+    this.#cue(result.animations);
     this.stateId += 1;
     this.#settleJudge();
     return { success: true };
@@ -198,6 +229,22 @@ export class OnePieceSession {
       const result = applyCommand(this.state, resolveBotPromptCommand(this.state, prompt)!);
       if (!result.accepted) throw new Error(`One Piece engine: a judge choice could not be settled (${result.reason})`);
       this.state = result.state;
+      this.#cue(result.animations);
     }
+  }
+
+  /** Keeps what the engine reports for its own animations. */
+  #cue(animations: readonly EngineAnimation[]) {
+    const seatOfCard = (id: string) => (this.state.cards[id] ? seatOf(this.state.cards[id]!.controller) : undefined);
+    for (const { data } of animations) {
+      const cue =
+        data.kind === "cardMove" ? moveCue(data.fromZone, data.toZone, data.cardId, seatOf(data.fromOwner))
+        : data.kind === "attack" ? ({ kind: "attack", seat: seatOfCard(data.attackerId), cardId: data.attackerId } as const)
+        : data.kind === "effect" ? ({ kind: "ability", seat: seatOfCard(data.sourceInstanceId) } as const)
+        : data.name === "donAttached" ? ({ kind: "resource", cardId: String(data.params.targetId) } as const)
+        : undefined;
+      if (cue) this.cues.push({ id: this.#cueId++, ...cue });
+    }
+    this.cues = this.cues.slice(-CUE_LIMIT);
   }
 }

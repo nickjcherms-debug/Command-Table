@@ -182,7 +182,6 @@
       "paper": "Carta",
       "scissors": "Forbici"
     },
-    "log": "Registro partita",
     "close": "Chiudi",
     "skipped": "Il motore ha saltato un effetto che non sa ancora giocare: {{cards}}"
   },

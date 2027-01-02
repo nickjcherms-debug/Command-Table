@@ -126,5 +126,27 @@
     "concede": "投了",
     "confirmConcede": "もう一度タップで投了"
   },
-  "close": "閉じる"
+  "close": "閉じる",
+  "phase": {
+    "choose-first-player": "先攻決定",
+    "mulligan": "マリガン",
+    "start-phase": "スタート",
+    "draw-phase": "ドロー",
+    "resource-phase": "リソース",
+    "main-phase": "メイン",
+    "battle-phase": "バトル",
+    "end-phase": "エンド"
+  },
+  "step": {
+    "active-step": "アクティブ",
+    "start-step": "スタート",
+    "attack-step": "アタック",
+    "block-step": "ブロック",
+    "action-step": "アクション",
+    "damage-step": "ダメージ",
+    "battle-end-step": "バトル終了",
+    "end-step": "エンド",
+    "hand-step": "ハンド",
+    "cleanup-step": "クリーンアップ"
+  }
 }

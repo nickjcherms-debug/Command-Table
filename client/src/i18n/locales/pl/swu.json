@@ -28,8 +28,7 @@
     "won": "Wygrałeś!",
     "lost": "Przegrałeś",
     "ended": "Koniec gry",
-    "rejected": "Silnik odrzucił: {{reason}}",
-    "phase": "Faza: {{phase}}"
+    "rejected": "Silnik odrzucił: {{reason}}"
   },
   "phase": {
     "setup": "Przygotowanie",

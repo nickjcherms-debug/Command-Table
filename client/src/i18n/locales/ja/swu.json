@@ -28,8 +28,7 @@
     "won": "勝利！",
     "lost": "敗北",
     "ended": "ゲーム終了",
-    "rejected": "エンジンが拒否しました: {{reason}}",
-    "phase": "フェイズ: {{phase}}"
+    "rejected": "エンジンが拒否しました: {{reason}}"
   },
   "phase": {
     "setup": "セットアップ",

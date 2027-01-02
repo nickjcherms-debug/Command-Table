@@ -126,5 +126,27 @@
     "concede": "Concede",
     "confirmConcede": "Tap again to concede"
   },
-  "close": "Close"
+  "close": "Close",
+  "phase": {
+    "choose-first-player": "First player",
+    "mulligan": "Mulligan",
+    "start-phase": "Start",
+    "draw-phase": "Draw",
+    "resource-phase": "Resource",
+    "main-phase": "Main",
+    "battle-phase": "Battle",
+    "end-phase": "End"
+  },
+  "step": {
+    "active-step": "Active",
+    "start-step": "Start",
+    "attack-step": "Attack",
+    "block-step": "Block",
+    "action-step": "Action",
+    "damage-step": "Damage",
+    "battle-end-step": "Battle end",
+    "end-step": "End",
+    "hand-step": "Hand",
+    "cleanup-step": "Cleanup"
+  }
 }

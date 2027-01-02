@@ -46,6 +46,7 @@ export function GundamCard({
     <button
       type="button"
       onClick={onSelect}
+      data-card-id={card.id}
       data-lens-name={name}
       data-lens-text={info?.text}
       aria-description={info?.text || undefined}

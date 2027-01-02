@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { loadGameDecks } from "../../services/gameDecks";
 import { useMemberStore } from "../../stores/memberStore";
 import { DeckShelf } from "../shared/decks/DeckShelf";
+import { useMatchMusic } from "../shared/hud/cues";
 import { OnlineRoom, type OnlineGame } from "../shared/online/OnlineRoom";
 import type { BotLevel, CardInfo, Seat, SeatSetup, SeatView } from "./engine/types";
 import { LorcanaTable } from "./table/LorcanaTable";
@@ -55,6 +56,7 @@ export function LorcanaPage() {
   const { arcana, toggle: toggleLayout } = useHubTableLayout();
   const { t: tGame } = useTranslation("game");
   const [playing, setPlaying] = useState(false);
+  useMatchMusic(playing);
   const [shownSeat, setShownSeat] = useState<Seat>("player_one");
   const [handoffTo, setHandoffTo] = useState<Seat | null>(null);
 
@@ -111,7 +113,7 @@ export function LorcanaPage() {
   };
   const ownDeck = setup && decks.find((deck) => deck.id === setup.deckIds[0]);
   const online: OnlineGame<SeatView, OnlineAction, string, CardInfo> = {
-    protocol: "lorcana-3",
+    protocol: "lorcana-4",
     setup: ownDeck ? (ownDeck.id.startsWith("saved:") ? ownDeck.cards : ownDeck.id) : "",
     parseSetup: (value) => (typeof value === "string" && value.length <= 20_000 ? value : null),
     parseAction: parseOnlineAction,

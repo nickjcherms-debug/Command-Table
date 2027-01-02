@@ -17,7 +17,7 @@ const cards: Record<string, CardInfo> = {
 };
 
 const view = (overrides: Partial<SeatView> = {}): SeatView => ({
-  seat: "player_one", stateId: 9, turn: 3, phase: "main", step: "", activeSeat: "player_one", turnSeat: "player_one", actor: "player_one",
+  seat: "player_one", stateId: 9, log: [], cues: [], turn: 3, phase: "main", step: "", activeSeat: "player_one", turnSeat: "player_one", actor: "player_one",
   ended: false, endReason: null, combat: null, prompt: null,
   players: {
     player_one: player("player_one", 6, [card("h1", "rx")]),
