@@ -13153,6 +13153,25 @@ pub fn parse_opponent_most_life_restriction(input: &str) -> OracleResult<'_, Pla
     Ok((rest, filter))
 }
 
+/// CR 102.1 + CR 608.2d: " with the most `<property>` [or tied for most
+/// `<property>`]" on a "choose a player" instruction — the all-players
+/// counterpart of [`parse_opponent_most_life_restriction`]. Both forms leave
+/// every tied player choosable, because the leader filter is "at least the
+/// maximum".
+fn parse_player_most_property_restriction(input: &str) -> OracleResult<'_, PlayerFilter> {
+    let (rest, property) = preceded(
+        tag(" "),
+        alt((
+            preceded(tag("with the "), nom_quantity::parse_most_or_tied_for_most),
+            parse_most_property_tail,
+        )),
+    )
+    .parse(input)?;
+    let filter = nom_quantity::player_property_leader_filter(property, PlayerRelation::All)
+        .ok_or_else(|| oracle_err(input))?;
+    Ok((rest, filter))
+}
+
 /// CR 102.1 + CR 102.2 + CR 102.3 + CR 119.3 / CR 402.3: the superlative
 /// predicate tail used by both grammatical positions (the effect
 /// subject/target arms below) — "with the most `<property>`" / "who has the
@@ -13626,7 +13645,13 @@ pub(super) fn parse_player_choice_noun(i: &str) -> OracleResult<'_, ChoiceType> 
             None => (i, PlayerChoiceDistinctness::Independent),
         };
         let (i, _) = tag::<_, _, OracleError<'_>>("player").parse(i)?;
-        Ok::<_, nom::Err<OracleError<'_>>>((i, ChoiceType::Player { distinctness }))
+        Ok::<_, nom::Err<OracleError<'_>>>((
+            i,
+            ChoiceType::Player {
+                restriction: None,
+                distinctness,
+            },
+        ))
     };
     // CR 608.2c + CR 608.2d: "a different player/opponent" — the second
     // distinctness signal beside the ordinal. Tried first (more specific).
@@ -13755,6 +13780,17 @@ fn try_parse_choose_player_to_verb(
                     None => after_player,
                 }
             }
+        }
+    } else if let ChoiceType::Player { restriction, .. } = &mut choice_type {
+        // CR 102.1 + CR 608.2d: "choose a player with the most life or tied for
+        // most life" (The Black Gate) narrows the pick to the players sharing
+        // the highest life total.
+        match parse_player_most_property_restriction(after_player) {
+            Ok((rest, filter)) => {
+                *restriction = Some(Box::new(filter));
+                rest
+            }
+            Err(_) => after_player,
         }
     } else {
         after_player
@@ -37035,6 +37071,7 @@ fn rebind_temporal_to_chosen_player(
     match delayed {
         Some(DelayedTriggerCondition::AtNextPhaseForPlayer {
             phase,
+            or_phase,
             player,
             gate,
             binding: DelayedTriggerPlayerBinding::ParentTargetOwner,
@@ -37044,6 +37081,7 @@ fn rebind_temporal_to_chosen_player(
                 .unwrap_or(DelayedTriggerPlayerBinding::ParentTargetOwner);
             Some(DelayedTriggerCondition::AtNextPhaseForPlayer {
                 phase,
+                or_phase,
                 player,
                 gate,
                 binding,
@@ -48905,7 +48943,13 @@ fn publishes_aggregate_set_from_resolution(effect: &Effect) -> bool {
 /// discard without changing the broad binding rules for other anaphora.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum BareCardAggregatePublisher {
-    ChainSetCompatible,
+    /// `caused_by` names the producing action when an unrelated earlier
+    /// instruction may have put other objects in the same chain set: Palantír of
+    /// Orthanc puts a counter on itself before "you mill X cards", and "those
+    /// cards" are the milled ones only.
+    ChainSetCompatible {
+        caused_by: Option<ThisWayCause>,
+    },
     EventFallbackBarrier,
     TerminalUnsupported,
     /// CR 608.2c + CR 115.1: an `Effect::TargetOnly` publishes the ability's
@@ -48919,11 +48963,14 @@ pub(super) enum BareCardAggregatePublisher {
 pub(super) fn classify_bare_card_aggregate_publisher(
     effect: &Effect,
 ) -> Option<BareCardAggregatePublisher> {
-    if matches!(
-        effect,
-        Effect::Mill { .. } | Effect::Discard { .. } | Effect::DiscardCard { .. }
-    ) {
-        Some(BareCardAggregatePublisher::ChainSetCompatible)
+    // CR 701.17a: only a graveyard-bound move of the top cards is a mill, so only
+    // that one is recorded as `Milled`.
+    if let Effect::Mill { destination, .. } = effect {
+        Some(BareCardAggregatePublisher::ChainSetCompatible {
+            caused_by: (*destination == Zone::Graveyard).then_some(ThisWayCause::Milled),
+        })
+    } else if matches!(effect, Effect::Discard { .. } | Effect::DiscardCard { .. }) {
+        Some(BareCardAggregatePublisher::ChainSetCompatible { caused_by: None })
     } else if is_token_creating_effect(effect) {
         Some(BareCardAggregatePublisher::EventFallbackBarrier)
     } else if matches!(effect, Effect::TargetOnly { .. }) {
@@ -60824,9 +60871,12 @@ fn parse_effect_chain_ir_body(
             .rev()
             .find_map(|clause| classify_latest_bare_card_publisher_in_clause(&clause.parsed));
         let bare_card_aggregate_source = match nearest_bare_card_publisher {
-            Some(BareCardAggregatePublisher::ChainSetCompatible) => Some(
-                BareCardAggregateBinding::ChainSet(TrackedAnaphorSource::ChainSet),
-            ),
+            Some(BareCardAggregatePublisher::ChainSetCompatible { caused_by }) => {
+                Some(BareCardAggregateBinding::ChainSet {
+                    set: TrackedAnaphorSource::ChainSet,
+                    caused_by,
+                })
+            }
             // CR 608.2c + CR 115.1: a target-set publisher binds the bare
             // aggregate to the ability's own targets, not to any chain set.
             Some(BareCardAggregatePublisher::TargetSetCompatible) => {
@@ -73503,7 +73553,10 @@ mod choose_different_player_tests {
         let mut cursor = gluntch.triggers[0].execute.as_deref();
         while let Some(node) = cursor {
             if let Effect::Choose {
-                choice_type: ChoiceType::Player { distinctness: d },
+                choice_type:
+                    ChoiceType::Player {
+                        distinctness: d, ..
+                    },
                 ..
             } = &*node.effect
             {
@@ -73533,7 +73586,8 @@ mod choose_different_player_tests {
             &*node.effect,
             Effect::Choose {
                 choice_type: ChoiceType::Player {
-                    distinctness: PlayerChoiceDistinctness::DistinctFromPriorChoices
+                    distinctness: PlayerChoiceDistinctness::DistinctFromPriorChoices,
+                    ..
                 } | ChoiceType::Opponent {
                     distinctness: PlayerChoiceDistinctness::DistinctFromPriorChoices,
                     ..

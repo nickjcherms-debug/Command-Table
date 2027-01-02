@@ -5180,6 +5180,36 @@ fn parse_that_player_has_conditions(input: &str) -> OracleResult<'_, StaticCondi
     ))
     .parse(rest)?;
 
+    // CR 102.1 + CR 119.1 + CR 402.1: "more <property> than each other player"
+    // (Battle Angels of Tyr). The subject names one player, so the lead is a
+    // strict comparison against the best of everyone else.
+    if let Ok((rest, property)) = terminated(
+        preceded(
+            tag::<_, _, OracleError<'_>>("more "),
+            nom_quantity::parse_player_property_keyword,
+        ),
+        tag(" than each other player"),
+    )
+    .parse(rest)
+    {
+        let others = PlayerScope::AllPlayers {
+            aggregate: AggregateFunction::Max,
+            exclude: Some(Box::new(player.clone())),
+        };
+        return Ok((
+            rest,
+            StaticCondition::QuantityComparison {
+                lhs: QuantityExpr::Ref {
+                    qty: nom_quantity::player_property_quantity(property, player),
+                },
+                comparator: Comparator::GT,
+                rhs: QuantityExpr::Ref {
+                    qty: nom_quantity::player_property_quantity(property, others),
+                },
+            },
+        ));
+    }
+
     if let Some((rest, cond)) = parse_hand_size_predicate(rest, player.clone()) {
         return Ok((rest, cond));
     }
@@ -10676,15 +10706,38 @@ fn parse_spell_count_this_turn(input: &str) -> OracleResult<'_, StaticCondition>
 /// anaphor convention ("choose target opponent. If they lost life…" reads a
 /// chosen target) — this card names no target, and the timing phrase is the
 /// only available antecedent.
+///
+/// "An opponent cast N or more spells this turn" (Mindbreak Trap, Ertai's Scorn)
+/// needs ONE opponent who cast that many: two opponents who cast one spell each
+/// don't satisfy "two or more". It is the existential over opponents, the
+/// this-turn sibling of [`parse_player_cast_spells_last_turn`].
 fn parse_opponent_cast_spell_this_turn(input: &str) -> OracleResult<'_, StaticCondition> {
-    let (rest, _) = alt((
-        tag("an opponent has cast "),
-        tag("an opponent cast "),
-        tag("they cast "),
+    #[derive(Clone, Copy)]
+    enum Caster {
+        OneOpponent,
+        OpponentsTogether,
+    }
+    let (rest, caster) = alt((
+        value(
+            Caster::OneOpponent,
+            (tag("an opponent "), opt(tag("has ")), tag("cast ")),
+        ),
+        value(Caster::OpponentsTogether, tag("they cast ")),
     ))
     .parse(input)?;
     if let Ok((rest, n)) = parse_ge_threshold(rest) {
         let (rest, _) = tag("spells this turn").parse(rest)?;
+        if let Caster::OneOpponent = caster {
+            return Ok((
+                rest,
+                existential_player_predicate(
+                    PlayerRelation::Opponent,
+                    spells_cast_in_window(CountScope::ScopedPlayer, None, TurnWindow::ThisTurn),
+                    Comparator::GE,
+                    QuantityExpr::Fixed { value: n as i32 },
+                ),
+            ));
+        }
         return Ok((
             rest,
             make_quantity_ge(
@@ -12181,7 +12234,15 @@ fn parse_there_exists_condition(input: &str) -> OracleResult<'_, StaticCondition
     ))
 }
 
-/// Parse "that player controls more [type] than you" → QuantityComparison.
+/// Whom a "that player controls more [type] than …" comparison is against.
+#[derive(Clone, Copy)]
+enum Rivals {
+    You,
+    EachOtherPlayer,
+}
+
+/// Parse "that player controls more [type] than you" / "… than each other
+/// player" → QuantityComparison.
 ///
 /// CR 603.2b + CR 603.4 + CR 102.1: Phase triggers such as Keeper of the Accord
 /// ("At the beginning of each opponent's end step, if that player controls more
@@ -12194,14 +12255,47 @@ fn parse_that_player_controls_more_comparison(input: &str) -> OracleResult<'_, S
         tag(" more "),
     )
         .parse(input)?;
-    let (rest, type_text) = take_until::<_, _, OracleError<'_>>(" than you").parse(rest)?;
-    let (rest, _) = tag(" than you").parse(rest)?;
+    let (rest, type_text) = take_until::<_, _, OracleError<'_>>(" than ").parse(rest)?;
+    let (rest, rivals) = preceded(
+        tag(" than "),
+        alt((
+            value(Rivals::EachOtherPlayer, tag("each other player")),
+            value(Rivals::You, tag("you")),
+        )),
+    )
+    .parse(rest)?;
 
     let (filter, _) = parse_type_phrase_folding(type_text.trim());
-    let scoped_filter = match filter {
+    let scoped_filter = match filter.clone() {
         TargetFilter::Typed(tf) => TargetFilter::Typed(tf.controller(ControllerRef::ScopedPlayer)),
         other => other,
     };
+    match rivals {
+        // CR 102.1: that player leads alone exactly when they are the only
+        // player whose count reaches their own (Battle Angels of Tyr, Rivalry).
+        Rivals::EachOtherPlayer => {
+            return Ok((
+                rest,
+                make_quantity_comparison(
+                    QuantityRef::PlayerCount {
+                        filter: PlayerFilter::ControlsCount {
+                            relation: PlayerRelation::All,
+                            filter,
+                            comparator: Comparator::GE,
+                            count: Box::new(QuantityExpr::Ref {
+                                qty: QuantityRef::ObjectCount {
+                                    filter: scoped_filter,
+                                },
+                            }),
+                        },
+                    },
+                    Comparator::EQ,
+                    1,
+                ),
+            ));
+        }
+        Rivals::You => {}
+    }
     let you_filter = match parse_type_phrase_folding(type_text.trim()) {
         (TargetFilter::Typed(tf), _) => TargetFilter::Typed(tf.controller(ControllerRef::You)),
         (other, _) => other,
@@ -23968,25 +24062,70 @@ mod tests {
         );
     }
 
+    /// CR 102.1: "more … than each other player" reads the named player against
+    /// the best of everyone else (Battle Angels of Tyr). A tie is not a lead.
     #[test]
-    fn opponent_cast_two_or_more_spells_this_turn_counts_opponents() {
+    fn that_player_leads_each_other_player() {
+        for text in [
+            "that player has more life than each other player",
+            "that player has more cards in hand than each other player",
+        ] {
+            let (rest, c) = parse_inner_condition(text).unwrap();
+            assert_eq!(rest, "", "{text}");
+            let StaticCondition::QuantityComparison {
+                lhs, comparator, ..
+            } = c
+            else {
+                panic!("{text}: {c:?}");
+            };
+            assert_eq!(comparator, Comparator::GT, "{text}");
+            assert!(matches!(lhs, QuantityExpr::Ref { .. }), "{text}");
+        }
         let (rest, c) =
-            parse_inner_condition("an opponent cast two or more spells this turn").unwrap();
+            parse_inner_condition("that player controls more lands than each other player")
+                .unwrap();
         assert_eq!(rest, "");
-        assert_eq!(
-            c,
-            StaticCondition::QuantityComparison {
-                lhs: QuantityExpr::Ref {
-                    qty: QuantityRef::SpellsCast {
-                        scope: CountScope::Opponents,
+        assert!(
+            matches!(
+                c,
+                StaticCondition::QuantityComparison {
+                    lhs: QuantityExpr::Ref {
+                        qty: QuantityRef::PlayerCount {
+                            filter: PlayerFilter::ControlsCount {
+                                relation: PlayerRelation::All,
+                                comparator: Comparator::GE,
+                                ..
+                            },
+                        },
+                    },
+                    comparator: Comparator::EQ,
+                    rhs: QuantityExpr::Fixed { value: 1 },
+                }
+            ),
+            "{c:?}"
+        );
+    }
+
+    #[test]
+    fn opponent_cast_two_or_more_spells_this_turn_needs_one_such_opponent() {
+        for subject in ["an opponent cast", "an opponent has cast"] {
+            let text = format!("{subject} two or more spells this turn");
+            let (rest, c) = parse_inner_condition(&text).unwrap();
+            assert_eq!(rest, "");
+            assert_eq!(
+                c,
+                existential_player_predicate(
+                    PlayerRelation::Opponent,
+                    QuantityRef::SpellsCast {
+                        scope: CountScope::ScopedPlayer,
                         filter: None,
                         window: TurnWindow::ThisTurn,
                     },
-                },
-                comparator: Comparator::GE,
-                rhs: QuantityExpr::Fixed { value: 2 },
-            }
-        );
+                    Comparator::GE,
+                    QuantityExpr::Fixed { value: 2 },
+                )
+            );
+        }
     }
 
     /// CR 607.2d + CR 608.2c: the self-or-others class (The Fate of the

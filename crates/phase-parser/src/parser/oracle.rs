@@ -849,6 +849,7 @@ fn opening_hand_delay_phrase(input: &str) -> OracleResult<'_, DelayedTriggerCond
                         value(Phase::PreCombatMain, tag("main phase of the game")),
                     )),
                     |phase| DelayedTriggerCondition::AtNextPhaseForPlayer {
+                        or_phase: None,
                         phase,
                         player: PlayerId(0),
                         gate: crate::types::ability::TurnGate::None,

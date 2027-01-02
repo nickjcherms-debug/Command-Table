@@ -8251,6 +8251,7 @@ mod tests {
             AbilityKind::Spell,
             Effect::CreateDelayedTrigger {
                 condition: DelayedTriggerCondition::AtNextPhaseForPlayer {
+                    or_phase: None,
                     phase: Phase::Upkeep,
                     player: PlayerId(0),
                     gate: engine::types::ability::TurnGate::None,
@@ -8518,6 +8519,7 @@ mod tests {
         let spell_id = extra_turn_spell_with_self_loss_phase(
             &mut state,
             Some(DelayedTriggerCondition::AtNextPhaseForPlayer {
+                or_phase: None,
                 phase: Phase::Upkeep,
                 player: PlayerId(0),
                 gate: engine::types::ability::TurnGate::None,

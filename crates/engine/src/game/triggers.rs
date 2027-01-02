@@ -25076,6 +25076,7 @@ fn delayed_trigger_event_with_index(
             .map(|(idx, event)| (idx, event.clone())),
         DelayedTriggerCondition::AtNextPhaseForPlayer {
             phase,
+            or_phase,
             player,
             gate,
             // `binding` is only consulted at delayed-trigger CREATION
@@ -25112,7 +25113,7 @@ fn delayed_trigger_event_with_index(
                 .iter()
                 .enumerate()
                 .filter(|(_, e)| !crate::game::engine_replacement::entry_event_is_parked(state, e))
-                .find(|(_, e)| matches!(e, GameEvent::PhaseChanged { phase: p } if p == phase))
+                .find(|(_, e)| matches!(e, GameEvent::PhaseChanged { phase: p } if p == phase || Some(*p) == *or_phase))
                 .map(|(idx, event)| (idx, event.clone()))
         }
         // CR 603.7a + CR 500.6: the bound added phase begins. Its first step
@@ -59709,6 +59710,7 @@ pub mod tests {
                 decision_subject_id: None,
                 player: PlayerId(0),
                 choice_type: crate::types::ability::ChoiceType::Player {
+                    restriction: None,
                     distinctness: Default::default(),
                 },
                 options: vec!["P2".to_string()],

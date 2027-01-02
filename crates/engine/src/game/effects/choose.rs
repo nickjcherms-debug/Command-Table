@@ -1427,13 +1427,21 @@ pub(crate) fn compute_options(
         // CR 608.2c: `DistinctFromPriorChoices` (Gluntch's "choose a
         // second/third player") excludes players already chosen earlier in
         // this resolution; the default `Independent` does not.
-        ChoiceType::Player { distinctness } => state
+        ChoiceType::Player {
+            restriction,
+            distinctness,
+        } => state
             .seat_order
             .iter()
             .filter(|&&id| players::player_exists_for_choice(state, id))
             .filter(|id| {
                 *distinctness != PlayerChoiceDistinctness::DistinctFromPriorChoices
                     || !prior_choices.contains(id)
+            })
+            .filter(|id| {
+                restriction.as_ref().is_none_or(|filter| {
+                    super::matches_player_scope(state, **id, filter, choosing_player, source_id)
+                })
             })
             .map(|id| id.0.to_string())
             .collect(),

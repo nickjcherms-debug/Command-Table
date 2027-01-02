@@ -9420,7 +9420,7 @@ fn parse_graveyard_redirect_replacement(
         TokenOnly,
     }
 
-    let ((scope, token_scope, outcome, subject, window, origin), consequent) =
+    let ((scope, token_scope, outcome, (subject, control_exclusion), window, origin), consequent) =
         nom_on_lower(normalized, norm_lower, |i| {
             // Prefix: "if <subject> would be put into <scope> graveyard[ from <zone>][ <window>], "
             // This mandatory tag is the SOLE recognition authority for the
@@ -9431,6 +9431,25 @@ fn parse_graveyard_redirect_replacement(
             // — and classify its token axis (CR 108.2b + CR 111.1) from the captured slice.
             let (i, subject) =
                 take_until::<_, _, OracleError<'_>>(" would be put into ").parse(i)?;
+            // CR 109.4 + CR 614.1a: "a card you didn't control" (Valgavoth,
+            // Terror Eater) excludes what its controller controls as it would
+            // move. Peel it, so the noun it qualifies is classified below.
+            let (subject, control_exclusion) = match terminated(
+                take_until::<_, _, OracleError<'_>>(" you didn't control"),
+                (tag(" you didn't control"), eof),
+            )
+            .parse(subject)
+            {
+                Ok((_, noun)) => (
+                    noun,
+                    Some(TargetFilter::Not {
+                        filter: Box::new(TargetFilter::Typed(
+                            TypedFilter::default().controller(ControllerRef::You),
+                        )),
+                    }),
+                ),
+                Err(_) => (subject, None),
+            };
             // CR 108.2b + CR 111.1: a card-noun subject WITHOUT an "or token" rider
             // is token-excluding (Leyline of the Void: "a card"). The inclusive RIP
             // phrasing ("a card or token") names tokens explicitly and stays
@@ -9544,7 +9563,7 @@ fn parse_graveyard_redirect_replacement(
                     scope,
                     token_scope,
                     outcome,
-                    subject.to_string(),
+                    (subject.to_string(), control_exclusion),
                     window,
                     origin,
                 ),
@@ -9607,6 +9626,12 @@ fn parse_graveyard_redirect_replacement(
             (Some(only), None) | (None, Some(only)) => Some(only),
             (None, None) => None,
         }
+    };
+    let valid_card = match (valid_card, control_exclusion) {
+        (Some(filter), Some(exclusion)) => Some(TargetFilter::And {
+            filters: vec![filter, exclusion],
+        }),
+        (filter, exclusion) => filter.or(exclusion),
     };
     // CR 400.1 + CR 700.4: fold the stated origin in last, so it applies to
     // whichever shape the subject/ownership axes produced. `origin.flatten()`

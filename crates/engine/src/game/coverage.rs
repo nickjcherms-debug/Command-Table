@@ -2938,10 +2938,16 @@ fn fmt_delayed_condition(cond: &DelayedTriggerCondition) -> String {
         DelayedTriggerCondition::AtNextPhase { phase } => {
             format!("at next {}", fmt_phase(phase))
         }
-        DelayedTriggerCondition::AtNextPhaseForPlayer { phase, binding, .. } => match binding {
-            crate::types::ability::DelayedTriggerPlayerBinding::Controller => {
-                format!("at your next {}", fmt_phase(phase))
-            }
+        DelayedTriggerCondition::AtNextPhaseForPlayer {
+            phase,
+            or_phase,
+            binding,
+            ..
+        } => match binding {
+            crate::types::ability::DelayedTriggerPlayerBinding::Controller => match or_phase {
+                Some(other) => format!("at your next {} or {}", fmt_phase(phase), fmt_phase(other)),
+                None => format!("at your next {}", fmt_phase(phase)),
+            },
             crate::types::ability::DelayedTriggerPlayerBinding::ParentTargetOwner => {
                 format!("at that player's next {}", fmt_phase(phase))
             }
@@ -12773,7 +12779,7 @@ fn extract_quantity_features(qty: &QuantityExpr, features: &mut HashMap<String, 
 
 /// Coverage for the windowed history families read by
 /// `effects::candidate_player_scalar`. Both life-loss windows are readable.
-/// A this-turn spell attr, a filtered last-turn spell attr, `CardsCycled`, and
+/// A filtered spell attr (either window), `CardsCycled`, and
 /// `DamageDealtThisTurn` (both windows) fail closed in that reader and must
 /// remain `Unhandled`. Other attrs are unchanged.
 fn window_attr_support(attr: &QuantityRef) -> FeatureSupport {
@@ -28436,7 +28442,7 @@ have been revealed, Aggressive Detective deals 2 damage to each opponent.";
 
     /// C5 (D3): Check coverage at both the top-level quantity and nested
     /// candidate attr positions. The candidate reader supports both life-loss
-    /// windows, but only the unfiltered last-turn spell count. The unmodified
+    /// windows, but only an unfiltered spell count. The unmodified
     /// Howler face is the positive control for the substituted conditions.
     #[test]
     fn windowed_history_coverage_distinguishes_supported_payloads() {
@@ -28452,7 +28458,9 @@ have been revealed, Aggressive Detective deals 2 damage to each opponent.";
                 window,
             })
         };
-        assert!(supported_with(spell_attr(None, TurnWindow::LastTurn)));
+        for window in [TurnWindow::ThisTurn, TurnWindow::LastTurn] {
+            assert!(supported_with(spell_attr(None, window)));
+        }
         for window in [TurnWindow::ThisTurn, TurnWindow::LastTurn] {
             assert!(supported_with(existential_over_attr(
                 QuantityRef::LifeLost {
@@ -28476,7 +28484,10 @@ have been revealed, Aggressive Detective deals 2 damage to each opponent.";
             Some(TargetFilter::Typed(TypedFilter::creature())),
             TurnWindow::LastTurn
         )));
-        assert!(!supported_with(spell_attr(None, TurnWindow::ThisTurn)));
+        assert!(!supported_with(spell_attr(
+            Some(TargetFilter::Typed(TypedFilter::creature())),
+            TurnWindow::ThisTurn
+        )));
         // Top-level filtered last-turn spell count: no per-spell data survives.
         assert!(!supported_with(TriggerCondition::QuantityComparison {
             lhs: QuantityExpr::Ref {

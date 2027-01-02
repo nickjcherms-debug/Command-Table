@@ -1004,6 +1004,13 @@ fn split_animation_keyword_clause(text: &str) -> (&str, Vec<AnimationGrant>) {
         .trim()
         .trim_end_matches('.')
         .trim_end_matches(" in addition to its other types");
+    // The conjunction that joins the keywords to a quoted ability ("haste and
+    // \"This creature's …\"", Druid Class) belongs to neither, and would fuse
+    // with the last keyword.
+    let keyword_text = keyword_text
+        .strip_suffix(" and") // allow-noncombinator: connective cleanup on an already split clause
+        .unwrap_or(keyword_text)
+        .trim_end_matches(',');
     // CR 205.1b + CR 305.7 + CR 613.1d (#2917, #1155): a trailing "that's still
     // a <type>" rider confirms the permanent keeps a prior card type — it is NOT
     // a keyword. The land family (Nissa, Who Shakes the World — "that's still a

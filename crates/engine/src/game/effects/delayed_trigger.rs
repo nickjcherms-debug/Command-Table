@@ -3596,6 +3596,7 @@ mod tests {
         assert!(DelayedTriggerCondition::AtNextPhase { phase: Phase::End }
             .uses_creation_time_provenance());
         assert!(DelayedTriggerCondition::AtNextPhaseForPlayer {
+            or_phase: None,
             phase: Phase::End,
             player: PlayerId(0),
             gate: Default::default(),
@@ -6105,6 +6106,7 @@ mod tests {
         let ability = ResolvedAbility::new(
             Effect::CreateDelayedTrigger {
                 condition: DelayedTriggerCondition::AtNextPhaseForPlayer {
+                    or_phase: None,
                     phase: Phase::PreCombatMain,
                     player: PlayerId(0),
                     gate: crate::types::ability::TurnGate::None,
@@ -6124,6 +6126,7 @@ mod tests {
         assert_eq!(
             state.delayed_triggers[0].condition,
             DelayedTriggerCondition::AtNextPhaseForPlayer {
+                or_phase: None,
                 phase: Phase::PreCombatMain,
                 player: PlayerId(1),
                 gate: crate::types::ability::TurnGate::None,
@@ -6222,6 +6225,7 @@ mod tests {
             depart_to_graveyard_as_trigger_event(&mut state, dying);
             let ability = delayed_return(
                 DelayedTriggerCondition::AtNextPhaseForPlayer {
+                    or_phase: None,
                     phase: Phase::Upkeep,
                     player: PlayerId(0),
                     gate: TurnGate::None,
@@ -6486,6 +6490,7 @@ mod tests {
         let ability = ResolvedAbility::new(
             Effect::CreateDelayedTrigger {
                 condition: DelayedTriggerCondition::AtNextPhaseForPlayer {
+                    or_phase: None,
                     phase: Phase::End,
                     player: PlayerId(0),
                     gate: crate::types::ability::TurnGate::None,
@@ -6540,6 +6545,7 @@ mod tests {
         let ability = ResolvedAbility::new(
             Effect::CreateDelayedTrigger {
                 condition: DelayedTriggerCondition::AtNextPhaseForPlayer {
+                    or_phase: None,
                     phase: Phase::End,
                     player: PlayerId(0),
                     gate: TurnGate::AfterCreationTurn,
@@ -6559,6 +6565,7 @@ mod tests {
         assert_eq!(
             state.delayed_triggers[0].condition,
             DelayedTriggerCondition::AtNextPhaseForPlayer {
+                or_phase: None,
                 phase: Phase::End,
                 player: PlayerId(0),
                 gate: TurnGate::After(5),
@@ -6583,6 +6590,7 @@ mod tests {
         let ability = ResolvedAbility::new(
             Effect::CreateDelayedTrigger {
                 condition: DelayedTriggerCondition::AtNextPhaseForPlayer {
+                    or_phase: None,
                     phase: Phase::End,
                     player: PlayerId(0),
                     gate: crate::types::ability::TurnGate::None,
@@ -6639,6 +6647,7 @@ mod tests {
         let mut ability = ResolvedAbility::new(
             Effect::CreateDelayedTrigger {
                 condition: DelayedTriggerCondition::AtNextPhaseForPlayer {
+                    or_phase: None,
                     phase: Phase::End,
                     player: PlayerId(0),
                     gate: crate::types::ability::TurnGate::None,
@@ -6713,6 +6722,7 @@ mod tests {
         let ability = ResolvedAbility::new(
             Effect::CreateDelayedTrigger {
                 condition: DelayedTriggerCondition::AtNextPhaseForPlayer {
+                    or_phase: None,
                     phase: Phase::PreCombatMain,
                     player: PlayerId(0),
                     gate: crate::types::ability::TurnGate::None,
@@ -6823,6 +6833,7 @@ mod tests {
         let ability = ResolvedAbility::new(
             Effect::CreateDelayedTrigger {
                 condition: DelayedTriggerCondition::AtNextPhaseForPlayer {
+                    or_phase: None,
                     phase: Phase::PreCombatMain,
                     player: PlayerId(0),
                     gate: crate::types::ability::TurnGate::None,
@@ -6882,6 +6893,7 @@ mod tests {
         let ability = ResolvedAbility::new(
             Effect::CreateDelayedTrigger {
                 condition: DelayedTriggerCondition::AtNextPhaseForPlayer {
+                    or_phase: None,
                     phase: Phase::PreCombatMain,
                     player: PlayerId(0),
                     gate: crate::types::ability::TurnGate::None,
@@ -6935,6 +6947,7 @@ mod tests {
         let ability = ResolvedAbility::new(
             Effect::CreateDelayedTrigger {
                 condition: DelayedTriggerCondition::AtNextPhaseForPlayer {
+                    or_phase: None,
                     phase: Phase::PreCombatMain,
                     player: PlayerId(0),
                     gate: crate::types::ability::TurnGate::None,
@@ -6995,6 +7008,7 @@ mod tests {
         let ability = ResolvedAbility::new(
             Effect::CreateDelayedTrigger {
                 condition: DelayedTriggerCondition::AtNextPhaseForPlayer {
+                    or_phase: None,
                     phase: Phase::PreCombatMain,
                     player: PlayerId(0),
                     gate: crate::types::ability::TurnGate::None,
@@ -7044,6 +7058,7 @@ mod tests {
         let ability = ResolvedAbility::new(
             Effect::CreateDelayedTrigger {
                 condition: DelayedTriggerCondition::AtNextPhaseForPlayer {
+                    or_phase: None,
                     phase: Phase::PreCombatMain,
                     player: PlayerId(0),
                     gate: crate::types::ability::TurnGate::None,
@@ -7101,6 +7116,7 @@ mod tests {
         let ability = ResolvedAbility::new(
             Effect::CreateDelayedTrigger {
                 condition: DelayedTriggerCondition::AtNextPhaseForPlayer {
+                    or_phase: None,
                     phase: Phase::PreCombatMain,
                     player: PlayerId(0),
                     gate: crate::types::ability::TurnGate::None,
@@ -7153,6 +7169,7 @@ mod tests {
         let ability = ResolvedAbility::new(
             Effect::CreateDelayedTrigger {
                 condition: DelayedTriggerCondition::AtNextPhaseForPlayer {
+                    or_phase: None,
                     phase: Phase::PreCombatMain,
                     player: PlayerId(0),
                     gate: crate::types::ability::TurnGate::None,
@@ -7215,6 +7232,7 @@ mod tests {
         let ability = ResolvedAbility::new(
             Effect::CreateDelayedTrigger {
                 condition: DelayedTriggerCondition::AtNextPhaseForPlayer {
+                    or_phase: None,
                     phase: Phase::PreCombatMain,
                     player: PlayerId(0),
                     gate: crate::types::ability::TurnGate::None,
@@ -7822,6 +7840,7 @@ mod tests {
         }));
         assert!(!condition_names_referent_zone_change(
             &C::AtNextPhaseForPlayer {
+                or_phase: None,
                 phase: Phase::Upkeep,
                 player: PlayerId(0),
                 gate: Default::default(),

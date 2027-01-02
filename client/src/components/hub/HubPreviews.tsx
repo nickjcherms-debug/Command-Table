@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { CardImage } from "../card/CardImage";
+import { CardSlot } from "../card/CardSlot";
 import { PUBLIC_WORLDS, type World } from "./hubWorlds";
 
 /**
@@ -22,10 +23,9 @@ function Frame({ label, children, className = "" }: { label: string; children: R
 
 function Card({ name, className = "" }: { name: string; className?: string }) {
   return (
-    // CardImage sizes itself for the match table; here it fills its frame.
-    <div className={`aspect-[63/88] overflow-hidden rounded-[6%] bg-abyss shadow-[0_6px_14px_rgb(0_0_0/0.5)] [&>div]:h-full [&>div]:w-full ${className}`}>
+    <CardSlot className={`shadow-[0_6px_14px_rgb(0_0_0/0.5)] ${className}`}>
       <CardImage cardName={name} size="normal" className="!h-full !w-full" />
-    </div>
+    </CardSlot>
   );
 }
 

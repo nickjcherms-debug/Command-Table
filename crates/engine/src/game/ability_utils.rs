@@ -8580,22 +8580,49 @@ pub(crate) fn filter_chosen_player_index(filter: &TargetFilter) -> Option<u8> {
 /// `controller` argument. Mirrors the `TargetPlayer → You` rewrite at
 /// `legal_targets_for_ability_filter`.
 pub(crate) fn rewrite_chosen_player_to_you(filter: &TargetFilter) -> TargetFilter {
+    rewrite_chosen_player(filter, &|_| Some(ControllerRef::You))
+}
+
+/// CR 608.2c + CR 608.2h: Pin every `ControllerRef::ChosenPlayer` in the filter
+/// tree to the player this resolution chose, for a filter that outlives the
+/// resolution ("can't be blocked by creatures that player controls this turn").
+/// An index no player was chosen for is left as is and matches nothing.
+pub(crate) fn pin_chosen_players(
+    filter: &TargetFilter,
+    chosen: &[crate::types::player::PlayerId],
+) -> TargetFilter {
+    rewrite_chosen_player(filter, &|index| {
+        chosen
+            .get(usize::from(index))
+            .map(|&id| ControllerRef::SpecificPlayer { id })
+    })
+}
+
+/// Replace every `ControllerRef::ChosenPlayer { index }` in the filter tree with
+/// `replacement(index)`, keeping it where that is `None`.
+fn rewrite_chosen_player(
+    filter: &TargetFilter,
+    replacement: &dyn Fn(u8) -> Option<ControllerRef>,
+) -> TargetFilter {
+    let rewrite = |filter: &TargetFilter| rewrite_chosen_player(filter, replacement);
     match filter {
-        TargetFilter::Typed(tf)
-            if matches!(tf.controller, Some(ControllerRef::ChosenPlayer { .. })) =>
-        {
+        TargetFilter::Typed(tf) => {
             let mut rewritten = tf.clone();
-            rewritten.controller = Some(ControllerRef::You);
+            if let Some(ControllerRef::ChosenPlayer { index }) = tf.controller {
+                if let Some(controller) = replacement(index) {
+                    rewritten.controller = Some(controller);
+                }
+            }
             TargetFilter::Typed(rewritten)
         }
         TargetFilter::And { filters } => TargetFilter::And {
-            filters: filters.iter().map(rewrite_chosen_player_to_you).collect(),
+            filters: filters.iter().map(rewrite).collect(),
         },
         TargetFilter::Or { filters } => TargetFilter::Or {
-            filters: filters.iter().map(rewrite_chosen_player_to_you).collect(),
+            filters: filters.iter().map(rewrite).collect(),
         },
         TargetFilter::Not { filter } => TargetFilter::Not {
-            filter: Box::new(rewrite_chosen_player_to_you(filter)),
+            filter: Box::new(rewrite(filter)),
         },
         other => other.clone(),
     }

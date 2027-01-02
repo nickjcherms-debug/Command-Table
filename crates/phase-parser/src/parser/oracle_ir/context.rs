@@ -520,8 +520,12 @@ pub enum TriggerConditionObjects {
 /// the referent axis (a target-set referent is not a chain-set cause).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BareCardAggregateBinding {
-    /// A chain-set cause (mill, discard, sacrifice, …).
-    ChainSet(crate::types::ability::TrackedAnaphorSource),
+    /// A chain set (mill, discard, sacrifice, …), narrowed to the members one
+    /// action produced when `caused_by` names it.
+    ChainSet {
+        set: crate::types::ability::TrackedAnaphorSource,
+        caused_by: Option<crate::types::ability::ThisWayCause>,
+    },
     /// The ability's own chosen targets (`TargetedObjects { slot: None }`).
     AbilityTargets,
 }

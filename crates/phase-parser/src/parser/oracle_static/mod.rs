@@ -202,6 +202,7 @@ pub(crate) use shared::canonicalize_anchor_label;
 pub(crate) use shared::parse_activated_abilities_cant_be_activated;
 pub(crate) use shared::parse_block_object_filter;
 pub(crate) use shared::parse_cant_attack_defended_scope_nom;
+pub(crate) use shared::parse_cant_have_or_gain_keywords;
 pub(crate) use shared::parse_conditional_protection_grant_list;
 pub(crate) use shared::parse_continuous_subject_filter;
 pub(crate) use shared::parse_dynamic_x_clause;

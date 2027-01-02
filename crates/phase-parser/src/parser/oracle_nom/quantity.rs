@@ -2518,9 +2518,9 @@ pub(crate) fn parse_contextual_bare_card_aggregate_ref(
     // CR 608.2c + CR 115.1: a target-set binding emits the new population
     // axis — the ability's chosen targets — never a chain-set TrackedSet.
     let source = match binding {
-        BareCardAggregateBinding::ChainSet(set) => CardTypeSetSource::TrackedSet {
+        BareCardAggregateBinding::ChainSet { set, caused_by } => CardTypeSetSource::TrackedSet {
             set,
-            caused_by: None,
+            caused_by,
             filter: None,
         },
         BareCardAggregateBinding::AbilityTargets => {

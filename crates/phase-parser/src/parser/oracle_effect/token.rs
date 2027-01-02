@@ -1089,7 +1089,19 @@ fn parse_token_description_with_context(
         rewrite_quantity_expr_rounding(&mut count, rounding);
     }
     let mut keywords = parse_token_keyword_clause(suffix);
-    let (mut name, types) = parse_token_identity(descriptor, ctx.card_name.as_deref())?;
+    let (mut name, mut types) = parse_token_identity(descriptor, ctx.card_name.as_deref())?;
+    // CR 111.3 + CR 305.6: "that is every basic land type" gives the token all
+    // five basic land types, and with them the five intrinsic mana abilities.
+    let suffix_lower = suffix.to_lowercase();
+    if nom_primitives::scan_at_word_boundaries(&suffix_lower, token_every_basic_land_type_clause)
+        .is_some()
+    {
+        types.extend(
+            crate::types::ability::BasicLandType::all()
+                .iter()
+                .map(|land_type| land_type.as_subtype_str().to_string()),
+        );
+    }
 
     // CR 111.4 + CR 111.1: When the token is a registry-defined named token
     // (descriptor is a bare catalog name such as "Vibranium" / "Mutavault" with
@@ -1419,6 +1431,14 @@ fn token_all_colors_clause(i: &str) -> OracleResult<'_, ()> {
     Ok((i, ()))
 }
 
+/// CR 111.3 + CR 305.6: the lowercase "that is every basic land type" clause
+/// that closes a land token's description (Overlord of the Hauntwoods).
+fn token_every_basic_land_type_clause(i: &str) -> OracleResult<'_, ()> {
+    let (i, _) = alt((tag("that's"), tag("that is"), tag("thats"), tag("that are"))).parse(i)?;
+    let (i, _) = tag(" every basic land type").parse(i)?;
+    value((), eof).parse(i)
+}
+
 /// Strip a trailing "that's all colors" color clause from a token suffix.
 ///
 /// CR 105.1 + CR 105.2: a token that is "all colors" is each of the five
@@ -1640,6 +1660,9 @@ fn parse_token_name_terminator(input: &str) -> OracleResult<'_, ()> {
         // CR 111.4 + CR 105.2: "named Reliquary Dragon that's all colors" —
         // the color clause closes the descriptor, not the name.
         value((), preceded(tag(" "), token_all_colors_clause)),
+        // CR 111.3 + CR 305.6: "named Everywhere that is every basic land type"
+        // — the type clause closes the name too.
+        value((), preceded(tag(" "), token_every_basic_land_type_clause)),
         value((), tag(".")),
         value((), eof),
     ))

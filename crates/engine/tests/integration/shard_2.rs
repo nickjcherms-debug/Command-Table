@@ -326,6 +326,7 @@ mod census_release_cost_cards;
 mod census_release_counter_cards;
 mod census_release_hand_exile;
 mod census_release_implicit_you_gain_draw;
+mod census_release_most_played;
 mod census_release_next_cast;
 mod census_release_next_turn_prohibition;
 mod census_release_opponent_fanout;

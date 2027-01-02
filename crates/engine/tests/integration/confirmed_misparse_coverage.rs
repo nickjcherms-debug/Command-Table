@@ -1072,39 +1072,18 @@ fn radha_heart_of_keld_census_row_is_retired() {
 }
 
 /// Case of the Locked Hothouse and Case of the Lost Witness print the same sentence
-/// behind "Solved — ". Both permissions now parse, gated on the Case being solved
-/// (CR 702.169b), so the dropped conjunct their rows cited is gone. Each keeps a
-/// census row, restated to its "To solve" sentence: CR 720.3a reads "At the
-/// beginning of your end step, ...", and the synthesized solve trigger is not
-/// limited to its controller's end step. Coverage therefore keeps both faces
-/// unsupported, under that row and nothing else. Runtime witnesses for the Solved
-/// line: `top_of_library_look_and_play_permission.rs`
-/// (`case_of_the_locked_hothouse_grants_library_plays_only_once_solved`,
-/// `case_of_the_lost_witness_grants_library_plays_only_once_solved`).
+/// behind "Solved — ". Both permissions parse, gated on the Case being solved
+/// (CR 702.169b), and the synthesized solve trigger fires only at its controller's
+/// end step (CR 720.3a), so their census rows are retired. Runtime witnesses:
+/// `top_of_library_look_and_play_permission.rs` for the Solved line and
+/// `census_release_most_played` for the "To solve" line.
 #[test]
-fn solved_look_and_permission_cases_keep_their_to_solve_rows() {
-    use engine::types::ability::StaticCondition;
+fn solved_look_and_permission_case_rows_are_retired() {
+    use engine::types::ability::{StaticCondition, TriggerConstraint};
 
-    for (card, to_solve) in [
-        (
-            &CASE_OF_THE_LOCKED_HOTHOUSE,
-            "To solve — You control seven or more lands.",
-        ),
-        (
-            &CASE_OF_THE_LOST_WITNESS,
-            "To solve — You control a legendary Homunculus.",
-        ),
-    ] {
-        let key = card.name.to_lowercase();
-        let key = key.as_str();
+    for card in [&CASE_OF_THE_LOCKED_HOTHOUSE, &CASE_OF_THE_LOST_WITNESS] {
+        assert_look_and_permission_row_retired(card);
         let face = printed_face(card);
-        // Reach guard: the Solved line lowers to both permissions, and the printed
-        // gate is on both.
-        assert!(
-            has_look_and_library_permission(&face),
-            "{key}: {:?}",
-            face.static_abilities
-        );
         for static_ability in &face.static_abilities {
             if matches!(
                 static_ability.mode,
@@ -1114,47 +1093,22 @@ fn solved_look_and_permission_cases_keep_their_to_solve_rows() {
                 assert_eq!(
                     static_ability.condition,
                     Some(StaticCondition::SourceIsSolved),
-                    "{key}: {static_ability:?}"
+                    "{}: {static_ability:?}",
+                    card.name
                 );
             }
         }
-
-        // The row stays, citing the printed "To solve" clause.
-        let row = ConfirmedMisparses::committed()
-            .get(key)
-            .unwrap_or_else(|| panic!("{key}: the census row stays"));
-        assert_eq!(row.class, MisparseClass::TriggerWrong, "{key}");
-        assert_eq!(row.clauses, [to_solve], "{key}");
         assert!(
-            card.text.contains(to_solve),
-            "{key}: the cited clause is printed Oracle text"
-        );
-
-        let raw: Map<String, Value> = [(key.to_string(), serde_json::to_value(face).unwrap())]
-            .into_iter()
-            .collect();
-
-        // Unmarked, the face has no gap: the Solved line leaves none of its own.
-        let unmarked = report(&database(&stamped_export(
-            &raw,
-            &ConfirmedMisparses::empty(),
-        )));
-        assert!(
-            unmarked[key].supported,
-            "{key}: {:?}",
-            unmarked[key].gap_details
-        );
-        assert!(unmarked[key].gap_details.is_empty(), "{key}");
-
-        // Under the committed registry the face is unsupported, by that row alone.
-        let committed = stamped_export(&raw, ConfirmedMisparses::committed());
-        let after = report(&database(&committed));
-        assert!(!after[key].supported, "{key}");
-        assert_eq!(handlers(&after[key]), ["Misparse:trigger_wrong"], "{key}");
-        assert_eq!(
-            after[key].gap_details[0].source_text.as_deref(),
-            Some(to_solve),
-            "{key}: the gap names the row's clause"
+            face.triggers.iter().any(|trigger| {
+                trigger.constraint == Some(TriggerConstraint::OnlyDuringYourTurn)
+                    && trigger
+                        .execute
+                        .as_deref()
+                        .is_some_and(|def| matches!(*def.effect, Effect::SolveCase))
+            }),
+            "{}: {:?}",
+            card.name,
+            face.triggers
         );
     }
 }
