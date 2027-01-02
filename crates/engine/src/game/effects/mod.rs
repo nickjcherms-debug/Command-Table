@@ -984,17 +984,17 @@ fn player_control_count_compares_in_trigger_context(
     )
 }
 
-/// Whether `attr` is a spell-count attr that [`candidate_player_scalar`] can
-/// read off a candidate `Player` (the unfiltered last-turn snapshot). The single
-/// predicate shared by the reader arm and by `coverage`'s nested-attr
-/// classifier, so a spell attr the reader fails closed on can never be
-/// classified supported.
+/// Whether `attr` is a spell-count attr that
+/// [`candidate_player_scalar_with_state`] can read for one candidate (an
+/// unfiltered count, in either window). The single predicate shared by the
+/// reader arms and by `coverage`'s nested-attr classifier, so a spell attr the
+/// reader fails closed on can never be classified supported.
 pub(crate) fn candidate_scalar_reads_spell_attr(attr: &QuantityRef) -> bool {
     matches!(
         attr,
         QuantityRef::SpellsCast {
             filter: None,
-            window: TurnWindow::LastTurn,
+            window: TurnWindow::ThisTurn | TurnWindow::LastTurn,
             ..
         }
     )
@@ -1019,9 +1019,10 @@ pub(crate) fn candidate_player_scalar(p: &Player, attr: &QuantityRef) -> Option<
         // CR 601.2i + CR 603.4: spells the candidate cast during the previous
         // turn, read from the per-player snapshot latched at the turn boundary
         // ("a player cast two or more spells last turn"). Gated by
-        // `candidate_scalar_reads_spell_attr`: every other spell attr (a
-        // filtered last-turn count, any this-turn count) has no per-candidate
-        // reader and falls to `None`, failing the candidate closed.
+        // `candidate_scalar_reads_spell_attr`: an unfiltered this-turn count is
+        // read from the cast history in `candidate_player_scalar_with_state`; a
+        // filtered count has no per-candidate reader and falls to `None`,
+        // failing the candidate closed.
         QuantityRef::SpellsCast {
             filter: None,
             window: TurnWindow::LastTurn,
@@ -1080,6 +1081,19 @@ pub(crate) fn candidate_player_scalar_with_state(
     }
     match attr {
         QuantityRef::CardsCycled { .. } => None,
+        // CR 601.2i: spells this candidate has cast this turn, read from the
+        // per-player cast history ("an opponent cast three or more spells this
+        // turn" — Mindbreak Trap).
+        QuantityRef::SpellsCast {
+            filter: None,
+            window: TurnWindow::ThisTurn,
+            ..
+        } => Some(crate::game::arithmetic::usize_to_i32_saturating(
+            state
+                .spells_cast_this_turn_by_player
+                .get(&candidate.id)
+                .map_or(0, im::Vector::len),
+        )),
         // CR 119.1 + CR 810.9a: the candidate's life total reads the team's
         // shared total in a team format (off-team it is the candidate's own
         // life). Stateful because `team_life_total` folds over teammates'
@@ -14220,9 +14234,11 @@ fn choice_type_reads_filter_population(
         ChoiceType::Keyword { options, count: _ } => options
             .iter()
             .any(|keyword| keyword_reads_filter_population(keyword, leaf)),
-        ChoiceType::Opponent { restriction, .. } => restriction
-            .as_deref()
-            .is_some_and(|player| filter::player_filter_operands_contain(player, leaf)),
+        ChoiceType::Opponent { restriction, .. } | ChoiceType::Player { restriction, .. } => {
+            restriction
+                .as_deref()
+                .is_some_and(|player| filter::player_filter_operands_contain(player, leaf))
+        }
         ChoiceType::CreatureType { .. }
         | ChoiceType::Color { .. }
         | ChoiceType::OddOrEven
@@ -14234,7 +14250,6 @@ fn choice_type_reads_filter_population(
         | ChoiceType::LandType
         | ChoiceType::CardPredicate { .. }
         | ChoiceType::CardPredicateGuess { .. }
-        | ChoiceType::Player { .. }
         | ChoiceType::TwoColors
         | ChoiceType::Word
         | ChoiceType::Artist
@@ -92140,7 +92155,7 @@ mod last_turn_candidate_scalar_tests {
     /// `PlayerFilter::PlayerAttribute` answers the unfiltered last-turn spell count off each
     /// candidate's own snapshot (Gatstaf Howler: "a player cast two or more spells last turn")
     /// and fails closed (`None`) for every spell attr it cannot answer: a last-turn count with a
-    /// spell filter (no per-spell data survives the turn boundary) and any this-turn count.
+    /// spell filter (no per-spell data survives the turn boundary) and a filtered this-turn count.
     #[test]
     fn candidate_reads_each_players_last_turn_spell_snapshot_and_fails_closed_otherwise() {
         let mut state = GameState::new_two_player(3);
@@ -92155,7 +92170,10 @@ mod last_turn_candidate_scalar_tests {
                 Some(TargetFilter::Typed(TypedFilter::creature())),
                 TurnWindow::LastTurn,
             ),
-            spells(None, TurnWindow::ThisTurn),
+            spells(
+                Some(TargetFilter::Typed(TypedFilter::creature())),
+                TurnWindow::ThisTurn,
+            ),
         ] {
             assert_eq!(
                 candidate_player_scalar(&state.players[0], &unreadable),

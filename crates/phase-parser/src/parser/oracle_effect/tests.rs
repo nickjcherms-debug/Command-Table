@@ -1570,7 +1570,7 @@ fn conditional_publishers_require_the_same_source_on_both_branches() {
     for (def, expected) in [
         (
             ability("discard a card").with_else_ability(ability("discard two cards")),
-            Some(BareCardAggregatePublisher::ChainSetCompatible),
+            Some(BareCardAggregatePublisher::ChainSetCompatible { caused_by: None }),
         ),
         (
             ability("gain 1 life").with_else_ability(ability("draw a card")),
@@ -1630,7 +1630,14 @@ fn target_only_publishes_a_target_set_binding() {
     let ability = |text| AbilityDefinition::new(AbilityKind::Spell, parse_effect(text));
     assert_eq!(
         classify_latest_bare_card_publisher_in_ability(&ability("discard a card")),
-        Some(BareCardAggregatePublisher::ChainSetCompatible)
+        Some(BareCardAggregatePublisher::ChainSetCompatible { caused_by: None })
+    );
+    // CR 701.17a: a mill names its own cards apart from the rest of the chain.
+    assert_eq!(
+        classify_latest_bare_card_publisher_in_ability(&ability("mill three cards")),
+        Some(BareCardAggregatePublisher::ChainSetCompatible {
+            caused_by: Some(ThisWayCause::Milled)
+        })
     );
     // Hostile: a nearer token creator still wins over an older TargetOnly.
     let mut def = target_only();
@@ -29968,6 +29975,7 @@ fn strip_temporal_suffix_your_next_main_phase() {
         cond,
         Some(DelayedTriggerCondition::AtNextPhaseForPlayer {
             phase: Phase::PreCombatMain,
+            or_phase: Some(Phase::PostCombatMain),
             player: crate::types::player::PlayerId(0),
             gate: crate::types::ability::TurnGate::None,
             binding: crate::types::ability::DelayedTriggerPlayerBinding::Controller,
@@ -30004,6 +30012,7 @@ fn strip_temporal_suffix_player_next_step_shapes() {
             assert_eq!(
                 cond,
                 Some(DelayedTriggerCondition::AtNextPhaseForPlayer {
+                    or_phase: None,
                     phase,
                     player: crate::types::player::PlayerId(0),
                     gate,
@@ -30022,6 +30031,7 @@ fn strip_temporal_suffix_player_next_step_shapes() {
     assert_eq!(
         strip_temporal_suffix(quenchable).1,
         Some(DelayedTriggerCondition::AtNextPhaseForPlayer {
+            or_phase: None,
             phase: Phase::Upkeep,
             player: crate::types::player::PlayerId(0),
             gate: crate::types::ability::TurnGate::None,
@@ -30065,6 +30075,7 @@ fn strip_temporal_suffix_their_next_step_names_owner_antecedent() {
             assert_eq!(
                 cond,
                 Some(DelayedTriggerCondition::AtNextPhaseForPlayer {
+                    or_phase: None,
                     phase,
                     player: crate::types::player::PlayerId(0),
                     gate: G::None,
@@ -30162,6 +30173,7 @@ fn strip_temporal_prefix_your_next_main_phase() {
         cond,
         Some(DelayedTriggerCondition::AtNextPhaseForPlayer {
             phase: Phase::PreCombatMain,
+            or_phase: Some(Phase::PostCombatMain),
             player: crate::types::player::PlayerId(0),
             gate: crate::types::ability::TurnGate::None,
             binding: crate::types::ability::DelayedTriggerPlayerBinding::Controller,
@@ -30179,6 +30191,7 @@ fn strip_temporal_prefix_your_next_main_phase() {
 fn temporal_end_step_on_your_next_turn_carries_after_creation_gate() {
     use crate::types::ability::TurnGate;
     let expected = DelayedTriggerCondition::AtNextPhaseForPlayer {
+        or_phase: None,
         phase: Phase::End,
         player: crate::types::player::PlayerId(0),
         gate: TurnGate::AfterCreationTurn,
@@ -30208,6 +30221,7 @@ fn temporal_end_step_on_your_next_turn_carries_after_creation_gate() {
 fn your_next_end_step_keeps_none_gate_not_shadowed_by_kav_arm() {
     use crate::types::ability::TurnGate;
     let expected = DelayedTriggerCondition::AtNextPhaseForPlayer {
+        or_phase: None,
         phase: Phase::End,
         player: crate::types::player::PlayerId(0),
         gate: TurnGate::None,
@@ -30295,6 +30309,7 @@ fn kav_landseeker_etb_lowers_to_token_plus_delayed_sacrifice() {
     assert_eq!(
         *condition,
         DelayedTriggerCondition::AtNextPhaseForPlayer {
+            or_phase: None,
             phase: Phase::End,
             player: crate::types::player::PlayerId(0),
             gate: TurnGate::AfterCreationTurn,
@@ -125053,7 +125068,9 @@ fn mardu_siegebreaker_lowers_to_one_named_copy_batch_and_one_cleanup() {
     let Effect::CreateDelayedTrigger {
         condition:
             DelayedTriggerCondition::AtNextPhaseForPlayer {
-                phase: Phase::End, ..
+                or_phase: None,
+                phase: Phase::End,
+                ..
             },
         effect,
         uses_tracked_set: false,

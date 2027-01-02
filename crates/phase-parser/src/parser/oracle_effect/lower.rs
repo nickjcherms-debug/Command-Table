@@ -10645,6 +10645,7 @@ fn parse_player_next_step_suffix(
         (
             kept,
             DelayedTriggerCondition::AtNextPhaseForPlayer {
+                or_phase: None,
                 phase,
                 player: crate::types::player::PlayerId(0),
                 gate,
@@ -10652,6 +10653,20 @@ fn parse_player_next_step_suffix(
             },
         ),
     ))
+}
+
+/// CR 505.1 + CR 603.7a: "at the beginning of your next main phase" — the next
+/// precombat or postcombat main phase of the ability's controller, whichever
+/// begins first. `player` is the placeholder `effects::delayed_trigger::resolve`
+/// rewrites to `ability.controller`.
+fn your_next_main_phase() -> DelayedTriggerCondition {
+    DelayedTriggerCondition::AtNextPhaseForPlayer {
+        phase: Phase::PreCombatMain,
+        or_phase: Some(Phase::PostCombatMain),
+        player: crate::types::player::PlayerId(0),
+        gate: crate::types::ability::TurnGate::None,
+        binding: crate::types::ability::DelayedTriggerPlayerBinding::Controller,
+    }
 }
 
 /// CR 603.7a: Strip temporal suffix indicating a delayed trigger condition.
@@ -10703,16 +10718,9 @@ pub(super) fn strip_temporal_suffix(text: &str) -> (&str, Option<DelayedTriggerC
                 phase: Phase::EndCombat,
             },
         ),
-        // CR 505.1: Precombat main phase of the controller. "Your" binds
-        // `player` to the ability's controller; resolved at resolve time.
         (
             " at the beginning of your next main phase",
-            DelayedTriggerCondition::AtNextPhaseForPlayer {
-                phase: Phase::PreCombatMain,
-                player: crate::types::player::PlayerId(0),
-                gate: crate::types::ability::TurnGate::None,
-                binding: crate::types::ability::DelayedTriggerPlayerBinding::Controller,
-            },
+            your_next_main_phase(),
         ),
         // CR 603.7a + CR 500.7: anaphoric "that turn's end step" — the extra
         // turn granted by an earlier clause of the chain. The parser leaves the
@@ -10862,6 +10870,7 @@ pub(crate) fn strip_temporal_prefix(text: &str) -> (&str, Option<DelayedTriggerC
             // time in `effects::delayed_trigger::resolve`.
             value(
                 DelayedTriggerCondition::AtNextPhaseForPlayer {
+                    or_phase: None,
                     phase: Phase::Upkeep,
                     player: crate::types::player::PlayerId(0),
                     gate: crate::types::ability::TurnGate::None,
@@ -10871,6 +10880,7 @@ pub(crate) fn strip_temporal_prefix(text: &str) -> (&str, Option<DelayedTriggerC
             ),
             value(
                 DelayedTriggerCondition::AtNextPhaseForPlayer {
+                    or_phase: None,
                     phase: Phase::End,
                     player: crate::types::player::PlayerId(0),
                     gate: crate::types::ability::TurnGate::None,
@@ -10888,6 +10898,7 @@ pub(crate) fn strip_temporal_prefix(text: &str) -> (&str, Option<DelayedTriggerC
             // current turn's end step is skipped.
             value(
                 DelayedTriggerCondition::AtNextPhaseForPlayer {
+                    or_phase: None,
                     phase: Phase::End,
                     player: crate::types::player::PlayerId(0),
                     gate: crate::types::ability::TurnGate::AfterCreationTurn,
@@ -10919,6 +10930,7 @@ pub(crate) fn strip_temporal_prefix(text: &str) -> (&str, Option<DelayedTriggerC
             // ("player's" vs "turn's"), so neither shadows the other.
             value(
                 DelayedTriggerCondition::AtNextPhaseForPlayer {
+                    or_phase: None,
                     phase: Phase::End,
                     player: crate::types::player::PlayerId(0),
                     gate: crate::types::ability::TurnGate::None,
@@ -10926,16 +10938,8 @@ pub(crate) fn strip_temporal_prefix(text: &str) -> (&str, Option<DelayedTriggerC
                 },
                 tag("at the beginning of that player's next end step, "),
             ),
-            // CR 505.1 + CR 603.7a: "your next main phase" → PreCombatMain.
-            // PlayerId(0) rewritten to ability.controller at resolve time
-            // in effects::delayed_trigger::resolve.
             value(
-                DelayedTriggerCondition::AtNextPhaseForPlayer {
-                    phase: Phase::PreCombatMain,
-                    player: crate::types::player::PlayerId(0),
-                    gate: crate::types::ability::TurnGate::None,
-                    binding: crate::types::ability::DelayedTriggerPlayerBinding::Controller,
-                },
+                your_next_main_phase(),
                 tag("at the beginning of your next main phase, "),
             ),
             // CR 603.7a + CR 500.6: "at the beginning of that combat" names the

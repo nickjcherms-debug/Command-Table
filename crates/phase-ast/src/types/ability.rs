@@ -1527,11 +1527,15 @@ pub enum ChoiceType {
         restriction: Option<Box<PlayerFilter>>,
         distinctness: PlayerChoiceDistinctness,
     },
-    /// "Choose a player" — selects any player in the game. `distinctness`
+    /// "Choose a player" — selects any player in the game. `restriction`, when
+    /// present, narrows the pick to the players matching it ("choose a player
+    /// with the most life or tied for most life" — The Black Gate), with the
+    /// same single-pick meaning as on [`ChoiceType::Opponent`]. `distinctness`
     /// (CR 608.2c) governs whether this pick must exclude players already
     /// chosen by an earlier `Opponent`/`Player` choice in the same
     /// resolution — see [`PlayerChoiceDistinctness`].
     Player {
+        restriction: Option<Box<PlayerFilter>>,
         distinctness: PlayerChoiceDistinctness,
     },
     /// "Choose two colors" — selects two distinct mana colors.
@@ -1722,6 +1726,7 @@ impl ChoiceType {
     /// resolution.
     pub fn player() -> Self {
         Self::Player {
+            restriction: None,
             distinctness: PlayerChoiceDistinctness::Independent,
         }
     }
@@ -1730,6 +1735,7 @@ impl ChoiceType {
     /// must exclude players already chosen earlier in this resolution.
     pub fn player_distinct_from_prior() -> Self {
         Self::Player {
+            restriction: None,
             distinctness: PlayerChoiceDistinctness::DistinctFromPriorChoices,
         }
     }
@@ -2035,17 +2041,34 @@ impl Serialize for ChoiceType {
                     variant.end()
                 }
             }
-            // Serialize the default-distinctness form as the legacy unit
-            // variant "Player" so existing card-data JSON stays byte-stable;
-            // only emit the struct form when `distinctness` is non-default
-            // (Gluntch, the Bestower's ordinal-cued picks).
-            Self::Player { distinctness } => {
-                if *distinctness == PlayerChoiceDistinctness::Independent {
+            // Serialize the unrestricted, default-distinctness form as the
+            // legacy unit variant "Player" so existing card-data JSON stays
+            // byte-stable; only emit the struct form when `distinctness` is
+            // non-default (Gluntch, the Bestower's ordinal-cued picks) or a
+            // restriction is present (The Black Gate).
+            Self::Player {
+                restriction,
+                distinctness,
+            } => {
+                let non_default_distinctness =
+                    *distinctness != PlayerChoiceDistinctness::Independent;
+                if restriction.is_none() && !non_default_distinctness {
                     serializer.serialize_unit_variant("ChoiceType", 10, "Player")
                 } else {
-                    let mut variant =
-                        serializer.serialize_struct_variant("ChoiceType", 10, "Player", 1)?;
-                    variant.serialize_field("distinctness", distinctness)?;
+                    let field_count =
+                        restriction.is_some() as usize + non_default_distinctness as usize;
+                    let mut variant = serializer.serialize_struct_variant(
+                        "ChoiceType",
+                        10,
+                        "Player",
+                        field_count,
+                    )?;
+                    if restriction.is_some() {
+                        variant.serialize_field("restriction", restriction)?;
+                    }
+                    if non_default_distinctness {
+                        variant.serialize_field("distinctness", distinctness)?;
+                    }
                     variant.end()
                 }
             }
@@ -2148,6 +2171,8 @@ impl<'de> Deserialize<'de> for ChoiceType {
                 distinctness: PlayerChoiceDistinctness,
             },
             Player {
+                #[serde(default)]
+                restriction: Option<Box<PlayerFilter>>,
                 #[serde(default)]
                 distinctness: PlayerChoiceDistinctness,
             },
@@ -2256,7 +2281,13 @@ impl<'de> Deserialize<'de> for ChoiceType {
                     restriction,
                     distinctness,
                 }),
-                ChoiceTypeData::Player { distinctness } => Ok(Self::Player { distinctness }),
+                ChoiceTypeData::Player {
+                    restriction,
+                    distinctness,
+                } => Ok(Self::Player {
+                    restriction,
+                    distinctness,
+                }),
                 ChoiceTypeData::Keyword { options, count } => Ok(Self::Keyword { options, count }),
                 ChoiceTypeData::CounterKind { options } => Ok(Self::CounterKind { options }),
             },
@@ -7024,6 +7055,12 @@ pub enum DelayedTriggerCondition {
     /// `PlayerId` at delayed-trigger creation per `binding`.
     AtNextPhaseForPlayer {
         phase: Phase,
+        /// CR 505.1: an alternate phase, whichever begins first. "Your next main
+        /// phase" names both the precombat and the postcombat main phase, so it
+        /// is `PreCombatMain` with `PostCombatMain` here. The phase counterpart of
+        /// [`Self::WhenNextEvent`]'s `or_trigger`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        or_phase: Option<Phase>,
         player: PlayerId,
         /// CR 513.2: turn-floor gate for "on your next turn" skip-current
         /// semantics. `None` (default) = fire at the nearest matching phase.
@@ -42250,6 +42287,7 @@ pub fn chosen_player_mana_production(ability: &AbilityDefinition) -> Option<&Abi
         Effect::Choose {
             chooser: ControllerRef::You,
             choice_type: ChoiceType::Player {
+                restriction: None,
                 distinctness: PlayerChoiceDistinctness::Independent,
             },
             persist: false,
@@ -61368,6 +61406,7 @@ mod delayed_trigger_lifetime_tests {
         let none_answers = [
             DelayedTriggerCondition::AtNextPhase { phase: Phase::End },
             DelayedTriggerCondition::AtNextPhaseForPlayer {
+                or_phase: None,
                 phase: Phase::End,
                 player: PlayerId(0),
                 gate: TurnGate::None,
@@ -62468,6 +62507,7 @@ mod mana_ability_sub_target_tests {
             Effect::Choose {
                 chooser: ControllerRef::You,
                 choice_type: ChoiceType::Player {
+                    restriction: None,
                     distinctness: PlayerChoiceDistinctness::Independent,
                 },
                 persist: false,

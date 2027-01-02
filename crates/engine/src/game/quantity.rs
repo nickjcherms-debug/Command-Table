@@ -12257,7 +12257,11 @@ pub(crate) fn player_count_matching_ids(
                         comparator,
                         count,
                     } => {
-                        let threshold = resolve_quantity(state, count, controller, source_id);
+                        // CR 608.2c: `count` is one fixed player's number ("that
+                        // player controls more lands than each other player"), so it
+                        // reads the caller's scoped player, never the candidate.
+                        let threshold =
+                            resolve_quantity_with_ctx(state, count, controller, ctx.clone());
                         crate::game::players::matches_relation(state, p.id, controller, *relation)
                             && crate::game::effects::player_control_count_compares(
                                 state,

@@ -2109,6 +2109,19 @@ pub(crate) fn snapshot_transient_modifications(
                 // Symmetric with the Protection arm above: CR 609.3 + F1.
                 None => modification.clone(),
             },
+            // CR 608.2c + CR 608.2h: "can't be blocked by creatures that player
+            // controls" (The Black Gate) names the player chosen while this
+            // ability resolves, a choice that is gone once it has resolved.
+            ContinuousModification::AddStaticMode {
+                mode: StaticMode::CantBeBlockedBy { filter },
+            } => ContinuousModification::AddStaticMode {
+                mode: StaticMode::CantBeBlockedBy {
+                    filter: crate::game::ability_utils::pin_chosen_players(
+                        filter,
+                        &ability.chosen_players,
+                    ),
+                },
+            },
             // CR 113.7 + CR 608.2h: "can't block this creature" names this ability's
             // source, fixed before the mode is grafted onto the blocker. The
             // incarnation captured at activation answers for a source that has left.

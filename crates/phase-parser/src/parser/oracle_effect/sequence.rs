@@ -7622,8 +7622,17 @@ pub(super) fn apply_clause_continuation(
                         ));
                     }
                     PutCount::AnyNumber | PutCount::Up(_) | PutCount::Exactly(_) => {
-                        let is_any_number = matches!(quantity, PutCount::AnyNumber);
                         let is_up_to = matches!(quantity, PutCount::AnyNumber | PutCount::Up(_));
+                        // CR 608.2d: a move without a cardinality picks one card,
+                        // so every other printed upper bound travels on the
+                        // resolution-time spec ("put up to two land cards from
+                        // among them into your hand", Silvan Rally).
+                        let cardinality = match &quantity {
+                            PutCount::AnyNumber => Some(MultiTargetSpec::unlimited(0)),
+                            PutCount::Up(QuantityExpr::Fixed { value: 1 }) => None,
+                            PutCount::Up(max) => Some(MultiTargetSpec::up_to(max.clone())),
+                            PutCount::Exactly(_) | PutCount::All => None,
+                        };
                         let mut def = AbilityDefinition::new(
                             kind,
                             Effect::ChangeZone {
@@ -7660,9 +7669,9 @@ pub(super) fn apply_clause_continuation(
                                 enters_modified_if: None,
                             },
                         );
-                        if is_any_number {
+                        if let Some(cardinality) = cardinality {
                             def = def
-                                .multi_target(MultiTargetSpec::unlimited(0))
+                                .multi_target(cardinality)
                                 .target_choice_timing(TargetChoiceTiming::Resolution);
                         }
                         defs.push(def);
@@ -22195,9 +22204,7 @@ mod choice_assignment_gains_control_tests {
     }
 
     fn player_choice() -> ChoiceType {
-        ChoiceType::Player {
-            distinctness: PlayerChoiceDistinctness::DistinctFromPriorChoices,
-        }
+        ChoiceType::player_distinct_from_prior()
     }
 
     /// A3.2 (SHAPE): CR 608.2c + CR 608.2d — the handoff after an opponent

@@ -80,6 +80,7 @@ pub(crate) fn arm_epic(
 pub(crate) fn epic_upkeep_trigger(epic: EpicEffectId, effect: &EpicEffect) -> DelayedTrigger {
     DelayedTrigger {
         condition: DelayedTriggerCondition::AtNextPhaseForPlayer {
+            or_phase: None,
             phase: Phase::Upkeep,
             player: effect.controller,
             gate: crate::types::ability::TurnGate::None,

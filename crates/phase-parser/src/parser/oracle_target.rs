@@ -3833,7 +3833,22 @@ impl<'a> BlockFilterPhrase<'a> {
 /// [`BlockFilterPhrase`] classification, so the accept/decline rule is stated
 /// once instead of once per call site.
 pub(crate) fn parse_block_filter_phrase(text: &str) -> BlockFilterPhrase<'_> {
-    let (filter, tail) = parse_filter_phrase_union(text);
+    parse_block_filter_phrase_with_ctx(text, &mut ParseContext::default())
+}
+
+/// [`parse_block_filter_phrase`] under the clause's own context, so a player
+/// anaphor in the phrase ("creatures that player controls", The Black Gate)
+/// binds to the player an earlier instruction named.
+pub(crate) fn parse_block_filter_phrase_with_ctx<'a>(
+    text: &'a str,
+    ctx: &mut ParseContext,
+) -> BlockFilterPhrase<'a> {
+    let (filter, tail) = fold_type_union(
+        text,
+        ctx,
+        TypeUnionLeg::TypePhrase,
+        LegClosure::ClosedPhrase,
+    );
     BlockFilterPhrase::from_parts(filter, tail)
 }
 

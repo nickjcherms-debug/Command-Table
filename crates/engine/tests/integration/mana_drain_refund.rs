@@ -174,6 +174,7 @@ fn mana_drain_refunds_colorless_equal_to_countered_spells_mana_value() {
     );
     let create_delayed_effect = Effect::CreateDelayedTrigger {
         condition: DelayedTriggerCondition::AtNextPhaseForPlayer {
+            or_phase: None,
             phase: Phase::PreCombatMain,
             // Placeholder — delayed_trigger::resolve rewrites this to ability.controller.
             player: PlayerId(0),

@@ -69,6 +69,7 @@ pub fn arm_rebound(
     let rebound_cast = DelayedTrigger {
         // CR 603.7b: fires once at the controller's next upkeep.
         condition: crate::types::ability::DelayedTriggerCondition::AtNextPhaseForPlayer {
+            or_phase: None,
             phase: Phase::Upkeep,
             player: controller,
             gate: crate::types::ability::TurnGate::None,

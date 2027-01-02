@@ -1,0 +1,7 @@
+{
+  "surfaces": [
+    "full",
+    "wire"
+  ],
+  "reason": "ChoiceType::Player can carry a restriction (a player with the most life) and AtNextPhaseForPlayer can name a second phase; an older peer rejects the first and silently drops the second"
+}

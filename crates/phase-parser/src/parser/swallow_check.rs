@@ -3438,20 +3438,22 @@ fn root_aware_count(scoped: &ParsedAbilities, per_def: fn(&AbilityDefinition) ->
             .unwrap_or(0)
 }
 
-/// CR 102.2 + CR 608.2c: the number of per-opponent choices `def`'s tree
-/// represents, one per `ChooseFromZone { zone_owner: Each(Opponents) }`.
+/// CR 102.1 + CR 102.2 + CR 608.2c: the number of per-player choices `def`'s
+/// tree represents, one per `ChooseFromZone` whose `zone_owner` is every
+/// opponent or every player.
 ///
 /// "For each opponent, choose an artifact or land that player controls"
-/// (Ultimate Magic: Meteor) realizes its per-opponent iteration as the
-/// choice's population, not as a `QuantityExpr`, so the generic quantity probes
-/// cannot see it.
-fn def_tree_per_opponent_choice_count(def: &AbilityDefinition) -> usize {
+/// (Ultimate Magic: Meteor) and "For each player, choose a creature or
+/// planeswalker card in that player's graveyard" (Breach the Multiverse)
+/// realize their per-player iteration as the choice's population, not as a
+/// `QuantityExpr`, so the generic quantity probes cannot see it.
+fn def_tree_per_player_choice_count(def: &AbilityDefinition) -> usize {
     let mut count = 0usize;
     let _ = visit_ability_def(def, &mut |effect| {
         if matches!(
             effect,
             Effect::ChooseFromZone {
-                zone_owner: ZoneOwner::Each(PerPlayerScope::Opponents),
+                zone_owner: ZoneOwner::Each(PerPlayerScope::Opponents | PerPlayerScope::AllPlayers),
                 ..
             }
         ) {
@@ -3463,13 +3465,13 @@ fn def_tree_per_opponent_choice_count(def: &AbilityDefinition) -> usize {
 }
 
 /// CR 102.2 + CR 608.2c: true when every `"for each "` occurrence the line
-/// raises opens a "for each opponent, choose …" clause and each is represented
-/// by its own per-opponent `ChooseFromZone`. Occurrence-counted like
+/// raises opens a "for each opponent/player, choose …" clause and each is
+/// represented by its own per-player `ChooseFromZone`. Occurrence-counted like
 /// [`for_each_card_type_constraints_cover_all_for_each_markers`]: a second,
 /// unrepresented `"for each "` in the unit still warns, and a raised occurrence
 /// with any other continuation belongs to a clause this carrier does not
 /// represent.
-fn per_opponent_choices_cover_all_for_each_markers(
+fn per_player_choices_cover_all_for_each_markers(
     cleaned: &str,
     markers: &[&'static str],
     scoped: &ParsedAbilities,
@@ -3481,18 +3483,92 @@ fn per_opponent_choices_cover_all_for_each_markers(
     // allow-noncombinator: swallow detector marker scan on classified text
     for (idx, _) in cleaned.match_indices("for each ") {
         let rest = &cleaned[idx + "for each ".len()..];
-        let opens_choice = alt((
-            tag::<_, _, nom::error::Error<&str>>("opponent, choose "),
-            tag("opponent choose "),
-        ))
-        .parse(rest)
-        .is_ok();
+        let opens_choice = (
+            alt((
+                tag::<_, _, nom::error::Error<&str>>("opponent"),
+                tag("player"),
+            )),
+            opt(tag(",")),
+            tag(" choose "),
+        )
+            .parse(rest)
+            .is_ok();
         if !opens_choice {
             return false;
         }
         raised += 1;
     }
-    raised > 0 && root_aware_count(scoped, def_tree_per_opponent_choice_count) >= raised
+    raised > 0 && root_aware_count(scoped, def_tree_per_player_choice_count) >= raised
+}
+
+/// CR 608.2c: the number of `CopyTokenOf` instructions in `def`'s tree that run
+/// once per chosen target (`ParentTarget` after a multi-target choice).
+fn def_tree_per_member_copy_count(def: &AbilityDefinition) -> usize {
+    let mut count = 0usize;
+    let _ = visit_ability_def(def, &mut |effect| {
+        if matches!(
+            effect,
+            Effect::CopyTokenOf {
+                target: TargetFilter::ParentTarget,
+                ..
+            }
+        ) {
+            count += 1;
+        }
+        ControlFlow::Continue(())
+    });
+    count
+}
+
+/// CR 608.2c: true when every `"for each "` occurrence the line raises opens
+/// "for each of them/those creatures, create a token that's a copy of …" over
+/// targets chosen with a `multi_target` spec (Twinflame, Hate Mirage) and a
+/// per-target `CopyTokenOf` represents each. A batched trigger's "for each of
+/// them" (Kambal, Profiteering Mayor) copies only one object, so it still warns.
+fn per_member_copies_cover_all_for_each_markers(
+    cleaned: &str,
+    markers: &[&'static str],
+    scoped: &ParsedAbilities,
+) -> bool {
+    if markers.len() != 1 || markers[0] != "for each " {
+        return false;
+    }
+    let mut raised = 0usize;
+    // allow-noncombinator: swallow detector marker scan on classified text
+    for (idx, _) in cleaned.match_indices("for each ") {
+        let opens_copy = (
+            tag::<_, _, nom::error::Error<&str>>("of "),
+            alt((tag("them, "), tag("those creatures, "))),
+            tag("create a token that's a copy of "),
+        )
+            .parse(&cleaned[idx + "for each ".len()..])
+            .is_ok();
+        if !opens_copy {
+            return false;
+        }
+        raised += 1;
+    }
+    let group_is_plural = scoped
+        .abilities
+        .iter()
+        .any(|def| matches!(&*def.effect, Effect::TargetOnly { .. }) && def.multi_target.is_some());
+    raised > 0
+        && group_is_plural
+        && root_aware_count(scoped, def_tree_per_member_copy_count) >= raised
+}
+
+/// CR 106.12b + CR 614.1a: "it produces twice as much of that mana instead"
+/// (Mana Reflection) is carried by `ReplacementDefinition::mana_modification`.
+/// True when that phrase is the only dynamic marker on the line.
+fn cleaned_twice_as_much_mana_is_only_dynamic_marker(cleaned: &str) -> bool {
+    const PHRASE: &str = "twice as much of that mana";
+    // allow-noncombinator: swallow detector phrase scan on classified text
+    if !cleaned.contains(PHRASE) {
+        return false;
+    }
+    let residual = cleaned.replace(PHRASE, " ");
+    // allow-noncombinator: swallow detector marker scan on classified text
+    !(residual.contains(" twice ") || OTHER_DYNAMIC_MARKERS.iter().any(|m| residual.contains(m)))
 }
 
 /// CR 205.2 + CR 608.2c/d: true when every `"for each "` occurrence the line
@@ -3908,10 +3984,23 @@ fn detect_dynamic_qty(
     if for_each_card_type_constraints_cover_all_for_each_markers(cleaned, &markers, scoped) {
         return;
     }
-    // CR 102.2 + CR 608.2c: "For each opponent, choose …" (Ultimate Magic:
-    // Meteor) realizes its iteration as a per-opponent `ChooseFromZone`
+    if per_member_copies_cover_all_for_each_markers(cleaned, &markers, scoped) {
+        return;
+    }
+    if cleaned_twice_as_much_mana_is_only_dynamic_marker(cleaned)
+        && scoped.replacements.iter().any(|replacement| {
+            matches!(
+                replacement.mana_modification,
+                Some(crate::types::ability::ManaModification::Multiply { factor: 2 })
+            )
+        })
+    {
+        return;
+    }
+    // CR 102.1 + CR 102.2 + CR 608.2c: "For each opponent, choose …" (Ultimate
+    // Magic: Meteor) realizes its iteration as a per-player `ChooseFromZone`
     // population; one choice discharges one raised "for each " occurrence.
-    if per_opponent_choices_cover_all_for_each_markers(cleaned, &markers, scoped) {
+    if per_player_choices_cover_all_for_each_markers(cleaned, &markers, scoped) {
         return;
     }
     // CR 705.2: "For each flip you won, …" (Crazed Firecat, Mirror March, Goblin
@@ -9129,6 +9218,54 @@ For              each kind of counter on Blue, Loyal Raptor, each other Dinosaur
         match execute.effect.as_ref() {
             Effect::PutCounter { count, .. } => count.clone(),
             other => panic!("expected PutCounter, got {other:?}"),
+        }
+    }
+
+    /// CR 608.2c + CR 106.12b: a per-member copy, a per-player choice and a mana
+    /// multiplier carry their iteration without a `QuantityExpr`. The same "for
+    /// each of them" wording over an instruction with no such carrier still warns.
+    #[test]
+    fn represented_iterations_are_not_dynamic_qty_swallows() {
+        let sorcery = ["Sorcery".to_string()];
+        let enchantment = ["Enchantment".to_string()];
+        for (name, types, text, swallowed) in [
+            (
+                "Twinflame",
+                &sorcery,
+                "Choose any number of target creatures you control. For each of them, create a token that's a copy of that creature, except it has haste. Exile those tokens at the beginning of the next end step.",
+                false,
+            ),
+            (
+                "Ghouls' Night Out",
+                &sorcery,
+                "For each player, choose a creature card in that player's graveyard. Put those cards onto the battlefield under your control.",
+                false,
+            ),
+            (
+                "Mana Reflection",
+                &enchantment,
+                "If you tap a permanent for mana, it produces twice as much of that mana instead.",
+                false,
+            ),
+            (
+                "Invoke the Ancients",
+                &sorcery,
+                "Create two 4/5 green Spirit creature tokens. For each of them, put your choice of a reach counter, a vigilance counter, or a trample counter on it.",
+                true,
+            ),
+            (
+                "Kambal, Profiteering Mayor",
+                &enchantment,
+                "Whenever one or more tokens your opponents control enter, for each of them, create a tapped token that's a copy of it. This ability triggers only once each turn.",
+                true,
+            ),
+        ] {
+            let parsed = parse_oracle_text(text, name, &[], types, &[]);
+            assert_eq!(
+                has_swallowed_detector(&parsed, "DynamicQty"),
+                swallowed,
+                "{name}"
+            );
         }
     }
 
@@ -17499,16 +17636,26 @@ this spell's mana cost.\nDestroy target attacking creature without flying.",
         assert_eq!(swallows_for(&parsed, "DynamicQty").len(), 1);
     }
 
-    /// Breach the Multiverse's "For each player, choose …" has no co-scoped
-    /// referent consumer; it still raises exactly one `DynamicQty`.
+    /// CR 102.1 + CR 608.2c: Breach the Multiverse's "For each player, choose …"
+    /// is represented by its per-player `ChooseFromZone`, so it raises no
+    /// `DynamicQty`.
     #[test]
-    fn breach_the_multiverse_verbatim_still_raises_one_dynamic_qty() {
+    fn breach_the_multiverse_per_player_choice_represents_its_for_each() {
         let parsed = parse_named(
             "Each player mills ten cards. For each player, choose a creature or planeswalker card in that player's graveyard. Put those cards onto the battlefield under your control. Then each creature you control becomes a Phyrexian in addition to its other types.",
             "Breach the Multiverse",
             &["Sorcery"],
         );
-        assert_eq!(swallows_for(&parsed, "DynamicQty").len(), 1);
+        assert_eq!(
+            crate::parser::swallow_check::root_aware_count(
+                &parsed,
+                crate::parser::swallow_check::def_tree_per_player_choice_count,
+            ),
+            1,
+            "reach: {:#?}",
+            parsed.abilities
+        );
+        assert!(swallows_for(&parsed, "DynamicQty").is_empty());
     }
 
     /// CR 102.2 + CR 608.2c: Ultimate Magic: Meteor's "for each opponent,
@@ -17528,7 +17675,7 @@ this spell's mana cost.\nDestroy target attacking creature without flying.",
         assert_eq!(
             crate::parser::swallow_check::root_aware_count(
                 &parsed,
-                crate::parser::swallow_check::def_tree_per_opponent_choice_count,
+                crate::parser::swallow_check::def_tree_per_player_choice_count,
             ),
             1,
             "exactly one ChooseFromZone {{ Each(Opponents) }}: {:#?}",
@@ -17558,7 +17705,7 @@ this spell's mana cost.\nDestroy target attacking creature without flying.",
         );
         let markers = ["for each "];
         assert!(
-            crate::parser::swallow_check::per_opponent_choices_cover_all_for_each_markers(
+            crate::parser::swallow_check::per_player_choices_cover_all_for_each_markers(
                 "for each opponent, choose a creature that player controls.",
                 &markers,
                 &one_choice,
@@ -17566,7 +17713,7 @@ this spell's mana cost.\nDestroy target attacking creature without flying.",
             "reach: one raised occurrence, one represented choice"
         );
         assert!(
-            !crate::parser::swallow_check::per_opponent_choices_cover_all_for_each_markers(
+            !crate::parser::swallow_check::per_player_choices_cover_all_for_each_markers(
                 "for each opponent, choose a creature that player controls. for each opponent, choose a land that player controls.",
                 &markers,
                 &one_choice,
@@ -17574,7 +17721,7 @@ this spell's mana cost.\nDestroy target attacking creature without flying.",
             "two raised occurrences, one represented choice"
         );
         assert!(
-            !crate::parser::swallow_check::per_opponent_choices_cover_all_for_each_markers(
+            !crate::parser::swallow_check::per_player_choices_cover_all_for_each_markers(
                 "for each opponent, choose a creature that player controls. you gain 1 life for each creature you control.",
                 &markers,
                 &one_choice,
@@ -21271,10 +21418,10 @@ mod name_flip_vote_exemption_tests {
         subtypes: &[],
         keywords: &[],
     };
-    const MANA_REFLECTION: Printed = Printed {
-        name: "Mana Reflection",
-        text: "If you tap a permanent for mana, it produces twice as much of that mana instead.",
-        types: &["Enchantment"],
+    const QUINTORIUS_FATE_SPLITTER: Printed = Printed {
+        name: "Quintorius, Fate Splitter",
+        text: "As long as Quintorius entered this turn, you may activate the loyalty abilities of planeswalkers you control twice this turn rather than only once.",
+        types: &["Planeswalker"],
         subtypes: &[],
         keywords: &[],
     };
@@ -21593,7 +21740,7 @@ mod name_flip_vote_exemption_tests {
         assert!(audit_ran(&parsed));
         assert!(!warns(&parsed, "DynamicQty"), "{:?}", parsed.parse_warnings);
         // The same word is rules text on a card whose name does not carry it.
-        let other = parse(&MANA_REFLECTION);
+        let other = parse(&QUINTORIUS_FATE_SPLITTER);
         assert!(audit_ran(&other));
         assert!(warns(&other, "DynamicQty"));
     }

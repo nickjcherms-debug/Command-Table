@@ -14089,12 +14089,17 @@ fn fixture_aggregate_quantities(
 }
 
 /// `name` on P0's battlefield beside Walking Corpse (2/2), with Ludevic's Abomination (13/13) on
-/// P1's; the board and the card.
+/// P1's; the board and the card. The Black Gate stays in hand: "As The Black Gate enters, you may
+/// pay 3 life." asks as it enters, and its quantity reads only life totals.
 fn quantity_board(name: &str) -> (GameRunner, ObjectId) {
     let db = shared_card_db().expect("the checked-in fixture holds every card");
     let mut scenario = GameScenario::new();
     scenario.at_phase(Phase::PreCombatMain);
-    let card = scenario.add_real_card(P0, name, Zone::Battlefield, db);
+    let zone = match name {
+        "The Black Gate" => Zone::Hand,
+        _ => Zone::Battlefield,
+    };
+    let card = scenario.add_real_card(P0, name, zone, db);
     scenario.add_real_card(P0, "Walking Corpse", Zone::Battlefield, db);
     scenario.add_real_card(P1, "Ludevic's Abomination", Zone::Battlefield, db);
     (scenario.build(), card)

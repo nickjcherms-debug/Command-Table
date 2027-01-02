@@ -3909,19 +3909,20 @@ fn append_cant_have_keyword_denials(text: &str, defs: &mut Vec<StaticDefinition>
     // emission off any `RemoveKeyword` alone would mis-target a line that removes
     // one keyword but denies a different one ("lose flying ... can't have or gain
     // trample"); the denied keyword must come from the can't-have clause itself.
-    let Some(denied) = parse_cant_have_or_gain_keyword(&text.to_lowercase()) else {
-        return;
-    };
+    let denied_keywords = parse_cant_have_or_gain_keywords(&text.to_lowercase());
     let mut siblings: Vec<StaticDefinition> = Vec::new();
-    for def in defs.iter() {
+    for (def, denied) in defs
+        .iter()
+        .flat_map(|def| denied_keywords.iter().map(move |denied| (def, denied)))
+    {
         if !matches!(def.mode, StaticMode::Continuous) {
             continue;
         }
         // Reuse the affected/condition scope of the continuous static that strips
         // the denied keyword now, so the forward denial covers identical objects.
-        let strips_denied = def.modifications.iter().any(|m| {
-            matches!(m, ContinuousModification::RemoveKeyword { keyword } if *keyword == denied)
-        });
+        let strips_denied = def.modifications.iter().any(
+            |m| matches!(m, ContinuousModification::RemoveKeyword { keyword } if keyword == denied),
+        );
         if strips_denied {
             siblings.push(StaticDefinition {
                 mode: StaticMode::CantHaveKeyword {
@@ -3935,19 +3936,37 @@ fn append_cant_have_keyword_denials(text: &str, defs: &mut Vec<StaticDefinition>
     defs.extend(siblings);
 }
 
-/// Extract the keyword denied by a "... can't have or gain [keyword]" /
-/// "... can't have [keyword]" clause from the already-lowercased line, using the
-/// canonical keyword combinator rather than coincidentally matching a removal.
-fn parse_cant_have_or_gain_keyword(lower: &str) -> Option<Keyword> {
+/// Extract the keywords denied by a "... can't have or gain [keyword]" /
+/// "... can't have [keyword] or [keyword]" clause from the already-lowercased
+/// line, using the canonical keyword combinator rather than coincidentally
+/// matching a removal. Empty when the clause is absent or any listed word is not
+/// a keyword ("can't have +1/+1 counters put on them").
+pub(crate) fn parse_cant_have_or_gain_keywords(lower: &str) -> Vec<Keyword> {
     let tail =
         if let Ok((_, (_, after))) = nom_primitives::split_once_on(lower, "can't have or gain ") {
             after
         } else if let Ok((_, (_, after))) = nom_primitives::split_once_on(lower, "can't have ") {
             after
         } else {
-            return None;
+            return Vec::new();
         };
-    crate::parser::oracle_keyword::parse_granted_keyword_fragment(tail.trim().trim_end_matches('.'))
+    let mut list = tail.trim().trim_end_matches('.');
+    let mut keywords = Vec::new();
+    loop {
+        let (word, rest) = match nom_primitives::split_once_on(list, " or ") {
+            Ok((_, (word, rest))) => (word, Some(rest)),
+            Err(_) => (list, None),
+        };
+        let Some(keyword) = crate::parser::oracle_keyword::parse_granted_keyword_fragment(word)
+        else {
+            return Vec::new();
+        };
+        keywords.push(keyword);
+        match rest {
+            Some(rest) => list = rest,
+            None => return keywords,
+        }
+    }
 }
 
 pub(crate) fn push_or_filter_branch(filters: &mut Vec<TargetFilter>, filter: TargetFilter) {
@@ -7483,4 +7502,29 @@ pub(crate) fn parse_cant_attack_rule_static_predicate_nom(
         defended
     };
     Ok((rest, defended))
+}
+
+#[cfg(test)]
+mod cant_have_keyword_tests {
+    use super::*;
+
+    /// CR 113.11: every keyword of a "can't have X or Y" list is denied, and a
+    /// list that names anything but keywords denies none.
+    #[test]
+    fn every_listed_keyword_is_denied() {
+        for (text, denied) in [
+            (
+                "creatures your opponents control lose hexproof and shroud and can't have hexproof or shroud.",
+                vec![Keyword::Hexproof, Keyword::Shroud],
+            ),
+            (
+                "creatures your opponents control lose flying and can't have or gain flying.",
+                vec![Keyword::Flying],
+            ),
+            ("creatures can't have counters put on them.", vec![]),
+            ("creatures lose hexproof.", vec![]),
+        ] {
+            assert_eq!(parse_cant_have_or_gain_keywords(text), denied, "{text}");
+        }
+    }
 }

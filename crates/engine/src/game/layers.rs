@@ -11405,7 +11405,9 @@ fn apply_cant_have_keyword_denials(
     }
     for (id, keyword) in denials {
         if let Some(obj) = state.objects.get_mut(&id) {
-            obj.retain_keywords(|k| k != &keyword);
+            // CR 702.11d: "hexproof from [quality]" is a hexproof ability, so the
+            // denial reaches the same keywords a removal does.
+            obj.retain_keywords(|k| !super::keywords::keyword_matches_removal(k, &keyword));
         }
     }
 }

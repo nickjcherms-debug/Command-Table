@@ -3497,6 +3497,10 @@ fn scan_choice_type(choice: &ChoiceType, mode: ScanMode) -> Axes<'_> {
         ChoiceType::Opponent {
             restriction,
             distinctness: _,
+        }
+        | ChoiceType::Player {
+            restriction,
+            distinctness: _,
         } => restriction
             .as_deref()
             .map_or(Axes::NONE, |player| scan_player_filter(player, mode)),
@@ -3523,7 +3527,6 @@ fn scan_choice_type(choice: &ChoiceType, mode: ScanMode) -> Axes<'_> {
         | ChoiceType::LandType
         | ChoiceType::CardPredicate { options: _ }
         | ChoiceType::CardPredicateGuess { options: _ }
-        | ChoiceType::Player { distinctness: _ }
         | ChoiceType::TwoColors
         | ChoiceType::Word
         | ChoiceType::Artist
@@ -6625,6 +6628,7 @@ fn scan_delayed_trigger_condition(c: &DelayedTriggerCondition, mode: ScanMode) -
         // reaches a filter or a quantity.
         DelayedTriggerCondition::AtNextPhaseForPlayer {
             phase: _,
+            or_phase: _,
             player: _,
             gate: _,
             binding: _,
@@ -17674,6 +17678,7 @@ mod tests {
             (
                 "AtNextPhaseForPlayer",
                 DelayedTriggerCondition::AtNextPhaseForPlayer {
+                    or_phase: None,
                     phase: Phase::Upkeep,
                     player: PlayerId(0),
                     gate: TurnGate::AfterCreationTurn,

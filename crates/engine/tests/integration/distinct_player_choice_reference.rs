@@ -344,7 +344,8 @@ fn random_then_distinct_def() -> AbilityDefinition {
             &*def.effect,
             Effect::Choose {
                 choice_type: ChoiceType::Player {
-                    distinctness: PlayerChoiceDistinctness::Independent
+                    distinctness: PlayerChoiceDistinctness::Independent,
+                    ..
                 },
                 selection: TargetSelectionMode::Random,
                 ..
@@ -359,7 +360,8 @@ fn random_then_distinct_def() -> AbilityDefinition {
             &*second.effect,
             Effect::Choose {
                 choice_type: ChoiceType::Player {
-                    distinctness: PlayerChoiceDistinctness::DistinctFromPriorChoices
+                    distinctness: PlayerChoiceDistinctness::DistinctFromPriorChoices,
+                    ..
                 },
                 selection: TargetSelectionMode::Chosen,
                 ..
