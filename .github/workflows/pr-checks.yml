@@ -86,10 +86,11 @@ jobs:
       # Runners kept dying mid-test ("lost communication with the server", no
       # failing test): four parallel engine tests pushed the 16 GB runner into
       # swap and starved its agent. Shard 6 repeatedly lost its runner even at
-      # three threads, so it runs one at a time and the others run two. Losses
-      # went on at two, on any shard, so the build that every shard does first is
-      # held to two jobs as well. It is a step of its own so that a lost runner
-      # shows which of the two it was doing.
+      # three threads, so it runs one at a time and the others run two.
+      # The build before the tests lost runners too: even at two jobs, the
+      # engine's large test crates compiled side by side and left about 1 GB. So
+      # it compiles one crate at a time, in a step of its own, so that a lost
+      # runner shows whether it was building or testing.
       - name: Log memory in the background
         run: |
           nohup bash -c 'while sleep 10; do echo "$(free -m | awk "/Mem:/{m=\$7} /Swap:/{s=\$3} END{print m, s}") $(date -u +%T)"; done' \
@@ -98,7 +99,7 @@ jobs:
         run: >-
           nice -n 10
           cargo nextest run --no-run --locked --profile ci --workspace --exclude phase-tauri
-          --build-jobs 2
+          --build-jobs 1
       - name: Test
         run: >-
           nice -n 10
