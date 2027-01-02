@@ -3,11 +3,12 @@ import { useTranslation } from "react-i18next";
 
 import { isCommanderPreconDeck, useDecks, type DeckEntry } from "../../hooks/useDecks";
 import { preconExists, savePreconDeck } from "../../services/preconDecks";
-import { attemptSavedDeckWrite, notifySavedDeckChanged } from "../../services/savedDeckWriteFailure";
+import { attemptSavedDeckWrite } from "../../services/savedDeckWriteFailure";
 import { captureSavedDeck } from "../../constants/storage";
 import { menuButtonClass } from "./buttonStyles";
 import { MenuSelect } from "../ui/MenuSelect";
 import { useImportSession, type ImportSession } from "./importSession";
+import { promptToSavePrecon } from "./savePreconPrompt";
 
 interface PreconDeckModalProps {
   open: boolean;
@@ -123,32 +124,8 @@ export function PreconDeckModal({ open, onClose, onImported }: PreconDeckModalPr
 
   const handlePick = async (deck: DeckEntry) => {
     const started = importSession.begin();
-    const suggested = `${deck.name} (${deck.code})`;
-    const chosen = prompt(t("precon.savePrompt"), suggested);
+    const chosen = await promptToSavePrecon(deck, t, () => importSession.stateOf(started) === "open");
     if (!chosen) return;
-    // Captured at this same confirm click: what "replace" below must still find to proceed.
-    const existing = captureSavedDeck(chosen);
-    if (existing.raw !== null && !confirm(t("precon.overwriteConfirm", { name: chosen }))) return;
-    let saved = await attemptSavedDeckWrite("save", () =>
-      savePreconDeck(chosen, deck, existing.raw !== null ? { type: "replace", expected: existing } : { type: "keep" }),
-    );
-    if (saved.ok && saved.value === "kept-existing") {
-      // The name was claimed, or its content changed, while this save waited. Only ask
-      // again if the session that started this pick is still open.
-      if (importSession.stateOf(started) !== "open") return;
-      if (!confirm(t("precon.overwriteConfirm", { name: chosen }))) return;
-      const reconfirmed = captureSavedDeck(chosen);
-      saved = await attemptSavedDeckWrite("save", () =>
-        savePreconDeck(chosen, deck, reconfirmed.raw !== null ? { type: "replace", expected: reconfirmed } : { type: "keep" }),
-      );
-      if (saved.ok && saved.value === "kept-existing") {
-        // The name changed again during the re-confirmed save — the user's second confirm no
-        // longer matches what's stored, so this import must not silently claim success.
-        notifySavedDeckChanged("save");
-        return;
-      }
-    }
-    if (!saved.ok) return;
     const session = importSession.stateOf(started);
     onImported(chosen, session);
     if (session === "open") onClose();

@@ -5,7 +5,7 @@ export function fixturePool(): PoolCard[] {
   const cards: PoolCard[] = [];
   let rank = 1;
   const add = (name: string, identity: string, types: number, roles = 0, flags = 0, themes = 0, subtypes = "", price = 50) =>
-    cards.push({ name, cmc: 3, identity, types, roles, rank: rank++, flags, themes, subtypes, price });
+    cards.push({ name, cmc: 1 + (rank % 6), identity, types, roles, rank: rank++, flags, themes, subtypes, price, tribes: "", fetches: "" });
   add("Black Commander", "B", 1, 0, 1);
   add("Golgari Commander", "BG", 1, 0, 1);
   add("Colourless Commander", "", 1, 0, 1);

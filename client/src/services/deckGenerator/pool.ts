@@ -19,6 +19,10 @@ export interface PoolCard {
   subtypes: string;
   /** USD price in cents; -1 when unknown. */
   price: number;
+  /** Creature types a commander's rules text names, lower case, space separated; "" in a pool built before them. */
+  tribes: string;
+  /** Colours whose basic land types a land without colours of its own looks for (Misty Rainforest: "UG"); "" otherwise. */
+  fetches: string;
 }
 
 export const TYPE = { creature: 1, land: 64 } as const;
@@ -30,7 +34,7 @@ export const THEME = {
 } as const;
 
 export function parsePool(json: unknown): PoolCard[] {
-  const data = json as { v?: unknown; cards?: unknown };
+  const data = json as { v?: unknown; cards?: unknown; tribes?: Record<string, string>; fetches?: Record<string, string> };
   // v1 (seven columns) is what R2 serves until the next deploy rebuilds the pool as v2.
   const columns = data?.v === 1 ? 7 : data?.v === 2 ? 10 : 0;
   if (!columns || !Array.isArray(data.cards)) throw new Error("commander-pool.json: unexpected format");
@@ -41,7 +45,7 @@ export function parsePool(json: unknown): PoolCard[] {
     const [name, cmc, identity, types, roles, rank, flags, themes = 0, subtypes = "", price = -1] = row as [
       string, number, string, number, number, number, number, number?, string?, number?,
     ];
-    return { name, cmc, identity, types, roles, rank, flags, themes, subtypes, price };
+    return { name, cmc, identity, types, roles, rank, flags, themes, subtypes, price, tribes: data.tribes?.[name] ?? "", fetches: data.fetches?.[name] ?? "" };
   });
 }
 

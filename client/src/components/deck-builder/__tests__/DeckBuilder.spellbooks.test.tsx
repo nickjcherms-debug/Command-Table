@@ -105,13 +105,13 @@ describe("Spellbooks deck builder layout", () => {
     expect(within(screen.getByRole("tabpanel", { name: /info/i })).queryByRole("list", { name: "deck-list" })).toBeNull();
   });
 
-  it("folds the bottom spellbook strip away, but keeps it open in results view, since it holds the deck list", async () => {
+  it("folds the spellbook column away, but keeps it open in results view, since it holds the deck list", async () => {
     renderBuilder();
     await waitFor(() => expect(screen.getByRole("textbox", { name: "Deck name" })).toHaveValue("Deck A"));
     const rail = screen.getByRole("tabpanel", { name: /info/i });
     const strip = rail.querySelector("#deck-spellbook-strip")!;
     const toggle = within(rail).getByRole("button", { name: /Your spellbook/ });
-    // The test window is 768px tall, a short screen, so the strip starts folded.
+    // The test window is 1024px wide, too narrow to open beside the cards, so it starts folded.
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
@@ -125,7 +125,7 @@ describe("Spellbooks deck builder layout", () => {
     expect(strip.className).not.toContain("md:hidden");
     expect(within(rail).getByRole("list", { name: "deck-list" })).toBeTruthy();
 
-    // Back in deck view the strip stays folded as chosen.
+    // Back in deck view the column stays folded as chosen.
     fireEvent.click(screen.getByRole("button", { name: "View deck · 2" }));
     expect(rail.querySelector("#deck-spellbook-strip")!.className).toContain("md:hidden");
   });

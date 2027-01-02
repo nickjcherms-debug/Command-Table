@@ -38,7 +38,7 @@ import {
 } from "../../services/feedPersistence";
 import { FeedManagerModal } from "./FeedManagerModal";
 import { FeedAttribution } from "./FeedAttribution";
-import { FEED_REGISTRY } from "../../data/feedRegistry";
+import { FEED_REGISTRY, feedKind, type FeedKind } from "../../data/feedRegistry";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { ManaSymbol } from "../mana/ManaSymbol";
 import { useCardImage } from "../../hooks/useCardImage";
@@ -77,7 +77,9 @@ import {
 } from "../../services/aiRandomPool";
 import { RandomPoolTree } from "./RandomPoolTree";
 import { ImportDeckModal, type ImportDeckLaunchRequest } from "./ImportDeckModal";
+import { AvailableDecks } from "./AvailableDecks";
 import { PreconDeckModal } from "./PreconDeckModal";
+import { promptToSavePrecon } from "./savePreconPrompt";
 import type { ImportSession } from "./importSession";
 import { savePreconDeck } from "../../services/preconDecks";
 import type { DeckEntry as PreconDeckEntry } from "../../hooks/useDecks";
@@ -105,7 +107,11 @@ const PRECON_PAGE_SIZE = 12;
 /** Sentinel section ids for the virtual/system folders in the collapse set. */
 const STARRED_SECTION_ID = "__starred__";
 const UNFILED_SECTION_ID = "__unfiled__";
-const STARTER_SECTION_ID = "__starter__";
+const FEED_SECTIONS: { kind: FeedKind; id: string }[] = [
+  { kind: "starter", id: "__starter__" },
+  { kind: "tournament", id: "__tournament__" },
+  { kind: "other", id: "__otherFeeds__" },
+];
 const PRECON_SECTION_ID = "__precon__";
 const DECK_GRID_CLASS = "grid w-full gap-4 grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]";
 const DECK_SCAN_BATCH_SIZE = 1;
@@ -150,7 +156,8 @@ const COLOR_ORDER = ["W", "U", "B", "R", "G"];
 type DeckFilter = "all" | GameFormat;
 type DeckSort = "alpha" | "recent" | "winRate" | "games" | "format";
 /** Where a deck comes from: the member's own, or available to everyone (starters, feeds, precons). */
-type SelectDeckSourceFilter = "all" | "user" | "available";
+type SelectDeckSourceFilter = "all" | "user" | "available" | FeedKind | "precon";
+const SOURCES_WITH_PRECONS: SelectDeckSourceFilter[] = ["all", "available", "precon"];
 
 function coverageFromPct(coveragePct: number | null | undefined): DeckCompatibilityResult["coverage"] {
   if (coveragePct == null) return null;
@@ -730,6 +737,13 @@ const FeedDeckTile = memo(function FeedDeckTile({
   );
 });
 
+/** A preconstructed deck the player hasn't copied yet: opening it and copying it are the same step. */
+const AvailablePreconTile = memo(function AvailablePreconTile({ candidate, onAdopt }: { candidate: DeckCatalogCandidate; onAdopt: (candidate: DeckCatalogCandidate) => void }) {
+  const deck = useMemo(() => preconCandidateToDeckEntry(candidate), [candidate]);
+  const adopt = useCallback(() => onAdopt(candidate), [candidate, onAdopt]);
+  return <DeckTile deckName={candidate.name} isActive={false} compatibility={undefined} onClick={adopt} onAdopt={adopt} preconDeckOverride={deck} catalogCandidate={candidate} />;
+});
+
 function PreconSetBadge({ deck }: { deck: PreconDeckEntry | undefined }) {
   const { t } = useTranslation("menu");
   const { src: setIcon, isLoading, advanceFailedSource } = useSetSymbol(deck?.code);
@@ -869,8 +883,11 @@ export function MyDecks({
       { value: "all", label: t("myDecks.sourceFilter.all") },
       { value: "user", label: t("myDecks.sourceFilter.user") },
       { value: "available", label: t("myDecks.sourceFilter.available") },
+      ...(["starter", "tournament", "precon", "other"] as const)
+        .filter((kind) => kind !== "other" || deckNames.some((name) => isBundledDeck(name) && feedKind(getDeckFeedOrigin(name)) === kind))
+        .map((kind) => ({ value: kind, label: t(`availableDecks.kind.${kind}`) })),
     ],
-    [t],
+    [t, deckNames],
   );
   const selectSourceMenuLabel =
     selectSourceMenuItems.find((item) => item.value === selectSourceFilter)?.label
@@ -1291,27 +1308,32 @@ export function MyDecks({
     return searchFiltered.filter((deckName) => {
       const feedOrigin = getDeckFeedOrigin(deckName);
       const savedPrecon = savedPreconSetCode(deckName) != null;
-      if (selectSourceFilter === "user") return feedOrigin == null && !savedPrecon;
-      return feedOrigin != null || savedPreconMatchesSetFilter(deckName, preconSetFilter);
+      const wantedPrecon = savedPreconMatchesSetFilter(deckName, preconSetFilter);
+      switch (selectSourceFilter) {
+        case "user": return feedOrigin == null && !savedPrecon;
+        case "available": return feedOrigin != null || wantedPrecon;
+        case "precon": return wantedPrecon;
+        default: return feedOrigin != null && feedKind(feedOrigin) === selectSourceFilter;
+      }
     });
   }, [mode, preconSetFilter, searchFiltered, selectSourceFilter]);
 
-  const filteredPreconCandidates = useMemo(() => {
+  const unsavedPrecons = useMemo(() => {
     const saved = new Set(deckNames);
-    const q = searchQuery.toLowerCase();
     return catalogCandidates
       .filter((candidate) => candidate.source.type === "precon")
-      .filter((candidate) => {
-        const prefixed = PRECON_PREFIX + candidate.name;
-        if (saved.has(prefixed) || saved.has(candidate.name)) return false;
-        return !q || prefixed.toLowerCase().includes(q);
-      })
+      .filter((candidate) => !saved.has(PRECON_PREFIX + candidate.name) && !saved.has(candidate.name))
       .sort((a, b) => {
         const dateCompare = (b.source.type === "precon" ? b.source.releaseDate ?? "" : "")
           .localeCompare(a.source.type === "precon" ? a.source.releaseDate ?? "" : "");
         return dateCompare || a.name.localeCompare(b.name);
       });
-  }, [catalogCandidates, deckNames, searchQuery]);
+  }, [catalogCandidates, deckNames]);
+
+  const filteredPreconCandidates = useMemo(() => {
+    const q = searchQuery.toLowerCase();
+    return unsavedPrecons.filter((candidate) => !q || (PRECON_PREFIX + candidate.name).toLowerCase().includes(q));
+  }, [unsavedPrecons, searchQuery]);
 
   const legalPreconCandidates = useMemo(() => {
     if (selectedFormatForCompatibility !== "Commander") return [];
@@ -1359,7 +1381,7 @@ export function MyDecks({
   }, [preconSetFilter, preconSetMenuItems]);
 
   const visiblePreconCandidates = useMemo(() => {
-    if (mode === "select" && selectSourceFilter === "user") {
+    if (mode === "select" && !SOURCES_WITH_PRECONS.includes(selectSourceFilter)) {
       return [];
     }
     if (preconSetFilter === PRECON_SET_ALL) return legalPreconCandidates;
@@ -1436,6 +1458,13 @@ export function MyDecks({
       bundledDecks: sortNames(bundled),
     };
   }, [sourceFilteredDeckNames, activeSort, sortAsc, compatibilities]);
+
+  const bundledSections = useMemo(
+    () =>
+      FEED_SECTIONS.map(({ kind, id }) => ({ kind, id, decks: bundledDecks.filter((name) => feedKind(getDeckFeedOrigin(name)) === kind) }))
+        .filter(({ decks }) => decks.length > 0),
+    [bundledDecks],
+  );
 
   // Credit each attributed feed whose decks the grid lists; its tiles are
   // buttons, so the linked credit sits below the grid rather than on them.
@@ -1883,6 +1912,11 @@ export function MyDecks({
     if (adopted.ok) setDeckNames(listSavedDeckNames());
   }, [t]);
 
+  const handleAdoptPrecon = useCallback(async (candidate: DeckCatalogCandidate) => {
+    const saved = await promptToSavePrecon(preconCandidateToDeckEntry(candidate), t, () => true);
+    if (saved) setDeckNames(listSavedDeckNames());
+  }, [t]);
+
   const handleDeleteDeck = useCallback(async (deckName: string) => {
     const deck = captureSavedDeck(deckName);
     if (deck.raw === null) {
@@ -1939,10 +1973,10 @@ export function MyDecks({
       for (const { folder } of groupedUserDecks.folders) ids.push(folder.id);
       ids.push(UNFILED_SECTION_ID);
     }
-    if (bundledDecks.length > 0) ids.push(STARTER_SECTION_ID);
+    for (const { id } of bundledSections) ids.push(id);
     if (preconDeckNames.length > 0) ids.push(PRECON_SECTION_ID);
     return ids;
-  }, [hasUserOrganization, groupedUserDecks, bundledDecks.length, preconDeckNames.length]);
+  }, [hasUserOrganization, groupedUserDecks, bundledSections, preconDeckNames.length]);
 
   // A section is collapsed only when explicitly collapsed AND not overridden by
   // an active search (force-expand) or, in select mode, by holding the active
@@ -2295,7 +2329,7 @@ export function MyDecks({
               wrapperClassName="min-w-0 sm:w-36"
               className="min-h-[30px] rounded bg-black/30 px-2 py-1 text-xs text-slate-300 ring-1 ring-white/10 focus-visible:ring-white/20"
             />
-            {selectSourceFilter !== "user" &&
+            {SOURCES_WITH_PRECONS.includes(selectSourceFilter) &&
               preconSetMenuItems.length > 1 && (
                 <MenuSelect
                   ariaLabel={t("myDecks.preconSetFilterLabel")}
@@ -2482,15 +2516,16 @@ export function MyDecks({
             </>
           )}
 
-          {/* Starter decks — an immutable system folder. When managing they
+          {/* Feed decks — immutable system folders, one per kind. When managing they
               are under Available decks (their feeds are subscribed there). */}
-          {mode === "select" && bundledDecks.length > 0 && (
+          {mode === "select" && bundledSections.map(({ kind, id, decks }) => (
             <DeckSection
-              title={t("myDecks.sectionStarterDecks")}
-              count={bundledDecks.length}
+              key={id}
+              title={t(`availableDecks.kind.${kind}`)}
+              count={decks.length}
               icon={<SectionLockIcon />}
-              collapsed={isSectionCollapsed(STARTER_SECTION_ID, bundledDecks)}
-              onToggleCollapsed={() => handleToggleSection(STARTER_SECTION_ID)}
+              collapsed={isSectionCollapsed(id, decks)}
+              onToggleCollapsed={() => handleToggleSection(id)}
               headerAction={
                 <button
                   onClick={() => setShowFeedManager(true)}
@@ -2501,7 +2536,7 @@ export function MyDecks({
               }
             >
               <div className={DECK_GRID_CLASS}>
-                {bundledDecks.map((deckName) => (
+                {decks.map((deckName) => (
                   <SavedDeckTile
                     key={deckName}
                     deckName={deckName}
@@ -2516,7 +2551,7 @@ export function MyDecks({
                 ))}
               </div>
             </DeckSection>
-          )}
+          ))}
 
           {/* Legal precons — an immutable system folder; when managing, browse them from Available decks. */}
           {mode === "select" && preconDeckNames.length > 0 && (
@@ -2571,11 +2606,22 @@ export function MyDecks({
       </>)}
 
       {activeTab === "subscriptions" && mode === "manage" && (
-        <SubscriptionsView
-          activeDeckName={activeDeckName}
-          compatibilities={compatibilities}
-          onTileClick={handleTileClick}
-          onAdopt={handleAdoptDeck}
+        <AvailableDecks
+          precons={unsavedPrecons}
+          renderFeedDeck={(deck) => (
+            <FeedDeckTile
+              key={deck.name}
+              deck={deck}
+              isActive={deck.name === activeDeckName}
+              compatibility={compatibilities[deck.name]}
+              onTileClick={handleTileClick}
+              onAdopt={handleAdoptDeck}
+            />
+          )}
+          renderPrecon={(candidate) => <AvailablePreconTile key={candidate.id} candidate={candidate} onAdopt={handleAdoptPrecon} />}
+          onBrowsePrecons={() => setShowPrecon(true)}
+          isCollapsed={(id) => collapsedFolderIds.includes(id)}
+          onToggleCollapsed={toggleFolderCollapsed}
         />
       )}
 
@@ -2665,81 +2711,6 @@ export function MyDecks({
         onCancel={handleFolderPromptCancel}
       />
     </Wrapper>
-  );
-}
-
-interface SubscriptionsViewProps {
-  activeDeckName: string | null;
-  compatibilities: Record<string, DeckCompatibilityResult>;
-  onTileClick: (deckName: string) => void;
-  onAdopt: (deckName: string) => void;
-}
-
-function SubscriptionsView({
-  activeDeckName,
-  compatibilities,
-  onTileClick,
-  onAdopt,
-}: SubscriptionsViewProps) {
-  const { t } = useTranslation("menu");
-  const subs = listSubscriptions();
-  const feedCache = useFeedCacheSnapshot();
-
-  if (subs.length === 0) {
-    return (
-      <div className="flex w-full flex-col items-center justify-center gap-4 rounded-[20px] border border-dashed border-white/10 bg-black/12 px-6 py-12 text-center">
-        <div className="text-lg font-medium text-white">{t("subscriptions.emptyTitle")}</div>
-        <div className="max-w-md text-sm leading-6 text-slate-400">
-          {t("subscriptions.emptyDescription")}
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex w-full flex-col gap-6">
-      {subs.map((sub) => {
-        const feed = feedCache[sub.sourceId] ?? null;
-        const feedDecks = feed?.decks ?? [];
-        const deckCount = feedDecks.length;
-        const lastRefreshed = new Date(sub.lastRefreshedAt).toLocaleDateString();
-        const attribution = FEED_REGISTRY.find((source) => source.id === sub.sourceId)?.attribution;
-
-        return (
-          <div key={sub.sourceId}>
-            <div className="mb-3 flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-semibold text-white">
-                  {feed?.icon && (
-                    <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded bg-white/10 text-[10px] font-bold">
-                      {feed.icon}
-                    </span>
-                  )}
-                  {feed?.name ?? sub.sourceId}
-                </h3>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  {feed?.description} {t("subscriptions.feedMeta", { count: deckCount, date: lastRefreshed })}
-                  {sub.error && <span className="ml-2 text-red-400">{t("subscriptions.error", { error: sub.error })}</span>}
-                </p>
-                {attribution && <FeedAttribution attribution={attribution} />}
-              </div>
-            </div>
-            <div className="grid w-full gap-4 grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]">
-              {[...feedDecks].sort((a, b) => a.name.localeCompare(b.name)).map((deck) => (
-                <FeedDeckTile
-                  key={deck.name}
-                  deck={deck}
-                  isActive={deck.name === activeDeckName}
-                  compatibility={compatibilities[deck.name]}
-                  onTileClick={onTileClick}
-                  onAdopt={onAdopt}
-                />
-              ))}
-            </div>
-          </div>
-        );
-      })}
-    </div>
   );
 }
 

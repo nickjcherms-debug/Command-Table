@@ -60,6 +60,18 @@ export function poolSubtypes(pool: readonly PoolCard[]): Set<string> {
   return new Set(pool.flatMap((card) => (card.subtypes ? card.subtypes.split(" ") : [])));
 }
 
+/**
+ * What a commander's own text asks for, when the player asked for nothing. One that
+ * names creature types wants those creatures above all: its other tags (Krenko makes
+ * tokens) fit too many cards to lead. Flying is left out: having it says nothing
+ * about the rest of the deck.
+ */
+export function commanderTheme(commander: PoolCard): Theme {
+  return commander.tribes
+    ? { themes: 0, subtypes: commander.tribes.split(" ") }
+    : { themes: commander.themes & ~THEME.flying, subtypes: [] };
+}
+
 export const hasTheme = (theme: Theme) => theme.themes !== 0 || theme.subtypes.length > 0;
 
 export function matchesTheme(card: PoolCard, theme: Theme): boolean {

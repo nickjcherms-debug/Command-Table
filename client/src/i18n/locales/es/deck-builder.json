@@ -176,10 +176,6 @@
     "empty": "Vacío"
   },
   "stack": {
-    "deckView": "Vista del mazo",
-    "visualDeckStack": "Pila visual del mazo",
-    "mainBadge": "Principal {{count}}",
-    "sideboardBadge": "Banquillo {{count}}",
     "emptyHint": "Las cartas añadidas aparecerán aquí como una pila escalonada.",
     "commanderBadge": "Comandante",
     "commanderLane": "Comandante",
@@ -217,7 +213,6 @@
     "copyLimit": "{{name}} está en el límite de copias",
     "removeOne": "Quitar un/a {{name}}",
     "removeCommander": "Quitar a {{name}} como comandante",
-    "maybeboardBadge": "A considerar {{count}}",
     "mainName": "Principal",
     "sideboardName": "Banquillo",
     "maybeboardName": "A considerar",
@@ -521,7 +516,8 @@
       "blue": "Azul",
       "purple": "Morado"
     },
-    "groupByCategory": "Agrupar por categoría"
+    "groupByCategory": "Agrupar por categoría",
+    "cardSize": "Tamaño de carta"
   },
   "spellbook": {
     "searchTitle": "Busca en los archivos",
@@ -634,7 +630,18 @@
       "optimized": "Optimizado"
     },
     "clearRecent": "Borrar todo",
-    "removeNamed": "Quitar {{name}}"
+    "removeNamed": "Quitar {{name}}",
+    "summary": {
+      "lands": "Tierras",
+      "creatures": "Criaturas",
+      "ramp": "Aceleración",
+      "draw": "Robo de cartas",
+      "removal": "Eliminación",
+      "averageCost": "Coste medio",
+      "price": "Precio aproximado",
+      "showCards": "Ver las cartas"
+    },
+    "unknownCommander": "{{name}} no se puede usar aquí como comandante. Elige uno de la lista o deja el campo vacío."
   },
   "report": {
     "title": "Analizar mi mazo",

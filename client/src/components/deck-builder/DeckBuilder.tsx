@@ -6,7 +6,7 @@ import { useIsMobile } from "../../hooks/useIsMobile";
 import { DeckCardContextMenu } from "./DeckCardContextMenu";
 import { PrintingPickerModal } from "./PrintingPickerModal";
 import { CardSearch } from "./CardSearch";
-import { readSearchOpen, readSpellbookOpen, writeSearchOpen, writeSpellbookOpen } from "./deckBuilderPrefs";
+import { CARD_SIZE, readCardSize, readSearchOpen, readSpellbookOpen, writeCardSize, writeSearchOpen, writeSpellbookOpen } from "./deckBuilderPrefs";
 import type { CardSearchFilters } from "./CardSearch";
 import { hasSearchCriteria } from "./searchFilters";
 import { CardGrid } from "./CardGrid";
@@ -386,6 +386,7 @@ export function DeckBuilder({
 
   // ── Archidekt-style organizer: details window, multi-select, drag-and-drop ──
   const [infoOpen, setInfoOpen] = useState(readSpellbookOpen);
+  const [cardSize, setCardSize] = useState(() => readCardSize(isNarrow));
   const toggleInfo = useCallback(() => {
     setInfoOpen((open) => {
       writeSpellbookOpen(!open);
@@ -552,7 +553,7 @@ export function DeckBuilder({
   }, [deckName, navigate]);
   const canPlaytest = !dirty && deckCount > 0 && savedDecks.includes(deckName);
   const showResultsCenter = !isNarrow && centerView === "results";
-  // The spellbook strip holds the deck list while results fill the center, so
+  // The spellbook column holds the deck list while results fill the center, so
   // it can only be folded away in deck view.
   const infoVisible = `${activeSurface === "info" ? "flex" : "hidden"} md:flex`;
   const spellbookOpen = infoOpen || showResultsCenter;
@@ -708,6 +709,8 @@ export function DeckBuilder({
           </div>
         )}
 
+        {/* Wide screens: the cards, with the spellbook in a column on their right. */}
+        <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         {/* Center: search results or the full deck canvas. Tab panel for the
             phone tab bar; on md+ it's simply a visible column (the
             controlling tab is display:none, but aria-labelledby still resolves
@@ -751,6 +754,7 @@ export function DeckBuilder({
                   onCardHover={onCardHover}
                   cardCounts={cardCounts}
                   legalityFormat={searchFilters.browseFormat}
+                  minTileWidth={cardSize}
                 />
               ) : (
                 <p className="mx-auto mt-16 max-w-sm text-center font-grimoire text-xl italic text-fg-muted">{t("spellbook.emptyResults")}</p>
@@ -849,6 +853,24 @@ export function DeckBuilder({
                     );
                   })}
                 </div>
+                {deckView !== "list" && (
+                  <label className="flex items-center gap-2 text-xs text-slate-400">
+                    {t("organizer.cardSize")}
+                    <input
+                      type="range"
+                      min={CARD_SIZE.min}
+                      max={CARD_SIZE.max}
+                      step={CARD_SIZE.step}
+                      value={cardSize}
+                      onChange={(event) => {
+                        const size = Number(event.target.value);
+                        setCardSize(size);
+                        writeCardSize(size);
+                      }}
+                      className="h-7 w-24 accent-ember"
+                    />
+                  </label>
+                )}
                 {deckView !== "list" && (
                   <button
                     type="button"
@@ -986,6 +1008,7 @@ export function DeckBuilder({
                         groupMode={groupMode}
                         organizer={organizer}
                         layout={deckView === "grid" ? "grid" : "stack"}
+                        cardWidth={cardSize}
                         onOpenDetails={openDetails}
                         selectedKeys={selecting ? selectedKeys : undefined}
                         onToggleSelect={toggleSelect}
@@ -1020,7 +1043,9 @@ export function DeckBuilder({
           id={panelId("info")}
           role="tabpanel"
           aria-labelledby={tabId("info")}
-          className={`${infoVisible} min-h-0 w-full flex-1 flex-col overflow-hidden border-ember/18 bg-[#160f22] md:max-h-[34vh] md:flex-none md:border-t`}
+          className={`${infoVisible} min-h-0 w-full flex-1 flex-col overflow-hidden border-ember/18 bg-[#160f22] md:flex-none md:border-l ${
+            spellbookOpen ? "md:w-80 2xl:w-96" : "md:w-12"
+          }`}
         >
           {!isNarrow && (
             <h2 className="m-0 shrink-0">
@@ -1032,19 +1057,19 @@ export function DeckBuilder({
                   aria-expanded={infoOpen}
                   aria-controls="deck-spellbook-strip"
                   onClick={toggleInfo}
-                  className="flex min-h-11 w-full items-center gap-3 px-5 py-2 text-left hover:bg-ember/5"
+                  className={`flex w-full items-center gap-3 text-left hover:bg-ember/5 ${
+                    infoOpen ? "min-h-11 px-5 py-2" : "flex-col py-4"
+                  }`}
                 >
-                  <span className="font-grimoire text-xl font-bold text-ember-text">{t("spellbook.yourSpellbook")}</span>
-                  <span aria-hidden className={`ml-auto text-ember-text transition-transform ${infoOpen ? "" : "rotate-180"}`}>▾</span>
+                  <span className={`font-grimoire text-xl font-bold text-ember-text ${infoOpen ? "" : "order-2 [writing-mode:vertical-rl]"}`}>{t("spellbook.yourSpellbook")}</span>
+                  <span aria-hidden className={`text-ember-text ${infoOpen ? "ml-auto -rotate-90" : "rotate-90"}`}>▾</span>
                 </button>
               )}
             </h2>
           )}
-          {/* Phones stack the spellbook in its own tab; wider screens lay it out
-              in columns along the bottom, scrolling sideways when it runs long. */}
-          <div id="deck-spellbook-strip" className={`thin-scrollbar ${spellbookOpen ? "" : "md:hidden"} flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pt-5 pb-16 md:flex-row md:items-start md:gap-4 md:overflow-auto md:pt-1 md:pb-4 md:[&>*]:shrink-0`}>
+          {/* Phones give the spellbook its own tab; wider screens keep it beside the cards. */}
+          <div id="deck-spellbook-strip" className={`thin-scrollbar ${spellbookOpen ? "" : "md:hidden"} flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pt-5 pb-16 md:pt-1`}>
             {isCommander && (
-              <div className="md:w-80">
               <CommanderPanel
                 commanders={commanders}
                 deck={deck.main}
@@ -1066,11 +1091,9 @@ export function DeckBuilder({
                 formatValidationReasons={compatibility?.selected_format_reasons}
                 commanderColorIdentity={commanderColorIdentity}
               />
-              </div>
             )}
-            {showResultsCenter && <div className="md:w-80">{deckListElement}</div>}
+            {showResultsCenter && deckListElement}
             <StatsPanel
-              layout={isNarrow ? "column" : "row"}
               compatibility={compatibility}
               cmcValues={cmcValues}
               colorDistribution={colorDistribution}
@@ -1087,6 +1110,7 @@ export function DeckBuilder({
             />
           </div>
         </section>
+        </div>
       </div>
 
       {detailsTarget && !listPickerCard && (() => {

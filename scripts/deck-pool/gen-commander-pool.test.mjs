@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { buildPool, poolRow } from "./gen-commander-pool.mjs";
+import { buildPool, landsFetched, poolRow, tribesNamed } from "./gen-commander-pool.mjs";
 
 const card = (over) => ({
   object: "card",
@@ -99,6 +99,31 @@ test("marks basic lands and gives unranked cards the last rank", () => {
   assert.equal(row[FLAGS] & 4, 4);
   assert.equal(row[TYPES] & 64, 64);
   assert.equal(row[RANK], 999999);
+});
+
+test("names the creature types a commander's text asks for, not the tokens it makes", () => {
+  const types = new Set(["goblin", "elf", "human", "vampire", "krenko"]);
+  const named = (name, oracle_text) => tribesNamed(card({ name, oracle_text }), types);
+  assert.equal(named("Krenko, Mob Boss", "{T}: Create X 1/1 red Goblin creature tokens, where X is the number of Goblins you control."), "goblin");
+  assert.equal(named("Ezuri, Renegade Leader", "{G}: Regenerate another target Elf.\nElves you control get +3/+3."), "elf");
+  assert.equal(named("Edgar", "Create a 1/1 black Vampire creature token."), "");
+  assert.equal(named("Winota", "Whenever a non-Human creature you control attacks, draw a card."), "");
+});
+
+test("reads the basic land types a colourless land looks for", () => {
+  const fetched = (oracle_text) => landsFetched(card({ type_line: "Land", oracle_text }));
+  assert.equal(fetched("{T}, Pay 1 life, Sacrifice this land: Search your library for a Forest or Island card, put it onto the battlefield, then shuffle."), "UG");
+  assert.equal(fetched("{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle."), "");
+});
+
+test("keeps both beside the rows, for the cards that have them", () => {
+  const pool = buildPool([
+    card({ name: "Krenko, Mob Boss", type_line: "Legendary Creature — Goblin Warrior", oracle_text: "Other Goblins you control have haste." }),
+    card({ name: "Mogg", type_line: "Creature — Goblin", oracle_text: "Goblins are great." }),
+    card({ name: "Arid Mesa", type_line: "Land", color_identity: [], oracle_text: "Search your library for a Mountain or Plains card." }),
+  ]);
+  assert.deepEqual(pool.tribes, { "Krenko, Mob Boss": "goblin" });
+  assert.deepEqual(pool.fetches, { "Arid Mesa": "WR" });
 });
 
 test("builds a versioned pool from the cards it keeps", () => {

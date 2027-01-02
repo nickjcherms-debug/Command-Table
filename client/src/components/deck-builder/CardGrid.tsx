@@ -16,6 +16,8 @@ interface CardGridProps {
   legalityFormat?: BrowserLegalityFilter;
   /** Lets each result be dragged onto a deck section. */
   draggableCards?: boolean;
+  /** The narrowest a result is drawn, in pixels; the default suits a narrow column. */
+  minTileWidth?: number;
 }
 
 function isFormatLegal(card: ScryfallCard, format: BrowserLegalityFilter): boolean {
@@ -32,9 +34,13 @@ export function CardGrid({
   cardCounts,
   legalityFormat = "all",
   draggableCards = false,
+  minTileWidth = 130,
 }: CardGridProps) {
   return (
-    <div className="grid auto-rows-min grid-cols-[repeat(auto-fill,minmax(110px,1fr))] gap-2 overflow-y-auto p-2 sm:grid-cols-[repeat(auto-fill,minmax(130px,1fr))]">
+    <div
+      className="grid auto-rows-min gap-2 overflow-y-auto p-2"
+      style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${minTileWidth}px), 1fr))` }}
+    >
       <AnimatePresence mode="popLayout">
         {cards.map((card) => (
           <CardGridTile

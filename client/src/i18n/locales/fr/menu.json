@@ -330,7 +330,6 @@
       "manageHint": "Choisissez un autre filtre ou affichez tous les decks pour faire votre choix dans toute votre collection."
     },
     "sectionMyDecks": "Mes decks",
-    "sectionStarterDecks": "Decks de démarrage",
     "sectionLegalPrecons": "Precons légaux",
     "randomDeckTile": "Deck aléatoire",
     "randomDeckTileBusy": "Choix…",
@@ -483,5 +482,20 @@
     "checked": "vérifié : bracket {{bracket}}",
     "notChecked": "bracket non vérifié",
     "saveFailed": "Votre deck n'a pas pu être enregistré. Réessayez."
+  },
+  "availableDecks": {
+    "filter": "Type de deck",
+    "kind": {
+      "starter": "Decks de démarrage",
+      "tournament": "Decks de tournoi",
+      "precon": "Decks préconstruits",
+      "other": "Autres flux"
+    },
+    "about": {
+      "starter": "Des decks simples d'une ou deux couleurs pour apprendre à jouer.",
+      "tournament": "Des listes de la scène compétitive actuelle, un groupe par format.",
+      "precon": "Decks Commander prêts à jouer, les plus récents d'abord. Choisissez-en un pour le copier dans vos decks.",
+      "other": "Des decks provenant des flux que vous avez ajoutés."
+    }
   }
 }

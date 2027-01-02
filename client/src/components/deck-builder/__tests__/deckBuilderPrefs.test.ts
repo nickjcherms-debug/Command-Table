@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { readDeckView, useCollapsedSections, writeDeckView } from "../deckBuilderPrefs";
+import { readCardSize, readDeckView, useCollapsedSections, writeCardSize, writeDeckView } from "../deckBuilderPrefs";
 
 describe("deck builder preferences", () => {
   beforeEach(() => localStorage.clear());
@@ -15,6 +15,15 @@ describe("deck builder preferences", () => {
   it("ignores a stored view it does not know", () => {
     localStorage.setItem("phase-deck-builder-view", "table");
     expect(readDeckView()).toBe("grid");
+  });
+
+  it("draws larger cards on a wide screen until the player sets a size", () => {
+    expect(readCardSize(false)).toBe(200);
+    expect(readCardSize(true)).toBe(140);
+    writeCardSize(260);
+    expect(readCardSize(false)).toBe(260);
+    localStorage.setItem("phase-deck-builder-card-size", "9000");
+    expect(readCardSize(false)).toBe(200);
   });
 
   it("remembers collapsed sections across mounts and shares them between views", () => {

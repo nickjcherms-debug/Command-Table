@@ -330,7 +330,6 @@
       "manageHint": "別のフィルターを選ぶかすべてのデッキを表示して、コレクションから選択してください。"
     },
     "sectionMyDecks": "マイデッキ",
-    "sectionStarterDecks": "スターターデッキ",
     "sectionLegalPrecons": "使用可能な構築済み",
     "randomDeckTile": "ランダムデッキ",
     "randomDeckTileBusy": "選択中…",
@@ -483,5 +482,20 @@
     "checked": "確認済み：ブラケット{{bracket}}",
     "notChecked": "ブラケット未確認",
     "saveFailed": "デッキを保存できませんでした。もう一度お試しください。"
+  },
+  "availableDecks": {
+    "filter": "デッキの種類",
+    "kind": {
+      "starter": "スターターデッキ",
+      "tournament": "大会デッキ",
+      "precon": "構築済みデッキ",
+      "other": "その他のフィード"
+    },
+    "about": {
+      "starter": "ゲームを覚えるための、単色と2色のシンプルなデッキです。",
+      "tournament": "現在の競技シーンのデッキリストを、フォーマットごとにまとめています。",
+      "precon": "すぐに使える統率者デッキ（新しい順）。選ぶと自分のデッキにコピーされます。",
+      "other": "追加したフィードのデッキです。"
+    }
   }
 }

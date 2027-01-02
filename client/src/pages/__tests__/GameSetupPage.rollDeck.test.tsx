@@ -54,6 +54,7 @@ vi.mock("../../components/menu/AiOpponentConfig", () => ({
 vi.mock("../../services/deckGenerator", () => ({
   rollDeck: vi.fn(async () => ({
     deck: { commander: "Black Commander", cards: [{ name: "Swamp", count: 99 }] },
+    summary: { lands: 99, creatures: 0, ramp: 0, draw: 0, removal: 0, averageCost: 0, price: 0 },
     tier: 3,
   })),
 }));
