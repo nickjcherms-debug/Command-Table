@@ -19,6 +19,7 @@ const wasm = vi.hoisted(() => ({
   eligibleCheckpoints: vi.fn(),
   captureCheckpoint: vi.fn(),
   clearGameState: vi.fn(),
+  playAiPodGame: vi.fn(),
 }));
 
 vi.mock("@wasm/engine", () => {
@@ -41,6 +42,7 @@ vi.mock("@wasm/engine", () => {
     "resume_multiplayer_host_state",
     "load_card_database",
     "build_ai_card_subset",
+    "build_ai_pod_card_subset",
     "evaluate_deck_compatibility_js",
     "evaluateDeckFormatGate",
     "customFormatFromLobbyConfig",
@@ -82,6 +84,7 @@ vi.mock("@wasm/engine", () => {
     eligible_local_checkpoints: wasm.eligibleCheckpoints,
     capture_local_checkpoint: wasm.captureCheckpoint,
     clear_game_state: wasm.clearGameState,
+    play_ai_pod_game: wasm.playAiPodGame,
   };
 });
 
@@ -145,6 +148,14 @@ beforeEach(() => {
   wasm.legalActions.mockReturnValue({ actions: [] });
   wasm.localPosition.mockReturnValue(null);
   wasm.eligibleCheckpoints.mockReturnValue([1]);
+});
+
+it("loads the combo table before an AI-only game, so every worker plays alike", async () => {
+  const scope = installWorkerScope();
+  await loadWorker(scope);
+  wasm.playAiPodGame.mockReturnValue(null);
+  await dispatch(scope, { type: "playAiPodGame", id: 1, request: {} });
+  expect(wasm.loadComboTable).toHaveBeenCalledBefore(wasm.playAiPodGame);
 });
 
 describe("engine worker local checkpoints", () => {

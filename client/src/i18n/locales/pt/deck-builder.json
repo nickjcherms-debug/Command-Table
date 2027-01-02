@@ -568,7 +568,7 @@
     "winRateIntro": "Quatro jogadores IA: este deck no primeiro assento contra os mesmos três oponentes em todas as partidas. As partidas rodam enquanto esta página estiver aberta.",
     "playGames": "Jogar {{number}} partidas",
     "playMore": "Jogar mais {{number}}",
-    "stopAfterGame": "Parar após esta partida",
+    "stopAfterGame": "Parar após as partidas em curso",
     "pickingOpponents": "Escolhendo oponentes…",
     "playingGame": "Jogando a partida {{number}}…",
     "podError": "Não foi possível iniciar as partidas. Verifique se há decks de IA disponíveis.",

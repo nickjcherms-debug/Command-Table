@@ -568,7 +568,7 @@
     "winRateIntro": "Vier KI-Spieler: dieses Deck auf dem ersten Platz, in jedem Spiel gegen dieselben drei Gegner. Die Spiele laufen, solange diese Seite offen ist.",
     "playGames": "{{number}} Spiele spielen",
     "playMore": "{{number}} weitere spielen",
-    "stopAfterGame": "Nach diesem Spiel anhalten",
+    "stopAfterGame": "Nach den laufenden Spielen anhalten",
     "pickingOpponents": "Gegner werden ausgewählt…",
     "playingGame": "Spiel {{number}} läuft…",
     "podError": "Die Spiele konnten nicht starten. Prüfe, ob KI-Decks verfügbar sind.",

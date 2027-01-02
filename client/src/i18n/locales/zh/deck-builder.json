@@ -568,7 +568,7 @@
     "winRateIntro": "四名AI玩家：此套牌坐第一位，每局都对阵相同的三名对手。此页面保持打开时对局会持续进行。",
     "playGames": "进行{{number}}局",
     "playMore": "再进行{{number}}局",
-    "stopAfterGame": "本局结束后停止",
+    "stopAfterGame": "进行中的对局结束后停止",
     "pickingOpponents": "正在挑选对手…",
     "playingGame": "正在进行第{{number}}局…",
     "podError": "无法开始对局。请检查是否有可用的AI套牌。",

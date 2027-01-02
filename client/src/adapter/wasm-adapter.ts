@@ -95,7 +95,9 @@ import {
 import { isMemoryConstrainedDevice } from "../utils/device";
 import { classifyInitFailure } from "./init-envelope";
 import { AiWorkerPool } from "./ai-worker-pool";
+import { PodGamePool } from "./pod-game-pool";
 import type { AiCardDataMode, AiPoolCardDbPlan } from "./card-db-subset";
+import type { AiCardSubsetResult } from "./types";
 import {
   applyAiPoolCardDbPlan,
   DEFAULT_AI_CARD_DATA_MODE,
@@ -120,6 +122,9 @@ import {
   type PodGame,
 } from "../types/deckLab";
 import { isDeckReport, type DeckReport } from "../types/deckReport";
+
+/** Each worker holds its own engine, so more would cost memory faster than they save time. */
+const MAX_POD_GAME_WORKERS = 4;
 
 const INITIALIZATION_CANCELED_MESSAGE = "Adapter initialization was canceled. Please try again.";
 
@@ -1616,11 +1621,31 @@ export class WasmAdapter
     throw new Error("deck_report_for_deck returned an invalid report");
   }
 
-  /** One Deck Lab AI-vs-AI pod game; null when the card database is unavailable. */
-  async playAiPodGame(request: AiPodGameRequest): Promise<PodGame | null> {
+  /**
+   * Extra workers to play up to `games` of this pod side by side, or null where
+   * they can't run: phones, no worker support, or decks that need every card.
+   * The caller disposes the pool.
+   */
+  async openPodGamePool(deckList: AiPodGameRequest["deck_list"], players: number, games: number): Promise<PodGamePool | null> {
     await this.initialize();
     await this.requireCardDb();
-    const r = this.engine ? await this.engine.playAiPodGame(request) : await this.fallback!.playAiPodGame(request);
+    if (!this.engine || isMemoryConstrainedDevice()) return null;
+    try {
+      const subset: AiCardSubsetResult = JSON.parse(await this.engine.buildAiPodCardSubset(deckList, players));
+      if (subset.kind === "full") return null;
+      const spareCores = (navigator.hardwareConcurrency ?? 2) - 1;
+      return await PodGamePool.open(Math.max(1, Math.min(spareCores, MAX_POD_GAME_WORKERS, games)), subset.json);
+    } catch (error) {
+      console.warn("Pod game workers unavailable; playing one game at a time", error);
+      return null;
+    }
+  }
+
+  /** One Deck Lab AI-vs-AI pod game, on `pool` if given; null when the card database is unavailable. */
+  async playAiPodGame(request: AiPodGameRequest, pool: PodGamePool | null = null): Promise<PodGame | null> {
+    await this.initialize();
+    await this.requireCardDb();
+    const r = await (pool ? pool.play(request) : (this.engine ?? this.fallback!).playAiPodGame(request));
     if (r === null || r === undefined) return null;
     if (isPodGame(r)) return r;
     throw new Error("play_ai_pod_game returned an invalid result");

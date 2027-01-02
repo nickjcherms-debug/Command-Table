@@ -568,7 +568,7 @@
     "winRateIntro": "Czterech graczy AI: ta talia na pierwszym miejscu, w każdej partii przeciw tym samym trzem przeciwnikom. Partie toczą się, dopóki ta strona jest otwarta.",
     "playGames": "Zagraj partie: {{number}}",
     "playMore": "Zagraj kolejne {{number}}",
-    "stopAfterGame": "Zatrzymaj po tej partii",
+    "stopAfterGame": "Zatrzymaj po trwających partiach",
     "pickingOpponents": "Wybieranie przeciwników…",
     "playingGame": "Trwa partia {{number}}…",
     "podError": "Nie udało się rozpocząć partii. Sprawdź, czy talie AI są dostępne.",

@@ -110,6 +110,12 @@ export function buildLlmProbeRequest(endpoint_json: string): any;
 export function build_ai_card_subset(): string;
 
 /**
+ * Deck Lab: the bounded card corpus a worker needs to play pods of these decks,
+ * as `build_ai_card_subset` answers it for a live game. Never touches `GAME_STATE`.
+ */
+export function build_ai_pod_card_subset(deck_list_js: any, players: number): string;
+
+/**
  * `actor` withdraws their own open takeback request.
  */
 export function cancel_takeback_js(actor: number): any;
@@ -1048,6 +1054,7 @@ export interface InitOutput {
     readonly buildLlmDecisionRequest: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => [number, number, number];
     readonly buildLlmProbeRequest: (a: number, b: number) => [number, number, number];
     readonly build_ai_card_subset: () => [number, number, number, number];
+    readonly build_ai_pod_card_subset: (a: any, b: number) => [number, number, number, number];
     readonly cancel_takeback_js: (a: number) => [number, number, number];
     readonly canonicalCardNames: (a: any) => [number, number, number];
     readonly capture_local_checkpoint: (a: number, b: number) => [number, number, number];
