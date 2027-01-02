@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import { UnsupportedGapList } from "../deck-builder/UnsupportedGapList";
 import { CardImage } from "../card/CardImage";
+import { CardSlot } from "../card/CardSlot";
 import { ManaSymbol } from "../mana/ManaSymbol";
 import type { PodBatchState } from "../../hooks/useDeckLab";
 import { MIN_GAMES_PER_CARD, summarizeCardResults, summarizePodGames, type CardResult } from "../../services/deckLab/winRate";
@@ -129,7 +130,7 @@ export function TokensPanel({ tokens }: { tokens: DeckToken[] | null }) {
     <ul aria-label={t("lab.tokens")} className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
       {tokens.map(({ token, made_by }) => (
         <li key={token.id} className="flex min-w-0 flex-col gap-1 text-sm">
-          <div className="aspect-[63/88] overflow-hidden rounded-[6%] bg-abyss">
+          <CardSlot>
             <CardImage
               cardName={token.body.display_name}
               size="normal"
@@ -145,7 +146,7 @@ export function TokensPanel({ tokens }: { tokens: DeckToken[] | null }) {
               }}
               ownerPrinting={null}
             />
-          </div>
+          </CardSlot>
           <div className="font-semibold">
             {token.body.display_name}
             {token.body.power !== null && token.body.toughness !== null && ` ${token.body.power}/${token.body.toughness}`}

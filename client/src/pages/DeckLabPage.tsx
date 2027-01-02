@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 
 import type { GameFormat } from "../adapter/types";
 import { CardImage } from "../components/card/CardImage";
+import { CardSlot } from "../components/card/CardSlot";
 import { CardSupportPanel, ColorSourcesPanel, GoldfishPanel, TokensPanel, WinRatePanel } from "../components/deck-lab/DeckLabPanels";
 import { DeckReportPanel } from "../components/deck-lab/DeckReportPanel";
 import { DeckResults } from "../components/deck-lab/DeckResults";
@@ -145,8 +146,10 @@ function DeckLab({ name, deck, onOpenBuilder }: { name: string; deck: NonNullabl
             </div>
             <ul aria-label={t("lab.sampleHand")} className="grid grid-cols-4 gap-2 sm:grid-cols-7">
               {hand.map((card, i) => (
-                <li key={`${card}-${i}`} className="aspect-[63/88] overflow-hidden rounded-[6%] bg-abyss">
-                  <CardImage cardName={card} size="normal" ownerPrinting={null} />
+                <li key={`${card}-${i}`}>
+                  <CardSlot>
+                    <CardImage cardName={card} size="normal" className="!h-full !w-full" ownerPrinting={null} />
+                  </CardSlot>
                 </li>
               ))}
             </ul>
